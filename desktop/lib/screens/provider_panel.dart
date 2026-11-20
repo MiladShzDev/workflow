@@ -1006,6 +1006,998 @@ class _ProviderPanelState extends State<ProviderPanel> {
       if (created != null) await selectProvider(created);
     } catch (error) { if (mounted) _showError(error.toString()); }
   }
+  Future<void> addImageGenerationProvider() async {
+    try {
+      final inventory = await widget.downloadedImageModelsLoader();
+      final models = (inventory['models'] as List? ?? const [])
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .where((model) =>
+              model['model_id'] is String &&
+              model['repo_id'] is String &&
+              model['revision'] is String &&
+              RegExp(r'^[0-9a-f]{40}
+    manager.removeListener(_onRuntimeChanged);
+    promptController.dispose();
+    super.dispose();
+  }
+
+  void _onRuntimeChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> loadProviders() async {
+    setState(() {
+      loadingProviders = true;
+      loadError = null;
+    });
+    try {
+      final responseProviders = await ProviderDefinitionService.list();
+      final loaded = responseProviders.where((provider) {
+        final configuration = provider['configuration'];
+        return !(configuration is Map &&
+            configuration['managed_model'] == true);
+      }).toList(growable: false);
+      final imageProviders = await NativeInferenceService.listImageGenerationProviders();
+      loaded.addAll(imageProviders.map((provider) => {
+            'id': provider['provider_id'],
+            'display_name': provider['display_name'],
+            'provider_type': 'image_generation',
+            'endpoint': null,
+            'capabilities': const ['image-generation'],
+            'enabled': provider['enabled'],
+            'configuration': {
+              'managed_model': true,
+              'model_kind': 'mlx_image',
+              'runtime_id': provider['runtime_id'],
+              'model_id': provider['model_id'],
+              'repo_id': provider['repo_id'],
+              'revision': provider['revision'],
+              'runtime_fingerprint': provider['runtime_fingerprint'],
+              'model_fingerprint': provider['model_fingerprint'],
+            },
+          }));
+      if (!mounted) return;
+      setState(() {
+        providers = loaded;
+        loadingProviders = false;
+        if (selected != null && !loaded.any((p) => p['id'] == selected)) {
+          selected = null;
+          currentProvider = null;
+          currentView = null;
+        }
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        loadingProviders = false;
+        loadError = error.toString();
+      });
+    }
+  }
+
+  Map<String, dynamic>? _definition(String id) {
+    for (final provider in providers) {
+      if (provider['id'] == id) return provider;
+    }
+    return null;
+  }
+
+  Future<void> selectProvider(Map<String, dynamic> provider) async {
+    final id = provider['id'] as String?;
+    if (id == null || id.isEmpty) return;
+
+    setState(() {
+      selected = id;
+      currentProvider = id;
+      requestStatus = 'idle';
+      requestId = null;
+      requestResponse = '';
+      requestRuntimeDetails = null;
+      requestError = null;
+    });
+
+    final type = provider['provider_type'];
+    final endpoint = provider['endpoint'];
+    if (type == 'image_generation') {
+      final config = provider['configuration'] is Map
+          ? Map<String, dynamic>.from(provider['configuration'] as Map)
+          : const <String, dynamic>{};
+      setState(() {
+        currentView = Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(provider['display_name']?.toString() ?? 'Image Generation',
+                  style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 12),
+              const Text('Dedicated MLX-Gen runtime. This Provider never uses the generic HTTP/Ollama adapter.'),
+              const SizedBox(height: 16),
+              ListTile(
+                leading: const Icon(Icons.image_outlined),
+                title: const Text('Model identity'),
+                subtitle: SelectableText(config['model_id']?.toString() ?? ''),
+              ),
+              ListTile(
+                leading: const Icon(Icons.memory_outlined),
+                title: const Text('Runtime'),
+                subtitle: const SelectableText('mlxgen_mlx'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.verified_user_outlined),
+                title: const Text('Pinned revision'),
+                subtitle: SelectableText(config['revision']?.toString() ?? ''),
+              ),
+              ListTile(
+                leading: const Icon(Icons.fingerprint_outlined),
+                title: const Text('Activation fingerprints'),
+                subtitle: SelectableText(
+                  '${config['runtime_fingerprint']?.toString() ?? ''} · ${config['model_fingerprint']?.toString() ?? ''}',
+                ),
+              ),
+              Text(provider['enabled'] == true
+                  ? 'Active Provider · generation/editing remains bound to verified MLX-Gen evidence.'
+                  : 'Disabled Provider · model files and existing Chat selections are unchanged.'),
+            ],
+          ),
+        );
+      });
+      return;
+    }
+    if (type == 'local') {
+      final config = provider['configuration'] is Map ? Map<String, dynamic>.from(provider['configuration'] as Map) : const <String, dynamic>{};
+      final gguf = config['model_kind'] == 'gguf';
+      setState(() {
+        currentView = SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  provider['display_name']?.toString() ?? 'Local AI Provider',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'This model is available in the provider selector above the main chat composer.',
+                ),
+                const SizedBox(height: 16),
+                ListTile(
+                  leading: const Icon(Icons.memory_outlined),
+                  title: Text(gguf ? 'Main GGUF model file' : 'Ollama model'),
+                  subtitle: SelectableText(
+                    gguf
+                        ? (config['model_path']?.toString() ?? 'Missing path')
+                        : (config['model_id']?.toString() ?? 'Missing model ID'),
+                  ),
+                ),
+                if (gguf && config['mmproj_path'] is String)
+                  ListTile(
+                    leading: const Icon(Icons.image_search_outlined),
+                    title: const Text('Separate mmproj vision sidecar'),
+                    subtitle: SelectableText(config['mmproj_path'] as String),
+                  ),
+              ],
+            ),
+          ),
+        );
+      });
+      return;
+    }
+    if (type != 'web' || endpoint is! String || endpoint.trim().isEmpty) {
+      setState(() => currentView = null);
+      return;
+    }
+
+    setState(() {
+      currentView = manager.buildView(
+        id,
+        endpoint,
+      );
+    });
+  }
+
+  Future<void> addProvider() async {
+    final data = await _showProviderDialog(context);
+    if (!mounted || data == null) return;
+    try {
+      await ProviderDefinitionService.create(
+        id: data['id']!,
+        displayName: data['display_name']!,
+        providerType: data['provider_type']!,
+        endpoint: data['endpoint'],
+      );
+      await loadProviders();
+      final created = _definition(data['id']!);
+      if (created != null) await selectProvider(created);
+    } catch (error) {
+      if (mounted) _showError(error.toString());
+    }
+  }
+
+  Future<void> editProvider(Map<String, dynamic> provider) async {
+    final data = await _showProviderDialog(context, initial: provider);
+    if (!mounted || data == null) return;
+    try {
+      await ProviderDefinitionService.update(
+        provider['id'] as String,
+        displayName: data['display_name'],
+        endpoint: data['endpoint'],
+      );
+      await loadProviders();
+    } catch (error) {
+      if (mounted) _showError(error.toString());
+    }
+  }
+
+  Future<void> toggleProvider(Map<String, dynamic> provider) async {
+    final id = provider['id'] as String;
+    try {
+      if (provider['provider_type'] == 'image_generation') {
+        await NativeInferenceService.setImageGenerationProviderEnabled(
+          providerId: id,
+          enabled: provider['enabled'] != true,
+        );
+        await loadProviders();
+        return;
+      }
+      await ProviderDefinitionService.setEnabled(
+        id,
+        provider['enabled'] != true,
+      );
+      await loadProviders();
+      if (provider['enabled'] == true && selected == id) {
+        await manager.disconnect(id);
+        if (mounted) setState(() => currentView = null);
+      }
+    } catch (error) {
+      if (mounted) _showError(error.toString());
+    }
+  }
+
+  Future<void> deleteProvider(Map<String, dynamic> provider) async {
+    final id = provider['id'] as String;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Remove provider?'),
+        content: Text(
+          'Remove "${provider['display_name']}" from configured providers? Existing execution history is preserved.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      if (provider['provider_type'] == 'image_generation') {
+        await NativeInferenceService.removeImageGenerationProvider(providerId: id);
+        if (!mounted) return;
+        setState(() {
+          if (selected == id) {
+            selected = null;
+            currentProvider = null;
+            currentView = null;
+          }
+        });
+        await loadProviders();
+        return;
+      }
+      await manager.disconnect(id);
+      await ProviderDefinitionService.delete(id);
+      if (!mounted) return;
+      setState(() {
+        if (selected == id) {
+          selected = null;
+          currentProvider = null;
+          currentView = null;
+        }
+      });
+      await loadProviders();
+    } catch (error) {
+      if (mounted) _showError(error.toString());
+    }
+  }
+
+  Future<void> runPrompt() async {
+    final provider = selected;
+    final prompt = promptController.text.trim();
+    final definition = provider == null ? null : _definition(provider);
+    final isLocal = definition?['provider_type'] == 'local';
+    if (provider == null ||
+        prompt.isEmpty ||
+        sending ||
+        definition?['enabled'] != true ||
+        (!isLocal && manager.status(provider) != ProviderRuntimeStatus.ready)) {
+      return;
+    }
+
+    setState(() {
+      sending = true;
+      requestStatus = isLocal ? 'running' : 'queued';
+      requestId = null;
+      requestResponse = '';
+      requestRuntimeDetails = null;
+      requestError = null;
+    });
+
+    try {
+      if (isLocal) {
+        final rawConfiguration = definition?['configuration'];
+        final configuration = rawConfiguration is Map
+            ? Map<String, dynamic>.from(rawConfiguration)
+            : <String, dynamic>{};
+        final modelKind = configuration['model_kind'];
+        final Map<String, dynamic> result;
+        if (modelKind == 'gguf') {
+          final modelPath = configuration['model_path'];
+          if (modelPath is! String || modelPath.trim().isEmpty) {
+            throw Exception('Local GGUF provider has no configured model path.');
+          }
+          // Read the persisted tuning at request time so settings saved in
+          // Local AI Setup are applied to every local GGUF generation.
+          final tuning = await NativeInferenceTuningSettingsStore().load();
+          result = await NativeInferenceService.generateWithLocalGGUF(
+            modelPath: modelPath,
+            prompt: prompt,
+            maxTokens: tuning.maxTokens,
+            threads: tuning.threads,
+            gpuLayers: tuning.effectiveGpuLayers,
+            contextSize: tuning.effectiveContextSize,
+          );
+        } else if (modelKind == 'ollama') {
+          final modelId = configuration['model_id'];
+          if (modelId is! String || modelId.trim().isEmpty) {
+            throw Exception('Local Ollama provider has no configured model ID.');
+          }
+          result = await NativeInferenceService.generateWithLocalOllama(
+            model: modelId,
+            prompt: prompt,
+          );
+        } else {
+          throw Exception('Unsupported local provider model kind.');
+        }
+        if (!mounted) return;
+        String? runtimeDetails;
+        if (modelKind == 'gguf') {
+          final applied = result['inference_settings'];
+          final maxTokens = result['max_tokens'];
+          if (applied is Map &&
+              applied['threads'] is int &&
+              applied['gpu_layers'] is int &&
+              applied['context_size'] is int &&
+              maxTokens is int) {
+            runtimeDetails =
+                'Backend reported: threads ${applied['threads']}, GPU layers ${applied['gpu_layers']}, context ${applied['context_size']}, max tokens $maxTokens.';
+          } else {
+            runtimeDetails =
+                'Backend did not return a complete effective-settings report for this GGUF request.';
+          }
+        }
+        setState(() {
+          requestStatus = 'completed';
+          requestResponse = result['response']?.toString() ?? '';
+          requestRuntimeDetails = runtimeDetails;
+          requestError = null;
+        });
+        return;
+      }
+
+      final queued = await ProviderService.sendPrompt(provider, prompt);
+      final id = queued['request_id'];
+      if (id is! String || id.isEmpty) {
+        throw Exception('Provider request did not return request_id');
+      }
+      if (!mounted) return;
+      setState(() {
+        requestId = id;
+        requestStatus = queued['status'] as String? ?? 'queued';
+      });
+      final completed = await ProviderService.waitForCompletion(id);
+      if (!mounted) return;
+      final status = completed['status'] as String? ?? 'failed';
+      final response = completed['response'];
+      setState(() {
+        requestStatus = status;
+        requestResponse = response?.toString() ?? '';
+        requestRuntimeDetails = null;
+        requestError = status == 'failed'
+            ? response?.toString() ?? 'Request failed'
+            : null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        requestStatus = 'failed';
+        requestRuntimeDetails = null;
+        requestError = error.toString();
+      });
+    } finally {
+      if (mounted) setState(() => sending = false);
+    }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _runtimeLabel(String id) {
+    switch (manager.status(id)) {
+      case ProviderRuntimeStatus.loading:
+        return 'Loading';
+      case ProviderRuntimeStatus.ready:
+        return 'Ready';
+      case ProviderRuntimeStatus.error:
+        return 'Error';
+      case ProviderRuntimeStatus.disconnected:
+        return 'Disconnected';
+      case ProviderRuntimeStatus.idle:
+        return 'Not opened';
+    }
+  }
+
+  Color _runtimeColor(String id) {
+    switch (manager.status(id)) {
+      case ProviderRuntimeStatus.ready:
+        return Colors.greenAccent;
+      case ProviderRuntimeStatus.error:
+        return Colors.redAccent;
+      case ProviderRuntimeStatus.loading:
+        return Colors.amberAccent;
+      default:
+        return Colors.white38;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MyAgentBackdrop(child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        title: const Text('Providers'),
+
+        leading: IconButton(
+          key: const ValueKey<String>('provider-panel-back-button'),
+          tooltip: 'Back',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.maybePop(context),
+        ),
+      ),
+      body: Row(
+        children: [
+          SizedBox(
+            width: 300,
+            child: Column(
+              children: [
+                const SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Providers',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: loadingProviders ? null : loadProviders,
+                        icon: const Icon(Icons.refresh),
+                      ),
+                      IconButton(
+                        tooltip: 'Add from bundled Web catalog',
+                        onPressed: loadingCatalog ? null : addWebProvider,
+                        icon: const Icon(Icons.apps_outlined),
+                      ),
+                      IconButton(
+                        key: const ValueKey<String>('add-local-ai-provider'),
+                        tooltip: 'Add Local AI Providers',
+                        onPressed: addLocalProvider,
+                        icon: const Icon(Icons.memory_outlined),
+                      ),
+                      IconButton(
+                        key: const ValueKey<String>('add-image-generation-provider'),
+                        tooltip: 'Add Image Generation Provider',
+                        onPressed: addImageGenerationProvider,
+                        icon: const Icon(Icons.image_outlined),
+                      ),
+                      IconButton(
+                        onPressed: addProvider,
+                        icon: const Icon(Icons.add),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(),
+                if (loadingProviders)
+                  const Expanded(
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (loadError != null)
+                  Expanded(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(loadError!, textAlign: TextAlign.center),
+                      ),
+                    ),
+                  )
+                else if (providers.isEmpty)
+                  const Expanded(
+                    child: Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Text(
+                          'No providers configured.\nUse + to add your first provider.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.white54),
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: providers.length,
+                      itemBuilder: (_, index) {
+                        final provider = providers[index];
+                        final id = provider['id'] as String;
+                        final active = selected == id;
+                        final configuration = provider['configuration'];
+                        final managedModel = configuration is Map &&
+                            configuration['managed_model'] == true;
+                        final managedSpecialties = configuration is Map &&
+                                configuration['detected_capabilities'] is List
+                            ? (configuration['detected_capabilities'] as List)
+                                .whereType<String>()
+                                .join(', ')
+                            : '';
+                        final auxiliaryGguf = provider['provider_type'] == 'local' &&
+                            configuration is Map &&
+                            configuration['model_kind'] == 'gguf' &&
+                            GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
+                              configuration['model_path']?.toString(),
+                            );
+                        return Material(
+                          color: active
+                              ? MyAgentTokens.surfaceRaised
+                              : Colors.transparent,
+                          child: ListTile(
+                            selected: active,
+                            leading: Icon(
+                              Icons.smart_toy_outlined,
+                              color: provider['enabled'] == true
+                                  ? Colors.white70
+                                  : Colors.white24,
+                            ),
+                            title: Text(provider['display_name'] as String),
+                            subtitle: Text(
+                              auxiliaryGguf
+                                  ? 'Auxiliary GGUF projector · not a chat model'
+                                  : managedModel
+                                      ? [
+                                          'Local model · discovered',
+                                          managedSpecialties.isEmpty
+                                              ? 'Specialty unknown'
+                                              : 'Specialty: $managedSpecialties',
+                                          'Runtime not verified',
+                                        ].join(' · ')
+                                      : [
+                                          '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
+                                          if (configuration is Map && configuration['mmproj_path'] is String)
+                                            'Vision sidecar · ${(configuration['mmproj_path'] as String).replaceAll(String.fromCharCode(92), '/').split('/').last}',
+                                        ].join(' · '),
+                              style: TextStyle(
+                                color: provider['provider_type'] == 'local'
+                                    ? (provider['enabled'] == true ? Colors.greenAccent : Colors.white24)
+                                    : _runtimeColor(id),
+                                fontSize: 11,
+                              ),
+                            ),
+                            onTap: provider['enabled'] == true && !auxiliaryGguf
+                                ? () => selectProvider(provider)
+                                : null,
+                            trailing: PopupMenuButton<String>(
+                              onSelected: (value) {
+                                if (value == 'edit') editProvider(provider);
+                                if (value == 'toggle') toggleProvider(provider);
+                                if (value == 'delete') deleteProvider(provider);
+                              },
+                              itemBuilder: (_) => [
+                                if (!managedModel)
+                                  const PopupMenuItem(
+                                    value: 'edit',
+                                    child: Text('Edit'),
+                                  ),
+                                if (!managedModel)
+                                  PopupMenuItem(
+                                    value: 'toggle',
+                                    child: Text(
+                                      provider['enabled'] == true
+                                          ? 'Disable'
+                                          : 'Enable',
+                                    ),
+                                  ),
+                                const PopupMenuItem(
+                                  value: 'delete',
+                                  child: Text('Remove'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const VerticalDivider(width: 1),
+          Expanded(child: _buildContent()),
+        ],
+      ),
+    ));
+  }
+
+  Widget _buildContent() {
+    final provider = selected == null ? null : _definition(selected!);
+    if (provider == null) {
+      return const Center(
+        child: Text(
+          'Select a configured provider',
+          style: TextStyle(color: Colors.white54),
+        ),
+      );
+    }
+    final type = provider['provider_type'];
+    final endpoint = provider['endpoint'];
+    if (type == 'image_generation') {
+      return currentView ?? const Center(
+        child: Text('Select an Image Generation Provider'),
+      );
+    }
+    if (type != 'web' && type != 'local') {
+      return Center(
+        child: Text(
+          'Runtime adapter for $type providers is not available in this slice.',
+          style: const TextStyle(color: Colors.white54),
+        ),
+      );
+    }
+    if (type == 'web' && (endpoint is! String || endpoint.trim().isEmpty)) {
+      return const Center(
+        child: Text(
+          'This Web provider has no valid endpoint configured.',
+          style: TextStyle(color: Colors.white54),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              SizedBox(
+                width: 180,
+                child: Text(
+                  provider['display_name'] as String,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey<String>('provider-capability-profile-button'),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => CapabilityProfileScreen(
+                        providerId: provider['id'] as String,
+                        providerName: provider['display_name'] as String,
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: const Text('Capability Profile'),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child:
+              currentView ?? const Center(child: CircularProgressIndicator()),
+        ),
+        _RequestLifecyclePanel(
+          provider: currentProvider,
+          controller: promptController,
+          status: requestStatus,
+          requestId: requestId,
+          response: requestResponse,
+          runtimeDetails: requestRuntimeDetails,
+          error: requestError,
+          sending: sending,
+          onSend: runPrompt,
+        ),
+      ],
+    );
+  }
+}
+
+Future<Map<String, String>?> _showProviderDialog(
+  BuildContext context, {
+  Map<String, dynamic>? initial,
+}) async {
+  final idController = TextEditingController(
+    text: initial?['id'] as String? ?? '',
+  );
+  final nameController = TextEditingController(
+    text: initial?['display_name'] as String? ?? '',
+  );
+  final endpointController = TextEditingController(
+    text: initial?['endpoint'] as String? ?? '',
+  );
+  var type = initial?['provider_type'] as String? ?? 'web';
+  final editing = initial != null;
+
+  final result = await showDialog<Map<String, String>>(
+    context: context,
+    builder: (_) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(editing ? 'Edit provider' : 'Add provider'),
+        content: SizedBox(
+          width: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: idController,
+                enabled: !editing,
+                decoration: const InputDecoration(labelText: 'Provider ID'),
+              ),
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(labelText: 'Display name'),
+              ),
+              DropdownButtonFormField<String>(
+                initialValue: type,
+                decoration: const InputDecoration(labelText: 'Type'),
+                items: const [
+                  DropdownMenuItem(value: 'web', child: Text('Web')),
+                  DropdownMenuItem(value: 'api', child: Text('API')),
+                  DropdownMenuItem(value: 'local', child: Text('Local model')),
+                  DropdownMenuItem(value: 'custom', child: Text('Custom')),
+                ],
+                onChanged: editing
+                    ? null
+                    : (value) => setState(() => type = value ?? 'web'),
+              ),
+              TextField(
+                controller: endpointController,
+                decoration: const InputDecoration(
+                  labelText: 'Endpoint / login URL',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final id = idController.text.trim();
+              final name = nameController.text.trim();
+              final endpoint = endpointController.text.trim();
+              if (id.isEmpty || name.isEmpty) return;
+              Navigator.pop(context, {
+                'id': id,
+                'display_name': name,
+                'provider_type': type,
+                'endpoint': endpoint,
+              });
+            },
+            child: Text(editing ? 'Save' : 'Add'),
+          ),
+        ],
+      ),
+    ),
+  );
+  idController.dispose();
+  nameController.dispose();
+  endpointController.dispose();
+  return result;
+}
+
+class _RequestLifecyclePanel extends StatelessWidget {
+  final String? provider;
+  final TextEditingController controller;
+  final String status;
+  final String? requestId;
+  final String response;
+  final String? runtimeDetails;
+  final String? error;
+  final bool sending;
+  final VoidCallback onSend;
+
+  const _RequestLifecyclePanel({
+    required this.provider,
+    required this.controller,
+    required this.status,
+    required this.requestId,
+    required this.response,
+    required this.runtimeDetails,
+    required this.error,
+    required this.sending,
+    required this.onSend,
+  });
+
+  Widget _text(String value) => Container(
+    constraints: const BoxConstraints(maxHeight: 140),
+    padding: const EdgeInsets.all(8),
+    decoration: BoxDecoration(
+      color: MyAgentTokens.surface,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: MyAgentTokens.border),
+    ),
+    child: SingleChildScrollView(child: SelectableText(value)),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: const BoxDecoration(
+      color: MyAgentTokens.sidebar,
+      border: Border(top: BorderSide(color: MyAgentTokens.border)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            const Text(
+              'Request lifecycle',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const Spacer(),
+            Text(status),
+          ],
+        ),
+        if (requestId != null)
+          Text(
+            'Request ID: $requestId',
+            style: const TextStyle(color: Colors.white38, fontSize: 11),
+          ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller,
+          minLines: 2,
+          maxLines: 4,
+          enabled: !sending && provider != null,
+          decoration: const InputDecoration(
+            hintText: 'Send a prompt to the selected provider...',
+            filled: true,
+            fillColor: MyAgentTokens.surface,
+            border: OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton.icon(
+            onPressed: sending || provider == null ? null : onSend,
+            icon: sending
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.send),
+            label: Text(sending ? 'Running...' : 'Run request'),
+          ),
+        ),
+        if (error != null) ...[const SizedBox(height: 8), _text(error!)],
+        if (runtimeDetails != null && status == 'completed') ...[
+          const SizedBox(height: 8),
+          const Text(
+            'Effective GGUF settings (Backend report)',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          _text(runtimeDetails!),
+        ],
+        if (response.isNotEmpty && status == 'completed') ...[
+          const SizedBox(height: 8),
+          const Text('Response', style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          _text(response),
+        ],
+      ],
+    ),
+  );
+}).hasMatch(model['revision'] as String))
+          .toList(growable: false);
+      if (!mounted) return;
+      if (models.isEmpty) {
+        _showError('No pinned, downloaded MLX image models are available.');
+        return;
+      }
+      final selectedModel = await showDialog<Map<String, dynamic>>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Add Image Generation Provider'),
+          content: SizedBox(
+            width: 440,
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                for (final model in models)
+                  ListTile(
+                    key: ValueKey<String>('image-provider-candidate-${model['model_id']}'),
+                    title: Text(model['display_name']?.toString() ?? model['repo_id'].toString()),
+                    subtitle: Text('MLX-Gen · pinned revision ${(model['revision'] as String).substring(0, 12)}'),
+                    onTap: () => Navigator.pop(dialogContext, model),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || selectedModel == null) return;
+      final activation = await NativeInferenceService.activateImageGenerationModel(
+        repoId: selectedModel['repo_id'] as String,
+        revision: selectedModel['revision'] as String,
+      );
+      if (!mounted) return;
+      final activationData = activation['activation'];
+      if (activationData is! Map ||
+          activationData['runtime_id'] != 'mlxgen_mlx' ||
+          activationData['capability_state'] != 'declared' ||
+          activation['generation_enabled'] != false ||
+          activation['model_loaded'] != false) {
+        throw StateError('MLX-Gen activation did not satisfy the declared-only lifecycle contract.');
+      }
+      await NativeInferenceService.addImageGenerationProvider(
+        modelId: selectedModel['model_id'] as String,
+        repoId: selectedModel['repo_id'] as String,
+        revision: selectedModel['revision'] as String,
+      );
+      await loadProviders();
+      _showError('Image Generation Provider added. Enable it after its first successful local generation verifies the runtime capability.');
+    } catch (error) {
+      if (mounted) _showError(error.toString());
+    }
+  }
+
   @override
   void dispose() {
     manager.removeListener(_onRuntimeChanged);
@@ -1029,6 +2021,25 @@ class _ProviderPanelState extends State<ProviderPanel> {
         return !(configuration is Map &&
             configuration['managed_model'] == true);
       }).toList(growable: false);
+      final imageProviders = await NativeInferenceService.listImageGenerationProviders();
+      loaded.addAll(imageProviders.map((provider) => {
+            'id': provider['provider_id'],
+            'display_name': provider['display_name'],
+            'provider_type': 'image_generation',
+            'endpoint': null,
+            'capabilities': const ['image-generation'],
+            'enabled': provider['enabled'],
+            'configuration': {
+              'managed_model': true,
+              'model_kind': 'mlx_image',
+              'runtime_id': provider['runtime_id'],
+              'model_id': provider['model_id'],
+              'repo_id': provider['repo_id'],
+              'revision': provider['revision'],
+              'runtime_fingerprint': provider['runtime_fingerprint'],
+              'model_fingerprint': provider['model_fingerprint'],
+            },
+          }));
       if (!mounted) return;
       setState(() {
         providers = loaded;
