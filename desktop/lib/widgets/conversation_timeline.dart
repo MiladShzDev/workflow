@@ -487,7 +487,7 @@ class _ConversationImageAssetCardState
                 child: Image.memory(
                   bytes,
                   key: ValueKey<String>(
-                    'conversation-generated-image-\${widget.assetId}',
+                    'conversation-generated-image-' + widget.assetId,
                   ),
                   fit: BoxFit.contain,
                   errorBuilder: (_, _, _) => const SizedBox(
@@ -510,7 +510,7 @@ class _ConversationImageAssetCardState
                       shape: const CircleBorder(),
                       child: IconButton(
                         key: ValueKey<String>(
-                          'save-generated-image-\${widget.assetId}',
+                          'save-generated-image-' + widget.assetId,
                         ),
                         tooltip: 'Save image as…',
                         onPressed: () => _saveToChosenPath(bytes),
