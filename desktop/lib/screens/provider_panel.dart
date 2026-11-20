@@ -400,7 +400,24 @@ class _ProviderPanelState extends State<ProviderPanel> {
     } catch (_) {
       // Image-generation inventory is optional when its runtime is unavailable.
     }
+    final uniqueInventoryModels = <String, Map<String, dynamic>>{};
     for (final model in inventoryOnlyModels) {
+      final path = model['path']?.toString().trim();
+      if (path == null || path.isEmpty) continue;
+      final existing = uniqueInventoryModels[path];
+      if (existing == null) {
+        uniqueInventoryModels[path] = model;
+      } else {
+        final capabilities = <String>{
+          if (existing['detected_capabilities'] is List)
+            ...(existing['detected_capabilities'] as List).whereType<String>(),
+          if (model['detected_capabilities'] is List)
+            ...(model['detected_capabilities'] as List).whereType<String>(),
+        };
+        existing['detected_capabilities'] = capabilities.toList();
+      }
+    }
+    for (final model in uniqueInventoryModels.values) {
       final modelId = model['model_id']?.toString().trim();
       final modelPath = model['path']?.toString().trim();
       if (modelId == null || modelId.isEmpty || modelPath == null || modelPath.isEmpty) {
