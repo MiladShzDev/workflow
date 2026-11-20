@@ -5,6 +5,7 @@ import 'dart:ui' show PointMode;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 
 import '../design_system/myagent_tokens.dart';
 import '../services/computer_use_operation_runner.dart';
@@ -78,6 +79,7 @@ class ConversationTimeline extends StatelessWidget {
     this.executingProposalIds = const {},
     this.cancellingProposalIds = const {},
     this.conversationId,
+    this.onEditUserMessage,
   });
 
   final List<Map<String, dynamic>> messages;
@@ -107,6 +109,8 @@ class ConversationTimeline extends StatelessWidget {
   final Set<String> executingProposalIds;
   final Set<String> cancellingProposalIds;
   final String? conversationId;
+  final Future<bool> Function(Map<String, dynamic>, int, String)?
+  onEditUserMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -378,6 +382,11 @@ class ConversationTimeline extends StatelessWidget {
                               ).textTheme.bodyMedium?.copyWith(height: 1.45),
                             ),
                           ),
+                          _ConversationMessageActions(
+                            key: ValueKey<String>('conversation-message-actions-$index'),
+                            text: displayText,
+                            textDirection: conversationTextDirection,
+                          ),
                         ],
                       ],
                     )
@@ -444,6 +453,23 @@ class ConversationTimeline extends StatelessWidget {
                               ).textTheme.bodyMedium?.copyWith(height: 1.45),
                             ),
                           ),
+                          _ConversationMessageActions(
+                            key: ValueKey<String>('conversation-message-actions-$index'),
+                            text: text,
+                            textDirection: conversationTextDirection,
+                            canEdit: isUser &&
+                                message['message_id'] is String &&
+                                onEditUserMessage != null,
+                            onEdit: isUser &&
+                                    message['message_id'] is String &&
+                                    onEditUserMessage != null
+                                ? (updatedText) => onEditUserMessage!(
+                                    message,
+                                    index,
+                                    updatedText,
+                                  )
+                                : null,
+                          ),
                       ],
                     ),
               ),
@@ -466,6 +492,161 @@ class ConversationTimeline extends StatelessWidget {
           }
           return messageWidget;
         },
+      ),
+    );
+  }
+}
+
+class _ConversationMessageActions extends StatefulWidget {
+  const _ConversationMessageActions({
+    super.key,
+    required this.text,
+    required this.textDirection,
+    this.canEdit = false,
+    this.onEdit,
+  });
+
+  final String text;
+  final TextDirection textDirection;
+  final bool canEdit;
+  final Future<bool> Function(String)? onEdit;
+
+  @override
+  State<_ConversationMessageActions> createState() =>
+      _ConversationMessageActionsState();
+}
+
+class _ConversationMessageActionsState
+    extends State<_ConversationMessageActions> {
+  late final TextEditingController _controller;
+  bool _editing = false;
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.text);
+  }
+
+  @override
+  void didUpdateWidget(covariant _ConversationMessageActions oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_editing && oldWidget.text != widget.text) {
+      _controller.text = widget.text;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('متن کپی شد'),
+        duration: Duration(seconds: 1),
+      ),
+    );
+  }
+
+  Future<void> _sendEdit() async {
+    final value = _controller.text.trim();
+    if (value.isEmpty || _sending || widget.onEdit == null) return;
+    setState(() => _sending = true);
+    final saved = await widget.onEdit!(value);
+    if (!mounted) return;
+    setState(() {
+      _sending = false;
+      if (saved) _editing = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_editing) {
+      return SizedBox(
+        key: const ValueKey<String>('conversation-inline-edit-editor'),
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: const ValueKey<String>('conversation-inline-edit-field'),
+              controller: _controller,
+              minLines: 2,
+              maxLines: 8,
+              textDirection: widget.textDirection,
+              enabled: !_sending,
+              decoration: const InputDecoration(
+                hintText: 'متن پیام را ویرایش کنید',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton.icon(
+                  key: const ValueKey<String>('conversation-inline-edit-cancel'),
+                  onPressed: _sending
+                      ? null
+                      : () => setState(() {
+                          _editing = false;
+                          _controller.text = widget.text;
+                        }),
+                  icon: const Icon(Icons.close_rounded, size: 16),
+                  label: const Text('لغو'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.icon(
+                  key: const ValueKey<String>('conversation-inline-edit-send'),
+                  onPressed: _sending || _controller.text.trim().isEmpty
+                      ? null
+                      : _sendEdit,
+                  icon: _sending
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.send_rounded, size: 16),
+                  label: const Text('ارسال'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Align(
+      alignment: widget.textDirection == TextDirection.rtl
+          ? Alignment.centerRight
+          : Alignment.centerLeft,
+      child: Wrap(
+        spacing: 4,
+        children: [
+          TextButton.icon(
+            key: const ValueKey<String>('conversation-message-copy'),
+            onPressed: _copy,
+            icon: const Icon(Icons.copy_rounded, size: 14),
+            label: const Text('کپی'),
+          ),
+          if (widget.canEdit)
+            TextButton.icon(
+              key: const ValueKey<String>('conversation-message-edit'),
+              onPressed: () => setState(() {
+                _controller.text = widget.text;
+                _editing = true;
+              }),
+              icon: const Icon(Icons.edit_outlined, size: 14),
+              label: const Text('ویرایش'),
+            ),
+        ],
       ),
     );
   }
