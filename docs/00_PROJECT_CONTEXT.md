@@ -6327,3 +6327,7 @@ The first Flutter validation surfaced a malformed placeholder-key interpolation 
 ### Image loading frame — state wiring correction
 
 Both `ConversationTimeline` instances inside `AgentHome` now consume the explicitly passed `activeImageGenerationRequestId` and `imageProgressLabel`. This corrects invalid references to `_imageProgressLabel` and `activeRequestId` that Flutter analyzer reported. Focused widget tests were reported as 20/20 passing on the prior checkout; formatter and analyzer remain pending against the corrected source.
+
+### Image generation loading frame — validation status
+
+Focused timeline tests passed 20/20 and the formatter check passed. Analyzer reported no errors or warnings, with three info-level `prefer_interpolation_to_compose_strings` lints remaining. Automated validation is complete; manual macOS visual acceptance remains pending.
