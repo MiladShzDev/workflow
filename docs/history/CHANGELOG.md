@@ -6,12 +6,13 @@
 
 - Attached the internal image-task handoff instruction to the ordinary local text-model inference prompt. Computer Use session registration remains unchanged. Corrected test envelope fixtures to use real line breaks. Commits: 2a6069f884edc8c8745b12a5eef4832df3dbb649 and 4262d83abf60b83a465407668cee569c0f7680ab. Local validation remains pending.
 
-## 2026-11-20 — Recover image-generation intent after text-model routing (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-20 — Recover image-generation intent after text-model routing (FOCUSED AUTOMATED VALIDATION PASS)
 
 - Expanded Persian generation intent to recognize delivery requests such as «یک تصویر ... به من بده», without treating generic «توضیح بده» requests as generation.
 - Added strict text-model handoff: only an exact internal envelope with an allowed image task and byte-for-byte original prompt may transfer to the exact image model already selected by the user. Intermediate text response is not shown; the original Chat turn is not duplicated.
 - No automatic model selection/substitution, cloud fallback, provider fan-out or retry. Computer Use and text-file disclosure are excluded; edit requires a valid source image.
-- Local formatter, focused tests, analyzer and real local-model E2E remain pending. See docs/protocols/MULTIMODAL_CHAT_CONTRACT.md Section 3.3.
+- Formatter check passed with 0 changed files; image-task policy tests passed **14/14**; related Chat model-router, Composer and Native Inference tests passed **98/98**; scoped analyzer reported `No issues found!`.
+- Real local-model marker compliance and end-to-end image generation/edit handoff remain pending. See docs/protocols/MULTIMODAL_CHAT_CONTRACT.md Section 3.3.
 
 ## 2026-11-20 — Conversation-wide RTL/LTR alignment focused validation PASS
 
