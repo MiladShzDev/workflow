@@ -1034,7 +1034,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
           .toList(growable: false);
       if (!mounted) return;
       if (models.isEmpty) {
-        _showError('No pinned, downloaded MLX image models are available.');
+        _showError('No unregistered, pinned MLX image models are available.');
         return;
       }
       final selectedModel = await showDialog<Map<String, dynamic>>(
