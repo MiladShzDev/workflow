@@ -594,14 +594,9 @@ class _ImageGenerationParticlePainter extends CustomPainter {
 
   static const int _hueBuckets = 24;
   static const int _depthBuckets = 3;
-  static const double _tau = math.pi * 2;
-  static const double _phi = 0.6180339887;
-  static const double _phi2 = 0.7548776662;
   static const double _cycleSeconds = 4.2;
   static const double _holdSeconds = 1.8;
   static const double _moveSeconds = 2.4;
-
-  static double _fraction(double value) => value - value.floorToDouble();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -610,7 +605,9 @@ class _ImageGenerationParticlePainter extends CustomPainter {
     final localTime = seconds - shapeIndex * _cycleSeconds;
     final progress = localTime < _holdSeconds
         ? 0.0
-        : ((localTime - _holdSeconds) / _moveSeconds).clamp(0.0, 1.0);
+        : ((localTime - _holdSeconds) / _moveSeconds)
+              .clamp(0.0, 1.0)
+              .toDouble();
     final rotationProgress = progress * 1.6;
     final shapeA = shapes[shapeIndex % shapes.length];
     final shapeB = shapes[(shapeIndex + 1) % shapes.length];
@@ -648,7 +645,7 @@ class _ImageGenerationParticlePainter extends CustomPainter {
 
     for (var i = 0; i < seeds.length; i++) {
       final seed = seeds[i];
-      final q = (rotationProgress - seed * 0.6).clamp(0.0, 1.0);
+      final q = (rotationProgress - seed * 0.6).clamp(0.0, 1.0).toDouble();
       final eased = q * q * (3 - 2 * q);
       final burst =
           1 + 0.35 * math.sin(math.pi * q) * (0.5 + seed);
@@ -670,12 +667,13 @@ class _ImageGenerationParticlePainter extends CustomPainter {
       final perspective = 3 / (3 - z2);
       final px = center.dx + x1 * perspective * projectionRadius;
       final py = center.dy + y1 * perspective * projectionRadius;
-      final depth = ((z2 + 1.2) / 2.4).clamp(0.0, 1.0);
+      final depth = ((z2 + 1.2) / 2.4).clamp(0.0, 1.0).toDouble();
       final hue = (200 + 160 * ((y1 + 1) / 2) + t * 14) % 360;
       final hueIndex = (hue / 360 * _hueBuckets).floor() % _hueBuckets;
       final depthIndex = (depth * _depthBuckets)
           .floor()
-          .clamp(0, _depthBuckets - 1);
+          .clamp(0, _depthBuckets - 1)
+          .toInt();
       buckets[hueIndex * _depthBuckets + depthIndex].add(
         Offset(px, py),
       );
