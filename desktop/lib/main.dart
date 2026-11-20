@@ -125,6 +125,7 @@ class _AgentShellState extends State<AgentShell> {
   bool conversationStarted = false;
   String? conversationError;
   int _conversationLoadGeneration = 0;
+  Future<String?>? _conversationCreation;
   final TextEditingController controller = TextEditingController();
   String? activeRequestId;
   TaskPollingCancellation? _activeTaskPollingCancellation;
@@ -296,14 +297,8 @@ class _AgentShellState extends State<AgentShell> {
     String? taskSelectionOverride,
   }) async {
     final prompt = (promptOverride ?? controller.text).trim();
-    final conversationId = activeConversationId;
+    var conversationId = activeConversationId;
     if (prompt.isEmpty || taskRunning) return;
-    if (conversationId == null || conversationId.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Create or select a conversation first.')),
-      );
-      return;
-    }
     final matchingModels = _imageModels.where(
       (model) => model['model_id'] == _selectedImageModelId,
     );
@@ -367,6 +362,15 @@ class _AgentShellState extends State<AgentShell> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
       );
+      return;
+    }
+    conversationId = await _ensureActiveConversation();
+    if (conversationId == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not start this chat. Please try again.')),
+        );
+      }
       return;
     }
     String? completedAssetId;
@@ -657,30 +661,14 @@ class _AgentShellState extends State<AgentShell> {
     final loaded = await TaskService.getConversations(limit: 50);
     if (!mounted) return;
     setState(() => conversations = List<Map<String, dynamic>>.of(loaded));
-    if (activeConversationId == null) await startNewChat(showError: false);
   }
 
   Future<void> startNewChat({bool showError = true}) async {
     if (_imageAbortTrigger != null) await cancelActiveTask();
-    final conversation = await TaskService.createConversation();
     if (!mounted) return;
-    if (conversation == null || conversation['conversation_id'] is! String) {
-      if (showError) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not create a new chat')),
-        );
-      }
-      return;
-    }
     setState(() {
-      activeConversationId = conversation['conversation_id'] as String;
+      activeConversationId = null;
       selectedChatProviderByTask.clear();
-      conversations = [
-        conversation,
-        ...conversations.where(
-          (item) => item['conversation_id'] != conversation['conversation_id'],
-        ),
-      ];
       conversationMessages = const [];
       computerUseProposals = const [];
       computerUseOperations = const [];
@@ -699,6 +687,40 @@ class _AgentShellState extends State<AgentShell> {
       _selectedImageSourceLabel = null;
       _selectedImageSourceBytes = null;
       controller.clear();
+    });
+  }
+
+  Future<String?> _ensureActiveConversation() {
+    final activeId = activeConversationId;
+    if (activeId != null && activeId.trim().isNotEmpty) {
+      return Future<String?>.value(activeId);
+    }
+    final pending = _conversationCreation;
+    if (pending != null) return pending;
+    final generation = _conversationLoadGeneration;
+    late final Future<String?> creation;
+    creation = () async {
+      final conversation = await TaskService.createConversation();
+      final id = conversation?['conversation_id'];
+      if (id is! String || id.trim().isEmpty) return null;
+      if (!mounted || generation != _conversationLoadGeneration) {
+        await TaskService.deleteConversation(id);
+        return null;
+      }
+      setState(() {
+        activeConversationId = id;
+        conversations = [
+          conversation,
+          ...conversations.where((item) => item['conversation_id'] != id),
+        ];
+      });
+      return id;
+    }();
+    _conversationCreation = creation;
+    return creation.whenComplete(() {
+      if (identical(_conversationCreation, creation)) {
+        _conversationCreation = null;
+      }
     });
   }
 
@@ -2028,7 +2050,7 @@ class _AgentShellState extends State<AgentShell> {
     final text = controller.text.trim();
     final attachment = _pendingChatAttachment;
     if ((text.isEmpty && attachment == null) || taskRunning) return;
-    final submittedConversationId = activeConversationId;
+    var submittedConversationId = activeConversationId;
     final computerUseEnabled = _computerUseEnabled;
     final priorSourceImageMessage =
         ChatImageTaskPolicy.latestUserImageMessage(conversationMessages);
@@ -2153,8 +2175,7 @@ class _AgentShellState extends State<AgentShell> {
     if (computerUseEnabled && selectedProvider['provider_type'] == 'api') {
       final providerId = selectedProvider['id']?.toString() ?? '';
       final modelId = _apiProviderModelId(selectedProvider);
-      if (submittedConversationId == null ||
-          modelId == null ||
+      if (modelId == null ||
           !_apiVisionProviderModels.contains('$providerId::$modelId')) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -2165,6 +2186,15 @@ class _AgentShellState extends State<AgentShell> {
         );
         return;
       }
+    }
+    submittedConversationId = await _ensureActiveConversation();
+    if (submittedConversationId == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not start this chat. Please try again.')),
+        );
+      }
+      return;
     }
     setState(() {
       conversationStarted = true;
