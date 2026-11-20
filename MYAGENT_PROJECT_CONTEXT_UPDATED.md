@@ -1,3 +1,7 @@
+## 2026-11-20 — Source-less edit handoff guard (VALIDATION PENDING)
+
+- Structured edit handoff without an available source image now returns a source-image prompt rather than exposing the internal control envelope. Commit: 2e3a265dc1af89e5b8c0f0e4a73c676b99a4287d. Validation pending.
+
 ## 2026-11-20 — Image handoff prompt and regression fixture correction (VALIDATION PENDING)
 
 - The strict image-task handoff instruction is now attached to the ordinary local Chat inference request; Computer Use prompt/session handling is unchanged.
