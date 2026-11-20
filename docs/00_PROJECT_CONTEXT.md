@@ -1,3 +1,10 @@
+## 2026-11-20 — MLX image-generation RAM admission threshold removed (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Removed the fixed 8 GiB available-RAM gate from MLX-Gen activation, generation and editing. Available RAM remains diagnostic telemetry only.
+- Retained Apple Silicon/Metal, pinned runtime/model integrity, capability, concurrency, dimensions, timeout, cancellation and cleanup controls. Runtime OOM remains possible on memory-constrained devices.
+- Source commit: d5430797e8fff15d0519b0be16d491326a1ef9dc. Contract: 52141da4b9a2502536a7b60ff30e46ee5efc7e08. Local Backend validation and real generation are pending; see `docs/history/VALIDATION_LOG.md`.
+
+
 ## 2026-11-20 — Image-generation prompt intent precedence (FOCUSED VALIDATION PASS)
 
 - Fixed a Chat routing regression where `make a car picture` was classified as image editing due to an overly broad `make ... picture` edit pattern.
