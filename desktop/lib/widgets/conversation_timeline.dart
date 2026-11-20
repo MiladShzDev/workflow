@@ -450,7 +450,7 @@ class _ImageGenerationPlaceholderState
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = math.min(420.0, constraints.maxWidth);
+        final width = math.min(420.0, constraints.maxWidth).toDouble();
         final radius = BorderRadius.circular(18);
         return Semantics(
           label: 'Generating image',
@@ -919,7 +919,7 @@ class _ConversationImageAssetCardState
         final bytes = snapshot.data!;
         return LayoutBuilder(
           builder: (context, constraints) {
-            final frameWidth = math.min(420.0, constraints.maxWidth);
+            final frameWidth = math.min(420.0, constraints.maxWidth).toDouble();
             final radius = BorderRadius.circular(18);
             return MouseRegion(
               onEnter: (_) {
