@@ -335,3 +335,11 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - Corrected both timeline call sites to use the explicit `AgentHome` inputs `activeImageGenerationRequestId` and `imageProgressLabel`. Verified from the latest fetched source that there are zero remaining `imageGenerationProgress: _imageProgressLabel` or `imageGenerationRequestId: activeRequestId` references within `AgentHome`.
 - Fix commit: `d0df4a063f6c070a94ba17cc7debdd76c3e1da8a`.
 - Validation status remains PENDING. Re-run formatter, focused widget tests and analyzer after updating the actual checkout to latest `origin/main`.
+
+### Image generation loading frame — focused automated validation
+
+- User validated the corrected `origin/main` worktree at commit `58144e76ad89a63b9e903732a37121ecbe21615a` (the local `origin/main` tracking-ref update reported a lock mismatch, but `git worktree add ... origin/main` successfully checked out the fetched commit).
+- `flutter test test/widgets/conversation_timeline_test.dart`: **20/20 passed**.
+- `dart format` applied formatting to the three targeted files; the subsequent `dart format --output=none --set-exit-if-changed ...` reported **0 changed**. Initial package-resolution warnings disappeared after Flutter resolved dependencies.
+- `flutter analyze lib/main.dart lib/widgets/conversation_timeline.dart`: no errors or warnings; **3 info-level `prefer_interpolation_to_compose_strings` lints** remain in `conversation_timeline.dart` at lines 971, 991 and 1587.
+- Automated validation: **PASS with 3 non-blocking info lints**. Manual macOS visual acceptance of animation timing, theme appearance, and same-frame image replacement remains pending.
