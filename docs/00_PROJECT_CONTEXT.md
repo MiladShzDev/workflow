@@ -6267,3 +6267,8 @@ The developer's latest run on `d89b6266f` found a test compilation error because
 
 - Generate/Edit now read the shared MAX_IMAGE_BYTES limit from agent.inference.image_input rather than a nonexistent ChatAssetManager class attribute. Existing size limit and WebP fallback are unchanged.
 - Source commit: 53e971f84ac9f060ebfa80e209f6764ddbc302a. Focused local validation and real generation retry are pending; see docs/history/VALIDATION_LOG.md.
+
+## 2026-11-20 — MLX image output-size correction focused validation
+
+- Focused Backend suite: 35/35 tests PASS; targeted compileall emitted no errors; targeted Ruff returned All checks passed! after source commit 53e971f84ac9f060ebfa80e209f6764ddbc302a.
+- Live runtime verification remains pending: the attempted Backend launch lacked MYAGENT_LOCAL_CLIENT_TOKEN in its shell and exited with local_client_auth_unavailable. See docs/history/VALIDATION_LOG.md.
