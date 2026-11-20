@@ -17,6 +17,33 @@ void main() {
       },
     );
 
+    test(
+      'classifies noun-qualified make-picture prompts as generation even with prior images',
+      () {
+        expect(
+          ChatImageTaskPolicy.classifyPrompt(
+            'make a car picture',
+            hasSourceImage: true,
+          ),
+          'generate',
+        );
+        expect(
+          ChatImageTaskPolicy.classifyPrompt(
+            'Create an image of a car',
+            hasSourceImage: true,
+          ),
+          'generate',
+        );
+        expect(
+          ChatImageTaskPolicy.classifyPrompt(
+            'Draw a red sports car picture',
+            hasSourceImage: true,
+          ),
+          'generate',
+        );
+      },
+    );
+
     test('classifies image edits only when the prompt requests an edit', () {
       expect(
         ChatImageTaskPolicy.classifyPrompt(
