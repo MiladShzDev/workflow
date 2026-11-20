@@ -1,3 +1,11 @@
+## 2026-11-20 — Conversation-wide RTL/LTR alignment (VALIDATION PENDING)
+
+- Desktop timeline now infers one direction from user-authored conversation text, using Arabic-script versus Latin-script letter counts; assistant text is fallback when no user text exists. Ties default to LTR.
+- All user/assistant text bubbles, user image attachments and generated assistant images use the same side and text direction. Image-generation placeholder remains centered.
+- Added Persian RTL and English LTR Widget regression tests.
+- Source commits: `7b9892c03800a069167f4977ce88b69b2a36f99e`, `96b3cdf42c87fc3eb142c10691b07d0286ceaca9`, `fc1c37cbd09b98b8bd4097e6164c7ca54b55e052`, `a35eab3765dd9c08e909ddc79ccce23fc0c6ff70`; test commit: `e8113042316ac0cdd417d1b740881f2dcf0211d1`.
+- Formatter, focused Widget tests and analyzer have not yet been run by the user. **No validation PASS is claimed.**
+
 ## 2026-11-20 — Particle animation formatting and focused tests (PASS)
 
 - In isolated worktree `/tmp/myagent-image-particle-validation-20261120c`, `dart format` formatted both target Dart files.
