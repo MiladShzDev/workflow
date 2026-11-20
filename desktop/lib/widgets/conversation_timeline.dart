@@ -437,6 +437,7 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
   static const double _tau = math.pi * 2;
   static const double _phi = 0.6180339887;
   static const double _phi2 = 0.7548776662;
+  static const double _cycleSeconds = 4.2;
 
   late final List<Float32List> _shapes;
   late final Float32List _seeds;
