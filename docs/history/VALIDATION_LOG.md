@@ -1,3 +1,10 @@
+## 2026-11-20 — Local model inventory correction validation (FAIL; source fix committed, rerun pending)
+
+- Developer pulled `main` through `62c414671` and ran the focused Backend command covering `test_local_model_provider_sync`, `test_local_model_package_api`, `test_local_image_folder`, `test_image_generation_api`, `test_native_inference_api` and `test_provider_definition_api`.
+- Exact result: **86 tests run, 85 passed, 1 errored**. The failing test was `test_imports_package_and_lists_it_without_enabling_generation`; the package inventory row omitted `detected_capabilities` because the annotation helper required `model_id`, while imported package rows carry `package_id`. The helper now accepts the package identity field without adding a Provider identifier or registering a Provider.
+- Targeted `compileall` completed without reported errors. Targeted Ruff reported one `I001` import-order/spacing finding in `local_model_provider_sync.py`; the extra import-section blank line was removed in the same correction.
+- Correction source commit: `9110ea80424ae6c750c056a355b69dd343086838`. The Backend test suite and Ruff must be rerun after pulling this commit. **Current batch status remains FAIL / rerun pending; no PASS is claimed.**
+
 ## 2026-11-19 — Unified local-model inventory validation follow-up (FAIL; narrow corrections committed, rerun pending)
 
 - Developer-reported focused Backend suite ran **86 tests: 85 passed, 1 failed**. The sole failure compared a macOS temporary-folder path lexically (/var/... vs /private/var/...). The API intentionally resolves the model path for stable provider identity; the regression now compares Path(...).resolve() values instead. Test correction: 693b63766d3d3a7e8acebb2b728a5c06bf9d8fa7.
