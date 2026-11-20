@@ -102,7 +102,7 @@ The envelope is internal routing metadata, not a user-facing answer. Do not emit
     String response, {
     required String originalPrompt,
   }) {
-    final lines = response.trim().split(RegExp(r'\\r?\\n'));
+    final lines = response.trim().split(RegExp(r'\r?\n'));
     if (lines.length != 3 ||
         lines.first != 'MYAGENT_IMAGE_TASK_BEGIN' ||
         lines.last != 'MYAGENT_IMAGE_TASK_END') {
