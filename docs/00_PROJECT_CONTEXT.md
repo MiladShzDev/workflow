@@ -1,3 +1,9 @@
+## 2026-11-20 — Inline Chat message editing and regeneration
+
+- Copy is available under user and assistant text. User messages can be edited in place using an inline editor, without using the Composer.
+- Sending an edit atomically removes the selected message and all later transcript turns, then re-submits the edited prompt through the existing model-routing path so the response is regenerated from the retained prefix.
+- Attachment-backed messages and Computer Use-linked transcript ranges are guarded; separate asset and Computer Use persistence is not deleted. Validation is pending; see the conversation lifecycle contract and validation log.
+
 ## 2026-11-20 — Source-less image-edit handoff guard (VALIDATION PENDING)
 
 - Reject edit handoff without a valid source image and show clear source-image guidance. Commit: 2e3a265dc1af89e5b8c0f0e4a73c676b99a4287d. Validation pending.
