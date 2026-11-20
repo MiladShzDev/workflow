@@ -1187,3 +1187,11 @@
 - Focused `provider_panel_dynamic_test.dart` rerun after formatting passed **10/10 tests**. The formatter check-only pass had already confirmed 3 files, 0 changes.
 - The developer's targeted Git status/diff output showed no pending changes in the three formatted Desktop source/test files. Numerous unrelated generated Backend data/request files, a modified Xcode scheme and untracked data directories remain local and were deliberately left untouched.
 - Analyzer still reports 2 warnings and 15 infos; full Desktop suite, macOS visual QA and real FLUX runtime acceptance remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-20 — Correct local Provider registration flow
+
+- Removed automatic ProviderRegistry writes from GGUF, generic package/folder and MLX image inventory discovery. Backend now annotates task specialties only; it does not generate Provider IDs or register Providers during discovery.
+- Provider-definition listing hides legacy auto-discovered managed-model metadata, while existing API guards continue to reject generic enable/edit of those legacy records.
+- Providers → Add Local AI Providers now merges package/direct-folder and downloaded MLX image inventories with existing GGUF/Ollama candidates. Known capabilities determine specialty; unknown models appear in an explicit Unclassified group. Unsupported runtime candidates are visible but not addable as executable Providers.
+- Added backend and Flutter regression source for no automatic registration and inventory-only specialty presentation. Local validation is pending; no PASS is claimed. See ADR-091 and VALIDATION_LOG.md.
