@@ -1,3 +1,11 @@
+## 2026-11-20 — Local package specialty annotation correction (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Imported package inventory rows are now annotated using their `package_id` identity, while copied folders continue using `model_id`. This restores `detected_capabilities` for package entries without creating Providers or enabling inference.
+- Developer validation on the preceding source reported 85/86 focused Backend tests passing, one missing-`detected_capabilities` error, successful targeted `compileall`, and one Ruff `I001` finding. Both source issues were corrected in commit `9110ea80424ae6c750c056a355b69dd343086838`; local rerun is pending.
+- See `docs/history/VALIDATION_LOG.md`. Runtime activation and real model inference remain independently unverified.
+
+---
+
 ## 2026-11-19 — Unified local-model validation follow-up (corrections committed; rerun pending)
 
 - Developer-reported initial focused Backend suite: 85/86 tests passed; the one failure was a lexical /var vs canonical /private/var path comparison. Regression now compares resolved paths.
