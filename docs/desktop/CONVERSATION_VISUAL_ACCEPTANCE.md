@@ -1,3 +1,10 @@
+## 2026-11-20 — Ephemeral New Chat until first submitted operation (SOURCE COMMITTED; VALIDATION PENDING)
+
+- App startup and New Chat now show an in-memory draft without creating a Backend conversation or adding a History row. The first valid submitted prompt creates the conversation lazily.
+- Attachment selection and model assignment alone do not create History entries. Existing empty Backend records are hidden, not deleted.
+- Source commits: Desktop `d1aaef53c33759bf029d2ed0a1e065ea5842889d`, lifecycle cleanup `640b866119aaae5e77fe445750087b7c9d466493`; Backend history filter `29b7a7aacda33922d618a6fc8fba049ba9eede54`; store regression test `5e0f8237457b119ee78c8b5ea1f7253eb83f9857`.
+- Manual acceptance: launch app and verify History is unchanged; click New Chat and verify no row appears; select/remove an attachment without sending and verify no row appears; submit a valid prompt and verify exactly one row appears and subsequent turns reuse it. Local validation and macOS visual QA are pending.
+
 ## 2026-11-19 — Show Chat model-chip close action only on hover
 
 - Removed the inline close icon from the selected-model chip layout. The remove control now appears as a compact elevated close button over the chip's upper-right corner only while the pointer hovers over that chip; it disappears on pointer exit.
