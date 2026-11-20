@@ -224,13 +224,20 @@ void main() {
         const ValueKey<String>('image-generation-loading-frame'),
       );
       expect(frame, findsOneWidget);
-      expect(tester.getSize(frame), const Size(420, 420));
+      expect(tester.getSize(frame), const Size(380, 380));
+      final timeline = find.byKey(
+        const ValueKey<String>('conversation-timeline'),
+      );
+      expect(
+        tester.getRect(frame).center.dx,
+        closeTo(tester.getRect(timeline).center.dx, 0.5),
+      );
       expect(find.text('Crafting your image'), findsNothing);
       expect(find.text('LOCAL GENERATION'), findsNothing);
       expect(find.text('Generating a new image locally…'), findsNothing);
       expect(
         find.byKey(
-          const ValueKey<String>('image-generation-glass-light'),
+          const ValueKey<String>('image-generation-particle-field'),
         ),
         findsOneWidget,
       );
@@ -269,13 +276,15 @@ void main() {
         const ValueKey<String>('conversation-generated-image-$assetId'),
       );
       expect(generatedImage, findsOneWidget);
-      expect(
-        tester.getSize(
-          find.byKey(
-            const ValueKey<String>('conversation-generated-image-frame-$assetId'),
-          ),
+      final generatedFrame = find.byKey(
+        const ValueKey<String>(
+          'conversation-generated-image-frame-$assetId',
         ),
-        const Size(420, 420),
+      );
+      expect(tester.getSize(generatedFrame), const Size(380, 380));
+      expect(
+        tester.getRect(generatedFrame).left,
+        closeTo(tester.getRect(timeline).left + 12, 0.5),
       );
     },
   );
