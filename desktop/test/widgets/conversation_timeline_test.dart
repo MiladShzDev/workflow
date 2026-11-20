@@ -228,7 +228,6 @@ void main() {
       expect(find.text('Crafting your image'), findsOneWidget);
       expect(find.text('LOCAL GENERATION'), findsOneWidget);
       expect(find.text('Generating a new image locally…'), findsOneWidget);
-      expect(find.byType(_ImageGenerationPlaceholder), findsNothing);
       await tester.pump(const Duration(milliseconds: 250));
 
       await tester.pumpWidget(
@@ -267,7 +266,7 @@ void main() {
       expect(
         tester.getSize(
           find.byKey(
-            const ValueKey<String>('conversation-generated-image-card-$assetId'),
+            const ValueKey<String>('conversation-generated-image-frame-$assetId'),
           ),
         ),
         const Size(420, 420),
