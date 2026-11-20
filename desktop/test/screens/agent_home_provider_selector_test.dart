@@ -43,6 +43,22 @@ void main() {
       );
 
       expect(find.text('sample.pdf'), findsOneWidget);
+      final inputSurface = find.byKey(
+        const ValueKey<String>('chat-composer-input-surface'),
+      );
+      final attachment = find.byKey(
+        const ValueKey<String>('chat-pending-attachment'),
+      );
+      final promptField = find.byType(TextField).first;
+      expect(
+        find.descendant(of: inputSurface, matching: attachment),
+        findsOneWidget,
+      );
+      expect(
+        tester.getRect(attachment).bottom,
+        lessThan(tester.getRect(promptField).top),
+      );
+      expect(promptField, findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('chat-attachment-picker')),
         findsOneWidget,
@@ -67,7 +83,7 @@ void main() {
   );
 
   testWidgets('image attachment preview is square and reveals a remove button on hover', (tester) async {
-    final controller = TextEditingController();
+    final controller = TextEditingController(text: 'Keep writing here');
     addTearDown(controller.dispose);
     var clearCalls = 0;
     final imageBytes = base64Decode(
@@ -104,6 +120,22 @@ void main() {
     );
     expect(preview, findsOneWidget);
     expect(tester.getSize(preview), const Size(104, 104));
+    final inputSurface = find.byKey(
+      const ValueKey<String>('chat-composer-input-surface'),
+    );
+    final attachment = find.byKey(
+      const ValueKey<String>('chat-pending-attachment'),
+    );
+    final promptField = find.byType(TextField).first;
+    expect(
+      find.descendant(of: inputSurface, matching: attachment),
+      findsOneWidget,
+    );
+    expect(
+      tester.getRect(attachment).bottom,
+      lessThan(tester.getRect(promptField).top),
+    );
+    expect(controller.text, 'Keep writing here');
     expect(
       find.byKey(const ValueKey<String>('chat-image-attachment-remove')),
       findsNothing,
