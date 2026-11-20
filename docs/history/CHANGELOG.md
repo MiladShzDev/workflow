@@ -266,3 +266,8 @@
 ### Image generation loading frame — automated validation result
 
 - Focused timeline widget tests passed **20/20** and the Dart formatting check passed (0 changed files after formatting). Flutter analysis reports no errors or warnings; three non-blocking info-level interpolation lints remain. Manual macOS visual acceptance remains pending.
+
+## 2026-11-20 — Simplify image-generation loading animation
+
+- Replaced the busy orbital/scanning animation with one softly blurred, theme-colored light drifting in randomized directions beneath a semi-transparent frosted-glass surface. Movement uses smooth easing and randomized medium-duration travel segments (4.6–6.8 seconds). Existing frame geometry, result replacement and Save-on-hover remain unchanged.
+- Source commit: `91d4fec2ec2a94bc92ddf967c7b697687a818c32`; focused regression commit: `2492930a8377191e325e46b2c5cb2a1c50dd17b9`. Local validation and macOS visual acceptance pending.
