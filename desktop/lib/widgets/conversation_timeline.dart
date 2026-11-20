@@ -583,6 +583,256 @@ class _ImageGenerationGlassLightPainter extends CustomPainter {
       oldDelegate.alignment != alignment;
 }
 
+class _ConversationImageAssetCard extends StatefulWidget {
+  const _ConversationImageAssetCard({
+    super.key,
+    required this.assetId,
+    required this.requestId,
+    required this.conversationId,
+    required this.initialBytes,
+  });
+
+  final String assetId;
+  final String? requestId;
+  final String? conversationId;
+  final Uint8List? initialBytes;
+
+  @override
+  State<_ConversationImageAssetCard> createState() =>
+      _ConversationImageAssetCardState();
+}
+
+class _ConversationImageAssetCardState
+    extends State<_ConversationImageAssetCard> {
+  late Future<Uint8List> _bytesFuture;
+  bool _isHovering = false;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ConversationImageAssetCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.assetId != widget.assetId ||
+        oldWidget.requestId != widget.requestId ||
+        oldWidget.initialBytes != widget.initialBytes) {
+      _refresh();
+    }
+  }
+
+  void _refresh() {
+    final requestId = widget.requestId;
+    final conversationId = requestId == null ? null : widget.conversationId;
+    final initialBytes = widget.initialBytes;
+    _bytesFuture = initialBytes != null
+        ? Future<Uint8List>.value(initialBytes)
+        : ChatImageAssetService.getBytes(
+            assetId: widget.assetId,
+            requestId: requestId,
+            conversationId: conversationId,
+          );
+  }
+
+  String? _imageExtension(Uint8List bytes) {
+    if (bytes.length >= 8 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4e &&
+        bytes[3] == 0x47 &&
+        bytes[4] == 0x0d &&
+        bytes[5] == 0x0a &&
+        bytes[6] == 0x1a &&
+        bytes[7] == 0x0a) {
+      return 'png';
+    }
+    if (bytes.length >= 3 &&
+        bytes[0] == 0xff &&
+        bytes[1] == 0xd8 &&
+        bytes[2] == 0xff) {
+      return 'jpg';
+    }
+    if (bytes.length >= 12 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x57 &&
+        bytes[9] == 0x45 &&
+        bytes[10] == 0x42 &&
+        bytes[11] == 0x50) {
+      return 'webp';
+    }
+    return null;
+  }
+
+  Future<void> _saveToChosenPath(Uint8List bytes) async {
+    if (_isSaving) return;
+    final extension = _imageExtension(bytes);
+    if (extension == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('The generated image format is unsupported.'),
+        ),
+      );
+      return;
+    }
+    setState(() => _isSaving = true);
+    try {
+      final path = await FilePicker.saveFile(
+        dialogTitle: 'Save generated image',
+        fileName: 'myagent-generated-image.$extension',
+        type: FileType.custom,
+        allowedExtensions: [extension],
+        bytes: bytes,
+      );
+      if (!mounted || path == null) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Image saved successfully.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save image: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Uint8List>(
+      future: _bytesFuture,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Container(
+            key: const ValueKey<String>(
+              'conversation-generated-image-unavailable',
+            ),
+            width: 320,
+            height: 120,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: MyAgentTokens.surfaceInset,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Text(
+              'Image is unavailable. It may have expired before being saved.',
+              textAlign: TextAlign.center,
+            ),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const SizedBox(
+            width: 320,
+            height: 180,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final bytes = snapshot.data!;
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final frameWidth = math.min(420.0, constraints.maxWidth).toDouble();
+            final radius = BorderRadius.circular(18);
+            return MouseRegion(
+              onEnter: (_) {
+                if (!_isHovering) setState(() => _isHovering = true);
+              },
+              onExit: (_) {
+                if (_isHovering) setState(() => _isHovering = false);
+              },
+              child: SizedBox(
+                key: ValueKey<String>(
+                  'conversation-generated-image-frame-${widget.assetId}',
+                ),
+                width: frameWidth,
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: MyAgentTokens.surfaceInset,
+                      border: Border.all(
+                        color: MyAgentTokens.glassFrame,
+                        width: 1.2,
+                      ),
+                      borderRadius: radius,
+                      boxShadow: [
+                        BoxShadow(
+                          color: MyAgentTokens.primary.withValues(alpha: 0.08),
+                          blurRadius: 28,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: radius,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        alignment: Alignment.topRight,
+                        children: [
+                          Image.memory(
+                            bytes,
+                            key: ValueKey<String>(
+                              'conversation-generated-image-' + widget.assetId,
+                            ),
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const Center(
+                              child: Icon(Icons.broken_image_outlined),
+                            ),
+                          ),
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: AnimatedOpacity(
+                              opacity: _isHovering ? 1 : 0,
+                              duration: const Duration(milliseconds: 140),
+                              child: IgnorePointer(
+                                ignoring: !_isHovering || _isSaving,
+                                child: Material(
+                                  color: Colors.black.withValues(alpha: 0.68),
+                                  shape: const CircleBorder(),
+                                  child: IconButton(
+                                    key: ValueKey<String>(
+                                      'save-generated-image-' + widget.assetId,
+                                    ),
+                                    tooltip: 'Save image as…',
+                                    onPressed: () => _saveToChosenPath(bytes),
+                                    icon: _isSaving
+                                        ? const SizedBox(
+                                            width: 18,
+                                            height: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : const Icon(
+                                            Icons.save_alt_rounded,
+                                            color: Colors.white,
+                                          ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
 class _ComputerUseOperationCard extends StatefulWidget {
   const _ComputerUseOperationCard({
     required this.operation,
