@@ -1,3 +1,9 @@
+## 2026-11-20 — Lazy Chat conversation persistence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- App startup and New Chat now use an ephemeral in-memory draft; no empty conversation is created until the first valid user submission. Attachment selection alone does not persist History.
+- Backend History excludes empty records without deleting legacy files. Desktop/Backend local validation and macOS lifecycle verification remain pending. See ADR-091, `docs/protocols/CHAT_CONVERSATION_LIFECYCLE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+- Desktop commits: `d1aaef53c33759bf029d2ed0a1e065ea5842889d`, `640b866119aaae5e77fe445750087b7c9d466493`; Backend commit: `29b7a7aacda33922d618a6fc8fba049ba9eede54`; store test commit: `5e0f8237457b119ee78c8b5ea1f7253eb83f9857`.
+
 ## 2026-11-20 — Attachment/prompt adjacency test correction (RERUN PENDING)
 
 - Corrected the attachment placement Widget test to allow adjacent attachment and prompt layout bounds to touch; containment in the black prompt input surface remains explicitly tested.
