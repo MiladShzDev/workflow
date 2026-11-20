@@ -1,3 +1,12 @@
+## 2026-11-20 — Chat image-generation intent regression validation PASS (FOCUSED)
+
+- Fixed the overly broad edit-intent pattern that interpreted `make a car picture` as an edit request. Noun-qualified generation prompts now resolve to `generate`, even if a prior user image exists in the conversation; explicit edits and contextual follow-up edits remain supported.
+- Developer-local Desktop validation: policy tests **12/12 PASS**; combined four-target Flutter suite **110/110 PASS**; scoped analyzer **No issues found!**.
+- Source commits: classifier `a42a3b7bc0559be463ef69027c9fe2d203fda125`; regression tests `dcc80397b6697b4ce191055f22e6bb4878c9b396`.
+- This is focused routing validation only. Actual MLX-Gen/FLUX activation, real generation/editing, asset save/reload and macOS visual QA remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-20 — Chat image-edit intent and source-image continuity validation PASS (FOCUSED)
 
 - Chat now classifies named-object color changes (such as `change color M to gold`) as image-edit intent and can reuse the latest valid user-provided image from the conversation when a follow-up prompt omits a new attachment.
