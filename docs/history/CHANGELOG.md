@@ -194,3 +194,8 @@
 - Fixed Generate and Edit to use the canonical MAX_IMAGE_BYTES constant from agent.inference.image_input instead of a nonexistent ChatAssetManager class attribute.
 - Existing byte-limit enforcement, WebP fallback and ChatAssetManager quotas are unchanged.
 - Source commit: 53e971f84ac9f060ebfa80e209f6764ddbc302a. Focused local validation and real generation retry are pending.
+
+## 2026-11-20 — MLX image output-size correction focused validation
+
+- Developer-reported focused Backend suite passed 35/35 tests; targeted compileall completed without reported errors and Ruff returned All checks passed! after source commit 53e971f84ac9f060ebfa80e209f6764ddbc302a.
+- Live Backend startup was blocked because MYAGENT_LOCAL_CLIENT_TOKEN was absent from the launch shell. Real MLX-Gen generation and asset lifecycle remain pending.
