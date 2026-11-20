@@ -270,4 +270,4 @@
 ## 2026-11-20 — Simplify image-generation loading animation
 
 - Replaced the busy orbital/scanning animation with one softly blurred, theme-colored light drifting in randomized directions beneath a semi-transparent frosted-glass surface. Movement uses smooth easing and randomized medium-duration travel segments (4.6–6.8 seconds). Existing frame geometry, result replacement and Save-on-hover remain unchanged.
-- Source commit: `91d4fec2ec2a94bc92ddf967c7b697687a818c32`; focused regression commit: `2492930a8377191e325e46b2c5cb2a1c50dd17b9`. Local validation and macOS visual acceptance pending.
+- Source commit: `cb034eb540405705961b76c3354c7fbc0b2550cc`; focused regression commit: `2492930a8377191e325e46b2c5cb2a1c50dd17b9`. Local validation and macOS visual acceptance pending.
