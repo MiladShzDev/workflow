@@ -369,3 +369,5 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 - Enable is rejected until successful local generation has registered VERIFIED evidence for the same runtime/model fingerprint pair. Disable/remove only update Provider metadata and never delete or mutate model artifacts.
 - Per-conversation Image Generation selection remains separate from Active Provider state. Removing a selected model from Chat does not disable the Provider.
 - Local Backend and Flutter validation for this lifecycle is pending; no runtime acceptance is claimed.
+
+**Execution-time enforcement:** Generate/Edit re-check the typed Provider registry. If a Provider record exists, execution must match its exact runtime/model fingerprints. A disabled Provider may pass only the declared first-generation verification probe; subsequent generation and all edits are rejected until the Provider is enabled. An enabled Provider with stale fingerprints is rejected rather than silently rebound. The model inventory marks a Provider executable only when its persisted enabled state, current activation fingerprints and VERIFIED capability evidence all match.
