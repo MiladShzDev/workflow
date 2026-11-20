@@ -106,7 +106,7 @@ A multimodal request must carry:
 - opaque managed asset identifiers for image input, where required;
 - a versioned quality profile identifier supported by that adapter.
 
-Do not place raw local filesystem paths in the Chat transcript, API response, provider context or telemetry. Batch 2 adds the Backend ChatAssetManager and authenticated local asset API: transient inputs/generated results use request-bound opaque IDs, and generated outputs persist only after explicit user save. Batch 5 integrates the MLX-Gen image-generation/editing path with these opaque asset IDs and the ordinary Chat timeline. Existing GGUF/Ollama text and image-understanding paths remain unchanged and continue to use their established attachment contracts.
+Do not place raw local filesystem paths in the Chat transcript, API response, provider context or telemetry. Batch 2 adds the Backend ChatAssetManager and authenticated local asset API: transient inputs/generated results use request-bound opaque IDs. Generated image outputs remain transient in the Chat asset store; Desktop's image Save As action opens the native file-save dialog and exports the image bytes to the user-selected destination without recording a local path in transcript/API/provider context/telemetry. This filesystem export is distinct from optional managed ChatAssetManager persistence, which remains a separate explicit operation. Batch 5 integrates the MLX-Gen image-generation/editing path with these opaque asset IDs and the ordinary Chat timeline. Existing GGUF/Ollama text and image-understanding paths remain unchanged and continue to use their established attachment contracts.
 
 ## 7. Failure and lifecycle semantics
 
