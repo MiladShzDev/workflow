@@ -188,6 +188,9 @@ async def list_downloaded_image_models():
     models.extend(discover_local_image_folders(root))
     # Inventory discovery is read-only. Adding an image model as a Provider
     # requires an explicit user action in Desktop.
+    from agent.inference.local_model_provider_sync import annotate_managed_models
+
+    annotate_managed_models(models)
     return {"models": models, "runtime_id": MlxGenImageGenerationAdapter.RUNTIME_ID}
 
 
