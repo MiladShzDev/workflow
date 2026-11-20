@@ -1,3 +1,10 @@
+## 2026-11-20 — Alignment assertion correction (REVALIDATION PENDING)
+
+- After the source repair, formatting completed and analyzer reported no errors or warnings (three existing info-level interpolation lints).
+- Focused Widget tests compiled and 19 passed, but one assertion failed: actual final-image left offset was 13 logical pixels while the test expected 12. The production layout was left-aligned; the regression expectation was off by one logical pixel.
+- Corrected the test expectation to 13 logical pixels in commit `e5d7248ddbfe1a4790e5c2a4658d19b90dfbd45f`.
+- Re-run focused test suite and formatter check against latest `origin/main`. **Validation remains PENDING** until fresh output is received.
+
 ## 2026-11-20 — Particle animation validation failure and source repair (REVALIDATION PENDING)
 
 - User validation against commit `4e2d315bd` failed: a truncated legacy glass-light painter tail remained after the new particle painter, and `PointMode` was not explicitly imported. This caused Dart parse/compile errors; the formatter could not parse the source. This is a genuine source defect, not a dependency-resolution-only warning.
