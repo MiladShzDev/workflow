@@ -55,7 +55,6 @@ def _inventory_folder(
 
         entries: list[dict[str, Any]] = []
         stat_entries: list[tuple[str, int, int, int, int]] = []
-        has_config = False
         has_weights = False
         total_bytes = 0
         def fail_walk(error: OSError) -> None:
@@ -97,9 +96,8 @@ def _inventory_folder(
                 entries.append(entry)
                 stat_entries.append((relative, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino))
                 total_bytes += info.st_size
-                has_config = has_config or relative == "config.json"
                 has_weights = has_weights or relative.lower().endswith(".safetensors")
-        if not has_config or not has_weights or not entries:
+        if not has_weights or not entries:
             raise MlxGenError("IMAGE_MODEL_FOLDER_INCOMPLETE")
         config_path = resolved_folder / "config.json"
         diffusers_index_path = resolved_folder / "model_index.json"
