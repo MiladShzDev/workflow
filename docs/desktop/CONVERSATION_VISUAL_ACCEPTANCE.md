@@ -139,3 +139,8 @@ Record the OS, window sizes, pass/fail for each item, and any screenshot or repr
 - When the assistant image for the active request arrives, it occupies the same timeline item and same square bordered frame; an `AnimatedSwitcher` fades the animated placeholder into the image. The image is clipped to the frame's rounded corners and the existing Save-on-hover control remains available.
 - Text-only requests and other task loading states retain the existing generic loading indicator.
 - Automated widget coverage verifies the placeholder frame dimensions, theme labels, status text and replacement by the generated image. Manual macOS visual acceptance remains required.
+
+## 2026-11-20 — Image-generation loading visual revision
+
+- Replaced the previous orbital/scanning/shimmer composition with one soft, blurred light moving in randomized directions beneath a semi-transparent frosted-glass layer. Each travel segment uses a medium 4.6–6.8 second duration with smooth easing; the 1:1 frame, rounded 18 px corners, subtle themed border/glow and same-frame generated-image replacement remain.
+- Manual macOS visual acceptance is pending. Confirm the light remains visibly diffused beneath the glass, moves at a comfortable medium pace, stays within the rounded frame and does not jump at segment changes.
