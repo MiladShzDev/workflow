@@ -24,9 +24,9 @@ class ChatImageTaskPolicy {
       r'\bturn\s+(?:it|this|the image|the photo)\s+into\b',
     ).hasMatch(normalized);
     final explicitColorEdit = RegExp(
-      r'\b(?:change|set|make|turn)\\s+(?:the\\s+)?'
-      r'(?:color|colour)\\b|'
-      r'\b(?:change|set)\\b.{0,50}\\b(?:color|colour)\\b',
+      r'\b(?:change|set|make|turn)\s+(?:the\s+)?'
+      r'(?:color|colour)\b|'
+      r'\b(?:change|set)\b.{0,50}\b(?:color|colour)\b',
     ).hasMatch(normalized);
     final explicitPersianEdit = RegExp(
       r'(?:عکس|تصویر|پس‌زمینه|زمینه|سوژه|شخص).{0,40}'
