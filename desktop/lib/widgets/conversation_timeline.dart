@@ -173,7 +173,11 @@ class ConversationTimeline extends StatelessWidget {
       );
     }
 
-    final conversationTextDirection = _conversationTextDirection(messages);\n    final isRightToLeftConversation =\n        conversationTextDirection == TextDirection.rtl;\n\n    final hasCompletedImageForActiveRequest =
+    final conversationTextDirection = _conversationTextDirection(messages);
+    final isRightToLeftConversation =
+        conversationTextDirection == TextDirection.rtl;
+
+    final hasCompletedImageForActiveRequest =
         imageGenerationRequestId != null &&
         messages.any(
           (message) =>
