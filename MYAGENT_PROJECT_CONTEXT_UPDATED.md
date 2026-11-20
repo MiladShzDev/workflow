@@ -401,3 +401,7 @@ The saved generated-image picker was removed from the Composer and the focused r
 ## 2026-11-20 — MLX-Gen subprocess failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 - Generate/Edit failures now emit the nonzero subprocess exit code and bounded stderr tail to the local Backend log; stable API error codes remain unchanged. Source commit: `c4a5984d531de81a63ee2696e711a79d91e398da`.
 - The root cause of the reported second image-generation failure is not yet known. Focused local validation and one reproduced failure with Backend diagnostics are pending.
+
+## Image-generation loading presentation
+
+The Desktop conversation timeline now has a dedicated design target for active local image-generation requests: a square 1:1 placeholder (maximum 420 logical pixels wide) with an inset dark surface, rounded 18 px corners, subtle teal border/glow, rotating orbital rings, radial glow, technical grid, sweeping arc and shimmer. It displays the current generation stage. The completed assistant image must replace the placeholder in the same timeline item and same frame via a 420 ms fade transition. The final image is clipped inside the rounded frame and retains Save-on-hover. Text-only and non-image task loading retain the generic indicator. Implementation is committed; focused automated validation and manual macOS visual acceptance are pending.
