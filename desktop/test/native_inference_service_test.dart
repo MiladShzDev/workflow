@@ -2413,6 +2413,108 @@ Return only the text actually captured by the trusted local observation mechanis
   );
 
   test(
+    'lists typed MLX-Gen image Providers through the authenticated API',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/image-generation/providers');
+        expect(request.headers['authorization'], startsWith('Bearer '));
+        return http.Response(
+          jsonEncode({
+            'providers': [
+              {'provider_id': 'mlxgen-image-provider', 'enabled': false},
+            ],
+          }),
+          200,
+        );
+      });
+      final providers = await NativeInferenceService.listImageGenerationProviders(
+        client: client,
+      );
+      expect(providers.single['provider_id'], 'mlxgen-image-provider');
+    },
+  );
+
+  test(
+    'adds an exact pinned model as a typed image Provider',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/image-generation/providers');
+        final payload = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(payload['model_id'], 'model-id');
+        expect(payload['repo_id'], 'org/flux-model');
+        expect(payload['revision'], List.filled(40, 'a').join());
+        return http.Response(
+          jsonEncode({
+            'provider': {'provider_id': 'mlxgen-image-provider', 'enabled': false},
+          }),
+          201,
+        );
+      });
+      final provider = await NativeInferenceService.addImageGenerationProvider(
+        modelId: 'model-id',
+        repoId: 'org/flux-model',
+        revision: List.filled(40, 'a').join(),
+        client: client,
+      );
+      expect(provider['enabled'], isFalse);
+    },
+  );
+
+  test(
+    'enables a typed image Provider through its dedicated lifecycle endpoint',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'PATCH');
+        expect(
+          request.url.path,
+          '/api/v1/image-generation/providers/mlxgen-image-provider',
+        );
+        expect(
+          (jsonDecode(request.body) as Map<String, dynamic>)['enabled'],
+          isTrue,
+        );
+        return http.Response(
+          jsonEncode({
+            'provider': {'provider_id': 'mlxgen-image-provider', 'enabled': true},
+          }),
+          200,
+        );
+      });
+      final provider =
+          await NativeInferenceService.setImageGenerationProviderEnabled(
+        providerId: 'mlxgen-image-provider',
+        enabled: true,
+        client: client,
+      );
+      expect(provider['enabled'], isTrue);
+    },
+  );
+
+  test(
+    'removes only the typed image Provider registry entry',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'DELETE');
+        expect(
+          request.url.path,
+          '/api/v1/image-generation/providers/mlxgen-image-provider',
+        );
+        return http.Response('', 204);
+      });
+      await NativeInferenceService.removeImageGenerationProvider(
+        providerId: 'mlxgen-image-provider',
+        client: client,
+      );
+    },
+  );
+
+  test(
     'activates one exact image model revision without claiming verified generation',
     () async {
       await _initializeLocalBackendAuthForTest();
