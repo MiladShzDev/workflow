@@ -1873,8 +1873,8 @@ Fresh local AX evidence:
       method: 'POST',
       path: '/providers',
       body: {
-        'model_id': modelId,
-        'repo_id': repoId,
+        'model_id': modelId.trim(),
+        'repo_id': repoId.trim(),
         'revision': revision,
       },
       client: client,
