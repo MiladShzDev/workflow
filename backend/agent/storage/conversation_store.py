@@ -75,7 +75,7 @@ class ConversationStore:
                 except (OSError, json.JSONDecodeError, ValueError, TypeError):
                     # A malformed record must not prevent access to other conversations.
                     continue
-                if include_archived or not record["archived"]:
+                if record["messages"] and (include_archived or not record["archived"]):
                     records.append(record)
         records.sort(key=lambda item: item["updated_at"], reverse=True)
         return [self._public(item) for item in records[offset:offset + limit]]
