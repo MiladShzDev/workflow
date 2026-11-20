@@ -347,3 +347,8 @@
 - **Post-fix focused tests, analyzer and macOS visual QA are pending.** Exact evidence and next commands: `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-18 — Specialty picker redesign (LOCAL VALIDATION PENDING)
+
+## 2026-11-20 — MLX image output-size lookup correction (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Corrected Generate/Edit output-size checks to use the shared MAX_IMAGE_BYTES constant from agent.inference.image_input; ChatAssetManager does not expose this constant as a class attribute.
+- Source commit: 53e971f84ac9f060ebfa80e209f6764ddbc302a. Focused Backend tests, compileall, Ruff and a real generation retry remain pending.
