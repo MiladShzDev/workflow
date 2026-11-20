@@ -1,3 +1,10 @@
+## 2026-11-20 — Particle animation formatting and focused tests (PASS)
+
+- Both Dart files formatted; formatter verification reports **0 changed files**.
+- Focused Widget suite passed **20/20** after formatting.
+- Analyzer has no errors/warnings; three info-level style lints remain.
+- Manual macOS visual/performance acceptance remains pending.
+
 ## 2026-11-20 — Particle animation focused validation (PARTIAL PASS)
 
 - Fresh isolated worktree: focused Widget suite passed **20/20**; analyzer found no errors/warnings and three info-level style lints.
