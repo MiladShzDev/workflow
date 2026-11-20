@@ -421,7 +421,7 @@ class MlxGenImageGenerationAdapter:
             ):
                 raise MlxGenError("IMAGE_MODEL_ACTIVATION_STALE")
             try:
-                profile = self._profiler.profile_system()
+                self._profiler.profile_system()
             except RuntimeError as exc:
                 raise MlxGenError("IMAGE_SYSTEM_PROFILE_UNAVAILABLE") from exc
 
@@ -579,7 +579,7 @@ class MlxGenImageGenerationAdapter:
             ):
                 raise MlxGenError("IMAGE_MODEL_ACTIVATION_STALE")
             try:
-                profile = self._profiler.profile_system()
+                self._profiler.profile_system()
             except RuntimeError as exc:
                 raise MlxGenError("IMAGE_SYSTEM_PROFILE_UNAVAILABLE") from exc
             try:
