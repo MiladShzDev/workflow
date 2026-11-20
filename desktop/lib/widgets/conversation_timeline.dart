@@ -243,7 +243,7 @@ class ConversationTimeline extends StatelessWidget {
               switchOutCurve: Curves.easeInCubic,
               child: _ImageGenerationPlaceholder(
                 key: ValueKey<String>(
-                  'image-generation-placeholder-\${imageGenerationRequestId ?? 'active'}',
+                  'image-generation-placeholder-${imageGenerationRequestId ?? 'active'}',
                 ),
                 status: imageGenerationProgress,
               ),
