@@ -58,6 +58,13 @@ The registry is a deterministic admission boundary, not a model router. The user
 
 The current text and vision adapters remain independent: Local GGUF text uses its existing CLI path; GGUF image understanding uses the verified one-shot vision server and adjacent projector; Local Ollama image understanding requires the selected model's live `/api/show` vision capability. This Batch does not replace those routes.
 
+### 3.2 Prompt-intent precedence in Auto image task mode
+
+- Auto mode must classify the current prompt's explicit task intent before using conversation image history as a task-selection signal.
+- A noun-qualified creation request (for example, `make a car picture`, `create an image of a car`, or `draw a car picture`) resolves to `image_generation`, even if an earlier user-authored image exists in the conversation. Prior image availability alone must never convert an explicit generation request into editing.
+- Explicit edit operations (for example, `edit this photo`, `change the color of this image`) resolve to `image_editing`; contextual follow-up edit instructions may use the latest valid preceding user image when no current source is attached or selected.
+- Explicit Generate/Edit task selection continues to take precedence over Auto classification. Explicit Edit still requires a valid source image and fails closed when none is available.
+
 ### 3.1 Follow-up image-edit source continuity
 
 - For a follow-up user prompt that resolves to `image_editing`, an explicitly attached image or explicitly selected saved source asset takes precedence.
