@@ -102,13 +102,41 @@ def _inventory_folder(
         if not has_config or not has_weights or not entries:
             raise MlxGenError("IMAGE_MODEL_FOLDER_INCOMPLETE")
         config_path = resolved_folder / "config.json"
-        if config_path.is_symlink() or config_path.stat().st_size > 4 * 1024 * 1024:
-            raise MlxGenError("IMAGE_MODEL_FOLDER_INVALID")
-        try:
-            config = json.loads(config_path.read_text("utf-8"))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise MlxGenError("IMAGE_MODEL_FOLDER_INVALID") from exc
-        if not isinstance(config, dict) or not any(
+        diffusers_index_path = resolved_folder / "model_index.json"
+        diffusers_transformer_config_path = resolved_folder / "transformer" / "config.json"
+
+        def read_config(path: Path, *, max_bytes: int) -> dict[str, Any]:
+            if path.is_symlink() or not path.is_file() or path.stat().st_size > max_bytes:
+                raise MlxGenError("IMAGE_MODEL_FOLDER_INVALID")
+            try:
+                value = json.loads(path.read_text("utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise MlxGenError("IMAGE_MODEL_FOLDER_INVALID") from exc
+            if not isinstance(value, dict):
+                raise MlxGenError("IMAGE_MODEL_FOLDER_INVALID")
+            return value
+
+        has_root_config = any(entry["filename"] == "config.json" for entry in entries)
+        has_diffusers_flux2_layout = (
+            any(entry["filename"] == "model_index.json" for entry in entries)
+            and any(entry["filename"] == "transformer/config.json" for entry in entries)
+        )
+        if has_root_config:
+            read_config(config_path, max_bytes=4 * 1024 * 1024)
+        elif has_diffusers_flux2_layout:
+            pipeline_config = read_config(diffusers_index_path, max_bytes=1024 * 1024)
+            transformer_config = read_config(
+                diffusers_transformer_config_path, max_bytes=4 * 1024 * 1024,
+            )
+            if (
+                pipeline_config.get("_class_name") != "Flux2KleinPipeline"
+                or transformer_config.get("_class_name") != "Flux2Transformer2DModel"
+            ):
+                raise MlxGenError("IMAGE_MODEL_FOLDER_INCOMPLETE")
+        else:
+            raise MlxGenError("IMAGE_MODEL_FOLDER_INCOMPLETE")
+
+        if not any(
             entry["filename"].lower().endswith(".safetensors") and entry["size_bytes"] > 0
             for entry in entries
         ):
