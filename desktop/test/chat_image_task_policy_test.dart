@@ -32,8 +32,8 @@ void main() {
     test('accepts only an exact, structured image-task handoff', () {
       const originalPrompt = 'یک تصویر از یک آرمان شهر در هزار سال دیگر به من بده';
       const validResponse =
-          'MYAGENT_IMAGE_TASK_BEGIN\\n'
-          '{"schema_version":"1","task":"generate","original_prompt":"یک تصویر از یک آرمان شهر در هزار سال دیگر به من بده"}\\n'
+          'MYAGENT_IMAGE_TASK_BEGIN\n'
+          '{"schema_version":"1","task":"generate","original_prompt":"یک تصویر از یک آرمان شهر در هزار سال دیگر به من بده"}\n'
           'MYAGENT_IMAGE_TASK_END';
 
       expect(
@@ -52,7 +52,7 @@ void main() {
       );
       expect(
         ChatImageTaskPolicy.extractImageTaskHandoff(
-          'Here is the answer.\\n$validResponse',
+          'Here is the answer.\n$validResponse',
           originalPrompt: originalPrompt,
         ),
         isNull,
