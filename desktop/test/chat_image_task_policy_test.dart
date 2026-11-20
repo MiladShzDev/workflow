@@ -29,6 +29,54 @@ void main() {
       },
     );
 
+    test('accepts only an exact, structured image-task handoff', () {
+      const originalPrompt = 'یک تصویر از یک آرمان شهر در هزار سال دیگر به من بده';
+      const validResponse =
+          'MYAGENT_IMAGE_TASK_BEGIN\\n'
+          '{"schema_version":"1","task":"generate","original_prompt":"یک تصویر از یک آرمان شهر در هزار سال دیگر به من بده"}\\n'
+          'MYAGENT_IMAGE_TASK_END';
+
+      expect(
+        ChatImageTaskPolicy.extractImageTaskHandoff(
+          validResponse,
+          originalPrompt: originalPrompt,
+        ),
+        'generate',
+      );
+      expect(
+        ChatImageTaskPolicy.extractImageTaskHandoff(
+          validResponse,
+          originalPrompt: 'یک تصویر متفاوت بساز',
+        ),
+        isNull,
+      );
+      expect(
+        ChatImageTaskPolicy.extractImageTaskHandoff(
+          'Here is the answer.\\n$validResponse',
+          originalPrompt: originalPrompt,
+        ),
+        isNull,
+      );
+      expect(
+        ChatImageTaskPolicy.extractImageTaskHandoff(
+          validResponse.replaceFirst('"generate"', '"delete_file"'),
+          originalPrompt: originalPrompt,
+        ),
+        isNull,
+      );
+    });
+
+    test('handoff instruction preserves the exact original prompt', () {
+      const originalPrompt = 'Create an image of a future city';
+      final instruction = ChatImageTaskPolicy.imageTaskHandoffInstruction(
+        originalPrompt: originalPrompt,
+      );
+
+      expect(instruction, contains('"original_prompt":"Create an image of a future city"'));
+      expect(instruction, contains('do not paraphrase'));
+      expect(instruction, contains('MYAGENT_IMAGE_TASK_BEGIN'));
+    });
+
     test(
       'classifies noun-qualified make-picture prompts as generation even with prior images',
       () {
