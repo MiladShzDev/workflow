@@ -280,7 +280,7 @@ class ConversationTimeline extends StatelessWidget {
               ? Uint8List.fromList(rawImageBytes.cast<int>())
               : null;
 
-          return Align(
+          final messageWidget = Align(
             alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
@@ -289,32 +289,15 @@ class ConversationTimeline extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (isImageGenerationLoading &&
-                            message['request_id'] == imageGenerationRequestId)
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 420),
-                            switchInCurve: Curves.easeOutCubic,
-                            switchOutCurve: Curves.easeInCubic,
-                            child: _ConversationImageAssetCard(
-                              key: ValueKey<String>(
-                                'conversation-generated-image-ready-$imageAssetId',
-                              ),
-                              assetId: imageAssetId,
-                              requestId: message['request_id']?.toString(),
-                              conversationId: conversationId,
-                              initialBytes: imageBytes,
-                            ),
-                          )
-                        else
-                          _ConversationImageAssetCard(
-                            key: ValueKey<String>(
-                              'conversation-generated-image-card-$imageAssetId',
-                            ),
-                            assetId: imageAssetId,
-                            requestId: message['request_id']?.toString(),
-                            conversationId: conversationId,
-                            initialBytes: imageBytes,
+                        _ConversationImageAssetCard(
+                          key: ValueKey<String>(
+                            'conversation-generated-image-card-$imageAssetId',
                           ),
+                          assetId: imageAssetId,
+                          requestId: message['request_id']?.toString(),
+                          conversationId: conversationId,
+                          initialBytes: imageBytes,
+                        ),
                         if (displayText.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Container(
@@ -410,10 +393,377 @@ class ConversationTimeline extends StatelessWidget {
                     ),
               ),
           );
+          if (isImageGenerationLoading &&
+              message['request_id'] == imageGenerationRequestId &&
+              imageAssetId != null &&
+              !isUser) {
+            return AnimatedSwitcher(
+              duration: const Duration(milliseconds: 420),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              child: KeyedSubtree(
+                key: ValueKey<String>(
+                  'conversation-generated-image-ready-$imageAssetId',
+                ),
+                child: messageWidget,
+              ),
+            );
+          }
+          return messageWidget;
         },
       ),
     );
   }
+}
+
+class _ImageGenerationPlaceholder extends StatefulWidget {
+  const _ImageGenerationPlaceholder({super.key, this.status});
+
+  final String? status;
+
+  @override
+  State<_ImageGenerationPlaceholder> createState() =>
+      _ImageGenerationPlaceholderState();
+}
+
+class _ImageGenerationPlaceholderState
+    extends State<_ImageGenerationPlaceholder>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 5200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = math.min(420.0, constraints.maxWidth);
+        final radius = BorderRadius.circular(18);
+        return Semantics(
+          label: 'Generating image',
+          liveRegion: true,
+          child: SizedBox(
+            key: const ValueKey<String>('image-generation-loading-frame'),
+            width: width,
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: MyAgentTokens.surfaceInset,
+                  border: Border.all(
+                    color: MyAgentTokens.glassFrame,
+                    width: 1.2,
+                  ),
+                  borderRadius: radius,
+                  boxShadow: [
+                    BoxShadow(
+                      color: MyAgentTokens.primary.withValues(alpha: 0.12),
+                      blurRadius: 32,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: AnimatedBuilder(
+                    animation: _controller,
+                    builder: (context, child) {
+                      final progress = _controller.value;
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          CustomPaint(
+                            painter: _ImageGenerationBackdropPainter(progress),
+                          ),
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: RadialGradient(
+                                  center: Alignment(
+                                    math.cos(progress * math.pi * 2) * 0.34,
+                                    math.sin(progress * math.pi * 2) * 0.34,
+                                  ),
+                                  radius: 0.9,
+                                  colors: [
+                                    MyAgentTokens.primary.withValues(alpha: 0.12),
+                                    Colors.transparent,
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                  width: 104,
+                                  height: 104,
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Transform.rotate(
+                                        angle: progress * math.pi * 2,
+                                        child: Container(
+                                          width: 92,
+                                          height: 92,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: MyAgentTokens.primaryBright
+                                                  .withValues(alpha: 0.48),
+                                              width: 1.2,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      Transform.rotate(
+                                        angle: -progress * math.pi * 2 * 0.7,
+                                        child: Container(
+                                          width: 72,
+                                          height: 72,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: MyAgentTokens.backdropGlow
+                                                  .withValues(alpha: 0.72),
+                                              width: 1.4,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: MyAgentTokens.primary
+                                                    .withValues(alpha: 0.24),
+                                                blurRadius: 22,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      Container(
+                                        width: 54,
+                                        height: 54,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          gradient: const LinearGradient(
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                            colors: [
+                                              MyAgentTokens.surfaceRaised,
+                                              MyAgentTokens.surfaceInset,
+                                            ],
+                                          ),
+                                          border: Border.all(
+                                            color: MyAgentTokens.glassBorder,
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.auto_awesome_rounded,
+                                          size: 25,
+                                          color: MyAgentTokens.primaryBright,
+                                        ),
+                                      ),
+                                      Positioned(
+                                        top: 5,
+                                        right: 13,
+                                        child: Container(
+                                          width: 7,
+                                          height: 7,
+                                          decoration: BoxDecoration(
+                                            color: MyAgentTokens.primaryBright,
+                                            shape: BoxShape.circle,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: MyAgentTokens.primaryBright
+                                                    .withValues(alpha: 0.75),
+                                                blurRadius: 10,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 26),
+                                const Text(
+                                  'Crafting your image',
+                                  style: TextStyle(
+                                    color: MyAgentTokens.textPrimary,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                                  child: Text(
+                                    widget.status?.trim().isNotEmpty == true
+                                        ? widget.status!
+                                        : 'Bringing your idea to life',
+                                    maxLines: 2,
+                                    textAlign: TextAlign.center,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: MyAgentTokens.textMuted,
+                                      fontSize: 11,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 24),
+                                SizedBox(
+                                  width: 116,
+                                  height: 2,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(2),
+                                    child: CustomPaint(
+                                      painter: _ImageGenerationShimmerPainter(progress),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Positioned(
+                            left: 18,
+                            top: 18,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: const BoxDecoration(
+                                    color: MyAgentTokens.success,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 7),
+                                const Text(
+                                  'LOCAL GENERATION',
+                                  style: TextStyle(
+                                    color: MyAgentTokens.textMuted,
+                                    fontSize: 9,
+                                    letterSpacing: 1.2,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ImageGenerationBackdropPainter extends CustomPainter {
+  const _ImageGenerationBackdropPainter(this.progress);
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gridPaint = Paint()
+      ..color = MyAgentTokens.primary.withValues(alpha: 0.055)
+      ..strokeWidth = 0.7;
+    const spacing = 28.0;
+    for (var x = 0.0; x <= size.width; x += spacing) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
+    }
+    for (var y = 0.0; y <= size.height; y += spacing) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width * 0.34;
+    final circlePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..color = MyAgentTokens.primaryBright.withValues(alpha: 0.16);
+    canvas.drawCircle(center, radius, circlePaint);
+    circlePaint.color = MyAgentTokens.backdropGlow.withValues(alpha: 0.12);
+    canvas.drawCircle(center, radius * 0.72, circlePaint);
+
+    final sweepRect = Rect.fromCircle(center: center, radius: radius * 1.12);
+    final sweepPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..shader = SweepGradient(
+        startAngle: progress * math.pi * 2,
+        endAngle: progress * math.pi * 2 + math.pi * 0.58,
+        colors: [
+          Colors.transparent,
+          MyAgentTokens.primary.withValues(alpha: 0.04),
+          MyAgentTokens.primaryBright.withValues(alpha: 0.6),
+          Colors.transparent,
+        ],
+        stops: const [0, 0.35, 0.8, 1],
+      ).createShader(sweepRect);
+    canvas.drawArc(
+      sweepRect,
+      progress * math.pi * 2,
+      math.pi * 0.58,
+      false,
+      sweepPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ImageGenerationBackdropPainter oldDelegate) =>
+      oldDelegate.progress != progress;
+}
+
+class _ImageGenerationShimmerPainter extends CustomPainter {
+  const _ImageGenerationShimmerPainter(this.progress);
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(rect, Paint()..color = MyAgentTokens.glassStrong);
+    final start = -size.width + (size.width * 2 * progress);
+    final shimmerRect = Rect.fromLTWH(start, 0, size.width * 0.42, size.height);
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [
+            Colors.transparent,
+            MyAgentTokens.primaryBright,
+            Colors.transparent,
+          ],
+        ).createShader(shimmerRect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ImageGenerationShimmerPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class _ConversationImageAssetCard extends StatefulWidget {
