@@ -20,6 +20,7 @@ Widget _buildPanel({
       managedGgufInventoryLoader,
   Future<Map<String, dynamic>> Function()? managedLocalPackagesLoader,
   Future<Map<String, dynamic>> Function()? downloadedImageModelsLoader,
+  Future<List<Map<String, dynamic>>> Function()? imageGenerationProvidersLoader,
 }) => ChangeNotifierProvider(
       create: (_) => AIWebViewManager(),
       child: MaterialApp(
@@ -41,6 +42,8 @@ Widget _buildPanel({
                 'models': <Map<String, dynamic>>[],
                 'runtime_id': 'mlxgen_mlx',
               },
+          imageGenerationProvidersLoader:
+              imageGenerationProvidersLoader ?? () async => const [],
         ),
       ),
     );
