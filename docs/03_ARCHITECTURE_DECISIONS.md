@@ -4078,3 +4078,22 @@ Desktop retains the original User prompt in memory so later approved Operations 
 **Consequences:** Provider registration occurs when the corresponding managed inventory endpoint is refreshed. GGUF, Ollama and MLX inference continue to use their existing task-specific adapters; this ADR does not claim universal runtime support. Local Backend/Flutter tests, formatter/analyzer and live macOS FLUX acceptance are pending.
 
 **Status:** Backend reconciliation, unified Desktop cards and Local Providers metadata presentation are source-committed on main; local validation is pending.
+
+
+## ADR-091 — Separate local model inventory from explicit Provider registration (2026-11-20; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** ADR-090 incorrectly coupled read-only model discovery to automatic ProviderRegistry reconciliation. This caused every discovered Downloaded Model to appear in the Providers list, contrary to the required user-controlled Add Local AI Providers workflow.
+
+**Decision:**
+1. Downloaded Models and the Backend model-inventory APIs are discovery/catalog surfaces only. Refreshing, importing or copying a model must not create, enable, or otherwise register a Provider.
+2. The Providers page lists only user-added Provider definitions. Legacy managed_model=true metadata entries are filtered from the Provider list and cannot be enabled or edited through generic Provider endpoints.
+3. Add Local AI Providers is populated from the local Ollama, GGUF, imported-package/direct-folder and downloaded MLX image inventories. Architecture-derived specialties are attached to inventory entries without writing ProviderRegistry state.
+4. Models with a known specialty are grouped under that specialty. Models whose architecture cannot be safely classified appear under **Unclassified local models**; filenames/extensions alone must not be used to invent a task capability.
+5. Selecting a model may create a Provider only when a compatible task-specific runtime adapter exists. Inventory-only models remain visible but non-selectable until that adapter is implemented and verified. This preserves the distinction between discovery, user registration and runtime readiness.
+6. The existing GGUF and Ollama Provider creation paths remain explicit user actions. MLX image models retain their separate Prepare/Activate lifecycle until a typed image-generation Provider adapter is available.
+
+**Rationale:** The inventory is a catalog of locally available artifacts, not a Provider registry. Explicit selection gives users control over which artifacts become Providers, while runtime admission remains tied to verified task-specific adapters.
+
+**Consequences:** Backend discovery annotates specialty metadata without mutating ProviderRegistry. Provider-definition listing excludes legacy auto-discovered metadata. Desktop Add Local AI Providers merges inventory sources and displays unsupported/unclassified artifacts without fabricating an executable endpoint. Local Backend/Flutter validation and macOS UI acceptance are required before this correction is considered complete.
+
+**Status:** Source changes committed to main; developer-local validation pending.
