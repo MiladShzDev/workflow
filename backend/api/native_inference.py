@@ -374,9 +374,9 @@ async def list_managed_gguf_models():
                     })
                 except (OSError, RuntimeError, ValueError):
                     continue
-        from agent.inference.local_model_provider_sync import reconcile_managed_models
-
-        reconcile_managed_models(models)
+        # Discovery is read-only: model artifacts belong to the local inventory,
+        # not the Provider registry. A Provider is created only after explicit
+        # selection in Desktop's Add Local AI Providers flow.
         return {"source_kind": "managed_model_store", "models": models, "projectors": projectors, "generation_enabled": False}
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
@@ -573,15 +573,8 @@ async def list_managed_local_model_packages():
                 "runtime_verified": False,
                 "generation_enabled": False,
             })
-        # Reconcile every imported package and manually copied model folder
-        # into the Local Provider registry. These entries remain disabled until
-        # a task-specific runtime adapter verifies executable support.
-        from agent.inference.local_model_provider_sync import reconcile_managed_models
-
-        reconcile_managed_models([
-            *packages,
-            *folders,
-        ])
+        # Keep discovery separate from Provider registration. Merely importing
+        # or copying a model must never create a registered Provider.
         return {
             "source_kind": "managed_local_packages",
             "packages": packages,
