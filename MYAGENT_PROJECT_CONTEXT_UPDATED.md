@@ -413,3 +413,7 @@ The initial Flutter test/analyzer run exposed a malformed interpolation string a
 ### Image loading frame — state wiring correction
 
 The latest user validation ran 20 focused timeline tests successfully, but Flutter analyzer found four scope errors because the two `AgentHome` timeline call sites referenced parent-only `_imageProgressLabel` and `activeRequestId`. Both call sites now use the explicit `AgentHome` fields `imageProgressLabel` and `activeImageGenerationRequestId` (commit `d0df4a063f6c070a94ba17cc7debdd76c3e1da8a`). Re-run formatter, focused tests and analyzer against latest main before claiming validation complete.
+
+### Image generation loading frame — validation status
+
+User validation on the fetched main worktree: `flutter test test/widgets/conversation_timeline_test.dart` passed 20/20; Dart formatting check passed with 0 changed files after formatting; Flutter analyzer reported no errors or warnings and three non-blocking info-level interpolation lints. Manual macOS visual acceptance of the animated placeholder and image replacement remains pending.
