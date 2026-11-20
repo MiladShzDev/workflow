@@ -3,7 +3,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -64,12 +64,12 @@ class ImageGenerationProviderApiTests(unittest.TestCase):
         self.store_patch = patch("api.image_generation._provider_store", return_value=self.store)
         self.inventory_patch = patch(
             "api.image_generation.list_downloaded_image_models",
-            return_value={"models": [{
+            new=AsyncMock(return_value={"models": [{
                 "model_id": self.activation["model_id"],
                 "repo_id": self.activation["repo_id"],
                 "revision": self.activation["revision"],
                 "display_name": "FLUX.2 Klein",
-            }]},
+            }]}),
         )
         self.auth_patch.start()
         self.store_patch.start()
