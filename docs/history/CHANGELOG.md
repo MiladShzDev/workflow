@@ -209,3 +209,9 @@
 
 - Developer-reported focused Backend suite passed 35/35 tests; targeted compileall completed without reported errors and Ruff returned All checks passed! after source commit 53e971f84ac9f060ebfa80e209f6764ddbc302a.
 - Live Backend startup was blocked because MYAGENT_LOCAL_CLIENT_TOKEN was absent from the launch shell. Real MLX-Gen generation and asset lifecycle remain pending.
+
+## 2026-11-20 — Generated Chat image Save As focused validation
+
+- Focused Timeline Widget tests passed 19/19; Dart formatter check passed after formatting the three targeted files.
+- Scoped Flutter analyzer completed with no errors or warnings and three non-blocking interpolation style infos.
+- Validation used a separate worktree; macOS hover/Save As visual and filesystem verification remain pending. See `docs/history/VALIDATION_LOG.md`.
