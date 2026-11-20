@@ -366,6 +366,7 @@ class _AgentShellState extends State<AgentShell> {
     }
     conversationId = await _ensureActiveConversation();
     if (conversationId == null) {
+      imageClient.close();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Could not start this chat. Please try again.')),
@@ -663,7 +664,7 @@ class _AgentShellState extends State<AgentShell> {
     setState(() => conversations = List<Map<String, dynamic>>.of(loaded));
   }
 
-  Future<void> startNewChat({bool showError = true}) async {
+  Future<void> startNewChat() async {
     if (_imageAbortTrigger != null) await cancelActiveTask();
     if (!mounted) return;
     setState(() {
