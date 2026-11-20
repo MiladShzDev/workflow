@@ -2885,6 +2885,10 @@ class _AgentShellState extends State<AgentShell> {
                   conversationMessages,
                 ) !=
                 null;
+        if (imageTaskHandoff == 'edit' && !currentSourceImage) {
+          responseText =
+              'برای ویرایش تصویر، ابتدا تصویر منبع را پیوست کنید یا از تصویر قبلی گفتگو استفاده کنید.';
+        }
         if (imageTaskHandoff == 'generate' ||
             (imageTaskHandoff == 'edit' && currentSourceImage)) {
           if (mounted && activeRequestId == requestId) {
