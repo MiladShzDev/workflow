@@ -1,4 +1,4 @@
-# Multimodal Chat Contract
+undefined# Multimodal Chat Contract
 
 **Status:** Batch 1 focused validation confirmed; Batch 2 focused Backend validation passed (developer-reported); Batches 3–4 real Apple Silicon runtime/visual acceptance pending; Batch 5 focused Backend (53/53) and Desktop (84/84) tests plus compileall/Ruff passed (developer-reported), analyzer/formatter/full-suite follow-up pending; Batch 6 integration regression and acceptance protocol committed, local/full-device evidence pending.
 **Decision:** ADR-083
@@ -174,3 +174,11 @@ Image Generation is a first-class, independent Chat specialty backed only by the
 Local Backend and Flutter validation for this lifecycle is pending. This section does not claim real Apple Silicon runtime acceptance.
 
 **Execution-time enforcement:** Generate/Edit re-check the typed Provider registry. If a Provider record exists, execution must match its exact runtime/model fingerprints. A disabled Provider may pass only the declared first-generation verification probe; subsequent generation and all edits are rejected until the Provider is enabled. An enabled Provider with stale fingerprints is rejected rather than silently rebound. The model inventory marks a Provider executable only when its persisted enabled state, current activation fingerprints and VERIFIED capability evidence all match.
+
+
+## Desktop image-generation loading presentation
+
+- While an image-generation request is active and no result asset has arrived, Desktop renders a square particle animation based on the supplied reference: approximately 2,000 particles morph among a sphere, torus, wave sheet and trefoil knot, with 3D rotation, perspective and spectral colors.
+- The loading frame is horizontally centered in the conversation pane. On completion, the generated image occupies the same transcript item but returns to the standard left alignment.
+- Loading and result frames share a 1:1 aspect ratio and a maximum width of 380 logical pixels. The existing hover-only Save action remains attached to the completed image.
+- These presentation rules do not change Backend generation, asset ownership, retention or persistence semantics. Rendering smoothness and macOS visual acceptance require separate local verification.
