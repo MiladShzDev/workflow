@@ -1970,3 +1970,25 @@ These commands are acceptance requests only; they have not been run in the devel
 - Developer reran `flutter test test/screens/provider_panel_dynamic_test.dart` after formatting the three unified-inventory Desktop files. Exact terminal result: **10 tests passed** (`00:01 +10: All tests passed!`).
 - Developer then ran `git status --short`, `git diff --stat` and a targeted `git diff` for the three formatted Desktop files. The targeted files did not appear in the status output and the targeted diff was empty; therefore there is no visible local source diff from those files to reconcile in this report. The working tree does contain numerous unrelated generated Backend data/request files, a modified macOS Xcode scheme, and untracked data directories. None were staged, modified remotely, or included in this change.
 - This closes the focused Provider-panel Widget regression gate after formatting. The analyzer's 2 warnings and 15 infos remain; full Desktop suite, macOS visual QA and actual FLUX task-runtime acceptance remain pending.
+
+
+## 2026-11-20 — Explicit local Provider registration correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Changed the discovery/registration boundary: Backend model inventory annotates specialties without writing ProviderRegistry; legacy managed_model entries are excluded from Provider-definition listing.
+- Desktop Add Local AI Providers now loads imported package/direct-folder and MLX image inventories in addition to existing GGUF and Ollama candidates. Unknown architecture is grouped as Unclassified; inventory-only models are visible but not selectable without a verified task-specific Provider runtime.
+- Added/updated regression source: `tests.test_local_model_provider_sync`, `tests.test_local_model_package_api`, `tests.test_provider_definition_api`, and `desktop/test/screens/provider_panel_dynamic_test.dart`.
+- Required developer-local validation from repository root:
+
+  Backend: `.venv/bin/python -m unittest tests.test_local_model_provider_sync tests.test_local_model_package_api tests.test_local_image_folder tests.test_image_generation_api tests.test_native_inference_api tests.test_provider_definition_api -v`
+
+  Backend: `.venv/bin/python -m compileall -q agent/inference/local_model_provider_sync.py api/native_inference.py api/image_generation.py api/provider_definitions.py tests/test_local_model_provider_sync.py tests/test_local_model_package_api.py tests/test_provider_definition_api.py`
+
+  Backend: `.venv/bin/ruff check agent/inference/local_model_provider_sync.py api/native_inference.py api/image_generation.py api/provider_definitions.py tests/test_local_model_provider_sync.py tests/test_local_model_package_api.py tests/test_provider_definition_api.py`
+
+  Desktop: `dart format --output=none --set-exit-if-changed lib/screens/provider_panel.dart lib/widgets/chat_model_selection.dart test/screens/provider_panel_dynamic_test.dart`
+
+  Desktop: `flutter analyze lib/screens/provider_panel.dart lib/widgets/chat_model_selection.dart test/screens/provider_panel_dynamic_test.dart`
+
+  Desktop: `flutter test test/screens/provider_panel_dynamic_test.dart`
+
+- These commands have not been run in the developer's local macOS environment for this correction. No validation PASS is recorded. Manual UI verification should confirm downloaded models appear only in Add Local AI Providers by specialty, and no discovered model appears in Active Providers before explicit addition. Real runtime acceptance remains separate.
