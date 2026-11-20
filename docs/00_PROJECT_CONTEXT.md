@@ -6,12 +6,13 @@
 
 - Attached the handoff instruction to the ordinary local text-model inference request, not Computer Use. Fixed strict-envelope test fixtures to use actual line breaks. Commits: 2a6069f884edc8c8745b12a5eef4832df3dbb649 and 4262d83abf60b83a465407668cee569c0f7680ab. Flutter validation remains pending.
 
-## 2026-11-20 — Image-generation intent routing and bounded text-model handoff (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-20 — Image-generation intent routing and bounded text-model handoff (FOCUSED AUTOMATED VALIDATION PASS)
 
 - Recognize Persian image delivery requests such as «یک تصویر ... به من بده» as direct image-generation intent.
 - Add a strict local text-model handoff for missed intents: accept only an allowed generate/edit envelope with exact original-prompt equality, then use the exact image model already selected by the user. Suppress the intermediate text answer and retain one user turn.
 - No model substitution, cloud fallback, fan-out or retry; Computer Use and text-file flows are excluded; edit requires a valid source image.
-- Flutter formatter, focused tests, analyzer and real local-model E2E are pending. See docs/protocols/MULTIMODAL_CHAT_CONTRACT.md Section 3.3.
+- Fresh isolated-worktree validation: formatter check **PASS** (0 changed files); policy tests **14/14 PASS**; related Chat model-router, Composer and Native Inference tests **98/98 PASS**; scoped analyzer **PASS** (`No issues found!`).
+- Real local-model marker compliance and end-to-end image generation/edit handoff remain pending. See docs/protocols/MULTIMODAL_CHAT_CONTRACT.md Section 3.3.
 
 ## 2026-11-20 — Conversation-wide RTL/LTR alignment (FOCUSED AUTOMATED VALIDATION PASS)
 
