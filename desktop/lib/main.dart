@@ -2518,14 +2518,29 @@ class _AgentShellState extends State<AgentShell> {
     var sessionCreated = false;
     String assistantText;
     try {
-      final saved = await TaskService.appendConversationMessage(
-        conversationId,
-        role: 'user',
-        content: prompt,
-        requestId: requestId,
-      );
-      if (!saved) {
+      final savedMessage =
+          await TaskService.appendConversationMessageWithResult(
+            conversationId,
+            role: 'user',
+            content: prompt,
+            requestId: requestId,
+          );
+      if (savedMessage == null) {
         throw StateError('Could not persist the Computer Use request.');
+      }
+      if (mounted && activeConversationId == conversationId) {
+        setState(() {
+          final index = conversationMessages.lastIndexWhere(
+            (item) =>
+                item['role'] == 'user' && item['request_id'] == requestId,
+          );
+          if (index >= 0) {
+            conversationMessages[index] = {
+              ...conversationMessages[index],
+              'message_id': savedMessage['message_id'],
+            };
+          }
+        });
       }
       await ComputerUseIngressService.createSession(
         requestId: requestId,
