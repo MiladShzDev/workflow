@@ -6,7 +6,7 @@
 - Developer validation attempt: the two widget tests failed because the test required a strict pixel gap (`attachment.bottom < prompt.top`), while Flutter laid out the adjacent children with equal boundary coordinates (`453.0 == 453.0`). This is consistent with the requested above/below ordering; the assertion was too strict, not evidence that the attachment was outside the input surface.
 - Targeted formatter check: PASS (`Formatted 2 files (0 changed)`). Scoped analyzer: PASS (`No issues found!`).
 - Corrected both geometry assertions to allow touching boundaries while retaining the descendant-of-input-surface assertion. Test correction commit: `f9eeff66157ff67bec05741dd5d87be52a3bd0f8`.
-- **Validation: PENDING RERUN.** From a fresh isolated worktree, run::
+- **Validation: PENDING RERUN.** From a fresh isolated worktree, run:
   - `flutter test test/screens/agent_home_provider_selector_test.dart`
   - `dart format lib/main.dart test/screens/agent_home_provider_selector_test.dart`
   - `dart format --output=none --set-exit-if-changed lib/main.dart test/screens/agent_home_provider_selector_test.dart`
