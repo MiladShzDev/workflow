@@ -112,15 +112,74 @@ class TaskService {
   }
 
   static Future<bool> appendConversationMessage(String conversationId, {required String role, required String content, String? requestId}) async {
-    if (conversationId.trim().isEmpty || content.trim().isEmpty || (role != 'user' && role != 'assistant')) return false;
+    return await appendConversationMessageWithResult(
+          conversationId,
+          role: role,
+          content: content,
+          requestId: requestId,
+        ) !=
+        null;
+  }
+
+  static Future<Map<String, dynamic>?> appendConversationMessageWithResult(
+    String conversationId, {
+    required String role,
+    required String content,
+    String? requestId,
+  }) async {
+    if (conversationId.trim().isEmpty ||
+        content.trim().isEmpty ||
+        (role != 'user' && role != 'assistant')) {
+      return null;
+    }
     try {
-      final uri = Uri.parse('$baseUrl/api/v1/conversations/${Uri.encodeComponent(conversationId)}/messages');
-      final response = await _client.post(uri, headers: {'Content-Type': 'application/json'}, body: jsonEncode({'role': role, 'content': content, 'request_id': ?requestId})).timeout(requestTimeout);
+      final uri = Uri.parse(
+        '$baseUrl/api/v1/conversations/${Uri.encodeComponent(conversationId)}/messages',
+      );
+      final response = await _client
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'role': role,
+              'content': content,
+              'request_id': ?requestId,
+            }),
+          )
+          .timeout(requestTimeout);
+      if (response.statusCode != 200) return null;
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic> ||
+          decoded['success'] != true ||
+          decoded['conversation'] is! Map<String, dynamic>) {
+        return null;
+      }
+      final conversation = decoded['conversation'] as Map<String, dynamic>;
+      final appended = conversation['appended_message'];
+      return appended is Map<String, dynamic> ? appended : null;
+    } catch (error) {
+      debugPrint('CONVERSATION APPEND ERROR: $error');
+      return null;
+    }
+  }
+
+  static Future<bool> truncateConversationFromMessage(
+    String conversationId,
+    String messageId,
+  ) async {
+    if (conversationId.trim().isEmpty || messageId.trim().isEmpty) {
+      return false;
+    }
+    try {
+      final uri = Uri.parse(
+        '$baseUrl/api/v1/conversations/${Uri.encodeComponent(conversationId)}/messages/${Uri.encodeComponent(messageId)}/truncate',
+      );
+      final response = await _client.post(uri).timeout(requestTimeout);
       if (response.statusCode != 200) return false;
       final decoded = jsonDecode(response.body);
       return decoded is Map<String, dynamic> && decoded['success'] == true;
     } catch (error) {
-      debugPrint('CONVERSATION APPEND ERROR: $error');
+      debugPrint('CONVERSATION EDIT TRUNCATE ERROR: $error');
       return false;
     }
   }
