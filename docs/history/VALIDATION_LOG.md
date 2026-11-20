@@ -1,3 +1,10 @@
+## 2026-11-20 — Specialty inventory Widget viewport follow-up (RERUN PENDING)
+
+- Developer rerun confirmed the first scroll correction allowed the Unclassified specialty selection, but the test then failed when it tried to tap the Image specialty after scrolling the sidebar to the bottom. The Image item was also outside the lazy ListView viewport.
+- Updated the test to scroll the specialty ListView back to the top before selecting Image and tapping its model. Source test correction: `81b29ca56b85b6a8ea05fadbde1310840a3b9072`; changelog synchronization: `480205da2c646cb64a9e8331cadd24bedece7b8c`.
+- Backend 86/86, compileall, Ruff, and scoped Flutter analyzer remain PASS based on the prior developer output. The focused Widget suite remains **FAIL pending rerun**; no final Desktop validation PASS is claimed.
+- The developer's `dart format --output=none --set-exit-if-changed` output reported three files as needing formatting; this is a formatter check result, not evidence that the command modified those files. The supplied `git status` and `git diff` showed no tracked changes in those three source/test files.
+
 ## 2026-11-20 — Local Provider specialty Widget validation (FAIL; test correction committed, rerun pending)
 
 - Developer-reported Backend validation after source correction: **86/86 tests passed**; targeted `compileall` completed without reported errors; targeted Ruff returned **`All checks passed!`**.
