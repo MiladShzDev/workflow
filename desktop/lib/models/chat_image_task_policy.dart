@@ -18,9 +18,12 @@ class ChatImageTaskPolicy {
     final explicitEdit = RegExp(
       r'\b(?:edit|modify|retouch|restyle|upscale|enhance)\b'
       r'.{0,60}\b(?:image|photo|picture|it|this)\b|'
-      r'\b(?:change|transform|make|crop|brighten|darken|'
+      r'\b(?:change|transform|crop|brighten|darken|'
       r'remove|replace|blur)\b.{0,60}\b(?:image|photo|picture|'
       r'background|it|this|person|object)\b|'
+      r'\bmake\s+(?:this|that|the)\s+'
+      r'(?:image|photo|picture)\b|'
+      r'\bmake\b.{0,60}\b(?:background|person|object)\b|'
       r'\bturn\s+(?:it|this|the image|the photo)\s+into\b',
     ).hasMatch(normalized);
     final explicitColorEdit = RegExp(
@@ -36,6 +39,26 @@ class ChatImageTaskPolicy {
       r'برش|حذف|جایگزین|محو|عوض).{0,40}'
       r'(?:عکس|تصویر|پس‌زمینه|زمینه|سوژه|شخص)',
     ).hasMatch(normalized);
+    if (explicitEdit || explicitColorEdit || explicitPersianEdit) {
+      return 'edit';
+    }
+
+    final englishGeneration = RegExp(
+      r'\b(?:generate|create|make|draw|paint|render|illustrate|design|produce)'
+      r'\s+(?:(?:me|a|an|the|new)\s+)*'
+      r'(?:[a-z0-9-]+\s+){0,5}'
+      r'(?:image|picture|photo|illustration|wallpaper|logo|poster|artwork|icon)\b',
+    ).hasMatch(normalized);
+    final persianGeneration = RegExp(
+      r'(?:تصویر|عکس|پوستر|لوگو|والپیپر|نقاشی|طرح).{0,40}'
+      r'(?:بساز|ایجاد\s*کن|تولید\s*کن|طراحی\s*کن|بکش|رندر\s*کن)|'
+      r'(?:بساز|ایجاد\s*کن|تولید\s*کن|طراحی\s*کن|بکش|رندر\s*کن)'
+      r'.{0,40}(?:تصویر|عکس|پوستر|لوگو|والپیپر|نقاشی|طرح)',
+    ).hasMatch(normalized);
+    if (englishGeneration || persianGeneration) {
+      return 'generate';
+    }
+
     final contextualEdit = hasSourceImage &&
         (RegExp(
               r'\b(?:make|turn)\s+(?:it|this)\s+'
@@ -50,22 +73,9 @@ class ChatImageTaskPolicy {
               r'(?:کن|بده|کنید).{0,30}'
               r'(?:روشن‌تر|تیره‌تر|واضح‌تر|شفاف‌تر)',
             ).hasMatch(normalized));
-    if (explicitEdit || explicitColorEdit || explicitPersianEdit || contextualEdit) {
-      return 'edit';
-    }
+    if (contextualEdit) return 'edit';
 
-    final englishGeneration = RegExp(
-      r'\b(?:generate|create|make|draw|paint|render|illustrate|design)'
-      r'\s+(?:(?:me|a|an|the|new)\s+)*'
-      r'(?:image|picture|illustration|wallpaper|logo|poster|artwork|icon)\b',
-    ).hasMatch(normalized);
-    final persianGeneration = RegExp(
-      r'(?:تصویر|عکس|پوستر|لوگو|والپیپر|نقاشی|طرح).{0,40}'
-      r'(?:بساز|ایجاد\s*کن|تولید\s*کن|طراحی\s*کن|بکش|رندر\s*کن)|'
-      r'(?:بساز|ایجاد\s*کن|تولید\s*کن|طراحی\s*کن|بکش|رندر\s*کن)'
-      r'.{0,40}(?:تصویر|عکس|پوستر|لوگو|والپیپر|نقاشی|طرح)',
-    ).hasMatch(normalized);
-    return englishGeneration || persianGeneration ? 'generate' : null;
+    return null;
   }
 
   static Map<String, dynamic>? latestUserImageMessage(
