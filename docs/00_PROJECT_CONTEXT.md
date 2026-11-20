@@ -1,4 +1,10 @@
-## 2026-11-20 — Inline Chat message editing and regeneration
+## 2026-11-20 — Inline Chat message editing and regeneration (FOCUSED AUTOMATED VALIDATION PASS)
+
+- Copy is available under user and assistant text. User messages can be edited in place using an inline editor, without using the Composer.
+- Sending an edit atomically removes the selected message and all later transcript turns, then re-submits the edited prompt through the existing model-routing path so the response is regenerated from the retained prefix.
+- Backend store tests 8/8; Desktop focused tests 74/74; formatter check PASS. Analyzer has seven info-level lints only, no errors or warnings. Manual macOS acceptance remains pending.
+- Attachment-backed messages and Computer Use-linked transcript ranges are guarded; separate asset and Computer Use persistence is not deleted. See the conversation lifecycle contract and validation log.
+
 
 - Copy is available under user and assistant text. User messages can be edited in place using an inline editor, without using the Composer.
 - Sending an edit atomically removes the selected message and all later transcript turns, then re-submits the edited prompt through the existing model-routing path so the response is regenerated from the retained prefix.
