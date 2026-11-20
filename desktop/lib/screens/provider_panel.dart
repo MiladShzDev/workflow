@@ -1121,7 +1121,12 @@ class _ProviderPanelState extends State<ProviderPanel> {
         return !(configuration is Map &&
             configuration['managed_model'] == true);
       }).toList(growable: false);
-      final imageProviders = await NativeInferenceService.listImageGenerationProviders();
+      List<Map<String, dynamic>> imageProviders = const [];
+      try {
+        imageProviders = await NativeInferenceService.listImageGenerationProviders();
+      } catch (_) {
+        // Generic Providers remain manageable before Local AI storage is configured.
+      }
       loaded.addAll(imageProviders.map((provider) => {
             'id': provider['provider_id'],
             'display_name': provider['display_name'],
