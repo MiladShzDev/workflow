@@ -1,3 +1,11 @@
+## 2026-11-20 — MLX image RAM-gate removal focused Backend validation PASS
+
+- Developer reran validation after correction commit `29a29a135d4ef1e687498adff051481f8981334d`: focused image-generation/API Backend tests **12/12 PASS**, targeted `compileall` completed without errors, and Ruff returned `All checks passed!`.
+- Validation log commit: `c3a1456f01c3b4abf80e568b320b712167625312`; changelog commit: `4e0db9eabeaf49fc11732e3e18fb0f6b2b4bd4e0`.
+- This is focused code validation only. Actual MLX-Gen runtime activation, FLUX generation/editing, memory-pressure/OOM behavior and asset lifecycle remain unverified. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-20 — MLX RAM-gate removal Ruff correction (SOURCE COMMITTED; RERUN PENDING)
 
 - Developer-local focused Backend tests: 12/12 PASS; targeted compileall completed without reported errors. Ruff identified two unused profiler-result assignments in Generate/Edit after the RAM threshold was removed.
