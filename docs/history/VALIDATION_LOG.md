@@ -1,3 +1,9 @@
+## 2026-11-20 — Particle animation validation failure and source repair (REVALIDATION PENDING)
+
+- User validation against commit `4e2d315bd` failed: a truncated legacy glass-light painter tail remained after the new particle painter, and `PointMode` was not explicitly imported. This caused Dart parse/compile errors; the formatter could not parse the source. This is a genuine source defect, not a dependency-resolution-only warning.
+- Repaired `desktop/lib/widgets/conversation_timeline.dart` by removing the orphaned legacy fragment and importing `PointMode` from `dart:ui`. Repair commit: `91337a9ba74818b6eeb1e2074b7fc3a23fea4a03`.
+- **Validation remains PENDING.** Recreate a fresh isolated worktree at the repaired `origin/main`, run `flutter pub get`, Dart format check, focused widget tests and scoped analyzer. The previous test run is FAILED and must not be treated as passing.
+
 ## 2026-11-20 — Image-generation particle morph animation (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Replaced the simple glass-light placeholder with a 2,000-particle renderer based on the supplied HTML: four target geometries (sphere, torus, wave sheet, trefoil knot), eased morphing, 3D rotation, perspective and spectral particle colors. Particles are batched into hue/depth groups for Canvas rendering.
