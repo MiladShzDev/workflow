@@ -3212,7 +3212,6 @@ class _AgentShellState extends State<AgentShell> {
                           setState(() => _pendingChatAttachment = null),
 
                       conversationId: activeConversationId,
-                      onSaveGeneratedImage: _saveGeneratedChatImage,
                       imageModels: _imageModels,
                       selectedImageModelId: _selectedImageModelId,
                       onImageModelChanged: (id) {
@@ -3280,7 +3279,6 @@ class AgentHome extends StatelessWidget {
   final List<int>? pendingAttachmentImageBytes;
   final VoidCallback? onClearAttachment;
   final String? conversationId;
-  final Future<void> Function(String, String, String)? onSaveGeneratedImage;
   final List<Map<String, dynamic>> imageModels;
   final String? selectedImageModelId;
   final ValueChanged<String?>? onImageModelChanged;
@@ -3330,7 +3328,6 @@ class AgentHome extends StatelessWidget {
     this.pendingAttachmentImageBytes,
     this.onClearAttachment,
     this.conversationId,
-    this.onSaveGeneratedImage,
     this.imageModels = const [],
     this.selectedImageModelId,
     this.onImageModelChanged,
