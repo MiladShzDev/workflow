@@ -843,6 +843,9 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
     final selected = _selectedImageModelId == id;
     final repo = model['repo_id']?.toString() ?? '';
     final revision = model['revision']?.toString() ?? '';
+    final providerAdded = model['provider_id'] is String;
+    final providerEnabled = model['provider_enabled'] == true;
+    final capabilityState = model['capability_state']?.toString() ?? 'unverified';
     return CheckboxListTile(
       key: ValueKey<String>('chat-image-model-option-$id'),
       value: selected,
@@ -861,6 +864,12 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
       subtitle: Text(
         [
           'Downloaded local image-generation model',
+          if (providerAdded)
+            'Image Provider · ${providerEnabled ? 'Active' : 'Disabled'}',
+          if (capabilityState == 'declared')
+            'Runtime capability · declared; first generation verifies it',
+          if (capabilityState == 'verified')
+            'Runtime capability · verified',
           if (revision.isNotEmpty) 'Revision · $revision',
           if (repo.isNotEmpty) 'Repository · $repo',
         ].join(' · '),
