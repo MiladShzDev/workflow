@@ -1,3 +1,13 @@
+## 2026-11-20 — FLUX.2 Klein Diffusers folder discovery correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The managed image-folder inventory now recognizes the user's FLUX.2 Klein Diffusers structure: `model_index.json` declaring `Flux2KleinPipeline`, `transformer/config.json` declaring `Flux2Transformer2DModel`, and non-empty safetensors weights.
+- The existing root-`config.json` layout remains supported. Unknown Diffusers pipeline/transformer class pairs remain rejected.
+- Discovery remains read-only and does not enable generation. The exact MLX-Gen 0.38.0 capability probe remains the runtime admission gate; actual activation/generation/editing are not yet verified.
+- Backend source: `541a0248b295fb8491fad74ea95ef45ebc9553da`; regression tests: `911f7970a79d0a87df00359807aa9587d12b8d31`; runtime contract: `f788eb18ba8c28829777a2afca50839f3cbca168`; changelog: `7e8bd5f137c884d6c50ec653dff7239c1cff5442`.
+- Local focused Backend tests, compileall and Ruff are pending. See `docs/history/CHANGELOG.md`.
+
+---
+
 ## 2026-11-19 — Unified local-model validation follow-up (corrections committed; rerun pending)
 
 - Developer-reported initial focused Backend suite: 85/86 tests passed; the single failure was a macOS lexical path comparison (/var vs /private/var). The regression now compares canonical resolved paths.
