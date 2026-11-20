@@ -221,3 +221,11 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - **Validation: PENDING.** No local Python tests, compileall, Dart formatter, Flutter tests or analyzer have been run for this batch. Actual visibility of the user's FLUX folder and runtime activation remain unverified.
 
 ---
+
+## 2026-11-20 — Fix MLX image output size-limit lookup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The first real image-generation request reached the output-registration stage and exposed an AttributeError: the adapter referenced ChatAssetManager.MAX_IMAGE_BYTES, but the manager imports the shared limit from agent.inference.image_input and does not expose it as a class attribute.
+- Corrected both Generate and Edit paths to import and use the canonical MAX_IMAGE_BYTES constant directly. This preserves the existing byte limit and WebP fallback behavior; no asset quota or lifecycle policy changed.
+- Source commit: 53e971f84ac9f060ebfa80e209f6764ddbc302a9.
+- Local validation pending: python -m unittest tests.test_image_generation_mlx tests.test_image_generation_api tests.test_chat_asset_manager -v; python -m compileall -q agent/inference/image_generation_mlx.py; ruff check agent/inference/image_generation_mlx.py tests/test_image_generation_mlx.py.
+- After focused tests pass, retry a real generation request. Successful unit tests alone do not establish runtime generation, asset retrieval/save, or edit acceptance.
