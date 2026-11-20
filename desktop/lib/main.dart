@@ -295,6 +295,7 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> _sendImageGenerationPrompt({
     String? promptOverride,
     String? taskSelectionOverride,
+    bool appendUserMessage = true,
   }) async {
     final prompt = (promptOverride ?? controller.text).trim();
     var conversationId = activeConversationId;
@@ -385,24 +386,28 @@ class _AgentShellState extends State<AgentShell> {
       _imageProgressLabel = 'Preparing local image request…';
       _pendingChatAttachment = null;
       controller.clear();
-      conversationMessages = [
-        ...conversationMessages,
-        {
-          'role': 'user',
-          'content': prompt,
-          'request_id': requestId,
-          ...?(imageBytes == null ? null : {'image_bytes': imageBytes}),
-          ...?(sourceLabel == null ? null : {'image_source_label': sourceLabel}),
-        },
-      ];
+      if (appendUserMessage) {
+        conversationMessages = [
+          ...conversationMessages,
+          {
+            'role': 'user',
+            'content': prompt,
+            'request_id': requestId,
+            ...?(imageBytes == null ? null : {'image_bytes': imageBytes}),
+            ...?(sourceLabel == null ? null : {'image_source_label': sourceLabel}),
+          },
+        ];
+      }
     });
     try {
-      await TaskService.appendConversationMessage(
-        conversationId,
-        role: 'user',
-        content: prompt,
-        requestId: requestId,
-      );
+      if (appendUserMessage) {
+        await TaskService.appendConversationMessage(
+          conversationId,
+          role: 'user',
+          content: prompt,
+          requestId: requestId,
+        );
+      }
       if (!mounted || activeRequestId != requestId) return;
       setState(() => _imageProgressLabel = 'Validating the selected model and runtime…');
       final activationResponse = await NativeInferenceService.activateImageGenerationModel(
@@ -2626,6 +2631,17 @@ class _AgentShellState extends State<AgentShell> {
     final computerUsePrompt = computerUseEnabled
         ? '\n\n${NativeInferenceService.computerUseOutputContract}'
         : '';
+    final hasSelectedImageModel = _selectedImageModelId != null &&
+        _imageModels.any(
+          (model) => model['model_id'] == _selectedImageModelId,
+        );
+    final imageTaskHandoffPrompt =
+        !computerUseEnabled &&
+            textFile == null &&
+            chatTextAttachment == null &&
+            hasSelectedImageModel
+        ? '\n\n${ChatImageTaskPolicy.imageTaskHandoffInstruction(originalPrompt: prompt)}'
+        : '';
     setState(() {
       activeRequestId = null;
       _taskCancellationInProgress = false;
@@ -2670,7 +2686,7 @@ class _AgentShellState extends State<AgentShell> {
           conversationId: conversationId,
           providerId: providerId,
           modelId: modelId,
-          prompt: promptWithContext + computerUsePrompt,
+          prompt: promptWithContext + computerUsePrompt + imageTaskHandoffPrompt,
         );
       } catch (error) {
         await _cancelTaskAndReleaseComputerUsePrompt(requestId);
@@ -2857,6 +2873,35 @@ class _AgentShellState extends State<AgentShell> {
       );
       if (!mounted || activeRequestId != requestId) return;
       var responseText = result['response'] as String;
+      if (!computerUseEnabled) {
+        final imageTaskHandoff = ChatImageTaskPolicy.extractImageTaskHandoff(
+          responseText,
+          originalPrompt: prompt,
+        );
+        final currentSourceImage =
+            imageFile != null ||
+            _selectedImageSourceAssetId != null ||
+            ChatImageTaskPolicy.latestUserImageMessage(
+                  conversationMessages,
+                ) !=
+                null;
+        if (imageTaskHandoff == 'generate' ||
+            (imageTaskHandoff == 'edit' && currentSourceImage)) {
+          if (mounted && activeRequestId == requestId) {
+            setState(() {
+              activeRequestId = null;
+              taskRunning = false;
+              _taskCancellationInProgress = false;
+            });
+          }
+          await _sendImageGenerationPrompt(
+            promptOverride: prompt,
+            taskSelectionOverride: imageTaskHandoff,
+            appendUserMessage: false,
+          );
+          return;
+        }
+      }
       if (computerUseEnabled && conversationId != null) {
         final completion = NativeInferenceService.extractComputerUseCompletion(
           responseText,
