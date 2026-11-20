@@ -6202,3 +6202,10 @@ The developer's latest run on `d89b6266f` found a test compilation error because
 
 - Developer formatted the three unified local inventory Desktop files; check-only formatter rerun reported **3 files, 0 changed**.
 - Scoped analyzer: **0 errors, 2 warnings, 15 infos**. Unused image-generation fields and style/maintainability infos remain. Formatted local changes have not yet been synchronized to `main`; rerun focused Provider-panel Widget test after formatting. Full Desktop suite, macOS visual QA and real FLUX runtime acceptance remain pending. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-20 — Local Provider registration correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- ADR-091 supersedes ADR-090's automatic ProviderRegistry reconciliation. Local model discovery now annotates inventory specialties without creating Providers; legacy managed metadata is filtered from the Providers API list.
+- Add Local AI Providers merges local package/direct-folder and MLX image inventories with existing GGUF/Ollama candidates. Unknown architecture is presented as Unclassified; models without a verified task-specific adapter remain inventory-only and non-selectable.
+- Backend/Flutter focused validation and macOS UI acceptance are pending. See docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md, docs/desktop/LOCAL_AI_SETUP_SCREEN.md and docs/history/VALIDATION_LOG.md.
