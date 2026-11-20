@@ -6413,3 +6413,7 @@ Focused timeline tests passed 20/20 and the formatter check passed. Analyzer rep
 ## 2026-11-20 — Icon-only Chat message actions
 
 Copy and Edit beneath message text are icon-only controls; localized tooltips appear on pointer hover and persistent labels are removed. Clipboard and inline-edit/regeneration behavior remain unchanged. Source: `85c71ef8d4288339b889e68c60dcaf0b2c4c9677`; regression test: `d882c46b5b7d729708b3d1289822b538f76e0b3c`. Focused validation and macOS hover acceptance are pending.
+
+### Icon-only Chat actions — validation update
+
+User-reported focused Timeline Widget tests passed 24/24. Scoped analyzer has no errors or warnings; three non-blocking interpolation info lints remain. A no-write formatter check is pending because the preceding command reported two formatted files. Manual macOS hover-tooltip verification remains pending.
