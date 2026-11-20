@@ -420,4 +420,4 @@ User validation on the fetched main worktree: `flutter test test/widgets/convers
 
 ## 2026-11-20 — Image-generation loading visual refinement
 
-- Desktop image-generation placeholder now uses a single softly blurred light moving randomly beneath a semi-transparent themed glass layer; the prior orbital/scanning/shimmer elements are removed. The 1:1 rounded frame and same-frame image replacement remain. Source/test commits: `91d4fec2ec2a94bc92ddf967c7b697687a818c32`, `2492930a8377191e325e46b2c5cb2a1c50dd17b9`. Local validation and manual visual acceptance pending.
+- Desktop image-generation placeholder now uses a single softly blurred light moving randomly beneath a semi-transparent themed glass layer; the prior orbital/scanning/shimmer elements are removed. The 1:1 rounded frame and same-frame image replacement remain. Source/test commits: `cb034eb540405705961b76c3354c7fbc0b2550cc`, `2492930a8377191e325e46b2c5cb2a1c50dd17b9`. Local validation and manual visual acceptance pending.
