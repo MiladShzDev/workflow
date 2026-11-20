@@ -262,3 +262,7 @@
 ### Image loading frame — state wiring correction
 
 - Fixed both `AgentHome` timeline call sites to consume the passed `activeImageGenerationRequestId` and `imageProgressLabel` instead of referencing parent-State-only variables. User-reported focused widget suite passed 20 tests, but analyzer found four scope errors; analyzer and formatter must be rerun against this correction.
+
+### Image generation loading frame — automated validation result
+
+- Focused timeline widget tests passed **20/20** and the Dart formatting check passed (0 changed files after formatting). Flutter analysis reports no errors or warnings; three non-blocking info-level interpolation lints remain. Manual macOS visual acceptance remains pending.
