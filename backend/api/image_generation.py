@@ -13,14 +13,15 @@ from agent.inference.image_generation_mlx import (
     MlxGenError,
     MlxGenImageGenerationAdapter,
 )
+from agent.inference.image_generation_provider_store import (
+    ImageGenerationProviderStore,
+    ImageGenerationProviderStoreError,
+)
 from agent.inference.local_image_folder import (
     ManagedFolderMlxGenImageGenerationAdapter,
     discover_local_image_folders,
 )
-from agent.inference.image_generation_provider_store import (
-    ImageGenerationProviderStore,
-    ImageGenerationProviderStoreError,
-)\nfrom agent.inference.managed_storage import (
+from agent.inference.managed_storage import (
     ManagedInferenceStorage,
     ManagedInferenceStorageError,
 )
@@ -224,7 +225,7 @@ async def list_downloaded_image_models(request: Request):
     return {"models": models, "runtime_id": MlxGenImageGenerationAdapter.RUNTIME_ID}
 
 
-def _provider_store(request: Request) -> ImageGenerationProviderStore:
+def _provider_store() -> ImageGenerationProviderStore:
     storage = _storage()
     try:
         return ImageGenerationProviderStore(storage.app_state_root)
@@ -240,7 +241,7 @@ def _image_provider_id(model_id: str, revision: str) -> str:
 @router.get("/providers")
 async def list_image_generation_providers(request: Request):
     try:
-        return {"providers": _provider_store(request).list()}
+        return {"providers": _provider_store().list()}
     except ImageGenerationProviderStoreError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc)}) from exc
 
