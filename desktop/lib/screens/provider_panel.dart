@@ -363,6 +363,68 @@ class _ProviderPanelState extends State<ProviderPanel> {
       });
     }
 
+    List<Map<String, dynamic>> inventoryOnlyModels = [];
+    try {
+      final inventory = await NativeInferenceService.listManagedLocalModelPackages();
+      inventoryOnlyModels.addAll(
+        (inventory['packages'] as List? ?? const [])
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)),
+      );
+      inventoryOnlyModels.addAll(
+        (inventory['folders'] as List? ?? const [])
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)),
+      );
+    } catch (_) {
+      // Keep other local discovery sources available if package inventory fails.
+    }
+    try {
+      final imageInventory =
+          await NativeInferenceService.listDownloadedImageGenerationModels();
+      inventoryOnlyModels.addAll(
+        (imageInventory['models'] as List? ?? const [])
+            .whereType<Map>()
+            .map((item) => {
+                  ...Map<String, dynamic>.from(item),
+                  'detected_capabilities': const ['image-generation'],
+                  'inventory_source': 'MLX image model',
+                }),
+      );
+    } catch (_) {
+      // Image-generation inventory is optional when its runtime is unavailable.
+    }
+    for (final model in inventoryOnlyModels) {
+      final modelId = model['model_id']?.toString().trim();
+      final modelPath = model['path']?.toString().trim();
+      if (modelId == null || modelId.isEmpty || modelPath == null || modelPath.isEmpty) {
+        continue;
+      }
+      final rawCapabilities = model['detected_capabilities'];
+      final capabilities = rawCapabilities is List
+          ? rawCapabilities.whereType<String>().toSet().toList()
+          : <String>[];
+      if (capabilities.isEmpty) capabilities.add('unclassified-model');
+      final slug = modelId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
+      final displayName = model['display_name']?.toString().trim();
+      localChoices.add({
+        'id': 'local-inventory-${slug.isEmpty ? 'model' : slug}',
+        'display_name': displayName == null || displayName.isEmpty
+            ? modelId
+            : displayName,
+        'subtitle': '${model['inventory_source'] ?? model['artifact_type'] ?? 'Local model'} · runtime not verified · inventory only',
+        'configuration': {
+          'model_kind': 'inventory_only',
+          'model_path': modelPath,
+          'artifact_type': model['artifact_type'],
+          'source_kind': model['source_kind'],
+        },
+        'capabilities': capabilities,
+        'projectors': const <Map<String, dynamic>>[],
+        'selectable': false,
+      });
+    }
+
     Future<Map<String, dynamic>?> resolveLocalChoice(
       Map<String, dynamic> candidate,
       BuildContext dialogContext,
@@ -762,6 +824,16 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                                     color: MyAgentTokens.primaryBright,
                                                   ),
                                                     onTap: () async {
+                                                      if (candidate['selectable'] == false) {
+                                                        ScaffoldMessenger.of(dialogContext).showSnackBar(
+                                                          const SnackBar(
+                                                            content: Text(
+                                                              'This model is visible in the local inventory, but no verified Provider runtime adapter is available yet.',
+                                                            ),
+                                                          ),
+                                                        );
+                                                        return;
+                                                      }
                                                       final resolved =
                                                           await resolveLocalChoice(
                                                         candidate,
