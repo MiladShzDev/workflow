@@ -1,4 +1,6 @@
 ## 2026-11-20 — Lazy Chat conversation persistence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+- Follow-up type-safety correction: explicitly reject a null create response before reading/binding its conversation map. Desktop commit: `b4f0b927892ce08e74a50f691737fb450c176208`.
+
 
 - App startup and New Chat now use an ephemeral in-memory draft; no empty conversation is created until the first valid user submission. Attachment selection alone does not persist History.
 - Backend History excludes empty records without deleting legacy files. Desktop/Backend local validation and macOS lifecycle verification remain pending. See ADR-091, `docs/protocols/CHAT_CONVERSATION_LIFECYCLE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
