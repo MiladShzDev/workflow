@@ -1,12 +1,10 @@
-"""Reconcile discovered managed model artifacts into the Local Provider inventory.
+"""Detect task specialties for discovered local model inventory artifacts.
 
-This registry entry is metadata-only until a task-specific runtime adapter is
-verified. Discovery never enables a Provider or claims inference readiness.
+This module is deliberately read-only with respect to ProviderRegistry.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import re
