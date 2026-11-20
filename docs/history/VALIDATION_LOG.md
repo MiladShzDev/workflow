@@ -311,3 +311,12 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - A reported second image-generation request returned `IMAGE_GENERATION_FAILED` after a prior successful generation. Source inspection confirmed the adapter discarded bounded subprocess stderr, preventing diagnosis of the MLX-Gen exit cause.
 - Backend now records the subprocess exit code and bounded stderr tail in the local Backend log for Generate and Edit failures; the API response remains the stable generic error code and does not expose raw runtime diagnostics to Desktop.
 - Source commit: `c4a5984d531de81a63ee2696e711a79d91e398da`. Focused Backend tests, Ruff and compile checks are pending. The actual runtime cause remains undetermined until the failure is reproduced and the local Backend log is inspected.
+
+## Image-generation loading frame — validation pending
+
+- Added a dedicated square, rounded, teal-accented image-generation placeholder to the conversation timeline. The placeholder is tied to the active `local-image-` request and displays the current image-generation stage.
+- The loading placeholder and completed assistant image share the same list position; the image replaces the placeholder through a 420 ms `AnimatedSwitcher`. The final image remains clipped inside the matching bordered square frame, with Save-on-hover retained.
+- Text and non-image task loading behavior remains unchanged.
+- Added a focused widget test for the 420×420 frame and loading-to-image transition.
+- Source commits: `e79a3c1a58faeee703f4e1f73955383a99f856d0`, `f60eba12018d604c35941f49fa106e2820cebcc8`, `605be20404e3eef393010e003eed2331ce9823d5`, `557cb23b797daa214458aec18f02b97c15ccf985`, `c5a1878b6934b0f7d0b271b60c79c6ad2278273d`, `c2d658873ebcee506c2ff4b6149e8c178adffefb`, `add299275a42113d94ec385c2ee14bd8e6a2931a`, `15e7ed6c61823cffd4745a9f5225ae1c29bd5799`.
+- Validation status: PENDING. Run the focused timeline widget test, formatter check and analyzer. Then perform manual macOS acceptance with a real image-generation request; verify the frame appears immediately, remains square and stable, and the image replaces it in place. Do not record PASS until actual output is reviewed.
