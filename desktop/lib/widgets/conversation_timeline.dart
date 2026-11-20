@@ -241,9 +241,14 @@ class ConversationTimeline extends StatelessWidget {
               duration: const Duration(milliseconds: 420),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
-              child: _ImageGenerationPlaceholder(
+              child: Center(
                 key: ValueKey<String>(
-                  'image-generation-placeholder-${imageGenerationRequestId ?? 'active'}',
+                  'image-generation-placeholder-center-${imageGenerationRequestId ?? 'active'}',
+                ),
+                child: _ImageGenerationPlaceholder(
+                  key: ValueKey<String>(
+                    'image-generation-placeholder-${imageGenerationRequestId ?? 'active'}',
+                  ),
                 ),
               ),
             );
@@ -423,50 +428,98 @@ class _ImageGenerationPlaceholder extends StatefulWidget {
       _ImageGenerationPlaceholderState();
 }
 
-class _ImageGenerationPlaceholderState
-    extends State<_ImageGenerationPlaceholder>
+class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder>
     with SingleTickerProviderStateMixin {
-  late final math.Random _random;
+  static const int _particleCount = 2000;
+  static const double _tau = math.pi * 2;
+  static const double _phi = 0.6180339887;
+  static const double _phi2 = 0.7548776662;
+  static const double _cycleSeconds = 4.2;
+  static const double _holdSeconds = 1.8;
+  static const double _moveSeconds = 2.4;
+
+  late final List<Float32List> _shapes;
+  late final Float32List _seeds;
   late final AnimationController _controller;
-  late Alignment _lightStart;
-  late Alignment _lightEnd;
 
-  Alignment _randomAlignment() => Alignment(
-    _random.nextDouble() * 1.5 - 0.75,
-    _random.nextDouble() * 1.5 - 0.75,
-  );
+  static double _fraction(double value) => value - value.floorToDouble();
 
-  Duration _nextTravelDuration() =>
-      Duration(milliseconds: 4600 + _random.nextInt(2201));
+  Float32List _buildShape(List<double> Function(int) pointAt) {
+    final points = Float32List(_particleCount * 3);
+    for (var i = 0; i < _particleCount; i++) {
+      final point = pointAt(i);
+      final offset = i * 3;
+      points[offset] = point[0];
+      points[offset + 1] = point[1];
+      points[offset + 2] = point[2];
+    }
+    return points;
+  }
+
+  List<Float32List> _buildShapes() {
+    return [
+      // Fibonacci sphere.
+      _buildShape((i) {
+        final y = 1 - 2 * (i + 0.5) / _particleCount;
+        final radius = math.sqrt(1 - y * y);
+        final theta = i * 2.399963;
+        return [
+          math.cos(theta) * radius * 0.86,
+          y * 0.86,
+          math.sin(theta) * radius * 0.86,
+        ];
+      }),
+      // Torus.
+      _buildShape((i) {
+        final u = _tau * _fraction(i * _phi);
+        final v = _tau * _fraction(i * _phi2);
+        const majorRadius = 0.64;
+        const minorRadius = 0.27;
+        return [
+          (majorRadius + minorRadius * math.cos(v)) * math.cos(u),
+          minorRadius * math.sin(v) * 1.1,
+          (majorRadius + minorRadius * math.cos(v)) * math.sin(u),
+        ];
+      }),
+      // Undulating sheet.
+      _buildShape((i) {
+        final x = (_fraction(i * _phi) * 2 - 1) * 0.95;
+        final z = (_fraction(i * _phi2) * 2 - 1) * 0.95;
+        return [x, 0.24 * math.sin(4.2 * x) * math.cos(4.2 * z), z];
+      }),
+      // Trefoil knot.
+      _buildShape((i) {
+        final t = _tau * _fraction(i * _phi);
+        final a = _tau * _fraction(i * _phi2 * 7.1);
+        const scale = 0.27;
+        return [
+          (math.sin(t) + 2 * math.sin(2 * t)) * scale +
+              math.cos(a) * 0.09,
+          (math.cos(t) - 2 * math.cos(2 * t)) * scale +
+              math.sin(a) * 0.09,
+          -math.sin(3 * t) * scale + math.cos(a * 1.7) * 0.09,
+        ];
+      }),
+    ];
+  }
 
   @override
   void initState() {
     super.initState();
-    _random = math.Random();
-    _lightStart = _randomAlignment();
-    _lightEnd = _randomAlignment();
+    _shapes = _buildShapes();
+    _seeds = Float32List(_particleCount);
+    for (var i = 0; i < _particleCount; i++) {
+      _seeds[i] = _fraction(i * _phi2 + 0.31);
+    }
     _controller = AnimationController(
       vsync: this,
-      duration: _nextTravelDuration(),
-    )
-      ..addStatusListener(_handleTravelEnd)
-      ..forward();
-  }
-
-  void _handleTravelEnd(AnimationStatus status) {
-    if (status != AnimationStatus.completed || !mounted) return;
-    _lightStart = _lightEnd;
-    _lightEnd = _randomAlignment();
-    _controller
-      ..duration = _nextTravelDuration()
-      ..forward(from: 0);
+      duration: const Duration(milliseconds: 16800),
+    )..repeat();
   }
 
   @override
   void dispose() {
-    _controller
-      ..removeStatusListener(_handleTravelEnd)
-      ..dispose();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -474,7 +527,7 @@ class _ImageGenerationPlaceholderState
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = math.min(420.0, constraints.maxWidth).toDouble();
+        final width = math.min(380.0, constraints.maxWidth).toDouble();
         final radius = BorderRadius.circular(18);
         return Semantics(
           label: 'Generating image',
@@ -486,7 +539,7 @@ class _ImageGenerationPlaceholderState
               aspectRatio: 1,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: MyAgentTokens.surfaceInset,
+                  color: const Color(0xFF070812),
                   border: Border.all(
                     color: MyAgentTokens.glassFrame,
                     width: 1.2,
@@ -505,42 +558,16 @@ class _ImageGenerationPlaceholderState
                   child: AnimatedBuilder(
                     animation: _controller,
                     builder: (context, child) {
-                      final t = Curves.easeInOutCubic.transform(
-                        _controller.value,
-                      );
-                      final lightPosition = Alignment.lerp(
-                        _lightStart,
-                        _lightEnd,
-                        t,
-                      )!;
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          CustomPaint(
-                            key: const ValueKey<String>(
-                              'image-generation-glass-light',
-                            ),
-                            painter: _ImageGenerationGlassLightPainter(
-                              lightPosition,
-                            ),
-                          ),
-                          const Positioned.fill(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    Color(0x3DFFFFFF),
-                                    Color(0x16FFFFFF),
-                                    Color(0x26000000),
-                                  ],
-                                  stops: [0, 0.46, 1],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                      return CustomPaint(
+                        key: const ValueKey<String>(
+                          'image-generation-particle-field',
+                        ),
+                        painter: _ImageGenerationParticlePainter(
+                          shapes: _shapes,
+                          seeds: _seeds,
+                          elapsedSeconds:
+                              _controller.value * _cycleSeconds * 4,
+                        ),
                       );
                     },
                   ),
@@ -554,27 +581,135 @@ class _ImageGenerationPlaceholderState
   }
 }
 
-class _ImageGenerationGlassLightPainter extends CustomPainter {
-  const _ImageGenerationGlassLightPainter(this.alignment);
+class _ImageGenerationParticlePainter extends CustomPainter {
+  const _ImageGenerationParticlePainter({
+    required this.shapes,
+    required this.seeds,
+    required this.elapsedSeconds,
+  });
 
-  final Alignment alignment;
+  final List<Float32List> shapes;
+  final Float32List seeds;
+  final double elapsedSeconds;
+
+  static const int _hueBuckets = 24;
+  static const int _depthBuckets = 3;
+  static const double _tau = math.pi * 2;
+  static const double _phi = 0.6180339887;
+  static const double _phi2 = 0.7548776662;
+  static const double _cycleSeconds = 4.2;
+  static const double _holdSeconds = 1.8;
+  static const double _moveSeconds = 2.4;
+
+  static double _fraction(double value) => value - value.floorToDouble();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = alignment.alongSize(size);
-    final radius = size.shortestSide * 0.43;
-    final lightRect = Rect.fromCircle(center: center, radius: radius);
-    final lightPaint = Paint()
+    final seconds = elapsedSeconds;
+    final shapeIndex = (seconds / _cycleSeconds).floor();
+    final localTime = seconds - shapeIndex * _cycleSeconds;
+    final progress = localTime < _holdSeconds
+        ? 0.0
+        : ((localTime - _holdSeconds) / _moveSeconds).clamp(0.0, 1.0);
+    final rotationProgress = progress * 1.6;
+    final shapeA = shapes[shapeIndex % shapes.length];
+    final shapeB = shapes[(shapeIndex + 1) % shapes.length];
+
+    final fadePaint = Paint()..color = const Color(0xFF070812);
+    canvas.drawRect(Offset.zero & size, fadePaint);
+
+    final haloRect = Offset.zero & size;
+    final haloPaint = Paint()
       ..shader = RadialGradient(
         colors: [
-          MyAgentTokens.primaryBright.withValues(alpha: 0.54),
-          MyAgentTokens.primary.withValues(alpha: 0.24),
-          MyAgentTokens.backdropGlow.withValues(alpha: 0.08),
+          const Color.fromRGBO(150, 130, 255, 0.15),
+          const Color.fromRGBO(150, 130, 255, 0.045),
           Colors.transparent,
         ],
-        stops: const [0, 0.28, 0.62, 1],
-      ).createShader(lightRect)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 24);
+        stops: const [0, 0.48, 1],
+      ).createShader(haloRect);
+    canvas.drawRect(haloRect, haloPaint);
+
+    final buckets = List<List<Offset>>.generate(
+      _hueBuckets * _depthBuckets,
+      (_) => <Offset>[],
+      growable: false,
+    );
+    final t = seconds;
+    final angleY = t * 0.45;
+    final angleX = 0.45 + 0.12 * math.sin(t * 0.3);
+    final cosY = math.cos(angleY);
+    final sinY = math.sin(angleY);
+    final cosX = math.cos(angleX);
+    final sinX = math.sin(angleX);
+    final center = size.center(Offset.zero);
+    final projectionRadius = size.width * 0.34;
+    final unit = size.width / 360;
+
+    for (var i = 0; i < seeds.length; i++) {
+      final seed = seeds[i];
+      final q = (rotationProgress - seed * 0.6).clamp(0.0, 1.0);
+      final eased = q * q * (3 - 2 * q);
+      final burst =
+          1 + 0.35 * math.sin(math.pi * q) * (0.5 + seed);
+      final offset = i * 3;
+      final x = (shapeA[offset] +
+              (shapeB[offset] - shapeA[offset]) * eased) *
+          burst;
+      final y = (shapeA[offset + 1] +
+              (shapeB[offset + 1] - shapeA[offset + 1]) * eased) *
+          burst;
+      final z = (shapeA[offset + 2] +
+              (shapeB[offset + 2] - shapeA[offset + 2]) * eased) *
+          burst;
+
+      final x1 = x * cosY + z * sinY;
+      final z1 = -x * sinY + z * cosY;
+      final y1 = y * cosX - z1 * sinX;
+      final z2 = y * sinX + z1 * cosX;
+      final perspective = 3 / (3 - z2);
+      final px = center.dx + x1 * perspective * projectionRadius;
+      final py = center.dy + y1 * perspective * projectionRadius;
+      final depth = ((z2 + 1.2) / 2.4).clamp(0.0, 1.0);
+      final hue = (200 + 160 * ((y1 + 1) / 2) + t * 14) % 360;
+      final hueIndex = (hue / 360 * _hueBuckets).floor() % _hueBuckets;
+      final depthIndex = (depth * _depthBuckets)
+          .floor()
+          .clamp(0, _depthBuckets - 1);
+      buckets[hueIndex * _depthBuckets + depthIndex].add(
+        Offset(px, py),
+      );
+    }
+
+    for (var hueIndex = 0; hueIndex < _hueBuckets; hueIndex++) {
+      for (var depthIndex = 0;
+          depthIndex < _depthBuckets;
+          depthIndex++) {
+        final points = buckets[hueIndex * _depthBuckets + depthIndex];
+        if (points.isEmpty) continue;
+        final depth = (depthIndex + 0.5) / _depthBuckets;
+        final hue = hueIndex * (360 / _hueBuckets);
+        final paint = Paint()
+          ..color = HSLColor.fromAHSL(
+            0.25 + 0.6 * depth,
+            hue,
+            0.82,
+            0.70,
+          ).toColor()
+          ..strokeWidth = (0.5 + 1.3 * depth) * unit * 2
+          ..strokeCap = StrokeCap.round
+          ..blendMode = BlendMode.plus;
+        canvas.drawPoints(PointMode.points, points, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ImageGenerationParticlePainter oldDelegate) =>
+      oldDelegate.elapsedSeconds != elapsedSeconds;
+}
+
+yle.normal, 24);
     canvas.drawCircle(center, radius, lightPaint);
   }
 
@@ -736,7 +871,7 @@ class _ConversationImageAssetCardState
         final bytes = snapshot.data!;
         return LayoutBuilder(
           builder: (context, constraints) {
-            final frameWidth = math.min(420.0, constraints.maxWidth).toDouble();
+            final frameWidth = math.min(380.0, constraints.maxWidth).toDouble();
             final radius = BorderRadius.circular(18);
             return MouseRegion(
               onEnter: (_) {
