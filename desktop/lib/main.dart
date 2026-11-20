@@ -355,41 +355,6 @@ class _AgentShellState extends State<AgentShell> {
     });
   }
 
-  Future<void> _saveGeneratedChatImage(
-    String assetId,
-    String requestId,
-    String conversationId,
-  ) async {
-    try {
-      await ChatImageAssetService.saveGenerated(
-        assetId: assetId,
-        requestId: requestId,
-        conversationId: conversationId,
-      );
-      if (!mounted) return;
-      if (activeConversationId == conversationId) {
-        setState(() {
-          conversationMessages = conversationMessages.map((message) {
-            if (message['image_asset_id'] == assetId) {
-              return {...message, 'image_saved': true};
-            }
-            return message;
-          }).toList(growable: false);
-        });
-      }
-      await _loadImageModels();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Generated image saved to your local image library.')),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not save generated image: $error')),
-      );
-    }
-  }
-
   Future<void> _sendImageGenerationPrompt({
     String? promptOverride,
     String? taskSelectionOverride,
@@ -577,20 +542,16 @@ class _AgentShellState extends State<AgentShell> {
         client: imageClient,
       );
       if (!mounted || activeRequestId != requestId) return;
-      final assistantText = task == 'edit'
-          ? 'Image edit completed. Save it to keep it in your local image library.'
-          : 'Image generated. Save it to keep it in your local image library.';
-      final transcriptContent = '$assistantText\n\n[MYAGENT_IMAGE_ASSET:$assetId]';
+      final transcriptContent = '[MYAGENT_IMAGE_ASSET:$assetId]';
       if (activeConversationId == conversationId) {
         setState(() {
           conversationMessages = [
             ...conversationMessages,
             {
               'role': 'assistant',
-              'content': assistantText,
+              'content': '',
               'image_asset_id': assetId,
               'image_bytes': outputBytes,
-              'image_saved': false,
               'request_id': requestId,
               'model_id': result['model_id'],
             },
@@ -3933,7 +3894,6 @@ class AgentHome extends StatelessWidget {
                     onRetry: onRetryConversation,
                     isAssistantLoading: taskRunning,
                     conversationId: conversationId,
-                    onSaveImage: onSaveGeneratedImage,
                   ),
                   const SizedBox(height: 28),
                   composer,
@@ -3988,7 +3948,6 @@ class AgentHome extends StatelessWidget {
                     showEmptyState: false,
                     isAssistantLoading: taskRunning,
                     conversationId: conversationId,
-                    onSaveImage: onSaveGeneratedImage,
                   ),
                 ),
               ],
