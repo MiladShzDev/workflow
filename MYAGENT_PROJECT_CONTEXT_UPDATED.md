@@ -502,3 +502,7 @@ User validation on the fetched main worktree: `flutter test test/widgets/convers
 ## 2026-11-20 — Icon-only Chat message actions
 
 Copy and Edit controls beneath Chat text are now compact icon-only buttons. Their Persian labels appear as tooltips on pointer hover; no persistent action text is rendered. Clipboard and inline-edit/regeneration semantics are unchanged. Source commit: `85c71ef8d4288339b889e68c60dcaf0b2c4c9677`; regression test commit: `d882c46b5b7d729708b3d1289822b538f76e0b3c`. Focused validation and macOS hover acceptance are pending; see `docs/history/VALIDATION_LOG.md`.
+
+### Icon-only Chat message actions — focused validation update
+
+The user-reported Timeline Widget suite passed 24/24. Scoped Flutter analysis reported no errors or warnings, with three non-blocking interpolation info lints. The formatter command reported two changed files, so a no-write formatter verification remains pending. Manual macOS hover-tooltip acceptance remains pending. See `docs/history/VALIDATION_LOG.md`.
