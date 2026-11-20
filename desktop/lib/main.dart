@@ -385,7 +385,7 @@ class _AgentShellState extends State<AgentShell> {
       _imageHttpClient = imageClient;
       _imageProgressLabel = 'Preparing local image request…';
       _pendingChatAttachment = null;
-      controller.clear();
+      if (promptOverride == null) controller.clear();
       if (appendUserMessage) {
         conversationMessages = [
           ...conversationMessages,
@@ -401,12 +401,27 @@ class _AgentShellState extends State<AgentShell> {
     });
     try {
       if (appendUserMessage) {
-        await TaskService.appendConversationMessage(
-          conversationId,
-          role: 'user',
-          content: prompt,
-          requestId: requestId,
-        );
+        final savedMessage =
+            await TaskService.appendConversationMessageWithResult(
+              conversationId,
+              role: 'user',
+              content: prompt,
+              requestId: requestId,
+            );
+        if (savedMessage != null && mounted) {
+          setState(() {
+            final index = conversationMessages.lastIndexWhere(
+              (item) =>
+                  item['role'] == 'user' && item['request_id'] == requestId,
+            );
+            if (index >= 0) {
+              conversationMessages[index] = {
+                ...conversationMessages[index],
+                'message_id': savedMessage['message_id'],
+              };
+            }
+          });
+        }
       }
       if (!mounted || activeRequestId != requestId) return;
       setState(() => _imageProgressLabel = 'Validating the selected model and runtime…');
@@ -2057,7 +2072,11 @@ class _AgentShellState extends State<AgentShell> {
     Map<String, dynamic> message,
     String updatedText,
   ) async {
-    if (taskRunning || updatedText.trim().isEmpty) return false;
+    if (taskRunning ||
+        _pendingChatAttachment != null ||
+        updatedText.trim().isEmpty) {
+      return false;
+    }
     final conversationId = activeConversationId;
     final messageId = message['message_id']?.toString();
     if (conversationId == null ||
@@ -2307,7 +2326,7 @@ class _AgentShellState extends State<AgentShell> {
       // turns until the user explicitly turns it off.
       _pendingChatAttachment = null;
     });
-    controller.clear();
+    if (promptOverride == null) controller.clear();
     if (computerUseEnabled && selectedProvider['provider_type'] == 'api') {
       await _sendApiComputerUsePrompt(
         selectedProvider,
