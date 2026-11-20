@@ -17,6 +17,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
+from agent.inference.image_input import MAX_IMAGE_BYTES
 from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.model_sources import (
     validate_hugging_face_repo_id,
@@ -451,7 +452,7 @@ class MlxGenImageGenerationAdapter:
                 raise MlxGenError("IMAGE_GENERATION_OUTPUT_READ_FAILED") from exc
 
             media_type = "image/png"
-            if len(image) > asset_manager.MAX_IMAGE_BYTES:
+            if len(image) > MAX_IMAGE_BYTES:
                 try:
                     from PIL import Image
                     with Image.open(BytesIO(image)) as decoded:
@@ -631,7 +632,7 @@ class MlxGenImageGenerationAdapter:
                 raise MlxGenError("IMAGE_EDIT_OUTPUT_READ_FAILED") from exc
 
             media_type = "image/png"
-            if len(image) > asset_manager.MAX_IMAGE_BYTES:
+            if len(image) > MAX_IMAGE_BYTES:
                 try:
                     from PIL import Image
                     with Image.open(BytesIO(image)) as decoded:
