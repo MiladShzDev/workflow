@@ -325,7 +325,8 @@ class ConversationTimeline extends StatelessWidget {
 
           final messageWidget = Align(
             alignment: isRightToLeftConversation
-                ? Alignment.centerRight\n                : Alignment.centerLeft,
+                ? Alignment.centerRight
+                : Alignment.centerLeft,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
               child: imageAssetId != null && !isUser
