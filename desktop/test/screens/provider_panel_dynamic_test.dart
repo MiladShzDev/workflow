@@ -133,97 +133,6 @@ class _FakeNavigationDelegate extends PlatformNavigationDelegate {
 
 void _installFakeWebViewPlatform() {
   WebViewPlatform.instance = _FakeWebViewPlatform();
-  testWidgets(
-    'shows discovered image and unknown models in specialty inventory without registering them',
-    (tester) async {
-      var postCount = 0;
-      ProviderDefinitionService.setHttpClient(MockClient((request) async {
-        if (request.method == 'GET') {
-          return http.Response(jsonEncode({'providers': []}), 200);
-        }
-        if (request.method == 'POST') {
-          postCount += 1;
-          return http.Response(request.body, 201);
-        }
-        return http.Response('', 404);
-      }));
-
-      await tester.pumpWidget(_buildPanel(
-        catalogLoader: () async => const [],
-        managedLocalPackagesLoader: () async => {
-          'packages': <Map<String, dynamic>>[],
-          'folders': [
-            {
-              'model_id': 'local-folder:FLUX.2-klein-4B',
-              'display_name': 'FLUX.2-klein-4B',
-              'path': '/models/FLUX.2-klein-4B',
-              'artifact_type': 'local_folder',
-              'source_kind': 'managed_model_folder',
-              'detected_capabilities': ['image-generation'],
-              'runtime_state': 'unverified',
-            },
-            {
-              'model_id': 'local-folder:unknown-model',
-              'display_name': 'Unknown model',
-              'path': '/models/unknown-model',
-              'artifact_type': 'local_folder',
-              'source_kind': 'managed_model_folder',
-              'detected_capabilities': [],
-              'runtime_state': 'unverified',
-            },
-          ],
-        },
-        downloadedImageModelsLoader: () async => {
-          'models': <Map<String, dynamic>>[],
-          'runtime_id': 'mlxgen_mlx',
-        },
-      ));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      await tester.tap(
-        find.byKey(const ValueKey<String>('add-local-ai-provider')),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      await tester.tap(
-        find.byKey(const ValueKey<String>('model-specialty-sidebar-image')),
-      );
-      await tester.pump();
-      final imageChoice = find.byKey(
-        const ValueKey<String>(
-          'local-provider-choice-local-inventory-local-folder-flux-2-klein-4b-image',
-        ),
-      );
-      expect(imageChoice, findsOneWidget);
-
-      await tester.tap(
-        find.byKey(const ValueKey<String>('model-specialty-sidebar-unclassified')),
-      );
-      await tester.pump();
-      expect(
-        find.byKey(
-          const ValueKey<String>(
-            'local-provider-choice-local-inventory-local-folder-unknown-model-unclassified',
-          ),
-        ),
-        findsOneWidget,
-      );
-
-      await tester.tap(
-        find.byKey(const ValueKey<String>('model-specialty-sidebar-image')),
-      );
-      await tester.pump();
-      await tester.tap(imageChoice);
-      await tester.pump();
-      expect(postCount, 0);
-      expect(
-        find.textContaining('no verified Provider runtime adapter'),
-        findsOneWidget,
-      );
-    },
-  );
 
 }
 void main() {
@@ -943,5 +852,98 @@ void main() {
     expect(find.text('Runtime adapter for local providers is not available in this slice.'), findsNothing);
     expect(find.text('Run request'), findsOneWidget);
   });
+
+
+  testWidgets(
+    'shows discovered image and unknown models in specialty inventory without registering them',
+    (tester) async {
+      var postCount = 0;
+      ProviderDefinitionService.setHttpClient(MockClient((request) async {
+        if (request.method == 'GET') {
+          return http.Response(jsonEncode({'providers': []}), 200);
+        }
+        if (request.method == 'POST') {
+          postCount += 1;
+          return http.Response(request.body, 201);
+        }
+        return http.Response('', 404);
+      }));
+
+      await tester.pumpWidget(_buildPanel(
+        catalogLoader: () async => const [],
+        managedLocalPackagesLoader: () async => {
+          'packages': <Map<String, dynamic>>[],
+          'folders': [
+            {
+              'model_id': 'local-folder:FLUX.2-klein-4B',
+              'display_name': 'FLUX.2-klein-4B',
+              'path': '/models/FLUX.2-klein-4B',
+              'artifact_type': 'local_folder',
+              'source_kind': 'managed_model_folder',
+              'detected_capabilities': ['image-generation'],
+              'runtime_state': 'unverified',
+            },
+            {
+              'model_id': 'local-folder:unknown-model',
+              'display_name': 'Unknown model',
+              'path': '/models/unknown-model',
+              'artifact_type': 'local_folder',
+              'source_kind': 'managed_model_folder',
+              'detected_capabilities': [],
+              'runtime_state': 'unverified',
+            },
+          ],
+        },
+        downloadedImageModelsLoader: () async => {
+          'models': <Map<String, dynamic>>[],
+          'runtime_id': 'mlxgen_mlx',
+        },
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('add-local-ai-provider')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('model-specialty-sidebar-image')),
+      );
+      await tester.pump();
+      final imageChoice = find.byKey(
+        const ValueKey<String>(
+          'local-provider-choice-local-inventory-local-folder-flux-2-klein-4b-image',
+        ),
+      );
+      expect(imageChoice, findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('model-specialty-sidebar-unclassified')),
+      );
+      await tester.pump();
+      expect(
+        find.byKey(
+          const ValueKey<String>(
+            'local-provider-choice-local-inventory-local-folder-unknown-model-unclassified',
+          ),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('model-specialty-sidebar-image')),
+      );
+      await tester.pump();
+      await tester.tap(imageChoice);
+      await tester.pump();
+      expect(postCount, 0);
+      expect(
+        find.textContaining('no verified Provider runtime adapter'),
+        findsOneWidget,
+      );
+    },
+  );
 
 }
