@@ -182,3 +182,17 @@ Manual Apple Silicon acceptance must use one exact activated model whose capabil
 - image-generation is an architecture-declared specialty only. It does not mark the Provider enabled, does not prove MLX-Gen compatibility and does not enable generation. The exact model still requires the existing explicit MLX-Gen Prepare/Activate probe and successful generation evidence.
 - Desktop presents image models in the unified Downloaded Models card list rather than a separate image-model section.
 - Local Backend tests, Flutter tests/format/analyzer and real Apple Silicon FLUX acceptance remain pending.
+
+## Typed Image Generation Provider registry (ADR-090; local validation pending)
+
+The MLX-Gen image Provider lifecycle is not a generic `ProviderDefinition` or `ProviderFactory` binding. It uses the dedicated persistent `ImageGenerationProviderStore` and the existing specialized `MlxGenImageGenerationAdapter`.
+
+The authenticated API surface is:
+- `GET /api/v1/image-generation/providers`
+- `POST /api/v1/image-generation/providers`
+- `PATCH /api/v1/image-generation/providers/{provider_id}`
+- `DELETE /api/v1/image-generation/providers/{provider_id}`
+
+Provider identity binds `mlxgen_mlx`, model ID, repository ID, pinned revision, runtime fingerprint and model fingerprint. The store contains no filesystem path. Add requires a matching downloaded artifact and live activation; records start disabled. Enable requires VERIFIED image-generation evidence for the same fingerprint pair. Disable/remove affect only Provider metadata; model packages and Chat assets are untouched.
+
+The model inventory joins the typed Provider state and current in-process capability evidence for Desktop selection. Generate/Edit remain exclusively on the existing MLX-Gen adapter and ChatAssetManager paths. The focused local Backend and Desktop validation commands are recorded in the Validation Log; they have not yet been executed for this change.
