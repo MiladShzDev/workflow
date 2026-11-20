@@ -1,3 +1,11 @@
+## 2026-11-20 — Chat image-edit intent and source-image continuity validation PASS (FOCUSED)
+
+- Chat now classifies named-object color changes (such as `change color M to gold`) as image-edit intent and can reuse the latest valid user-provided image from the conversation when a follow-up prompt omits a new attachment.
+- Developer-local Desktop validation: dedicated policy tests **11/11 PASS**; combined Chat policy/model routing/Provider panel/native inference suite **109/109 PASS**; scoped analyzer **No issues found!**.
+- This is a focused routing/dispatch regression PASS only. Real MLX-Gen/FLUX activation, actual image edit execution, asset save/reload and macOS visual QA remain pending. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`.
+
+---
+
 ## 2026-11-20 — Focused MLX-Gen Image Provider Desktop validation PASS
 
 - Developer-local targeted Flutter tests: **98/98 PASS** across Chat model routing, Active Providers and NativeInferenceService.
