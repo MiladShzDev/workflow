@@ -2275,8 +2275,7 @@ class _AgentShellState extends State<AgentShell> {
       }
       taskRunning = false;
     });
-    if (submittedConversationId != null &&
-        activeConversationId == submittedConversationId) {
+    if (activeConversationId == submittedConversationId) {
       await openConversation(submittedConversationId);
     }
     if (!mounted) return;
