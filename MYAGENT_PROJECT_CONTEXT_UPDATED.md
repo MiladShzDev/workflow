@@ -1,3 +1,11 @@
+## 2026-11-20 — Final Image Provider inventory binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Chat exposes an image Provider as executable only when persisted enabled state, current runtime/model fingerprints and VERIFIED capability-registry evidence match exactly.
+- Active Providers displays runtime revalidation state; disabled providers remain inspectable and removable.
+- Desktop list/add/enable/remove, Active Providers Widget and Chat Image specialty regression tests have been added. Local validation remains pending.
+
+---
+
 ## 2026-11-20 — Image Provider execution-time enforcement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Image Generate/Edit re-check typed Provider enabled state and exact runtime/model fingerprints at execution time. Disabled verified Providers are blocked; the initial declared capability-verification generation remains a narrow exception. Stale fingerprints fail closed.
