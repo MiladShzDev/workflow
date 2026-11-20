@@ -1,3 +1,8 @@
+## 2026-11-20 — Correct attachment/prompt adjacency regression assertion
+
+- Flutter reported equal adjacent layout boundaries for the pending attachment and prompt TextField (`453.0`), so the regression test's strict `<` assertion was incorrect. Changed both checks to `<=`; containment within the black prompt surface remains asserted.
+- Formatter and scoped analyzer passed in the developer run; the focused widget suite must be rerun against test correction commit `f9eeff66157ff67bec05741dd5d87be52a3bd0f8`. Validation remains pending.
+
 ## 2026-11-20 — Place selected attachments inside the prompt input surface (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Moved pending image previews and other-file filename chips into the black prompt-input surface, directly above the prompt TextField. The prompt editor remains available below the attachment; the surrounding glass frame no longer hosts the selected-file preview.
