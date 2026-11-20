@@ -2053,8 +2053,106 @@ class _AgentShellState extends State<AgentShell> {
     }
   }
 
-  Future<void> sendMessage() async {
-    final text = controller.text.trim();
+  Future<bool> _submitEditedConversationMessage(
+    Map<String, dynamic> message,
+    String updatedText,
+  ) async {
+    if (taskRunning || updatedText.trim().isEmpty) return false;
+    final conversationId = activeConversationId;
+    final messageId = message['message_id']?.toString();
+    if (conversationId == null ||
+        messageId == null ||
+        messageId.isEmpty ||
+        message['role'] != 'user') {
+      return false;
+    }
+    final messageIndex = conversationMessages.indexWhere(
+      (item) => item['message_id'] == messageId,
+    );
+    if (messageIndex < 0) return false;
+
+    final priorMessages = conversationMessages.take(messageIndex).toList();
+    final requestId = message['request_id']?.toString();
+    if (requestId != null &&
+        (computerUseOperations.any((item) => item['request_id'] == requestId) ||
+            computerUseProposals.any((item) => item['request_id'] == requestId))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('پیام‌های مرتبط با عملیات Computer Use قابل ویرایش و اجرای مجدد نیستند.'),
+        ),
+      );
+      return false;
+    }
+
+    final priorSourceImage =
+        ChatImageTaskPolicy.latestUserImageMessage(priorMessages);
+    final hasSourceImage = _selectedImageSourceAssetId != null ||
+        priorSourceImage != null;
+    final imageIntent = _computerUseEnabled
+        ? null
+        : ChatImageTaskPolicy.classifyPrompt(
+            updatedText.trim(),
+            hasSourceImage: hasSourceImage,
+          );
+    if (imageIntent != null) {
+      if (_selectedImageModelId == null ||
+          !_imageModels.any(
+            (model) => model['model_id'] == _selectedImageModelId,
+          )) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('برای بازتولید تصویر، ابتدا مدل تصویر را انتخاب کنید.'),
+          ),
+        );
+        return false;
+      }
+    } else {
+      final candidates = _computerUseEnabled
+          ? _selectedComputerUseProviders()
+          : ChatModelRouter.candidates(
+              providers: chatProviders,
+              selectedProviderByTask: selectedChatProviderByTask,
+              task: ChatModelTask.text,
+            );
+      if (candidates.length != 1) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('برای بازتولید پاسخ، ابتدا دقیقاً یک مدل متنی انتخاب کنید.'),
+          ),
+        );
+        return false;
+      }
+    }
+
+    final truncated = await TaskService.truncateConversationFromMessage(
+      conversationId,
+      messageId,
+    );
+    if (!truncated || !mounted || activeConversationId != conversationId) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ویرایش پیام در تاریخچه ذخیره نشد.')),
+        );
+      }
+      return false;
+    }
+
+    setState(() {
+      conversationMessages = priorMessages;
+      computerUseProposals = computerUseProposals
+          .where((item) => item['request_id'] != requestId)
+          .toList();
+      computerUseOperations = computerUseOperations
+          .where((item) => item['request_id'] != requestId)
+          .toList();
+    });
+    await loadConversations();
+    unawaited(sendMessage(promptOverride: updatedText.trim()));
+    return true;
+  }
+
+  Future<void> sendMessage({String? promptOverride}) async {
+    final text = (promptOverride ?? controller.text).trim();
     final attachment = _pendingChatAttachment;
     if ((text.isEmpty && attachment == null) || taskRunning) return;
     var submittedConversationId = activeConversationId;
@@ -2664,14 +2762,28 @@ class _AgentShellState extends State<AgentShell> {
       }
     });
     if (appendUserMessage && conversationId != null) {
-      final saved = await TaskService.appendConversationMessage(
-        conversationId,
-        role: 'user',
-        content: userMessageContent,
-        requestId: requestId,
-      );
-      if (!saved && mounted) {
+      final savedMessage =
+          await TaskService.appendConversationMessageWithResult(
+            conversationId,
+            role: 'user',
+            content: userMessageContent,
+            requestId: requestId,
+          );
+      if (savedMessage == null && mounted) {
         debugPrint('LOCAL CHAT: user message was not persisted');
+      } else if (savedMessage != null && mounted) {
+        setState(() {
+          final index = conversationMessages.lastIndexWhere(
+            (item) =>
+                item['role'] == 'user' && item['request_id'] == requestId,
+          );
+          if (index >= 0) {
+            conversationMessages[index] = {
+              ...conversationMessages[index],
+              'message_id': savedMessage['message_id'],
+            };
+          }
+        });
       }
     }
     if (!mounted) return;
@@ -3187,6 +3299,7 @@ class _AgentShellState extends State<AgentShell> {
                           : () => openConversation(activeConversationId!),
                       controller: controller,
                       onSend: sendMessage,
+                      onEditUserMessage: _submitEditedConversationMessage,
                       onCancel: cancelActiveTask,
                       taskRunning: taskRunning,
                       canCancel: activeRequestId != null,
@@ -3302,6 +3415,7 @@ class AgentHome extends StatelessWidget {
   final String? selectedImageSourceLabel;
   final String? imageProgressLabel;
   final String? activeImageGenerationRequestId;
+  final Future<bool> Function(Map<String, dynamic>, String)? onEditUserMessage;
 
   const AgentHome({
     super.key,
@@ -3351,6 +3465,7 @@ class AgentHome extends StatelessWidget {
     this.selectedImageSourceLabel,
     this.imageProgressLabel,
     this.activeImageGenerationRequestId,
+    this.onEditUserMessage,
     this.conversationStarted = false,
   });
 
@@ -3903,6 +4018,7 @@ class AgentHome extends StatelessWidget {
                     imageGenerationRequestId: activeImageGenerationRequestId,
                     imageGenerationProgress: imageProgressLabel,
                     conversationId: conversationId,
+                    onEditUserMessage: taskRunning ? null : onEditUserMessage,
                   ),
                   const SizedBox(height: 28),
                   composer,
@@ -3961,6 +4077,7 @@ class AgentHome extends StatelessWidget {
                     imageGenerationRequestId: activeImageGenerationRequestId,
                     imageGenerationProgress: imageProgressLabel,
                     conversationId: conversationId,
+                    onEditUserMessage: taskRunning ? null : onEditUserMessage,
                   ),
                 ),
               ],
