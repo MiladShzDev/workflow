@@ -225,9 +225,15 @@ void main() {
       );
       expect(frame, findsOneWidget);
       expect(tester.getSize(frame), const Size(420, 420));
-      expect(find.text('Crafting your image'), findsOneWidget);
-      expect(find.text('LOCAL GENERATION'), findsOneWidget);
-      expect(find.text('Generating a new image locally…'), findsOneWidget);
+      expect(find.text('Crafting your image'), findsNothing);
+      expect(find.text('LOCAL GENERATION'), findsNothing);
+      expect(find.text('Generating a new image locally…'), findsNothing);
+      expect(
+        find.byKey(
+          const ValueKey<String>('image-generation-glass-light'),
+        ),
+        findsOneWidget,
+      );
       await tester.pump(const Duration(milliseconds: 250));
 
       await tester.pumpWidget(
