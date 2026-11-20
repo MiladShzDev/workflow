@@ -1,3 +1,10 @@
+## 2026-11-20 — Inline conversation message copy/edit (SOURCE COMMITTED; VALIDATION PENDING)
+
+- User and assistant text turns expose Copy; eligible user turns expose an inline Edit editor with Send/Cancel.
+- Send atomically truncates the backend transcript from the selected user message onward, then submits the revised text through the existing route. Earlier context is retained; all later transcript turns are removed and the answer is regenerated.
+- Message IDs are returned by append APIs and retained in Desktop state. Attachment-backed turns and suffixes linked to Computer Use operations/proposals are guarded. Independent assets/operation records are not deleted.
+- Backend and Desktop focused tests, formatting, analyzer and macOS acceptance are pending. See `docs/protocols/CHAT_CONVERSATION_LIFECYCLE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-20 — Source-less edit handoff guard (VALIDATION PENDING)
 
 - Structured edit handoff without an available source image now returns a source-image prompt rather than exposing the internal control envelope. Commit: 2e3a265dc1af89e5b8c0f0e4a73c676b99a4287d. Validation pending.
