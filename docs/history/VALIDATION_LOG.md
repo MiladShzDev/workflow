@@ -468,3 +468,10 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - Replaced persistent Copy/Edit text buttons beneath Chat messages with compact icon-only controls. Their localized labels are supplied as hover tooltips; clipboard and inline-edit behavior are unchanged.
 - Source commit: `85c71ef8d4288339b889e68c60dcaf0b2c4c9677`; Widget regression commit: `d882c46b5b7d729708b3d1289822b538f76e0b3c`.
 - Updated the lifecycle contract. Focused Flutter Widget test, formatter, analyzer and macOS hover-tooltip visual acceptance are pending; no validation PASS is claimed.
+
+### Icon-only Chat message actions — user validation feedback
+
+- User-reported focused Widget suite: `flutter test test/widgets/conversation_timeline_test.dart` passed **24/24**.
+- Scoped analyzer completed with no errors or warnings; three non-blocking `prefer_interpolation_to_compose_strings` info lints remain at lines 1144, 1164 and 1763 in the user's formatted checkout.
+- The reported formatter command indicated that two files changed. A subsequent formatter check with `--output=none --set-exit-if-changed` is still required to establish formatting PASS. Manual macOS hover-tooltip verification is also pending.
+- Automated test result: PASS; formatter and visual acceptance: PENDING. User's formatter-produced local edits are not assumed committed.
