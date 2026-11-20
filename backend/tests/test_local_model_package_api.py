@@ -56,6 +56,8 @@ class LocalModelPackageApiTests(unittest.TestCase):
             self.assertEqual(len(packages), 1)
             self.assertEqual(packages[0]["package_id"], body["package"]["package_id"])
             self.assertNotIn("files", packages[0])
+            self.assertEqual(packages[0]["detected_capabilities"], ["image-generation"])
+            self.assertNotIn("provider_id", packages[0])
             self.assertFalse(packages[0]["generation_enabled"])
 
     def test_discovers_manually_copied_model_folder_without_enabling_generation(self):
