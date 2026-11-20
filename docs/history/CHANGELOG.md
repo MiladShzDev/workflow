@@ -1,3 +1,13 @@
+## 2026-11-20 — Chat image-edit intent and source-image continuity correction (FOCUSED VALIDATION PASS)
+
+- Chat now recognizes named-object color-change instructions (for example, `change color M to gold`) as image-edit intent instead of falling through to ordinary text/vision response handling.
+- If the current prompt has no new image attachment or explicitly selected source asset, edit dispatch can reuse the latest preceding user-authored Chat message containing valid image bytes and an `image/*` media type. Assistant messages and invalid payloads are not eligible source images.
+- The existing exact local image-model selection, native Edit endpoint and ChatAssetManager transient asset ownership remain the execution boundary; this change does not claim that the MLX-Gen runtime has been activated or that a real edit has succeeded.
+- Source commits: policy/source lookup `cf5d3b8a6c67a7884af8fe0430c5f804bdae86df`; Chat dispatch `79105a77ff35c37cb0093af687ea3b61427cf8d`; regression tests `c7af2491a2086f24993f41bb257061fcaf9a476a`; regex correction `41506a5af6438347c878b82338673baba00b36fb`.
+- Developer-local validation: dedicated policy suite **11/11 PASS**; combined four-target Flutter suite **109/109 PASS**; scoped analyzer **No issues found!**. Full FLUX runtime activation, real edit and asset lifecycle remain pending. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-20 — Focused MLX-Gen Image Provider Desktop validation PASS
 
 - Developer-local targeted Flutter suite passed **98/98 tests** across Chat model routing, Active Providers panel and NativeInferenceService tests.
