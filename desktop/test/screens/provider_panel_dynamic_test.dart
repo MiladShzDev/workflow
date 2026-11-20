@@ -942,4 +942,42 @@ void main() {
     },
   );
 
+  testWidgets('shows typed MLX-Gen Providers with enable and remove actions', (
+    tester,
+  ) async {
+    ProviderDefinitionService.setHttpClient(MockClient((request) async {
+      return http.Response(jsonEncode({'providers': []}), 200);
+    }));
+
+    await tester.pumpWidget(_buildPanel(
+      catalogLoader: () async => const [],
+      imageGenerationProvidersLoader: () async => [
+        {
+          'provider_id': 'mlxgen-image-provider-1',
+          'display_name': 'FLUX.2 Klein',
+          'runtime_id': 'mlxgen_mlx',
+          'model_id': 'model-1',
+          'repo_id': 'local-folder:FLUX.2-klein',
+          'revision': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+          'runtime_fingerprint': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+          'model_fingerprint': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+          'enabled': false,
+        },
+      ],
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('FLUX.2 Klein'), findsOneWidget);
+    expect(
+      find.text('Image Generation · MLX-Gen · Disabled'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    expect(find.text('Enable'), findsOneWidget);
+    expect(find.text('Remove'), findsOneWidget);
+  });
+
 }
