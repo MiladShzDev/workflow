@@ -1179,3 +1179,10 @@ The latest developer run found that Flutter's `Semantics` widget does not expose
 
 - Developer formatted the three unified local inventory Desktop files; check-only formatter rerun reported **3 files, 0 changed**.
 - Scoped analyzer: **0 errors, 2 warnings, 15 infos**. Unused image-generation fields and style/maintainability infos remain. Formatted local changes have not yet been synchronized to `main`; rerun focused Provider-panel Widget test after formatting. Full Desktop suite, macOS visual QA and real FLUX runtime acceptance remain pending. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-20 — Local Provider registration correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Corrected ADR-090's unwanted automatic Provider registration. Model discovery is now read-only with respect to ProviderRegistry; specialty metadata is attached to inventory entries only.
+- Legacy auto-discovered managed metadata is filtered from the Providers API. Add Local AI Providers merges GGUF/Ollama, imported packages, copied folders and MLX image inventory; unknown specialties are explicit, and unsupported runtime candidates remain non-selectable.
+- ADR-091 and local lifecycle/Desktop contracts record the corrected boundary. Backend/Flutter validation and macOS UI acceptance remain pending; do not treat this source commit as a validation PASS.
