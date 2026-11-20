@@ -1,3 +1,9 @@
+## 2026-11-20 — Lazy Chat conversation persistence
+
+- App startup and New Chat no longer create empty Backend conversations. They reset to an ephemeral Composer draft; the first valid submitted operation creates and binds the conversation ID.
+- Backend History listing excludes empty conversation records without deleting legacy files. Added a store regression test for this visibility rule.
+- Desktop commits: `d1aaef53c33759bf029d2ed0a1e065ea5842889d`, `640b866119aaae5e77fe445750087b7c9d466493`. Backend commit: `29b7a7aacda33922d618a6fc8fba049ba9eede54`. Test commit: `5e0f8237457b119ee78c8b5ea1f7253eb83f9857`. Contract: `docs/protocols/CHAT_CONVERSATION_LIFECYCLE_CONTRACT.md`; ADR-091.
+
 ## 2026-11-20 — Correct attachment/prompt adjacency regression assertion
 
 - Flutter reported equal adjacent layout boundaries for the pending attachment and prompt TextField (`453.0`), so the regression test's strict `<` assertion was incorrect. Changed both checks to `<=`; containment within the black prompt surface remains asserted.
