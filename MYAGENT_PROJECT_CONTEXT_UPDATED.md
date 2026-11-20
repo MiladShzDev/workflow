@@ -1,3 +1,10 @@
+## 2026-11-20 — Active Image Provider UI polish (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Add Image Provider omits already-registered models; toggling a selected Provider refreshes its runtime-verification details.
+- Source commits are recorded in `docs/history/CHANGELOG.md`; focused local validation remains pending.
+
+---
+
 ## 2026-11-20 — Final Image Provider inventory binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Chat exposes an image Provider as executable only when persisted enabled state, current runtime/model fingerprints and VERIFIED capability-registry evidence match exactly.
