@@ -1,3 +1,9 @@
+## 2026-11-20 — Conversation-wide RTL/LTR alignment (FOCUSED AUTOMATED VALIDATION PASS)
+
+- Fresh isolated-worktree formatter verification passed with **0 changed files**; conversation timeline Widget tests passed **22/22**.
+- Scoped analyzer: no errors or warnings; three info-level interpolation style lints remain.
+- The conversation-wide Persian RTL / English LTR behavior and its regression tests are now syntactically and automatically validated. Manual macOS visual acceptance remains pending. See `docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-20 — RTL/LTR source syntax repair (REVALIDATION PENDING)
 
 - Corrected literal escaped newline sequences in the conversation direction declarations in `desktop/lib/widgets/conversation_timeline.dart`.
