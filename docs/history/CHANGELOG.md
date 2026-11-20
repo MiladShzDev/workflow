@@ -258,3 +258,7 @@
 ### Image-generation loading frame follow-up
 
 - Fixed the Dart interpolation syntax in the placeholder key and explicitly threaded the active image-generation request ID into `AgentHome`, removing out-of-scope state references. Focused Flutter validation is pending rerun.
+
+### Image loading frame — state wiring correction
+
+- Fixed both `AgentHome` timeline call sites to consume the passed `activeImageGenerationRequestId` and `imageProgressLabel` instead of referencing parent-State-only variables. User-reported focused widget suite passed 20 tests, but analyzer found four scope errors; analyzer and formatter must be rerun against this correction.
