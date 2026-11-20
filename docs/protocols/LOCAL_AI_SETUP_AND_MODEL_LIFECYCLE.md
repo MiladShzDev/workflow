@@ -360,3 +360,12 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 - Providers → Add Local AI Providers merges Ollama, GGUF, imported package/direct-folder and downloaded MLX image inventories. Known specialties are grouped by capability; unknown architecture is shown under Unclassified local models rather than guessed from a filename or extension.
 - Inventory-only candidates are visible but non-selectable until a verified task-specific runtime adapter exists. Existing GGUF and Ollama Provider creation remains an explicit user action. MLX image Prepare/Activate remains on its existing image-model lifecycle; it is not represented as a generic Chat Provider.
 - This supersedes the automatic ProviderRegistry reconciliation behavior recorded in the 2026-11-19 ADR-090 implementation note. See ADR-091. Local Backend/Flutter tests, formatter/analyzer and macOS visual acceptance are pending.
+
+## 2026-11-20 — Dedicated Image Generation Provider lifecycle (ADR-090; LOCAL VALIDATION PENDING)
+
+- Managed MLX image artifacts remain inventory-only until the user explicitly adds a typed Image Generation Provider. Discovery does not write Provider records.
+- The dedicated Provider registry stores stable model/runtime identity and exact fingerprints only; it never stores arbitrary model paths or routes through generic ProviderFactory.
+- Provider creation requires an exact downloaded repository/revision and a matching live MLX-Gen activation. New records start disabled.
+- Enable is rejected until successful local generation has registered VERIFIED evidence for the same runtime/model fingerprint pair. Disable/remove only update Provider metadata and never delete or mutate model artifacts.
+- Per-conversation Image Generation selection remains separate from Active Provider state. Removing a selected model from Chat does not disable the Provider.
+- Local Backend and Flutter validation for this lifecycle is pending; no runtime acceptance is claimed.
