@@ -23,6 +23,11 @@ class ChatImageTaskPolicy {
       r'background|it|this|person|object)\b|'
       r'\bturn\s+(?:it|this|the image|the photo)\s+into\b',
     ).hasMatch(normalized);
+    final explicitColorEdit = RegExp(
+      r'\\b(?:change|set|make|turn)\\s+(?:the\\s+)?'
+      r'(?:color|colour)\\b|'
+      r'\\b(?:change|set)\\b.{0,50}\\b(?:color|colour)\\b',
+    ).hasMatch(normalized);
     final explicitPersianEdit = RegExp(
       r'(?:عکس|تصویر|پس‌زمینه|زمینه|سوژه|شخص).{0,40}'
       r'(?:ویرایش|ادیت|اصلاح|تغییر|تبدیل|بهبود|روشن‌تر|تیره‌تر|'
@@ -45,7 +50,7 @@ class ChatImageTaskPolicy {
               r'(?:کن|بده|کنید).{0,30}'
               r'(?:روشن‌تر|تیره‌تر|واضح‌تر|شفاف‌تر)',
             ).hasMatch(normalized));
-    if (explicitEdit || explicitPersianEdit || contextualEdit) {
+    if (explicitEdit || explicitColorEdit || explicitPersianEdit || contextualEdit) {
       return 'edit';
     }
 
@@ -61,6 +66,25 @@ class ChatImageTaskPolicy {
       r'.{0,40}(?:تصویر|عکس|پوستر|لوگو|والپیپر|نقاشی|طرح)',
     ).hasMatch(normalized);
     return englishGeneration || persianGeneration ? 'generate' : null;
+  }
+
+  static Map<String, dynamic>? latestUserImageMessage(
+    Iterable<Map<String, dynamic>> messages,
+  ) {
+    final ordered = messages.toList(growable: false);
+    for (var index = ordered.length - 1; index >= 0; index--) {
+      final message = ordered[index];
+      final bytes = message['image_bytes'];
+      final mediaType = message['image_media_type'];
+      if (message['role'] == 'user' &&
+          bytes is List<int> &&
+          bytes.isNotEmpty &&
+          mediaType is String &&
+          mediaType.startsWith('image/')) {
+        return message;
+      }
+    }
+    return null;
   }
 
   static bool _isExplanatoryQuestion(String prompt) {
