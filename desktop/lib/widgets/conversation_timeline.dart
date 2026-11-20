@@ -433,6 +433,8 @@ class ConversationTimeline extends StatelessWidget {
                               key: ValueKey<String>(
                                 'conversation-message-$index',
                               ),
+                              textDirection: conversationTextDirection,
+                              textAlign: TextAlign.start,
                               style: Theme.of(
                                 context,
                               ).textTheme.bodyMedium?.copyWith(height: 1.45),
