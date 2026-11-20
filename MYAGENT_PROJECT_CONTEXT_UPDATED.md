@@ -1,3 +1,11 @@
+## 2026-11-20 — MLX RAM-gate removal Ruff correction (SOURCE COMMITTED; RERUN PENDING)
+
+- Developer-local focused Backend tests: 12/12 PASS; targeted compileall completed without reported errors. Ruff identified two unused profiler-result assignments in Generate/Edit after the RAM threshold was removed.
+- Kept the profiler calls (preserving system-profile availability checks) and removed only the unused assignments. Correction commit: 29a29a135d4ef1e687498adff051481f8981334d.
+- Focused tests, compileall and Ruff rerun after this correction are pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-20 — MLX image-generation RAM admission threshold removed (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Removed the fixed 8 GiB available-RAM rejection from MLX-Gen activation, generation and editing. Available RAM remains diagnostic telemetry, not a hard admission gate.
