@@ -1,10 +1,9 @@
-## 2026-11-20 — Recognize FLUX.2 Klein Diffusers folder structure
+## 2026-11-20 — Recognize FLUX.2 Klein Diffusers folder structure (FOCUSED BACKEND VALIDATION PASS)
 
-- Local image-folder discovery now accepts the exact FLUX.2 Klein Diffusers layout (`model_index.json` + `transformer/config.json`) alongside the existing root-`config.json` layout. It validates the declared pipeline/transformer classes and still requires non-empty safetensors weights.
-- Discovery remains metadata-only: the candidate stays runtime-unverified and generation-disabled until the pinned MLX-Gen capability probe succeeds. No model files are moved or rewritten.
-- Backend regression coverage added for successful FLUX.2 Klein discovery/resolution and rejection of unknown Diffusers pipeline classes.
-- Source commits: `541a0248b295fb8491fad74ea95ef45ebc9553da`; test commit: `911f7970a79d0a87df00359807aa9587d12b8d31`; contract update: `f788eb18ba8c28829777a2afca50839f3cbca168`.
-- Developer-local tests, compileall and Ruff are pending. Real MLX-Gen activation, image generation/editing and runtime compatibility remain unverified.
+- Local image-folder discovery accepts the exact FLUX.2 Klein Diffusers layout (`model_index.json` + `transformer/config.json`) alongside the existing root-`config.json` layout. It validates the declared pipeline/transformer classes and requires non-empty safetensors weights.
+- A follow-up fix removed the premature root-`config.json` precondition that prevented Diffusers-layout validation from running. Source commit: `720b07e656ab848091826c7c7c6b7bc61b3a2116`.
+- Developer-local focused Backend suite passed **24/24 tests**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!** See `docs/history/VALIDATION_LOG.md`.
+- Discovery remains metadata-only: the candidate stays runtime-unverified and generation-disabled until the pinned MLX-Gen capability probe succeeds. Actual model inventory response, activation, image generation/editing and asset lifecycle remain unverified.
 
 ## 2026-11-20 — Local Provider specialty inventory validation
 
