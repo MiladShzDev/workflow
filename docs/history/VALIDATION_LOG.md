@@ -320,3 +320,10 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - Added a focused widget test for the 420×420 frame and loading-to-image transition.
 - Source commits: `e79a3c1a58faeee703f4e1f73955383a99f856d0`, `f60eba12018d604c35941f49fa106e2820cebcc8`, `605be20404e3eef393010e003eed2331ce9823d5`, `557cb23b797daa214458aec18f02b97c15ccf985`, `c5a1878b6934b0f7d0b271b60c79c6ad2278273d`, `c2d658873ebcee506c2ff4b6149e8c178adffefb`, `add299275a42113d94ec385c2ee14bd8e6a2931a`, `15e7ed6c61823cffd4745a9f5225ae1c29bd5799`.
 - Validation status: PENDING. Run the focused timeline widget test, formatter check and analyzer. Then perform manual macOS acceptance with a real image-generation request; verify the frame appears immediately, remains square and stable, and the image replaces it in place. Do not record PASS until actual output is reviewed.
+
+### Follow-up correction — image-generation loading frame
+
+- The first local Flutter run exposed two implementation errors before tests could load: an escaped Dart string interpolation in the timeline placeholder key, and request-state fields referenced from `AgentHome` without being passed into that widget.
+- Corrected the key interpolation and added the explicit `activeImageGenerationRequestId` input from `_AgentShellState` through `AgentHome` to both timeline instances. The existing `imageProgressLabel` is reused.
+- Correction commits: `545b46718ef16fe7596d4fbc5e2ceb6f9f727853`, `12968d4ba848f6082038108d314174c79ce484ad`.
+- Validation remains PENDING. The earlier Flutter test/analyzer failure is not a pass; rerun formatter, focused timeline tests and analyzer from the `desktop` directory against the corrected `main`.
