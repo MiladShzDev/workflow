@@ -1,3 +1,26 @@
+## ADR-093 — Engine-neutral model capability inspection and exact runtime matching (2026-11-20; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Status:** Source committed on `main`; developer-local validation pending.
+
+**Context:** UMRMP Batch 02 must derive model runtime requirements without binding model inspection to a specific inference engine. Existing GGUF inspection is bounded and approved-root constrained, while Safetensors and ONNX have no equivalent metadata parser in the current implementation. Runtime platform identity already includes OS, architecture, backend and ABI.
+
+**Decision:**
+1. Compose the existing approved-root `ModelInspector` and bounded `GGUFMetadataParser`; do not bypass path/symlink checks or load model tensors.
+2. Require the inference task explicitly. Do not infer task from filename, model name or architecture.
+3. Represent model format, architecture, task and stable capability IDs as immutable requirements.
+4. Accept declarative runtime capability profiles as resolver input; keep profile production/trust ownership outside this batch.
+5. Match exact OS, architecture, backend and ABI, then require format, architecture, task and every declared capability to match.
+6. Return every compatible profile and structured rejection reasons; do not choose a runtime version or equate compatibility with installation, health or inference readiness.
+7. Report unsupported formats/metadata/architecture/task explicitly. Safetensors and ONNX remain unsupported until bounded format-specific inspection is implemented.
+
+**Rationale:** This creates a deterministic engine-neutral compatibility boundary while preserving strict platform identity, fail-closed unknown metadata handling, and separation between inspection, catalog trust, installation and inference execution.
+
+**Consequences:** Batch 02 adds only Backend domain contracts, tests and documentation. No runtime acquisition, startup/API/Desktop/Provider Router wiring, adapter registration, activation or model loading is enabled. Focused local tests, compileall, Ruff and adjacent regression suites must pass before acceptance.
+
+**Contract:** `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`.
+
+---
+
 ## ADR-091 — Persist Chat conversations only after the first submitted operation (2026-11-20; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Status:** Proposed for local validation; implementation is committed on `main`.
