@@ -1,3 +1,44 @@
+## 2026-11-21 — Batch 06 signed-manifest probe policy integration (LOCAL VALIDATION PENDING)
+
+**Source committed; no local validation evidence has been reported for this batch.**
+
+Implemented:
+- Runtime Manifest v2 optional signed `probe_policy` package metadata with strict argument, timeout and environment bounds.
+- Candidate fingerprints include the policy when present, while packages without a policy retain the previous canonical fingerprint shape.
+- Trusted provider policy resolution matches exact installed dependency artifacts against manifest sequence/digest, candidate fingerprint, target, package digest and entrypoint. It reuses only an unexpired cached verified manifest with the same sequence/digest.
+- Activation composition now creates `RuntimeProbeCallbacks` backed by the signed-manifest policy resolver. No probe args or environment are accepted from Desktop/HTTP. Missing policy fails closed.
+- Added contract, fingerprint, provider, resolver and composition regression tests.
+
+Source commits:
+- Manifest contract: `0f4cba836b0e465c7f6bb6733a0bff3ad4d9917a`
+- Candidate fingerprint binding and backward-compatible omission: `56c1dd37b10865b93710521d1506230c356d48e8`, `d36115f713fb52430d26df0009f7b52e1438d542`
+- Trusted provider policy resolution/cache: `b63fae0d6e5138fb15db3522c7b308a241f468ed`, `c808c5b7a8b95c0b2599777823c81506d73bf3be`
+- Policy resolver and callback tests: `bd068878e9dc8272f46e0435b3f3f77f8d78224e`, `582905da1567def397ede47b2276fab2bcde388a`
+- Activation composition and Backend release hook: `611fd68559903e7e3e74d10329d4e008cf341cd9`, `8438c0f4d390754c5b9d83e2fe94db3d202abd08`, `16f22d32e7d379c0da09622fa2e606dedf67fdea`
+- Tests: `5e2659ab68ea648f5c72d11f31f48bc43bbc5064`, `f7a024c82e55e62287addc78b4f9caf89876f37b`, `42d4d04476b60b23704417e0776708a5d9b7c563`, `74bbef4117783853a3396a41cdae1707d52d1f3`, `67086447fee286f16a72b15abcaf1cb6cd1ca2d1`
+- Public export: `5a906bc5c80b3ab9ac166ba83c45ef62fcf4e123`
+
+**Required local validation from `backend/`:**
+
+Pytest:
+```bash
+.venv/bin/pytest -q tests/test_runtime_manifest_contract.py tests/test_runtime_catalog.py tests/test_runtime_consent_provider.py tests/test_runtime_probe_callbacks.py tests/test_runtime_probe_runner.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_activation_api.py
+```
+
+Compileall:
+```bash
+.venv/bin/python -m compileall -q agent/inference/runtime_manifest_contract.py agent/inference/runtime_catalog.py agent/inference/runtime_consent_provider.py agent/inference/runtime_probe_callbacks.py agent/inference/runtime_activation_composition.py agent/inference/__init__.py main.py tests/test_runtime_manifest_contract.py tests/test_runtime_catalog.py tests/test_runtime_consent_provider.py tests/test_runtime_probe_callbacks.py tests/test_runtime_probe_runner.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_activation_api.py
+```
+
+Ruff:
+```bash
+.venv/bin/ruff check agent/inference/runtime_manifest_contract.py agent/inference/runtime_catalog.py agent/inference/runtime_consent_provider.py agent/inference/runtime_probe_callbacks.py agent/inference/runtime_activation_composition.py agent/inference/__init__.py main.py tests/test_runtime_manifest_contract.py tests/test_runtime_catalog.py tests/test_runtime_consent_provider.py tests/test_runtime_probe_callbacks.py tests/test_runtime_probe_runner.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_activation_api.py
+```
+
+**Status: PENDING.** Batch 06 and production acceptance remain incomplete. Actual signed production probe values, Windows process-tree supervision, OS sandbox/resource quotas, packaged trust/replay provisioning and real inference routing remain open.
+
+---
+
 ## 2026-11-21 — Batch 06 probe callback validation (FOCUSED LOCAL VALIDATION PASS)
 
 **Status: PASS — focused slice only.** Developer-reported local evidence:
