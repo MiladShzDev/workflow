@@ -3,11 +3,11 @@ from __future__ import annotations
 
 import hashlib
 import os
-from datetime import UTC, datetime
-from pathlib import Path
 import shutil
 import stat
 import tempfile
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Callable
 
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate, TrustedRuntimeCatalogResolver
