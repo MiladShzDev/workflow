@@ -287,11 +287,11 @@ class WindowsJobProcessRunner:
             handles["thread"] = None
 
             handles["stdout_fd"] = msvcrt.open_osfhandle(
-                int(handles["stdout_read"]), os.O_RDONLY | os.O_BINARY
+                handles["stdout_read"].value, os.O_RDONLY | os.O_BINARY
             )
             handles["stdout_read"] = None
             handles["stderr_fd"] = msvcrt.open_osfhandle(
-                int(handles["stderr_read"]), os.O_RDONLY | os.O_BINARY
+                handles["stderr_read"].value, os.O_RDONLY | os.O_BINARY
             )
             handles["stderr_read"] = None
 
@@ -367,8 +367,9 @@ class WindowsJobProcessRunner:
             raise RuntimeProbeExecutionError("runtime_probe_windows_execution_failed") from exc
         finally:
             if handles["job"]:
-                if process_started and job_assigned:
-                    self._terminate_job(kernel32, handles["job"])
+                if process_started and not job_assigned and handles["process"]:
+                    kernel32.TerminateProcess(handles["process"], 1)
+                    kernel32.WaitForSingleObject(handles["process"], 2000)
                 self._close_handle(kernel32, handles["job"])
             elif process_started and handles["process"]:
                 kernel32.TerminateProcess(handles["process"], 1)
@@ -423,6 +424,38 @@ class WindowsJobProcessRunner:
         kernel32.TerminateJobObject.restype = wintypes.BOOL
         kernel32.TerminateProcess.restype = wintypes.BOOL
         kernel32.CloseHandle.restype = wintypes.BOOL
+        kernel32.SetHandleInformation.argtypes = [
+            wintypes.HANDLE, wintypes.DWORD, wintypes.DWORD
+        ]
+        kernel32.SetInformationJobObject.argtypes = [
+            wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD
+        ]
+        kernel32.InitializeProcThreadAttributeList.argtypes = [
+            wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD,
+            ctypes.POINTER(ctypes.c_size_t)
+        ]
+        kernel32.UpdateProcThreadAttribute.argtypes = [
+            wintypes.LPVOID, wintypes.DWORD, ctypes.c_size_t, wintypes.LPVOID,
+            ctypes.c_size_t, wintypes.LPVOID, ctypes.POINTER(ctypes.c_size_t)
+        ]
+        kernel32.DeleteProcThreadAttributeList.argtypes = [wintypes.LPVOID]
+        kernel32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        kernel32.ResumeThread.argtypes = [wintypes.HANDLE]
+        kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel32.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+        kernel32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+        kernel32.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel32.CreatePipe.argtypes = [
+            ctypes.POINTER(wintypes.HANDLE), ctypes.POINTER(wintypes.HANDLE),
+            ctypes.POINTER(_SecurityAttributes), wintypes.DWORD
+        ]
+        kernel32.CreateFileW.argtypes = [
+            wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+            ctypes.POINTER(_SecurityAttributes), wintypes.DWORD,
+            wintypes.DWORD, wintypes.HANDLE
+        ]
+        kernel32.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]
 
     @staticmethod
     def _create_pipe(kernel32: Any, security: _SecurityAttributes) -> tuple[Any, Any]:
@@ -490,7 +523,8 @@ class WindowsJobProcessRunner:
 
     @staticmethod
     def _invalid_handle(handle: Any) -> bool:
-        return not handle or handle == wintypes.HANDLE(-1).value
+        value = handle.value if isinstance(handle, ctypes.c_void_p) else handle
+        return not value or value == wintypes.HANDLE(-1).value
 
     @staticmethod
     def _close_handle(kernel32: Any, handle: Any) -> None:
