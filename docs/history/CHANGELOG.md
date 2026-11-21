@@ -1,3 +1,11 @@
+## 2026-11-21 — UMRMP Batch 06: Serialize Activation Controller Lifecycle Snapshots (VALIDATION PENDING)
+
+- Serialized controller status, activation, rollback and recovery operations. Status now reads installed inventory, active identity, rollback availability and recovery status under the same transaction lock used by activation/recovery, preventing mixed snapshots during a lifecycle transition.
+- Added a threaded regression proving status waits while the activation transaction lock is held.
+- Source commits: controller `efe64095e3cd9b7726bcce35f41e7273c91fd38d`; regression `606c27243e92baec4d1c919de16c3ef5fd153dd8`.
+- Focused Backend tests, compileall and Ruff are pending developer-local validation. See `docs/history/VALIDATION_LOG.md`.
+
+---
 ## 2026-11-21 — UMRMP Batch 06: Exact Installed-Closure Resolver & Activation Controller (FOCUSED LOCAL VALIDATION PASS)
 
 - Added `InstalledRuntimeClosureResolver` to map a trusted candidate's dependency-first closure to exact installed records by target, package digest, manifest identity, candidate fingerprint and entrypoint.
