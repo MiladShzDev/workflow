@@ -157,6 +157,7 @@ class RuntimeConsentDecision:
     created_at: datetime
     expires_at: datetime
     explicit_update_approval: bool
+    installed_version: str | None = None
     consumed: bool = False
 
     @property
@@ -209,7 +210,7 @@ class RuntimeConsentDecisionStore:
         moment = now or datetime.now(UTC)
         if moment.tzinfo is None or moment.utcoffset() is None:
             raise RuntimeConsentWorkflowError("runtime_consent_clock_must_be_timezone_aware")
-        if current is None or not isinstance(current, RuntimeConsentReview) or reviewed.identity != submitted_identity or current.identity != reviewed.identity:
+        if current is None or not isinstance(current, RuntimeConsentReview) or reviewed.identity != submitted_identity or current != reviewed:
             return RuntimeConsentDecision(
                 decision_id=uuid.uuid4().hex,
                 action="review_required",
@@ -217,6 +218,7 @@ class RuntimeConsentDecisionStore:
                 created_at=moment,
                 expires_at=moment,
                 explicit_update_approval=False,
+                installed_version=reviewed.installed_version,
             )
         if action != "approve" and explicit_update_approval is not False:
             raise RuntimeConsentWorkflowError("unexpected_update_approval_flag")
@@ -233,6 +235,7 @@ class RuntimeConsentDecisionStore:
             created_at=moment,
             expires_at=moment + self._ttl,
             explicit_update_approval=explicit_update_approval,
+            installed_version=reviewed.installed_version,
         )
         with self._lock:
             records = self._load()
@@ -256,6 +259,7 @@ class RuntimeConsentDecisionStore:
                             created_at=decision.created_at,
                             expires_at=decision.expires_at,
                             explicit_update_approval=decision.explicit_update_approval,
+                            installed_version=decision.installed_version,
                         )
                     return decision
         return None
@@ -265,6 +269,7 @@ class RuntimeConsentDecisionStore:
         decision_id: str,
         *,
         identity: RuntimeConsentIdentity,
+        installed_version: str | None = None,
         now: datetime | None = None,
     ) -> RuntimeConsentDecision | None:
         """Atomically consume one unexpired approval for the exact candidate."""
@@ -283,6 +288,7 @@ class RuntimeConsentDecisionStore:
                     or decision.consumed
                     or moment >= decision.expires_at
                     or decision.identity != identity
+                    or decision.installed_version != installed_version
                 ):
                     return None
                 records[index] = {**record, "consumed": True}
@@ -294,6 +300,7 @@ class RuntimeConsentDecisionStore:
                     created_at=decision.created_at,
                     expires_at=decision.expires_at,
                     explicit_update_approval=decision.explicit_update_approval,
+                    installed_version=decision.installed_version,
                     consumed=True,
                 )
         return None
@@ -394,12 +401,13 @@ class RuntimeConsentDecisionStore:
             "created_at": decision.created_at.isoformat(),
             "expires_at": decision.expires_at.isoformat(),
             "explicit_update_approval": decision.explicit_update_approval,
+            "installed_version": decision.installed_version,
             "consumed": decision.consumed,
         }
 
     @staticmethod
     def _deserialize(record: dict[str, Any]) -> RuntimeConsentDecision:
-        if set(record) != {"decision_id", "action", "identity", "created_at", "expires_at", "explicit_update_approval", "consumed"}:
+        if set(record) != {"decision_id", "action", "identity", "created_at", "expires_at", "explicit_update_approval", "installed_version", "consumed"}:
             raise RuntimeConsentWorkflowError("runtime_consent_record_invalid")
         raw_identity = record["identity"]
         if not isinstance(raw_identity, dict) or set(raw_identity) != {
@@ -420,6 +428,7 @@ class RuntimeConsentDecisionStore:
             or not isinstance(record["action"], str)
             or record["action"] not in _ACTIONS
             or type(record["explicit_update_approval"]) is not bool
+            or (record["installed_version"] is not None and (not isinstance(record["installed_version"], str) or not record["installed_version"].strip()))
             or type(record["consumed"]) is not bool
         ):
             raise RuntimeConsentWorkflowError("runtime_consent_record_invalid")
@@ -437,5 +446,6 @@ class RuntimeConsentDecisionStore:
             created_at=created.astimezone(UTC),
             expires_at=expires.astimezone(UTC),
             explicit_update_approval=record["explicit_update_approval"],
+            installed_version=record["installed_version"],
             consumed=record["consumed"],
         )
