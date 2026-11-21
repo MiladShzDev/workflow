@@ -1,3 +1,14 @@
+## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added resumable allowlisted HTTPS downloads with candidate-bound partial state, strict Range/Content-Range validation, exact byte-count and SHA-256 verification, and atomic artifact publication.
+- Added secure bounded ZIP/TAR.GZ extraction, dependency-first installation, immutable version directories and one atomic inactive ManagedRuntimeRegistry publication for the complete dependency closure.
+- An authenticated Approve decision now triggers fresh signed-manifest/replay/candidate revalidation, one-time approval consumption and installation. Decline/Defer do not download or install. Desktop handles the installed-but-inactive result.
+- No activation, active-pointer mutation, executable launch, health-check, model load or inference enablement is introduced; those remain Batch 06 scope.
+- Production acquisition remains fail-closed until release-owned trust configuration and the existing replay checkpoint are provisioned. Local Backend/Desktop validation and packaged acquisition acceptance are pending.
+- Contract: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; API: `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`; ADR-096; Validation Log.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 04: User Consent & Approval Workflow (CLOSED; ANALYZER DEBT ACCEPTED)
 
 - Added candidate-bound Approve/Decline/Defer workflow, authenticated review/decision API, signed-manifest/replay revalidation, bounded one-time approvals and explicit update confirmation.
