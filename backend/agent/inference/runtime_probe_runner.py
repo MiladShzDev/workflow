@@ -1,8 +1,8 @@
 """Bounded, shell-free process execution for release-owned runtime probes.
 
 This runner is a primitive, not a default llama.cpp policy. Callers must supply
-reviewed argument vectors and a minimal explicit environment. It is POSIX-only
-until an equivalent Windows process-tree supervisor is implemented.
+reviewed argument vectors and a minimal explicit environment. POSIX uses process
+groups; Windows uses a suspended process assigned to a kill-on-close Job Object.
 """
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ class RuntimeProbeRunner:
         environment: Mapping[str, str],
     ) -> RuntimeProbeResult:
         """Execute one explicitly configured probe; never inherit the parent env."""
-        if os.name != "posix":
+        if os.name not in {"posix", "nt"}:
             raise RuntimeProbeExecutionError("runtime_probe_platform_unsupported")
         executable_path, working_directory = self._validate_paths(executable, package_root)
         normalized_arguments = self._validate_arguments(arguments)
@@ -70,6 +70,27 @@ class RuntimeProbeRunner:
             raise RuntimeProbeExecutionError("runtime_probe_timeout_invalid")
         if not self._capacity.acquire(blocking=False):
             raise RuntimeProbeExecutionError("runtime_probe_capacity_exhausted")
+
+        if os.name == "nt":
+            try:
+                from agent.inference.runtime_probe_windows import WindowsJobProcessRunner
+
+                return WindowsJobProcessRunner().run(
+                    executable=executable_path,
+                    arguments=normalized_arguments,
+                    working_directory=working_directory,
+                    environment=normalized_environment,
+                    timeout_seconds=float(timeout_seconds),
+                    max_output_bytes_per_stream=self.MAX_OUTPUT_BYTES_PER_STREAM,
+                )
+            except RuntimeProbeExecutionError:
+                raise
+            except Exception as exc:
+                raise RuntimeProbeExecutionError(
+                    "runtime_probe_windows_execution_failed"
+                ) from exc
+            finally:
+                self._capacity.release()
 
         process: subprocess.Popen[bytes] | None = None
         terminate_group = False
