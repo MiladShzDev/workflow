@@ -18,8 +18,8 @@ from agent.inference.runtime_activation import (
     RuntimeActivationManager,
 )
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
-from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_file_lock import managed_runtime_file_lock
+from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
 
 
