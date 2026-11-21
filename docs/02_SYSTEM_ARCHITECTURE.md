@@ -1,3 +1,7 @@
+### Batch 06 — bounded runtime probe execution boundary (SOURCE COMMITTED; VALIDATION PENDING)
+
+Release-owned runtime probes now have a reusable POSIX process-execution primitive. It executes a package-contained absolute executable without a shell or inherited environment, bounds arguments and environment, caps each output stream during reading, limits timeout and concurrency, and terminates the process group on timeout/output overflow. It returns structured bounded process evidence; runtime-specific command policy and capability interpretation remain outside the runner. This is not an OS sandbox or resource quota and is not yet connected as the default activation callback. Windows process supervision and production release policy remain open. See ADR-098 and `docs/history/VALIDATION_LOG.md`.
+
 ### Managed runtime installation — cross-process publication boundary (FOCUSED LOCAL VALIDATION PASS)
 
 Final developer-reported focused validation passed: **73 pytest tests and 11 subtests**, targeted compileall without errors, and targeted Ruff (All checks passed!). The installer lock serializes cooperating installer lifecycles; the shared runtime transaction lock covers only final package publication and registry commit, not network download/extraction. External writers and interrupted-install crash recovery remain outside the guarantee. See docs/history/VALIDATION_LOG.md.
