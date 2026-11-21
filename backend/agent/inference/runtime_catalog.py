@@ -159,6 +159,9 @@ class TrustedRuntimeCatalogResolver:
         except (TypeError, ValueError) as exc:
             raise RuntimeCatalogResolutionError("runtime_catalog_policy_invalid") from exc
 
+        compatible_identities = {
+            (item.runtime_id, item.version, item.target) for item in packages
+        }
         candidates: list[RuntimeCatalogCandidate] = []
         rejections: list[RuntimeCatalogRejection] = []
         for package in packages:
@@ -169,7 +172,15 @@ class TrustedRuntimeCatalogResolver:
                     version=package.version,
                     target=target,
                 )
-            except RuntimeDependencyResolutionError as exc:
+                if any(
+                    (item.runtime_id, item.version, item.target)
+                    not in compatible_identities
+                    for item in closure
+                ):
+                    raise RuntimeCatalogResolutionError(
+                        "runtime_dependency_not_compatible"
+                    )
+            except (RuntimeDependencyResolutionError, RuntimeCatalogResolutionError) as exc:
                 rejections.append(
                     RuntimeCatalogRejection(
                         runtime_id=package.runtime_id,
