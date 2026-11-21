@@ -1,19 +1,12 @@
-## 2026-11-21 — UMRMP Batch 06: Controller Import Fix (PARTIAL VALIDATION PASS; RUFF RERUN PENDING)
+## 2026-11-21 — UMRMP Batch 06: Exact Installed-Closure Resolver, Controller & Import Fix (PARTIAL VALIDATION PASS; RUFF RERUN PENDING)
 
+- Added `InstalledRuntimeClosureResolver` to map a trusted candidate's dependency-first closure to exact installed records by target, package digest, manifest identity, candidate fingerprint and entrypoint.
+- Added `RuntimeActivationController` to compose exact closure resolution with activation, rollback and recovery. Required capabilities are derived from signed package metadata.
 - User-reported focused tests passed: 29 tests + 11 subtests; targeted compileall completed without errors.
-- Ruff identified one `I001` import-order issue in `test_runtime_activation_controller.py`; corrected in commit `d0eb00d3050f5eb58fbc40500dc7c434851802d0`.
-- Ruff rerun remains pending. See `docs/history/VALIDATION_LOG.md`.
+- Ruff initially identified one `I001` import-order issue in `test_runtime_activation_controller.py`; corrected in commit `d0eb00d3050f5eb58fbc40500dc7c434851802d0`. Ruff rerun remains pending.
+- Trusted-candidate lookup and bounded non-shell health/capability probes remain release-owned injection points. The controller is not wired by default. See `docs/history/VALIDATION_LOG.md`.
 
 ---
-
-- Added `InstalledRuntimeClosureResolver` to map the trusted candidate's dependency-first package list to exact installed registry records. Matching requires target, package SHA-256, manifest sequence/digest, candidate fingerprint and entrypoint; missing or drifted packages fail closed.
-- Added `RuntimeActivationController` to compose exact closure resolution with the existing activation manager and bounded lifecycle API contract. Required capabilities come from signed package metadata, not Desktop input.
-- Added controller regression tests for exact closure mapping, digest drift, root identity, status, rollback boundary and recovery state.
-- Trusted candidate lookup and bounded non-shell health/capability probes remain release-owned injection points. The controller is not wired by default; no guessed CLI probes or trust configuration are introduced.
-- Local pytest, compileall and Ruff validation are PENDING. See `docs/history/VALIDATION_LOG.md`.
-
----
-
 ## 2026-11-21 — UMRMP Batch 06: Activation API, Startup Recovery Hook & Desktop Controls (FOCUSED LOCAL AUTOMATED VALIDATION PASS)
 
 - Added authenticated Backend endpoints for activation status, exact runtime ID/version activation and explicit rollback. Client payloads cannot supply executable paths, probe callbacks, command arguments or capability policy; responses expose only bounded installed/active runtime identities.
