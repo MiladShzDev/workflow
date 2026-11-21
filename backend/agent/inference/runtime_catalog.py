@@ -95,6 +95,16 @@ def _package_identity(package: RuntimeContractPackage) -> dict[str, object]:
             for dependency in package.dependencies
         ],
         "required_capabilities": list(package.required_capabilities),
+        "probe_policy": (
+            {
+                "health_arguments": list(package.probe_policy.health_arguments),
+                "capability_arguments": list(package.probe_policy.capability_arguments),
+                "timeout_seconds": package.probe_policy.timeout_seconds,
+                "environment": dict(package.probe_policy.environment),
+            }
+            if package.probe_policy is not None
+            else None
+        ),
         "license_id": package.license_id,
         "source_url": package.source_url,
         "source_revision": package.source_revision,
