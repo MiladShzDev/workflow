@@ -942,3 +942,33 @@ Validation evidence (commands run from `backend/`):
 - `.venv/bin/pytest -q tests/test_runtime_activation_startup.py tests/test_runtime_activation_api.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py` — **PASS**, `44 passed, 3 subtests passed in 0.74s`.
 
 Targeted compileall was not rerun in this follow-up, so this entry makes no new compileall claim. This PASS covers the focused startup recovery lifecycle regression suite only; it does not close Batch 06 or establish packaged production acceptance.
+
+
+## 2026-11-21 — Batch 06 Windows runtime probe process supervision (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Extend the bounded runtime probe runner to Windows without changing the existing POSIX process-group path.
+
+Implemented:
+- Added `runtime_probe_windows.py`, using native Windows APIs and a kill-on-close Job Object.
+- Creates the probe suspended, assigns it to the Job Object before `ResumeThread`, and fails closed if assignment or resume fails. This closes the child-spawn-before-assignment race.
+- Uses `STARTUPINFOEX` with `PROC_THREAD_ATTRIBUTE_HANDLE_LIST` so only the explicit stdin/stdout/stderr handles are inherited.
+- Drains stdout/stderr concurrently with bounded reader threads and the existing 64 KiB per-stream cap; enforces the existing timeout and two-probe concurrency ceiling.
+- Terminates remaining Job Object descendants when the primary probe exits, including descendants that would otherwise keep inherited pipe handles open. Closing the Job Object also enforces kill-on-close cleanup.
+- Added a cross-platform dispatch regression and Windows-only integration tests for normal output, timeout and descendant cleanup.
+- No OS sandbox, CPU quota or memory quota is implemented or claimed. Runtime-specific arguments and capability semantics remain release-owned.
+
+Source commits:
+- Windows Job Object supervisor: `1660bda6f51487912263cc8f0ef8e3bc58b46adf`
+- Handle/prototype hardening: `52669d5fa79431adad59629dab5e40b918f3780d`, `2c25cd62048b05fd2d40133d42e965c6400e2157`
+- POSIX/Windows runner dispatch: `b1aec16e191526146e46b2d79f8dd3925fe0a0fd`
+- Dispatch regression: `f6353e97c033fa5dd8b8ba6c43a4b31e322eff06`
+- Windows integration tests: `a99c1b81eafac71fc12934378788a28ade8142cd`
+- ADR-098 amendment: `a8b63a2fa29562916b2eb996394802d38860c612`
+- UMRMP contract update: `43acd3cfa7714218832f4cbe6b654991ce86f457`
+
+**Required local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py`
+- `.venv/bin/ruff check agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py`
+
+**Status: PENDING.** No local pytest, compileall or Ruff PASS is claimed for this source update. On non-Windows hosts the Windows-native integration tests are expected to be skipped; Windows execution acceptance still requires running those integration tests on a Windows host. This does not close Batch 06 or establish packaged production acceptance.
