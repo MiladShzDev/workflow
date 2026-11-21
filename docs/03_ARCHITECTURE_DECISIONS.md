@@ -1,4 +1,4 @@
-## ADR-098 — Bounded POSIX process runner for release-owned runtime probes (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
+## ADR-098 — Bounded POSIX process runner for release-owned runtime probes (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 **Context:** Batch 06 requires runtime health and capability checks before active-pointer publication. The activation manager deliberately does not invent runtime-specific CLI arguments or capability semantics. A reusable execution boundary is needed without granting a caller shell execution, inherited environment, unbounded output, unlimited process creation or unlimited execution time.
 
@@ -12,9 +12,9 @@
 
 **Rationale:** This separates process supervision from runtime policy, keeps the generic activation manager engine-neutral, and gives release bootstrap a constrained execution primitive without guessing upstream CLI behavior.
 
-**Consequences:** New source module `backend/agent/inference/runtime_probe_runner.py` and focused tests are committed. Local pytest/compileall/Ruff validation is pending. Production probe policy, callback integration, Windows supervision, packaged trust/replay and real model inference remain open.
+**Consequences:** New source module `backend/agent/inference/runtime_probe_runner.py` and focused tests are committed. Developer-reported local validation passed on 2026-11-21: 9 focused tests, targeted compileall, and targeted Ruff. This validates the runner slice only. Production probe policy, callback integration, Windows supervision, packaged trust/replay and real model inference remain open.
 
-**Status:** Accepted for the bounded process-execution primitive only; not production activation acceptance. Source hardening commit `f295a596beaedaab5c5d8ead1ecb805f35544e89` corrects NUL-byte input validation; focused local validation remains pending.
+**Status:** Accepted for the bounded process-execution primitive only; focused local validation PASS; not production activation acceptance. Source hardening commit `f295a596beaedaab5c5d8ead1ecb805f35544e89` corrects NUL-byte input validation; focused local validation remains pending.
 
 ---
 
