@@ -33,6 +33,10 @@ class RuntimeV2InstallError(RuntimeError):
     """A trusted runtime dependency closure could not be installed safely."""
 
 
+_STAGING_OWNER_SUFFIX = ".owner"
+_STAGING_OWNER_CONTENT = b"myagent-runtime-staging-v1\n"
+
+
 class RuntimeManifestV2Installer:
     """Download, verify, extract and atomically register a candidate dependency closure.
 
@@ -226,6 +230,7 @@ class RuntimeManifestV2Installer:
             staging_root.mkdir(mode=0o700)
         elif os.name != "nt" and staging_root.stat().st_mode & 0o077:
             raise RuntimeV2InstallError("runtime_staging_root_permissions_rejected")
+        self._recover_abandoned_staging(staging_root)
         helper = RuntimeManifestV2UpdateCoordinator(
             install_root=self.runtime_root,
             runtime_id=current.runtime_id,
@@ -243,6 +248,11 @@ class RuntimeManifestV2Installer:
                 if final_dir.is_symlink():
                     raise RuntimeV2InstallError("existing_runtime_version_symlink_rejected")
                 stage = Path(tempfile.mkdtemp(prefix="runtime-v2-", dir=staging_root))
+                try:
+                    self._mark_staging_owned(stage)
+                except Exception:
+                    shutil.rmtree(stage, ignore_errors=True)
+                    raise RuntimeV2InstallError("runtime_staging_ownership_marker_failed")
                 staging_paths.append(stage)
                 try:
                     helper._extract(package, archive_path, stage)
@@ -324,14 +334,60 @@ class RuntimeManifestV2Installer:
             raise RuntimeV2InstallError("runtime_install_failed") from exc
         finally:
             for stage_path in staging_paths:
-                if stage_path.exists() and stage_path.is_dir() and not stage_path.is_symlink():
-                    shutil.rmtree(stage_path, ignore_errors=True)
+                self._cleanup_owned_staging(stage_path)
 
-    @staticmethod
-    def _cleanup(staging_paths: list[Path], committed: list[Path]) -> None:
+    @classmethod
+    def _mark_staging_owned(cls, stage: Path) -> None:
+        marker = stage.with_name(f"{stage.name}{_STAGING_OWNER_SUFFIX}")
+        descriptor = os.open(marker, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        try:
+            with os.fdopen(descriptor, "wb", closefd=False) as stream:
+                stream.write(_STAGING_OWNER_CONTENT)
+                stream.flush()
+                os.fsync(stream.fileno())
+        finally:
+            os.close(descriptor)
+
+    @classmethod
+    def _recover_abandoned_staging(cls, staging_root: Path) -> None:
+        """Remove only staging directories carrying MYAGENT's exact ownership marker.
+
+        The installer lock is held by the caller, so no cooperating installer can
+        own one of these directories concurrently. Unknown entries are preserved.
+        """
+        for stage in staging_root.iterdir():
+            if (
+                not stage.name.startswith("runtime-v2-")
+                or stage.is_symlink()
+                or not stage.is_dir()
+            ):
+                continue
+            marker = stage.with_name(f"{stage.name}{_STAGING_OWNER_SUFFIX}")
+            if marker.is_symlink() or not marker.is_file():
+                continue
+            try:
+                metadata = marker.stat()
+                if metadata.st_nlink != 1 or marker.read_bytes() != _STAGING_OWNER_CONTENT:
+                    continue
+            except OSError:
+                continue
+            shutil.rmtree(stage)
+            marker.unlink()
+
+    @classmethod
+    def _cleanup_owned_staging(cls, stage: Path) -> None:
+        marker = stage.with_name(f"{stage.name}{_STAGING_OWNER_SUFFIX}")
+        if stage.exists() and stage.is_dir() and not stage.is_symlink():
+            shutil.rmtree(stage, ignore_errors=True)
+        if marker.exists() and marker.is_file() and not marker.is_symlink():
+            with suppress(OSError):
+                if marker.stat().st_nlink == 1 and marker.read_bytes() == _STAGING_OWNER_CONTENT:
+                    marker.unlink()
+
+    @classmethod
+    def _cleanup(cls, staging_paths: list[Path], committed: list[Path]) -> None:
         for path in reversed(committed):
             if path.exists() and path.is_dir() and not path.is_symlink():
                 shutil.rmtree(path, ignore_errors=True)
         for path in reversed(staging_paths):
-            if path.exists() and path.is_dir() and not path.is_symlink():
-                shutil.rmtree(path, ignore_errors=True)
+            cls._cleanup_owned_staging(path)
