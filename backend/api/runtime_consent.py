@@ -119,7 +119,10 @@ def _session_manager(request: Request) -> RuntimeConsentSessionManager:
 
 
 def _decision_store() -> RuntimeConsentDecisionStore:
-    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
 
     try:
         storage = ManagedInferenceStorage.from_environment()
