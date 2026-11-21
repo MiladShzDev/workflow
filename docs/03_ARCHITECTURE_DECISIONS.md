@@ -1,8 +1,8 @@
-### ADR-097 addendum — cooperating-process activation serialization (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+### ADR-097 addendum — cooperating-process activation serialization (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 The original single-Backend-process assumption is narrowed: managed-runtime registry mutations and activation lifecycle transactions now coordinate through one advisory lock file under the existing application state root. POSIX uses `flock`; Windows uses a byte-range file lock. The same lock covers registry read-modify-write mutations and activation/rollback/recovery pointer-plus-registry transactions; controller status takes it for a consistent snapshot. The lock is reentrant within a thread and is not provisioned by read-only registry operations.
 
-This protects only cooperating MYAGENT processes. External processes that modify registry or activation files without taking the lock remain outside the guarantee. It does not certify package-directory immutability or release-owned probe safety. Source commits and pending local validation are recorded in `docs/history/VALIDATION_LOG.md`.
+This protects only cooperating MYAGENT processes. External processes that modify registry or activation files without taking the lock remain outside the guarantee. It does not certify package-directory immutability or release-owned probe safety. Developer-reported focused validation passed: **68 pytest tests and 11 subtests**, targeted compileall without errors, and Ruff **All checks passed!** Source commits and exact commands are recorded in `docs/history/VALIDATION_LOG.md`.
 
 ### ADR-097 addendum — bounded capability evidence (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
@@ -26,7 +26,7 @@ The activation manager enforces the v2 manifest's 64-capability maximum and iden
 5. On registry reconciliation failure, restore the prior pointer and reconcile the registry back to the prior pointer.
 6. Explicit rollback and recovery validate the saved/current pointer against registry identity and rerun health/capability checks before retaining or restoring it. If no valid last-known-good pointer exists, recovery deactivates rather than selecting an arbitrary installed version.
 7. Activation, rollback and recovery never delete immutable installed version directories. Recovery is explicit and does not fetch manifests, provision trust/replay state, download or install packages.
-8. The current manager assumes the existing single-Backend-process lifecycle. Cross-process activation locking is not claimed.
+8. Registry mutations and activation lifecycle transactions use a shared advisory file lock to serialize cooperating Backend processes. External writers that bypass the lock remain outside this guarantee.
 9. Add `InstalledRuntimeClosureResolver` to map a currently trusted exact catalog candidate to unique installed records, matching target, package digest, manifest sequence/digest, candidate fingerprint and entrypoint for every dependency in dependency-first order.
 10. Add `RuntimeActivationController` as the composition boundary for exact closure resolution, manager activation/rollback/recovery and bounded lifecycle status. Required capabilities come from signed package metadata; trusted-candidate lookup and bounded non-shell probes remain release-owned dependencies.
 
