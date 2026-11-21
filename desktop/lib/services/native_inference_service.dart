@@ -4211,8 +4211,7 @@ Fresh local AX evidence:
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
-          decoded['status'] != action &&
-              decoded['status'] != 'review_required' ||
+          (decoded['status'] != action && decoded['status'] != 'review_required') ||
           decoded['download_started'] != false ||
           decoded['install_started'] != false ||
           decoded['activation_started'] != false) {
@@ -4227,7 +4226,6 @@ Fresh local AX evidence:
       if (ownsClient) requestClient.close();
     }
   }
-
   static Future<Map<String, dynamic>> getStatus({http.Client? client}) async {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
