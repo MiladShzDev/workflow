@@ -7,8 +7,9 @@
   - `.venv/bin/python -m unittest tests.test_runtime_catalog tests.test_runtime_manifest_v2_dependencies tests.test_runtime_manifest_contract tests.test_runtime_manifest_v2_loader -v`
   - `.venv/bin/python -m compileall -q agent/inference/runtime_catalog.py tests/test_runtime_catalog.py agent/inference/__init__.py agent/inference/runtime_manifest_contract.py agent/inference/runtime_manifest_v2_dependencies.py agent/inference/runtime_manifest_v2_loader.py`
   - `.venv/bin/ruff check agent/inference/runtime_catalog.py tests/test_runtime_catalog.py agent/inference/__init__.py`
-- **Status: PENDING.** No local validation has been run by the assistant. Do not treat source commits or CI as local validation evidence. Runtime acquisition, production trust configuration, consent, install, activation, rollback and packaged E2E remain outside Batch 03.
+- User-run validation on 2026-11-21: 44 tests executed; 43 passed and one focused assertion failed because the resolver correctly returned both the dependency package candidate and the root package candidate. The test now selects the root candidate and explicitly asserts both candidates are present. Compileall completed successfully with no output. Ruff reported four style findings (import order in two files, `datetime.UTC`, and sorted `__all__`); all were corrected in commits `374ca982a7ea7f61d1f913ee8b63e8ed3182fd7b`, `a4fdcc57dd2de8f2096773e631bce01feba79c67`, and `b4514e88191a9c846a049d0816ef25897d08d1b0`.
 
+- **Status: PENDING RERUN.** Re-run the focused/regression unittest command, compileall command and Ruff command listed above after syncing the latest `main`. Do not treat source commits or CI as local validation evidence. Runtime acquisition, production trust configuration, consent, install, activation, rollback and packaged E2E remain outside Batch 03.
 ---
 
 ## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility (VALIDATED)
