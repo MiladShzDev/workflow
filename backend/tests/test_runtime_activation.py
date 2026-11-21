@@ -69,7 +69,7 @@ class RuntimeActivationManagerTests(unittest.TestCase):
 
     def test_activation_publishes_pointer_and_registry_atomically(self) -> None:
         executable = self._activate(self.v1)
-        self.assertEqual(executable, self.runtime_root / "llama-1" / "bin" / "llama-cli")
+        self.assertEqual(executable, (self.runtime_root / "llama-1" / "bin" / "llama-cli").resolve())
         pointer = json.loads((self.runtime_root / "active-runtime.json").read_text())
         self.assertEqual(pointer["version"], "1.0.0")
         self.assertTrue(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
