@@ -26,6 +26,7 @@ from api.provider_capability_profiles import (
 from api.provider_definitions import router as provider_definitions_router
 from api.providers import router as providers_router
 from api.runtime_consent import router as runtime_consent_router
+from api.runtime_activation import router as runtime_activation_router
 from api.task import reconcile_terminal_conversation_turns
 from api.task import router as task_router
 from api.workspace import router as workspace_router
@@ -48,6 +49,20 @@ async def lifespan(_app: FastAPI):
         container.computer_use_disclosure_store.recover_interrupted_releases()
         reconcile_terminal_conversation_turns()
         container.cleanup_expired_computer_use_payloads()
+
+        # Recovery requires release-owned bounded probes; never infer CLI policy.
+        activation_controller = getattr(_app.state, "runtime_activation_controller", None)
+        _app.state.runtime_activation_recovery_error = None
+        if activation_controller is not None:
+            recover = getattr(activation_controller, "recover", None)
+            if not callable(recover):
+                _app.state.runtime_activation_recovery_error = "recovery_unavailable"
+            else:
+                try:
+                    await asyncio.to_thread(recover)
+                except Exception:
+                    _app.state.runtime_activation_recovery_error = "recovery_failed"
+                    logger.exception("Managed runtime startup recovery failed")
 
         async def purge_expired_payloads() -> None:
             while True:
@@ -87,6 +102,8 @@ app = FastAPI(
 # Resolve only already-present executables for diagnostics. Startup never downloads
 # or installs engines; bundled-engine readiness remains fail-closed until verified.
 app.state.native_runtime_registry = build_runtime_registry()
+# Release composition may inject a controller before lifespan startup.
+app.state.runtime_activation_controller = None
 # Candidate discovery is lazy: no manifest request or replay-state provisioning at startup.
 app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
     app_version=os.environ.get("MYAGENT_APP_VERSION"),
@@ -135,5 +152,6 @@ app.include_router(events_router)
 app.include_router(metrics_router)
 app.include_router(native_inference_router)
 app.include_router(runtime_consent_router)
+app.include_router(runtime_activation_router)
 app.include_router(chat_assets_router)
 app.include_router(image_generation_router)
