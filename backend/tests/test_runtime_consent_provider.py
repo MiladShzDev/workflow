@@ -175,7 +175,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 patch("agent.inference.runtime_consent_provider.PlatformCapabilityDetector") as detector_type,
                 patch("agent.inference.runtime_consent_provider.TrustedRuntimeCatalogResolver") as resolver_type,
                 patch("agent.inference.runtime_registry.ManagedRuntimeRegistry.active", return_value=None),
-                patch("agent.inference.runtime_v2_downloader.RuntimeV2ResumableDownloader") as downloader_type,
+                patch("agent.inference.runtime_v2_downloader.RuntimeV2ResumableDownloader"),
                 patch("agent.inference.runtime_manifest_v2_installer.RuntimeManifestV2Installer") as installer_type,
             ):
                 store = store_type.return_value
