@@ -2737,14 +2737,33 @@ Fresh local AX evidence:
               'explicit_update_approval': explicitUpdateApproval,
             }),
           )
-          .timeout(const Duration(seconds: 15));
+          .timeout(const Duration(minutes: 30));
       final decoded = jsonDecode(response.body);
+      final installedPackages = decoded is Map<String, dynamic>
+          ? decoded['installed_packages']
+          : null;
+      final installedResultValid = action == 'approve' &&
+          decoded is Map<String, dynamic> &&
+          decoded['status'] == 'installed' &&
+          decoded['download_started'] == true &&
+          decoded['install_started'] == true &&
+          decoded['activation_started'] == false &&
+          installedPackages is List &&
+          installedPackages.isNotEmpty &&
+          installedPackages.every(
+            (item) =>
+                item is Map &&
+                item['runtime_id'] is String &&
+                item['version'] is String,
+          );
+      final nonInstallingResultValid = decoded is Map<String, dynamic> &&
+          (decoded['status'] == action || decoded['status'] == 'review_required') &&
+          decoded['download_started'] == false &&
+          decoded['install_started'] == false &&
+          decoded['activation_started'] == false;
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
-          (decoded['status'] != action && decoded['status'] != 'review_required') ||
-          decoded['download_started'] != false ||
-          decoded['install_started'] != false ||
-          decoded['activation_started'] != false) {
+          (!installedResultValid && !nonInstallingResultValid)) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
         throw FormatException(
