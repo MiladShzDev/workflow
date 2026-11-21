@@ -63,12 +63,21 @@ class RuntimeConsentCandidateProvider:
                      and item.identity.version == identity.version
                      and item.identity.target == identity.target), None)
 
+    @staticmethod
+    def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise RuntimeConsentCandidateProviderError("runtime_acquisition_config_invalid")
+            result[key] = value
+        return result
+
     def _resolve_reviews(self) -> tuple[RuntimeConsentReview, ...]:
         raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG")
         if not isinstance(raw_config, str) or not raw_config.strip() or len(raw_config) > 65536:
             raise RuntimeConsentCandidateProviderError("runtime_acquisition_config_unavailable")
         try:
-            config_document = json.loads(raw_config)
+            config_document = json.loads(raw_config, object_pairs_hook=self._reject_duplicate_keys)
             config = RuntimeAcquisitionConfig.from_mapping(config_document)
             storage = ManagedInferenceStorage.from_environment()
             if storage.app_state_root.is_symlink() or not storage.app_state_root.is_dir():
