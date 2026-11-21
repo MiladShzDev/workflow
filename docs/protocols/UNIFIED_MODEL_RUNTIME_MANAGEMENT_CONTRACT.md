@@ -1,4 +1,4 @@
-## Batch 06 — signed runtime probe policy integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Batch 06 — signed runtime probe policy integration (FOCUSED LOCAL VALIDATION PASS)
 
 Runtime Manifest v2 package metadata now accepts an optional signed `probe_policy` object. It defines separate non-empty health and capability argument vectors, a timeout between 0.1 and 30 seconds, and an environment restricted to `HOME`, `LANG`, `LC_ALL`, `PATH`, and `TMPDIR`. Argument count and byte sizes, environment size, NUL bytes, unknown fields and timeout types are validated by the manifest contract parser. The policy is covered by the manifest signature and candidate fingerprint. For packages without a policy, the prior fingerprint canonicalization is preserved.
 
@@ -6,7 +6,7 @@ The consent provider resolves a policy only from a fresh trust-verified manifest
 
 Release activation composition now constructs the bounded probe callbacks and obtains their policies through that trusted provider path. No probe command or environment can be supplied by Desktop or HTTP. Missing policy fails closed at activation; package installation/review remains possible. No llama.cpp flags or capability meanings are invented.
 
-This connects the policy boundary but does not provision concrete production policy values. The runner remains POSIX-only; Windows process-tree supervision, packaged trust/replay configuration and real inference routing remain open. Source is committed; local pytest, compileall and Ruff validation are pending. See ADR-100 and `docs/history/VALIDATION_LOG.md`.
+This connects the policy boundary but does not provision concrete production policy values. The runner remains POSIX-only; Windows process-tree supervision, packaged trust/replay configuration and real inference routing remain open. Developer-reported focused local validation on 2026-11-21: pytest **104 passed, 38 subtests passed in 5.46s**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!** after the final UP037 annotation correction (`5b3be23a455bd6651cf4bc5b90ebadb98055aed0`). The fixture timeout was increased to 10 seconds before the successful pytest rerun. This is a focused slice, not full Batch 06 or production acceptance. See ADR-100 and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
