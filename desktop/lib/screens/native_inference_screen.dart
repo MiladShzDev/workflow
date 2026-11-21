@@ -2871,6 +2871,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   'Manifest sequence: ${candidate['manifest_sequence']}',
                   style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
                 ),
+                Text(
+                  'Consent expires: ${candidate['expires_at']}',
+                  style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
+                ),
                 SelectableText(
                   'Manifest SHA-256: ${candidate['manifest_sha256']}',
                   style: const TextStyle(fontSize: 11),
