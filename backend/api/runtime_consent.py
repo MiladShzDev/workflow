@@ -1,0 +1,197 @@
+"""Authenticated, fail-closed UMRMP candidate review and consent API.
+
+A release-owned candidate provider must be installed by application bootstrap.
+The API never accepts package metadata from Desktop and never invokes an
+installer. Missing provider/configuration is an explicit unavailable response.
+"""
+from __future__ import annotations
+
+import threading
+import uuid
+from datetime import UTC, datetime, timedelta
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
+
+from agent.inference.runtime_consent_workflow import (
+    RuntimeConsentDecisionStore,
+    RuntimeConsentIdentity,
+    RuntimeConsentReview,
+    RuntimeConsentWorkflowError,
+)
+from api.local_client_auth import require_local_desktop_client
+
+router = APIRouter(
+    prefix="/api/v1/native-inference/runtime-consent",
+    tags=["native-inference-runtime-consent"],
+    dependencies=[__import__("fastapi").Depends(require_local_desktop_client)],
+)
+
+
+class RuntimeConsentDecisionPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    review_id: StrictStr
+    action: Literal["approve", "decline", "defer"]
+    explicit_update_approval: StrictBool = False
+
+
+class _ReviewSession:
+    def __init__(self, review: RuntimeConsentReview, expires_at: datetime) -> None:
+        self.review = review
+        self.expires_at = expires_at
+
+
+class RuntimeConsentSessionManager:
+    """Short-lived server-side review sessions; candidate data never comes from client."""
+
+    def __init__(self, *, session_ttl: timedelta = timedelta(minutes=15)) -> None:
+        if session_ttl <= timedelta(0) or session_ttl > timedelta(minutes=30):
+            raise ValueError("invalid_runtime_consent_session_ttl")
+        self._ttl = session_ttl
+        self._sessions: dict[str, _ReviewSession] = {}
+        self._lock = threading.RLock()
+
+    def create(self, reviews: tuple[RuntimeConsentReview, ...]) -> list[dict]:
+        now = datetime.now(UTC)
+        results = []
+        with self._lock:
+            self._purge(now)
+            for review in reviews:
+                if not isinstance(review, RuntimeConsentReview):
+                    raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
+                review_id = uuid.uuid4().hex
+                expires = now + self._ttl
+                self._sessions[review_id] = _ReviewSession(review, expires)
+                identity = review.identity
+                results.append({
+                    "review_id": review_id,
+                    **identity.to_document(),
+                    "target": list(identity.target),
+                    "package_size_bytes": review.package_size_bytes,
+                    "package_sha256": review.package_sha256,
+                    "artifact_url": review.artifact_url,
+                    "license_id": review.license_id,
+                    "source_url": review.source_url,
+                    "source_revision": review.source_revision,
+                    "provenance_url": review.provenance_url,
+                    "dependency_ids": list(review.dependency_ids),
+                    "review_metadata_complete": review.review_metadata_complete,
+                    "is_update": review.is_update,
+                    "installed_version": review.installed_version,
+                    "expires_at": expires.isoformat(),
+                    "installable": False,
+                    "download_started": False,
+                    "activation_started": False,
+                })
+        return results
+
+    def get(self, review_id: str) -> _ReviewSession | None:
+        now = datetime.now(UTC)
+        with self._lock:
+            self._purge(now)
+            return self._sessions.get(review_id)
+
+    def _purge(self, now: datetime) -> None:
+        self._sessions = {
+            key: value for key, value in self._sessions.items()
+            if value.expires_at > now
+        }
+
+
+def _candidate_provider(request: Request):
+    provider = getattr(request.app.state, "runtime_consent_candidate_provider", None)
+    if provider is None or not callable(getattr(provider, "list_reviews", None)) or not callable(
+        getattr(provider, "resolve_current", None)
+    ):
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CANDIDATE_REVIEW_UNAVAILABLE"})
+    return provider
+
+
+def _session_manager(request: Request) -> RuntimeConsentSessionManager:
+    manager = getattr(request.app.state, "runtime_consent_sessions", None)
+    if manager is None:
+        manager = RuntimeConsentSessionManager()
+        request.app.state.runtime_consent_sessions = manager
+    return manager
+
+
+def _decision_store() -> RuntimeConsentDecisionStore:
+    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        if storage.app_state_root.is_symlink() or not storage.app_state_root.is_dir():
+            raise ManagedInferenceStorageError("application_state_root_unavailable")
+        return RuntimeConsentDecisionStore(storage.app_state_root)
+    except (ManagedInferenceStorageError, OSError, RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CONSENT_STORAGE_UNAVAILABLE"}) from exc
+
+
+@router.post("/review")
+async def review_runtime_candidates(request: Request):
+    """Return current trusted candidates for explicit user review only."""
+    provider = _candidate_provider(request)
+    try:
+        reviews = await provider.list_reviews()
+        if not isinstance(reviews, tuple):
+            raise RuntimeConsentWorkflowError("trusted_runtime_review_list_required")
+        candidates = _session_manager(request).create(reviews)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CANDIDATE_REVIEW_UNAVAILABLE"}) from exc
+    return {
+        "candidates": candidates,
+        "consent_required": True,
+        "download_started": False,
+        "install_started": False,
+    }
+
+
+@router.post("/decisions")
+async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, request: Request):
+    """Record one short-lived decision after server-side candidate re-resolution."""
+    provider = _candidate_provider(request)
+    session = _session_manager(request).get(payload.review_id)
+    if session is None:
+        raise HTTPException(status_code=409, detail={"code": "RUNTIME_CONSENT_REVIEW_EXPIRED"})
+    try:
+        current = await provider.resolve_current(session.review.identity)
+        if not isinstance(current, RuntimeConsentReview):
+            raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
+        store = _decision_store()
+        decision = store.decide(
+            reviewed=session.review,
+            current=current,
+            submitted_identity=session.review.identity,
+            action=payload.action,
+            explicit_update_approval=payload.explicit_update_approval,
+        )
+    except RuntimeConsentWorkflowError as exc:
+        code = str(exc)
+        status = 409 if code in {
+            "explicit_update_approval_required",
+            "runtime_candidate_review_metadata_incomplete",
+        } else 422
+        raise HTTPException(status_code=status, detail={"code": code.upper()}) from exc
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CONSENT_UNAVAILABLE"}) from exc
+
+    return {
+        "decision_id": decision.decision_id,
+        "status": decision.action,
+        "manifest_sequence": decision.identity.manifest_sequence,
+        "manifest_sha256": decision.identity.manifest_sha256,
+        "candidate_fingerprint": decision.identity.candidate_fingerprint,
+        "runtime_id": decision.identity.runtime_id,
+        "version": decision.identity.version,
+        "expires_at": decision.expires_at.isoformat(),
+        "explicit_update_approval": decision.explicit_update_approval,
+        "download_started": False,
+        "install_started": False,
+        "activation_started": False,
+    }
