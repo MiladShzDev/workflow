@@ -1,0 +1,139 @@
+from __future__ import annotations
+
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.inference.runtime_probe_runner import (
+    RuntimeProbeExecutionError,
+    RuntimeProbeRunner,
+)
+
+
+class RuntimeProbeRunnerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.package_root = Path(self.temporary.name)
+        self.runner = RuntimeProbeRunner()
+
+    def _executable(self, name: str, body: str) -> Path:
+        path = self.package_root / name
+        path.write_text("#!/bin/sh\n" + body, encoding="utf-8")
+        path.chmod(0o700)
+        return path
+
+    def _run(self, executable: Path, *, timeout: float = 2.0):
+        return self.runner.run(
+            executable=executable,
+            arguments=(),
+            package_root=self.package_root,
+            timeout_seconds=timeout,
+            environment={},
+        )
+
+    def test_runs_explicit_executable_without_inheriting_environment(self) -> None:
+        executable = self._executable("probe", 'printf "%s" "${UNTRUSTED_VALUE-unset}"\n')
+        result = self._run(executable)
+        self.assertEqual(result.return_code, 0)
+        self.assertEqual(result.stdout, b"unset")
+        self.assertEqual(result.stderr, b"")
+
+    def test_nonzero_exit_is_returned_as_probe_evidence(self) -> None:
+        executable = self._executable("probe", "exit 7\n")
+        result = self._run(executable)
+        self.assertEqual(result.return_code, 7)
+
+    def test_timeout_terminates_probe_process_group(self) -> None:
+        executable = self._executable("probe", "/bin/sleep 5\n")
+        with self.assertRaisesRegex(
+            RuntimeProbeExecutionError,
+            "runtime_probe_timed_out",
+        ):
+            self._run(executable, timeout=0.1)
+
+    def test_stdout_limit_is_enforced_while_streaming(self) -> None:
+        executable = self._executable(
+            "probe",
+            "/usr/bin/head -c 65537 /dev/zero\n",
+        )
+        with self.assertRaisesRegex(
+            RuntimeProbeExecutionError,
+            "runtime_probe_output_limit_exceeded",
+        ):
+            self._run(executable)
+
+    def test_rejects_executable_outside_package_root(self) -> None:
+        with tempfile.TemporaryDirectory() as outside:
+            executable = Path(outside) / "probe"
+            executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            executable.chmod(0o700)
+            with self.assertRaisesRegex(
+                RuntimeProbeExecutionError,
+                "runtime_probe_executable_invalid",
+            ):
+                self._run(executable)
+
+    def test_rejects_symlinked_executable(self) -> None:
+        executable = self._executable("real-probe", "exit 0\n")
+        link = self.package_root / "probe-link"
+        link.symlink_to(executable)
+        with self.assertRaisesRegex(
+            RuntimeProbeExecutionError,
+            "runtime_probe_path_invalid",
+        ):
+            self._run(link)
+
+    def test_rejects_invalid_arguments_and_environment(self) -> None:
+        executable = self._executable("probe", "exit 0\n")
+        with self.assertRaisesRegex(
+            RuntimeProbeExecutionError,
+            "runtime_probe_arguments_invalid",
+        ):
+            self.runner.run(
+                executable=executable,
+                arguments=("--unsafe\x00argument",),
+                package_root=self.package_root,
+                timeout_seconds=1,
+                environment={},
+            )
+        with self.assertRaisesRegex(
+            RuntimeProbeExecutionError,
+            "runtime_probe_environment_invalid",
+        ):
+            self.runner.run(
+                executable=executable,
+                arguments=(),
+                package_root=self.package_root,
+                timeout_seconds=1,
+                environment={"PATH": "ok", "LD_PRELOAD": "unreviewed"},
+            )
+
+    def test_rejects_timeout_outside_policy(self) -> None:
+        executable = self._executable("probe", "exit 0\n")
+        with self.assertRaisesRegex(
+            RuntimeProbeExecutionError,
+            "runtime_probe_timeout_invalid",
+        ):
+            self._run(executable, timeout=60)
+
+    def test_rejects_probe_capacity_exhaustion(self) -> None:
+        executable = self._executable("probe", "exit 0\n")
+        acquired = [self.runner._capacity.acquire(blocking=False) for _ in range(
+            self.runner.MAX_CONCURRENT_PROBES
+        )]
+        self.assertTrue(all(acquired))
+        try:
+            with self.assertRaisesRegex(
+                RuntimeProbeExecutionError,
+                "runtime_probe_capacity_exhausted",
+            ):
+                self._run(executable)
+        finally:
+            for _ in acquired:
+                self.runner._capacity.release()
+
+
+if __name__ == "__main__":
+    unittest.main()
