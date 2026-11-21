@@ -110,6 +110,14 @@ class ModelRuntimeCompatibilityTests(unittest.TestCase):
             result.unsupported_state, UnsupportedModelState.ARCHITECTURE_UNDECLARED
         )
 
+    def test_rejects_malformed_architecture_metadata(self):
+        self.model_path.write_bytes(_gguf_model(architecture="bad architecture"))
+        result = self._model()
+        self.assertEqual(
+            result.unsupported_state, UnsupportedModelState.INVALID_ARCHITECTURE
+        )
+        self.assertEqual(result.reason_code, "MODEL_ARCHITECTURE_INVALID")
+
     def test_reports_malformed_gguf_metadata_as_unsupported(self):
         self.model_path.write_bytes(b"GGUF" + struct.pack("<IQQ", 3, 0, 1) + b"bad")
         result = self._model()
