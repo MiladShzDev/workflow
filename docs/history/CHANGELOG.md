@@ -4,7 +4,7 @@
 - Timeout/output overflow triggers process-group termination. Nonzero exit status is returned as structured probe evidence; the runner does not invent command arguments or capability mappings.
 - Added focused tests for success, nonzero exit, timeout, output overflow, path/symlink rejection, invalid arguments/environment, timeout policy and capacity exhaustion.
 - Source commits: runner `59ccdd9d82cba92f128348e1c4a23235d5260265`, cleanup hardening `b5314176a19293e222034e0e40578b4297b30036`, environment allowlist `68d71a11457bc9bdb1da24cc390ef5ddfeca59c9`, nonblocking read handling `3d02d4100ddc78b7c8f789e6aa194b0cdf46cbf1`, invalid-Unicode input validation `96f647ad94f753c4ef05a460669dfb657ec83519`; tests `0bf5ac214da676eba70323b034013df4b48dbe6`, import cleanup `b37a0b979b203015cd3d70d12d283cd6794050a6`, invalid-Unicode regressions `be6c9f46da892ee458d6a49f7d8951b35c820ee9`.
-- Local pytest, compileall and Ruff validation are pending. The runner is not yet wired as a default activation callback and does not establish Windows support, OS sandboxing, CPU/memory quotas, production probe policy, packaged activation or inference routing.
+- Local pytest, compileall and Ruff validation are pending. NUL-byte validation was corrected in commit `f295a596beaedaab5c5d8ead1ecb805f35544e89`. The runner is not yet wired as a default activation callback and does not establish Windows support, OS sandboxing, CPU/memory quotas, production probe policy, packaged activation or inference routing.
 
 ---
 
