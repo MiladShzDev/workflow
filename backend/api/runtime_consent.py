@@ -58,6 +58,8 @@ class RuntimeConsentSessionManager:
         results = []
         with self._lock:
             self._purge(now)
+            if len(self._sessions) + len(reviews) > 256:
+                raise RuntimeConsentWorkflowError("runtime_consent_session_capacity_exceeded")
             for review in reviews:
                 if not isinstance(review, RuntimeConsentReview):
                     raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
@@ -87,11 +89,12 @@ class RuntimeConsentSessionManager:
                 })
         return results
 
-    def get(self, review_id: str) -> _ReviewSession | None:
+    def take(self, review_id: str) -> _ReviewSession | None:
+        """Atomically claim one review so a decision cannot be replayed."""
         now = datetime.now(UTC)
         with self._lock:
             self._purge(now)
-            return self._sessions.get(review_id)
+            return self._sessions.pop(review_id, None)
 
     def _purge(self, now: datetime) -> None:
         self._sessions = {
@@ -154,7 +157,7 @@ async def review_runtime_candidates(request: Request):
 async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, request: Request):
     """Record one short-lived decision after server-side candidate re-resolution."""
     provider = _candidate_provider(request)
-    session = _session_manager(request).get(payload.review_id)
+    session = _session_manager(request).take(payload.review_id)
     if session is None:
         raise HTTPException(status_code=409, detail={"code": "RUNTIME_CONSENT_REVIEW_EXPIRED"})
     try:
