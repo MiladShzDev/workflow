@@ -1,6 +1,6 @@
 # UMRMP Batch 06 — Runtime Activation, Health Check, Rollback & Recovery Contract
 
-**Status:** Source committed on `main`; developer-local validation pending. This contract defines the registry-backed activation primitive. Release-owned probe policy and production API/startup composition remain explicit integration gates.
+**Status:** Activation primitive and fail-closed API/Desktop integration source committed on `main`; local validation of this integration is pending. Release-owned controller/probe composition and packaged runtime acceptance remain explicit gates.
 
 ## Scope
 
@@ -19,6 +19,10 @@ Batch 06 owns the transition from a verified inactive ManagedRuntimeRegistry dep
 
 - `backend/agent/inference/runtime_activation.py`: `RuntimeActivationManager`, `RuntimeActivationError`, typed health/capability probe callbacks.
 - `backend/tests/test_runtime_activation.py`: activation, capability mismatch, failed health check, rollback, unhealthy-pointer recovery and corrupt-pointer recovery regressions.
+- `backend/api/runtime_activation.py`: authenticated status, exact-identity activation and explicit rollback endpoints. The client cannot submit paths, executable arguments, capability requirements or probes; responses expose only bounded runtime identities.
+- `backend/main.py`: conditionally invokes the injected release-owned controller's recovery before serving requests. Recovery failure blocks activation lifecycle API operations.
+- `desktop/lib/services/native_inference_service.dart` and `desktop/lib/screens/native_inference_screen.dart`: authenticated status/activate/rollback calls, installed-runtime inventory and explicit confirmation controls. Controls remain hidden when no release-owned controller is configured.
+- `backend/tests/test_runtime_activation_api.py` and Desktop service regressions cover fail-closed behavior and response validation.
 - `backend/agent/inference/__init__.py`: public exports.
 
 ## Identity and path invariants
@@ -55,7 +59,8 @@ Any failure before pointer replacement leaves the active pointer unchanged. Reco
 
 - This domain slice does not enable acquisition when release-owned trust configuration or the canonical replay checkpoint is absent.
 - The generic manager does not invent a llama.cpp CLI capability mapping, platform-specific probe arguments, or timeout policy. Production composition must supply these reviewed callbacks.
-- No activation HTTP route, Desktop activation control, inference-routing switch, startup recovery hook or real model inference smoke test is added by this slice. Those require the concrete release probe policy and packaged integration evidence.
+- The HTTP/Desktop lifecycle boundary and conditional Startup Recovery hook are now source-wired, but `app.state.runtime_activation_controller` remains unset by default. Release composition must inject a controller that resolves the installed dependency closure and supplies reviewed bounded non-shell health/capability probes. No default CLI command, capability mapping or timeout is guessed.
+- No inference-routing switch or real model inference smoke test is included. Packaged runtime acceptance and Batch 05 trust/replay provisioning remain separate release gates.
 - Runtime/model loading and Provider Router enablement remain gated on successful runtime and model readiness.
 
 ## Validation
@@ -67,3 +72,7 @@ Any failure before pointer replacement leaves the active pointer unchanged. Reco
 - `.venv/bin/ruff check agent/inference/runtime_activation.py agent/inference/runtime_registry.py agent/inference/__init__.py tests/test_runtime_activation.py` — `All checks passed!`.
 
 This is focused local automated validation only. Production probe composition, API/Desktop activation wiring, startup recovery invocation, packaged platform validation and real inference smoke tests remain open; see `docs/history/VALIDATION_LOG.md`.
+
+## Integration validation status
+
+The activation API, startup recovery hook, Desktop client and conditional activation/rollback controls are committed. **Local validation is pending** for `tests/test_runtime_activation_api.py`, the existing activation/registry/update regressions, Desktop service tests and scoped analyzer. This source integration does not claim that a release-owned controller is configured or that a real runtime can be activated.
