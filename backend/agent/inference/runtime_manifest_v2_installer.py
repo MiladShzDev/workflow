@@ -339,7 +339,8 @@ class RuntimeManifestV2Installer:
                     # Registry publication is atomic. If the process stops before
                     # marker removal, the next install reconciles against this record.
                     for final_dir in committed:
-                        self._remove_publication_marker(final_dir)
+                        with suppress(Exception):
+                            self._remove_publication_marker(final_dir)
 
                 except Exception:
                     self._cleanup([], committed)
