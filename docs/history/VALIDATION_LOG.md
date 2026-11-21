@@ -1,6 +1,6 @@
-## 2026-11-21 — Batch 06 runtime lifecycle recovery API prerequisite (VALIDATION PENDING)
+## 2026-11-21 — Batch 06 runtime lifecycle recovery API prerequisite (FOCUSED LOCAL VALIDATION PASS)
 
-**Source committed on `main`; developer-local validation has not yet been reported.**
+**Developer-reported local validation PASS (2026-11-21).** Pytest: `49 passed, 7 subtests passed in 0.87s`; targeted `compileall` completed without errors; targeted Ruff returned `All checks passed!`. Commands and exact scope are listed below. This validates the lifecycle recovery API prerequisite and its five focused Backend suites only.
 
 Source commits: API recovery gate `df185f78bb75cd883e89fe2b51b7b0abde926ba6`, explicit Backend state `f15af7e36cfd212cd7f5e638279adca89d26df7f`, initial API regressions `2ffbf99fa673679d87480f0f15cf2f70af068678`, terminal status validation `421707ba85465a22ba7aba5ba06d65f7898d693f`, additional controller-status regression `376b0c4c6be0ac0d25351f5f72a89c1684879260`. Strict snapshot schema validation: manager `d040e19be0cfc33795c830b5c03fcebd60b4f098`, controller `308d1d4bae45a74b9ff92e7f26f121c22cb49a79`, manager tests `b41a4f320fba5fe4a1965b963bac6288250b0531`, controller tests `530fe9ecb4d2155dfc2623d2ccfdcfe31af1388f`, valid-prior-pointer fixture refinement `7e4d0f6e69b5fb121375739697b1393e5adaa739`.
 
@@ -28,19 +28,15 @@ Ruff:
 .venv/bin/ruff check api/runtime_activation.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py main.py tests/test_runtime_activation_api.py tests/test_runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py
 ```
 
-**Status: PENDING.** No local validation result is inferred from GitHub writes or CI.
+**Status: FOCUSED LOCAL VALIDATION PASS.** Evidence was reported by the developer from `backend/`; no inference from GitHub Actions is used. This is not full Batch 06 or packaged production acceptance.
 
 ---
 
-## 2026-11-21 — Batch 06 startup recovery lifecycle gate (LOCAL VALIDATION PENDING)
+## 2026-11-21 — Batch 06 startup recovery lifecycle gate (FOCUSED LOCAL VALIDATION PASS)
 
-**Developer validation update (2026-11-21):**
-- Pytest: `44 passed, 3 subtests passed in 0.82s`.
-- Targeted compileall: completed without errors.
-- Ruff: failed with B023 because the test lambda did not bind the loop-local `worker_threads` variable. Fixed by binding it as a default argument in commit `894f64bc2b1be634ba8e02f2ce9f0d244be12654`.
-- Validation remains PENDING until the developer reruns Ruff (and preferably the focused pytest command) against the fix.
+**Developer-reported follow-up validation (2026-11-21):** The broader lifecycle-recovery command recorded in the immediately preceding section includes the startup/API/composition/controller/manager suites and passed with `49 passed, 7 subtests passed`; targeted compileall completed without errors and Ruff returned `All checks passed!`. This supersedes the earlier B023 Ruff failure after the correction in commit `894f64bc2b1be634ba8e02f2ce9f0d244be12654`.
 
-**Source committed; local validation is PENDING.** No PASS is claimed until the developer reports local command output.
+**Status: FOCUSED LOCAL VALIDATION PASS.** See the preceding section for exact commands and full evidence. This does not establish full Batch 06 or packaged production acceptance.
 
 Commands to run from `backend/`:
 - `.venv/bin/pytest -q tests/test_runtime_activation_startup.py tests/test_runtime_activation_api.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py`
