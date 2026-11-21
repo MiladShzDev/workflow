@@ -1,0 +1,108 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from agent.inference.runtime_activation_composition import (
+    build_runtime_activation_controller,
+    configure_runtime_activation_controller,
+)
+from agent.inference.runtime_consent_provider import (
+    RuntimeConsentCandidateProvider,
+    RuntimeConsentCandidateProviderError,
+)
+from agent.inference.runtime_packages import PlatformTarget
+
+
+class RuntimeActivationCompositionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.state_root = Path(self.temp.name)
+        self.runtime_root = self.state_root / "runtimes"
+        self.runtime_root.mkdir(mode=0o700)
+        self.provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+        self.provider._config = object()
+        self.provider._storage = SimpleNamespace(
+            app_state_root=self.state_root,
+            runtime_root=self.runtime_root,
+        )
+        self.provider._replay_store = object()
+        self.target = PlatformTarget("darwin", "arm64", "cpu", "generic")
+        self.health_check = lambda _path: True
+        self.capability_probe = lambda _path: {"gguf-inference"}
+
+    def test_builder_composes_shared_registry_and_provider_lookup_without_fetch(self):
+        with patch.object(self.provider, "_load_trusted_catalog") as fetch_catalog:
+            controller = build_runtime_activation_controller(
+                candidate_provider=self.provider,
+                target=self.target,
+                health_check=self.health_check,
+                capability_probe=self.capability_probe,
+            )
+
+        fetch_catalog.assert_not_called()
+        self.assertIs(controller._closure_resolver.registry, controller._manager.registry)
+        self.assertIs(
+            controller._closure_resolver._candidate_lookup,
+            self.provider.resolve_trusted_candidate,
+        )
+        self.assertIs(controller._health_check, self.health_check)
+        self.assertIs(controller._capability_probe, self.capability_probe)
+        self.assertEqual(controller.status()["recovery_status"], "not_run")
+
+    def test_configure_installs_controller_only_after_successful_composition(self):
+        app = SimpleNamespace(
+            state=SimpleNamespace(
+                runtime_consent_candidate_provider=self.provider,
+                runtime_activation_controller=None,
+                runtime_activation_recovery_error="previous_error",
+            )
+        )
+        controller = configure_runtime_activation_controller(
+            app,
+            target=self.target,
+            health_check=self.health_check,
+            capability_probe=self.capability_probe,
+        )
+
+        self.assertIs(app.state.runtime_activation_controller, controller)
+        self.assertIsNone(app.state.runtime_activation_recovery_error)
+
+    def test_missing_release_configuration_fails_closed_and_leaves_app_unconfigured(self):
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+        app = SimpleNamespace(
+            state=SimpleNamespace(
+                runtime_consent_candidate_provider=provider,
+                runtime_activation_controller=None,
+                runtime_activation_recovery_error=None,
+            )
+        )
+        with (
+            patch.dict("os.environ", {}, clear=True),
+            self.assertRaises(RuntimeConsentCandidateProviderError),
+        ):
+            configure_runtime_activation_controller(
+                app,
+                target=self.target,
+                health_check=self.health_check,
+                capability_probe=self.capability_probe,
+            )
+
+        self.assertIsNone(app.state.runtime_activation_controller)
+
+    def test_builder_rejects_missing_probe_callbacks(self):
+        with self.assertRaisesRegex(TypeError, "release_owned_bounded_runtime_probes_required"):
+            build_runtime_activation_controller(
+                candidate_provider=self.provider,
+                target=self.target,
+                health_check=None,
+                capability_probe=self.capability_probe,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
