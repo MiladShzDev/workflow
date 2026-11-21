@@ -1,3 +1,13 @@
+## 2026-11-21 — UMRMP Batch 06: fail-closed runtime recovery snapshot handling (VALIDATION PENDING)
+
+- Recovery now accepts the previous pointer only when the backup has the exact schema-v1 envelope, points to the exact installed closure and passes health/capability probes.
+- Corrupt or untrusted backup state results in deactivation instead of aborting before registry reconciliation. If pointer replacement/removal fails, registry active flags are cleared before the error is propagated.
+- Added regressions for corrupt backup JSON, unsupported schema, unhealthy previous runtime and symlinked active pointer.
+- Source commits: recovery `5bd5acc6fc9d75e5d34787587124d0b13bc18942`, `11f43d7bf498aa7effd97d5aa55b248ca6934af9`; tests `5547b5b2cc7d1c5ebe60309381cc0654319cf31a`, `d2d13a6eacf8f49e7f8ec77b51ea7f707dcd32d7`.
+- Local validation is pending. Full Batch 06 remains incomplete.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: signed-manifest runtime probe policy integration (FOCUSED LOCAL VALIDATION PASS)
 
 - Runtime Manifest v2 packages may carry an optional signed `probe_policy` defining bounded health/capability argv, timeout and allowlisted environment.
