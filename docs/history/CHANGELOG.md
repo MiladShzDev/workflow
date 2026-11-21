@@ -392,3 +392,13 @@
 
 - Batch 03 focused Backend validation is complete: 44/44 catalog/manifest/dependency/loader tests passed, targeted compileall succeeded, and targeted Ruff reported `All checks passed!`.
 - The catalog remains a read-only resolver. Runtime download, installation, consent, activation and execution are not enabled by this batch. See `docs/history/VALIDATION_LOG.md` for commands and evidence.
+
+
+## 2026-11-21 — UMRMP Batch 04: User Consent & Approval Workflow
+
+- Added a lazy trusted v2 candidate provider and authenticated review/decision API. The provider re-fetches and verifies the signed manifest/replay state on explicit review and before recording each decision; candidate drift requires a new review.
+- Added candidate-bound Approve/Decline/Defer decisions, 15-minute review/approval expiry, bounded single-use review sessions, a private atomic consent journal and one-time approval consumption.
+- Active managed runtime updates require a separate confirmation dialog and explicit update-approval flag.
+- Added Desktop review UI for signed manifest/package identity, target, license, dependencies, source revision and provenance.
+- Approval remains consent-only: no download/install/activation path is called. The empty packaged acquisition config and unprovisioned replay state keep real candidate discovery fail-closed.
+- Source, API, Desktop and focused tests are committed; local Backend/Flutter validation is pending. See ADR-095 and `docs/history/VALIDATION_LOG.md`.
