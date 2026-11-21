@@ -1,3 +1,11 @@
+### Batch 06 — ownership-marked abandoned staging recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The installer creates an adjacent ownership sidecar for each extraction staging directory. On the next explicit install, under the installer lifecycle lock, only direct-child staging directories with the exact MYAGENT marker are removed.
+- Unmarked/unknown entries and symlinks are preserved; normal cleanup removes the owned marker.
+- Focused local pytest, compileall and Ruff are pending. Exact commands: docs/history/VALIDATION_LOG.md.
+- The marker-creation crash window and crash after final-directory rename before registry publication remain open. No startup sweep or inference-routing change is introduced; Batch 06 and packaged acceptance remain incomplete.
+- Source commits: installer 8652401ac531a0c5f6967992aa4d40db90844505 / bc10b1fd45819d8b9e3628fd18fb9532726381b5; tests 7c74bc5d4249708b3fd8a602f1d5e60744990f94 / d6b6f848e03ae4894fb70dc55ed9129de9a3cd84.
+
 ### Batch 06 — completed startup recovery prerequisite for lifecycle API (FOCUSED LOCAL VALIDATION PASS)
 
 - Runtime activation status, activate and rollback now require an injected controller plus a successful startup recovery result: `active`, `rolled_back` or `deactivated`.
@@ -48,14 +56,14 @@
 
 - Focused local validation passed: **73 tests, 11 subtests**, targeted compileall without errors, and targeted Ruff (All checks passed!).
 - The dedicated installer lock covers download/extraction/staging; the shared activation/registry transaction lock covers final immutable package publication and registry commit only.
-- Lock guarantees apply to cooperating MYAGENT processes. External writers and interrupted-install crash recovery remain outside scope.
+- Lock guarantees apply to cooperating MYAGENT processes. External writers and final-directory/registry commit recovery remain outside scope; marked abandoned extraction staging is handled by the focused recovery slice above.
 - Exact commands and final test-only correction commit 46d598eccc07e65c35dce16acd2ed59613e72dca: docs/history/VALIDATION_LOG.md.
 
 ### Batch 06 — cross-process installer publication serialization (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a separate `.managed-runtime-install.lock` to serialize cooperating installer processes over download, resumable archive/sidecar and staging operations.
 - The installer acquires the shared `.managed-runtime.lock` only during final immutable package-directory publication, registry reconciliation/publication and failure cleanup. Activation is not blocked during network download or extraction.
-- Added process-level lock-domain tests, recursive installer-lock rejection, and installer lock-boundary/commit-serialization regressions. Progress callbacks remain outside the transaction lock. Both lock files are advisory; external writers are not serialized and interrupted install crash recovery is not added.
+- Added process-level lock-domain tests, recursive installer-lock rejection, and installer lock-boundary/commit-serialization regressions. Progress callbacks remain outside the transaction lock. Both lock files are advisory; external writers are not serialized. Ownership-marked abandoned extraction staging is recovered by the focused slice above; final-directory/registry commit crash recovery remains open.
 - Source commits and exact local validation commands are in `docs/history/VALIDATION_LOG.md`. Final focused validation passed: 73 tests, 11 subtests, targeted compileall and Ruff. Full commands/evidence are in `docs/history/VALIDATION_LOG.md`.
 
 ### Batch 06 — cross-process activation transaction lock (FOCUSED LOCAL VALIDATION PASS)
