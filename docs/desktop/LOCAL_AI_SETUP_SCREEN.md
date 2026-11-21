@@ -705,3 +705,12 @@ The vertical specialty sidebar, wider Add Local AI Providers dialog and correspo
 - GGUF and Ollama candidates retain their explicit add flow. MLX image models retain Prepare/Activate in Downloaded Models and are not fabricated as generic Chat Providers.
 - Legacy automatically generated managed-model metadata is filtered from the Providers list. A user-added Provider appears there only after an explicit add action.
 - Focused Widget tests, formatter, analyzer and macOS visual acceptance for this correction remain pending. See ADR-091 and docs/history/VALIDATION_LOG.md.
+
+
+## UMRMP Batch 04 — Runtime consent UI (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The System & Inference Engines section now includes an explicit **Review candidates** action. It calls the authenticated `POST /api/v1/native-inference/runtime-consent/review` endpoint only after a user click. The screen presents each returned candidate's runtime/version, exact target, manifest sequence/digest, package size/digest, license, required dependency closure, source URL/revision, provenance URL and candidate fingerprint. Candidate review metadata must be complete.
+
+Each review offers Approve, Decline and Defer. Approve for a replacement of an active managed version opens a separate confirmation dialog identifying the installed and proposed versions. A pending request disables duplicate actions. The decision is submitted through `POST /api/v1/native-inference/runtime-consent/decisions`; Desktop never submits package metadata.
+
+The API decision is only a time-limited, candidate-bound consent record. It does not start download, installation or activation. Review and decision sessions expire after 15 minutes; candidate drift requires a new review. Since the packaged acquisition configuration remains `{}` and replay state is not release-provisioned, the current packaged build correctly reports review unavailable until those inputs are supplied. Local Flutter formatter, tests/analyzer and Backend focused validation are pending.
