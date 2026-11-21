@@ -2,7 +2,7 @@
 
 - Added a Windows-native Job Object process supervisor and routed the existing RuntimeProbeRunner through it on Windows; the POSIX process-group path remains unchanged.
 - Windows creates probes suspended, assigns them to a kill-on-close Job Object before resume, restricts inherited handles to explicit standard streams, enforces bounded stdout/stderr reader threads and terminates descendants when the primary process exits.
-- Added cross-platform dispatch coverage and Windows-only integration tests for success, timeout and descendant cleanup.
+- Added cross-platform dispatch coverage and Windows-only integration tests for success, timeout, output overflow and descendant cleanup.
 - Local pytest, compileall and Ruff validation are pending. The Windows-native integration tests require a Windows host. This is process-tree supervision, not an OS sandbox; CPU/memory quotas are not implemented.
 - ADR-098 and the UMRMP contract are updated. Exact source commits and required commands: docs/history/VALIDATION_LOG.md. Batch 06 and packaged production acceptance remain incomplete.
 
