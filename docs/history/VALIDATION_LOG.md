@@ -2,7 +2,7 @@
 
 **Source committed on `main`; developer-local validation has not yet been reported.**
 
-Source commits: API recovery gate `df185f78bb75cd883e89fe2b51b7b0abde926ba6`, explicit Backend state `f15af7e36cfd212cd7f5e638279adca89d26df7f`, initial API regressions `2ffbf99fa673679d87480f0f15cf2f70af068678`, terminal status validation `421707ba85465a22ba7aba5ba06d65f7898d693f`, additional controller-status regression `376b0c4c6be0ac0d25351f5f72a89c1684879260`. Strict snapshot schema validation: manager `d040e19be0cfc33795c830b5c03fcebd60b4f098`, controller `308d1d4bae45a74b9ff92e7f26f121c22cb49a79`, manager tests `b41a4f320fba5fe4a1965b963bac6288250b0531`, controller tests `530fe9ecb4d2155dfc2623d2ccfdcfe31af1388f`.
+Source commits: API recovery gate `df185f78bb75cd883e89fe2b51b7b0abde926ba6`, explicit Backend state `f15af7e36cfd212cd7f5e638279adca89d26df7f`, initial API regressions `2ffbf99fa673679d87480f0f15cf2f70af068678`, terminal status validation `421707ba85465a22ba7aba5ba06d65f7898d693f`, additional controller-status regression `376b0c4c6be0ac0d25351f5f72a89c1684879260`. Strict snapshot schema validation: manager `d040e19be0cfc33795c830b5c03fcebd60b4f098`, controller `308d1d4bae45a74b9ff92e7f26f121c22cb49a79`, manager tests `b41a4f320fba5fe4a1965b963bac6288250b0531`, controller tests `530fe9ecb4d2155dfc2623d2ccfdcfe31af1388f`, valid-prior-pointer fixture refinement `7e4d0f6e69b5fb121375739697b1393e5adaa739`.
 
 Scope:
 - Require a configured activation controller and a terminal successful startup recovery state before runtime status, activation or rollback API operations.
