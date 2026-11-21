@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -171,8 +172,16 @@ class RuntimeManifestV2Installer:
                 if isinstance(exc, RuntimeV2InstallError):
                     raise
                 raise RuntimeV2InstallError("runtime_artifact_download_failed") from exc
-            if downloaded != archive_path or archive_path.is_symlink():
+            if downloaded != archive_path or archive_path.is_symlink() or not archive_path.is_file():
                 raise RuntimeV2InstallError("runtime_artifact_path_invalid")
+            if archive_path.stat().st_size != package.archive.size_bytes:
+                raise RuntimeV2InstallError("runtime_artifact_size_mismatch")
+            digest = hashlib.sha256()
+            with archive_path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            if digest.hexdigest() != package.archive.sha256:
+                raise RuntimeV2InstallError("runtime_artifact_digest_mismatch")
             archives.append((package, archive_path))
             emit("downloading", index, len(closure), package)
 
