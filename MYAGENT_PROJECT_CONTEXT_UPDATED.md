@@ -556,7 +556,7 @@ The user-reported Timeline Widget suite passed 24/24. Scoped Flutter analysis re
 - The resolver remains read-only; runtime acquisition, consent, installation, activation, health checks and execution remain outside this batch and fail-closed. Exact evidence and commands: `docs/history/VALIDATION_LOG.md`.
 
 
-## 2026-11-21 — UMRMP Batch 04: User Consent & Approval Workflow (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 04: User Consent & Approval Workflow (CLOSED; LOCAL VALIDATION RECORDED)
 
 - Added a lazy trusted v2 candidate provider, authenticated review/decision API, candidate-bound consent identity and private atomic decision journal.
 - Review and approval are bound to signed manifest sequence/digest, complete candidate fingerprint, runtime ID/version and OS/architecture/backend/ABI target. Every decision re-fetches and verifies the manifest and re-resolves the candidate; drift or removal requires new review.
