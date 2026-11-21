@@ -14,9 +14,9 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
+    ManagedRuntimeRegistryError,
     RuntimeRecord,
 )
 
@@ -169,7 +169,7 @@ class RuntimeActivationManager:
                 )
                 self._sync_registry(records, active=True)
                 return "active"
-            except Exception:
+            except (RuntimeActivationError, ManagedRuntimeRegistryError, KeyError, OSError):
                 backup = self._read_json(self.backup_path, missing_ok=True)
                 previous = backup.get("previous") if isinstance(backup, dict) else None
                 if previous is not None:
@@ -224,7 +224,7 @@ class RuntimeActivationManager:
         ):
             raise RuntimeActivationError("runtime_capability_requirements_invalid")
         for record in records:
-            package_root = self._contained_path(record.package_directory, directory=True)
+            self._contained_path(record.package_directory, directory=True)
             executable = self._contained_path(
                 f"{record.package_directory}/{record.entrypoint}", directory=False
             )
