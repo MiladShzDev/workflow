@@ -1,3 +1,17 @@
+# Deferred Platform Expansion — Windows Compatibility (NOT NUMBERED / NOT ACTIVE)
+
+**Decision (2026-11-21):** macOS remains the primary implementation and acceptance platform until the planned macOS product scope is implemented and accepted. Windows compatibility is retained as a future platform-expansion candidate; it is not part of the current macOS implementation gate and must not block macOS progress.
+
+- Preserve the committed Windows-specific source and tests, including the UMRMP Windows Job Object probe supervisor. Do not remove or treat this code as production-accepted.
+- The Windows probe slice has macOS-local validation for the POSIX path and cross-platform dispatch (**10 passed, 4 skipped**, targeted compileall successful, Ruff clean). The four Windows-native integration tests remain unexecuted because no Windows host is currently available.
+- Do not claim Windows runtime-probe acceptance, full Windows compatibility, Windows packaging/release readiness, or OS sandbox/resource-quota support from the macOS evidence.
+- After the complete macOS product implementation and its applicable product-acceptance gates are finished, perform a fresh repository, architecture, dependency, contract and test audit. Only then define and number a dedicated Windows compatibility phase with bounded batches and explicit acceptance criteria.
+- The future phase should assess the complete Windows product surface, not only process supervision: native OS integrations, filesystem/path/permission semantics, process lifecycle, Desktop packaging/signing/installation/update, inference/runtime backends, security boundaries, and end-to-end behavior. Final scope must be based on that future audit rather than assumed now.
+
+**Status: DEFERRED — awaiting macOS product completion and acceptance. No numbered Windows phase is defined yet.**
+
+---
+
 ## Phase 28 — Product Capability Correctness, Request Fidelity & Project Creation Acceptance
 
 **Status: RESERVED / NOT ACTIVE — defined 2026-10-14.** Tracking issue: [#303](https://github.com/MiladShzDev/workflow/issues/303). Contract: [PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md](../protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md). Definition: [PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md](../history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md).
