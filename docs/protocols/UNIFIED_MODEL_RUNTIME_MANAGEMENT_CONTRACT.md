@@ -35,7 +35,7 @@ Decision semantics:
 
 Safety boundary and release blocker:
 - Approval is recorded only. No downloader, installer, activation, health check or updater is called; all response flags explicitly report no download/install/activation.
-- The packaged `MYAGENT_RUNTIME_ACQUISITION_CONFIG` resource is still `{}`, and replay-state provisioning remains a separate release-controlled operation. Consequently the production candidate provider fails closed and the UI reports candidate review unavailable until reviewed trust configuration and an existing replay checkpoint are supplied.
+- The packaged `MYAGENT_RUNTIME_ACQUISITION_CONFIG` resource is still `{}`, `MYAGENT_APP_VERSION` is supplied only from the signed Desktop bundle's `CFBundleShortVersionString`, and replay-state provisioning remains a separate release-controlled operation. Consequently the production candidate provider fails closed and the UI reports candidate review unavailable until reviewed trust configuration and an existing replay checkpoint are supplied.
 - The prior `/runtime-catalog/check` route is not registered in the current Backend router source; Batch 04 introduces the authenticated UMRMP v2 review/consent API rather than reviving retired legacy catalog/install routes.
 - Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED. Local validation and packaged release acceptance are pending.
 
