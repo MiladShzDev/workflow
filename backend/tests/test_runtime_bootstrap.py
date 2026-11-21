@@ -3,9 +3,9 @@ import unittest
 from pathlib import Path
 
 from agent.inference.runtime_bootstrap import (
+    APP_BUNDLE_ENV,
     EXECUTABLE_ENV,
     MANAGED_ROOT_ENV,
-    APP_BUNDLE_ENV,
     build_runtime_registry,
 )
 
@@ -25,26 +25,25 @@ class RuntimeBootstrapTests(unittest.TestCase):
             registry = build_runtime_registry({APP_BUNDLE_ENV: str(app)})
             self.assertEqual(registry._executable, executable.resolve())
 
-
     def test_app_bundle_prevents_managed_runtime_from_overriding_inference_engine(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             app = root / "desktop.app"
             bundled = app / "Contents" / "Frameworks" / "InferenceEngines" / "llama-cli"
             bundled.parent.mkdir(parents=True)
-            bundled.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            bundled.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             bundled.chmod(0o700)
 
             managed_root = root / "managed-runtimes"
             managed = managed_root / "llama.cpp-cli-9.9.9" / "bin" / "llama-cli"
             managed.parent.mkdir(parents=True)
-            managed.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            managed.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             managed.chmod(0o700)
             (managed_root / "active-runtime.json").write_text(
                 '{"schema_version":1,"runtime_id":"llama.cpp-cli","version":"9.9.9",'
                 '"manifest_sequence":1,"manifest_sha256":"' + "a" * 64 + '",'
                 '"packages":{"llama.cpp-cli":"llama.cpp-cli-9.9.9"},'
-                '"entrypoints":{"llama.cpp-cli":"bin/llama-cli"}}\\n',
+                '"entrypoints":{"llama.cpp-cli":"bin/llama-cli"}}\n',
                 encoding="utf-8",
             )
 
