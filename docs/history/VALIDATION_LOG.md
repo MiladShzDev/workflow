@@ -528,25 +528,31 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - **Batch 03 focused automated validation: PASS.** This validates the catalog resolver and adjacent manifest/dependency/loader suites only. It does not enable or validate runtime download, installation, consent, activation, health checks, execution, or end-to-end acquisition; those remain fail-closed and are reserved for later batches.
 
 
-## 2026-11-21 — UMRMP Batch 04: User Consent & Approval Workflow (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 04: User Consent & Approval Workflow (CLOSED — FOCUSED VALIDATION PASS; ANALYZER DEBT ACCEPTED)
 
-Implemented:
-- Candidate-bound consent domain and private atomic decision journal: `backend/agent/inference/runtime_consent_workflow.py`.
+Implemented scope:
+- Candidate-bound consent workflow and private atomic decision journal: `backend/agent/inference/runtime_consent_workflow.py`.
 - Lazy release-backed v2 candidate provider: `backend/agent/inference/runtime_consent_provider.py`; it requires release-owned acquisition config and an already-provisioned replay checkpoint and never provisions either.
-- Authenticated API: `backend/api/runtime_consent.py`, registered in `backend/main.py`.
-- Desktop API client and explicit review UI: `desktop/lib/services/native_inference_service.dart`, `desktop/lib/screens/native_inference_screen.dart`.
-- Focused tests: `backend/tests/test_runtime_consent_workflow.py`, `backend/tests/test_runtime_consent_provider.py`, `backend/tests/test_runtime_consent_api.py`; service tests added to `desktop/test/native_inference_service_test.dart`.
-- Source commits: workflow `46ddecf0938c8f2939f4147ac2ccffb252c9adab`; workflow tests `3a4d6682573eabbab2c548fb3e77613f24c5be47`; API `4decea65aa6b993d0cedbe37ae70cdff504b1f52`; provider `c7fcfb5a24fe868b90a1e0e122d6a5ad48cb4884`; router registration `1ec080da51d0058b8eac6ef0a6119aba2708b6cd`; API tests `81eb4333310a5ff00506343f065083f6592b9f06`; Desktop client restoration `6a797718b7095e059b3f318e84e4680623e2ae31` and final strict-schema restoration `e951d8dbbe11924c68a22d9ab07c6ec1bd6fd067`; Desktop consent UI `0728219db0f2950437f59778824c62ab60199eec`; signed bundle app-version handoff `ef98e3a1dda158c2d6d8ef5e84170f520b905629`. Subsequent safety hardening, import/format fixes, update confirmation, replay-coordinator reuse, installed-version baseline binding and release-version handoff commits are on `main` (`154f0497d05945eb4293bbb0b5f0693013916381`, `1e76c8c793a2ffef8d745a004cf5ba923a1f373b`, `3ce5dddcebfd4b99e36bcf2bc6589e3789d81824`, `9f9a758c576ac889d7cab36686bae8b8c1b36ed6`, `f6f54f164a53c969782ed97f49d70df4602c6406`, `e1c28cf3bc5d1efb32d7065bd62990fdd0028f50`, `9d5df61c85e5a8be40b70d6feb1b349bd0ab55cb`, `3ce5dddcebfd4b99e36bcf2bc6589e3789d81824`, `88a29e33793ec50bf67668e0a775b4b8a4fcf6bc`, `f6f54f164a53c969782ed97f49d70df4602c6406`, `e1c28cf3bc5d1efb32d7065bd62990fdd0028f50`, `ef98e3a1dda158c2d6d8ef5e84170f520b905629`, `e951d8dbbe11924c68a22d9ab07c6ec1bd6fd067`).
+- Authenticated review/decision API: `backend/api/runtime_consent.py`, registered in `backend/main.py`.
+- Desktop review client and UI: `desktop/lib/services/native_inference_service.dart`, `desktop/lib/screens/native_inference_screen.dart`.
+- Focused tests: `backend/tests/test_runtime_consent_workflow.py`, `backend/tests/test_runtime_consent_provider.py`, `backend/tests/test_runtime_consent_api.py`, and service coverage in `desktop/test/native_inference_service_test.dart`.
+- Review/approval sessions expire after 15 minutes; approvals are candidate-bound and single-use. Candidate drift is revalidated against a fresh signed manifest. Active-version updates require a separate explicit confirmation and bind the previously installed version.
+- Consent is approval-only. No downloader, installer, activation, health-check or rollback path is invoked.
 
-Backend validation from `backend/` — PENDING USER EXECUTION:
-- `.venv/bin/python -m unittest tests.test_runtime_consent_workflow tests.test_runtime_consent_provider tests.test_runtime_consent_api tests.test_native_inference_api tests.test_runtime_catalog tests.test_runtime_manifest_v2_loader tests.test_runtime_manifest_trust tests.test_runtime_registry -v`
-- `.venv/bin/python -m compileall -q main.py api/runtime_consent.py agent/inference/runtime_consent_workflow.py agent/inference/runtime_consent_provider.py agent/inference/__init__.py tests/test_runtime_consent_workflow.py tests/test_runtime_consent_provider.py tests/test_runtime_consent_api.py`
-- `.venv/bin/ruff check main.py api/runtime_consent.py agent/inference/runtime_consent_workflow.py agent/inference/runtime_consent_provider.py agent/inference/__init__.py tests/test_runtime_consent_workflow.py tests/test_runtime_consent_provider.py tests/test_runtime_consent_api.py`
+Backend validation (user-reported local execution from `backend/`):
+- `.venv/bin/python -m unittest tests.test_runtime_consent_workflow tests.test_runtime_consent_provider tests.test_runtime_consent_api tests.test_native_inference_api tests.test_runtime_catalog tests.test_runtime_manifest_v2_loader tests.test_runtime_manifest_trust tests.test_runtime_registry -v` — **142/142 PASS**.
+- `.venv/bin/python -m compileall -q main.py api/runtime_consent.py agent/inference/runtime_consent_workflow.py agent/inference/runtime_consent_provider.py agent/inference/__init__.py tests/test_runtime_consent_workflow.py tests/test_runtime_consent_provider.py tests/test_runtime_consent_api.py` — **PASS**, completed without errors.
+- `.venv/bin/ruff check main.py api/runtime_consent.py agent/inference/runtime_consent_workflow.py agent/inference/runtime_consent_provider.py agent/inference/__init__.py tests/test_runtime_consent_workflow.py tests/test_runtime_consent_provider.py tests/test_runtime_consent_api.py` — **PASS**, `All checks passed!`. The initial run found one I001 import-order issue in `main.py`; it was corrected in commit `189f73a83f34a114671aae42e231ba4901249cae`, then Ruff passed.
 
-Desktop validation from `desktop/` — PENDING USER EXECUTION:
-- `flutter test test/native_inference_service_test.dart`
-- `dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart`
-- `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart`
-- `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'`
+Desktop validation (user-reported local execution from `desktop/`):
+- `flutter test test/native_inference_service_test.dart` — **83/83 PASS**.
+- `dart format lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart` — formatted all 3 files.
+- `dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart` — **PASS**, 0 changed files.
+- `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'` — **10/10 RunnerTests PASS**, `TEST SUCCEEDED`.
+- `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart` — **NOT PASS** (exit 1): 51 findings, comprising 2 warnings (`_imageGenerationError` and `_imageGenerationMessage` unused fields) and 49 info-level style lints. No analyzer-clean claim is made. The two warnings are accepted as follow-up analyzer debt outside the consent workflow behavior; the info findings are also left unchanged to avoid unrelated cleanup.
+- The three formatter-modified Dart files remain local working-tree changes; the user's other local data/source changes were not altered or included in this documentation update.
 
-The macOS launcher now passes `MYAGENT_APP_VERSION` from the signed bundle's `CFBundleShortVersionString`; the Backend refuses candidate review if this trusted version is absent. No automated validation PASS is claimed. Packaged macOS review still requires release-owned non-empty `runtime-acquisition-config.json` and a separately provisioned canonical replay checkpoint. With the checked-in config `{}`, the real candidate provider intentionally fails closed. Download/install/activation/health-check/rollback remain disabled.
+Closure decision:
+- **Batch 04: CLOSED** for the candidate-bound consent and approval workflow, based on the focused Backend, Desktop service and macOS Runner test evidence above.
+- **Known limitation:** scoped Flutter analyzer is not clean (exit 1); this is explicitly recorded and accepted rather than represented as PASS.
+- Packaged candidate discovery remains fail-closed while the packaged acquisition config is empty and the canonical replay checkpoint is not provisioned. This batch does not claim packaged release acceptance or enable runtime download, install, activation, health-check, rollback, or end-to-end inference.
