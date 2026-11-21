@@ -1,6 +1,6 @@
 # UMRMP Batch 06 — Runtime Activation, Health Check, Rollback & Recovery Contract
 
-**Status:** Activation primitive and fail-closed API/Desktop integration source committed on `main`; local validation of this integration is pending. Release-owned controller/probe composition and packaged runtime acceptance remain explicit gates.
+**Status:** Activation primitive and fail-closed API/Desktop integration source committed on `main`; focused local automated validation PASS (Backend 44 tests + 11 subtests, compileall, Ruff; Desktop 89 tests and scoped analyzer with 39 info-only lints). Release-owned controller/probe composition and packaged runtime acceptance remain explicit gates.
 
 ## Scope
 
@@ -89,4 +89,4 @@ The controller interface is a release-composition boundary, not a default implem
 
 ## Integration validation status
 
-The activation API, startup recovery hook, Desktop client and conditional activation/rollback controls are committed. **Local validation is pending** for `tests/test_runtime_activation_api.py`, the existing activation/registry/update regressions, Desktop service tests and scoped analyzer. This source integration does not claim that a release-owned controller is configured or that a real runtime can be activated.
+The activation API, startup recovery hook, Desktop client and conditional activation/rollback controls are committed. **Focused local validation PASS:** user-reported Backend activation/API/registry/update tests (44 passed, 11 subtests), compileall, Ruff, Desktop service tests (89 passed), and scoped analyzer (39 info-level lints, no warnings/errors). This source integration does not claim that a release-owned controller is configured or that a real runtime can be activated.
