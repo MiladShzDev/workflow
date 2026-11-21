@@ -429,6 +429,7 @@ class RuntimeConsentDecisionStore:
             or record["action"] not in _ACTIONS
             or type(record["explicit_update_approval"]) is not bool
             or (record["installed_version"] is not None and (not isinstance(record["installed_version"], str) or not record["installed_version"].strip()))
+            or (record["action"] == "approve" and (record["explicit_update_approval"] != (record["installed_version"] is not None)))
             or type(record["consumed"]) is not bool
         ):
             raise RuntimeConsentWorkflowError("runtime_consent_record_invalid")
