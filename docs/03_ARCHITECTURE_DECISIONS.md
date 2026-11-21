@@ -42,7 +42,7 @@
 
 ---
 
-## ADR-098 — Bounded POSIX process runner for release-owned runtime probes (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
+## ADR-098 — Bounded cross-platform process runner for release-owned runtime probes (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 **Context:** Batch 06 requires runtime health and capability checks before active-pointer publication. The activation manager deliberately does not invent runtime-specific CLI arguments or capability semantics. A reusable execution boundary is needed without granting a caller shell execution, inherited environment, unbounded output, unlimited process creation or unlimited execution time.
 
