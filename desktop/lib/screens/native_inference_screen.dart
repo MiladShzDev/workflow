@@ -245,13 +245,35 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   ) async {
     final reviewId = candidate['review_id'];
     if (reviewId is! String || _runtimeConsentPending.contains(reviewId)) return;
+    final isUpdate = candidate['is_update'] == true;
+    if (action == 'approve' && isUpdate) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Approve runtime update?'),
+          content: Text(
+            'This explicitly approves replacing version ${candidate['installed_version']} with ${candidate['version']}. No download or installation starts now.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Approve update'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    }
     setState(() {
       _runtimeConsentPending.add(reviewId);
       _runtimeConsentError = null;
       _runtimeConsentMessage = null;
     });
     try {
-      final isUpdate = candidate['is_update'] == true;
       final result = await NativeInferenceService.decideRuntimeCandidate(
         reviewId: reviewId,
         action: action,
@@ -2848,6 +2870,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 Text(
                   'Manifest sequence: ${candidate['manifest_sequence']}',
                   style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
+                ),
+                SelectableText(
+                  'Manifest SHA-256: ${candidate['manifest_sha256']}',
+                  style: const TextStyle(fontSize: 11),
+                ),
+                SelectableText(
+                  'Package SHA-256: ${candidate['package_sha256']}',
+                  style: const TextStyle(fontSize: 11),
                 ),
                 if (candidate['dependency_ids'] is List &&
                     (candidate['dependency_ids'] as List).isNotEmpty)
