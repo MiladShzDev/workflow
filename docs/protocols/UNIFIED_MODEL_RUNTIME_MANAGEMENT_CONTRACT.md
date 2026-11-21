@@ -1,3 +1,11 @@
+### Batch 06 — explicit release activation composition (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added a release composition builder and main.py hook that connect the consent provider's exact trusted-candidate lookup to the installed-closure resolver and transactional activation manager.
+- Composition uses the same ManagedRuntimeRegistry instance for resolver and manager, and requires the provider's validated app-state storage plus existing replay checkpoint. It does not fetch a manifest or provision replay state during startup composition.
+- Release bootstrap must supply the exact host PlatformTarget and bounded non-shell health/capability callbacks before lifespan startup. Missing callbacks/configuration, unsafe storage, late configuration or controller replacement fail closed.
+- Ordinary Backend startup remains activation-disabled. No default CLI flags/probes or accelerator capability mappings are invented; ADR-066 app-bundle inference routing remains separate.
+- Source commits and validation commands: docs/history/VALIDATION_LOG.md. Local validation is pending.
+
 ### Batch 06 — trusted candidate lookup bridge (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added an activation-facing exact candidate lookup method to `RuntimeConsentCandidateProvider`; it reuses the current signed-manifest, trust-store, replay-checkpoint, host-target and catalog resolver path used for consent review.
