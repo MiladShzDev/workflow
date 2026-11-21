@@ -43,7 +43,7 @@ class RuntimeActivationStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(expected=expected):
                 worker_threads = []
                 controller = SimpleNamespace(
-                    recover=lambda expected=expected: (
+                    recover=lambda expected=expected, worker_threads=worker_threads: (
                         worker_threads.append(threading.get_ident()) or expected
                     )
                 )
