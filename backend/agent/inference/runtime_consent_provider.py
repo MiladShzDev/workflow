@@ -25,6 +25,9 @@ from agent.inference.runtime_registry import ManagedRuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
 
 
+_RUNTIME_INSTALL_LOCK = threading.RLock()
+
+
 class RuntimeConsentCandidateProviderError(RuntimeError):
     """The release-owned catalog cannot safely provide a consent review."""
 
@@ -190,11 +193,12 @@ class RuntimeConsentCandidateProvider:
                 app_version=self._app_version,
                 capabilities=self._capabilities,
             )
-            return installer.install(
-                candidate=candidate,
-                trusted_manifest=trusted_manifest,
-                downloader=downloader,
-            )
+            with _RUNTIME_INSTALL_LOCK:
+                return installer.install(
+                    candidate=candidate,
+                    trusted_manifest=trusted_manifest,
+                    downloader=downloader,
+                )
         except Exception as exc:
             raise RuntimeConsentCandidateProviderError(
                 "runtime_install_failed_after_approval_consumed"
