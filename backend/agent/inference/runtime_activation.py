@@ -137,12 +137,12 @@ class RuntimeActivationManager:
         health_check: HealthCheck,
         capability_probe: CapabilityProbe,
     ) -> str:
-        """Explicitly reconcile pointer/registry after interruption.
+        """Reconcile durable activation state, deactivating when backup is untrusted.
 
         A healthy current pointer is retained and the registry is synchronized.
-        An unhealthy or unresolvable pointer is rolled back to the last-known-good
-        snapshot. No download, installation, trust provisioning or process launch
-        is performed by recovery itself beyond the supplied bounded probes.
+        An unhealthy, corrupt or missing pointer is replaced only by a fully
+        validated last-known-good snapshot. Invalid backup state never prevents
+        deactivation of stale registry flags.
         """
         with self._LOCK, managed_runtime_file_lock(self.app_state_root):
             self._validate_callbacks(health_check, capability_probe)
@@ -150,44 +150,73 @@ class RuntimeActivationManager:
                 current = self._read_pointer(self.pointer_path, missing_ok=True)
             except RuntimeActivationError:
                 current = None
-            if current is None:
-                backup = self._read_json(self.backup_path, missing_ok=True)
-                previous = backup.get("previous") if isinstance(backup, dict) else None
-                if previous is not None:
-                    previous_records = self._records_for_pointer(previous)
+            if current is not None:
+                try:
+                    records = self._records_for_pointer(current)
                     self._validate_candidate(
-                        previous_records,
-                        {record.runtime_id: () for record in previous_records},
+                        records,
+                        {record.runtime_id: () for record in records},
                         health_check,
                         capability_probe,
                     )
-                self._restore_pointer(previous)
-                self._sync_registry_from_pointer(previous)
-                return "rolled_back" if previous is not None else "deactivated"
-            try:
-                records = self._records_for_pointer(current)
-                self._validate_candidate(
-                    records,
-                    {record.runtime_id: () for record in records},
-                    health_check,
-                    capability_probe,
-                )
-                self._sync_registry(records, active=True)
-                return "active"
-            except (RuntimeActivationError, ManagedRuntimeRegistryError, KeyError, OSError):
-                backup = self._read_json(self.backup_path, missing_ok=True)
-                previous = backup.get("previous") if isinstance(backup, dict) else None
-                if previous is not None:
-                    previous_records = self._records_for_pointer(previous)
-                    self._validate_candidate(
-                        previous_records,
-                        {record.runtime_id: () for record in previous_records},
-                        health_check,
-                        capability_probe,
-                    )
-                self._restore_pointer(previous)
-                self._sync_registry_from_pointer(previous)
-                return "rolled_back" if previous is not None else "deactivated"
+                    self._sync_registry(records, active=True)
+                    return "active"
+                except (
+                    RuntimeActivationError,
+                    ManagedRuntimeRegistryError,
+                    KeyError,
+                    OSError,
+                ):
+                    pass
+
+            previous = self._last_known_good_pointer(
+                health_check=health_check,
+                capability_probe=capability_probe,
+            )
+            # Reconcile the registry first. Even an unsafe symlink at the pointer
+            # path must not leave stale registry records marked active.
+            self._sync_registry_from_pointer(previous)
+            self._restore_pointer(previous)
+            return "rolled_back" if previous is not None else "deactivated"
+
+    def _last_known_good_pointer(
+        self,
+        *,
+        health_check: HealthCheck,
+        capability_probe: CapabilityProbe,
+    ) -> dict[str, Any] | None:
+        """Return only a schema-valid, installed and healthy previous snapshot."""
+        try:
+            backup = self._read_json(self.backup_path, missing_ok=True)
+            if backup is None:
+                return None
+            if (
+                not isinstance(backup, dict)
+                or set(backup) != {"schema_version", "previous"}
+                or type(backup["schema_version"]) is not int
+                or backup["schema_version"] != 1
+            ):
+                return None
+            previous = backup["previous"]
+            if previous is None:
+                return None
+            records = self._records_for_pointer(previous)
+            self._validate_candidate(
+                records,
+                {record.runtime_id: () for record in records},
+                health_check,
+                capability_probe,
+            )
+            return previous
+        except (
+            RuntimeActivationError,
+            ManagedRuntimeRegistryError,
+            KeyError,
+            OSError,
+            TypeError,
+            ValueError,
+        ):
+            return None
 
     def _validate_records(self, records: Sequence[RuntimeRecord]) -> tuple[RuntimeRecord, ...]:
         if not isinstance(records, Sequence) or isinstance(records, (str, bytes)) or not records:
