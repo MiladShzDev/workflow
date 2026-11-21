@@ -1,3 +1,14 @@
+## 2026-11-21 — Batch 06: managed runtime startup recovery gate (VALIDATION PENDING)
+
+- Extracted lifespan recovery orchestration into `runtime_activation_startup.py`; synchronous recovery runs off the event loop.
+- Recovery accepts only `active`, `rolled_back` or `deactivated`. Missing method, exception and unexpected return values mark recovery failed and preserve the existing API 503 fail-closed gate.
+- Normal startup without explicit release composition records `not_configured`; this does not imply runtime readiness.
+- Added startup lifecycle tests and an API regression for invalid recovery results.
+- Source commits: `e522c1541489e50df2fcba04b77cb47eea17f239`, `ca1e8152e2c2cc21b65366d171e4351feb5345c5`, `534c47fde577d5186cf1ca4e1b410ff23f90cbac`, `246685c807de12e63dbfb78370e19fea6f50ba4b`, `f3c63ab35abdca515cf93b478c423542b55610a7`.
+- Local validation pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-21 — Batch 06: fail-closed runtime recovery snapshot handling (VALIDATION PENDING)
 
 - Hardened recovery so only a schema-v1, structurally valid, installed and healthy previous activation can be restored.
