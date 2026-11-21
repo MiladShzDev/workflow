@@ -1,3 +1,13 @@
+## 2026-11-21 — Batch 06 trusted candidate lookup bridge (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` as the exact signed-catalog lookup seam required by `InstalledRuntimeClosureResolver`.
+- Candidate lookup reuses the consent provider's current release configuration, existing replay checkpoint and signed-manifest/catalog verification path; it requires an exact runtime/version and complete review metadata. Missing configuration/checkpoint and unavailable candidates fail closed.
+- Factored current trusted-catalog loading for review and activation lookup. No startup network activity, replay provisioning, runtime activation, executable probing or inference routing was enabled.
+- Added focused tests for exact candidate selection, absent candidates, invalid identity and missing release configuration.
+- Commits: implementation `6ca496acbac1372afe73b11d0a28d58e56709c5f`; tests `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
+- Focused Backend pytest, compileall and Ruff are pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
 ## 2026-11-21 — Batch 06 routing-boundary regression lint corrections
 
 - Corrected the test import ordering and ensured the managed active-pointer fixture is valid and newline-terminated, so the regression genuinely tests a competing managed executable.
