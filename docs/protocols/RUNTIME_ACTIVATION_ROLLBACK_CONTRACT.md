@@ -114,3 +114,7 @@ The controller interface is a release-composition boundary, not a default implem
 ## Integration validation status
 
 The activation API, startup recovery hook, Desktop client and conditional activation/rollback controls are committed. **Focused local validation PASS:** user-reported Backend activation/API/registry/update tests (44 passed, 11 subtests), compileall, Ruff, Desktop service tests (89 passed), and scoped analyzer (39 info-level lints, no warnings/errors). This source integration does not claim that a release-owned controller is configured or that a real runtime can be activated.
+
+### Trusted candidate lookup bridge — focused validation
+
+The activation controller's candidate lookup boundary now has a provider adapter that resolves an exact runtime ID/version from the same current trust-verified catalog path used by consent review. Missing release configuration/replay checkpoint and absent or incomplete exact candidates fail closed. User-reported focused validation: 41 tests and 11 subtests passed; targeted compileall completed without errors; targeted Ruff passed. The adapter remains an injection point: this change does not configure the controller, define runtime health/capability probes, or alter inference routing.
