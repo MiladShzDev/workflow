@@ -1,21 +1,19 @@
 """Resumable, host-pinned downloader for trusted Runtime Manifest v2 artifacts."""
 from __future__ import annotations
 
-from collections.abc import Callable
-
 import hashlib
 import json
 import os
 import stat
 import tempfile
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from agent.inference.runtime_manifest_contract import RuntimeContractPackage
-
 
 _DOWNLOAD_LOCK = threading.RLock()
 
