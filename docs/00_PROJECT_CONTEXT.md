@@ -6442,3 +6442,8 @@ Copy and Edit beneath message text are icon-only controls; localized tooltips ap
 ### Icon-only Chat actions — validation update
 
 User-reported focused Timeline Widget tests passed 24/24. Scoped analyzer has no errors or warnings; three non-blocking interpolation info lints remain. A no-write formatter check is pending because the preceding command reported two formatted files. Manual macOS hover-tooltip verification remains pending.
+
+
+## 2026-11-21 — UMRMP Batch 04 consent workflow (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Backend now has an authenticated UMRMP v2 review/decision API and a lazy candidate provider that verifies signed manifests and replay state on explicit review/decision requests. Consent is bound to manifest sequence/digest, complete candidate fingerprint, runtime/version and full target. Sessions and approvals expire after 15 minutes; approvals are single-use. Approving an active-version update requires a separate Desktop confirmation. The Desktop screen presents signed source/license/provenance/dependency details and Approve/Decline/Defer actions. No download, install, health-check or activation is invoked. The packaged acquisition configuration remains `{}`, so candidate review fails closed until release trust inputs and the existing replay checkpoint are provisioned. See ADR-095, `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`, and `docs/history/VALIDATION_LOG.md`.
