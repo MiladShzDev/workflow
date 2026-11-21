@@ -131,6 +131,15 @@ class RuntimeV2ResumableDownloader:
             offset = partial.stat().st_size if partial.exists() else 0
             if offset > package.archive.size_bytes:
                 raise RuntimeV2DownloadError("runtime_partial_size_invalid")
+            if offset == package.archive.size_bytes:
+                if self._matches(partial, package):
+                    os.replace(partial, target)
+                    sidecar.unlink(missing_ok=True)
+                    if os.name != "nt":
+                        os.chmod(target, stat.S_IRUSR | stat.S_IWUSR)
+                    return target
+                partial.unlink()
+                offset = 0
             headers = {
                 "Accept": "application/octet-stream",
                 "User-Agent": "MyAgent-Runtime-v2/1",
