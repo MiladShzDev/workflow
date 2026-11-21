@@ -21,6 +21,10 @@ from agent.inference.runtime_manifest_v2_installer import (
     RuntimeV2InstallError,
 )
 from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2
+from agent.inference.runtime_manifest_v2_update import (
+    RuntimeManifestV2UpdateCoordinator,
+    RuntimeManifestV2UpdateError,
+)
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import ManagedRuntimeRegistry
 
@@ -134,6 +138,30 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
                 downloader=_Downloader(b"x" * len(self.payload)),
             )
         self.assertFalse(self.runtime_root.exists())
+
+    def test_extraction_enforces_cumulative_unpacked_size_before_overrun(self):
+        stream = io.BytesIO()
+        with ZipFile(stream, "w") as archive:
+            archive.writestr("first.bin", b"a" * 3000)
+            archive.writestr("second.bin", b"b" * 3000)
+        archive_path = self.state_root / "oversized.zip"
+        archive_path.write_bytes(stream.getvalue())
+        staging = self.state_root / "staging"
+        staging.mkdir(mode=0o700)
+        helper = RuntimeManifestV2UpdateCoordinator(
+            install_root=self.runtime_root,
+            runtime_id=self.candidate.runtime_id,
+            target=self.candidate.target,
+        )
+        with self.assertRaisesRegex(
+            RuntimeManifestV2UpdateError,
+            "runtime_archive_size_limit",
+        ):
+            helper._extract(self.candidate.package, archive_path, staging)
+        self.assertLessEqual(
+            sum(path.stat().st_size for path in staging.rglob("*") if path.is_file()),
+            3000,
+        )
 
     def test_candidate_drift_is_rejected_before_storage_creation(self):
         from dataclasses import replace
