@@ -3,7 +3,7 @@ import io
 import tempfile
 import threading
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -89,7 +89,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             source_revision="a" * 40,
             provenance_url="https://downloads.example.test/provenance.json",
         )
-        now = datetime(2026, 11, 21, 12, 0, tzinfo=timezone.utc)
+        now = datetime(2026, 11, 21, 12, 0, tzinfo=UTC)
         verified = VerifiedRuntimeManifest(
             payload=b"verified-manifest",
             manifest={},
