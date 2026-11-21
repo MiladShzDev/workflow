@@ -1,0 +1,156 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from unittest.mock import patch
+
+from agent.inference.runtime_consent_workflow import (
+    RuntimeConsentIdentity,
+    RuntimeConsentReview,
+)
+from api.local_client_auth import require_local_desktop_client
+from api.runtime_consent import router
+
+
+def make_review(*, fingerprint="a" * 64, version="1.2.3", installed_version=None):
+    return RuntimeConsentReview(
+        identity=RuntimeConsentIdentity(
+            manifest_sequence=3,
+            manifest_sha256="b" * 64,
+            candidate_fingerprint=fingerprint,
+            runtime_id="runtime.test",
+            version=version,
+            target=("darwin", "arm64", "metal", "macos-arm64"),
+        ),
+        package_size_bytes=2048,
+        package_sha256="c" * 64,
+        artifact_url="https://downloads.example.test/runtime.zip",
+        license_id="apache-2.0",
+        source_url="https://github.com/example/runtime",
+        source_revision="d" * 40,
+        provenance_url="https://github.com/example/runtime/attestations",
+        dependency_ids=(),
+        review_metadata_complete=True,
+        is_update=installed_version is not None and installed_version != version,
+        installed_version=installed_version,
+    )
+
+
+class FakeCandidateProvider:
+    def __init__(self, current=None):
+        self.current = current or make_review()
+
+    async def list_reviews(self):
+        return (self.current,)
+
+    async def resolve_current(self, _identity):
+        return self.current
+
+
+class RuntimeConsentApiTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.app = FastAPI()
+        self.app.include_router(router)
+        self.app.dependency_overrides[require_local_desktop_client] = lambda: None
+        self.provider = FakeCandidateProvider()
+        self.app.state.runtime_consent_candidate_provider = self.provider
+        self.client = TestClient(self.app)
+        self.storage_patch = patch(
+            "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
+            return_value=type("Storage", (), {"app_state_root": Path(self.temp.name)})(),
+        )
+        self.storage_patch.start()
+        self.addCleanup(self.storage_patch.stop)
+
+    def review_id(self):
+        response = self.client.post("/api/v1/native-inference/runtime-consent/review")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertFalse(body["download_started"])
+        self.assertFalse(body["install_started"])
+        self.assertEqual(len(body["candidates"]), 1)
+        return body["candidates"][0]["review_id"]
+
+    def test_review_requires_provider_and_returns_only_non_installing_candidate(self):
+        review_id = self.review_id()
+        self.assertEqual(len(review_id), 32)
+
+    def test_decision_is_bound_to_server_review_and_persists_without_installing(self):
+        review_id = self.review_id()
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/decisions",
+            json={"review_id": review_id, "action": "approve"},
+        )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "approve")
+        self.assertFalse(body["download_started"])
+        self.assertFalse(body["install_started"])
+        self.assertFalse(body["activation_started"])
+        self.assertTrue((Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").is_file())
+        self.assertFalse((Path(self.temp.name) / "runtimes").exists())
+
+    def test_candidate_drift_returns_review_required(self):
+        review_id = self.review_id()
+        self.provider.current = make_review(fingerprint="e" * 64)
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/decisions",
+            json={"review_id": review_id, "action": "approve"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "review_required")
+        self.assertFalse((Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").exists())
+
+    def test_update_approval_requires_explicit_second_flag(self):
+        self.provider.current = make_review(version="2.0.0", installed_version="1.2.3")
+        review_id = self.review_id()
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/decisions",
+            json={"review_id": review_id, "action": "approve"},
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "EXPLICIT_UPDATE_APPROVAL_REQUIRED")
+
+    def test_update_approval_is_accepted_only_with_explicit_flag(self):
+        self.provider.current = make_review(version="2.0.0", installed_version="1.2.3")
+        review_id = self.review_id()
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/decisions",
+            json={
+                "review_id": review_id,
+                "action": "approve",
+                "explicit_update_approval": True,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["explicit_update_approval"])
+
+    def test_expired_or_unknown_review_session_is_rejected(self):
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/decisions",
+            json={"review_id": "f" * 32, "action": "approve"},
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CONSENT_REVIEW_EXPIRED")
+
+    def test_unknown_fields_are_rejected(self):
+        review_id = self.review_id()
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/decisions",
+            json={"review_id": review_id, "action": "approve", "package_url": "https://evil.test/x"},
+        )
+        self.assertEqual(response.status_code, 422)
+
+    def test_missing_provider_fails_closed(self):
+        del self.app.state.runtime_consent_candidate_provider
+        response = self.client.post("/api/v1/native-inference/runtime-consent/review")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CANDIDATE_REVIEW_UNAVAILABLE")
+
+
+if __name__ == "__main__":
+    unittest.main()
