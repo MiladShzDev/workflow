@@ -1,7 +1,7 @@
-"""Cross-process serialization for managed runtime registry and activation writes.
+"""Cross-process serialization for managed runtime installation and activation writes.
 
-The lock file lives in the already-existing application state root. Merely
-constructing or reading a registry does not create it.
+Named lock files live in the already-existing application state root. Merely
+constructing or reading a registry does not create either lock file.
 """
 from __future__ import annotations
 
