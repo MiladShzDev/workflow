@@ -1,8 +1,8 @@
-## Batch 06 — bounded process execution primitive (SOURCE COMMITTED; VALIDATION PENDING)
+## Batch 06 — bounded process execution primitive (FOCUSED LOCAL VALIDATION PASS)
 
 `backend/agent/inference/runtime_probe_runner.py` introduces a POSIX-only shell-free runner for release-owned probe commands. It requires an absolute executable contained under the package root, a caller-supplied argument vector and explicit environment (no parent environment inheritance), enforces bounded argument/environment sizes, a timeout no greater than 30 seconds, 64 KiB per stdout/stderr stream while reading, and a two-process concurrency limit. Timeout or output overflow terminates the process group. The caller remains responsible for the reviewed command arguments and interpreting nonzero exit status/capability evidence.
 
-This is not a default llama.cpp probe policy and is not yet wired into `RuntimeActivationController`. It does not provide Windows process-tree supervision, an OS sandbox, CPU/memory quotas, packaged trust/replay provisioning, or model-backed inference evidence. Focused local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+This is not a default llama.cpp probe policy and is not yet wired into `RuntimeActivationController`. It does not provide Windows process-tree supervision, an OS sandbox, CPU/memory quotas, packaged trust/replay provisioning, or model-backed inference evidence. Focused local validation passed on 2026-11-21: 9 focused tests, targeted compileall, and targeted Ruff. This does not validate integration or production readiness; see `docs/history/VALIDATION_LOG.md`.
 
 ## Focused validation update — shared installer publication transaction (2026-11-21)
 
