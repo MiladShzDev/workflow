@@ -355,3 +355,13 @@
 ### Icon-only Chat actions — focused test result
 
 - User-reported timeline Widget tests passed **24/24**. Scoped analysis has no errors or warnings; three non-blocking interpolation info lints remain. Formatter verification must be rerun after the two reported formatting changes, and macOS hover behavior remains pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-20 — UMRMP Batch 01: Managed Runtime Registry & Data Model
+
+- Added a durable, typed inventory for installed runtime versions, separate from the existing inference executable resolver. Records bind the full platform target (OS, architecture, backend, ABI), package digest, signed manifest identity and candidate fingerprint.
+- Registry persistence is atomic and private; it requires an existing application state root, stores only managed-root-relative package/entrypoint paths, rejects unsafe/corrupt records, and enforces at most one active version per runtime/target.
+- Added focused Backend regression tests and exported the new domain types. No startup wiring, runtime acquisition, active-pointer mutation, health check, model compatibility or inference behavior was added.
+- Architecture: ADR-092. Contracts: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md` and `docs/protocols/RUNTIME_REGISTRY_CONTRACT.md`.
+- Source commits: `e84b2cd3520c305e458add772a007e9ac654233c`, `1da8015c0c9b2d8c68d94abd73147a3ac4c467e3`, `b124ae79d61065a85e3088747895c2888b002a34`, `46582e9bfc026a24e87e10023a8bc4bf883c90db`; tests: `0fc8db09c01f2a6d1ae0542505823ab185557075`, `b22635ea7aeb0889598a118d40493edd93ac594b`; exports: `74b132ab7a53e5442e31ccf99d3ca612a34e3505`.
+- Local validation is pending; no PASS is claimed. Exact commands are recorded in `docs/history/VALIDATION_LOG.md`.
