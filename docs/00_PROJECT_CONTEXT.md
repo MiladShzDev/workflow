@@ -1,3 +1,12 @@
+### Batch 06 — interrupted installer publication reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- New final package directories carry a private canonical RuntimeRecord ownership marker across the staging-to-final rename.
+- On the next explicit install, recovery checks marked directories against the registry under the installer lock followed by the runtime transaction lock: exact committed records are retained and markers cleared; unregistered owned orphans are removed; conflicting registry references fail closed.
+- Unknown/malformed markers, symlinks and unmarked entries are preserved. No startup sweep or active-state change is introduced.
+- Crash-window regression tests cover interruption before registry publication, after registry publication, post-commit activation, and unknown markers.
+- Local pytest, compileall and Ruff are pending. Source commit: c10198d48c301e5859dea2c8f433179b6d98318d; tests: 5a6304525a98508e4ffd3264cddc7878c6fc8de4. Exact commands: docs/history/VALIDATION_LOG.md.
+- The staging directory/adjacent-marker creation interval, power-loss durability, external writers, real inference routing and packaged production acceptance remain open.
+
 ### Batch 06 — ownership-marked abandoned staging recovery (FOCUSED LOCAL VALIDATION PASS)
 
 - The installer creates an adjacent ownership sidecar for each extraction staging directory. On the next explicit install, under the installer lifecycle lock, only direct-child staging directories with the exact MYAGENT marker are removed.
