@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import shutil
 import tempfile
 import threading
 import unittest
@@ -303,6 +304,41 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.assertTrue(package_dir.is_dir())
         self.assertFalse(marker.exists())
         self.assertTrue(registry.active(record.runtime_id, record.target).active)
+
+    def test_recovery_accepts_existing_registry_record_with_older_install_timestamp(self):
+        class SimulatedProcessCrash(BaseException):
+            pass
+
+        records = self.installer.install(
+            candidate=self.candidate,
+            trusted_manifest=self.manifest,
+            downloader=_Downloader(self.payload),
+        )
+        existing = records[0]
+        package_dir = self.runtime_root / existing.package_directory
+        shutil.rmtree(package_dir)
+
+        with patch.object(
+            RuntimeManifestV2Installer,
+            "_remove_publication_marker",
+            side_effect=SimulatedProcessCrash,
+        ):
+            with self.assertRaises(SimulatedProcessCrash):
+                self.installer.install(
+                    candidate=self.candidate,
+                    trusted_manifest=self.manifest,
+                    downloader=_Downloader(self.payload),
+                )
+
+        marker = package_dir / ".myagent-runtime-install-owner"
+        self.assertTrue(marker.is_file())
+        with managed_runtime_file_lock(self.state_root):
+            RuntimeManifestV2Installer._recover_abandoned_publications(
+                self.runtime_root, ManagedRuntimeRegistry(self.state_root)
+            )
+
+        self.assertTrue(package_dir.is_dir())
+        self.assertFalse(marker.exists())
 
     def test_publication_recovery_preserves_directory_on_registry_path_conflict(self):
         class SimulatedProcessCrash(BaseException):
