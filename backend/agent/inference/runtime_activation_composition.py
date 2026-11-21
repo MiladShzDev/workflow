@@ -96,6 +96,10 @@ def configure_runtime_activation_controller(
     state = getattr(app, "state", None)
     if state is None:
         raise TypeError("fastapi_application_state_required")
+    if getattr(state, "runtime_activation_lifecycle_started", False):
+        raise RuntimeError("runtime_activation_composition_after_startup_forbidden")
+    if getattr(state, "runtime_activation_controller", None) is not None:
+        raise RuntimeError("runtime_activation_controller_already_configured")
     provider = getattr(state, "runtime_consent_candidate_provider", None)
     controller = build_runtime_activation_controller(
         candidate_provider=provider,
