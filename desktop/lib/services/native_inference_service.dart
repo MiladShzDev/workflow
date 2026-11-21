@@ -2742,6 +2742,7 @@ Fresh local AX evidence:
       if (ownsClient) requestClient.close();
     }
   }
+
   static Future<Map<String, dynamic>> getStatus({http.Client? client}) async {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
