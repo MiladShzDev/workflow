@@ -1,6 +1,13 @@
 ## 2026-11-21 — Batch 06 recovery fail-closed hardening (LOCAL VALIDATION PENDING)
 
-**Source committed; local validation is PENDING.** Do not treat this change as PASS until the developer reports the exact local command output.
+**Focused local validation PASS (user-reported, 2026-11-21).**
+
+Validation evidence:
+- Pytest: `37 passed in 0.74s` across runtime activation, controller, composition and API tests.
+- Targeted compileall: completed without errors.
+- Targeted Ruff: `All checks passed!`.
+
+
 
 Implemented:
 - Recovery now validates the complete previous snapshot schema before considering it a rollback target.
