@@ -203,7 +203,7 @@ class ManagedRuntimeRegistry:
                     self._path.read_text(encoding="utf-8"),
                     object_pairs_hook=self._reject_duplicate_keys,
                 )
-            except (OSError, UnicodeError, ValueError, json.JSONDecodeError) as exc:
+            except (OSError, UnicodeError, ValueError, RecursionError, json.JSONDecodeError) as exc:
                 if isinstance(exc, ManagedRuntimeRegistryError):
                     raise
                 raise ManagedRuntimeRegistryError("invalid_runtime_registry") from exc
