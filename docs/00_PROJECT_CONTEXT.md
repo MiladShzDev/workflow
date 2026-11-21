@@ -1,3 +1,10 @@
+### Batch 06 — Windows runtime probe process supervision (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added a Windows Job Object execution path without changing the existing POSIX process-group path.
+- Windows probes start suspended, are assigned to a kill-on-close Job Object before resume, inherit only explicit standard handles, and use bounded stdout/stderr reader threads. Remaining descendants are terminated after the primary process exits.
+- Added dispatch regression and Windows-only integration tests for success, timeout and descendant cleanup.
+- Local pytest, compileall and Ruff validation are pending; Windows-native integration requires a Windows host. This is not an OS sandbox and does not add CPU/memory quotas. See ADR-098, UMRMP contract and docs/history/VALIDATION_LOG.md.
+
 ### Batch 06 — managed runtime startup recovery gate (FOCUSED LOCAL VALIDATION PASS)
 
 - FastAPI lifespan delegates recovery to a focused startup orchestrator; synchronous controller recovery executes off the event loop.
