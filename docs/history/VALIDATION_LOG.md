@@ -1,3 +1,17 @@
+## 2026-11-21 — Batch 06 recovery fail-closed hardening (LOCAL VALIDATION PENDING)
+
+**Source committed; local validation is PENDING.** Do not treat this change as PASS until the developer reports the exact local command output.
+
+Implemented:
+- Recovery now validates the complete previous snapshot schema before considering it a rollback target.
+- Corrupt, missing, symlinked, malformed or unhealthy backup state is treated as unavailable; recovery deactivates registry flags instead of aborting before reconciliation.
+- If the active pointer cannot be safely repaired (including symlink replacement rejection), registry active flags are cleared before the error is propagated.
+- Added regressions for corrupt backup JSON, unsupported snapshot schema, unhealthy previous runtime and symlinked active pointer.
+
+Source commits:
+- Recovery hardening: `5bd5acc6fc9d75e5d34787587124d0b13bc18942`, `11f43d7bf498aa7effd97d5aa55b248ca6934af9`
+- Recovery regressions: `5547b5b2cc7d1c5ebe60309381cc0654319cf31a`, `d2d13a6eacf8f49e7f8ec77b51ea7f707dcd32d7`
+
 ## 2026-11-21 — Batch 06 signed-manifest probe policy integration (FOCUSED LOCAL VALIDATION PASS)
 
 **Source committed; focused local validation PASS (user-reported, 2026-11-21).**
