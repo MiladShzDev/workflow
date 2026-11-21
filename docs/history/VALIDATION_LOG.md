@@ -1,4 +1,16 @@
-## 2026-11-21 — UMRMP Batch 06: Trusted candidate lookup bridge for activation (VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Trusted candidate lookup bridge for activation (FOCUSED LOCAL AUTOMATED VALIDATION PASS)
+
+**Scope:** Added a synchronous `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` adapter for the activation controller's release-owned candidate lookup. The adapter obtains the current signed catalog through the provider's shared trust/replay coordinator, requires an exact runtime/version match and complete review metadata, and fails closed when release config, the existing replay checkpoint, or the exact candidate is unavailable. Shared catalog loading is factored so consent review and activation lookup use the same verified catalog path. No replay state is provisioned and no activation controller is enabled by default.
+
+**Source commits:** provider adapter/catalog factoring `6ca496acbac1372afe73b11d0a28d58e56709c5f`; Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`; test import ordering `9ddfb12819437d163eb7bd237629973d41b549e3`; focused regressions `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
+
+**User-reported local validation (after the Ruff-only correction commit `94b71f6d467f47605714cba8261576949adb6946`):**
+- `.venv/bin/pytest -q tests/test_runtime_consent_provider.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_registry.py` — **PASS: 41 passed, 11 subtests passed**.
+- Targeted `compileall` over the provider, activation controller/manager, registry and focused tests — **PASS**, completed without errors.
+- `.venv/bin/ruff check agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_registry.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py` — **PASS: All checks passed!** after removing the unused patch binding.
+- No format verification was run or requested.
+
+**Result:** Focused local pytest, compileall and Ruff **PASS** for the trusted candidate lookup bridge and adjacent activation/registry suites. This does not establish release composition, packaged activation, concrete health/capability probes, managed inference routing or end-to-end model inference.D LOCAL AUTOMATED VALIDATION PASS)
 
 **Scope:** Added a synchronous `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` adapter for the activation controller's release-owned candidate lookup. The adapter obtains the current signed catalog through the provider's shared trust/replay coordinator, requires an exact runtime/version match and complete review metadata, and fails closed when release config, the existing replay checkpoint, or the exact candidate is unavailable. Shared catalog loading is factored so consent review and activation lookup use the same verified catalog path. No replay state is provisioned and no activation controller is enabled by default.
 
