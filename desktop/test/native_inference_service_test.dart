@@ -117,7 +117,7 @@ void main() {
       );
     });
 
-    test('submits explicit decision and rejects any installation side effect', () async {
+    test('submits explicit decision and validates automatic installation', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
         expect(request.method, 'POST');
@@ -128,9 +128,12 @@ void main() {
           'explicit_update_approval': true,
         });
         return http.Response(jsonEncode({
-          'status': 'approve',
-          'download_started': false,
-          'install_started': false,
+          'status': 'installed',
+          'installed_packages': [
+            {'runtime_id': 'runtime.test', 'version': '1.2.3'},
+          ],
+          'download_started': true,
+          'install_started': true,
           'activation_started': false,
         }), 200);
       });
@@ -141,8 +144,10 @@ void main() {
         explicitUpdateApproval: true,
         client: client,
       );
-      expect(result['status'], 'approve');
-      expect(result['download_started'], isFalse);
+      expect(result['status'], 'installed');
+      expect(result['download_started'], isTrue);
+      expect(result['install_started'], isTrue);
+      expect(result['activation_started'], isFalse);
     });
 
     test('rejects decision responses with download side effects', () async {
