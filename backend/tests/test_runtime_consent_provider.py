@@ -46,6 +46,6 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             RuntimeConsentCandidateProvider(app_version="0.1.0", capabilities=())
 
-    
+
 if __name__ == "__main__":
     unittest.main()
