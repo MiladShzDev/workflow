@@ -58,9 +58,9 @@
 
 **Consequences:** The POSIX path remains process-group based. The Windows path uses `backend/agent/inference/runtime_probe_windows.py`: a suspended child is assigned to a kill-on-close Job Object before it can execute, only explicitly listed standard handles are inherited, output is drained with bounded reader threads, and surviving descendants are terminated when the primary process exits. Focused Windows integration tests cover normal output, timeout and descendants retaining pipe handles. This does not provide an OS sandbox or resource quotas.
 
-**Validation:** The original POSIX runner slice was locally validated (9 tests, targeted compileall and Ruff). The Windows supervisor and cross-platform dispatch are newly committed; local validation is PENDING. The Windows-native integration tests execute only on Windows. See `docs/history/VALIDATION_LOG.md`.
+**Validation:** The POSIX runner and cross-platform dispatch slice passed developer-reported macOS local validation: **10 tests passed, 4 Windows-native integration tests skipped**, targeted compileall completed without errors, and targeted Ruff returned `All checks passed!`. This validates the POSIX path and dispatch coverage only. Windows Job Object integration remains unexecuted without a Windows host. See `docs/history/VALIDATION_LOG.md`.
 
-**Status:** Accepted for the bounded process-execution primitive only; Windows implementation source committed and validation pending; not production activation acceptance.
+**Status:** Accepted for the bounded process-execution primitive and locally validated POSIX/dispatch path only. Windows-native acceptance is deferred until a Windows host is available; broader Windows platform compatibility is deferred until the complete macOS product scope is implemented and accepted, then requires a fresh roadmap/architecture audit. This is not production activation acceptance.
 
 ---
 
