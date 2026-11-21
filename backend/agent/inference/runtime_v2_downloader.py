@@ -105,6 +105,10 @@ class RuntimeV2ResumableDownloader:
         sidecar = target.with_name(target.name + ".partial.json")
         expected = {
             "schema_version": 1,
+            "runtime_id": package.runtime_id,
+            "version": package.version,
+            "release_id": package.release_id,
+            "target": list(package.target),
             "url": url,
             "size_bytes": package.archive.size_bytes,
             "sha256": package.archive.sha256,
