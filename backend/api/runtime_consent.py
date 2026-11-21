@@ -185,9 +185,23 @@ async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, reque
     except Exception as exc:
         raise HTTPException(status_code=503, detail={"code": "RUNTIME_CONSENT_UNAVAILABLE"}) from exc
 
+    installed_records = ()
+    if decision.action == "approve":
+        try:
+            installed_records = await provider.install_approved(decision.decision_id)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={"code": "RUNTIME_INSTALL_FAILED_AFTER_APPROVAL"},
+            ) from exc
+
     return {
         "decision_id": decision.decision_id,
-        "status": decision.action,
+        "status": "installed" if decision.action == "approve" else decision.action,
+        "installed_packages": [
+            {"runtime_id": item.runtime_id, "version": item.version}
+            for item in installed_records
+        ],
         "manifest_sequence": decision.identity.manifest_sequence,
         "manifest_sha256": decision.identity.manifest_sha256,
         "candidate_fingerprint": decision.identity.candidate_fingerprint,
@@ -196,7 +210,7 @@ async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, reque
         "expires_at": decision.expires_at.isoformat(),
         "explicit_update_approval": decision.explicit_update_approval,
         "installed_version": decision.installed_version,
-        "download_started": False,
-        "install_started": False,
+        "download_started": decision.action == "approve",
+        "install_started": bool(installed_records),
         "activation_started": False,
     }
