@@ -959,7 +959,7 @@ Implemented:
 
 Source commits:
 - Windows Job Object supervisor: `1660bda6f51487912263cc8f0ef8e3bc58b46adf`
-- Handle/prototype hardening: `52669d5fa79431adad59629dab5e40b918f3780d`, `2c25cd62048b05fd2d40133d42e965c6400e2157`
+- Handle/prototype hardening: `52669d5fa79431adad59629dab5e40b918f3780d`, `2c25cd62048b05fd2d40133d42e965c6400e2157`, `19bafb8499312f5f06a1da751fbd955906b8363e`
 - POSIX/Windows runner dispatch: `b1aec16e191526146e46b2d79f8dd3925fe0a0fd`
 - Dispatch regression: `f6353e97c033fa5dd8b8ba6c43a4b31e322eff06`
 - Windows integration tests: `a99c1b81eafac71fc12934378788a28ade8142cd`
