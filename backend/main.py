@@ -19,6 +19,7 @@ from api.computer_use_diagnostics import router as computer_use_diagnostics_rout
 from api.chat_assets import router as chat_assets_router
 from api.metrics import router as metrics_router
 from api.native_inference import router as native_inference_router
+from api.runtime_consent import router as runtime_consent_router
 from api.provider_definitions import router as provider_definitions_router
 from api.provider_capability_profiles import router as provider_capability_profiles_router
 from api.providers import router as providers_router
@@ -123,5 +124,6 @@ app.include_router(provider_capability_profiles_router)
 app.include_router(events_router)
 app.include_router(metrics_router)
 app.include_router(native_inference_router)
+app.include_router(runtime_consent_router)
 app.include_router(chat_assets_router)
 app.include_router(image_generation_router)
