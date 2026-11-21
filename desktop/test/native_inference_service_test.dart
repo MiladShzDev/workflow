@@ -55,6 +55,105 @@ Future<void> _initializeLocalBackendAuthForTest() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  group('UMRMP candidate-bound runtime consent API', () {
+    final candidate = <String, dynamic>{
+      'review_id': 'a' * 32,
+      'manifest_sequence': 7,
+      'manifest_sha256': 'b' * 64,
+      'candidate_fingerprint': 'c' * 64,
+      'runtime_id': 'runtime.test',
+      'version': '1.2.3',
+      'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+      'review_metadata_complete': true,
+      'installable': false,
+      'download_started': false,
+      'activation_started': false,
+    };
+
+    test('reviews only validated trusted candidates without install authority', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/native-inference/runtime-consent/review');
+        expect(request.headers['x-myagent-client-token'], 'a' * 64);
+        return http.Response(jsonEncode({
+          'consent_required': true,
+          'download_started': false,
+          'install_started': false,
+          'candidates': [candidate],
+        }), 200);
+      });
+
+      final result = await NativeInferenceService.reviewRuntimeCandidates(
+        client: client,
+      );
+      expect(result, hasLength(1));
+      expect(result.single['candidate_fingerprint'], 'c' * 64);
+    });
+
+    test('rejects a review response that claims installability', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((_) async => http.Response(jsonEncode({
+        'consent_required': true,
+        'download_started': false,
+        'install_started': false,
+        'candidates': [{...candidate, 'installable': true}],
+      }), 200));
+
+      await expectLater(
+        NativeInferenceService.reviewRuntimeCandidates(client: client),
+        throwsFormatException,
+      );
+    });
+
+    test('submits explicit decision and rejects any installation side effect', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/native-inference/runtime-consent/decisions');
+        expect(jsonDecode(request.body), {
+          'review_id': 'a' * 32,
+          'action': 'approve',
+          'explicit_update_approval': true,
+        });
+        return http.Response(jsonEncode({
+          'status': 'approve',
+          'download_started': false,
+          'install_started': false,
+          'activation_started': false,
+        }), 200);
+      });
+
+      final result = await NativeInferenceService.decideRuntimeCandidate(
+        reviewId: 'a' * 32,
+        action: 'approve',
+        explicitUpdateApproval: true,
+        client: client,
+      );
+      expect(result['status'], 'approve');
+      expect(result['download_started'], isFalse);
+    });
+
+    test('rejects decision responses with download side effects', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((_) async => http.Response(jsonEncode({
+        'status': 'approve',
+        'download_started': true,
+        'install_started': false,
+        'activation_started': false,
+      }), 200));
+
+      await expectLater(
+        NativeInferenceService.decideRuntimeCandidate(
+          reviewId: 'a' * 32,
+          action: 'approve',
+          client: client,
+        ),
+        throwsFormatException,
+      );
+    });
+  });
+
   group('Managed model storage sandbox access', () {
     const channel = MethodChannel('com.myagent/backend-supervisor');
 
