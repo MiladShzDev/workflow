@@ -1,3 +1,19 @@
+## 2026-11-21 — Developer validation report and Ruff correction
+
+**User-reported local evidence (before the Ruff correction commit):**
+
+- Pytest command: `.venv/bin/pytest -q tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py`
+- Result: `87 passed, 15 subtests passed in 1.99s`.
+- Compileall command: `.venv/bin/python -m compileall -q agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_file_lock.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py`
+- Result: completed without reported errors.
+- Ruff command: `.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py`
+- Result: FAIL — BLE001 at `runtime_manifest_v2_installer.py:253`, broad `except Exception` around staging ownership marker creation.
+
+**Correction:** commit `1f4102f37750cf858d75792316cb522da23bf1f0` narrows the handler to `OSError` and preserves exception chaining. This avoids swallowing programming errors while mapping filesystem/descriptor failures to the installer error contract.
+
+**Current status: PENDING.** The reported pytest and compileall runs predate the correction commit; Ruff failed before it. Re-run the focused pytest, compileall and Ruff commands from the abandoned-staging recovery entry after syncing `main`. Do not mark this slice PASS until fresh post-correction evidence is supplied.
+
+---
 ## 2026-11-21 — Batch 06 abandoned runtime staging recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Implementation commits:** installer recovery 8652401ac531a0c5f6967992aa4d40db90844505, recovery error mapping/static helper cleanup bc10b1fd45819d8b9e3628fd18fb9532726381b5; recovery enumeration hardening f32da05c2e84e732e094581efa9da6208046353a; regression tests 7c74bc5d4249708b3fd8a602f1d5e60744990f94, marker-fixture correction d6b6f848e03ae4894fb70dc55ed9129de9a3cd84.
