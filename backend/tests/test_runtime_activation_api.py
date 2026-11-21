@@ -41,6 +41,14 @@ class RuntimeActivationApiTests(unittest.TestCase):
         self.app.state.runtime_activation_recovery_error = None
         self.client = TestClient(self.app)
 
+    def test_blank_runtime_identity_is_rejected(self):
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-activation/activate",
+            json={"runtime_id": " ", "version": "1.2.3"},
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(self.controller.activate_calls, [])
+
     def test_status_exposes_only_public_runtime_identity(self):
         response = self.client.get("/api/v1/native-inference/runtime-activation/status")
         self.assertEqual(response.status_code, 200)
