@@ -336,8 +336,8 @@ class RuntimeManifestV2Installer:
             for stage_path in staging_paths:
                 self._cleanup_owned_staging(stage_path)
 
-    @classmethod
-    def _mark_staging_owned(cls, stage: Path) -> None:
+    @staticmethod
+    def _mark_staging_owned(stage: Path) -> None:
         marker = stage.with_name(f"{stage.name}{_STAGING_OWNER_SUFFIX}")
         descriptor = os.open(marker, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         try:
@@ -348,8 +348,8 @@ class RuntimeManifestV2Installer:
         finally:
             os.close(descriptor)
 
-    @classmethod
-    def _recover_abandoned_staging(cls, staging_root: Path) -> None:
+    @staticmethod
+    def _recover_abandoned_staging(staging_root: Path) -> None:
         """Remove only staging directories carrying MYAGENT's exact ownership marker.
 
         The installer lock is held by the caller, so no cooperating installer can
@@ -371,11 +371,14 @@ class RuntimeManifestV2Installer:
                     continue
             except OSError:
                 continue
-            shutil.rmtree(stage)
-            marker.unlink()
+            try:
+                shutil.rmtree(stage)
+                marker.unlink()
+            except OSError as exc:
+                raise RuntimeV2InstallError("runtime_staging_recovery_failed") from exc
 
-    @classmethod
-    def _cleanup_owned_staging(cls, stage: Path) -> None:
+    @staticmethod
+    def _cleanup_owned_staging(stage: Path) -> None:
         marker = stage.with_name(f"{stage.name}{_STAGING_OWNER_SUFFIX}")
         if stage.exists() and stage.is_dir() and not stage.is_symlink():
             shutil.rmtree(stage, ignore_errors=True)
