@@ -1,3 +1,26 @@
+## 2026-11-21 — Batch 06 installer publication reconciliation validation attempt (Ruff FAIL; rerun pending)
+
+Developer-reported evidence against the then-current `main` revision:
+- Pytest: `92 passed, 15 subtests passed in 1.96s` for the focused installer/registry/activation suite listed below.
+- Targeted compileall completed without errors.
+- Ruff failed with five `SIM117` findings in `tests/test_runtime_manifest_v2_installer.py` (nested context managers in crash-recovery tests).
+
+The test-only cleanup was committed as `99487b8928140f533d1a75f1ad93c677683f99f4`. Because Ruff failed on that revision, this batch remains **PENDING** until all three commands are rerun against the latest `main`:
+
+```bash
+.venv/bin/pytest -q tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py
+```
+
+```bash
+.venv/bin/python -m compileall -q agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_file_lock.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py
+```
+
+```bash
+.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py
+```
+
+---
+
 ## 2026-11-21 — Batch 06 installer final-directory / registry crash reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Implementation commits: installer c10198d48c301e5859dea2c8f433179b6d98318d and fail-closed registry path conflict hardening 58726743426e232716521397b3b66feeee13b41f; final post-commit marker cleanup hardening c49039b4cbebdccadd2bd7282ab89906d68dd02c and publication-marker error mapping 0ad5660cb25e1f4f7739472e12687c62b830352b and existing-record timestamp reconciliation 0d81dcc2f286ab1bf1cfb5567560e8cf18ae1bd6 and bounded recovery enumeration/marker size 31c1ae4890c8b10a26a26078e58cb37c1b0da66d. Crash-recovery regressions 5a6304525a98508e4ffd3264cddc7878c6fc8de4, path-conflict regression f50acf9fa2b38149598142df7c6c0f76d6f7a767, fixture correction 2915cbdafe9febb12726231fd1b9236e032d117c, and pre-existing registry timestamp regression 9b6374ff2c2304f5a1a68a7e9e0a3744806ecab7.
