@@ -1,10 +1,15 @@
-## 2026-11-21 — UMRMP Batch 06: Explicit release activation composition hook (VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Explicit release activation composition hook (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** Added an explicit composition builder that joins the existing consent provider's validated storage/replay context, exact trusted-candidate lookup, one shared ManagedRuntimeRegistry instance, the transactional activation manager and controller. Added RuntimeConsentCandidateProvider.activation_storage() as a local-only context accessor: it validates release configuration and opens the already-existing replay checkpoint without fetching a manifest or provisioning state. Added configure_release_runtime_activation() in main.py; it must be called by release bootstrap before Backend lifespan startup with a host target and release-owned bounded non-shell health/capability callbacks. Ordinary startup still leaves the controller unset. Configuration is rejected after lifespan start or when replacing an existing controller. No executable probe semantics, timeout policy, trust roots, endpoints or capability mappings were invented; no inference routing changed.
 
 **Source commits:** composition module 970b0c4361b5d40f970089ac64ec2a97394f33fe; unused import cleanup f9ad009f312134c550b27417733d8e1d7216ff79; provider storage accessor d6e0e2e9a14bad30600a2c4770a93164afdd76ff; main release hook 9db699b8feada4d62f2cb33713cdae320a513587; import ordering 5b7fb0e01b8fd816801a9ea8aaa132b17e70c1a7; lifecycle-start guard 58de6e38a984490975a8c22820fed17eb7da5b03; composition tests 7d82e67d9196d04814e42904c154ffb34b4e50d9; bound-method assertion correction af3f07c0e0df6ce815ae1cfe0830118183413aee; configure lifecycle guards ea33164572714e9fb5479f6a2c4638c1dceb0da5; guard regressions 08e07eaef4d8f314cf0a20b238ecd57924ebd0a6; final main import ordering 55cc42ea6551f29ae5d0aa298fcbee656a3d3f99.
 
-**Local validation: PENDING.** From backend/:
+**User-reported local validation: PASS.** From `backend/`:
+- Pytest: **56 passed, 11 subtests passed in 0.79s**.
+- Targeted compileall: completed without reported errors.
+- Targeted Ruff: **All checks passed!**
+
+Commands executed:
 - .venv/bin/pytest -q tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation_api.py
 - .venv/bin/python -m compileall -q agent/inference/runtime_activation_composition.py agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_registry.py api/runtime_activation.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_activation_api.py main.py
 - .venv/bin/ruff check agent/inference/runtime_activation_composition.py agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_registry.py api/runtime_activation.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_activation_api.py main.py
