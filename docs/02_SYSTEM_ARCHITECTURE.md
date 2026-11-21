@@ -596,3 +596,16 @@ The managed installed-runtime inventory is a separate Backend component from the
 The new `ManagedRuntimeRegistry` persists exact installed runtime identity and provenance metadata under the existing application state root. It stores OS, architecture, backend and ABI as target dimensions, and uses only safe paths relative to the managed runtime root. It does not create state, perform network or filesystem package operations, inspect/execute binaries, or establish model compatibility.
 
 The existing inference-time `RuntimeRegistry` remains responsible only for resolving an already-configured executable. Batch 01 does not wire inventory reads into startup or inference dispatch and does not alter the active runtime pointer. See ADR-092 and `docs/protocols/RUNTIME_REGISTRY_CONTRACT.md`.
+
+
+## Unified Model Runtime Management — Batch 02 (2026-11-20; source committed, local validation pending)
+
+The model compatibility boundary is engine-neutral and follows this flow:
+
+`approved-root artifact → bounded format inspection → explicit model task + capability requirements → exact host target/profile comparison → compatible candidate set or structured unsupported state`
+
+`ModelRuntimeInspector` currently composes the existing path-safe `ModelInspector` with the bounded GGUF metadata parser. It derives the model architecture from GGUF metadata and requires the task as an explicit input. Safetensors and ONNX remain unsupported because their metadata is not parsed by this batch.
+
+`RuntimeCompatibilityResolver` compares immutable requirements against injected declarative `RuntimeCapabilityProfile` values. A match requires exact OS, CPU architecture, backend and ABI equality, plus model format, architecture, task and all required capability IDs. The resolver returns all matching profiles and per-profile rejection reasons; it does not select a runtime version, inspect installed state, or imply executable health.
+
+The profiles are data supplied by a future trusted catalog/adapter owner. This batch does not wire the resolver to runtime catalog, consent, installer, activation, startup, API, Desktop, Provider Router or inference execution. Unknown or incomplete metadata fails closed. See ADR-093 and `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`.
