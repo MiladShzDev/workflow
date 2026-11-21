@@ -1,3 +1,11 @@
+## Batch 06 — exact-artifact release-owned probe callbacks (SOURCE COMMITTED; VALIDATION PENDING)
+
+`RuntimeProbeCallbacks` adapts the bounded process runner to the activation manager's `HealthCheck(Path)` and `CapabilityProbe(Path)` callback contracts. It resolves the executable to exactly one installed `RuntimeRecord` under the managed runtime root and obtains a `RuntimeProbePolicy` from a release-owned lookup. The policy is cryptographically/artifact-context bound at the application layer by the full record identity: runtime ID/version/target, package digest, manifest sequence/digest and candidate fingerprint.
+
+The policy provides separate explicit argument vectors for health and capability checks, a bounded timeout and explicit environment. Health succeeds only on process exit code zero. Capability output must be strict UTF-8 JSON containing an array of unique capability identifiers, capped at 64. Missing policy, identity mismatch, ambiguous executable mapping, nonzero capability exit, malformed output or runner failure is fail-closed.
+
+This adapter does not choose llama.cpp flags, infer capability semantics, or load policy from Desktop/HTTP. Release bootstrap must supply the policy lookup. It is not currently the production default. Local validation is pending; see `docs/history/VALIDATION_LOG.md`. Windows process-tree supervision and OS resource isolation remain separate gaps.
+
 ## Batch 06 — bounded process execution primitive (FOCUSED LOCAL VALIDATION PASS)
 
 `backend/agent/inference/runtime_probe_runner.py` introduces a POSIX-only shell-free runner for release-owned probe commands. It requires an absolute executable contained under the package root, a caller-supplied argument vector and explicit environment (no parent environment inheritance), enforces bounded argument/environment sizes, a timeout no greater than 30 seconds, 64 KiB per stdout/stderr stream while reading, and a two-process concurrency limit. Timeout or output overflow terminates the process group. The caller remains responsible for the reviewed command arguments and interpreting nonzero exit status/capability evidence.
