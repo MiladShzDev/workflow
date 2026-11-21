@@ -96,7 +96,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             manifest_sequence=4,
             payload_sha256="b" * 64,
             issued_at=now,
-            expires_at=datetime(2026, 11, 22, 12, 0, tzinfo=timezone.utc),
+            expires_at=datetime(2026, 11, 22, 12, 0, tzinfo=UTC),
         )
         self.manifest = TrustedRuntimeManifestV2(
             verified=verified,
