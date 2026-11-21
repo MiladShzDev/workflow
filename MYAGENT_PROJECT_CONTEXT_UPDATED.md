@@ -621,3 +621,7 @@ The user-reported Timeline Widget suite passed 24/24. Scoped Flutter analysis re
 - API routes: `POST /api/v1/native-inference/runtime-consent/review` and `POST /api/v1/native-inference/runtime-consent/decisions`; both require local Desktop authentication.
 - The checked-in macOS runtime acquisition config remains `{}`; the Backend uses `MYAGENT_APP_VERSION` passed only from the signed Desktop bundle's `CFBundleShortVersionString` and replay state is not provisioned by this batch. The candidate provider therefore fails closed until release-owned trust configuration and the existing replay checkpoint are supplied. Native Inference remains OPEN / NOT ACCEPTED.
 - ADR-095 and contract updates are recorded. Backend and Flutter local validation remain pending; see `docs/history/VALIDATION_LOG.md`.
+
+### UMRMP Batch 06 — trusted candidate lookup bridge (focused validation pass)
+
+`RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` now resolves only an exact current candidate from the trust-verified catalog shared with consent review. It requires release-owned acquisition configuration and the already-provisioned replay checkpoint; no provisioning or activation is performed. User-reported local validation: 41 passed, 11 subtests passed, targeted compileall completed without errors, and Ruff passed after commit `94b71f6d467f47605714cba8261576949adb6946`. This remains a focused implementation validation, not packaged production acceptance.
