@@ -24,6 +24,7 @@ from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 _ACTIONS = frozenset({"approve", "decline", "defer"})
 _MAX_STORE_BYTES = 1024 * 1024
+_CONSENT_STORE_LOCK = threading.RLock()
 
 
 class RuntimeConsentWorkflowError(RuntimeError):
@@ -183,7 +184,7 @@ class RuntimeConsentDecisionStore:
         self._directory = root / self._DIRECTORY
         self._path = self._directory / self._FILENAME
         self._ttl = ttl
-        self._lock = threading.RLock()
+        self._lock = _CONSENT_STORE_LOCK
 
     @property
     def path(self) -> Path:
