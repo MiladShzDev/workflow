@@ -67,6 +67,101 @@ class RuntimeConsentCandidateProvider:
                      and item.identity.version == identity.version
                      and item.identity.target == identity.target), None)
 
+    def resolve_trusted_candidate(self, runtime_id: str, version: str):
+        """Return one exact candidate from a freshly verified release manifest.
+
+        This synchronous adapter is intended for the activation controller's
+        release-owned candidate_lookup boundary. It never provisions replay
+        state and returns no candidate when the current trusted catalog does not
+        contain the exact identity for this host and application version.
+        """
+        if (
+            not isinstance(runtime_id, str)
+            or not runtime_id.strip()
+            or not isinstance(version, str)
+            or not version.strip()
+        ):
+            raise RuntimeConsentCandidateProviderError("runtime_candidate_identity_invalid")
+        with self._lock:
+            try:
+                _manifest, _target, resolution, _storage = self._load_trusted_catalog()
+                candidate = next(
+                    (
+                        item for item in resolution.candidates
+                        if item.runtime_id == runtime_id
+                        and item.version == version
+                        and item.review_metadata_complete
+                    ),
+                    None,
+                )
+                if candidate is None:
+                    raise RuntimeConsentCandidateProviderError(
+                        "runtime_trusted_candidate_unavailable"
+                    )
+                return candidate
+            except RuntimeConsentCandidateProviderError:
+                raise
+            except Exception as exc:
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_candidate_review_unavailable"
+                ) from exc
+
+    def _ensure_acquisition_context(self):
+        if self._config is None:
+            if not isinstance(self._app_version, str) or not self._app_version.strip():
+                raise RuntimeConsentCandidateProviderError("runtime_app_version_unavailable")
+            raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG")
+            if not isinstance(raw_config, str) or not raw_config.strip() or len(raw_config) > 65536:
+                raise RuntimeConsentCandidateProviderError("runtime_acquisition_config_unavailable")
+            config_document = json.loads(
+                raw_config,
+                object_pairs_hook=self._reject_duplicate_keys,
+            )
+            config = RuntimeAcquisitionConfig.from_mapping(config_document)
+            storage = ManagedInferenceStorage.from_environment()
+            if storage.app_state_root.is_symlink() or not storage.app_state_root.is_dir():
+                raise RuntimeConsentCandidateProviderError("app_state_root_unavailable")
+            replay_owner = RuntimeManifestReplayStateOwner(
+                storage.app_state_root,
+                trust_domain=config.trust_store.trust_domain,
+            )
+            replay_store = replay_owner.open_existing()
+            self._config = config
+            self._storage = storage
+            self._replay_store = replay_store
+        return self._config, self._storage, self._replay_store
+
+    def _load_trusted_catalog(self):
+        """Fetch and verify the current catalog using the provider's shared replay owner."""
+        from agent.inference.runtime_packages import PlatformTarget
+
+        config, storage, replay_store = self._ensure_acquisition_context()
+        fetched = config.fetch_manifest()
+        trusted_manifest = TrustedRuntimeManifestV2Loader(
+            trust_store=config.trust_store,
+            replay_store=replay_store,
+            allowed_hosts=config.allowed_hosts,
+        ).load_and_verify(fetched.payload, fetched.envelope)
+        profile = SystemProfiler().profile_system(
+            storage_path=storage.app_state_root.parent
+        )
+        target = PlatformCapabilityDetector.detect_profile(
+            profile,
+            metal_supported=SystemProfiler._metal_support(),
+        )
+        resolution = TrustedRuntimeCatalogResolver().resolve(
+            trusted_manifest,
+            target=(
+                target.os_name,
+                target.architecture,
+                target.backend,
+                target.abi,
+            ),
+            app_version=self._app_version,
+            capabilities=self._capabilities,
+        )
+        return trusted_manifest, target, resolution, storage
+
     async def install_approved(self, decision_id: str):
         """Consume one exact approval, reverify the signed candidate, then install it."""
         return await asyncio.to_thread(self._install_approved, decision_id)
@@ -219,56 +314,7 @@ class RuntimeConsentCandidateProvider:
         # process. Serialize manifest acceptance to preserve anti-replay ordering.
         with self._lock:
             try:
-                if self._config is None:
-                    if not isinstance(self._app_version, str) or not self._app_version.strip():
-                        raise RuntimeConsentCandidateProviderError("runtime_app_version_unavailable")
-                    raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG")
-                    if not isinstance(raw_config, str) or not raw_config.strip() or len(raw_config) > 65536:
-                        raise RuntimeConsentCandidateProviderError("runtime_acquisition_config_unavailable")
-                    config_document = json.loads(
-                        raw_config,
-                        object_pairs_hook=self._reject_duplicate_keys,
-                    )
-                    config = RuntimeAcquisitionConfig.from_mapping(config_document)
-                    storage = ManagedInferenceStorage.from_environment()
-                    if storage.app_state_root.is_symlink() or not storage.app_state_root.is_dir():
-                        raise RuntimeConsentCandidateProviderError("app_state_root_unavailable")
-                    replay_owner = RuntimeManifestReplayStateOwner(
-                        storage.app_state_root,
-                        trust_domain=config.trust_store.trust_domain,
-                    )
-                    replay_store = replay_owner.open_existing()
-                    self._config = config
-                    self._storage = storage
-                    self._replay_store = replay_store
-
-                config = self._config
-                storage = self._storage
-                replay_store = self._replay_store
-                fetched = config.fetch_manifest()
-                trusted_manifest = TrustedRuntimeManifestV2Loader(
-                    trust_store=config.trust_store,
-                    replay_store=replay_store,
-                    allowed_hosts=config.allowed_hosts,
-                ).load_and_verify(fetched.payload, fetched.envelope)
-                profile = SystemProfiler().profile_system(
-                    storage_path=storage.app_state_root.parent
-                )
-                target = PlatformCapabilityDetector.detect_profile(
-                    profile,
-                    metal_supported=SystemProfiler._metal_support(),
-                )
-                resolution = TrustedRuntimeCatalogResolver().resolve(
-                    trusted_manifest,
-                    target=(
-                        target.os_name,
-                        target.architecture,
-                        target.backend,
-                        target.abi,
-                    ),
-                    app_version=self._app_version,
-                    capabilities=self._capabilities,
-                )
+                _manifest, target, resolution, storage = self._load_trusted_catalog()
                 installed = ManagedRuntimeRegistry(storage.app_state_root).list()
                 active_by_identity = {
                     (record.runtime_id, record.target): record.version
