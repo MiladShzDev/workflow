@@ -11,3 +11,32 @@ The resolver accepts only `TrustedRuntimeManifestV2`, applies exact OS/architect
 This is a read-only domain resolver. It does not fetch or verify trust itself, provision replay state, expose an API/UI, request consent, download, install, activate, health-check or execute runtimes. Existing acquisition gates remain fail-closed. User-reported local validation: 44/44 focused tests passed; targeted compileall completed with exit 0 and no output; targeted Ruff reported `All checks passed!`. Evidence and exact commands: `docs/history/VALIDATION_LOG.md` (2026-11-21).
 
 ---
+
+## Batch 04 implementation boundary — User Consent & Approval Workflow (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Implemented source:
+- `backend/agent/inference/runtime_consent_workflow.py`: immutable review identity, candidate-bound decision records, private atomic decision journal, bounded expiry and one-time approval consumption.
+- `backend/agent/inference/runtime_consent_provider.py`: lazy v2 candidate provider. Every review and decision re-fetches the release manifest, verifies signature/freshness/replay, resolves exact target/dependency closure and compares the complete candidate fingerprint. It never provisions trust or replay state.
+- `backend/api/runtime_consent.py`: authenticated review and decision endpoints; short-lived server-owned review sessions are bounded and single-use.
+- `desktop/lib/services/native_inference_service.dart` and `desktop/lib/screens/native_inference_screen.dart`: explicit candidate review, provenance/dependency display, Approve/Decline/Defer actions, pending-state protection and a separate confirmation dialog for updates.
+- Focused tests: `backend/tests/test_runtime_consent_workflow.py`, `backend/tests/test_runtime_consent_provider.py`, `backend/tests/test_runtime_consent_api.py`, and Desktop service tests.
+
+API:
+- `POST /api/v1/native-inference/runtime-consent/review`
+- `POST /api/v1/native-inference/runtime-consent/decisions`
+Both require authenticated local Desktop access. Decision requests carry only a server-issued review ID, action and strict update-approval boolean; package URLs/digests/paths are never accepted from the client.
+
+Decision semantics:
+- Approve, Decline and Defer are candidate-bound to manifest sequence/digest, candidate fingerprint, runtime ID/version and full target tuple.
+- Review sessions and decisions expire after 15 minutes. Approvals can be consumed once for the exact identity; they are not blanket or startup authorization.
+- The decision endpoint re-resolves the candidate against a newly fetched and verified manifest. Missing, changed or incomplete candidates return `review_required` without persisting approval.
+- Updating an active installed version requires a separate confirmation dialog and `explicit_update_approval=true`.
+- Consent persistence creates only the private `runtime-security/runtime-consent-decisions.json` journal beneath an already-existing app-state root. It does not create a runtime install/staging root.
+
+Safety boundary and release blocker:
+- Approval is recorded only. No downloader, installer, activation, health check or updater is called; all response flags explicitly report no download/install/activation.
+- The packaged `MYAGENT_RUNTIME_ACQUISITION_CONFIG` resource is still `{}`, and replay-state provisioning remains a separate release-controlled operation. Consequently the production candidate provider fails closed and the UI reports candidate review unavailable until reviewed trust configuration and an existing replay checkpoint are supplied.
+- The prior `/runtime-catalog/check` route is not registered in the current Backend router source; Batch 04 introduces the authenticated UMRMP v2 review/consent API rather than reviving retired legacy catalog/install routes.
+- Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED. Local validation and packaged release acceptance are pending.
+
+Normative API details: `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`; decision: ADR-095.
