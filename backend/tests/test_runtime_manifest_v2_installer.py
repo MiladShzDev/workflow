@@ -191,7 +191,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         abandoned.mkdir(mode=0o700)
         (abandoned / "partial.bin").write_bytes(b"partial")
         marker = staging_root / "runtime-v2-abandoned.owner"
-        marker.write_bytes(b"myagent-runtime-staging-v1\\n")
+        marker.write_bytes(b"myagent-runtime-staging-v1\n")
         marker.chmod(0o600)
 
         self.installer.install(
