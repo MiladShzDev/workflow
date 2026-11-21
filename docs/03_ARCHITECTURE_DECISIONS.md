@@ -1,3 +1,7 @@
+### ADR-097 addendum — installer and activation publication lock domains validated (2026-11-21)
+
+The installer uses a dedicated advisory lock across download, extraction and staging, then acquires the shared managed-runtime transaction lock for final immutable package publication and registry commit. This preserves the rule that network transfer does not block activation while serializing cooperating MYAGENT installer/activation/registry writers at the commit boundary. Recursive same-thread installation is rejected. The focused local validation passed (**73 tests, 11 subtests; compileall; Ruff**). External writers and interrupted-install crash recovery remain outside this decision's guarantee.
+
 ### ADR-097 addendum — installer and activation publication lock domains (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Decision:** Serialize cooperating installer lifecycles with a dedicated application-state-root `.managed-runtime-install.lock`; reject recursive same-thread installer entry. Do not hold the activation transaction lock during network download or extraction. Acquire the existing `.managed-runtime.lock` only for final immutable package-directory publication, registry reconciliation, atomic inactive inventory publication, and failure cleanup. Keep caller-supplied progress/checkpoint callbacks outside the transaction lock.
