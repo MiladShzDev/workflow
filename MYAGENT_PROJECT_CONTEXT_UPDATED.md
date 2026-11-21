@@ -1,3 +1,11 @@
+## 2026-11-21 — UMRMP Batch 06: cross-process activation transaction lock (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Managed-runtime registry mutations and activation/rollback/recovery transactions now coordinate through a shared advisory lock under the existing application state root. Controller status uses the same lock for a consistent snapshot.
+- The lock is reentrant within a thread, serializes cooperating Backend processes, rejects symlinked/non-regular/multiply-linked lock files, and is not provisioned by read-only registry operations.
+- Added a spawned-process exclusion regression and registry lock lifecycle assertions.
+- Source commits: lock primitive `6931f6c2fafdf833b0d61002d1a061ac3ac6373c`; registry `93439eeef42a959e8448d780d5ff14c035175e34`; activation manager `7d6b4468c702adeafa4f32104e12183154b0596f`; controller `df8830070a2e83cd3bad349214dc933cb85f870a`; tests `1f3f62659edf203377caf44b399d5a37132a98d8`, `73be612604a73d4bacfd300a1fdde533706f616a`.
+- Local pytest, compileall and Ruff validation remain pending. This does not provide concrete release-owned probes or change ADR-066 inference routing. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-21 — UMRMP Batch 06: bounded capability probe evidence (FOCUSED LOCAL VALIDATION PASS)
 
 - Activation bounds capability evidence to the v2 manifest maximum of 64 identifiers and validates the manifest identifier grammar for probe output and signed required-capability inputs. Malformed, oversized, duplicate or non-string required IDs fail before active-pointer publication.
