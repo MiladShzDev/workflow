@@ -6,10 +6,10 @@ installed registry records and delegates the activation transaction.
 """
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-import threading
 
 from agent.inference.runtime_activation import (
     CapabilityProbe,
