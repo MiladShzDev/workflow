@@ -1,3 +1,14 @@
+## 2026-11-21 — Batch 06: fail-closed runtime recovery snapshot handling (VALIDATION PENDING)
+
+- Hardened recovery so only a schema-v1, structurally valid, installed and healthy previous activation can be restored.
+- Corrupt/unsupported backup snapshots and unhealthy previous packages now fall back to deactivation rather than aborting before registry reconciliation.
+- If pointer repair/removal fails (including symlink rejection), registry active flags are cleared before the error is propagated.
+- Added regressions for corrupt backup JSON, unsupported schema, unhealthy previous runtime and symlinked active pointer.
+- Source commits: `5bd5acc6fc9d75e5d34787587124d0b13bc18942`, `11f43d7bf498aa7effd97d5aa55b248ca6934af9`, `5547b5b2cc7d1c5ebe60309381cc0654319cf31a`, `d2d13a6eacf8f49e7f8ec77b51ea7f707dcd32d7`.
+- Local validation pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-21 — Batch 06: exact-artifact runtime probe callbacks (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a release-owned probe policy model bound to the complete installed artifact identity: runtime/version/target, package SHA-256, manifest sequence/digest and candidate fingerprint.
