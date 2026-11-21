@@ -1,3 +1,9 @@
+### Batch 06 — managed runtime startup recovery gate (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The FastAPI lifespan delegates runtime recovery to `runtime_activation_startup.py`. Configured synchronous controller recovery runs in a worker thread, and its result is accepted only when it is one of `active`, `rolled_back` or `deactivated`. The app records the result independently from the recovery error. Missing recovery capability, exceptions and unexpected result values set a fail-closed error consumed by the existing activation API gate (503). Normal startup without a release-configured controller is explicitly marked `not_configured`; it does not imply runtime readiness or enable managed-runtime operations.
+
+This is lifecycle orchestration only: it does not provision release trust/replay state, fetch manifests, invent probe commands, or alter ADR-066 inference routing. Focused local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
 ### Batch 06 — signed-manifest runtime probe policy integration (FOCUSED LOCAL VALIDATION PASS)
 
 Runtime Manifest v2 now accepts an optional signed per-package `probe_policy` containing separate health/capability argument vectors, a bounded timeout and an allowlisted environment. Candidate fingerprints bind the policy when present while preserving the previous canonical fingerprint for packages without it. The consent provider resolves policy only when the installed artifact matches the trust-verified manifest sequence/digest, candidate fingerprint, target, package digest and entrypoint, including dependency packages. A bounded resolver caches policies by full artifact identity and only reuses an unexpired verified manifest with matching sequence/digest.
