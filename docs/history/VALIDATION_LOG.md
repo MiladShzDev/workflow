@@ -2,7 +2,7 @@
 
 **Source scope:** registry-backed activation manager, package health/capability probe boundary, atomic active pointer, durable last-known-good snapshot, explicit rollback and pointer/registry recovery.
 
-**Source commits:** manager `7a17725aff7e6acf8559fee6b5e122f943dfafa6`; recovery hardening `8141750612e083963ef4b5de3967b7536fde0132`; tests `82fe31d0c1821898921a9926c687cb47a88cd55b`; exports `f0afb5dd30d7ed36a1dcddf2287c77f91679d839`; initial import cleanup `e8687f492e47276c0c119610fee70ad0644bc3ff`; closure identity hardening `7c65d5b2abba9be04e054015c8ea52770c310e57`; strict pointer validation `e05415cf752b437a62578716b3ef0b7c520a6a2d`; validation fixes: `b9cdc1fb1ac92b70fc5cb699f410e9ef2e88c641`, `19262eb388e884dd8853d57fbd1abbaaba262305`, `4bb8192c03fc74b7a4045b423c6430a0bf010f7f`.
+**Source commits:** manager `7a17725aff7e6acf8559fee6b5e122f943dfafa6`; recovery hardening `8141750612e083963ef4b5de3967b7536fde0132`; tests `82fe31d0c1821898921a9926c687cb47a88cd55b`; exports `f0afb5dd30d7ed36a1dcddf2287c77f91679d839`; initial import cleanup `e8687f492e47276c0c119610fee70ad0644bc3ff`; closure identity hardening `7c65d5b2abba9be04e054015c8ea52770c310e57`; strict pointer validation `e05415cf752b437a62578716b3ef0b7c520a6a2d`; validation fixes: `b9cdc1fb1ac92b70fc5cb699f410e9ef2e88c641`, `19262eb388e884dd8853d57fbd1abbaaba262305`, `4bb8192c03fc74b7a4045b423c6430a0bf010f7f`, `273df86d0c36df2e6ede280db54a481e11b98e21`.
 
 **Developer-local validation (user-reported, from `backend/`, synced through `9dae9064c`):**
 - `.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_manifest_v2_update.py tests/test_runtime_registry.py` — **FAIL**: 2 failed, 33 passed, 11 subtests passed. Both failures compared canonical `/private/var/...` paths returned by the secure path resolver against non-canonical `/var/...` test paths.
@@ -10,7 +10,7 @@
 - `.venv/bin/ruff check agent/inference/runtime_activation.py agent/inference/runtime_registry.py agent/inference/__init__.py tests/test_runtime_activation.py` — **FAIL**, four findings: unsorted `__all__`, unused `PlatformTarget` import, broad recovery exception, and unused package-root local.
 
 **Corrections committed to `main`:**
-- Compare expected entrypoint paths after `.resolve()`, preserving canonical-path security behavior.
+- Compare activation and rollback entrypoint expectations after `.resolve()`, preserving canonical-path security behavior.
 - Remove the unused import/local, narrow recovery exception handling to expected domain/registry/filesystem failures, and sort public exports.
 - Commits: `b9cdc1fb1ac92b70fc5cb699f410e9ef2e88c641`, `19262eb388e884dd8853d57fbd1abbaaba262305`, `4bb8192c03fc74b7a4045b423c6430a0bf010f7f`.
 
