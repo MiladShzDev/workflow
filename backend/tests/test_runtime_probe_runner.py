@@ -108,6 +108,28 @@ class RuntimeProbeRunnerTests(unittest.TestCase):
                 timeout_seconds=1,
                 environment={"PATH": "ok", "LD_PRELOAD": "unreviewed"},
             )
+        with self.assertRaisesRegex(
+            RuntimeProbeExecutionError,
+            "runtime_probe_arguments_invalid",
+        ):
+            self.runner.run(
+                executable=executable,
+                arguments=(chr(0xD800),),
+                package_root=self.package_root,
+                timeout_seconds=1,
+                environment={},
+            )
+        with self.assertRaisesRegex(
+            RuntimeProbeExecutionError,
+            "runtime_probe_environment_invalid",
+        ):
+            self.runner.run(
+                executable=executable,
+                arguments=(),
+                package_root=self.package_root,
+                timeout_seconds=1,
+                environment={"LANG": chr(0xD800)},
+            )
 
     def test_rejects_timeout_outside_policy(self) -> None:
         executable = self._executable("probe", "exit 0\n")
