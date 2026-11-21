@@ -261,6 +261,7 @@ class RuntimeActivationController:
             if (
                 not isinstance(backup, dict)
                 or set(backup) != {"schema_version", "previous"}
+                or type(backup["schema_version"]) is not int
                 or backup["schema_version"] != 1
                 or backup["previous"] is None
             ):
