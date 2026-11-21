@@ -1,4 +1,10 @@
-### Batch 06 — capability evidence bounds (SOURCE COMMITTED; VALIDATION PENDING)
+### Batch 06 — capability evidence bounds (FOCUSED LOCAL VALIDATION PASS)
+
+- Activation rejects malformed or oversized capability probe evidence (maximum 64 identifiers, matching signed-manifest identifier grammar) before active-pointer publication.
+- User-reported focused validation: **60 passed, 11 subtests passed**, targeted compileall completed without errors and targeted Ruff returned **All checks passed!**
+- Concrete release-owned health/capability probes, timeout/process isolation, packaged activation and model-backed inference remain open.
+- Source commits: `924d2768e997c9eb84c79de333bea302abbc2c2a`, `ff885ca0d7a5cd6d892d55f4d46dad8c81ca5a35`, `e76bd8f0a5366958a809429487ef0d95d1653224`, `7d3fd8ef9c3d29dffafdcd452c84c18103c66972`.
+
 
 - Activation now rejects malformed or oversized capability probe evidence (maximum 64 identifiers, matching signed-manifest identifier grammar) before active-pointer publication.
 - Concrete release-owned health/capability probes, timeout/process isolation, packaged activation and model-backed inference remain open.
