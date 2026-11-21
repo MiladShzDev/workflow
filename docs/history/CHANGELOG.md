@@ -1,3 +1,11 @@
+## 2026-11-21 — Batch 06: installer publication reconciliation validation (FOCUSED PASS)
+
+- Final test-only Ruff correction for two nested context-manager pairs: `e0364bebad5917fddfccadc8ce0011773cda5eb4`.
+- User-reported focused validation: **92 pytest tests + 15 subtests passed in 1.90s**, targeted compileall completed without errors, and Ruff returned `All checks passed!`.
+- This validates the focused installer/registry/activation regression scope only. Batch 06 and packaged production acceptance remain incomplete; unresolved crash and durability boundaries remain documented in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-21 — Batch 06: reconcile interrupted runtime package publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a private package-local ownership marker before each new staging directory is renamed to its immutable final directory.
