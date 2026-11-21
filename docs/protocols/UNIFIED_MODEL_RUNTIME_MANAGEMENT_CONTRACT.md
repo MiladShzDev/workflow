@@ -1,13 +1,13 @@
+## Batch 05 implementation boundary — Runtime Downloader & Secure Installer (FOCUSED LOCAL AUTOMATED VALIDATION PASS; PACKAGED ACCEPTANCE PENDING)
 
-## Batch 05 implementation boundary — Runtime Downloader & Secure Installer (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
-
-- `runtime_v2_downloader.py` adds resumable allowlisted HTTPS Range downloads with candidate-bound partial metadata, exact Content-Range/size checks, SHA-256 verification and atomic publication.
-- `runtime_manifest_v2_installer.py` re-resolves the exact trusted candidate, downloads the required dependency closure in dependency-first order, independently verifies every artifact, securely extracts bounded ZIP/TAR.GZ archives, validates entrypoint presence without execution, and commits immutable version directories plus inactive registry records.
-- `ManagedRuntimeRegistry.register_many` atomically publishes all new inactive dependency records in one registry replacement. Failed staging/registry commits remove newly committed unregistered directories; active runtime state is untouched.
-- The authenticated consent decision API automatically performs fresh signed-manifest/replay/candidate verification, consumes the exact one-time approval, and invokes the installer only for `approve`. Decline/Defer do not start download/install.
-- Desktop accepts the install result and reports that the runtime is installed but inactive.
-- No active pointer, active registry flag, executable launch, health-check, model load or inference activation is introduced. Those are Batch 06 responsibilities.
-- Production acquisition remains fail-closed until the release-owned trust config and already-provisioned replay checkpoint are present. Local validation is pending; no PASS is claimed.
+- `runtime_v2_downloader.py` provides resumable allowlisted HTTPS Range downloads with candidate-bound partial metadata, strict Content-Range and size accounting, SHA-256 verification and atomic artifact publication.
+- `runtime_manifest_v2_installer.py` re-resolves the exact trusted candidate, installs required dependencies dependency-first, independently verifies artifacts, securely extracts bounded ZIP/TAR.GZ archives, validates entrypoint presence without execution, and publishes immutable version directories with one atomic inactive registry update.
+- `ManagedRuntimeRegistry.register_many` publishes the complete dependency closure atomically. Failed staging/registry commits clean only installer-owned paths; unowned data and active runtime state remain untouched.
+- The authenticated Approve decision path re-fetches and verifies signed manifest/replay/candidate state, consumes the exact one-time approval, then installs. Decline/Defer do not download or install.
+- Desktop strictly validates the install response and reports installed-but-inactive state.
+- **User-reported local validation:** Backend targeted tests **52/52 PASS**, targeted Ruff **All checks passed!**, and `.venv/bin/python -m compileall -q agent api tests main.py` completed without errors. Desktop focused tests **85/85 PASS** (Composer controls 1/1 and Native Inference service 84/84). `flutter analyze --no-fatal-infos` completed with **0 errors, 0 warnings and 96 info-level lints**. Formatter verification was not run and is not claimed.
+- **Validated scope:** focused local automated implementation and regression coverage. Packaged acquisition remains unaccepted until release-owned trust configuration and the existing replay checkpoint are provisioned and exercised.
+- No active pointer, active registry flag, executable launch, health-check, model load or inference activation is introduced. These are Batch 06 responsibilities.
 - Normative details: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`; API amendment: `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`; next: Batch 06 — Activation, Health Check & Rollback.
 
 ---
