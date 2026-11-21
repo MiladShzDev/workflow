@@ -355,7 +355,11 @@ class RuntimeManifestV2Installer:
         The installer lock is held by the caller, so no cooperating installer can
         own one of these directories concurrently. Unknown entries are preserved.
         """
-        for stage in staging_root.iterdir():
+        try:
+            stages = tuple(staging_root.iterdir())
+        except OSError as exc:
+            raise RuntimeV2InstallError("runtime_staging_recovery_failed") from exc
+        for stage in stages:
             if (
                 not stage.name.startswith("runtime-v2-")
                 or stage.is_symlink()
@@ -367,7 +371,10 @@ class RuntimeManifestV2Installer:
                 continue
             try:
                 metadata = marker.stat()
-                if metadata.st_nlink != 1 or marker.read_bytes() != _STAGING_OWNER_CONTENT:
+                if (
+                    metadata.st_nlink != 1
+                    or marker.read_bytes() != _STAGING_OWNER_CONTENT
+                ):
                     continue
             except OSError:
                 continue
@@ -384,7 +391,10 @@ class RuntimeManifestV2Installer:
             shutil.rmtree(stage, ignore_errors=True)
         if marker.exists() and marker.is_file() and not marker.is_symlink():
             with suppress(OSError):
-                if marker.stat().st_nlink == 1 and marker.read_bytes() == _STAGING_OWNER_CONTENT:
+                if (
+                    marker.stat().st_nlink == 1
+                    and marker.read_bytes() == _STAGING_OWNER_CONTENT
+                ):
                     marker.unlink()
 
     @classmethod
