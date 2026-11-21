@@ -20,7 +20,7 @@ Batch 05 does not select or activate a runtime, execute an installed binary, per
 - An Approve decision is persisted first, then the Backend re-fetches and verifies the signed Manifest v2 using the release-owned trust store and the already-provisioned replay checkpoint.
 - The exact manifest sequence/digest, candidate fingerprint, runtime ID/version and target must match the persisted approval. The active installed-version baseline must also remain unchanged.
 - The decision store atomically consumes the approval once. Expired, declined, deferred, consumed, changed or unavailable approvals fail closed before artifact download.
-- A consumed approval is not restored after an installation failure. The user must review and approve the current candidate again. Candidate-pinned partial bytes may be resumed only when URL, declared size and SHA-256 match the sidecar.
+- A consumed approval is not restored after an installation failure. The user must review and approve the current candidate again. Candidate-pinned partial bytes may be resumed only when runtime ID/version/release ID, full target, URL, declared size and SHA-256 match the sidecar.
 - The checked-in acquisition configuration remains empty and replay state is not provisioned by this feature. Therefore ordinary packaged builds continue to fail closed until release engineering supplies reviewed trust configuration and the canonical checkpoint.
 
 ## Resumable downloader
@@ -30,7 +30,7 @@ Implementation: `backend/agent/inference/runtime_v2_downloader.py`.
 - HTTPS only; exact allowlisted host; credentials, fragments, nonstandard ports and redirects are rejected.
 - Uses exact HTTP Range requests for partial bytes and validates the complete `Content-Range` tuple and declared remaining length.
 - If the origin ignores Range and returns a full 200 response, the partial is truncated and the transfer restarts; bytes are never appended to a full response.
-- Partial metadata is private and binds schema version, exact URL, expected byte count and expected SHA-256. A mismatched or unowned partial is rejected.
+- Partial metadata is private and binds schema version, runtime ID/version/release ID, full target, exact URL, expected byte count and expected SHA-256. A mismatched or unowned partial is rejected.
 - Transport interruption and cooperative cancellation preserve partial bytes. A complete partial left by process interruption is re-hashed and atomically published without another network request.
 - The downloader verifies exact size and SHA-256 before atomic publication. The installer independently repeats size/hash verification before extraction.
 - Redirects are not followed and no bearer credentials are sent to artifact hosts.
