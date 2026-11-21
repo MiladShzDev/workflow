@@ -1,3 +1,12 @@
+## Bounded capability probe evidence — 2026-11-21 (LOCAL VALIDATION PENDING)
+
+- The activation manager now enforces the Runtime Manifest Contract v2 capability bound of 64 entries on probe results and required-capability inputs.
+- Every capability ID returned by the release-owned probe or supplied from signed package metadata must match the manifest identifier grammar (1–128 ASCII letters/digits/dot/underscore/hyphen; first character alphanumeric). Duplicate required IDs are rejected.
+- Invalid or oversized evidence fails before active-pointer publication. This validates the callback result contract only; it does not implement or certify a concrete platform probe, timeout, process sandbox, or llama.cpp CLI invocation.
+- Source commits: manager `924d2768e997c9eb84c79de333bea302abbc2c2a`; tests `e76bd8f0a5366958a809429487ef0d95d1653224`.
+- Focused local pytest, compileall and Ruff validation are pending.
+
+
 ## Explicit release composition hook — 2026-11-21 (FOCUSED LOCAL VALIDATION PASS)
 
 - backend/agent/inference/runtime_activation_composition.py builds the activation manager, exact installed-closure resolver and controller using the consent provider's existing trust/replay context and exact candidate lookup. Manager and resolver share the same ManagedRuntimeRegistry instance.
