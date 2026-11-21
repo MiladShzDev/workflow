@@ -53,7 +53,7 @@ class WindowsRuntimeProbeTests(unittest.TestCase):
             "import subprocess,sys; "
             "subprocess.Popen([sys.executable, '-c', "
             + repr(child)
-            + "]); "
+            + "], stdout=sys.stdout, stderr=sys.stderr); "
             "print('parent-exit')"
         )
         result = self._run(("-c", parent))
