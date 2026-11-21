@@ -1,4 +1,10 @@
-## 2026-11-21 — UMRMP Batch 06: Activation Controller Concurrency Hardening (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Activation Controller Concurrency Hardening (FOCUSED LOCAL VALIDATION PASS)
+
+- Serialized activation-controller status, activation, rollback and recovery. Status obtains one transaction-consistent snapshot of inventory, active identity, rollback availability and recovery status.
+- Added a threaded regression proving status waits for the activation-manager transaction lock.
+- User-reported validation: **30 tests + 11 subtests passed**, targeted compileall completed without errors and targeted Ruff returned **All checks passed!**
+- Source commits: `efe64095e3cd9b7726bcce35f41e7273c91fd38d`, `13563d285c1a8a9ba65c71b885ecc1c574c29481`, `606c27243e92baec4d1c919de16c3ef5fd153dd8`.
+- The controller remains unconfigured by default; trust/replay release configuration, reviewed probes, packaged acceptance and real model inference remain open.
 
 - Serialized activation-controller status, activation, rollback and recovery. Status obtains one transaction-consistent snapshot of inventory, active identity, rollback availability and recovery status.
 - Added a threaded regression proving status waits for the activation-manager transaction lock.
