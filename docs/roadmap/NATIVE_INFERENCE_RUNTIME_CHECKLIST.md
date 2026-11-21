@@ -1,3 +1,17 @@
+## 2026-11-21 — Batch 06 artifact-bound runtime probe callbacks (VALIDATION PENDING)
+
+- [x] Added `RuntimeProbePolicy` with separate health/capability argument vectors, timeout and explicit environment, bound to runtime/version/target, package digest, manifest sequence/digest and candidate fingerprint.
+- [x] Added callbacks that resolve executable paths to exactly one installed registry record, require an exact matching release-owned policy, and use the bounded POSIX runner.
+- [x] Enforce health exit-code success and strict, bounded, unique JSON capability evidence; reject missing/drifted policy and malformed/nonzero capability results.
+- [ ] Run focused Backend pytest, compileall and Ruff commands recorded in `docs/history/VALIDATION_LOG.md`.
+- [ ] Supply reviewed artifact-specific policies through release bootstrap; no llama.cpp arguments or capability mapping are assumed by this generic adapter.
+- [ ] Implement Windows process-tree supervision and assess OS-level CPU/memory isolation.
+- [ ] Wire policy-backed callbacks into packaged release composition only after trust/replay/configuration gates pass.
+
+Source commits and exact validation commands: `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-21 — Batch 06 bounded probe runner implementation (FOCUSED LOCAL VALIDATION PASS)
 
 - [x] Added a POSIX-only shell-free process runner for future release-owned runtime probe callbacks. It enforces package-root executable containment, explicit environment allowlisting, bounded arguments, a 30-second timeout ceiling, 64 KiB per-stream output caps while streaming, and at most two concurrent probes; timeout/output overflow triggers process-group termination.
