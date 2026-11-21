@@ -1,8 +1,8 @@
-### Batch 06 — bounded runtime probe process runner (SOURCE COMMITTED; VALIDATION PENDING)
+### Batch 06 — bounded runtime probe process runner (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a POSIX-only shell-free runner with package-root executable containment, explicit environment allowlist, bounded argv/environment, timeout <=30s, stdout/stderr <=64 KiB each while streaming, and concurrency <=2.
 - Timeout/output overflow triggers process-group termination. Runtime-specific command policy and capability interpretation remain release-owned; no default llama.cpp flags are guessed.
-- Focused tests, compileall and Ruff must be run locally before validation can be marked PASS. Windows supervision, OS sandboxing/resource quotas, release-policy integration, packaged acceptance and inference routing remain open.
+- Developer-reported focused validation passed 2026-11-21: 9 tests, targeted compileall, and targeted Ruff. This validates only the runner slice. Windows supervision, OS sandboxing/resource quotas, release-policy integration, packaged acceptance and inference routing remain open.
 - See ADR-098 and `docs/history/VALIDATION_LOG.md`.
 
 ### Batch 06 — installer and activation publication serialization (FOCUSED LOCAL VALIDATION PASS)
