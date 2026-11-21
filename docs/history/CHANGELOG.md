@@ -1,10 +1,10 @@
-## 2026-11-21 — UMRMP Batch 06: Exact Installed-Closure Resolver, Controller & Import Fix (PARTIAL VALIDATION PASS; RUFF RERUN PENDING)
+## 2026-11-21 — UMRMP Batch 06: Exact Installed-Closure Resolver & Activation Controller (FOCUSED LOCAL VALIDATION PASS)
 
 - Added `InstalledRuntimeClosureResolver` to map a trusted candidate's dependency-first closure to exact installed records by target, package digest, manifest identity, candidate fingerprint and entrypoint.
 - Added `RuntimeActivationController` to compose exact closure resolution with activation, rollback and recovery. Required capabilities are derived from signed package metadata.
 - User-reported focused tests passed: 29 tests + 11 subtests; targeted compileall completed without errors.
-- Ruff initially identified one `I001` import-order issue in `test_runtime_activation_controller.py`; corrected in commit `d0eb00d3050f5eb58fbc40500dc7c434851802d0`. Ruff rerun remains pending.
-- Trusted-candidate lookup and bounded non-shell health/capability probes remain release-owned injection points. The controller is not wired by default. See `docs/history/VALIDATION_LOG.md`.
+- Ruff initially identified one `I001` import-order issue in `test_runtime_activation_controller.py`; corrected in commit `d0eb00d3050f5eb58fbc40500dc7c434851802d0`. User reran the targeted Ruff command and reported `All checks passed!`.
+- Focused local validation is PASS for 29 tests + 11 subtests, targeted compileall and targeted Ruff. Trusted-candidate lookup and bounded non-shell health/capability probes remain release-owned injection points; the controller is not wired by default. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 ## 2026-11-21 — UMRMP Batch 06: Activation API, Startup Recovery Hook & Desktop Controls (FOCUSED LOCAL AUTOMATED VALIDATION PASS)
