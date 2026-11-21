@@ -10,10 +10,8 @@ from pydantic import BaseModel
 from agent.inference.runtime_bootstrap import build_runtime_registry
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
 from api.chat_assets import router as chat_assets_router
-from api.computer_use_approvals import (
-    approval_store,
-    router as computer_use_approvals_router,
-)
+from api.computer_use_approvals import approval_store
+from api.computer_use_approvals import router as computer_use_approvals_router
 from api.computer_use_diagnostics import router as computer_use_diagnostics_router
 from api.computer_use_disclosures import router as computer_use_disclosures_router
 from api.conversations import router as conversations_router
@@ -28,10 +26,8 @@ from api.provider_capability_profiles import (
 from api.provider_definitions import router as provider_definitions_router
 from api.providers import router as providers_router
 from api.runtime_consent import router as runtime_consent_router
-from api.task import (
-    reconcile_terminal_conversation_turns,
-    router as task_router,
-)
+from api.task import reconcile_terminal_conversation_turns
+from api.task import router as task_router
 from api.workspace import router as workspace_router
 from core.agent_container import container
 
