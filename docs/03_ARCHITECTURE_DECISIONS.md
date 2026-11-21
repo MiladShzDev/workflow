@@ -1,3 +1,27 @@
+## ADR-096 — Candidate-bound runtime package installation remains inactive until Batch 06 (2026-11-21; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Status:** Implemented on `main`; developer-local validation pending. Production acquisition remains fail-closed until release trust configuration and the existing replay checkpoint are provisioned.
+
+**Context:** UMRMP Batch 04 records a short-lived, candidate-bound, single-use approval. Batch 05 must turn that approval into exact artifact acquisition and installation without conflating package installation with runtime activation. Existing v2 extraction and update code included an active-pointer commit and health-check callback, which are beyond the Batch 05 boundary.
+
+**Decision:**
+1. The authenticated approval decision endpoint automatically starts Batch 05 installation only for `approve`. Decline and Defer remain side-effect-free with respect to runtime download/install.
+2. Before consuming approval, Backend re-fetches and verifies the signed Manifest v2, re-resolves the complete exact candidate/dependency closure, checks manifest sequence/digest/fingerprint/target and confirms the active installed-version baseline is unchanged.
+3. Approval is consumed once before acquisition. A failed install does not restore it; the user must perform a fresh review and approval. Candidate-bound partial artifact bytes may be resumed only when exact URL, size and SHA-256 sidecar metadata match.
+4. Download uses allowlisted HTTPS, rejects redirects, validates exact Range/Content-Range semantics, retains partial bytes after interruption, verifies exact byte count and SHA-256, and atomically publishes only a verified artifact.
+5. Required dependencies are installed in resolver dependency-first order. ZIP/TAR.GZ extraction rejects traversal, links, special files, encryption and duplicate output paths, and enforces entry-count and cumulative expanded-byte bounds while streaming.
+6. Package version directories are immutable and staged privately. The installer validates entrypoint presence but does not execute it. It publishes the complete inactive dependency closure through one atomic `ManagedRuntimeRegistry.register_many` replacement.
+7. Batch 05 never writes an active pointer, sets records active, runs a health check, loads a model or changes inference routing. Batch 06 exclusively owns health-check, activation and rollback.
+8. Release trust configuration and replay checkpoint remain release-owned. Missing/invalid inputs fail closed; application code never bootstraps trust roots or replay state.
+
+**Rationale:** This keeps user consent, signed artifact trust, package integrity, filesystem installation and executable activation as separate security gates. Atomic registry publication makes the complete dependency closure visible together without making any package runnable.
+
+**Consequences:** The API may return `installed` only after every required package has been verified, extracted and registered inactive. It does not mean activated or inference-ready. A process interruption during installation may leave unregistered orphan directories; partial artifact transfer is resumable, but durable installer crash recovery remains a separate lifecycle concern. Local Backend/Desktop validation and packaged release acceptance are still required.
+
+**Contract:** `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`.
+
+---
+
 ## ADR-093 — Engine-neutral model capability inspection and exact runtime matching (2026-11-20; VALIDATED)
 
 **Status:** Source committed on `main`; focused developer-local automated validation PASS (20 focused tests, 46 adjacent regression tests, compileall and Ruff).
