@@ -2,7 +2,7 @@
 
 **Scope:** Added a synchronous `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` adapter for the activation controller's release-owned candidate lookup. The adapter obtains the current signed catalog through the provider's shared trust/replay coordinator, requires an exact runtime/version match and complete review metadata, and fails closed when release config, the existing replay checkpoint, or the exact candidate is unavailable. Shared catalog loading is factored so consent review and activation lookup use the same verified catalog path. No replay state is provisioned and no activation controller is enabled by default.
 
-**Source commits:** provider adapter/catalog factoring `6ca496acbac1372afe73b11d0a28d58e56709c5f`; Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`; focused regressions `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
+**Source commits:** provider adapter/catalog factoring `6ca496acbac1372afe73b11d0a28d58e56709c5f`; Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`; test import ordering `9ddfb12819437d163eb7bd237629973d41b549e3`; focused regressions `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
 
 **Local validation: PENDING.** From `backend/`:
 - `.venv/bin/pytest -q tests/test_runtime_consent_provider.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_registry.py`
