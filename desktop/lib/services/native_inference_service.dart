@@ -2776,6 +2776,126 @@ Fresh local AX evidence:
       if (ownsClient) requestClient.close();
     }
   }
+  static Future<Map<String, dynamic>> getManagedRuntimeActivationStatus({
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .get(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-activation/status',
+            ),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      final active = decoded is Map<String, dynamic>
+          ? decoded['active_runtime']
+          : null;
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          (active != null &&
+              (active is! Map ||
+                  active['runtime_id'] is! String ||
+                  active['version'] is! String)) ||
+          decoded['rollback_available'] is! bool ||
+          !const {'active', 'rolled_back', 'deactivated', 'not_run'}
+              .contains(decoded['recovery_status'])) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException(
+          'Managed runtime activation status unavailable: ${code ?? 'HTTP_${response.statusCode}'}.',
+        );
+      }
+      return Map<String, dynamic>.from(decoded);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> activateManagedRuntime({
+    required String runtimeId,
+    required String version,
+    http.Client? client,
+  }) async {
+    if (runtimeId.trim().isEmpty ||
+        version.trim().isEmpty ||
+        runtimeId.length > 128 ||
+        version.length > 128) {
+      throw ArgumentError('An exact runtime ID and version are required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-activation/activate',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({'runtime_id': runtimeId, 'version': version}),
+          )
+          .timeout(const Duration(minutes: 5));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'active' ||
+          decoded['runtime_id'] != runtimeId ||
+          decoded['version'] != version ||
+          decoded['activation_started'] != true) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException(
+          'Managed runtime activation failed: ${code ?? 'HTTP_${response.statusCode}'}.',
+        );
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> rollbackManagedRuntime({
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-activation/rollback',
+            ),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(minutes: 5));
+      final decoded = jsonDecode(response.body);
+      final active = decoded is Map<String, dynamic>
+          ? decoded['active_runtime']
+          : null;
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          !const {'rolled_back', 'deactivated'}.contains(decoded['status']) ||
+          (active != null &&
+              (active is! Map ||
+                  active['runtime_id'] is! String ||
+                  active['version'] is! String))) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException(
+          'Managed runtime rollback failed: ${code ?? 'HTTP_${response.statusCode}'}.',
+        );
+      }
+      return Map<String, dynamic>.from(decoded);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> getStatus({http.Client? client}) async {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
