@@ -156,10 +156,11 @@ class RuntimeConsentDecision:
     created_at: datetime
     expires_at: datetime
     explicit_update_approval: bool
+    consumed: bool = False
 
     @property
     def usable_approval(self) -> bool:
-        return self.action == "approve" and datetime.now(UTC) < self.expires_at
+        return self.action == "approve" and not self.consumed and datetime.now(UTC) < self.expires_at
 
 
 class RuntimeConsentDecisionStore:
@@ -256,6 +257,44 @@ class RuntimeConsentDecisionStore:
                     return decision
         return None
 
+    def consume_approval(
+        self,
+        decision_id: str,
+        *,
+        identity: RuntimeConsentIdentity,
+        now: datetime | None = None,
+    ) -> RuntimeConsentDecision | None:
+        """Atomically consume one unexpired approval for the exact candidate."""
+        moment = now or datetime.now(UTC)
+        if moment.tzinfo is None or moment.utcoffset() is None:
+            raise RuntimeConsentWorkflowError("runtime_consent_clock_must_be_timezone_aware")
+        with self._lock:
+            records = self._load()
+            for index in range(len(records) - 1, -1, -1):
+                record = records[index]
+                if record.get("decision_id") != decision_id:
+                    continue
+                decision = self._deserialize(record)
+                if (
+                    decision.action != "approve"
+                    or decision.consumed
+                    or moment >= decision.expires_at
+                    or decision.identity != identity
+                ):
+                    return None
+                records[index] = {**record, "consumed": True}
+                self._write(records)
+                return RuntimeConsentDecision(
+                    decision_id=decision.decision_id,
+                    action=decision.action,
+                    identity=decision.identity,
+                    created_at=decision.created_at,
+                    expires_at=decision.expires_at,
+                    explicit_update_approval=decision.explicit_update_approval,
+                    consumed=True,
+                )
+        return None
+
     def _load(self) -> list[dict[str, Any]]:
         if self._directory.is_symlink():
             raise RuntimeConsentWorkflowError("runtime_consent_directory_symlink_forbidden")
@@ -346,11 +385,12 @@ class RuntimeConsentDecisionStore:
             "created_at": decision.created_at.isoformat(),
             "expires_at": decision.expires_at.isoformat(),
             "explicit_update_approval": decision.explicit_update_approval,
+            "consumed": decision.consumed,
         }
 
     @staticmethod
     def _deserialize(record: dict[str, Any]) -> RuntimeConsentDecision:
-        if set(record) != {"decision_id", "action", "identity", "created_at", "expires_at", "explicit_update_approval"}:
+        if set(record) != {"decision_id", "action", "identity", "created_at", "expires_at", "explicit_update_approval", "consumed"}:
             raise RuntimeConsentWorkflowError("runtime_consent_record_invalid")
         raw_identity = record["identity"]
         if not isinstance(raw_identity, dict) or set(raw_identity) != {
@@ -370,6 +410,7 @@ class RuntimeConsentDecisionStore:
             or not re.fullmatch(r"[0-9a-f]{32}", record["decision_id"])
             or record["action"] not in _ACTIONS
             or type(record["explicit_update_approval"]) is not bool
+            or type(record["consumed"]) is not bool
         ):
             raise RuntimeConsentWorkflowError("runtime_consent_record_invalid")
         try:
@@ -386,4 +427,5 @@ class RuntimeConsentDecisionStore:
             created_at=created.astimezone(UTC),
             expires_at=expires.astimezone(UTC),
             explicit_update_approval=record["explicit_update_approval"],
+            consumed=record["consumed"],
         )
