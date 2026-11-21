@@ -102,7 +102,7 @@ class RuntimeActivationManagerTests(unittest.TestCase):
             health_check=self._health,
             capability_probe=self._capabilities,
         )
-        self.assertEqual(restored, self.runtime_root / "llama-1" / "bin" / "llama-cli")
+        self.assertEqual(restored, (self.runtime_root / "llama-1" / "bin" / "llama-cli").resolve())
         pointer = json.loads((self.runtime_root / "active-runtime.json").read_text())
         self.assertEqual(pointer["version"], "1.0.0")
         self.assertTrue(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
