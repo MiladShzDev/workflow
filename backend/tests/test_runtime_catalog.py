@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timezone
 import unittest
 from types import MappingProxyType
@@ -117,11 +118,9 @@ class TrustedRuntimeCatalogResolverTests(unittest.TestCase):
         result = self.resolve(
             trusted_manifest(
                 package("wrong-target", target=other_target),
-                package("missing-capability").__class__(
-                    **{
-                        **package("missing-capability").__dict__,
-                        "required_capabilities": ("cuda-inference",),
-                    }
+                replace(
+                    package("missing-capability"),
+                    required_capabilities=("cuda-inference",),
                 ),
             )
         )
