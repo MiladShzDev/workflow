@@ -1,6 +1,6 @@
 # UMRMP Batch 06 — Runtime Activation, Health Check, Rollback & Recovery Contract
 
-**Status:** Activation primitive and fail-closed API/Desktop integration source committed on `main`; earlier focused integration validation PASS (Backend 44 tests + 11 subtests, compileall, Ruff; Desktop 89 tests and scoped analyzer with 39 info-only lints). The reusable controller and exact-closure composition are source-committed; its focused tests and compileall now pass (29 tests + 11 subtests), while Ruff rerun after an import-order correction is pending. Release-owned trusted-candidate lookup, bounded probe adapters and packaged runtime acceptance remain explicit gates.
+**Status:** Activation primitive and fail-closed API/Desktop integration source committed on `main`; earlier focused integration validation PASS (Backend 44 tests + 11 subtests, compileall, Ruff; Desktop 89 tests and scoped analyzer with 39 info-only lints). The reusable controller and exact-closure composition are source-committed; its focused tests (29 tests + 11 subtests), compileall and targeted Ruff all pass (user-reported). Release-owned trusted-candidate lookup, bounded probe adapters and packaged runtime acceptance remain explicit gates.
 
 ## Scope
 
