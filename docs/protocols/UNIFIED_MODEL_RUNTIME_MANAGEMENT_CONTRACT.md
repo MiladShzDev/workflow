@@ -1,10 +1,10 @@
-## Batch 06 implementation boundary — Runtime Activation, Health Check, Rollback & Recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Batch 06 implementation boundary — Runtime Activation, Health Check, Rollback & Recovery (FOCUSED LOCAL AUTOMATED VALIDATION PASS; PRODUCTION INTEGRATION OPEN)
 
 - Added `backend/agent/inference/runtime_activation.py` with `RuntimeActivationManager`, operating only on complete installed `RuntimeRecord` dependency closures.
 - Activation revalidates registry identity and contained package/entrypoint paths, runs health and capability probes for each package, persists the prior pointer, then atomically replaces `active-runtime.json`.
 - The previous pointer is retained in `active-runtime.previous.json`; explicit rollback validates it before restoration. Explicit recovery reconciles pointer/registry state and rolls back an unhealthy, corrupt or registry-mismatched current pointer. With no usable backup, it deactivates rather than selecting an arbitrary version.
 - Registry active flags are synchronized after pointer commit; immutable package directories are never deleted by activation/rollback/recovery.
-- Focused tests: `backend/tests/test_runtime_activation.py`. Local execution, compileall and Ruff are pending; no PASS is claimed.
+- User-reported focused local validation after syncing through `28f11af4d8cd0ec9a785e93181f2d7139f03df48`: targeted pytest **35 passed, 11 subtests passed**; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`. Exact commands and corrective commits are recorded in `docs/history/VALIDATION_LOG.md`.
 - Health/capability probe callbacks and required capability policy remain release-owned. The generic manager intentionally does not guess executable flags or platform semantics.
 - Activation API/Desktop wiring, startup recovery invocation, inference-routing enablement and packaged runtime/model smoke tests are not included. Production acquisition remains fail-closed on the Batch 05 trust/replay release gates.
 - Normative details: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; decision: ADR-097.
