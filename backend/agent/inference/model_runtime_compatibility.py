@@ -210,8 +210,7 @@ class ModelRuntimeInspector:
             resolved_task = task if isinstance(task, ModelTask) else ModelTask(task)
         except (TypeError, ValueError):
             return ModelRuntimeInspection(
-                inspection, architecture, None, UnsupportedModelState.TASK_UNDECLARED,
-                "MODEL_TASK_UNDECLARED",
+                inspection, architecture, None, None, "MODEL_TASK_UNDECLARED"
             )
         requirements = ModelCapabilityRequirements(
             model_format=ModelFormat.GGUF,
@@ -263,7 +262,7 @@ class RuntimeCompatibilityResolver:
         if model.requirements is None:
             return RuntimeCompatibilityResolution(
                 CompatibilityStatus.REQUIREMENTS_INCOMPLETE, (), (),
-                "MODEL_REQUIREMENTS_INCOMPLETE",
+                model.reason_code if model.reason_code else "MODEL_REQUIREMENTS_INCOMPLETE",
             )
 
         profiles = tuple(runtime_profiles)
