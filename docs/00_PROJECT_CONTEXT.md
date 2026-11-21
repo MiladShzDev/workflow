@@ -1,3 +1,10 @@
+### Batch 06 — artifact-bound runtime probe callbacks (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added a release-owned policy model bound to the full installed artifact identity and callback adapter for activation health/capability checks.
+- Executable paths must map to exactly one registry record; policies must match package digest, manifest identity and candidate fingerprint. Health requires exit code zero; capabilities require bounded strict JSON with unique valid IDs.
+- No runtime CLI flags or capability semantics are guessed; release bootstrap must supply the policy. Local validation is pending. Windows supervision, OS resource isolation, packaged release integration and inference routing remain open.
+- See ADR-099 and `docs/history/VALIDATION_LOG.md`.
+
 ### Batch 06 — bounded runtime probe process runner (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a POSIX-only shell-free runner with package-root executable containment, explicit environment allowlist, bounded argv/environment, timeout <=30s, stdout/stderr <=64 KiB each while streaming, and concurrency <=2.
