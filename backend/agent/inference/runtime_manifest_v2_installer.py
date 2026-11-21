@@ -40,6 +40,8 @@ _STAGING_OWNER_SUFFIX = ".owner"
 _STAGING_OWNER_CONTENT = b"myagent-runtime-staging-v1\n"
 _PUBLICATION_OWNER_NAME = ".myagent-runtime-install-owner"
 _PUBLICATION_OWNER_PREFIX = b"myagent-runtime-publication-v1\n"
+_PUBLICATION_RECOVERY_MAX_ENTRIES = 8192
+_PUBLICATION_MARKER_MAX_BYTES = 4096
 
 
 class RuntimeManifestV2Installer:
@@ -404,8 +406,16 @@ class RuntimeManifestV2Installer:
     ) -> None:
         """Reconcile only installer-owned final directories against atomic registry state."""
         try:
-            directories = tuple(runtime_root.iterdir())
+            directories: list[Path] = []
+            for index, directory in enumerate(runtime_root.iterdir()):
+                if index >= _PUBLICATION_RECOVERY_MAX_ENTRIES:
+                    raise RuntimeV2InstallError(
+                        "runtime_publication_recovery_capacity_exceeded"
+                    )
+                directories.append(directory)
             records = registry.list()
+        except RuntimeV2InstallError:
+            raise
         except (OSError, ManagedRuntimeRegistryError) as exc:
             raise RuntimeV2InstallError(
                 "runtime_publication_recovery_failed"
@@ -421,7 +431,11 @@ class RuntimeManifestV2Installer:
             marker = directory / _PUBLICATION_OWNER_NAME
             try:
                 metadata = marker.stat(follow_symlinks=False)
-                if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
+                if (
+                    not stat.S_ISREG(metadata.st_mode)
+                    or metadata.st_nlink != 1
+                    or metadata.st_size > _PUBLICATION_MARKER_MAX_BYTES
+                ):
                     continue
                 raw = marker.read_bytes()
                 if not raw.startswith(_PUBLICATION_OWNER_PREFIX):
