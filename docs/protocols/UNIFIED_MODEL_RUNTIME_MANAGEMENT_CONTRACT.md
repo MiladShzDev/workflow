@@ -30,7 +30,7 @@ Decision semantics:
 - Approve, Decline and Defer are candidate-bound to manifest sequence/digest, candidate fingerprint, runtime ID/version and full target tuple.
 - Review sessions and decisions expire after 15 minutes. Approvals can be consumed once for the exact identity; they are not blanket or startup authorization.
 - The decision endpoint re-resolves the candidate against a newly fetched and verified manifest. Missing, changed or incomplete candidates return `review_required` without persisting approval.
-- Updating an active installed version requires a separate confirmation dialog and `explicit_update_approval=true`.
+- Updating an active installed version requires a separate confirmation dialog and `explicit_update_approval=true`; the decision record also binds the exact previously installed version, and later one-time consumption must match that baseline.
 - Consent persistence creates only the private `runtime-security/runtime-consent-decisions.json` journal beneath an already-existing app-state root. It does not create a runtime install/staging root.
 
 Safety boundary and release blocker:
