@@ -1,4 +1,14 @@
-## 2026-11-21 — UMRMP Batch 06: fail-closed runtime recovery snapshot handling (VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: managed runtime startup recovery gate (VALIDATION PENDING)
+
+- Extracted startup activation recovery orchestration into `backend/agent/inference/runtime_activation_startup.py`; synchronous recovery executes via a worker thread.
+- Accepts only `active`, `rolled_back` and `deactivated`. Missing recovery method, exception or unexpected result records a fail-closed error for runtime lifecycle API operations.
+- Startup without explicit release controller is recorded as `not_configured`; no runtime readiness is implied.
+- Added startup lifecycle tests and API regression. Local validation pending; see `docs/history/VALIDATION_LOG.md`.
+- Source commits: `e522c1541489e50df2fcba04b77cb47eea17f239`, `ca1e8152e2c2cc21b65366d171e4351feb5345c5`, `534c47fde577d5186cf1ca4e1b410ff23f90cbac`, `246685c807de12e63dbfb78370e19fea6f50ba4b`, `f3c63ab35abdca515cf93b478c423542b55610a7`.
+
+---
+
+## 2026-11-21 — UMRMP Batch 06: fail-closed runtime recovery snapshot handling (FOCUSED LOCAL VALIDATION PASS)
 
 - Recovery now accepts the previous pointer only when the backup has the exact schema-v1 envelope, points to the exact installed closure and passes health/capability probes.
 - Corrupt or untrusted backup state results in deactivation instead of aborting before registry reconciliation. If pointer replacement/removal fails, registry active flags are cleared before the error is propagated.
