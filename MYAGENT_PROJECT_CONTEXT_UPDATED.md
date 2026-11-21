@@ -2,7 +2,7 @@
 
 - Added `.managed-runtime-install.lock` to serialize cooperating installer lifecycles across shared resumable downloads and staging.
 - Installer final version-directory publication, registry reconciliation/publication and failure cleanup additionally use `.managed-runtime.lock`, shared with activation/rollback/recovery and registry mutation. Network download/extraction do not hold the activation transaction lock.
-- Lock ordering is installer lock then runtime transaction lock. Both locks are advisory; arbitrary external writers remain outside the guarantee. Interrupted installer crash recovery remains open.
+- Lock ordering is installer lock then runtime transaction lock. Recursive same-thread install attempts are rejected, and progress/checkpoint callbacks stay outside the transaction lock. Both locks are advisory; arbitrary external writers remain outside the guarantee. Interrupted installer crash recovery remains open.
 - Source commits: lock primitive `741346dd125ce65a4bbedf69a508fb72eb128f83`; installer `e2d525d60cb1508e49fb5ff4fac0de8518329bbd`, import fix `36ced89d32c77f84d209cdf04902f40682a12e2d`, lock error handling `46ff8744c614cc7f7240a52eaf2d971942d40f39`; lock tests `416cfa34d17d62fffd0fd6c4c2a668b4d537188f`; installer tests `24c3f516add81d6804954d12b9d50febbd1ed2fb`, import fix `37a223406892b554583ddc030d100c8e8f6d6fa3`.
 - Local pytest, compileall and Ruff validation are pending. Exact commands: `docs/history/VALIDATION_LOG.md`.
 
