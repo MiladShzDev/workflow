@@ -1,0 +1,154 @@
+import hashlib
+import io
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from zipfile import ZipFile
+
+from agent.inference.runtime_catalog import TrustedRuntimeCatalogResolver
+from agent.inference.runtime_manifest_contract import (
+    RuntimeArchiveContract,
+    RuntimeContractPackage,
+    RuntimeDependency,
+    RuntimeEntrypoint,
+    RuntimeManifestContract,
+    RuntimeResourceRequirements,
+)
+from agent.inference.runtime_manifest_signatures import VerifiedRuntimeManifest
+from agent.inference.runtime_manifest_v2_installer import (
+    RuntimeManifestV2Installer,
+    RuntimeV2InstallError,
+)
+from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_registry import ManagedRuntimeRegistry
+
+
+TARGET = ("darwin", "arm64", "cpu", "macos-arm64")
+
+
+def _archive():
+    stream = io.BytesIO()
+    with ZipFile(stream, "w") as package:
+        package.writestr("bin/runtime", "#!/bin/sh\necho ready\n")
+    return stream.getvalue()
+
+
+class _Downloader:
+    def __init__(self, payload):
+        self.payload = payload
+
+    def download(self, package, destination, **kwargs):
+        destination.write_bytes(self.payload)
+        return destination
+
+
+class RuntimeManifestV2InstallerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.state_root = Path(self.temp.name) / "state"
+        self.state_root.mkdir(mode=0o700)
+        self.runtime_root = self.state_root / "runtimes"
+        self.payload = _archive()
+        package = RuntimeContractPackage(
+            runtime_id="llama.cpp-cli",
+            version="1.2.3",
+            release_id="release-1",
+            os_name=TARGET[0],
+            architecture=TARGET[1],
+            backend=TARGET[2],
+            abi=TARGET[3],
+            minimum_app_version="1.0.0",
+            artifact_url="https://downloads.example.test/runtime.zip",
+            archive=RuntimeArchiveContract(
+                "zip",
+                len(self.payload),
+                4096,
+                hashlib.sha256(self.payload).hexdigest(),
+                20,
+                False,
+            ),
+            entrypoint=RuntimeEntrypoint("bin/runtime", "native_executable"),
+            resources=RuntimeResourceRequirements(1, len(self.payload), 4096, 4096),
+            dependencies=(),
+            required_capabilities=("gguf-inference",),
+            license_id="MIT",
+            source_url="https://github.com/example/runtime",
+            source_revision="a" * 40,
+            provenance_url="https://downloads.example.test/provenance.json",
+        )
+        now = datetime(2026, 11, 21, 12, 0, tzinfo=timezone.utc)
+        verified = VerifiedRuntimeManifest(
+            payload=b"verified-manifest",
+            manifest={},
+            manifest_sequence=4,
+            payload_sha256="b" * 64,
+            issued_at=now,
+            expires_at=datetime(2026, 11, 22, 12, 0, tzinfo=timezone.utc),
+        )
+        self.manifest = TrustedRuntimeManifestV2(
+            verified=verified,
+            contract=RuntimeManifestContract(schema_version=2, packages=(package,)),
+        )
+        resolution = TrustedRuntimeCatalogResolver().resolve(
+            self.manifest,
+            target=TARGET,
+            app_version="1.0.0",
+            capabilities=("gguf-inference",),
+        )
+        self.candidate = resolution.candidates[0]
+        self.installer = RuntimeManifestV2Installer(
+            app_state_root=self.state_root,
+            runtime_root=self.runtime_root,
+            app_version="1.0.0",
+            capabilities=("gguf-inference",),
+        )
+
+    def test_installs_candidate_and_dependency_closure_as_inactive_records(self):
+        records = self.installer.install(
+            candidate=self.candidate,
+            trusted_manifest=self.manifest,
+            downloader=_Downloader(self.payload),
+        )
+        self.assertEqual(len(records), 1)
+        record = records[0]
+        self.assertFalse(record.active)
+        self.assertEqual(record.package_sha256, self.candidate.package.archive.sha256)
+        installed = self.runtime_root / record.package_directory
+        self.assertTrue((installed / record.entrypoint).is_file())
+        self.assertFalse((self.runtime_root / "active-runtime.json").exists())
+        self.assertEqual(
+            ManagedRuntimeRegistry(self.state_root).active(
+                "llama.cpp-cli", PlatformTarget(*TARGET)
+            ),
+            None,
+        )
+
+    def test_artifact_digest_is_rechecked_by_installer(self):
+        with self.assertRaisesRegex(RuntimeV2InstallError, "runtime_artifact_digest_mismatch"):
+            self.installer.install(
+                candidate=self.candidate,
+                trusted_manifest=self.manifest,
+                downloader=_Downloader(b"x" * len(self.payload)),
+            )
+        self.assertFalse(self.runtime_root.exists())
+
+    def test_candidate_drift_is_rejected_before_storage_creation(self):
+        from dataclasses import replace
+        changed = replace(
+            self.candidate,
+            candidate_fingerprint="c" * 64,
+        )
+        with self.assertRaisesRegex(RuntimeV2InstallError, "runtime_candidate_changed_before_install"):
+            self.installer.install(
+                candidate=changed,
+                trusted_manifest=self.manifest,
+                downloader=_Downloader(self.payload),
+            )
+        self.assertFalse(self.runtime_root.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
