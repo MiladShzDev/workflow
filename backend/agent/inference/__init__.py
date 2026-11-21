@@ -5,19 +5,14 @@ from agent.inference.gguf_planning import GGUFPlanningResult, GGUFPlanningServic
 from agent.inference.inspector import ModelInspector
 from agent.inference.llama_cpp_adapter import LlamaCppCliAdapter, RuntimeAdapterError
 from agent.inference.models import (
-    ModelInspection,
     ModelFormat,
+    ModelInspection,
     ResourceEstimate,
     RuntimeResolution,
     SystemProfile,
 )
 from agent.inference.planner import ResourcePlanner
 from agent.inference.runtime import RuntimeRegistry
-from agent.inference.runtime_registry import (
-    ManagedRuntimeRegistry,
-    ManagedRuntimeRegistryError,
-    RuntimeRecord,
-)
 from agent.inference.runtime_manifest_loader import (
     TrustedRuntimePackageManifest,
     TrustedRuntimePackageManifestError,
@@ -42,15 +37,24 @@ from agent.inference.runtime_packages import (
     RuntimePackage,
     RuntimePackageManifest,
 )
+from agent.inference.runtime_registry import (
+    ManagedRuntimeRegistry,
+    ManagedRuntimeRegistryError,
+    RuntimeRecord,
+)
 from agent.inference.system_profiler import SystemProfiler
 
 __all__ = [
+    "DurableManifestReplayStore",
     "GGUFMetadata",
     "GGUFMetadataParser",
     "GGUFParseError",
     "GGUFPlanningResult",
     "GGUFPlanningService",
     "LlamaCppCliAdapter",
+    "ManagedRuntimeRegistry",
+    "ManagedRuntimeRegistryError",
+    "ManifestReplayState",
     "ModelFormat",
     "ModelInspection",
     "ModelInspector",
@@ -59,25 +63,21 @@ __all__ = [
     "ResourceEstimate",
     "ResourcePlanner",
     "RuntimeAdapterError",
-    "ManifestReplayState",
-    "DurableManifestReplayStore",
+    "RuntimeManifestError",
     "RuntimeManifestReplayStoreError",
+    "RuntimeManifestSignatureVerifier",
     "RuntimeManifestTrustStore",
     "RuntimeManifestTrustStoreError",
-    "RuntimeManifestSignatureVerifier",
     "RuntimeManifestVerificationError",
-    "VerifiedRuntimeManifest",
-    "RuntimeManifestError",
     "RuntimePackage",
     "RuntimePackageManifest",
-    "RuntimeRegistry",
-    "ManagedRuntimeRegistry",
-    "ManagedRuntimeRegistryError",
     "RuntimeRecord",
+    "RuntimeRegistry",
     "RuntimeResolution",
     "SystemProfile",
+    "SystemProfiler",
     "TrustedRuntimePackageManifest",
     "TrustedRuntimePackageManifestError",
     "TrustedRuntimePackageManifestLoader",
-    "SystemProfiler",
+    "VerifiedRuntimeManifest",
 ]
