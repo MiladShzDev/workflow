@@ -5,13 +5,13 @@ download packages, install runtimes, or change the inference runtime resolver.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime
 import json
 import os
-from pathlib import Path, PurePosixPath
 import re
 import tempfile
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path, PurePosixPath
 from threading import RLock
 from typing import Any
 
@@ -92,7 +92,7 @@ class RuntimeRecord:
         if not isinstance(self.installed_at, str) or not self.installed_at or len(self.installed_at) > 64:
             raise ManagedRuntimeRegistryError("invalid_runtime_installed_at")
         try:
-            parsed = datetime.fromisoformat(self.installed_at.replace("Z", "+00:00"))
+            parsed = datetime.fromisoformat(self.installed_at)
         except ValueError as exc:
             raise ManagedRuntimeRegistryError("invalid_runtime_installed_at") from exc
         if parsed.tzinfo is None or parsed.utcoffset() is None:
@@ -125,7 +125,7 @@ class RuntimeRecord:
         }
 
     @classmethod
-    def from_dict(cls, payload: Any) -> "RuntimeRecord":
+    def from_dict(cls, payload: Any) -> RuntimeRecord:
         fields = {
             "runtime_id", "version", "target", "package_sha256",
             "manifest_sequence", "manifest_sha256", "candidate_fingerprint",
