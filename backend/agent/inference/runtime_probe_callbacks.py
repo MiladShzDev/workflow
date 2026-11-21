@@ -12,11 +12,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 
+from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_probe_runner import (
     RuntimeProbeExecutionError,
     RuntimeProbeRunner,
 )
-from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
 
 
@@ -47,7 +47,7 @@ def runtime_probe_record_identity(
 class RuntimeProbePolicy:
     """Explicit release-owned command policy for one exact installed artifact."""
 
-    record_identity: tuple[str, str, object, str, int, str, str]
+    record_identity: tuple[str, str, PlatformTarget, str, int, str, str]
     health_arguments: tuple[str, ...]
     capability_arguments: tuple[str, ...]
     timeout_seconds: float
@@ -101,8 +101,7 @@ class RuntimeProbeCallbacks:
         self._runner = runner or RuntimeProbeRunner()
 
     def health_check(self, executable: Path) -> bool:
-        record, package_root, entrypoint, policy = self._resolve(executable)
-        del record
+        _record, package_root, entrypoint, policy = self._resolve(executable)
         result = self._runner.run(
             executable=entrypoint,
             arguments=policy.health_arguments,
