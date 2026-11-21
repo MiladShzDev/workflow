@@ -84,7 +84,11 @@ class TrustedRuntimeProbePolicyResolver:
 
     MAX_CACHED_POLICIES = 256
 
-    def __init__(self, *, policy_lookup: Callable[[RuntimeRecord], RuntimeProbePolicyContract | None]) -> None:
+    def __init__(
+        self,
+        *,
+        policy_lookup: Callable[[RuntimeRecord], RuntimeProbePolicyContract | None],
+    ) -> None:
         if not callable(policy_lookup):
             raise TypeError("trusted_runtime_probe_policy_lookup_required")
         self._policy_lookup = policy_lookup
