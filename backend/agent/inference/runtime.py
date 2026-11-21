@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path, PurePosixPath
+from typing import ClassVar
 
 from agent.inference.models import ModelFormat, ModelInspection, RuntimeResolution
 
@@ -10,7 +11,7 @@ from agent.inference.models import ModelFormat, ModelInspection, RuntimeResoluti
 class RuntimeRegistry:
     """Resolve an explicit executable or a validated updater-managed active runtime."""
 
-    SUPPORTED_PLATFORMS = {"windows", "darwin"}
+    SUPPORTED_PLATFORMS: ClassVar[set[str]] = {"windows", "darwin"}
 
     def __init__(
         self,
