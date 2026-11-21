@@ -1,6 +1,6 @@
-## 2026-11-21 — Batch 06: bounded runtime probe process runner (VALIDATION PENDING)
+## 2026-11-21 — Batch 06: bounded runtime probe process runner (FOCUSED LOCAL VALIDATION PASS)
 
-**Source committed; local validation has not yet been reported.** Added `backend/agent/inference/runtime_probe_runner.py` and focused tests in `backend/tests/test_runtime_probe_runner.py`.
+**Source committed; developer-reported local validation passed on 2026-11-21.** Added `backend/agent/inference/runtime_probe_runner.py` and focused tests in `backend/tests/test_runtime_probe_runner.py`.
 
 Scope: POSIX-only shell-free execution of an absolute executable contained in its package root; explicit non-inherited environment restricted to `HOME`, `LANG`, `LC_ALL`, `PATH`, and `TMPDIR`; argument/environment bounds; timeout capped at 30 seconds; per-stream output cap of 64 KiB enforced while reading; process concurrency capped at two; process-group termination on timeout/output overflow. Nonzero exit status is returned as structured evidence for the release-owned caller to interpret.
 
@@ -11,7 +11,7 @@ This runner is only an execution primitive. It does not define llama.cpp argumen
 - `.venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py tests/test_runtime_probe_runner.py`
 - `.venv/bin/ruff check agent/inference/runtime_probe_runner.py tests/test_runtime_probe_runner.py`
 
-**Status: PENDING.** No test, compileall or Ruff PASS is claimed until the developer reports the actual output.
+**Status: PASS — focused slice only.** Developer-reported evidence: `9 passed in 1.75s`; targeted `compileall` completed without errors; Ruff returned `All checks passed!`. This validates only `test_runtime_probe_runner.py` and the two named source files, not the full Batch 06 or production readiness.
 
 Source commits: runner `59ccdd9d82cba92f128348e1c4a23235d5260265`, process-group cleanup `b5314176a19293e222034e0e40578b4297b30036`, environment allowlist `68d71a11457bc9bdb1da24cc390ef5ddfeca59c9`, nonblocking pipe handling `3d02d4100ddc78b7c8f789e6aa194b0cdf46cbf1`, invalid-Unicode validation `96f647ad94f753c4ef05a460669dfb657ec83519`; tests `0bf5ac214da676eba70323b034013df4b48dbe6`, import cleanup `b37a0b979b203015cd3d70d12d283cd6794050a6`, invalid-Unicode regressions `be6c9f46da892ee458d6a49f7d8951b35c820ee9`; NUL-byte validation correction `f295a596beaedaab5c5d8ead1ecb805f35544e89`.
 
