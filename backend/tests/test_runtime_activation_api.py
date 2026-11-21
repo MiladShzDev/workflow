@@ -43,6 +43,7 @@ class RuntimeActivationApiTests(unittest.TestCase):
         self.controller = FakeActivationController()
         self.app.state.runtime_activation_controller = self.controller
         self.app.state.runtime_activation_recovery_error = None
+        self.app.state.runtime_activation_recovery_status = "active"
         self.client = TestClient(self.app)
 
     def test_main_app_registers_activation_lifecycle_routes(self):
@@ -149,6 +150,30 @@ class RuntimeActivationApiTests(unittest.TestCase):
             response.json()["detail"]["code"],
             "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE",
         )
+
+    def test_uncompleted_startup_recovery_blocks_all_lifecycle_operations(self):
+        for recovery_status in (None, "not_configured", "not_run", "failed"):
+            with self.subTest(recovery_status=recovery_status):
+                self.app.state.runtime_activation_recovery_error = None
+                self.app.state.runtime_activation_recovery_status = recovery_status
+
+                responses = (
+                    self.client.get("/api/v1/native-inference/runtime-activation/status"),
+                    self.client.post(
+                        "/api/v1/native-inference/runtime-activation/activate",
+                        json={"runtime_id": "runtime.test", "version": "1.2.3"},
+                    ),
+                    self.client.post("/api/v1/native-inference/runtime-activation/rollback"),
+                )
+
+                for response in responses:
+                    self.assertEqual(response.status_code, 503)
+                    self.assertEqual(
+                        response.json()["detail"]["code"],
+                        "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE",
+                    )
+                self.assertEqual(self.controller.activate_calls, [])
+                self.assertEqual(self.controller.rollback_calls, 0)
 
     def test_controller_response_with_private_paths_is_rejected(self):
         self.controller.status = lambda: {
