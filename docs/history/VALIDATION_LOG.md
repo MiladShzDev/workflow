@@ -1,3 +1,20 @@
+## 2026-11-21 — Batch 06: bounded runtime probe process runner (VALIDATION PENDING)
+
+**Source committed; local validation has not yet been reported.** Added `backend/agent/inference/runtime_probe_runner.py` and focused tests in `backend/tests/test_runtime_probe_runner.py`.
+
+Scope: POSIX-only shell-free execution of an absolute executable contained in its package root; explicit non-inherited environment restricted to `HOME`, `LANG`, `LC_ALL`, `PATH`, and `TMPDIR`; argument/environment bounds; timeout capped at 30 seconds; per-stream output cap of 64 KiB enforced while reading; process concurrency capped at two; process-group termination on timeout/output overflow. Nonzero exit status is returned as structured evidence for the release-owned caller to interpret.
+
+This runner is only an execution primitive. It does not define llama.cpp arguments, capability semantics, a default probe policy, Windows process supervision, OS sandboxing, CPU/memory quotas, release trust configuration, or inference routing. It is not yet wired as the default activation callback.
+
+**Required local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_probe_runner.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py tests/test_runtime_probe_runner.py`
+- `.venv/bin/ruff check agent/inference/runtime_probe_runner.py tests/test_runtime_probe_runner.py`
+
+**Status: PENDING.** No test, compileall or Ruff PASS is claimed until the developer reports the actual output.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: installer and activation publication serialization (FOCUSED LOCAL VALIDATION PASS)
 
 **Final developer-reported local validation: PASS.** The focused suite completed with **73 passed, 11 subtests passed in 1.86s**. Targeted compileall completed without errors. Targeted Ruff returned **All checks passed!** after the final import-spacing correction.
