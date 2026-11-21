@@ -1,3 +1,19 @@
+## ADR-097 addendum — ownership-marked abandoned staging recovery (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** The installer lock serializes cooperating install lifecycles, but a process crash during extraction can leave private temporary directories under `.staging`.
+
+**Decision:** While holding `.managed-runtime-install.lock`, recover only direct-child staging directories with a regular, single-link adjacent `.owner` sidecar containing the exact MYAGENT ownership marker. Preserve unmarked directories, malformed/unknown markers, symlinks and unrelated entries. Remove the ownership sidecar during normal cleanup as well as recovery.
+
+**Rationale:** The install lock proves no cooperating installer currently owns a marked staging directory. Exact ownership evidence prevents broad cleanup from deleting user or external-owner data.
+
+**Consequences:** A crash between temporary-directory creation and marker creation intentionally leaves an unmarked orphan. A crash after final-directory rename but before registry publication is not reconciled by this slice and remains a separate commit-recovery gap. Recovery runs only on a subsequent explicit install; no startup filesystem sweep is added.
+
+**Validation:** Focused installer regression suite, targeted compileall and Ruff are pending developer-local execution. See `docs/history/VALIDATION_LOG.md`.
+
+**Status:** Source committed; focused local validation pending. This is not full Batch 06 or packaged acceptance.
+
+---
+
 ## ADR-100 — Signed-manifest runtime probe policy and activation composition (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 **Context:** ADR-099 defined artifact-bound probe callbacks but left policy provisioning to an external release bootstrap. The v2 manifest already provides a signed, replay-checked package contract and exact artifact identity. Keeping the probe command policy outside that trust boundary would leave the main activation integration incomplete.
@@ -68,13 +84,13 @@
 
 The installer uses a dedicated advisory lock across download, extraction and staging, then acquires the shared managed-runtime transaction lock for final immutable package publication and registry commit. This preserves the rule that network transfer does not block activation while serializing cooperating MYAGENT installer/activation/registry writers at the commit boundary. Recursive same-thread installation is rejected. The focused local validation passed (**73 tests, 11 subtests; compileall; Ruff**). External writers and interrupted-install crash recovery remain outside this decision's guarantee.
 
-### ADR-097 addendum — installer and activation publication lock domains (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+### ADR-097 addendum — installer and activation publication lock domains (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 **Decision:** Serialize cooperating installer lifecycles with a dedicated application-state-root `.managed-runtime-install.lock`; reject recursive same-thread installer entry. Do not hold the activation transaction lock during network download or extraction. Acquire the existing `.managed-runtime.lock` only for final immutable package-directory publication, registry reconciliation, atomic inactive inventory publication, and failure cleanup. Keep caller-supplied progress/checkpoint callbacks outside the transaction lock.
 
 **Rationale:** Shared candidate-bound partial archives and sidecars must not be mutated by concurrent installers, while long network transfers must not block runtime activation, rollback, recovery or status. A second shared commit lock is required so directory publication and registry visibility remain one serialized transaction relative to activation and registry writers.
 
-**Consequences:** Lock order is install lock then runtime transaction lock. The locks are advisory and protect only cooperating MYAGENT processes; arbitrary external writers remain outside the guarantee. This does not add crash recovery for interrupted extraction/commit. Source commits and local validation status are in `docs/history/VALIDATION_LOG.md`; focused local pytest, compileall and Ruff are pending.
+**Consequences:** Lock order is install lock then runtime transaction lock. The locks are advisory and protect only cooperating MYAGENT processes; arbitrary external writers remain outside the guarantee. The separate ownership-marked staging recovery addendum above handles abandoned marked extraction trees only; marker-creation and final-directory/registry commit crash windows remain open. The lock-domain focused local validation is PASS; staging recovery validation remains pending.
 
 ---
 ### ADR-097 addendum — cooperating-process activation serialization (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
