@@ -1,3 +1,26 @@
+## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (VALIDATION PENDING)
+
+**Source scope:** registry-backed activation manager, package health/capability probe boundary, atomic active pointer, durable last-known-good snapshot, explicit rollback and pointer/registry recovery.
+
+**Committed source:**
+- `backend/agent/inference/runtime_activation.py`
+- `backend/tests/test_runtime_activation.py`
+- `backend/agent/inference/__init__.py`
+- Contract: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; ADR-097.
+
+**Required local validation (run from `backend/` after syncing latest `main`):**
+```bash
+.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_manifest_v2_update.py tests/test_runtime_registry.py
+.venv/bin/python -m compileall -q agent/inference/runtime_activation.py agent/inference/runtime_registry.py tests/test_runtime_activation.py
+.venv/bin/ruff check agent/inference/runtime_activation.py agent/inference/runtime_registry.py agent/inference/__init__.py tests/test_runtime_activation.py
+```
+
+**Result:** PENDING — no local execution evidence has been supplied. No PASS is claimed.
+
+**Known integration boundary:** production release-owned health/capability probes, API/Desktop activation wiring, startup recovery invocation, packaged platform tests and real inference smoke generation remain open. Batch 05 trust/replay provisioning remains an independent release gate.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (FOCUSED LOCAL AUTOMATED VALIDATION PASS; PACKAGED ACCEPTANCE PENDING)
 
 **Source scope:** resumable HTTPS downloader, artifact integrity verification, bounded secure archive extraction, dependency-first installer, atomic inactive registry publication, approval-to-install Backend flow, and Desktop install-result handling. Source implementation and hardening commits are recorded in the Batch 05 changelog entry and preceding history.
