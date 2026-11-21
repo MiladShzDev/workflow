@@ -49,6 +49,14 @@ class InstalledRuntimeClosureResolver:
         self._target = target
         self._candidate_lookup = candidate_lookup
 
+    @staticmethod
+    def _is_sha256(value: object) -> bool:
+        return (
+            isinstance(value, str)
+            and len(value) == 64
+            and all(character in "0123456789abcdef" for character in value)
+        )
+
     def resolve(self, runtime_id: str, version: str) -> ResolvedRuntimeActivation:
         if (
             not isinstance(runtime_id, str)
@@ -71,8 +79,14 @@ class InstalledRuntimeClosureResolver:
                 self._target.backend,
                 self._target.abi,
             )
-            or not candidate.dependency_closure
+            or not isinstance(candidate.dependency_closure, tuple)
+            or not 1 <= len(candidate.dependency_closure) <= 256
             or candidate.dependency_closure[-1] != candidate.package
+            or isinstance(candidate.manifest_sequence, bool)
+            or not isinstance(candidate.manifest_sequence, int)
+            or candidate.manifest_sequence < 1
+            or not self._is_sha256(candidate.manifest_sha256)
+            or not self._is_sha256(candidate.candidate_fingerprint)
         ):
             raise RuntimeActivationError("runtime_trusted_candidate_mismatch")
 
@@ -97,8 +111,9 @@ class InstalledRuntimeClosureResolver:
                 or package_id in seen_runtime_ids
                 or not isinstance(package_version, str)
                 or not package_version
-                or not isinstance(digest, str)
+                or not self._is_sha256(digest)
                 or not isinstance(entrypoint_path, str)
+                or not entrypoint_path
                 or not isinstance(capabilities, tuple)
                 or any(not isinstance(item, str) or not item for item in capabilities)
                 or len(set(capabilities)) != len(capabilities)
@@ -122,7 +137,11 @@ class InstalledRuntimeClosureResolver:
             records.append(matches[0])
             required_capabilities[package_id] = capabilities
 
-        if records[-1].runtime_id != runtime_id or records[-1].version != version:
+        if (
+            records[-1].runtime_id != runtime_id
+            or records[-1].version != version
+            or len({record.package_directory for record in records}) != len(records)
+        ):
             raise RuntimeActivationError("runtime_activation_root_mismatch")
         return ResolvedRuntimeActivation(
             records=tuple(records),
