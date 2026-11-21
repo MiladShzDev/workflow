@@ -597,3 +597,11 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Bounded stdout/stderr reader threads preserve the 64 KiB per-stream limit and timeout contract. Remaining descendants are terminated after the primary process exits so inherited pipe handles cannot hold the probe open.
 - Added cross-platform dispatch coverage and Windows-only integration tests for normal output, timeout, output overflow and descendant cleanup. No OS sandbox or CPU/memory quota is claimed.
 - Source, test, ADR and contract commits plus required local commands are recorded in `docs/history/VALIDATION_LOG.md`. Local validation is pending; Windows-native integration still requires a Windows host.
+
+
+## 2026-11-21 — Windows runtime probe supervision: validation-driven corrections
+
+- Corrected the Windows dispatch regression so it patches the already imported Windows supervisor rather than resolving a lazy module path while the shared os.name value is patched.
+- Corrected the Windows runner lazy-import formatting, Windows module import ordering, and process cleanup conditional.
+- Source commits: e637da66ae88f0233ece2e4b3556948c6b41e2b9, 1529044c0cc17df1afae2c728d0c844886cbf328, d92186acdfaaf32a08d8b0ff32dec77a07ac669a, daf1a221996b911fe4cb2453c3f5f122448a7dbb.
+- Corrected local validation remains pending; see docs/history/VALIDATION_LOG.md.
