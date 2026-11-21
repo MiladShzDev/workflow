@@ -34,7 +34,6 @@ from agent.inference.runtime_manifest_v2_update import (
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import ManagedRuntimeRegistry
 
-
 TARGET = ("darwin", "arm64", "cpu", "macos-arm64")
 
 
