@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -11,7 +12,7 @@ from agent.inference.runtime_consent_workflow import (
     RuntimeConsentReview,
 )
 from api.local_client_auth import require_local_desktop_client
-from api.runtime_consent import router
+from api.runtime_consent import RuntimeConsentSessionManager, router
 
 
 def make_review(*, fingerprint="a" * 64, version="1.2.3", installed_version=None):
@@ -83,6 +84,13 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertIn("/api/v1/native-inference/runtime-consent/decisions", paths)
         self.assertNotIn("/api/v1/native-inference/runtime-catalog/check", paths)
         self.assertNotIn("/api/v1/native-inference/runtime/install", paths)
+
+    def test_review_session_expires_after_fifteen_minutes(self):
+        manager = RuntimeConsentSessionManager()
+        review = make_review()
+        review_id = manager.create((review,))[0]["review_id"]
+        manager._sessions[review_id].expires_at = datetime.now(UTC) - timedelta(seconds=1)
+        self.assertIsNone(manager.take(review_id))
 
     def test_review_requires_provider_and_returns_only_non_installing_candidate(self):
         review_id = self.review_id()
