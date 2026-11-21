@@ -1,3 +1,13 @@
+
+
+## 2026-11-20 — UMRMP Batch 01: Managed Runtime Registry & Data Model (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a typed, persistent inventory of installed runtime versions, separate from the existing inference-time executable resolver. Runtime identity includes OS, architecture, backend and ABI and is bound to package/manifest/candidate digests.
+- The inventory is non-provisioning and metadata-only: it stores safe relative package/entrypoint paths, enforces one active metadata record per runtime/target, and does not download, install, execute or alter the active runtime pointer.
+- No startup, inference, API or Desktop wiring is included. Runtime acquisition remains governed by the existing consent/trust blockers.
+- See ADR-092, `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md` and `docs/protocols/RUNTIME_REGISTRY_CONTRACT.md`.
+- Focused Backend tests, compileall and Ruff are **PENDING**. No validation PASS is claimed; commands are in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-20 — Inline Chat message editing and regeneration (FOCUSED AUTOMATED VALIDATION PASS)
 
 - Copy is available under user and assistant text. User messages can be edited in place using an inline editor, without using the Composer.
