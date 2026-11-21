@@ -86,6 +86,18 @@ class RuntimeConsentDecisionStoreTests(unittest.TestCase):
         self.assertEqual(decision.action, "review_required")
         self.assertFalse(self.store.path.exists())
 
+    def test_candidate_removed_from_current_catalog_requires_new_review(self):
+        candidate = review()
+        decision = self.store.decide(
+            reviewed=candidate,
+            current=None,
+            submitted_identity=candidate.identity,
+            action="approve",
+            now=self.now,
+        )
+        self.assertEqual(decision.action, "review_required")
+        self.assertFalse(self.store.path.exists())
+
     def test_decline_and_defer_are_explicit_non_approval_decisions(self):
         declined = self.decide("decline")
         deferred = self.decide("defer")
