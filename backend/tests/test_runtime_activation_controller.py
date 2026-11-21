@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import threading
 import unittest
@@ -188,6 +189,14 @@ class RuntimeActivationControllerTests(unittest.TestCase):
     def test_controller_rejects_unconfigured_runtime_id(self):
         with self.assertRaisesRegex(RuntimeActivationError, "runtime_activation_id_not_supported"):
             self.controller.activate(runtime_id="other-runtime", version="2.0.0")
+
+    def test_rollback_availability_rejects_boolean_snapshot_schema(self):
+        self.controller.activate(runtime_id="llama.cpp-cli", version="2.0.0")
+        backup = json.loads(self.manager.backup_path.read_text())
+        backup["schema_version"] = True
+        self.manager.backup_path.write_text(json.dumps(backup))
+
+        self.assertFalse(self.controller.status()["rollback_available"])
 
     def test_controller_deactivates_when_no_last_known_good_exists(self):
         self.controller.activate(runtime_id="llama.cpp-cli", version="2.0.0")
