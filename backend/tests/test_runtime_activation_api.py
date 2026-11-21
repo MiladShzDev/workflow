@@ -140,6 +140,16 @@ class RuntimeActivationApiTests(unittest.TestCase):
             "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE",
         )
 
+    def test_invalid_startup_recovery_result_blocks_lifecycle_operations(self):
+        self.app.state.runtime_activation_recovery_error = "recovery_result_invalid"
+        self.app.state.runtime_activation_recovery_status = "failed"
+        response = self.client.get("/api/v1/native-inference/runtime-activation/status")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE",
+        )
+
     def test_controller_response_with_private_paths_is_rejected(self):
         self.controller.status = lambda: {
             "active_runtime": None,
