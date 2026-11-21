@@ -141,11 +141,12 @@ class RuntimeManifestV2Installer:
                 checkpoint(event)
 
         download_root = self.app_state_root / "runtime-downloads"
-        if download_root.is_symlink():
+        if download_root.is_symlink() or (download_root.exists() and not download_root.is_dir()):
             raise RuntimeV2InstallError("runtime_download_root_symlink_rejected")
-        download_root.mkdir(mode=0o700, exist_ok=True)
-        if os.name != "nt":
-            os.chmod(download_root, 0o700)
+        if not download_root.exists():
+            download_root.mkdir(mode=0o700)
+        elif os.name != "nt" and download_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_download_root_permissions_rejected")
 
         archives: list[tuple[object, Path]] = []
         emit("downloading", 0, len(closure))
@@ -177,20 +178,20 @@ class RuntimeManifestV2Installer:
             archives.append((package, archive_path))
             emit("downloading", index, len(closure), package)
 
-        self.runtime_root.mkdir(mode=0o700, parents=False, exist_ok=True)
-        if self.runtime_root.is_symlink() or not self.runtime_root.is_dir():
+        if self.runtime_root.is_symlink() or (self.runtime_root.exists() and not self.runtime_root.is_dir()):
             raise RuntimeV2InstallError("runtime_install_root_unsafe")
-        if os.name != "nt":
-            os.chmod(self.runtime_root, 0o700)
-            if self.runtime_root.stat().st_mode & (stat.S_IWGRP | stat.S_IWOTH):
-                raise RuntimeV2InstallError("runtime_install_root_permissions_rejected")
+        if self.runtime_root.exists() and os.name != "nt" and self.runtime_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_install_root_permissions_rejected")
+        if not self.runtime_root.exists():
+            self.runtime_root.mkdir(mode=0o700, parents=False)
 
         staging_root = self.runtime_root / ".staging"
-        if staging_root.is_symlink():
+        if staging_root.is_symlink() or (staging_root.exists() and not staging_root.is_dir()):
             raise RuntimeV2InstallError("runtime_staging_root_symlink_rejected")
-        staging_root.mkdir(mode=0o700, exist_ok=True)
-        if os.name != "nt":
-            os.chmod(staging_root, 0o700)
+        if not staging_root.exists():
+            staging_root.mkdir(mode=0o700)
+        elif os.name != "nt" and staging_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_staging_root_permissions_rejected")
         helper = RuntimeManifestV2UpdateCoordinator(
             install_root=self.runtime_root,
             runtime_id=current.runtime_id,
@@ -265,7 +266,11 @@ class RuntimeManifestV2Installer:
                     to_register.append(expected)
             if to_register:
                 registry.register_many(to_register)
-            emit("complete", len(staged), len(staged))
+            try:
+                emit("complete", len(staged), len(staged))
+            except Exception:
+                # Inventory commit is durable; observer failure cannot roll it back.
+                pass
             return tuple(registry.get(item.runtime_id, item.version, target) for item in closure)
         except RuntimeV2InstallError:
             self._cleanup(staging_root, committed)
