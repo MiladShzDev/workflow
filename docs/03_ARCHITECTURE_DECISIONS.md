@@ -1,3 +1,9 @@
+### ADR-097 addendum — cooperating-process activation serialization (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The original single-Backend-process assumption is narrowed: managed-runtime registry mutations and activation lifecycle transactions now coordinate through one advisory lock file under the existing application state root. POSIX uses `flock`; Windows uses a byte-range file lock. The same lock covers registry read-modify-write mutations and activation/rollback/recovery pointer-plus-registry transactions; controller status takes it for a consistent snapshot. The lock is reentrant within a thread and is not provisioned by read-only registry operations.
+
+This protects only cooperating MYAGENT processes. External processes that modify registry or activation files without taking the lock remain outside the guarantee. It does not certify package-directory immutability or release-owned probe safety. Source commits and pending local validation are recorded in `docs/history/VALIDATION_LOG.md`.
+
 ### ADR-097 addendum — bounded capability evidence (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 The activation manager enforces the v2 manifest's 64-capability maximum and identifier grammar for probe output and required-capability inputs, rejecting malformed or duplicate required IDs before pointer commit. Focused user-reported validation passed: 60 tests + 11 subtests, targeted compileall without errors, and targeted Ruff (`All checks passed!`). This is a validation boundary only; release-owned probe implementation, execution deadline and process isolation remain unresolved. No CLI invocation semantics are inferred.
