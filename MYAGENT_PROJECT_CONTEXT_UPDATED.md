@@ -1,10 +1,20 @@
-## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 04: User Consent & Approval Workflow (CLOSED; ANALYZER DEBT ACCEPTED)
+
+- Added candidate-bound Approve/Decline/Defer workflow, authenticated review/decision API, signed-manifest/replay revalidation, bounded one-time approvals and explicit update confirmation.
+- User-reported local validation: Backend **142/142 tests PASS**, compileall PASS, Ruff PASS; Desktop service tests **83/83 PASS**, formatter verification **0 changed files**, macOS Runner **10/10 PASS**.
+- Scoped Flutter analyzer exited 1 with **2 unused-field warnings** and **49 info lints**; this known analyzer debt is accepted and documented, not reported as PASS.
+- Consent remains approval-only. No download/install/activation/health-check/rollback is enabled. Packaged candidate review remains fail-closed until release trust configuration and the existing replay checkpoint are provisioned.
+- Contract: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; decision: ADR-095; validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (VALIDATED)
 
 - Added `TrustedRuntimeCatalogResolver` over trust-verified Runtime Manifest v2 objects. It performs exact target, app-version and capability matching; pins exact package versions; and resolves required dependencies in dependency-first order, validating each dependency's app-version and capability requirements.
 - Candidate fingerprints bind signed manifest sequence/digest and package artifact, entrypoint, resource, dependency, capability, license and provenance metadata. Incomplete review metadata remains visible but not review-ready.
 - The resolver is pure/read-only. No trust roots, replay provisioning, consent, API/Desktop wiring, download, install, activation, health-check or runtime execution is enabled.
 - Contract: `docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md`; decision: ADR-094.
-- Local validation is pending. Exact commands and evidence status: `docs/history/VALIDATION_LOG.md`.
+- User-reported local validation: **44/44 focused tests PASS**, compileall PASS and Ruff PASS. Exact commands and evidence: `docs/history/VALIDATION_LOG.md`.
 
 ---
 
