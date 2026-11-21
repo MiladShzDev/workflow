@@ -23,7 +23,7 @@ Every result is pinned to the exact signed package version. No latest-version se
 
 For each eligible root package, resolve required dependencies by exact runtime ID, semantic version and target. Return dependency-first order and include the root package last.
 
-Optional dependencies are not part of the required closure. Missing dependencies, version mismatches, duplicate identities, ambiguous roots, and cycles reject that candidate. A rejected candidate is represented by a stable reason code; no partial closure is returned.
+Optional dependencies are not part of the required closure. Every required dependency must also independently satisfy the exact target, minimum application version and required capability set. Missing dependencies, version mismatches, incompatible dependency requirements, duplicate identities, ambiguous roots, and cycles reject that candidate. A rejected candidate is represented by a stable reason code; no partial closure is returned.
 
 ## 4. Candidate fingerprint
 
