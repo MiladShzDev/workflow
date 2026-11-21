@@ -4,7 +4,7 @@
 - On the next explicit install, under the established install-lock then runtime-transaction-lock order, exact registry matches retain the directory and clear the marker; marked directories with no registry identity/path reference are removed as interrupted pre-publication orphans. Conflicting references fail closed; unknown/malformed markers, symlinks and unmarked entries are preserved.
 - Marker cleanup after atomic registry publication is best-effort and recoverable on a later explicit install. No startup sweep or active-state mutation is introduced.
 - Added crash-window regressions for interruption after rename/before registry publication, interruption after registry publication, post-commit activation, and unknown-marker preservation.
-- Source commit: c10198d48c301e5859dea2c8f433179b6d98318d; test commit: 5a6304525a98508e4ffd3264cddc7878c6fc8de4. Focused local pytest, compileall and Ruff remain pending; see docs/history/VALIDATION_LOG.md.
+- Source commits: c10198d48c301e5859dea2c8f433179b6d98318d, 58726743426e232716521397b3b66feeee13b41f; test commits: 5a6304525a98508e4ffd3264cddc7878c6fc8de4, f50acf9fa2b38149598142df7c6c0f76d6f7a767, 2915cbdafe9febb12726231fd1b9236e032d117c. Focused local pytest, compileall and Ruff remain pending; see docs/history/VALIDATION_LOG.md.
 - The staging-directory/adjacent-marker creation window, power-loss durability, external writers, managed inference routing and packaged production acceptance remain open. Batch 06 is not complete.
 
 ---
