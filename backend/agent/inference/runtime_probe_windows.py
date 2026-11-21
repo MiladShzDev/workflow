@@ -345,6 +345,8 @@ class WindowsJobProcessRunner:
                     raise RuntimeProbeExecutionError(
                         "runtime_probe_process_cleanup_failed"
                     )
+            if read_failure.is_set():
+                raise RuntimeProbeExecutionError("runtime_probe_output_read_failed")
 
             exit_code = wintypes.DWORD()
             if not kernel32.GetExitCodeProcess(
@@ -367,6 +369,10 @@ class WindowsJobProcessRunner:
                     kernel32.TerminateProcess(handles["process"], 1)
                     kernel32.WaitForSingleObject(handles["process"], 2000)
                 self._close_handle(kernel32, handles["job"])
+                if process_started and job_assigned and handles["process"]:
+                    if kernel32.WaitForSingleObject(handles["process"], 2000) != _WAIT_OBJECT_0:
+                        kernel32.TerminateProcess(handles["process"], 1)
+                        kernel32.WaitForSingleObject(handles["process"], 2000)
             elif process_started and handles["process"]:
                 kernel32.TerminateProcess(handles["process"], 1)
                 kernel32.WaitForSingleObject(handles["process"], 2000)
