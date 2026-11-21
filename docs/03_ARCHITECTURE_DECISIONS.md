@@ -1,3 +1,27 @@
+## ADR-097 — Registry-backed runtime activation with durable last-known-good recovery (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Status:** Source committed on `main`; focused developer-local validation pending.
+
+**Context:** Batch 05 deliberately publishes verified dependency closures as inactive registry records. The pre-existing v2 updater contains an older injected health-check/active-pointer primitive but does not coordinate the current ManagedRuntimeRegistry, a durable last-known-good snapshot, registry reconciliation after interruption, or an explicit recovery operation.
+
+**Decision:**
+1. Introduce one explicit `RuntimeActivationManager` over the current managed runtime registry and managed runtime root; do not create another install or inference registry.
+2. Activation accepts only the complete installed `RuntimeRecord` dependency closure. Every package path is re-resolved beneath the managed root and every entrypoint must be a regular executable file.
+3. Require both an explicit health-check callback and a capability-probe callback for every package. The required capability-ID set is supplied by reviewed composition policy; unknown or missing evidence fails closed. The generic manager does not guess CLI flags or platform behavior.
+4. Persist the previous active-pointer document atomically before replacing `active-runtime.json`. The pointer replacement is the activation commit point; registry active flags are reconciled afterward.
+5. On registry reconciliation failure, restore the prior pointer and reconcile the registry back to the prior pointer.
+6. Explicit rollback and recovery validate the saved/current pointer against registry identity and rerun health/capability checks before retaining or restoring it. If no valid last-known-good pointer exists, recovery deactivates rather than selecting an arbitrary installed version.
+7. Activation, rollback and recovery never delete immutable installed version directories. Recovery is explicit and does not fetch manifests, provision trust/replay state, download or install packages.
+8. The current manager assumes the existing single-Backend-process lifecycle. Cross-process activation locking is not claimed.
+
+**Rationale:** The active pointer is the single activation commit point. A durable pre-commit snapshot makes pointer restoration deterministic, while explicit registry reconciliation repairs the two-file consistency window after a process interruption. Runtime-specific probes remain a release-owned boundary rather than embedding guessed command-line semantics in the generic lifecycle layer.
+
+**Consequences:** The new domain API and focused regression tests are source committed. Production activation is not enabled: release-owned health/capability probe composition, activation API/Desktop wiring, startup recovery invocation, packaged platform validation and real inference smoke tests remain open. This decision does not override the Batch 05 trust/replay release gates.
+
+**Contract:** `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`.
+
+---
+
 ## ADR-096 — Candidate-bound runtime package installation remains inactive until Batch 06 (2026-11-21; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 **Status:** Implemented on `main`; developer-local validation pending. Production acquisition remains fail-closed until release trust configuration and the existing replay checkpoint are provisioned.
