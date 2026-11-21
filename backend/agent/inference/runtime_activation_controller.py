@@ -35,7 +35,6 @@ class InstalledRuntimeClosureResolver:
     def __init__(
         self,
         *,
-        registry: ManagedRuntimeRegistry,
         target: PlatformTarget,
         candidate_lookup: Callable[[str, str], RuntimeCatalogCandidate | None],
     ) -> None:
@@ -45,9 +44,13 @@ class InstalledRuntimeClosureResolver:
             raise TypeError("runtime_target_required")
         if not callable(candidate_lookup):
             raise TypeError("trusted_candidate_lookup_required")
-        self._registry = registry
+        self._registry = manager.registry
         self._target = target
         self._candidate_lookup = candidate_lookup
+
+    @property
+    def registry(self) -> ManagedRuntimeRegistry:
+        return self._registry
 
     @staticmethod
     def _is_sha256(value: object) -> bool:
@@ -165,11 +168,9 @@ class RuntimeActivationController:
     ) -> None:
         if not isinstance(manager, RuntimeActivationManager):
             raise TypeError("runtime_activation_manager_required")
-        if not isinstance(registry, ManagedRuntimeRegistry):
-            raise TypeError("managed_runtime_registry_required")
         if not isinstance(target, PlatformTarget):
             raise TypeError("runtime_target_required")
-        if manager.registry._root != registry._root:
+        if closure_resolver.registry is not manager.registry:
             raise ValueError("runtime_activation_registry_mismatch")
         if not isinstance(primary_runtime_id, str) or not primary_runtime_id.strip():
             raise ValueError("primary_runtime_id_required")
