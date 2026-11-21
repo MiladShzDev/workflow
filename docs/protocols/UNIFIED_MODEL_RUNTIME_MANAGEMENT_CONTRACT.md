@@ -3,7 +3,7 @@
 - Added an activation-facing exact candidate lookup method to `RuntimeConsentCandidateProvider`; it reuses the current signed-manifest, trust-store, replay-checkpoint, host-target and catalog resolver path used for consent review.
 - Lookup is exact by runtime ID/version and rejects incomplete review metadata. Missing release configuration, absent/corrupt replay checkpoint, manifest verification errors and missing candidates fail closed.
 - Replay state is never provisioned by the adapter. Startup remains network-free, `main.py` still does not inject an activation controller, and reviewed non-shell health/capability probes remain a separate release gate.
-- Source commits: `6ca496acbac1372afe73b11d0a28d58e56709c5f`, Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`, `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
+- Source commits: `6ca496acbac1372afe73b11d0a28d58e56709c5f`, Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`, import ordering `9ddfb12819437d163eb7bd237629973d41b549e3`, `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
 - Focused local validation pending; see `docs/history/VALIDATION_LOG.md`.
 
 ---
