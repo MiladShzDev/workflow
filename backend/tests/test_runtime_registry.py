@@ -43,11 +43,14 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
 
     def test_construction_is_read_only_and_does_not_provision_registry(self):
         self.assertFalse((self.root / self.registry.FILE_NAME).exists())
+        self.assertFalse((self.root / ".managed-runtime.lock").exists())
         self.assertEqual(self.registry.list(), [])
         self.assertFalse((self.root / self.registry.FILE_NAME).exists())
+        self.assertFalse((self.root / ".managed-runtime.lock").exists())
 
     def test_register_persists_exact_identity_without_absolute_paths(self):
         self.assertEqual(self.registry.register(self.record), self.record)
+        self.assertTrue((self.root / ".managed-runtime.lock").is_file())
         payload = json.loads((self.root / self.registry.FILE_NAME).read_text())
         self.assertEqual(payload["schema_version"], 1)
         self.assertEqual(payload["runtimes"], [self.record.to_dict()])
