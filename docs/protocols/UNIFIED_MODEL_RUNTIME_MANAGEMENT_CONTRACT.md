@@ -1,6 +1,6 @@
 # Unified Model Runtime Management & Provisioning Contract (UMRMP)
 
-**Status:** Batch 01 source committed; local validation pending. Runtime acquisition remains governed by the existing consent contract and must remain fail-closed.
+**Status:** Batch 01 source committed and developer-validated; Batch 02 source committed with local validation pending. Runtime acquisition remains governed by the existing consent contract and must remain fail-closed.
 
 ## Purpose
 
@@ -49,6 +49,19 @@ Startup must not initiate network access, provision registry state, download, or
 8. **Batch 08 — Model Runtime Integration & End-to-End Acceptance:** connect model workflows to the shared runtime lifecycle and validate packaged end-to-end behavior.
 
 Batches are sequential. A later batch must not bypass the contracts and acceptance gates of an earlier batch.
+
+## Batch 02 implementation boundary
+
+Implemented source:
+- `backend/agent/inference/model_runtime_compatibility.py`: engine-neutral `ModelRuntimeInspector`, immutable capability requirements, declarative runtime capability profiles, exact-target `RuntimeCompatibilityResolver`, and explicit unsupported/result states.
+- `backend/tests/test_model_runtime_compatibility.py`: focused inspection, unsupported-state, capability and platform/ABI matching tests.
+- `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`: normative inspection and compatibility contract.
+
+The initial inspector consumes only the existing approved-root GGUF parser. It requires an explicit task; task is never inferred from architecture or filenames. Safetensors and ONNX remain recognized-but-unsupported because no bounded metadata parser is integrated for them. Runtime profiles are injected declarative inputs; no runtime-specific adapter/catalog is selected or claimed compatible by default.
+
+Matching requires exact OS, architecture, backend and ABI equality, plus format, architecture, task and every required capability. The resolver returns all matching profiles and rejection reason codes; it does not select a runtime version, inspect installed inventory, activate, or execute anything. No API, Desktop, startup, inference dispatch or acquisition wiring is included.
+
+Focused developer-local validation is pending; see `docs/history/VALIDATION_LOG.md`.
 
 ## Batch 01 implementation boundary
 
