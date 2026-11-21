@@ -106,6 +106,65 @@ class RuntimeConsentCandidateProvider:
                     "runtime_candidate_review_unavailable"
                 ) from exc
 
+    def resolve_trusted_probe_policy(self, record):
+        """Resolve signed probe policy for one exact installed artifact identity.
+
+        The policy is read only from a fresh trust-verified v2 manifest. The
+        manifest sequence/digest and candidate fingerprint must match the
+        installed record, including when the record is a dependency package.
+        """
+        required = (
+            "runtime_id", "version", "target", "package_sha256",
+            "manifest_sequence", "manifest_sha256", "candidate_fingerprint",
+            "entrypoint",
+        )
+        if any(not hasattr(record, field) for field in required):
+            raise RuntimeConsentCandidateProviderError("runtime_probe_record_invalid")
+        target = (
+            record.target.os_name,
+            record.target.architecture,
+            record.target.backend,
+            record.target.abi,
+        )
+        with self._lock:
+            try:
+                _manifest, detected_target, resolution, _storage = self._load_trusted_catalog()
+                if target != (
+                    detected_target.os_name,
+                    detected_target.architecture,
+                    detected_target.backend,
+                    detected_target.abi,
+                ):
+                    raise RuntimeConsentCandidateProviderError("runtime_probe_target_mismatch")
+                matches = []
+                for candidate in resolution.candidates:
+                    if (
+                        candidate.manifest_sequence != record.manifest_sequence
+                        or candidate.manifest_sha256 != record.manifest_sha256
+                        or candidate.candidate_fingerprint != record.candidate_fingerprint
+                    ):
+                        continue
+                    for package in candidate.dependency_closure:
+                        if (
+                            package.runtime_id == record.runtime_id
+                            and package.version == record.version
+                            and package.target == target
+                            and package.archive.sha256 == record.package_sha256
+                            and package.entrypoint.path == record.entrypoint
+                        ):
+                            matches.append(package)
+                if len(matches) != 1:
+                    raise RuntimeConsentCandidateProviderError(
+                        "runtime_probe_signed_package_identity_unavailable"
+                    )
+                return matches[0].probe_policy
+            except RuntimeConsentCandidateProviderError:
+                raise
+            except Exception as exc:
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_probe_policy_resolution_failed"
+                ) from exc
+
     def activation_storage(self) -> ManagedInferenceStorage:
         """Return the validated app storage after opening the existing replay state.
 
