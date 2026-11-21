@@ -2794,12 +2794,26 @@ Fresh local AX evidence:
       final active = decoded is Map<String, dynamic>
           ? decoded['active_runtime']
           : null;
+      final installed = decoded is Map<String, dynamic>
+          ? decoded['installed_runtimes']
+          : null;
+      final installedValid = installed is List &&
+          installed.length <= 256 &&
+          installed.every(
+            (item) =>
+                item is Map &&
+                item['runtime_id'] is String &&
+                (item['runtime_id'] as String).isNotEmpty &&
+                item['version'] is String &&
+                (item['version'] as String).isNotEmpty,
+          );
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
           (active != null &&
               (active is! Map ||
                   active['runtime_id'] is! String ||
                   active['version'] is! String)) ||
+          !installedValid ||
           decoded['rollback_available'] is! bool ||
           !const {'active', 'rolled_back', 'deactivated', 'not_run'}
               .contains(decoded['recovery_status'])) {
