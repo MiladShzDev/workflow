@@ -30,7 +30,6 @@ class UnsupportedModelState(str, Enum):
     UNSUPPORTED_FORMAT = "unsupported_format"
     INVALID_METADATA = "invalid_metadata"
     ARCHITECTURE_UNDECLARED = "architecture_undeclared"
-    TASK_UNDECLARED = "task_undeclared"
 
 
 class CompatibilityStatus(str, Enum):
