@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
@@ -16,6 +16,7 @@ from agent.inference.runtime_probe_runner import (
     RuntimeProbeExecutionError,
     RuntimeProbeRunner,
 )
+from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
 
 
@@ -29,7 +30,7 @@ MAX_CAPABILITIES = 64
 
 def runtime_probe_record_identity(
     record: RuntimeRecord,
-) -> tuple[str, str, object, str, int, str, str]:
+) -> tuple[str, str, PlatformTarget, str, int, str, str]:
     """Return the complete immutable artifact identity used to bind a policy."""
     return (
         record.runtime_id,
