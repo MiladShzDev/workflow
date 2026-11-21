@@ -69,6 +69,14 @@ class RuntimeConsentDecisionStoreTests(unittest.TestCase):
         self.assertEqual(self.store.path.stat().st_mode & 0o777, 0o600)
         self.assertFalse((self.root / "runtimes").exists())
 
+    def test_decision_survives_store_reconstruction(self):
+        decision = self.decide("approve")
+        reopened = RuntimeConsentDecisionStore(self.root)
+        restored = reopened.get(decision.decision_id, now=self.now + timedelta(seconds=1))
+        self.assertIsNotNone(restored)
+        self.assertEqual(restored.identity, decision.identity)
+        self.assertEqual(restored.action, "approve")
+
     def test_approval_is_bound_to_exact_candidate_and_single_use(self):
         decision = self.decide("approve")
         consumed = self.store.consume_approval(
