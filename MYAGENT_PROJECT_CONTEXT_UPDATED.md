@@ -1,3 +1,12 @@
+### Batch 06 — activation trusted-candidate lookup bridge (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` as the activation controller's exact current signed-catalog lookup adapter.
+- The adapter shares the consent review's release config, existing replay checkpoint, signed-manifest verification, platform target detection and trusted catalog resolution. It requires complete review metadata and fails closed for missing release inputs or candidate identity.
+- No replay provisioning, startup network access, health/capability probe defaults, controller injection or inference routing change was introduced. Production activation remains disabled pending reviewed release-owned probes and composition. ADR-066 App Bundle isolation remains intact.
+- Commits: implementation `6ca496acbac1372afe73b11d0a28d58e56709c5f`; tests `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
+- Validation is pending; exact commands are in `docs/history/VALIDATION_LOG.md` and the implementation contract is `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`.
+
+---
 
 ### Batch 06 follow-up — routing-boundary test lint corrections (2026-11-21)
 
