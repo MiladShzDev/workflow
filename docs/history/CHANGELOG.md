@@ -1,3 +1,11 @@
+## 2026-11-21 — UMRMP Batch 06: Bound capability probe evidence (VALIDATION PENDING)
+
+- Added a 64-item bound and signed-manifest identifier grammar validation for runtime capability probe results and required-capability inputs.
+- Duplicate required capability IDs and malformed/oversized evidence fail before active-pointer publication.
+- Commits: `924d2768e997c9eb84c79de333bea302abbc2c2a`, `e76bd8f0a5366958a809429487ef0d95d1653224`.
+- Focused local validation is pending; no concrete platform probe or runtime readiness is claimed.
+
+
 ## 2026-11-21 — Batch 06 explicit release activation composition hook (FOCUSED LOCAL VALIDATION PASS)
 
 - Added runtime_activation_composition.py to build the exact closure resolver, manager and controller over one shared ManagedRuntimeRegistry and the consent provider's trust-verified candidate lookup.
