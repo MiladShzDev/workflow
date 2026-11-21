@@ -5,7 +5,7 @@
 **Decision:**
 1. Before a new staging directory is renamed to its immutable final package directory, write a private package-local ownership marker with the canonical inactive RuntimeRecord identity. The marker is created exclusively and its file contents are flushed before publication.
 2. On the next explicit install, acquire .managed-runtime-install.lock and then .managed-runtime.lock; inspect only direct-child package directories carrying the exact supported marker format in a regular, single-link file.
-3. If the registry contains the exact runtime identity and all immutable record fields match (ignoring the active flag, which may legitimately change after commit), retain the directory and remove the stale marker.
+3. If the registry contains the exact runtime identity and all immutable record fields match (ignoring the active flag and installed_at metadata, which may legitimately differ after commit), retain the directory and remove the stale marker.
 4. If neither the identity nor package-directory path is referenced by the registry, remove the marked directory as an interrupted pre-registry orphan.
 5. If the registry references the identity or path with conflicting fields, fail closed and preserve the directory. Preserve unknown/malformed markers, symlinks and unmarked entries.
 6. After successful registry publication, marker removal is best-effort. If the process exits before marker removal, the next explicit install reconciles it against the committed registry record.
