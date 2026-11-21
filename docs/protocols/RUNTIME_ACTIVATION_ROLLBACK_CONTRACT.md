@@ -1,4 +1,11 @@
-## Bounded capability probe evidence — 2026-11-21 (LOCAL VALIDATION PENDING)
+## Bounded capability probe evidence — 2026-11-21 (FOCUSED LOCAL VALIDATION PASS)
+
+- The activation manager enforces the Runtime Manifest Contract v2 capability bound of 64 entries on probe results and required-capability inputs.
+- Every capability ID returned by the release-owned probe or supplied from signed package metadata must match the manifest identifier grammar (1–128 ASCII letters/digits/dot/underscore/hyphen; first character alphanumeric). Duplicate required IDs are rejected.
+- Invalid or oversized evidence fails before active-pointer publication. This validates the callback result contract only; it does not implement or certify a concrete platform probe, timeout, process sandbox, or llama.cpp CLI invocation.
+- Source commits: manager `924d2768e997c9eb84c79de333bea302abbc2c2a`, malformed-input hardening `ff885ca0d7a5cd6d892d55f4d46dad8c81ca5a35`; tests `e76bd8f0a5366958a809429487ef0d95d1653224`, non-string regression `7d3fd8ef9c3d29dffafdcd452c84c18103c66972`.
+- User-reported local validation: **60 passed, 11 subtests passed**; targeted compileall completed without errors; targeted Ruff **All checks passed!**
+
 
 - The activation manager now enforces the Runtime Manifest Contract v2 capability bound of 64 entries on probe results and required-capability inputs.
 - Every capability ID returned by the release-owned probe or supplied from signed package metadata must match the manifest identifier grammar (1–128 ASCII letters/digits/dot/underscore/hyphen; first character alphanumeric). Duplicate required IDs are rejected.
