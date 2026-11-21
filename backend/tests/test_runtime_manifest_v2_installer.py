@@ -326,13 +326,12 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             RuntimeManifestV2Installer,
             "_remove_publication_marker",
             side_effect=SimulatedProcessCrash,
-        ):
-            with self.assertRaises(SimulatedProcessCrash):
-                self.installer.install(
-                    candidate=self.candidate,
-                    trusted_manifest=self.manifest,
-                    downloader=_Downloader(self.payload),
-                )
+        ), self.assertRaises(SimulatedProcessCrash):
+            self.installer.install(
+                candidate=self.candidate,
+                trusted_manifest=self.manifest,
+                downloader=_Downloader(self.payload),
+            )
 
         marker = package_dir / ".myagent-runtime-install-owner"
         self.assertTrue(marker.is_file())
@@ -352,13 +351,12 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             ManagedRuntimeRegistry,
             "register_many",
             side_effect=SimulatedProcessCrash,
-        ):
-            with self.assertRaises(SimulatedProcessCrash):
-                self.installer.install(
-                    candidate=self.candidate,
-                    trusted_manifest=self.manifest,
-                    downloader=_Downloader(self.payload),
-                )
+        ), self.assertRaises(SimulatedProcessCrash):
+            self.installer.install(
+                candidate=self.candidate,
+                trusted_manifest=self.manifest,
+                downloader=_Downloader(self.payload),
+            )
 
         package_dir = next(
             path for path in self.runtime_root.iterdir()
