@@ -73,6 +73,20 @@ Any failure before pointer replacement leaves the active pointer unchanged. Reco
 
 This is focused local automated validation only. Production probe composition, API/Desktop activation wiring, startup recovery invocation, packaged platform validation and real inference smoke tests remain open; see `docs/history/VALIDATION_LOG.md`.
 
+## Authenticated API and Desktop boundary
+
+All three endpoints require the existing local Desktop client authentication:
+
+- `GET /api/v1/native-inference/runtime-activation/status` returns `active_runtime` (nullable identity), a bounded `installed_runtimes` list (runtime ID/version only), `rollback_available`, and `recovery_status`.
+- `POST /api/v1/native-inference/runtime-activation/activate` accepts only `runtime_id` and `version`. The server-side controller resolves the installed dependency closure and owns all required capability/probe policy.
+- `POST /api/v1/native-inference/runtime-activation/rollback` has no client-supplied policy or identity.
+
+The API rejects unknown request fields, malformed controller results and responses containing additional/private fields. A missing controller returns an unavailable response. If startup recovery fails, all lifecycle endpoints remain unavailable. Desktop only displays activation controls after a valid status response; it requires explicit confirmation for activation and rollback.
+
+The controller interface is a release-composition boundary, not a default implementation. It must provide synchronous `status()`, `activate(runtime_id, version)`, `rollback()` and `recover()` methods. These methods must use the current registry and the reviewed release-owned probes; they must not accept filesystem or executable policy from HTTP input.
+
+---
+
 ## Integration validation status
 
 The activation API, startup recovery hook, Desktop client and conditional activation/rollback controls are committed. **Local validation is pending** for `tests/test_runtime_activation_api.py`, the existing activation/registry/update regressions, Desktop service tests and scoped analyzer. This source integration does not claim that a release-owned controller is configured or that a real runtime can be activated.
