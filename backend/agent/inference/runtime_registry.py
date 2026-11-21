@@ -34,7 +34,7 @@ def _validate_relative_path(value: Any, field: str, *, max_length: int = 1024) -
         or not value
         or len(value) > max_length
         or value != value.strip()
-        or "\\" in value
+        or "\x00" in value
         or "\\" in value
     ):
         raise ManagedRuntimeRegistryError(f"invalid_runtime_{field}")
@@ -42,12 +42,11 @@ def _validate_relative_path(value: Any, field: str, *, max_length: int = 1024) -
     if (
         path.is_absolute()
         or not path.parts
-        or "\\" in value
+        or any(part in ("", ".", "..") for part in value.split("/"))
         or str(path) != value
     ):
         raise ManagedRuntimeRegistryError(f"invalid_runtime_{field}")
     return value
-
 
 @dataclass(frozen=True, slots=True)
 class RuntimeRecord:
