@@ -1,3 +1,18 @@
+## 2026-11-21 — UMRMP Batch 06: cross-process activation and registry transaction lock (VALIDATION PENDING)
+
+**Scope:** Introduced one application-state-root-scoped advisory lock shared by managed-runtime registry mutations and activation/rollback/recovery transactions. The lock serializes concurrent Backend processes as well as threads, is reentrant within a thread, rejects symlinked/non-regular/multiply-linked lock files, and uses private file permissions on POSIX. Read-only registry construction/listing does not provision the lock file. Controller status takes the same transaction lock to avoid observing a mixed registry/pointer snapshot.
+
+**Source commits:** lock primitive `6931f6c2fafdf833b0d61002d1a061ac3ac6373c`, import correction `b3be69ffc521a1b514ceb1fc4fa1625b8b24f345`; registry mutation integration `93439eeef42a959e8448d780d5ff14c035175e34`; activation lifecycle integration `7d6b4468c702adeafa4f32104e12183154b0596f`; status integration `df8830070a2e83cd3bad349214dc933cb85f870a`; process-lock tests `1f3f62659edf203377caf44b399d5a37132a98d8`; registry lock-boundary tests `73be612604a73d4bacfd300a1fdde533706f616a`.
+
+**Local validation: PENDING — not yet reported by the developer.** Run from `backend/`:
+- `.venv/bin/pytest -q tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py tests/test_runtime_manifest_v2_installer.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_file_lock.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py main.py`
+- `.venv/bin/ruff check agent/inference/runtime_file_lock.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py`
+
+**Result:** Source committed; acceptance is pending local pytest, compileall and Ruff evidence. This lock protects cooperating MYAGENT processes using the shared registry/activation code; it is advisory and does not protect against external programs that ignore the lock. It does not close the separate release-owned probe, packaged trust/replay, inference-routing or model-smoke-test gates.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: Bound capability probe evidence (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** Enforce the v2 manifest maximum of 64 capability identifiers on release-owned probe results and required-capability inputs. Validate identifiers against the signed manifest grammar and reject duplicate required IDs before active-pointer publication. This is a bounded data-contract guard only; it does not implement concrete OS/runtime probes, timeouts, process isolation or llama.cpp CLI semantics.
