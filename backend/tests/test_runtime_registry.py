@@ -61,6 +61,33 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ManagedRuntimeRegistryError, "runtime_record_conflict"):
             self.registry.register(changed)
 
+    def test_register_many_publishes_inactive_dependency_closure_in_one_inventory_write(self):
+        first = self._record(version="1.2.3")
+        second = self._record(
+            version="2.0.0",
+            runtime_id="runtime.dependency",
+            package_directory="runtime.dependency/2.0.0",
+            package_sha256="d" * 64,
+        )
+        result = self.registry.register_many([first, second])
+        self.assertEqual(result, [first, second])
+        self.assertEqual(self.registry.list(), [first, second])
+        self.assertIsNone(self.registry.active("llama.cpp-cli", self.target))
+        self.assertIsNone(self.registry.active("runtime.dependency", self.target))
+
+    def test_register_many_rejects_conflicts_without_partial_registry_write(self):
+        existing = self._record()
+        self.registry.register(existing)
+        conflict = self._record(package_sha256="d" * 64)
+        extra = self._record(
+            runtime_id="runtime.dependency",
+            version="2.0.0",
+            package_directory="runtime.dependency/2.0.0",
+        )
+        with self.assertRaisesRegex(ManagedRuntimeRegistryError, "runtime_record_conflict"):
+            self.registry.register_many([extra, conflict])
+        self.assertEqual(self.registry.list(), [existing])
+
     def test_multiple_versions_can_coexist_but_only_one_can_be_active(self):
         first = self._record(version="1.2.3", active=True)
         second = self._record(version="1.3.0", package_sha256="d" * 64)
