@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import MappingProxyType
 
 from agent.inference.runtime_catalog import (
@@ -69,7 +69,7 @@ def package(
 
 
 def trusted_manifest(*packages: RuntimeContractPackage, digest: str = "a" * 64):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     verified = VerifiedRuntimeManifest(
         payload=b"signed-payload",
         manifest=MappingProxyType({}),
@@ -103,8 +103,15 @@ class TrustedRuntimeCatalogResolverTests(unittest.TestCase):
             dependencies=(RuntimeDependency("base", "1.0.0", True),),
         )
         result = self.resolve(trusted_manifest(engine, base))
-        self.assertEqual(len(result.candidates), 1)
-        candidate = result.candidates[0]
+        self.assertEqual(
+            {candidate.runtime_id for candidate in result.candidates},
+            {"base", "engine"},
+        )
+        candidate = next(
+            candidate
+            for candidate in result.candidates
+            if candidate.runtime_id == "engine"
+        )
         self.assertEqual(candidate.version, "1.0.0")
         self.assertEqual(
             [(item.runtime_id, item.version) for item in candidate.dependency_closure],
