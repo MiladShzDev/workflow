@@ -1,4 +1,4 @@
-## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (CORE FOCUSED VALIDATION PASS; INTEGRATION VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (CORE AND API/DESKTOP INTEGRATION FOCUSED VALIDATION PASS)
 
 - Added registry-backed activation manager with health/capability probe callbacks, atomic active pointer, durable last-known-good snapshot, rollback and pointer/registry recovery. Core local validation previously passed: 35 tests + 11 subtests, compileall and Ruff.
 - Added authenticated activation status/activate/rollback API, conditional Startup Recovery hook, installed-runtime inventory, Desktop service calls and explicit confirmation controls. This new integration source is committed, but its local validation is PENDING.
