@@ -1,3 +1,9 @@
+## UMRMP Batch 06 — Runtime activation and recovery boundary (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
+
+The installed-runtime inventory remains separate from the inference-time executable resolver. `RuntimeActivationManager` is the explicit lifecycle owner that accepts a complete installed dependency closure, validates contained entrypoints, invokes release-owned health/capability probes, persists the prior active-pointer snapshot and atomically replaces `active-runtime.json`. The active pointer is the activation commit point; registry active flags are reconciled immediately afterward. Explicit rollback and recovery validate the saved/current pointer and restore the last-known-good state without deleting installed version directories. Recovery is not implicitly run at startup until the application composition layer supplies reviewed bounded probes. No activation API/UI, inference route switch or packaged runtime acceptance is claimed by this source slice. See ADR-097 and `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`.
+
+---
+
 ## Ordinary Chat Asset Management boundary — ADR-084 (2026-11-17)
 
 Ordinary Chat image assets are owned by the Backend `ChatAssetManager`, a separate boundary from Computer Use's `VisualEvidenceStore`. The manager issues opaque asset IDs and binds transient input/generated assets to an exact request and conversation. The API never returns local filesystem paths; local inference adapters receive bounded bytes or an opaque asset handle, not ambient filesystem authority.
