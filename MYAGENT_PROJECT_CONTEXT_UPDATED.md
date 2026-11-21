@@ -544,3 +544,14 @@ The user-reported Timeline Widget suite passed 24/24. Scoped Flutter analysis re
 
 - Trusted Runtime Catalog & Package Resolution focused local validation is PASS: 44/44 tests, targeted compileall exit 0, and targeted Ruff `All checks passed!` (user-reported).
 - The resolver remains read-only; runtime acquisition, consent, installation, activation, health checks and execution remain outside this batch and fail-closed. Exact evidence and commands: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-21 — UMRMP Batch 04: User Consent & Approval Workflow (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a lazy trusted v2 candidate provider, authenticated review/decision API, candidate-bound consent identity and private atomic decision journal.
+- Review and approval are bound to signed manifest sequence/digest, complete candidate fingerprint, runtime ID/version and OS/architecture/backend/ABI target. Every decision re-fetches and verifies the manifest and re-resolves the candidate; drift or removal requires new review.
+- Approve, Decline and Defer are explicit actions. Review sessions and decisions expire after 15 minutes; approvals are single-use. Active managed runtime replacement requires a separate confirmation dialog and explicit update approval.
+- Desktop Native Inference UI displays manifest/package digests, exact target, license, source, revision, provenance, dependencies and candidate fingerprint. No downloader/installer/activation is called.
+- API routes: `POST /api/v1/native-inference/runtime-consent/review` and `POST /api/v1/native-inference/runtime-consent/decisions`; both require local Desktop authentication.
+- The checked-in macOS runtime acquisition config remains `{}` and replay state is not provisioned by this batch. The candidate provider therefore fails closed until release-owned trust configuration and the existing replay checkpoint are supplied. Native Inference remains OPEN / NOT ACCEPTED.
+- ADR-095 and contract updates are recorded. Backend and Flutter local validation remain pending; see `docs/history/VALIDATION_LOG.md`.
