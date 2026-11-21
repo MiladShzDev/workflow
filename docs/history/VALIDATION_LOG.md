@@ -516,3 +516,13 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
   - `.venv/bin/python -m compileall -q agent/inference/runtime_registry.py tests/test_runtime_registry.py` — PASS, exit 0 with no output.
   - `.venv/bin/ruff check agent/inference/runtime_registry.py tests/test_runtime_registry.py agent/inference/__init__.py` — PASS, `All checks passed!`.
 - Validation evidence was supplied by the user on 2026-11-20. No packaged-runtime or end-to-end acquisition acceptance is implied.
+
+
+## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution — VALIDATED
+
+- User-reported local validation from `backend/` against the corrected `main` source:
+  - `.venv/bin/python -m unittest tests.test_runtime_catalog tests.test_runtime_manifest_v2_dependencies tests.test_runtime_manifest_contract tests.test_runtime_manifest_v2_loader -v` — **PASS, 44/44 tests** (`Ran 44 tests ... OK`).
+  - `.venv/bin/python -m compileall -q agent/inference/runtime_catalog.py tests/test_runtime_catalog.py agent/inference/__init__.py agent/inference/runtime_manifest_contract.py agent/inference/runtime_manifest_v2_dependencies.py agent/inference/runtime_manifest_v2_loader.py` — **PASS**, exit 0 with no output (user-reported in the preceding validation run).
+  - `.venv/bin/ruff check agent/inference/runtime_catalog.py tests/test_runtime_catalog.py agent/inference/__init__.py` — **PASS**, `All checks passed!`.
+- The final Ruff issue was an extra blank line after the final import in `tests/test_runtime_catalog.py`; the exact `ruff check --diff` output was applied in commit `6d8c5cd7eecc36e7594470edd4869d879a2bf409`.
+- **Batch 03 focused automated validation: PASS.** This validates the catalog resolver and adjacent manifest/dependency/loader suites only. It does not enable or validate runtime download, installation, consent, activation, health checks, execution, or end-to-end acquisition; those remain fail-closed and are reserved for later batches.
