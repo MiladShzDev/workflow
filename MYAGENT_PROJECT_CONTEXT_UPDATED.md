@@ -3,6 +3,7 @@
 - Runtime activation status, activate and rollback API operations now require an injected controller and a successful startup recovery result (`active`, `rolled_back` or `deactivated`).
 - Missing, `not_configured`, `not_run`, `failed` or unknown recovery state fails closed with HTTP 503; controller injection alone is insufficient.
 - Backend initializes recovery state explicitly and API regression tests cover all three lifecycle operations.
+- Rollback and rollback-availability reject boolean backup schema versions; recovery, rollback and controller-status regressions cover this strict schema boundary.
 - Local pytest, compileall and Ruff validation remain PENDING until developer-local output is reported. This is a focused lifecycle hardening slice, not full Batch 06 acceptance.
 - Details: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; exact commands: `docs/history/VALIDATION_LOG.md`.
 
