@@ -1,0 +1,63 @@
+# UMRMP Batch 06 — Runtime Activation, Health Check, Rollback & Recovery Contract
+
+**Status:** Source committed on `main`; developer-local validation pending. This contract defines the registry-backed activation primitive. Release-owned probe policy and production API/startup composition remain explicit integration gates.
+
+## Scope
+
+Batch 06 owns the transition from a verified inactive ManagedRuntimeRegistry dependency closure to an active runtime pointer:
+
+1. Validate that the exact installed records and package paths still match the registry.
+2. Run a bounded, release-owned runtime health check for every package entrypoint.
+3. Probe the runtime's actual capabilities and require every capability declared for that runtime.
+4. Persist a last-known-good active-pointer snapshot before activation.
+5. Atomically replace `active-runtime.json` only after all package probes succeed.
+6. Synchronize active flags in the managed registry; the pointer is the activation commit point.
+7. Restore the previous pointer and registry state on explicit rollback or failed post-commit reconciliation.
+8. Recover pointer/registry consistency after process interruption through an explicit recovery call.
+
+## Implementation
+
+- `backend/agent/inference/runtime_activation.py`: `RuntimeActivationManager`, `RuntimeActivationError`, typed health/capability probe callbacks.
+- `backend/tests/test_runtime_activation.py`: activation, capability mismatch, failed health check, rollback, unhealthy-pointer recovery and corrupt-pointer recovery regressions.
+- `backend/agent/inference/__init__.py`: public exports.
+
+## Identity and path invariants
+
+- Activation receives the complete dependency closure as `RuntimeRecord` values already present in `ManagedRuntimeRegistry`; it does not accept URLs, archive paths or executable paths from a client.
+- Each package directory and entrypoint is resolved beneath the configured managed runtime root. Symlinks, missing files, path escapes and non-executable entrypoints fail closed.
+- The closure order is dependency-first and the root runtime is the final record, consistent with `resolve_required_dependency_closure`.
+- Every package is probed before the active pointer changes. Capability requirements are explicit caller-supplied policy; unknown/missing capabilities fail closed.
+- Health and capability probes are injected so platform/runtime-specific command lines and evidence are not guessed by this generic lifecycle manager. Production composition must provide bounded, non-shell probes and a reviewed capability-ID mapping.
+
+## Active pointer and last-known-good state
+
+- Canonical active pointer remains `runtimes/active-runtime.json`, schema version 1, compatible with the existing inference-time RuntimeRegistry resolver.
+- Before pointer replacement, the manager atomically writes `runtimes/active-runtime.previous.json` with the complete previous pointer document (or `null` when no prior activation exists).
+- Both files are private, same-directory atomic JSON writes with file and directory fsync on POSIX.
+- Pointer replacement is the activation commit point. Registry active flags are reconciled immediately afterward. A registry-sync failure restores the previous pointer and attempts to restore registry flags.
+- Installed version directories are immutable and are never deleted by activation, rollback or recovery.
+
+## Rollback and recovery
+
+- Explicit rollback validates the saved pointer against the installed registry and reruns health/capability probes before restoring it.
+- Explicit `recover()` validates the current pointer and installed closure. A healthy pointer is retained and registry flags are reconciled.
+- If the pointer is malformed, missing its registry identity, or its package fails health/capability validation, recovery validates and restores the last-known-good snapshot. If no usable snapshot exists, it removes the active pointer and deactivates registry records rather than selecting an arbitrary version.
+- Recovery does not download, install, provision trust/replay state, delete packages, or run implicitly during startup. The application composition layer must call it only after the managed roots and reviewed probes are available.
+- The current implementation assumes one active Backend process, matching the existing managed-registry locking model. Cross-process activation locking is not claimed.
+
+## Failure semantics
+
+Stable errors include `runtime_health_check_failed`, `runtime_capability_probe_failed`, `runtime_capability_mismatch`, `runtime_active_pointer_invalid`, `runtime_active_pointer_registry_mismatch`, `runtime_activation_state_write_failed`, `runtime_registry_activation_sync_failed`, and `runtime_rollback_snapshot_invalid`.
+
+Any failure before pointer replacement leaves the active pointer unchanged. Recovery/rollback never removes installed package directories.
+
+## Explicit integration boundaries
+
+- This domain slice does not enable acquisition when release-owned trust configuration or the canonical replay checkpoint is absent.
+- The generic manager does not invent a llama.cpp CLI capability mapping, platform-specific probe arguments, or timeout policy. Production composition must supply these reviewed callbacks.
+- No activation HTTP route, Desktop activation control, inference-routing switch, startup recovery hook or real model inference smoke test is added by this slice. Those require the concrete release probe policy and packaged integration evidence.
+- Runtime/model loading and Provider Router enablement remain gated on successful runtime and model readiness.
+
+## Validation
+
+Focused tests are committed but developer-local execution is pending. No PASS is claimed until the user runs the documented Backend test, compileall and Ruff commands and provides the output.
