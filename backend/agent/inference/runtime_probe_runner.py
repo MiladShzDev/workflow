@@ -185,7 +185,7 @@ class RuntimeProbeRunner:
             or any(
                 not isinstance(item, str)
                 or not item
-                or "\\x00" in item
+                or "\x00" in item
                 for item in arguments
             )
         ):
@@ -211,7 +211,7 @@ class RuntimeProbeRunner:
                 or not cls._ENVIRONMENT_KEY.fullmatch(key)
                 or key not in cls._ALLOWED_ENVIRONMENT_KEYS
                 or not isinstance(value, str)
-                or "\\x00" in value
+                or "\x00" in value
                 for key, value in environment.items()
             )
         ):
