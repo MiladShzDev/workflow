@@ -5,7 +5,7 @@
 - Added durable last-known-good pointer snapshot, atomic pointer replacement, registry active-flag reconciliation, explicit rollback and explicit recovery from corrupt/unhealthy/mismatched pointer state.
 - Added focused tests for activation, capability mismatch, health failure, rollback, unhealthy-current recovery and corrupt-pointer recovery.
 - Production probe composition, activation API/Desktop wiring, startup recovery invocation, packaged validation and real inference smoke test remain open. Local validation is PENDING.
-- Source commits: manager `7a17725aff7e6acf8559fee6b5e122f943dfafa6`; recovery hardening `8141750612e083963ef4b5de3967b7536fde0132`; tests `82fe31d0c1821898921a9926c687cb47a88cd55b`; exports `f0afb5dd30d7ed36a1dcddf2287c77f91679d839`; import cleanup `e8687f492e47276c0c119610fee70ad0644bc3ff`.
+- Source commits: manager `7a17725aff7e6acf8559fee6b5e122f943dfafa6`; recovery hardening `8141750612e083963ef4b5de3967b7536fde0132`; tests `82fe31d0c1821898921a9926c687cb47a88cd55b`; exports `f0afb5dd30d7ed36a1dcddf2287c77f91679d839`; import cleanup `e8687f492e47276c0c119610fee70ad0644bc3ff`; closure identity hardening `7c65d5b2abba9be04e054015c8ea52770c310e57`. recovery hardening `8141750612e083963ef4b5de3967b7536fde0132`; tests `82fe31d0c1821898921a9926c687cb47a88cd55b`; exports `f0afb5dd30d7ed36a1dcddf2287c77f91679d839`; import cleanup `e8687f492e47276c0c119610fee70ad0644bc3ff`.
 - Contract: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; ADR-097.
 
 ---
