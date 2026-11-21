@@ -2803,9 +2803,9 @@ Fresh local AX evidence:
             (item) =>
                 item is Map &&
                 item['runtime_id'] is String &&
-                (item['runtime_id'] as String).isNotEmpty &&
+                (item['runtime_id'] as String).trim().isNotEmpty &&
                 item['version'] is String &&
-                (item['version'] as String).isNotEmpty,
+                (item['version'] as String).trim().isNotEmpty,
           );
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
@@ -2815,6 +2815,7 @@ Fresh local AX evidence:
                   active['version'] is! String)) ||
           !installedValid ||
           decoded['rollback_available'] is! bool ||
+          decoded['recovery_status'] is! String ||
           !const {'active', 'rolled_back', 'deactivated', 'not_run'}
               .contains(decoded['recovery_status'])) {
         final detail = decoded is Map ? decoded['detail'] : null;
@@ -2893,6 +2894,7 @@ Fresh local AX evidence:
           : null;
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
+          decoded['status'] is! String ||
           !const {'rolled_back', 'deactivated'}.contains(decoded['status']) ||
           (active != null &&
               (active is! Map ||
