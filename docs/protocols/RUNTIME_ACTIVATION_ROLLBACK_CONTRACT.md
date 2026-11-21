@@ -1,3 +1,13 @@
+## Explicit release composition hook — 2026-11-21 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- backend/agent/inference/runtime_activation_composition.py builds the activation manager, exact installed-closure resolver and controller using the consent provider's existing trust/replay context and exact candidate lookup. Manager and resolver share the same ManagedRuntimeRegistry instance.
+- RuntimeConsentCandidateProvider.activation_storage() initializes only the release config and opens the existing replay checkpoint. It performs no manifest fetch, replay provisioning or managed-directory creation.
+- main.py exposes configure_release_runtime_activation(target, health_check, capability_probe). Release bootstrap must call it before Backend lifespan startup and supply the host target plus bounded, non-shell, release-reviewed callbacks. No generic llama.cpp CLI command, capability mapping or timeout is invented.
+- Composition rejects missing release configuration/checkpoint, unsafe storage, missing callbacks, late post-startup configuration and replacement of an existing controller. Ordinary startup still leaves the controller unset; if explicitly configured, existing lifespan recovery runs before serving requests.
+- This hook does not alter ADR-066 app-bundle inference selection and does not itself prove that the supplied callbacks are production-safe. Packaged probes, trust/replay provisioning, model-backed smoke tests and release acceptance remain open.
+- Source commits: composition 970b0c4361b5d40f970089ac64ec2a97394f33fe; provider accessor d6e0e2e9a14bad30600a2c4770a93164afdd76ff; main hook/lifecycle 9db699b8feada4d62f2cb33713cdae320a513587 and 58de6e38a984490975a8c22820fed17eb7da5b03; tests 7d82e67d9196d04814e42904c154ffb34b4e50d9 and 08e07eaef4d8f314cf0a20b238ecd57924ebd0a6.
+- Validation pending; exact commands are in docs/history/VALIDATION_LOG.md.
+
 ## Trusted candidate lookup bridge — 2026-11-21 (SOURCE COMMITTED; VALIDATION PENDING)
 
 `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` is the activation controller's release-owned candidate lookup adapter. It synchronously resolves the current signed manifest through the same provider-owned `RuntimeAcquisitionConfig`, `RuntimeManifestReplayStateOwner.open_existing()` checkpoint, signature verifier, host target detector and `TrustedRuntimeCatalogResolver` used by consent review. It returns only an exact runtime ID/version candidate with complete review metadata. It never creates replay state. Missing/invalid release config, missing/corrupt checkpoint, manifest verification failure or an absent exact candidate fails closed.
