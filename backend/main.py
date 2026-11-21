@@ -85,7 +85,7 @@ app = FastAPI(
 app.state.native_runtime_registry = build_runtime_registry()
 # Candidate discovery is lazy: no manifest request or replay-state provisioning at startup.
 app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
-    app_version=app.version,
+    app_version=os.environ.get("MYAGENT_APP_VERSION"),
     capabilities=("gguf-inference",),
 )
 
