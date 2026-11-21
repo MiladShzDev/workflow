@@ -1,3 +1,24 @@
+## ADR-100 — Signed-manifest runtime probe policy and activation composition (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
+
+**Context:** ADR-099 defined artifact-bound probe callbacks but left policy provisioning to an external release bootstrap. The v2 manifest already provides a signed, replay-checked package contract and exact artifact identity. Keeping the probe command policy outside that trust boundary would leave the main activation integration incomplete.
+
+**Decision:**
+1. Extend each v2 package with an optional `probe_policy` object containing separate health/capability argument vectors, a timeout, and an environment map.
+2. Accept this object only as part of the exact signed manifest payload. Enforce argument count/byte bounds, timeout 0.1–30 seconds, and the same five-key environment allowlist as the process runner. No shell strings or executable overrides are introduced; the installed package entrypoint remains the only executable.
+3. Include the policy in the candidate fingerprint when present. Preserve the previous canonical fingerprint shape for packages without a policy so existing installed artifact identities do not drift solely because the schema gained an optional field.
+4. Resolve a policy only when the installed record matches the signed manifest sequence/digest, candidate fingerprint, runtime/version/target, package digest and entrypoint. This also applies to dependency packages in the exact signed closure.
+5. Cache at most 256 resolved policies by complete installed artifact identity. Reuse only an unexpired, previously trust-verified manifest with the same sequence and payload digest; otherwise re-resolve through the provider's signed-manifest path.
+6. Compose the Backend activation controller with `RuntimeProbeCallbacks` and this signed-policy resolver. Desktop/HTTP inputs cannot provide probe arguments or environment.
+7. A package without signed probe policy remains installable/reviewable but cannot pass managed activation; missing policy fails closed. Do not invent llama.cpp flags or capability meanings.
+
+**Rationale:** The existing manifest signature and replay boundary becomes the single source of truth for runtime-specific probe policy. Artifact identity and candidate fingerprint prevent policy substitution across package versions or dependency closures.
+
+**Consequences:** Updated `runtime_manifest_contract.py`, `runtime_catalog.py`, `runtime_consent_provider.py`, `runtime_probe_callbacks.py`, activation composition, Backend release hook, and focused tests. This connects policy provisioning to trusted metadata but does not supply actual production llama.cpp policy values. The runner remains POSIX-only; Windows process-tree supervision, packaged release trust/replay provisioning, and real inference routing remain open.
+
+**Status:** Source committed; local validation pending. Not full Batch 06 or production acceptance.
+
+---
+
 ## ADR-099 — Artifact-bound release-owned runtime probe callbacks (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
 
 **Context:** ADR-098 introduced bounded POSIX process execution but left interpretation of process results and selection of command arguments to the release owner. Activation needs health and capability callbacks whose policy cannot drift between installed artifacts or be supplied by Desktop/HTTP callers.
