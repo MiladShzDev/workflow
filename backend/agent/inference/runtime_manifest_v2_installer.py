@@ -94,14 +94,19 @@ class RuntimeManifestV2Installer:
         checkpoint: Callable[[dict[str, object]], None] | None = None,
         cancelled: Callable[[], bool] | None = None,
     ) -> tuple[RuntimeRecord, ...]:
-        with managed_runtime_install_lock(self.app_state_root):
-            return self._install_locked(
-                candidate=candidate,
-                trusted_manifest=trusted_manifest,
-                downloader=downloader,
-                checkpoint=checkpoint,
-                cancelled=cancelled,
-            )
+        try:
+            with managed_runtime_install_lock(self.app_state_root):
+                return self._install_locked(
+                    candidate=candidate,
+                    trusted_manifest=trusted_manifest,
+                    downloader=downloader,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+        except RuntimeV2InstallError:
+            raise
+        except Exception as exc:
+            raise RuntimeV2InstallError("runtime_install_lock_unavailable") from exc
 
     def _install_locked(
         self,
