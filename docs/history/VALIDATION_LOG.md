@@ -1,5 +1,11 @@
 ## 2026-11-21 — Batch 06 startup recovery lifecycle gate (LOCAL VALIDATION PENDING)
 
+**Developer validation update (2026-11-21):**
+- Pytest: `44 passed, 3 subtests passed in 0.82s`.
+- Targeted compileall: completed without errors.
+- Ruff: failed with B023 because the test lambda did not bind the loop-local `worker_threads` variable. Fixed by binding it as a default argument in commit `894f64bc2b1be634ba8e02f2ce9f0d244be12654`.
+- Validation remains PENDING until the developer reruns Ruff (and preferably the focused pytest command) against the fix.
+
 **Source committed; local validation is PENDING.** No PASS is claimed until the developer reports local command output.
 
 Commands to run from `backend/`:
