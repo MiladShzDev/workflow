@@ -1,5 +1,4 @@
 import unittest
-from types import SimpleNamespace
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
