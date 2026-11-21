@@ -118,3 +118,7 @@ The activation API, startup recovery hook, Desktop client and conditional activa
 ### Trusted candidate lookup bridge — focused validation
 
 The activation controller's candidate lookup boundary now has a provider adapter that resolves an exact runtime ID/version from the same current trust-verified catalog path used by consent review. Missing release configuration/replay checkpoint and absent or incomplete exact candidates fail closed. User-reported focused validation: 41 tests and 11 subtests passed; targeted compileall completed without errors; targeted Ruff passed. The adapter remains an injection point: this change does not configure the controller, define runtime health/capability probes, or alter inference routing.
+
+### Trusted candidate lookup bridge — focused validation
+
+The activation controller's candidate lookup boundary now has a provider adapter that resolves an exact runtime ID/version from the current trust-verified catalog, reusing the consent provider's shared manifest-verification and catalog-resolution path. Missing release configuration/replay checkpoint and absent or incomplete exact candidates fail closed. User-reported focused validation: 41 tests and 11 subtests passed; targeted compileall completed without errors; targeted Ruff passed. The adapter remains an injection point: this change does not configure the controller, define runtime health/capability probes, or alter inference routing.
