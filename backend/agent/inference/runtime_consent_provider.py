@@ -10,6 +10,7 @@ import asyncio
 import json
 import os
 import threading
+from datetime import UTC, datetime
 
 from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.runtime_catalog import TrustedRuntimeCatalogResolver
@@ -53,6 +54,7 @@ class RuntimeConsentCandidateProvider:
         self._config = None
         self._storage = None
         self._replay_store = None
+        self._last_trusted_catalog = None
 
     async def list_reviews(self) -> tuple[RuntimeConsentReview, ...]:
         return await asyncio.to_thread(self._resolve_reviews)
@@ -128,7 +130,16 @@ class RuntimeConsentCandidateProvider:
         )
         with self._lock:
             try:
-                _manifest, detected_target, resolution, _storage = self._load_trusted_catalog()
+                cached = self._last_trusted_catalog
+                if (
+                    cached is not None
+                    and cached[0].verified.expires_at > datetime.now(UTC)
+                    and cached[0].verified.manifest_sequence == record.manifest_sequence
+                    and cached[0].verified.payload_sha256 == record.manifest_sha256
+                ):
+                    _manifest, detected_target, resolution, _storage = cached
+                else:
+                    _manifest, detected_target, resolution, _storage = self._load_trusted_catalog()
                 if target != (
                     detected_target.os_name,
                     detected_target.architecture,
@@ -227,7 +238,9 @@ class RuntimeConsentCandidateProvider:
             app_version=self._app_version,
             capabilities=self._capabilities,
         )
-        return trusted_manifest, target, resolution, storage
+        result = (trusted_manifest, target, resolution, storage)
+        self._last_trusted_catalog = result
+        return result
 
     async def install_approved(self, decision_id: str):
         """Consume one exact approval, reverify the signed candidate, then install it."""
