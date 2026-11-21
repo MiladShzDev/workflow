@@ -7,8 +7,8 @@ import os
 import stat
 import tempfile
 import threading
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -194,25 +194,22 @@ class RuntimeV2ResumableDownloader:
                     flags |= os.O_NOFOLLOW
                 descriptor = os.open(partial, flags, 0o600)
                 received = offset
-                try:
-                    with os.fdopen(descriptor, mode) as output:
-                        while received < package.archive.size_bytes:
-                            self._check_cancelled(cancelled)
-                            chunk = response.read(min(self._chunk_size, package.archive.size_bytes - received))
-                            if not chunk:
-                                break
-                            received += len(chunk)
-                            if received > package.archive.size_bytes:
-                                raise RuntimeV2DownloadError("runtime_download_size_limit")
-                            output.write(chunk)
-                            if checkpoint is not None:
-                                checkpoint()
-                        if received == package.archive.size_bytes and response.read(1):
+                with os.fdopen(descriptor, mode) as output:
+                    while received < package.archive.size_bytes:
+                        self._check_cancelled(cancelled)
+                        chunk = response.read(min(self._chunk_size, package.archive.size_bytes - received))
+                        if not chunk:
+                            break
+                        received += len(chunk)
+                        if received > package.archive.size_bytes:
                             raise RuntimeV2DownloadError("runtime_download_size_limit")
-                        output.flush()
-                        os.fsync(output.fileno())
-                except Exception:
-                    raise
+                        output.write(chunk)
+                        if checkpoint is not None:
+                            checkpoint()
+                    if received == package.archive.size_bytes and response.read(1):
+                        raise RuntimeV2DownloadError("runtime_download_size_limit")
+                    output.flush()
+                    os.fsync(output.fileno())
                 if received != package.archive.size_bytes:
                     raise RuntimeV2DownloadError("runtime_download_incomplete")
             finally:
