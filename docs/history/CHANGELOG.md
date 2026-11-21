@@ -1,3 +1,13 @@
+## 2026-11-21 — Batch 06 runtime lifecycle recovery prerequisite
+
+- Runtime activation status, activate and rollback API operations now require a configured controller and a successful startup recovery result (`active`, `rolled_back` or `deactivated`).
+- Missing, unconfigured, not-run, failed or unknown recovery state fails closed with HTTP 503; controller injection alone no longer permits lifecycle API access.
+- Backend app state now initializes recovery status explicitly as `not_configured`.
+- Added API regressions covering all three lifecycle endpoints and nonterminal/missing recovery states.
+- Local pytest, compileall and Ruff validation are pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-21 — Batch 06: managed runtime startup recovery gate (VALIDATION PENDING)
 
 - Extracted lifespan recovery orchestration into `runtime_activation_startup.py`; synchronous recovery runs off the event loop.
