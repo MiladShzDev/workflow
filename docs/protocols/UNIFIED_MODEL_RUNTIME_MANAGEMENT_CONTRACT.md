@@ -6,11 +6,11 @@ Marker cleanup after successful atomic registry publication is best-effort and c
 
 ---
 
-## Batch 06 — ownership-marked abandoned runtime staging recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Batch 06 — ownership-marked abandoned runtime staging recovery (FOCUSED LOCAL VALIDATION PASS)
 
 The Runtime Manifest v2 installer now writes a private adjacent ownership sidecar immediately after creating each extraction staging directory. At the beginning of a subsequent explicit install, while the non-reentrant installer lifecycle lock is held, it removes only direct-child staging directories with the exact MYAGENT marker in a regular, single-link sidecar. Unmarked directories, malformed/unknown markers, symlinks and unrelated entries are preserved. Normal completion and handled failures remove the operation's staging directory and marker.
 
-This is deliberately bounded recovery, not a general staging-root cleanup. A crash between temporary-directory creation and sidecar creation leaves an unmarked directory that is preserved. A crash after immutable final-directory rename but before the atomic registry publication is not reconciled by this slice. No startup sweep, active-pointer change, release trust provisioning or inference-routing change is introduced. Local pytest, compileall and Ruff are pending; exact commands and source commits are recorded in docs/history/VALIDATION_LOG.md.
+This is deliberately bounded recovery, not a general staging-root cleanup. A crash between temporary-directory creation and sidecar creation leaves an unmarked directory that is preserved. A crash after immutable final-directory rename but before the atomic registry publication is not reconciled by this slice. No startup sweep, active-pointer change, release trust provisioning or inference-routing change is introduced. Developer-reported local validation passed: 87 pytest tests + 15 subtests, targeted compileall and Ruff. Exact commands and source commits are recorded in docs/history/VALIDATION_LOG.md.
 
 ---
 ## Batch 06 — fail-closed runtime recovery snapshot handling (FOCUSED LOCAL VALIDATION PASS)
