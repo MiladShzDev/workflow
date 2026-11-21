@@ -46,10 +46,9 @@ class RuntimeActivationCompositionTests(unittest.TestCase):
 
         fetch_catalog.assert_not_called()
         self.assertIs(controller._closure_resolver.registry, controller._manager.registry)
-        self.assertIs(
-            controller._closure_resolver._candidate_lookup,
-            self.provider.resolve_trusted_candidate,
-        )
+        lookup = controller._closure_resolver._candidate_lookup
+        self.assertIs(lookup.__self__, self.provider)
+        self.assertIs(lookup.__func__, RuntimeConsentCandidateProvider.resolve_trusted_candidate)
         self.assertIs(controller._health_check, self.health_check)
         self.assertIs(controller._capability_probe, self.capability_probe)
         self.assertEqual(controller.status()["recovery_status"], "not_run")
