@@ -9,10 +9,9 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from pathlib import Path
 
 from agent.inference.managed_storage import ManagedInferenceStorage
-from agent.inference.runtime_catalog import RuntimeCatalogCandidate, TrustedRuntimeCatalogResolver
+from agent.inference.runtime_catalog import TrustedRuntimeCatalogResolver
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentIdentity,
     RuntimeConsentReview,
