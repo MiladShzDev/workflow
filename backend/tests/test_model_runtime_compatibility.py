@@ -7,7 +7,6 @@ from agent.inference.inspector import ModelInspector
 from agent.inference.model_runtime_compatibility import (
     CapabilityRequirement,
     CompatibilityStatus,
-    ModelCapabilityRequirements,
     ModelRuntimeCompatibilityError,
     ModelRuntimeInspector,
     ModelTask,
