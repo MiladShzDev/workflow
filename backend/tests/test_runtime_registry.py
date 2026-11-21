@@ -108,6 +108,28 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             with self.subTest(override=override), self.assertRaises(ManagedRuntimeRegistryError):
                 self._record(**override)
 
+    def test_rejects_unknown_fields_and_malformed_target_data(self):
+        payload = self.record.to_dict()
+        payload["unexpected"] = "value"
+        with self.assertRaisesRegex(ManagedRuntimeRegistryError, "invalid_runtime_record"):
+            RuntimeRecord.from_dict(payload)
+
+        payload = self.record.to_dict()
+        payload["target"]["architecture"] = []
+        with self.assertRaisesRegex(ManagedRuntimeRegistryError, "invalid_runtime_target"):
+            RuntimeRecord.from_dict(payload)
+
+    def test_rejects_nul_and_dot_segments_in_relative_paths(self):
+        for path in ("bin/./llama-cli", "bin/../llama-cli", "bin/\\x00llama-cli"):
+            with self.subTest(path=path), self.assertRaises(ManagedRuntimeRegistryError):
+                self._record(entrypoint=path)
+
+    def test_rejects_dangling_registry_symlink(self):
+        registry_path = self.root / self.registry.FILE_NAME
+        registry_path.symlink_to(self.root / "missing-target.json")
+        with self.assertRaisesRegex(ManagedRuntimeRegistryError, "unsafe_runtime_registry"):
+            self.registry.list()
+
     def test_rejects_registry_symlink_and_malformed_schema(self):
         target_file = self.root / "target.json"
         target_file.write_text("{}")
