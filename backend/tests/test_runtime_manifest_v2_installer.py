@@ -130,6 +130,54 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             None,
         )
 
+    def test_required_dependencies_are_installed_before_root_and_registered_together(self):
+        from dataclasses import replace
+
+        root_package = replace(
+            self.candidate.package,
+            dependencies=(RuntimeDependency("runtime.dep", "2.0.0", True),),
+        )
+        dependency = replace(
+            self.candidate.package,
+            runtime_id="runtime.dep",
+            version="2.0.0",
+            release_id="release-dependency",
+            dependencies=(),
+        )
+        manifest = TrustedRuntimeManifestV2(
+            verified=self.manifest.verified,
+            contract=RuntimeManifestContract(
+                schema_version=2,
+                packages=(root_package, dependency),
+            ),
+        )
+        candidate = TrustedRuntimeCatalogResolver().resolve(
+            manifest,
+            target=TARGET,
+            app_version="1.0.0",
+            capabilities=("gguf-inference",),
+        ).candidates[0]
+        installer = RuntimeManifestV2Installer(
+            app_state_root=self.state_root,
+            runtime_root=self.runtime_root,
+            app_version="1.0.0",
+            capabilities=("gguf-inference",),
+        )
+        records = installer.install(
+            candidate=candidate,
+            trusted_manifest=manifest,
+            downloader=_Downloader(self.payload),
+        )
+        self.assertEqual(
+            [record.runtime_id for record in records],
+            ["runtime.dep", "llama.cpp-cli"],
+        )
+        self.assertTrue(all(not record.active for record in records))
+        self.assertEqual(
+            {record.runtime_id for record in ManagedRuntimeRegistry(self.state_root).list()},
+            {"runtime.dep", "llama.cpp-cli"},
+        )
+
     def test_artifact_digest_is_rechecked_by_installer(self):
         with self.assertRaisesRegex(RuntimeV2InstallError, "runtime_artifact_digest_mismatch"):
             self.installer.install(
