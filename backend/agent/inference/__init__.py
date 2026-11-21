@@ -78,6 +78,7 @@ from agent.inference.runtime_probe_callbacks import (
     RuntimeProbeCallbacks,
     RuntimeProbePolicy,
     RuntimeProbePolicyError,
+    TrustedRuntimeProbePolicyResolver,
     runtime_probe_record_identity,
 )
 from agent.inference.runtime_registry import (
@@ -148,6 +149,7 @@ __all__ = [
     "SystemProfile",
     "SystemProfiler",
     "TrustedRuntimeCatalogResolver",
+    "TrustedRuntimeProbePolicyResolver",
     "TrustedRuntimePackageManifest",
     "TrustedRuntimePackageManifestError",
     "TrustedRuntimePackageManifestLoader",
