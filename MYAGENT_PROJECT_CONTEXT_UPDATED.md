@@ -4,7 +4,7 @@
 - Corrupt or untrusted backup state results in deactivation instead of aborting before registry reconciliation. If pointer replacement/removal fails, registry active flags are cleared before the error is propagated.
 - Added regressions for corrupt backup JSON, unsupported schema, unhealthy previous runtime and symlinked active pointer.
 - Source commits: recovery `5bd5acc6fc9d75e5d34787587124d0b13bc18942`, `11f43d7bf498aa7effd97d5aa55b248ca6934af9`; tests `5547b5b2cc7d1c5ebe60309381cc0654319cf31a`, `d2d13a6eacf8f49e7f8ec77b51ea7f707dcd32d7`.
-- Local validation is pending. Full Batch 06 remains incomplete.
+- User-reported focused local validation passed (2026-11-21): 37 pytest tests passed in 0.74s across activation/controller/composition/API; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`. Full Batch 06 remains incomplete.
 
 ---
 
