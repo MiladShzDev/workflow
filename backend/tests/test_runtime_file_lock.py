@@ -41,9 +41,11 @@ class ManagedRuntimeFileLockTests(unittest.TestCase):
             target = root / "target"
             target.write_bytes(b"\\0")
             (root / ".managed-runtime.lock").symlink_to(target)
-            with self.assertRaisesRegex(RuntimeError, "managed_runtime_lock_symlink_rejected"):
-                with managed_runtime_file_lock(root):
-                    self.fail("symlinked lock file must not be acquired")
+            with (
+                self.assertRaisesRegex(RuntimeError, "managed_runtime_lock_symlink_rejected"),
+                managed_runtime_file_lock(root),
+            ):
+                self.fail("symlinked lock file must not be acquired")
 
 
 if __name__ == "__main__":
