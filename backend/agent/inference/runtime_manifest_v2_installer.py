@@ -234,6 +234,7 @@ class RuntimeManifestV2Installer:
             now = datetime.now(UTC).isoformat()
             registry = ManagedRuntimeRegistry(self.app_state_root)
             to_register: list[RuntimeRecord] = []
+            published_records: list[RuntimeRecord] = []
             for package, _source_dir, _entrypoint in staged:
                 package_dir = helper._version_dir(package)
                 expected = RuntimeRecord(
@@ -259,8 +260,10 @@ class RuntimeManifestV2Installer:
                         or existing.entrypoint != expected.entrypoint
                     ):
                         raise RuntimeV2InstallError("runtime_registry_identity_conflict")
+                    published_records.append(existing)
                 else:
                     to_register.append(expected)
+                    published_records.append(expected)
             if to_register:
                 registry.register_many(to_register)
             try:
@@ -268,7 +271,7 @@ class RuntimeManifestV2Installer:
             except Exception:
                 # Inventory commit is durable; observer failure cannot roll it back.
                 pass
-            return tuple(registry.get(item.runtime_id, item.version, target) for item in closure)
+            return tuple(published_records)
         except RuntimeV2InstallError:
             self._cleanup(staging_root, committed)
             raise
