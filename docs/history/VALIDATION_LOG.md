@@ -2,7 +2,7 @@
 
 **Scope:** Enforce the v2 manifest's maximum of 64 capability identifiers on release-owned probe results and required-capability inputs. Validate each identifier against the signed manifest grammar and reject duplicate required IDs before active-pointer publication. This does not implement concrete OS/runtime probes, timeouts, process isolation or llama.cpp CLI semantics.
 
-**Source commits:** manager `924d2768e997c9eb84c79de333bea302abbc2c2a`; regression tests `e76bd8f0a5366958a809429487ef0d95d1653224`.
+**Source commits:** manager `924d2768e997c9eb84c79de333bea302abbc2c2a`, malformed-input hardening `ff885ca0d7a5cd6d892d55f4d46dad8c81ca5a35`; regression tests `e76bd8f0a5366958a809429487ef0d95d1653224`, non-string input regression `7d3fd8ef9c3d29dffafdcd452c84c18103c66972`.
 
 **Local validation: PENDING.** Run from `backend/`:
 - `.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_registry.py tests/test_runtime_activation_api.py`
