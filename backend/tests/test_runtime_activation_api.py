@@ -175,6 +175,20 @@ class RuntimeActivationApiTests(unittest.TestCase):
                 self.assertEqual(self.controller.activate_calls, [])
                 self.assertEqual(self.controller.rollback_calls, 0)
 
+    def test_controller_status_cannot_report_recovery_not_run_after_api_gate(self):
+        self.controller.status = lambda: {
+            "active_runtime": None,
+            "installed_runtimes": [],
+            "rollback_available": False,
+            "recovery_status": "not_run",
+        }
+        response = self.client.get("/api/v1/native-inference/runtime-activation/status")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "RUNTIME_ACTIVATION_RESPONSE_INVALID",
+        )
+
     def test_controller_response_with_private_paths_is_rejected(self):
         self.controller.status = lambda: {
             "active_runtime": None,
