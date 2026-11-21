@@ -498,17 +498,12 @@ class WindowsJobProcessRunner:
                 target.extend(chunk)
         except OSError:
             read_failure.set()
-        finally:
-            try:
-                os.close(fd)
-            except OSError:
-                pass
 
     @staticmethod
     def _terminate_job(kernel32: Any, job: Any) -> None:
         if job and not kernel32.TerminateJobObject(job, 1):
             error = ctypes.get_last_error()
-            if error not in (5, 87, 1168):
+            if error not in (87, 1168):
                 raise RuntimeProbeExecutionError(
                     "runtime_probe_process_cleanup_failed"
                 )
