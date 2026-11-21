@@ -1,4 +1,10 @@
-## 2026-11-21 — UMRMP Batch 06: Exact Installed-Closure Resolver & Activation Controller (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Controller Import Fix (PARTIAL VALIDATION PASS; RUFF RERUN PENDING)
+
+- User-reported focused tests passed: 29 tests + 11 subtests; targeted compileall completed without errors.
+- Ruff identified one `I001` import-order issue in `test_runtime_activation_controller.py`; corrected in commit `d0eb00d3050f5eb58fbc40500dc7c434851802d0`.
+- Ruff rerun remains pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
 
 - Added `InstalledRuntimeClosureResolver` to map the trusted candidate's dependency-first package list to exact installed registry records. Matching requires target, package SHA-256, manifest sequence/digest, candidate fingerprint and entrypoint; missing or drifted packages fail closed.
 - Added `RuntimeActivationController` to compose exact closure resolution with the existing activation manager and bounded lifecycle API contract. Required capabilities come from signed package metadata, not Desktop input.
