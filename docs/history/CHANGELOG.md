@@ -7,12 +7,12 @@
 
 ---
 
-## 2026-11-21 — Batch 06: serialize runtime installer and activation publication transactions (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-21 — Batch 06: serialize runtime installer and activation publication transactions (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a dedicated cross-process installer lock to serialize use of candidate-bound resumable archive/sidecar paths and staging across cooperating Backend installers.
 - Installer download and extraction use only the install lock; final immutable version-directory publication, registry reconciliation, atomic `register_many`, and failure cleanup also acquire the shared runtime transaction lock used by activation and registry mutation. Activation is not blocked by network download.
 - Added process-level tests for independent lock domains, recursive installer-lock rejection, and installer tests proving download does not hold the activation lock while final registry publication does. Progress callbacks remain outside the short activation transaction lock.
-- The install lock rejects same-thread recursive installation attempts. An initial developer-reported pytest run passed **73 tests / 11 subtests** and compileall completed without errors; Ruff found four test-only findings, corrected in `ef42e7ae55dd2c8c5d0efb166ac2b68b45eb21c6` and `32cbb4c7c0de545b612ef079dfc025f27e39ef3e`. The subsequent pytest rerun exposed a remaining `timezone.utc` reference (8 failures during shared test setup, 65 tests and 11 subtests passed); corrected to `UTC` in `4daabdd8ed60f4004ca2401e523f7b015179d6fe`. Focused pytest, compileall and Ruff rerun are pending. Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`. This does not implement crash recovery for interrupted installation or concrete runtime probes.
+- The install lock rejects same-thread recursive installation attempts. An initial developer-reported pytest run passed **73 tests / 11 subtests** and compileall completed without errors; Ruff found four test-only findings, corrected in `ef42e7ae55dd2c8c5d0efb166ac2b68b45eb21c6` and `32cbb4c7c0de545b612ef079dfc025f27e39ef3e`. The subsequent pytest rerun exposed a remaining `timezone.utc` reference (8 failures during shared test setup, 65 tests and 11 subtests passed); corrected to `UTC` in `4daabdd8ed60f4004ca2401e523f7b015179d6fe`. Final focused pytest, compileall and Ruff rerun passed; exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`. This does not implement crash recovery for interrupted installation or concrete runtime probes.
 
 ---
 ## 2026-11-21 — Batch 06 cross-process activation and registry transaction locking (VALIDATION PENDING)
