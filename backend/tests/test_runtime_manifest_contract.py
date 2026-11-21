@@ -252,6 +252,47 @@ class RuntimeManifestContractTests(unittest.TestCase):
                 source_revision="main",
             )))
 
+    def test_signed_probe_policy_is_parsed_with_bounded_arguments_and_environment(self):
+        policy = {
+            "health_arguments": ["--health"],
+            "capability_arguments": ["--capabilities", "--format=json"],
+            "timeout_seconds": 5.5,
+            "environment": {"LANG": "C", "PATH": "/usr/bin"},
+        }
+        package = self.parse(self.manifest(self.package(probe_policy=policy))).packages[0]
+        self.assertEqual(package.probe_policy.health_arguments, ("--health",))
+        self.assertEqual(
+            package.probe_policy.capability_arguments,
+            ("--capabilities", "--format=json"),
+        )
+        self.assertEqual(package.probe_policy.environment, (("LANG", "C"), ("PATH", "/usr/bin")))
+        self.assertEqual(package.probe_policy.timeout_seconds, 5.5)
+
+    def test_signed_probe_policy_rejects_invalid_bounds_and_unapproved_environment(self):
+        valid = {
+            "health_arguments": ["--health"],
+            "capability_arguments": ["--capabilities"],
+            "timeout_seconds": 5,
+            "environment": {},
+        }
+        invalid = (
+            {**valid, "health_arguments": []},
+            {**valid, "health_arguments": ["--health\\x00bad"]},
+            {**valid, "capability_arguments": ["x"] * 65},
+            {**valid, "timeout_seconds": True},
+            {**valid, "timeout_seconds": 30.1},
+            {**valid, "environment": {"LD_PRELOAD": "/tmp/evil.so"}},
+            {**valid, "environment": {"PATH": "x" * 4097}},
+            {**valid, "unexpected": True},
+        )
+        for policy in invalid:
+            with self.subTest(policy=policy), self.assertRaises(RuntimeManifestContractError):
+                self.parse(self.manifest(self.package(probe_policy=policy)))
+
+    def test_probe_policy_is_optional_for_legacy_signed_manifests(self):
+        package = self.parse(self.manifest()).packages[0]
+        self.assertIsNone(package.probe_policy)
+
     def test_semver_compatibility_respects_prerelease_precedence(self):
         contract = self.parse(self.manifest(self.package(minimum_app_version="1.0.0-rc.2")))
         common = dict(
