@@ -49,7 +49,7 @@ def _open_lock_file(path: Path) -> int:
         if os.name != "nt":
             os.fchmod(descriptor, 0o600)
         if metadata.st_size == 0:
-            os.write(descriptor, b"\\0")
+            os.write(descriptor, b"\0")
             os.fsync(descriptor)
         elif metadata.st_size != 1:
             raise RuntimeError("managed_runtime_lock_file_invalid")
