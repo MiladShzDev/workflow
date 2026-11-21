@@ -1,3 +1,11 @@
+## Batch 06 — startup recovery lifecycle gate (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Backend lifespan delegates managed-runtime recovery to `recover_runtime_activation_at_startup(app)`. A configured controller's synchronous `recover()` runs through `asyncio.to_thread`, so bounded probe execution does not block the event loop. Startup records a separate recovery status: `active`, `rolled_back`, `deactivated`, `not_configured` or `failed`.
+
+Only the three manager terminal results (`active`, `rolled_back`, `deactivated`) are accepted as successful configured recovery. Missing recovery method, raised exception or any unexpected return value sets `runtime_activation_recovery_error`; the existing API gate then returns 503 for runtime lifecycle operations. An unconfigured controller is reported explicitly as `not_configured` and does not imply managed runtime readiness.
+
+Focused regressions cover the unconfigured path, missing method, each valid result, worker-thread execution, exception, invalid result and missing app state. The API regression verifies invalid recovery results remain fail-closed. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## Batch 06 — exact-artifact release-owned probe callbacks (SOURCE COMMITTED; VALIDATION PENDING)
 
 `RuntimeProbeCallbacks` adapts the bounded process runner to the activation manager's `HealthCheck(Path)` and `CapabilityProbe(Path)` callback contracts. It resolves the executable to exactly one installed `RuntimeRecord` under the managed runtime root and obtains a `RuntimeProbePolicy` from a release-owned lookup. The policy is bound at the application layer to the full artifact context through exact record-identity equality: runtime ID/version/target, package digest, manifest sequence/digest and candidate fingerprint.
