@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 import threading
 from collections.abc import Callable, Mapping, Sequence
@@ -27,6 +28,9 @@ class RuntimeActivationError(RuntimeError):
 
 HealthCheck = Callable[[Path], bool]
 CapabilityProbe = Callable[[Path], set[str] | frozenset[str]]
+
+MAX_RUNTIME_CAPABILITIES = 64
+_CAPABILITY_ID_PATTERN = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$")
 
 
 class RuntimeActivationManager:
@@ -240,14 +244,28 @@ class RuntimeActivationManager:
                 actual = capability_probe(executable)
             except Exception as exc:
                 raise RuntimeActivationError("runtime_capability_probe_failed") from exc
-            if not isinstance(actual, (set, frozenset)) or any(
-                not isinstance(item, str) or not item for item in actual
+            if (
+                not isinstance(actual, (set, frozenset))
+                or len(actual) > MAX_RUNTIME_CAPABILITIES
+                or any(
+                    not isinstance(item, str)
+                    or not _CAPABILITY_ID_PATTERN.fullmatch(item)
+                    for item in actual
+                )
             ):
                 raise RuntimeActivationError("runtime_capability_probe_invalid")
             required = required_capabilities.get(record.runtime_id, ())
-            if not isinstance(required, Sequence) or isinstance(required, (str, bytes)):
-                raise RuntimeActivationError("runtime_capability_requirements_invalid")
-            if any(not isinstance(item, str) or not item for item in required):
+            if (
+                not isinstance(required, Sequence)
+                or isinstance(required, (str, bytes))
+                or len(required) > MAX_RUNTIME_CAPABILITIES
+                or len(set(required)) != len(required)
+                or any(
+                    not isinstance(item, str)
+                    or not _CAPABILITY_ID_PATTERN.fullmatch(item)
+                    for item in required
+                )
+            ):
                 raise RuntimeActivationError("runtime_capability_requirements_invalid")
             if not set(required).issubset(actual):
                 raise RuntimeActivationError("runtime_capability_mismatch")
