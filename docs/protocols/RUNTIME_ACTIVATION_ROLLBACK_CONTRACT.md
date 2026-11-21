@@ -1,4 +1,8 @@
 
+### Routing-boundary regression lint corrections — 2026-11-21
+
+The focused bootstrap regression now uses a valid newline-terminated managed active pointer and executable fixture, ensuring the app-bundle precedence assertion is tested against a valid competing managed candidate. `RuntimeRegistry.SUPPORTED_PLATFORMS` is annotated with `ClassVar[set[str]]`, and test imports are ordered per Ruff. Source commits: `163b44c2da68729684b0cc3d0fd254fa73859fda`, `499b6389e5b16c82b3ddf3ea389766da8f19485a`. The user's initial run reported 8 pytest passes and successful compileall, while Ruff reported RUF012/I001; post-fix validation rerun is pending.
+
 ## Batch 06 integration boundary — managed activation versus bundled inference
 
 When `MYAGENT_APP_BUNDLE_PATH` is present, `build_runtime_registry()` resolves the engine exclusively from `Contents/Frameworks/InferenceEngines/llama-cli` inside that app bundle. It does not fall through to `MYAGENT_LLAMA_CPP_EXECUTABLE`, `MYAGENT_MANAGED_RUNTIME_ROOT`, or the app-state managed-runtime pointer. This is required by ADR-066: a managed activation pointer must not replace the signed bundled engine in the Desktop-launched macOS application. The unbundled development composition may still resolve the managed active pointer, which remains subject to the existing path and pointer validation.
