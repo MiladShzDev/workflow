@@ -1,0 +1,367 @@
+"""Persistent inventory of installed native runtimes.
+
+This registry is metadata-only. It does not discover executables, create storage,
+download packages, install runtimes, or change the inference runtime resolver.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import tempfile
+from threading import RLock
+from typing import Any
+
+from agent.inference.runtime_packages import PlatformTarget
+
+
+class ManagedRuntimeRegistryError(RuntimeError):
+    """The managed runtime inventory is invalid or unsafe."""
+
+
+_RUNTIME_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}\\Z")
+_SHA256 = re.compile(r"[0-9a-f]{64}\\Z")
+_MAX_REGISTRY_BYTES = 2 * 1024 * 1024
+_MAX_RECORDS = 256
+
+
+def _validate_relative_path(value: Any, field: str, *, max_length: int = 1024) -> str:
+    if (
+        not isinstance(value, str)
+        or not value
+        or len(value) > max_length
+        or value != value.strip()
+        or "\\x00" in value
+        or "\\\\" in value
+    ):
+        raise ManagedRuntimeRegistryError(f"invalid_runtime_{field}")
+    path = PurePosixPath(value)
+    if (
+        path.is_absolute()
+        or not path.parts
+        or any(part in ("", ".", "..") for part in value.split("/"))
+        or str(path) != value
+    ):
+        raise ManagedRuntimeRegistryError(f"invalid_runtime_{field}")
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeRecord:
+    """Exact installed runtime identity and its managed-root-relative entrypoint."""
+
+    runtime_id: str
+    version: str
+    target: PlatformTarget
+    package_sha256: str
+    manifest_sequence: int
+    manifest_sha256: str
+    candidate_fingerprint: str
+    package_directory: str
+    entrypoint: str
+    installed_at: str
+    active: bool = False
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.runtime_id, str) or not _RUNTIME_ID.fullmatch(self.runtime_id):
+            raise ManagedRuntimeRegistryError("invalid_runtime_id")
+        if (
+            not isinstance(self.version, str)
+            or not self.version
+            or self.version != self.version.strip()
+            or len(self.version) > 128
+            or any(ord(char) < 32 for char in self.version)
+        ):
+            raise ManagedRuntimeRegistryError("invalid_runtime_version")
+        if not isinstance(self.target, PlatformTarget):
+            raise ManagedRuntimeRegistryError("invalid_runtime_target")
+        for field_name in ("package_sha256", "manifest_sha256", "candidate_fingerprint"):
+            value = getattr(self, field_name)
+            if not isinstance(value, str) or not _SHA256.fullmatch(value):
+                raise ManagedRuntimeRegistryError(f"invalid_runtime_{field_name}")
+        if (
+            isinstance(self.manifest_sequence, bool)
+            or not isinstance(self.manifest_sequence, int)
+            or self.manifest_sequence < 1
+        ):
+            raise ManagedRuntimeRegistryError("invalid_runtime_manifest_sequence")
+        _validate_relative_path(self.package_directory, "package_directory")
+        _validate_relative_path(self.entrypoint, "entrypoint")
+        if not isinstance(self.installed_at, str) or not self.installed_at or len(self.installed_at) > 64:
+            raise ManagedRuntimeRegistryError("invalid_runtime_installed_at")
+        try:
+            parsed = datetime.fromisoformat(self.installed_at.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ManagedRuntimeRegistryError("invalid_runtime_installed_at") from exc
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ManagedRuntimeRegistryError("invalid_runtime_installed_at")
+        if type(self.active) is not bool:
+            raise ManagedRuntimeRegistryError("invalid_runtime_active")
+
+    @property
+    def identity(self) -> tuple[str, str, PlatformTarget]:
+        return (self.runtime_id, self.version, self.target)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "runtime_id": self.runtime_id,
+            "version": self.version,
+            "target": {
+                "os_name": self.target.os_name,
+                "architecture": self.target.architecture,
+                "backend": self.target.backend,
+                "abi": self.target.abi,
+            },
+            "package_sha256": self.package_sha256,
+            "manifest_sequence": self.manifest_sequence,
+            "manifest_sha256": self.manifest_sha256,
+            "candidate_fingerprint": self.candidate_fingerprint,
+            "package_directory": self.package_directory,
+            "entrypoint": self.entrypoint,
+            "installed_at": self.installed_at,
+            "active": self.active,
+        }
+
+    @classmethod
+    def from_dict(cls, payload: Any) -> "RuntimeRecord":
+        fields = {
+            "runtime_id", "version", "target", "package_sha256",
+            "manifest_sequence", "manifest_sha256", "candidate_fingerprint",
+            "package_directory", "entrypoint", "installed_at", "active",
+        }
+        if not isinstance(payload, dict) or set(payload) != fields:
+            raise ManagedRuntimeRegistryError("invalid_runtime_record")
+        target = payload["target"]
+        if not isinstance(target, dict) or set(target) != {
+            "os_name", "architecture", "backend", "abi"
+        }:
+            raise ManagedRuntimeRegistryError("invalid_runtime_target")
+        try:
+            platform_target = PlatformTarget(
+                target["os_name"], target["architecture"], target["backend"], target["abi"]
+            )
+        except (TypeError, ValueError) as exc:
+            raise ManagedRuntimeRegistryError("invalid_runtime_target") from exc
+        return cls(
+            runtime_id=payload["runtime_id"],
+            version=payload["version"],
+            target=platform_target,
+            package_sha256=payload["package_sha256"],
+            manifest_sequence=payload["manifest_sequence"],
+            manifest_sha256=payload["manifest_sha256"],
+            candidate_fingerprint=payload["candidate_fingerprint"],
+            package_directory=payload["package_directory"],
+            entrypoint=payload["entrypoint"],
+            installed_at=payload["installed_at"],
+            active=payload["active"],
+        )
+
+
+class ManagedRuntimeRegistry:
+    """Atomic, private JSON inventory for installed runtime records.
+
+    The caller must provide an existing application state root. Construction and
+    reads never create directories or provision missing registry state.
+    """
+
+    FILE_NAME = "managed-runtimes.json"
+
+    def __init__(self, app_state_root: str | Path) -> None:
+        root = Path(app_state_root).expanduser()
+        if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+            raise ManagedRuntimeRegistryError("unsafe_application_state_root")
+        self._root = root.resolve(strict=True)
+        self._path = self._root / self.FILE_NAME
+        self._lock = RLock()
+
+    @staticmethod
+    def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ManagedRuntimeRegistryError("duplicate_runtime_registry_key")
+            result[key] = value
+        return result
+
+    def list(self) -> list[RuntimeRecord]:
+        with self._lock:
+            if not self._path.exists():
+                return []
+            if (
+                self._path.is_symlink()
+                or not self._path.is_file()
+                or self._path.stat().st_size > _MAX_REGISTRY_BYTES
+            ):
+                raise ManagedRuntimeRegistryError("unsafe_runtime_registry")
+            try:
+                payload = json.loads(
+                    self._path.read_text(encoding="utf-8"),
+                    object_pairs_hook=self._reject_duplicate_keys,
+                )
+            except (OSError, UnicodeError, ValueError, json.JSONDecodeError) as exc:
+                if isinstance(exc, ManagedRuntimeRegistryError):
+                    raise
+                raise ManagedRuntimeRegistryError("invalid_runtime_registry") from exc
+            if (
+                not isinstance(payload, dict)
+                or set(payload) != {"schema_version", "runtimes"}
+                or type(payload.get("schema_version")) is not int
+                or payload["schema_version"] != 1
+                or not isinstance(payload["runtimes"], list)
+                or len(payload["runtimes"]) > _MAX_RECORDS
+            ):
+                raise ManagedRuntimeRegistryError("invalid_runtime_registry")
+            records = [RuntimeRecord.from_dict(item) for item in payload["runtimes"]]
+            identities = [record.identity for record in records]
+            if len(identities) != len(set(identities)):
+                raise ManagedRuntimeRegistryError("duplicate_runtime_identity")
+            active_keys = [
+                (record.runtime_id, record.target)
+                for record in records if record.active
+            ]
+            if len(active_keys) != len(set(active_keys)):
+                raise ManagedRuntimeRegistryError("multiple_active_runtime_versions")
+            return records
+
+    def _save(self, records: list[RuntimeRecord]) -> None:
+        if len(records) > _MAX_RECORDS:
+            raise ManagedRuntimeRegistryError("runtime_registry_capacity_exceeded")
+        identities = [record.identity for record in records]
+        if len(identities) != len(set(identities)):
+            raise ManagedRuntimeRegistryError("duplicate_runtime_identity")
+        active_keys = [
+            (record.runtime_id, record.target) for record in records if record.active
+        ]
+        if len(active_keys) != len(set(active_keys)):
+            raise ManagedRuntimeRegistryError("multiple_active_runtime_versions")
+        payload = json.dumps(
+            {"schema_version": 1, "runtimes": [record.to_dict() for record in records]},
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+        descriptor, temporary_path = tempfile.mkstemp(
+            prefix=".managed-runtimes-", dir=self._root
+        )
+        try:
+            if os.name != "nt":
+                os.fchmod(descriptor, 0o600)
+            with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if self._path.is_symlink():
+                raise ManagedRuntimeRegistryError("unsafe_runtime_registry")
+            os.replace(temporary_path, self._path)
+            if os.name != "nt":
+                os.chmod(self._path, 0o600)
+        finally:
+            try:
+                os.unlink(temporary_path)
+            except FileNotFoundError:
+                pass
+
+    def get(
+        self, runtime_id: str, version: str, target: PlatformTarget
+    ) -> RuntimeRecord | None:
+        if not isinstance(target, PlatformTarget):
+            raise ManagedRuntimeRegistryError("invalid_runtime_target")
+        return next(
+            (
+                record for record in self.list()
+                if record.runtime_id == runtime_id
+                and record.version == version
+                and record.target == target
+            ),
+            None,
+        )
+
+    def register(self, record: RuntimeRecord) -> RuntimeRecord:
+        if not isinstance(record, RuntimeRecord):
+            raise ManagedRuntimeRegistryError("invalid_runtime_record")
+        with self._lock:
+            records = self.list()
+            for existing in records:
+                if existing.identity == record.identity:
+                    if existing != record:
+                        raise ManagedRuntimeRegistryError("runtime_record_conflict")
+                    return existing
+            records.append(record)
+            self._save(records)
+            return record
+
+    def set_active(
+        self, runtime_id: str, version: str, target: PlatformTarget, active: bool
+    ) -> RuntimeRecord:
+        if (
+            not isinstance(runtime_id, str)
+            or not isinstance(version, str)
+            or not isinstance(target, PlatformTarget)
+            or type(active) is not bool
+        ):
+            raise ManagedRuntimeRegistryError("invalid_runtime_activation_update")
+        with self._lock:
+            records = self.list()
+            selected_index = next(
+                (
+                    index for index, record in enumerate(records)
+                    if record.runtime_id == runtime_id
+                    and record.version == version
+                    and record.target == target
+                ),
+                None,
+            )
+            if selected_index is None:
+                raise KeyError("runtime_not_registered")
+            selected = records[selected_index]
+            if active:
+                records = [
+                    RuntimeRecord(
+                        runtime_id=item.runtime_id,
+                        version=item.version,
+                        target=item.target,
+                        package_sha256=item.package_sha256,
+                        manifest_sequence=item.manifest_sequence,
+                        manifest_sha256=item.manifest_sha256,
+                        candidate_fingerprint=item.candidate_fingerprint,
+                        package_directory=item.package_directory,
+                        entrypoint=item.entrypoint,
+                        installed_at=item.installed_at,
+                        active=(index == selected_index),
+                    )
+                    if item.runtime_id == runtime_id and item.target == target
+                    else item
+                    for index, item in enumerate(records)
+                ]
+            else:
+                records[selected_index] = RuntimeRecord(
+                    runtime_id=selected.runtime_id,
+                    version=selected.version,
+                    target=selected.target,
+                    package_sha256=selected.package_sha256,
+                    manifest_sequence=selected.manifest_sequence,
+                    manifest_sha256=selected.manifest_sha256,
+                    candidate_fingerprint=selected.candidate_fingerprint,
+                    package_directory=selected.package_directory,
+                    entrypoint=selected.entrypoint,
+                    installed_at=selected.installed_at,
+                    active=False,
+                )
+            self._save(records)
+            return records[selected_index]
+
+    def active(self, runtime_id: str, target: PlatformTarget) -> RuntimeRecord | None:
+        if not isinstance(target, PlatformTarget):
+            raise ManagedRuntimeRegistryError("invalid_runtime_target")
+        return next(
+            (
+                record for record in self.list()
+                if record.runtime_id == runtime_id
+                and record.target == target
+                and record.active
+            ),
+            None,
+        )
