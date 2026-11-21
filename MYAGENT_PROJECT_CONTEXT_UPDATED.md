@@ -538,3 +538,9 @@ Copy and Edit controls beneath Chat text are now compact icon-only buttons. Thei
 ### Icon-only Chat message actions — focused validation update
 
 The user-reported Timeline Widget suite passed 24/24. Scoped Flutter analysis reported no errors or warnings, with three non-blocking interpolation info lints. The formatter command reported two changed files, so a no-write formatter verification remains pending. Manual macOS hover-tooltip acceptance remains pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-21 — UMRMP Batch 03 validation complete
+
+- Trusted Runtime Catalog & Package Resolution focused local validation is PASS: 44/44 tests, targeted compileall exit 0, and targeted Ruff `All checks passed!` (user-reported).
+- The resolver remains read-only; runtime acquisition, consent, installation, activation, health checks and execution remain outside this batch and fail-closed. Exact evidence and commands: `docs/history/VALIDATION_LOG.md`.
