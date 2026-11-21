@@ -1,3 +1,17 @@
+## 2026-11-21 — UMRMP Batch 06: Trusted candidate lookup bridge for activation (VALIDATION PENDING)
+
+**Scope:** Added a synchronous `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` adapter for the activation controller's release-owned candidate lookup. The adapter obtains the current signed catalog through the provider's shared trust/replay coordinator, requires an exact runtime/version match and complete review metadata, and fails closed when release config, the existing replay checkpoint, or the exact candidate is unavailable. Shared catalog loading is factored so consent review and activation lookup use the same verified catalog path. No replay state is provisioned and no activation controller is enabled by default.
+
+**Source commits:** provider adapter/catalog factoring `6ca496acbac1372afe73b11d0a28d58e56709c5f`; focused regressions `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
+
+**Local validation: PENDING.** From `backend/`:
+- `.venv/bin/pytest -q tests/test_runtime_consent_provider.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_registry.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_registry.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py`
+- `.venv/bin/ruff check agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_registry.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py`
+
+No local PASS is claimed until the developer reports these commands' actual results.
+
+---
 ## 2026-11-21 — Batch 06: Managed activation versus bundled inference routing boundary (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** Added a regression proving that when the signed macOS app-bundle path is configured, `build_runtime_registry()` selects only the bundled `llama-cli` even if both an explicit executable override and a managed `active-runtime.json` point to a different executable. This protects ADR-066: managed activation state must not override the packaged engine in a Desktop-launched app. The unbundled development path retains the existing managed-pointer behavior covered by the adjacent bootstrap test. The fixture also writes a valid newline-terminated active pointer so the competing managed executable is a valid candidate rather than malformed test input.
