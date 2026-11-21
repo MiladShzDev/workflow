@@ -1,6 +1,6 @@
 ## 2026-11-21 — Batch 06 abandoned runtime staging recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-**Implementation commits:** installer recovery 8652401ac531a0c5f6967992aa4d40db90844505, recovery error mapping/static helper cleanup bc10b1fd45819d8b9e3628fd18fb9532726381b5; regression tests 7c74bc5d4249708b3fd8a602f1d5e60744990f94, marker-fixture correction d6b6f848e03ae4894fb70dc55ed9129de9a3cd84.
+**Implementation commits:** installer recovery 8652401ac531a0c5f6967992aa4d40db90844505, recovery error mapping/static helper cleanup bc10b1fd45819d8b9e3628fd18fb9532726381b5; recovery enumeration hardening f32da05c2e84e732e094581efa9da6208046353a; regression tests 7c74bc5d4249708b3fd8a602f1d5e60744990f94, marker-fixture correction d6b6f848e03ae4894fb70dc55ed9129de9a3cd84.
 
 **Scope:** During an explicit install, while holding .managed-runtime-install.lock, remove only direct-child staging directories with an exact, regular, single-link MYAGENT ownership sidecar. Preserve unmarked directories and unknown markers. Normal cleanup removes owned markers. No startup sweep, release trust provisioning, activation or inference-routing change is introduced.
 
