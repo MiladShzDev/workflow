@@ -250,9 +250,11 @@ class RuntimeManifestV2Installer:
                 stage = Path(tempfile.mkdtemp(prefix="runtime-v2-", dir=staging_root))
                 try:
                     self._mark_staging_owned(stage)
-                except Exception:
+                except OSError as exc:
                     shutil.rmtree(stage, ignore_errors=True)
-                    raise RuntimeV2InstallError("runtime_staging_ownership_marker_failed")
+                    raise RuntimeV2InstallError(
+                        "runtime_staging_ownership_marker_failed"
+                    ) from exc
                 staging_paths.append(stage)
                 try:
                     helper._extract(package, archive_path, stage)
