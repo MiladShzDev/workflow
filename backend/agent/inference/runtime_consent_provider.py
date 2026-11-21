@@ -35,11 +35,9 @@ class RuntimeConsentCandidateProvider:
     def __init__(
         self,
         *,
-        app_version: str,
+        app_version: str | None,
         capabilities: tuple[str, ...] = ("gguf-inference",),
     ) -> None:
-        if not isinstance(app_version, str) or not app_version.strip():
-            raise ValueError("runtime_app_version_required")
         if (
             not isinstance(capabilities, tuple)
             or not capabilities
@@ -82,6 +80,8 @@ class RuntimeConsentCandidateProvider:
         with self._lock:
             try:
                 if self._config is None:
+                    if not isinstance(self._app_version, str) or not self._app_version.strip():
+                        raise RuntimeConsentCandidateProviderError("runtime_app_version_unavailable")
                     raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG")
                     if not isinstance(raw_config, str) or not raw_config.strip() or len(raw_config) > 65536:
                         raise RuntimeConsentCandidateProviderError("runtime_acquisition_config_unavailable")
