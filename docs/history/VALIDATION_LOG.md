@@ -954,7 +954,7 @@ Implemented:
 - Uses `STARTUPINFOEX` with `PROC_THREAD_ATTRIBUTE_HANDLE_LIST` so only the explicit stdin/stdout/stderr handles are inherited.
 - Drains stdout/stderr concurrently with bounded reader threads and the existing 64 KiB per-stream cap; enforces the existing timeout and two-probe concurrency ceiling.
 - Terminates remaining Job Object descendants when the primary probe exits, including descendants that would otherwise keep inherited pipe handles open. Closing the Job Object also enforces kill-on-close cleanup.
-- Added a cross-platform dispatch regression and Windows-only integration tests for normal output, timeout and descendant cleanup.
+- Added a cross-platform dispatch regression and Windows-only integration tests for normal output, timeout, output overflow and descendant cleanup.
 - No OS sandbox, CPU quota or memory quota is implemented or claimed. Runtime-specific arguments and capability semantics remain release-owned.
 
 Source commits:
