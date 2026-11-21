@@ -1,6 +1,6 @@
-## ADR-097 — Registry-backed runtime activation with durable last-known-good recovery (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-097 — Registry-backed runtime activation with durable last-known-good recovery (2026-11-21; SOURCE COMMITTED; FOCUSED CONTROLLER VALIDATION PASS)
 
-**Status:** Source committed on `main`; focused developer-local validation pending.
+**Status:** Source committed on `main`; core activation and API/Desktop integration validation recorded below. The exact installed-closure controller slice has focused developer-local validation PASS (29 tests + 11 subtests, compileall and Ruff).
 
 **Context:** Batch 05 deliberately publishes verified dependency closures as inactive registry records. The pre-existing v2 updater contains an older injected health-check/active-pointer primitive but does not coordinate the current ManagedRuntimeRegistry, a durable last-known-good snapshot, registry reconciliation after interruption, or an explicit recovery operation.
 
@@ -18,7 +18,7 @@
 
 **Rationale:** The active pointer is the single activation commit point. A durable pre-commit snapshot makes pointer restoration deterministic, while explicit registry reconciliation repairs the two-file consistency window after a process interruption. Runtime-specific probes remain a release-owned boundary rather than embedding guessed command-line semantics in the generic lifecycle layer.
 
-**Consequences:** The activation manager, exact installed-closure resolver, composition controller, API/Desktop boundary and focused regression tests are source committed. The new controller-composition tests have not yet received developer-local validation. Production activation remains disabled because the signed-candidate lookup and reviewed bounded non-shell probes are not configured; the controller remains unset in `main.py`. Packaged platform validation and real inference smoke tests remain open. This decision does not override the Batch 05 trust/replay release gates.
+**Consequences:** The activation manager, exact installed-closure resolver, composition controller, API/Desktop boundary and focused regression tests are source committed. The new controller-composition tests have received developer-local validation: 29 tests + 11 subtests passed, targeted compileall completed without errors, and targeted Ruff reported `All checks passed!`. Production activation remains disabled because the signed-candidate lookup and reviewed bounded non-shell probes are not configured; the controller remains unset in `main.py`. Packaged platform validation and real inference smoke tests remain open. This decision does not override the Batch 05 trust/replay release gates.
 
 **Contract:** `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`.
 
