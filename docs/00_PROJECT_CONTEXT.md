@@ -26,11 +26,11 @@
 - The provider resolves policies only against exact installed artifact identity and a trust-verified dependency closure. A bounded cache reuses only an unexpired manifest with matching sequence and digest.
 - Activation composition now builds the probe callbacks from this signed policy path; Desktop/HTTP cannot provide command arguments or environment. Missing policy fails closed.
 - Added contract, fingerprint, provider, policy resolver and composition regression tests. User-reported local validation passed: 104 tests, 38 subtests, targeted compileall and Ruff All checks passed!; see `docs/history/VALIDATION_LOG.md`.
-- See ADR-100, UMRMP contract and `docs/history/VALIDATION_LOG.md`. Concrete signed release policy values, Windows process supervision, packaged trust/replay and real inference routing remain open.
+- See ADR-100, UMRMP contract and `docs/history/VALIDATION_LOG.md`. Concrete signed release policy values, Windows-native validation, packaged trust/replay and real inference routing remain open; Windows supervisor source is committed but its validation is pending.
 
 ### Batch 06 — bounded runtime probe process runner (FOCUSED LOCAL VALIDATION PASS)
 
-- Added a POSIX-only shell-free runner with package-root executable containment, explicit environment allowlist, bounded argv/environment, timeout <=30s, stdout/stderr <=64 KiB each while streaming, and concurrency <=2.
+- Added the POSIX shell-free runner baseline with package-root executable containment, explicit environment allowlist, bounded argv/environment, timeout <=30s, stdout/stderr <=64 KiB each while streaming, and concurrency <=2.
 - Timeout/output overflow triggers process-group termination. Runtime-specific command policy and capability interpretation remain release-owned; no default llama.cpp flags are guessed.
 - Developer-reported focused validation passed 2026-11-21: 9 tests, targeted compileall, and targeted Ruff. This validates only the runner slice. Windows supervision, OS sandboxing/resource quotas, release-policy integration, packaged acceptance and inference routing remain open.
 - See ADR-098 and `docs/history/VALIDATION_LOG.md`.
