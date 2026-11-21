@@ -18,6 +18,7 @@ Source commits:
 - Tests: `5e2659ab68ea648f5c72d11f31f48bc43bbc5064`, `f7a024c82e55e62287addc78b4f9caf89876f37b`, `42d4d04476b60b23704417e0776708a5d9b7c563`, `74bbef4117783853a3396a41cdae1707d52d1f3`, `67086447fee286f16a72b15abcaf1cb6cd1ca2d1`
 - Initial public export: `5a906bc5c80b3ab9ac166ba83c45ef62fcf4e123`; final sorted export: `b78ace68aa9e17c6ba17b310735d1395a55b6227`
 - Test import-order and resolver-signature cleanup: `d2d47be89a6c0ed0b8a885f9f98657fad7c45beb`, `3cd5715a977dceb4e3e9d4eb86ff86aea7065bdf`
+- Final obsolete callback-argument cleanup in composition tests: `76a47a25079b8af42d22096a1d329e6815be5905`
 - Explicit NUL-input regression refinement: `13dcea8b24da50f80b1eba8fb6a6e385e4412e1b`
 - Architecture/contract documentation: ADR-100 `6f8fa1bce19a1f3ab1126fe16f154baa30edee33`; UMRMP contract `738830d70af228d55af6de523273c4cd6df09d76`; system architecture `f4791e92a7952e37cd5aef43b25341bd47dbf078`.
 - Status/history context synchronization: Validation Log `c2ca02b309b6ea257778faf3609def50cb086472`; changelog `9bff2ecc3e0518a854e55ed7c66d5274f0b98fca`; docs project context `88930de06a29c1f256ebbdf197ec87344b30c404`; root project context `66fc464e70ad7cb08fe72914cad5086629a89109`.
