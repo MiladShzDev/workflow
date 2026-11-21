@@ -1696,6 +1696,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(_localModelImportMessage!, style: const TextStyle(color: MyAgentTokens.success)),
           ),
+        if (_imageGenerationError != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              _imageGenerationError!,
+              style: const TextStyle(color: MyAgentTokens.danger),
+            ),
+          ),
+        if (_imageGenerationMessage != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              _imageGenerationMessage!,
+              style: const TextStyle(color: MyAgentTokens.success),
+            ),
+          ),
         if (_ollamaPullMessage != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
