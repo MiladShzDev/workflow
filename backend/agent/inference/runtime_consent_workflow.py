@@ -247,6 +247,8 @@ class RuntimeConsentDecisionStore:
         if not isinstance(decision_id, str) or not re.fullmatch(r"[0-9a-f]{32}", decision_id):
             return None
         moment = now or datetime.now(UTC)
+        if moment.tzinfo is None or moment.utcoffset() is None:
+            raise RuntimeConsentWorkflowError("runtime_consent_clock_must_be_timezone_aware")
         with self._lock:
             for record in reversed(self._load()):
                 if record.get("decision_id") == decision_id:
@@ -276,6 +278,8 @@ class RuntimeConsentDecisionStore:
         moment = now or datetime.now(UTC)
         if moment.tzinfo is None or moment.utcoffset() is None:
             raise RuntimeConsentWorkflowError("runtime_consent_clock_must_be_timezone_aware")
+        if not isinstance(decision_id, str) or not re.fullmatch(r"[0-9a-f]{32}", decision_id):
+            return None
         with self._lock:
             records = self._load()
             for index in range(len(records) - 1, -1, -1):
@@ -306,6 +310,8 @@ class RuntimeConsentDecisionStore:
         return None
 
     def _load(self) -> list[dict[str, Any]]:
+        if self._root.is_symlink() or not self._root.is_dir():
+            raise RuntimeConsentWorkflowError("app_state_root_unavailable")
         if self._directory.is_symlink():
             raise RuntimeConsentWorkflowError("runtime_consent_directory_symlink_forbidden")
         if not self._directory.exists():
