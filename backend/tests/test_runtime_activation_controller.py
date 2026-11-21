@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -164,6 +165,25 @@ class RuntimeActivationControllerTests(unittest.TestCase):
             "version": "2.0.0",
         }])
         self.assertFalse(status["rollback_available"])
+
+    def test_status_waits_for_activation_transaction_lock(self):
+        finished = threading.Event()
+        result = {}
+
+        def read_status():
+            result.update(self.controller.status())
+            finished.set()
+
+        with self.manager._LOCK:
+            worker = threading.Thread(target=read_status)
+            worker.start()
+            self.assertFalse(finished.wait(0.05))
+
+        self.assertTrue(finished.wait(1))
+        worker.join(timeout=1)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(result["active_runtime"], None)
+        self.assertEqual(result["recovery_status"], "not_run")
 
     def test_controller_rejects_unconfigured_runtime_id(self):
         with self.assertRaisesRegex(RuntimeActivationError, "runtime_activation_id_not_supported"):
