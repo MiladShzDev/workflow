@@ -1,3 +1,9 @@
+### Batch 06 — cross-process activation transaction lock (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Managed runtime registry mutations and activation lifecycle transactions now share an application-state-root advisory file lock. This prevents cooperating Backend processes from racing registry read-modify-write operations against active-pointer publication, rollback or recovery. The lock is reentrant within a thread; read-only registry construction/listing does not create its lock file. Symlinked, non-regular and multiply-linked lock files fail closed. The lock is advisory and does not constrain external writers that do not use MYAGENT's registry implementation.
+
+Source commits: `6931f6c2fafdf833b0d61002d1a061ac3ac6373c`, `93439eeef42a959e8448d780d5ff14c035175e34`, `7d6b4468c702adeafa4f32104e12183154b0596f`, `df8830070a2e83cd3bad349214dc933cb85f870a`, tests `1f3f62659edf203377caf44b399d5a37132a98d8` and `73be612604a73d4bacfd300a1fdde533706f616a`. Local pytest, compileall and Ruff validation are pending.
+
 ## Batch 06 — bounded capability evidence validation (FOCUSED LOCAL VALIDATION PASS)
 
 Activation rejects capability probe outputs and signed required-capability inputs exceeding the v2 manifest maximum of 64 identifiers, malformed identifiers outside the manifest grammar, and duplicate required IDs. These checks run before active-pointer publication. This is a bounded data-contract guard, not a concrete OS/runtime probe or a claim of timeout/process isolation.
