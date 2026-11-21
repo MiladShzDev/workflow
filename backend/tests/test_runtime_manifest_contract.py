@@ -277,7 +277,7 @@ class RuntimeManifestContractTests(unittest.TestCase):
         }
         invalid = (
             {**valid, "health_arguments": []},
-            {**valid, "health_arguments": ["--health\\x00bad"]},
+            {**valid, "health_arguments": ["--health" + chr(0) + "bad"]},
             {**valid, "capability_arguments": ["x"] * 65},
             {**valid, "timeout_seconds": True},
             {**valid, "timeout_seconds": 30.1},
