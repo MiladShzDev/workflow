@@ -1,3 +1,8 @@
+### ADR-097 addendum — bounded capability evidence (2026-11-21; LOCAL VALIDATION PENDING)
+
+The activation manager enforces the v2 manifest's 64-capability maximum and identifier grammar for probe output and required-capability inputs, rejecting malformed or duplicate required IDs before pointer commit. This is a validation boundary only; release-owned probe implementation, execution deadline and process isolation remain unresolved. No CLI invocation semantics are inferred.
+
+
 ## ADR-097 — Registry-backed runtime activation with durable last-known-good recovery (2026-11-21; SOURCE COMMITTED; FOCUSED CONTROLLER VALIDATION PASS)
 
 **Status:** Source committed on `main`; core activation and API/Desktop integration validation recorded below. The exact installed-closure controller slice has focused developer-local validation PASS (29 tests + 11 subtests, compileall and Ruff).
