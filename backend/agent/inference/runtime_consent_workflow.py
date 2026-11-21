@@ -199,7 +199,7 @@ class RuntimeConsentDecisionStore:
         explicit_update_approval: bool = False,
         now: datetime | None = None,
     ) -> RuntimeConsentDecision:
-        if action not in _ACTIONS:
+        if not isinstance(action, str) or action not in _ACTIONS:
             raise RuntimeConsentWorkflowError("invalid_runtime_consent_action")
         if not isinstance(reviewed, RuntimeConsentReview):
             raise RuntimeConsentWorkflowError("runtime_consent_review_required")
@@ -356,6 +356,12 @@ class RuntimeConsentDecisionStore:
                     raise RuntimeConsentWorkflowError("runtime_consent_store_symlink_forbidden")
                 os.replace(temporary, self._path)
                 temporary = ""
+                if os.name != "nt":
+                    directory_fd = os.open(self._directory, os.O_RDONLY)
+                    try:
+                        os.fsync(directory_fd)
+                    finally:
+                        os.close(directory_fd)
             finally:
                 if fd >= 0:
                     os.close(fd)
