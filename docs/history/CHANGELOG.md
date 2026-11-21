@@ -1,3 +1,13 @@
+## 2026-11-21 — UMRMP Batch 06: Exact Installed-Closure Resolver & Activation Controller (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `InstalledRuntimeClosureResolver` to map the trusted candidate's dependency-first package list to exact installed registry records. Matching requires target, package SHA-256, manifest sequence/digest, candidate fingerprint and entrypoint; missing or drifted packages fail closed.
+- Added `RuntimeActivationController` to compose exact closure resolution with the existing activation manager and bounded lifecycle API contract. Required capabilities come from signed package metadata, not Desktop input.
+- Added controller regression tests for exact closure mapping, digest drift, root identity, status, rollback boundary and recovery state.
+- Trusted candidate lookup and bounded non-shell health/capability probes remain release-owned injection points. The controller is not wired by default; no guessed CLI probes or trust configuration are introduced.
+- Local pytest, compileall and Ruff validation are PENDING. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: Activation API, Startup Recovery Hook & Desktop Controls (FOCUSED LOCAL AUTOMATED VALIDATION PASS)
 
 - Added authenticated Backend endpoints for activation status, exact runtime ID/version activation and explicit rollback. Client payloads cannot supply executable paths, probe callbacks, command arguments or capability policy; responses expose only bounded installed/active runtime identities.
