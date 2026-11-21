@@ -92,6 +92,10 @@ class RuntimeV2ResumableDownloaderTests(unittest.TestCase):
         partial.write_bytes(self.payload[:offset])
         sidecar.write_text(json.dumps({
             "schema_version": 1,
+            "runtime_id": self.package.runtime_id,
+            "version": self.package.version,
+            "release_id": self.package.release_id,
+            "target": list(self.package.target),
             "url": self.package.artifact_url,
             "size_bytes": len(self.payload),
             "sha256": self.package.archive.sha256,
@@ -118,6 +122,10 @@ class RuntimeV2ResumableDownloaderTests(unittest.TestCase):
         partial.write_bytes(self.payload)
         sidecar.write_text(json.dumps({
             "schema_version": 1,
+            "runtime_id": self.package.runtime_id,
+            "version": self.package.version,
+            "release_id": self.package.release_id,
+            "target": list(self.package.target),
             "url": self.package.artifact_url,
             "size_bytes": len(self.payload),
             "sha256": self.package.archive.sha256,
