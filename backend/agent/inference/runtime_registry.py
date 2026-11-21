@@ -16,6 +16,7 @@ from threading import RLock
 from typing import Any
 
 from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_file_lock import managed_runtime_file_lock
 
 
 class ManagedRuntimeRegistryError(RuntimeError):
@@ -282,7 +283,7 @@ class ManagedRuntimeRegistry:
     def register(self, record: RuntimeRecord) -> RuntimeRecord:
         if not isinstance(record, RuntimeRecord):
             raise ManagedRuntimeRegistryError("invalid_runtime_record")
-        with self._lock:
+        with managed_runtime_file_lock(self._root), self._lock:
             records = self.list()
             for existing in records:
                 if existing.identity == record.identity:
@@ -299,7 +300,7 @@ class ManagedRuntimeRegistry:
             not isinstance(record, RuntimeRecord) or record.active for record in records
         ):
             raise ManagedRuntimeRegistryError("invalid_runtime_records")
-        with self._lock:
+        with managed_runtime_file_lock(self._root), self._lock:
             existing = self.list()
             by_identity = {record.identity: record for record in existing}
             additions: list[RuntimeRecord] = []
@@ -327,7 +328,7 @@ class ManagedRuntimeRegistry:
             or type(active) is not bool
         ):
             raise ManagedRuntimeRegistryError("invalid_runtime_activation_update")
-        with self._lock:
+        with managed_runtime_file_lock(self._root), self._lock:
             records = self.list()
             selected_index = next(
                 (
