@@ -65,6 +65,141 @@ class RuntimeConsentCandidateProvider:
                      and item.identity.version == identity.version
                      and item.identity.target == identity.target), None)
 
+    async def install_approved(self, decision_id: str):
+        """Consume one exact approval, reverify the signed candidate, then install it."""
+        return await asyncio.to_thread(self._install_approved, decision_id)
+
+    def _install_approved(self, decision_id: str):
+        from agent.inference.runtime_consent_workflow import RuntimeConsentDecisionStore
+        from agent.inference.runtime_manifest_v2_installer import RuntimeManifestV2Installer
+        from agent.inference.runtime_packages import PlatformTarget
+        from agent.inference.runtime_registry import ManagedRuntimeRegistry
+        from agent.inference.runtime_v2_downloader import RuntimeV2ResumableDownloader
+
+        if not isinstance(decision_id, str) or len(decision_id) != 32:
+            raise RuntimeConsentCandidateProviderError("runtime_approval_id_invalid")
+        with self._lock:
+            if self._config is None:
+                if not isinstance(self._app_version, str) or not self._app_version.strip():
+                    raise RuntimeConsentCandidateProviderError("runtime_app_version_unavailable")
+                raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG")
+                if not isinstance(raw_config, str) or not raw_config.strip() or len(raw_config) > 65536:
+                    raise RuntimeConsentCandidateProviderError("runtime_acquisition_config_unavailable")
+                config_document = json.loads(
+                    raw_config,
+                    object_pairs_hook=self._reject_duplicate_keys,
+                )
+                config = RuntimeAcquisitionConfig.from_mapping(config_document)
+                storage = ManagedInferenceStorage.from_environment()
+                if storage.app_state_root.is_symlink() or not storage.app_state_root.is_dir():
+                    raise RuntimeConsentCandidateProviderError("app_state_root_unavailable")
+                replay_owner = RuntimeManifestReplayStateOwner(
+                    storage.app_state_root,
+                    trust_domain=config.trust_store.trust_domain,
+                )
+                replay_store = replay_owner.open_existing()
+                self._config = config
+                self._storage = storage
+                self._replay_store = replay_store
+
+            config = self._config
+            storage = self._storage
+            replay_store = self._replay_store
+            decision_store = RuntimeConsentDecisionStore(storage.app_state_root)
+            decision = decision_store.get(decision_id)
+            if (
+                decision is None
+                or decision.action != "approve"
+                or decision.consumed
+                or not decision.usable_approval
+            ):
+                raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+
+            try:
+                fetched = config.fetch_manifest()
+                trusted_manifest = TrustedRuntimeManifestV2Loader(
+                    trust_store=config.trust_store,
+                    replay_store=replay_store,
+                    allowed_hosts=config.allowed_hosts,
+                ).load_and_verify(fetched.payload, fetched.envelope)
+                profile = SystemProfiler().profile_system(
+                    storage_path=storage.app_state_root.parent
+                )
+                detected = PlatformCapabilityDetector.detect_profile(
+                    profile,
+                    metal_supported=SystemProfiler._metal_support(),
+                )
+                target = (
+                    detected.os_name,
+                    detected.architecture,
+                    detected.backend,
+                    detected.abi,
+                )
+                if target != decision.identity.target:
+                    raise RuntimeConsentCandidateProviderError("runtime_candidate_target_changed")
+                resolution = TrustedRuntimeCatalogResolver().resolve(
+                    trusted_manifest,
+                    target=target,
+                    app_version=self._app_version,
+                    capabilities=self._capabilities,
+                )
+                candidate = next(
+                    (
+                        item for item in resolution.candidates
+                        if item.runtime_id == decision.identity.runtime_id
+                        and item.version == decision.identity.version
+                        and item.target == decision.identity.target
+                        and item.manifest_sequence == decision.identity.manifest_sequence
+                        and item.manifest_sha256 == decision.identity.manifest_sha256
+                        and item.candidate_fingerprint == decision.identity.candidate_fingerprint
+                        and item.review_metadata_complete
+                    ),
+                    None,
+                )
+                if candidate is None:
+                    raise RuntimeConsentCandidateProviderError("runtime_candidate_changed_after_approval")
+                active = ManagedRuntimeRegistry(storage.app_state_root).active(
+                    candidate.runtime_id,
+                    PlatformTarget(*candidate.target),
+                )
+                installed_version = active.version if active is not None else None
+                if installed_version != decision.installed_version:
+                    raise RuntimeConsentCandidateProviderError("runtime_installed_version_changed")
+            except RuntimeConsentCandidateProviderError:
+                raise
+            except Exception as exc:
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_manifest_revalidation_failed"
+                ) from exc
+
+            consumed = decision_store.consume_approval(
+                decision_id,
+                identity=decision.identity,
+                installed_version=decision.installed_version,
+            )
+            if consumed is None:
+                raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+
+        try:
+            downloader = RuntimeV2ResumableDownloader(
+                allowed_hosts=config.allowed_hosts,
+            )
+            installer = RuntimeManifestV2Installer(
+                app_state_root=storage.app_state_root,
+                runtime_root=storage.runtime_root,
+                app_version=self._app_version,
+                capabilities=self._capabilities,
+            )
+            return installer.install(
+                candidate=candidate,
+                trusted_manifest=trusted_manifest,
+                downloader=downloader,
+            )
+        except Exception as exc:
+            raise RuntimeConsentCandidateProviderError(
+                "runtime_install_failed_after_approval_consumed"
+            ) from exc
+
     @staticmethod
     def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
         result: dict[str, object] = {}
