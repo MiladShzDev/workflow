@@ -229,7 +229,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentCandidates = candidates;
         _runtimeConsentMessage = candidates.isEmpty
             ? 'No trusted runtime candidates are currently available.'
-            : 'Review each exact signed candidate before making a decision.';
+            : 'Review the exact signed candidate. Approve & Install starts verified download and installation; activation remains a separate step.';
       });
     } catch (exception) {
       if (!mounted) return;
@@ -2816,7 +2816,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ),
       const SizedBox(height: 8),
       const Text(
-        'Approval is bound to the exact signed candidate and expires. It does not download, install, or activate a runtime.',
+        'Approval is bound to the exact signed candidate and expires. Approve automatically downloads and installs the verified required dependency closure; the installed runtime remains inactive until the separate activation step.',
         style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
       ),
       if (_runtimeConsentError != null) ...[
@@ -2939,7 +2939,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       onPressed: _runtimeConsentPending.contains(candidate['review_id'])
                           ? null
                           : () => _decideRuntimeCandidate(candidate, 'approve'),
-                      child: Text(candidate['is_update'] == true ? 'Approve update' : 'Approve'),
+                      child: Text(candidate['is_update'] == true ? 'Approve & Install update' : 'Approve & Install'),
                     ),
                   ],
                 ),
