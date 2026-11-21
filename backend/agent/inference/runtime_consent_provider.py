@@ -24,7 +24,6 @@ from agent.inference.runtime_packages import PlatformCapabilityDetector
 from agent.inference.runtime_registry import ManagedRuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
 
-
 _RUNTIME_INSTALL_LOCK = threading.RLock()
 
 
