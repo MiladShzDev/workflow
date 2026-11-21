@@ -5,7 +5,10 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from agent.inference.runtime_activation import RuntimeActivationManager, RuntimeActivationError
+from agent.inference.runtime_activation import (
+    RuntimeActivationError,
+    RuntimeActivationManager,
+)
 from agent.inference.runtime_activation_controller import (
     InstalledRuntimeClosureResolver,
     RuntimeActivationController,
