@@ -131,12 +131,11 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
     def test_capability_output_rejects_duplicates_and_invalid_ids(self) -> None:
         for payload in ('["cpu","cpu"]', '["not valid"]'):
             self._write_probe(f"#!/bin/sh\nprintf '%s' '{payload}'\n")
-            with self.subTest(payload=payload):
-                with self.assertRaisesRegex(
-                    RuntimeProbeExecutionError,
-                    "runtime_capability_probe_output_invalid",
-                ):
-                    self._callbacks().capability_probe(self.executable)
+            with self.subTest(payload=payload), self.assertRaisesRegex(
+                RuntimeProbeExecutionError,
+                "runtime_capability_probe_output_invalid",
+            ):
+                self._callbacks().capability_probe(self.executable)
 
     def test_nonzero_capability_probe_is_not_treated_as_evidence(self) -> None:
         self._write_probe("#!/bin/sh\nexit 9\n")
