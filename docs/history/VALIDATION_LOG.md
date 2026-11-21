@@ -1,4 +1,4 @@
-## 2026-11-21 — Batch 06 signed-manifest probe policy integration (LOCAL VALIDATION PENDING)
+## 2026-11-21 — Batch 06 signed-manifest probe policy integration (FOCUSED LOCAL VALIDATION PASS)
 
 **Source committed; focused local validation PASS (user-reported, 2026-11-21).**
 
