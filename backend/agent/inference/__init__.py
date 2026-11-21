@@ -149,10 +149,10 @@ __all__ = [
     "SystemProfile",
     "SystemProfiler",
     "TrustedRuntimeCatalogResolver",
-    "TrustedRuntimeProbePolicyResolver",
     "TrustedRuntimePackageManifest",
     "TrustedRuntimePackageManifestError",
     "TrustedRuntimePackageManifestLoader",
+    "TrustedRuntimeProbePolicyResolver",
     "UnsupportedModelState",
     "VerifiedRuntimeManifest",
     "runtime_probe_record_identity"
