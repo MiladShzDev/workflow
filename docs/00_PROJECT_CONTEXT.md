@@ -1,4 +1,11 @@
-### Batch 06 — fail-closed runtime recovery snapshot handling (VALIDATION PENDING)
+### Batch 06 — managed runtime startup recovery gate (SOURCE COMMITTED; VALIDATION PENDING)
+
+- FastAPI lifespan delegates recovery to a focused startup orchestrator; synchronous controller recovery executes off the event loop.
+- Only `active`, `rolled_back` and `deactivated` are accepted as successful results. Missing method, exceptions and invalid results set a fail-closed error consumed by the lifecycle API gate.
+- No release controller is explicitly reported as `not_configured`; it does not imply managed runtime readiness.
+- Added startup lifecycle and API fail-closed regressions. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+### Batch 06 — fail-closed runtime recovery snapshot handling (FOCUSED LOCAL VALIDATION PASS)
 
 - Recovery validates backup schema and previous runtime health before rollback.
 - Invalid backup state now deactivates registry flags; failure to repair a symlinked/unsafe active pointer also clears registry active flags before propagating the error.
