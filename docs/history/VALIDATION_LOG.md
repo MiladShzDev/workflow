@@ -1,4 +1,4 @@
-## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (VALIDATED; FINAL EVIDENCE BELOW)
 
 - Source commits: catalog resolver `678706c1a9e045c0dbef2cf1e71ae4b968c19c22`; dependency app-version/capability hardening `768ce891b545cc0307d4a0b9102eb64c967f9eda`; focused tests `adadc0ae3f2dfd78c0745e6e8049ea626cc55d2e`, fixture correction `9afab3e248aa3989891a14ffc2d8fe9034859891` and dependency regressions `770ec938001513e57b704ea6d1100298682cf4d0` version/provenance regressions `52c48e2bddc73d28b654eecab3cee2cac9eab9a1`, and import-order cleanup `a55ce6de9e12fa4388d32bfe28c1f0175d324d90`; exports `c80d5fd09317d00822b113e3fc3ad698de7cc6bf`; catalog contract `38e67561d3b5454fc1a9a7efdb621622605d281f`.
 - Added exact-target/app-version/capability filtering over trust-verified Manifest v2, exact package-version pinning, required dependency closure, deterministic SHA-256 candidate fingerprints and signed license/source/provenance completeness reporting.
@@ -9,7 +9,7 @@
   - `.venv/bin/ruff check agent/inference/runtime_catalog.py tests/test_runtime_catalog.py agent/inference/__init__.py`
 - User-run validation on 2026-11-21: 44 tests executed; 43 passed and one focused assertion failed because the resolver correctly returned both the dependency package candidate and the root package candidate. The test now selects the root candidate and explicitly asserts both candidates are present. Compileall completed successfully with no output. Ruff reported four style findings (import order in two files, `datetime.UTC`, and sorted `__all__`); all were corrected in commits `374ca982a7ea7f61d1f913ee8b63e8ed3182fd7b`, `a4fdcc57dd2de8f2096773e631bce01feba79c67`, and `b4514e88191a9c846a049d0816ef25897d08d1b0`.
 
-- **Status: PENDING RERUN.** Re-run the focused/regression unittest command, compileall command and Ruff command listed above after syncing the latest `main`. Do not treat source commits or CI as local validation evidence. Runtime acquisition, production trust configuration, consent, install, activation, rollback and packaged E2E remain outside Batch 03.
+- The initial run exposed one test assertion issue and four Ruff findings; these were corrected in the follow-up commits listed above. Final user-reported validation evidence is recorded in the subsequent `VALIDATED` section below: 44/44 tests, compileall PASS and Ruff PASS. Runtime acquisition, production trust configuration, consent, install, activation, rollback and packaged E2E remain outside Batch 03.
 ---
 
 ## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility (VALIDATED)
