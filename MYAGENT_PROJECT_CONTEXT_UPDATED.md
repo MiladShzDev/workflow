@@ -1,3 +1,13 @@
+## 2026-11-21 — UMRMP Batch 06: completed startup recovery prerequisite for lifecycle API (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Runtime activation status, activate and rollback API operations now require an injected controller and a successful startup recovery result (`active`, `rolled_back` or `deactivated`).
+- Missing, `not_configured`, `not_run`, `failed` or unknown recovery state fails closed with HTTP 503; controller injection alone is insufficient.
+- Backend initializes recovery state explicitly and API regression tests cover all three lifecycle operations.
+- Local pytest, compileall and Ruff validation remain PENDING until developer-local output is reported. This is a focused lifecycle hardening slice, not full Batch 06 acceptance.
+- Details: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; exact commands: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: Windows runtime probe process supervision (MACOS FOCUSED VALIDATION PASS; WINDOWS-NATIVE ACCEPTANCE DEFERRED)
 
 - Added a Windows-native Job Object process supervisor and routed the existing RuntimeProbeRunner through it on Windows; the POSIX process-group path remains unchanged. Preserve this source and its tests.
