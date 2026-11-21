@@ -1,6 +1,6 @@
 ## Focused validation update — installer transaction serialization (2026-11-21)
 
-The installer/activation publication lock implementation has passed its focused local validation: **73 tests and 11 subtests**, targeted Python compileall, and targeted Ruff (All checks passed!). The tests cover the separate installer lock domain, exclusion of the activation lock during download/extraction, and use of the shared transaction lock for final publication. This evidence does not claim recovery from process crashes during extraction/commit, serialization against external writers, packaged acquisition acceptance, or runtime activation. See docs/history/VALIDATION_LOG.md.
+The installer/activation publication lock implementation has passed its focused local validation: **73 tests and 11 subtests**, targeted Python compileall, and targeted Ruff (All checks passed!). The new abandoned-staging recovery implementation and regressions are source-committed; their local validation is pending. The recovery scope is intentionally limited to directories carrying MYAGENT's exact ownership marker. It does not claim recovery from the narrow directory-creation/marker-write crash window or from a crash after final-directory publication but before registry publication. See docs/history/VALIDATION_LOG.md.
 
 # UMRMP Batch 05 — Runtime Package Acquisition & Installation Contract
 
@@ -49,12 +49,20 @@ The v2 extraction implementation is shared with `RuntimeManifestV2UpdateCoordina
 - Files are created exclusively in a private staging directory; duplicate file paths and overwrite attempts fail.
 - The declared entrypoint must exist inside the extracted package. It is not executed in Batch 05.
 
-## Cross-process install and publication serialization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Cross-process install and publication serialization (FOCUSED LOCAL VALIDATION PASS)
 
 - `.managed-runtime-install.lock` serializes cooperating installer instances for the same application state root across the complete explicit install lifecycle, including download and staging. It rejects same-thread recursive installation attempts. This protects the shared candidate-bound archive and sidecar paths from concurrent installer mutation.
 - The installer acquires `.managed-runtime.lock` only for final immutable version-directory publication and the matching `ManagedRuntimeRegistry.register_many` transaction. Activation, rollback, recovery and other registry mutations use this same transaction lock; they are not blocked by the install's network/download phase. User-supplied progress/checkpoint callbacks are not invoked while this transaction lock is held.
 - Lock ordering is install lock, then runtime transaction lock. The transaction lock is held through rollback cleanup if final publication fails, preventing a cooperating registry writer from registering a path while the installer removes it.
 - Both locks are advisory and serialize only cooperating MYAGENT processes. They do not protect against external writers or establish crash recovery for in-flight staging/commit.
+### Abandoned extraction staging recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- While holding `.managed-runtime-install.lock`, the installer scans only direct children of the private `.staging` root and removes a staging directory only when its adjacent `.owner` sidecar is a regular, single-link file containing the exact MYAGENT staging ownership marker.
+- Unmarked directories, malformed/unknown markers, symlinks and unrelated entries are preserved. Normal completion and handled failures remove the operation's owned staging directory and marker.
+- The marker is created immediately after the temporary directory. A process crash in the small interval between directory creation and marker creation leaves an unmarked directory that is deliberately preserved rather than guessed to be installer-owned.
+- This recovers abandoned marked extraction trees on the next explicit install. It does not yet reconcile a crash after a staged directory has been renamed to its immutable final path but before the registry transaction commits; that commit-recovery boundary remains open.
+- Focused installer tests, compileall and Ruff are required before this slice can be marked locally validated.
+
 ## Managed installation and dependencies
 
 Implementation: `backend/agent/inference/runtime_manifest_v2_installer.py`.
@@ -86,5 +94,5 @@ The authenticated decision endpoint remains:
 - No executable is launched; no health-check policy is implied by entrypoint presence.
 - No model is loaded and no inference capability is enabled.
 - No automatic startup acquisition is introduced.
-- Cross-process installer serialization is implemented with `.managed-runtime-install.lock` under the existing application state root. It serializes cooperating installer lifecycles across download, extraction and commit so the shared candidate-bound resumable archive/sidecar paths cannot be concurrently mutated by another MYAGENT installer. During final version-directory publication and the atomic registry update, the installer additionally holds `.managed-runtime.lock`, the same transaction lock used by activation and registry mutations. The activation transaction lock is not held during network download or extraction. Both locks are advisory; external writers that bypass MYAGENT remain outside the guarantee. Process-crash recovery of an in-flight extraction/commit is not claimed. Partial artifact transfer remains resumable on a later explicit approval; interrupted staging/commit requires a fresh install attempt and safe orphan handling.
+- Cross-process installer serialization is implemented with `.managed-runtime-install.lock` under the existing application state root. It serializes cooperating installer lifecycles across download, extraction and commit so the shared candidate-bound resumable archive/sidecar paths cannot be concurrently mutated by another MYAGENT installer. During final version-directory publication and the atomic registry update, the installer additionally holds `.managed-runtime.lock`, the same transaction lock used by activation and registry mutations. The activation transaction lock is not held during network download or extraction. Both locks are advisory; external writers that bypass MYAGENT remain outside the guarantee. Marked abandoned extraction staging directories are recovered on the next explicit install as described above. The marker-creation crash window and crash recovery after final-directory rename but before registry commit remain outside the guarantee. Partial artifact transfer remains resumable on a later explicit approval.
 - Release trust provisioning, replay-checkpoint lifecycle, local validation, packaged macOS/Windows acquisition and Batch 06 activation/health-check/rollback remain separate gates.
