@@ -1,3 +1,12 @@
+## 2026-11-21 — UMRMP Batch 06: installer and activation publication lock domains (FOCUSED LOCAL VALIDATION PASS)
+
+- Final developer-reported local validation: **73 tests passed, 11 subtests passed in 1.86s**, targeted compileall completed without errors, and targeted Ruff returned All checks passed!.
+- Final test-only import-spacing correction: 46d598eccc07e65c35dce16acd2ed59613e72dca; full commands/evidence are recorded in docs/history/VALIDATION_LOG.md.
+- The installer lock serializes cooperating installer lifecycles; the shared runtime transaction lock is acquired only for final package publication and registry commit. External writers and interrupted-install crash recovery remain outside the guarantee.
+- This is focused validation only, not Batch 06 or production acceptance. Concrete probes, packaged activation and actual inference routing remain open.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: installer and activation publication lock domains (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added `.managed-runtime-install.lock` to serialize cooperating installer lifecycles across shared resumable downloads and staging.
