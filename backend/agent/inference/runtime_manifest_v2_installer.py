@@ -12,10 +12,7 @@ from typing import Callable
 
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate, TrustedRuntimeCatalogResolver
 from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2
-from agent.inference.runtime_manifest_v2_update import (
-    RuntimeManifestV2UpdateCoordinator,
-    RuntimeManifestV2UpdateError,
-)
+from agent.inference.runtime_manifest_v2_update import RuntimeManifestV2UpdateCoordinator
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
