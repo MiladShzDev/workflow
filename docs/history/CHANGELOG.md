@@ -611,3 +611,9 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 
 - Follow-up macOS validation confirmed 10 focused tests passed, 4 Windows-native tests skipped, and compileall completed; Ruff exposed one remaining I001 import-order issue.
 - Corrected the Windows module import ordering in commit `e66f308ca4eacbc81a80d3406e47a67f031307b3`. Final Ruff rerun remains pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-21 — Windows runtime probe supervision: macOS validation
+
+- Focused macOS validation passed against source commit `0525dd1f7d82c4ef2fcb37af193172e691f1a0fa`: 10 tests passed, 4 Windows-native tests skipped; targeted compileall completed without errors; Ruff reported `All checks passed!`.
+- Windows-native Job Object integration remains pending a Windows host. This result does not claim OS sandboxing, CPU/memory quotas, full Batch 06 completion or packaged production acceptance. See `docs/history/VALIDATION_LOG.md`.
