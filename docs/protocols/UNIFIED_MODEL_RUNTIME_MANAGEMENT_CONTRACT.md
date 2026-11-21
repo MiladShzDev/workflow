@@ -4,7 +4,7 @@ Recovery accepts a previous activation only when the backup JSON has exactly `sc
 
 When no trustworthy previous activation exists, recovery removes the active pointer and deactivates registry active flags. If the pointer path cannot safely be replaced or removed (for example, it is a symlink), registry active flags are cleared before the filesystem error is propagated. This prevents registry state from continuing to advertise an activation that recovery could not durably publish.
 
-Regression coverage includes corrupt backup JSON, unsupported backup schema, unhealthy previous package and symlinked active pointer. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+Regression coverage includes corrupt backup JSON, unsupported backup schema, unhealthy previous package and symlinked active pointer. Focused local validation passed (user-reported, 2026-11-21): 37 pytest tests passed in 0.74s across activation/controller/composition/API; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`. This validates the recovery-hardening slice only, not full Batch 06 or production acceptance. See `docs/history/VALIDATION_LOG.md`.
 
 ## Batch 06 — signed runtime probe policy integration (FOCUSED LOCAL VALIDATION PASS)
 
