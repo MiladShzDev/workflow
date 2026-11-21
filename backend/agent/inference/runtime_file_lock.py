@@ -88,7 +88,10 @@ def _release_os_lock(descriptor: int) -> None:
 
 @contextmanager
 def _managed_runtime_named_lock(
-    app_state_root: str | os.PathLike[str], lock_file_name: str
+    app_state_root: str | os.PathLike[str],
+    lock_file_name: str,
+    *,
+    allow_reentrancy: bool = True,
 ) -> Iterator[None]:
     """Serialize cooperating processes using one named lock under the state root."""
     root = Path(app_state_root).expanduser()
@@ -102,6 +105,8 @@ def _managed_runtime_named_lock(
         held: dict[str, list[int]] = getattr(_LOCAL, "held", {})
         current = held.get(key)
         if current is not None:
+            if not allow_reentrancy:
+                raise RuntimeError("managed_runtime_install_reentrancy_rejected")
             current[1] += 1
             try:
                 yield
@@ -139,5 +144,9 @@ def managed_runtime_file_lock(app_state_root: str | os.PathLike[str]) -> Iterato
 @contextmanager
 def managed_runtime_install_lock(app_state_root: str | os.PathLike[str]) -> Iterator[None]:
     """Serialize installer lifecycles without blocking activation during downloads."""
-    with _managed_runtime_named_lock(app_state_root, _INSTALL_LOCK_FILE_NAME):
+    with _managed_runtime_named_lock(
+        app_state_root,
+        _INSTALL_LOCK_FILE_NAME,
+        allow_reentrancy=False,
+    ):
         yield
