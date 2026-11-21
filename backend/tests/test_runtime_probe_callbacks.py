@@ -1,0 +1,168 @@
+from __future__ import annotations
+
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_probe_callbacks import (
+    RuntimeProbeCallbacks,
+    RuntimeProbePolicy,
+    RuntimeProbePolicyError,
+    runtime_probe_record_identity,
+)
+from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
+from agent.inference.runtime_probe_runner import RuntimeProbeExecutionError
+
+
+@unittest.skipUnless(os.name == "posix", "POSIX runtime probe runner required")
+class RuntimeProbeCallbacksTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.state_root = Path(self.temporary.name)
+        self.runtime_root = self.state_root / "runtimes"
+        self.runtime_root.mkdir(mode=0o700)
+        self.registry = ManagedRuntimeRegistry(self.state_root)
+        self.target = PlatformTarget("darwin", "arm64", "cpu", "generic")
+        self.package_root = self.runtime_root / "llama-cli"
+        self.package_root.mkdir()
+        self.executable = self.package_root / "bin" / "llama-cli"
+        self.executable.parent.mkdir()
+        self._write_probe(
+            '#!/bin/sh\n'
+            'if [ "$1" = "--capabilities" ]; then\n'
+            '  printf \'["gguf-inference","cpu"]\'\n'
+            'else\n'
+            '  exit 0\n'
+            'fi\n'
+        )
+        self.record = RuntimeRecord(
+            runtime_id="llama.cpp-cli",
+            version="2.0.0",
+            target=self.target,
+            package_sha256="a" * 64,
+            manifest_sequence=7,
+            manifest_sha256="b" * 64,
+            candidate_fingerprint="c" * 64,
+            package_directory="llama-cli",
+            entrypoint="bin/llama-cli",
+            installed_at="2026-11-21T00:00:00+00:00",
+            active=False,
+        )
+        self.registry.register(self.record)
+        self.policy = RuntimeProbePolicy(
+            record_identity=runtime_probe_record_identity(self.record),
+            health_arguments=("--health",),
+            capability_arguments=("--capabilities",),
+            timeout_seconds=2,
+            environment={},
+        )
+
+    def _write_probe(self, content: str) -> None:
+        self.executable.write_text(content, encoding="utf-8")
+        self.executable.chmod(0o700)
+
+    def _callbacks(self, policy_lookup=None) -> RuntimeProbeCallbacks:
+        return RuntimeProbeCallbacks(
+            registry=self.registry,
+            runtime_root=self.runtime_root,
+            policy_lookup=policy_lookup or (lambda _record: self.policy),
+        )
+
+    def test_health_and_capability_callbacks_use_exact_release_policy(self) -> None:
+        callbacks = self._callbacks()
+        self.assertTrue(callbacks.health_check(self.executable))
+        self.assertEqual(callbacks.capability_probe(self.executable), {
+            "gguf-inference",
+            "cpu",
+        })
+
+    def test_missing_policy_fails_closed(self) -> None:
+        callbacks = self._callbacks(lambda _record: None)
+        with self.assertRaisesRegex(
+            RuntimeProbePolicyError,
+            "runtime_probe_policy_identity_mismatch",
+        ):
+            callbacks.health_check(self.executable)
+
+    def test_policy_bound_to_different_artifact_fails_closed(self) -> None:
+        wrong_policy = RuntimeProbePolicy(
+            record_identity=(
+                self.record.runtime_id,
+                self.record.version,
+                self.record.target,
+                "d" * 64,
+                self.record.manifest_sequence,
+                self.record.manifest_sha256,
+                self.record.candidate_fingerprint,
+            ),
+            health_arguments=("--health",),
+            capability_arguments=("--capabilities",),
+            timeout_seconds=2,
+            environment={},
+        )
+        callbacks = self._callbacks(lambda _record: wrong_policy)
+        with self.assertRaisesRegex(
+            RuntimeProbePolicyError,
+            "runtime_probe_policy_identity_mismatch",
+        ):
+            callbacks.health_check(self.executable)
+
+    def test_executable_outside_registry_inventory_fails_closed(self) -> None:
+        outside = self.state_root / "outside"
+        outside.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        outside.chmod(0o700)
+        with self.assertRaisesRegex(
+            RuntimeProbePolicyError,
+            "runtime_probe_executable_record_ambiguous",
+        ):
+            self._callbacks().health_check(outside)
+
+    def test_capability_output_must_be_strict_json_array(self) -> None:
+        self._write_probe('#!/bin/sh\nprintf \'{"capabilities":[]}\'\n')
+        with self.assertRaisesRegex(
+            RuntimeProbeExecutionError,
+            "runtime_capability_probe_output_invalid",
+        ):
+            self._callbacks().capability_probe(self.executable)
+
+    def test_capability_output_rejects_duplicates_and_invalid_ids(self) -> None:
+        for payload in ('["cpu","cpu"]', '["not valid"]'):
+            self._write_probe(f"#!/bin/sh\nprintf '%s' '{payload}'\n")
+            with self.subTest(payload=payload):
+                with self.assertRaisesRegex(
+                    RuntimeProbeExecutionError,
+                    "runtime_capability_probe_output_invalid",
+                ):
+                    self._callbacks().capability_probe(self.executable)
+
+    def test_nonzero_capability_probe_is_not_treated_as_evidence(self) -> None:
+        self._write_probe("#!/bin/sh\nexit 9\n")
+        with self.assertRaisesRegex(
+            RuntimeProbeExecutionError,
+            "runtime_capability_probe_exit_nonzero",
+        ):
+            self._callbacks().capability_probe(self.executable)
+
+    def test_health_probe_nonzero_exit_returns_false(self) -> None:
+        self._write_probe("#!/bin/sh\nexit 3\n")
+        self.assertFalse(self._callbacks().health_check(self.executable))
+
+    def test_policy_rejects_unbounded_or_empty_probe_arguments(self) -> None:
+        with self.assertRaisesRegex(
+            RuntimeProbePolicyError,
+            "runtime_probe_policy_invalid",
+        ):
+            RuntimeProbePolicy(
+                record_identity=runtime_probe_record_identity(self.record),
+                health_arguments=(),
+                capability_arguments=("--capabilities",),
+                timeout_seconds=2,
+                environment={},
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
