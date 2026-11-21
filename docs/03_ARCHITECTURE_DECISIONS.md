@@ -4183,3 +4183,21 @@ Desktop retains the original User prompt in memory so later approved Operations 
 **Consequences:** Batch 01 adds the registry, data model and focused tests only. Runtime installation remains gated. The existing GGUF executable resolution behavior is unchanged. User-reported local validation passed: 14 focused tests, compileall, and Ruff. Packaged-runtime and end-to-end acquisition acceptance remain outside this batch.
 
 **Contracts:** `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md` and `docs/protocols/RUNTIME_REGISTRY_CONTRACT.md`.
+
+## ADR-094 — Resolve version-pinned runtime candidates from verified manifests (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** UMRMP Batch 01 and Batch 02 separate installed-runtime inventory and model capability inspection. The existing signed Manifest v2 parser, trust loader and dependency-closure primitive provide lower-level contracts, but callers need one deterministic catalog boundary that consumes only trust-verified manifests and returns complete candidate identities without taking acquisition authority.
+
+**Decision:**
+1. Add a pure `TrustedRuntimeCatalogResolver` that accepts only `TrustedRuntimeManifestV2`; parsing an unsigned or structurally valid manifest is not sufficient.
+2. Require exact OS, architecture, backend and ABI matching, explicit application semantic version and explicit duplicate-free capability requirements.
+3. Pin each candidate to the exact signed package version. Resolve required dependencies by exact runtime ID/version/target and return dependency-first closure; missing, mismatched, ambiguous, duplicate or cyclic dependency graphs reject the candidate.
+4. Fingerprint canonical identity using manifest sequence/digest and every package's target, version, artifact digest/size/URL, entrypoint, resources, dependencies, capabilities, license and provenance metadata.
+5. Preserve incomplete license/provenance candidates for discovery but mark them not review-ready. Metadata presence does not attest to the truth of the claim.
+6. Keep this resolver read-only. No network, persistence, consent, download, install, activation, health-check, API, Desktop or inference wiring is added.
+
+**Rationale:** One immutable, version-pinned candidate identity prevents target drift, implicit upgrades and dependency changes from being hidden between review and later consent/acquisition stages. Keeping trust verification and acquisition as separate authorities preserves fail-closed behavior.
+
+**Consequences:** Batch 03 adds a deterministic package-resolution domain service and focused tests. Runtime acquisition remains disabled until subsequent consent, installer, activation, recovery and packaged-release gates pass. Developer-local validation is pending.
+
+**Contract:** `docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md`.
