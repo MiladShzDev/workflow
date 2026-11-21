@@ -3,9 +3,11 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from agent.inference.runtime_probe_runner import (
     RuntimeProbeExecutionError,
+    RuntimeProbeResult,
     RuntimeProbeRunner,
 )
 
@@ -138,6 +140,34 @@ class RuntimeProbeRunnerTests(unittest.TestCase):
             "runtime_probe_timeout_invalid",
         ):
             self._run(executable, timeout=60)
+
+    def test_routes_windows_execution_to_job_object_supervisor(self) -> None:
+        with (
+            patch("agent.inference.runtime_probe_runner.os.name", "nt"),
+            patch.object(
+                RuntimeProbeRunner,
+                "_validate_paths",
+                return_value=(Path("/package/probe.exe"), Path("/package")),
+            ),
+            patch(
+                "agent.inference.runtime_probe_windows.WindowsJobProcessRunner.run",
+                return_value=RuntimeProbeResult(0, b"ok", b"", 0.01),
+            ) as windows_run,
+        ):
+            result = self.runner.run(
+                executable=Path("/package/probe.exe"),
+                arguments=("--health",),
+                package_root=Path("/package"),
+                timeout_seconds=1,
+                environment={"LANG": "C"},
+            )
+
+        self.assertEqual(result.stdout, b"ok")
+        self.assertEqual(windows_run.call_args.kwargs["arguments"], ("--health",))
+        self.assertEqual(
+            windows_run.call_args.kwargs["max_output_bytes_per_stream"],
+            RuntimeProbeRunner.MAX_OUTPUT_BYTES_PER_STREAM,
+        )
 
     def test_rejects_probe_capacity_exhaustion(self) -> None:
         executable = self._executable("probe", "exit 0\n")
