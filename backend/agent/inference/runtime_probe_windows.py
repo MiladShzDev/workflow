@@ -21,7 +21,6 @@ from agent.inference.runtime_probe_runner import (
     RuntimeProbeResult,
 )
 
-
 _CREATE_SUSPENDED = 0x00000004
 _CREATE_UNICODE_ENVIRONMENT = 0x00000400
 _CREATE_NO_WINDOW = 0x08000000
