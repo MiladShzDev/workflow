@@ -41,18 +41,19 @@ class RuntimeActivationStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         event_loop_thread = threading.get_ident()
         for expected in ("active", "rolled_back", "deactivated"):
             with self.subTest(expected=expected):
+                worker_threads = []
                 controller = SimpleNamespace(
                     recover=lambda expected=expected: (
-                        expected,
-                        threading.get_ident(),
+                        worker_threads.append(threading.get_ident()) or expected
                     )
                 )
                 app = self._app(controller)
 
-                result, worker_thread = await recover_runtime_activation_at_startup(app)
+                result = await recover_runtime_activation_at_startup(app)
 
                 self.assertEqual(result, expected)
-                self.assertNotEqual(worker_thread, event_loop_thread)
+                self.assertEqual(len(worker_threads), 1)
+                self.assertNotEqual(worker_threads[0], event_loop_thread)
                 self.assertEqual(app.state.runtime_activation_recovery_status, expected)
                 self.assertIsNone(app.state.runtime_activation_recovery_error)
 
