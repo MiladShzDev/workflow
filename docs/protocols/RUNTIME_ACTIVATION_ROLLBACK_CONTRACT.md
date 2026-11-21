@@ -7,6 +7,13 @@
 - Source commits: lock primitive `6931f6c2fafdf833b0d61002d1a061ac3ac6373c`, byte initialization `1a09933f02abf293ddda79a7e88d9ecafa2d352b`, import corrections `b3be69ffc521a1b514ceb1fc4fa1625b8b24f345`, `06bc132d2283f339a26857476d8c62da3d8b880e` and `d72f83d37a89b2fae66e6f811f87161de4372daf`, registry integration `93439eeef42a959e8448d780d5ff14c035175e34`, activation integration `7d6b4468c702adeafa4f32104e12183154b0596f`, controller status `df8830070a2e83cd3bad349214dc933cb85f870a`, tests `1f3f62659edf203377caf44b399d5a37132a98d8` and `73be612604a73d4bacfd300a1fdde533706f616a`.
 - Developer-reported focused validation: **68 pytest tests and 11 subtests passed**; targeted compileall completed without errors; Ruff returned **All checks passed!** See `docs/history/VALIDATION_LOG.md`.
 
+## Cross-process installer publication serialization — 2026-11-21 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The installer uses a separate `.managed-runtime-install.lock` for its complete lifecycle, protecting shared resumable archive/sidecar paths and staging from concurrent cooperating installers.
+- The installer does not hold `.managed-runtime.lock` during network download or extraction. It acquires the same `.managed-runtime.lock` used by registry mutations and activation/rollback/recovery only for final immutable directory publication, registry identity reconciliation, `register_many` and failure cleanup.
+- Lock order is installer lock then runtime transaction lock. The independent lock domains allow activation/status/rollback to continue during download while preventing pointer/registry transactions from observing a partially published install.
+- This guarantee is advisory and applies only to cooperating MYAGENT processes. It does not cover external writers or provide crash recovery for interrupted staging/commit. Source commits and local validation commands are recorded in `docs/history/VALIDATION_LOG.md`; local pytest, compileall and Ruff validation are pending.
+
 ## Bounded capability probe evidence — 2026-11-21 (FOCUSED LOCAL VALIDATION PASS)
 
 - The activation manager enforces the Runtime Manifest Contract v2 capability bound of 64 entries on probe results and required-capability inputs.
