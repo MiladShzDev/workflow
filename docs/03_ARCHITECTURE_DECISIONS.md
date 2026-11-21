@@ -4141,3 +4141,22 @@ Desktop retains the original User prompt in memory so later approved Operations 
 **Consequences:** Backend discovery annotates specialty metadata without mutating ProviderRegistry. Provider-definition listing excludes legacy auto-discovered metadata. Desktop Add Local AI Providers merges inventory sources and displays unsupported/unclassified artifacts without fabricating an executable endpoint. Local Backend/Flutter validation and macOS UI acceptance are required before this correction is considered complete.
 
 **Status:** Source changes committed to main; developer-local validation pending.
+
+
+## ADR-092 — Separate managed runtime inventory from inference executable resolution (2026-11-20; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** The existing `RuntimeRegistry` in `backend/agent/inference/runtime.py` resolves an already-configured executable and is used by GGUF inference. It is not a durable inventory of multiple installed runtime versions. Reusing or expanding it directly would conflate inference readiness with installation ownership and risk changing the existing execution path while the unified runtime lifecycle is still being introduced.
+
+**Decision:**
+1. Add a distinct `ManagedRuntimeRegistry` and immutable `RuntimeRecord` data model in `backend/agent/inference/runtime_registry.py`. Keep the existing inference-time `RuntimeRegistry` unchanged.
+2. Define exact installed identity as runtime ID, version and all four `PlatformTarget` dimensions: OS, architecture, backend and ABI.
+3. Bind every record to the package SHA-256, signed manifest sequence/digest and reviewed candidate fingerprint. Persist only safe managed-root-relative package and entrypoint paths; never persist arbitrary absolute paths, download URLs, credentials or model paths.
+4. Store the schema-versioned inventory in a private atomic JSON file beneath an already-existing application state root. Registry construction and reads must not create directories or files.
+5. Permit multiple installed versions per runtime/target but at most one metadata record marked active for each runtime/target. Registry activation methods mutate metadata only; they do not update the updater's active pointer or assert executable health.
+6. Do not wire the inventory into Backend startup, inference dispatch, downloader, updater, API or Desktop in Batch 01. Later lifecycle batches own those integrations and must preserve the existing consent/trust gates.
+
+**Rationale:** Installed-runtime inventory, executable resolution, and runtime acquisition have different trust and lifecycle responsibilities. A separate typed inventory gives later batches a stable source of installed-version metadata without granting it execution or filesystem authority.
+
+**Consequences:** Batch 01 adds the registry, data model and focused tests only. Runtime installation remains gated. The existing GGUF executable resolution behavior is unchanged. Local focused tests, compileall and Ruff validation are pending.
+
+**Contracts:** `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md` and `docs/protocols/RUNTIME_REGISTRY_CONTRACT.md`.
