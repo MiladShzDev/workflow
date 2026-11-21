@@ -959,7 +959,7 @@ Implemented:
 
 Source commits:
 - Windows Job Object supervisor: `1660bda6f51487912263cc8f0ef8e3bc58b46adf`
-- Handle/prototype hardening: `52669d5fa79431adad59629dab5e40b918f3780d`, `2c25cd62048b05fd2d40133d42e965c6400e2157`, `19bafb8499312f5f06a1da751fbd955906b8363e`, `564efb4d6f26f7a93ecdc2bdb7b935be6eb85093`, `c0df31fec4145ca82f36aedd0d3ae7aa99152c2a`
+- Handle/prototype hardening: `52669d5fa79431adad59629dab5e40b918f3780d`, `2c25cd62048b05fd2d40133d42e965c6400e2157`, `19bafb8499312f5f06a1da751fbd955906b8363e`, `564efb4d6f26f7a93ecdc2bdb7b935be6eb85093`, `c0df31fec4145ca82f36aedd0d3ae7aa99152c2a`, `f65547878bbdb45f1e319a4a57f3b97dfeddaf61`
 - POSIX/Windows runner dispatch: `b1aec16e191526146e46b2d79f8dd3925fe0a0fd`
 - Dispatch regression: `f6353e97c033fa5dd8b8ba6c43a4b31e322eff06`, `f1a3f406c83b5e530600f01189db935058efe9f3`
 - Windows integration tests: `a99c1b81eafac71fc12934378788a28ade8142cd`, output-overflow regression `46572e1c4c8b7755867938f0d08a59da885d1ef4`
