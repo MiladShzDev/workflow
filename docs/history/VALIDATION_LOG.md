@@ -2,6 +2,8 @@
 
 **Source committed on `main`; developer-local validation has not yet been reported.**
 
+Source commits: API recovery gate `df185f78bb75cd883e89fe2b51b7b0abde926ba6`, explicit Backend state `f15af7e36cfd212cd7f5e638279adca89d26df7f`, initial API regressions `2ffbf99fa673679d87480f0f15cf2f70af068678`, terminal status validation `421707ba85465a22ba7aba5ba06d65f7898d693f`, additional controller-status regression `376b0c4c6be0ac0d25351f5f72a89c1684879260`.
+
 Scope:
 - Require a configured activation controller and a terminal successful startup recovery state before runtime status, activation or rollback API operations.
 - Accepted states: `active`, `rolled_back`, `deactivated`.
