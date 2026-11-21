@@ -12,8 +12,8 @@ from agent.inference.runtime_probe_callbacks import (
     RuntimeProbePolicyError,
     runtime_probe_record_identity,
 )
-from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
 from agent.inference.runtime_probe_runner import RuntimeProbeExecutionError
+from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
 
 
 @unittest.skipUnless(os.name == "posix", "POSIX runtime probe runner required")
