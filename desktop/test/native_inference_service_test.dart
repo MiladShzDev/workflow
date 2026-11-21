@@ -75,7 +75,7 @@ void main() {
       final client = MockClient((request) async {
         expect(request.method, 'POST');
         expect(request.url.path, '/api/v1/native-inference/runtime-consent/review');
-        expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
+        expect(request.headers['authorization'], 'Bearer ${List.filled(64, 'a').join()}');
         return http.Response(jsonEncode({
           'consent_required': true,
           'download_started': false,
