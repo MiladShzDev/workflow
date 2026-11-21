@@ -39,6 +39,14 @@ class WindowsRuntimeProbeTests(unittest.TestCase):
         ):
             self._run(("-c", "import time; time.sleep(20)"), timeout=0.1)
 
+    def test_output_limit_terminates_job(self) -> None:
+        script = "import sys; sys.stdout.buffer.write(b'x' * 65537); sys.stdout.flush()"
+        with self.assertRaisesRegex(
+            RuntimeProbeExecutionError,
+            "runtime_probe_output_limit_exceeded",
+        ):
+            self._run(("-c", script))
+
     def test_primary_exit_terminates_descendants_holding_pipe_handles(self) -> None:
         child = "import time; time.sleep(20)"
         parent = (
