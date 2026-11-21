@@ -161,6 +161,28 @@ class RuntimeActivationManagerTests(unittest.TestCase):
         self.assertTrue(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
         self.assertFalse(self.registry.get("llama.cpp-cli", "2.0.0", self.target).active)
 
+    def test_rollback_rejects_boolean_snapshot_schema_version(self) -> None:
+        self._activate(self.v1)
+        self._activate(self.v2)
+        previous = json.loads(self.manager.backup_path.read_text())["previous"]
+        self.manager.backup_path.write_text(json.dumps({
+            "schema_version": True,
+            "previous": previous,
+        }))
+
+        with self.assertRaisesRegex(
+            RuntimeActivationError,
+            "runtime_rollback_snapshot_invalid",
+        ):
+            self.manager.rollback(
+                health_check=self._health,
+                capability_probe=self._capabilities,
+            )
+
+        pointer = json.loads(self.manager.pointer_path.read_text())
+        self.assertEqual(pointer["version"], "2.0.0")
+        self.assertTrue(self.registry.get("llama.cpp-cli", "2.0.0", self.target).active)
+
     def test_recovery_rolls_back_unhealthy_current_pointer(self) -> None:
         self._activate(self.v1)
         self._activate(self.v2)
@@ -227,6 +249,26 @@ class RuntimeActivationManagerTests(unittest.TestCase):
         self.assertEqual(status, "deactivated")
         self.assertFalse(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
         self.assertFalse(self.registry.get("llama.cpp-cli", "2.0.0", self.target).active)
+
+    def test_recovery_deactivates_when_backup_schema_is_boolean(self) -> None:
+        self._activate(self.v1)
+        self._activate(self.v2)
+        previous = json.loads(self.manager.backup_path.read_text())["previous"]
+        self.manager.backup_path.write_text(json.dumps({
+            "schema_version": True,
+            "previous": previous,
+        }))
+        (self.runtime_root / "active-runtime.json").write_text("{broken")
+
+        status = self.manager.recover(
+            health_check=self._health,
+            capability_probe=self._capabilities,
+        )
+
+        self.assertEqual(status, "deactivated")
+        self.assertFalse(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
+        self.assertFalse(self.registry.get("llama.cpp-cli", "2.0.0", self.target).active)
+
 
     def test_recovery_deactivates_when_previous_runtime_is_unhealthy(self) -> None:
         self._activate(self.v1)
