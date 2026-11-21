@@ -4,15 +4,20 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
-import stat
 import tempfile
+from collections.abc import Callable
+from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Callable
 
-from agent.inference.runtime_catalog import RuntimeCatalogCandidate, TrustedRuntimeCatalogResolver
+from agent.inference.runtime_catalog import (
+    RuntimeCatalogCandidate,
+    TrustedRuntimeCatalogResolver,
+)
 from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2
-from agent.inference.runtime_manifest_v2_update import RuntimeManifestV2UpdateCoordinator
+from agent.inference.runtime_manifest_v2_update import (
+    RuntimeManifestV2UpdateCoordinator,
+)
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
@@ -155,7 +160,12 @@ class RuntimeManifestV2Installer:
                 downloaded = downloader.download(
                     package,
                     archive_path,
-                    checkpoint=lambda: emit("downloading", index - 1, len(closure), package),
+                    checkpoint=lambda current_index=index, current_package=package: emit(
+                        "downloading",
+                        current_index - 1,
+                        len(closure),
+                        current_package,
+                    ),
                     cancelled=cancelled,
                 )
             except Exception as exc:
@@ -268,11 +278,8 @@ class RuntimeManifestV2Installer:
                     published_records.append(expected)
             if to_register:
                 registry.register_many(to_register)
-            try:
+            with suppress(Exception):
                 emit("complete", len(staged), len(staged))
-            except Exception:
-                # Inventory commit is durable; observer failure cannot roll it back.
-                pass
             return tuple(published_records)
         except RuntimeV2InstallError:
             self._cleanup(staging_paths, committed)
