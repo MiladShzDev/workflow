@@ -1,3 +1,21 @@
+## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `backend/agent/inference/model_runtime_compatibility.py`, `backend/tests/test_model_runtime_compatibility.py`, and exports from `backend/agent/inference/__init__.py`.
+- Contract: `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`; ADR-093.
+- **Validation status: PENDING. No PASS is claimed.** Run from `backend/`:
+
+```bash
+.venv/bin/python -m unittest tests.test_model_runtime_compatibility -v
+.venv/bin/python -m compileall -q agent/inference/model_runtime_compatibility.py tests/test_model_runtime_compatibility.py
+.venv/bin/ruff check agent/inference/model_runtime_compatibility.py tests/test_model_runtime_compatibility.py agent/inference/__init__.py
+.venv/bin/python -m unittest tests.test_gguf_metadata_parser tests.test_gguf_planning_pipeline tests.test_runtime_packages tests.test_runtime_registry -v
+```
+
+- Expected scope: focused compatibility tests, syntax compilation, Ruff, and adjacent GGUF/platform/registry regression suites. Record actual local output before changing this status to PASS.
+- Safetensors/ONNX inspection, trusted runtime-profile production, runtime catalog integration, installation/activation, API/Desktop/Provider wiring and model inference remain out of scope.
+
+---
+
 ## 2026-11-20 — Inline Chat message copy/edit and response regeneration (FOCUSED AUTOMATED VALIDATION PASS; MANUAL ACCEPTANCE PENDING)
 
 - Added visible Copy actions beneath user and assistant text. Added an inline editor beneath eligible user text with Send and Cancel; it does not use the Composer.
