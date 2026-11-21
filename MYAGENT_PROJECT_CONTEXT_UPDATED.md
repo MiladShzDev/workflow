@@ -1,4 +1,11 @@
-## 2026-11-21 — UMRMP Batch 06: bounded capability probe evidence (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: bounded capability probe evidence (FOCUSED LOCAL VALIDATION PASS)
+
+- Activation bounds capability evidence to the v2 manifest maximum of 64 identifiers and validates the manifest identifier grammar for probe output and signed required-capability inputs. Malformed, oversized, duplicate or non-string required IDs fail before active-pointer publication.
+- User-reported local validation: **60 passed, 11 subtests passed**, targeted compileall completed without errors, targeted Ruff **All checks passed!**
+- This is not a concrete platform probe and does not establish timeout/process isolation or llama.cpp invocation semantics.
+- Source commits: manager `924d2768e997c9eb84c79de333bea302abbc2c2a`, hardening `ff885ca0d7a5cd6d892d55f4d46dad8c81ca5a35`; tests `e76bd8f0a5366958a809429487ef0d95d1653224`, `7d3fd8ef9c3d29dffafdcd452c84c18103c66972`.
+- See `docs/history/VALIDATION_LOG.md`.
+
 
 - Activation now bounds capability evidence to the v2 manifest maximum of 64 identifiers and validates the manifest identifier grammar for both probe output and signed required-capability inputs. Malformed, oversized or duplicate required IDs fail before active-pointer publication.
 - This is not a concrete platform probe and does not establish timeout/process isolation or llama.cpp invocation semantics.
