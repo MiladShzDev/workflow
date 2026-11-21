@@ -1,6 +1,6 @@
-## ADR-093 — Engine-neutral model capability inspection and exact runtime matching (2026-11-20; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-093 — Engine-neutral model capability inspection and exact runtime matching (2026-11-20; VALIDATED)
 
-**Status:** Source committed on `main`; developer-local validation pending.
+**Status:** Source committed on `main`; focused developer-local automated validation PASS (20 focused tests, 46 adjacent regression tests, compileall and Ruff).
 
 **Context:** UMRMP Batch 02 must derive model runtime requirements without binding model inspection to a specific inference engine. Existing GGUF inspection is bounded and approved-root constrained, while Safetensors and ONNX have no equivalent metadata parser in the current implementation. Runtime platform identity already includes OS, architecture, backend and ABI.
 
@@ -15,7 +15,7 @@
 
 **Rationale:** This creates a deterministic engine-neutral compatibility boundary while preserving strict platform identity, fail-closed unknown metadata handling, and separation between inspection, catalog trust, installation and inference execution.
 
-**Consequences:** Batch 02 adds only Backend domain contracts, tests and documentation. No runtime acquisition, startup/API/Desktop/Provider Router wiring, adapter registration, activation or model loading is enabled. Focused local tests, compileall, Ruff and adjacent regression suites must pass before acceptance.
+**Consequences:** Batch 02 adds only Backend domain contracts, tests and documentation. No runtime acquisition, startup/API/Desktop/Provider Router wiring, adapter registration, activation or model loading is enabled. Focused local validation passed: 20 compatibility tests, 46 adjacent regression tests, compileall and Ruff. This does not expand the implementation scope or imply runtime installation/readiness.
 
 **Contract:** `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`.
 
