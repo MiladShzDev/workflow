@@ -16,6 +16,7 @@ _LOCKS_GUARD = threading.Lock()
 _THREAD_LOCKS: dict[str, threading.RLock] = {}
 _LOCAL = threading.local()
 _LOCK_FILE_NAME = ".managed-runtime.lock"
+_INSTALL_LOCK_FILE_NAME = ".managed-runtime-install.lock"
 
 
 def _thread_lock(key: str) -> threading.RLock:
@@ -86,14 +87,16 @@ def _release_os_lock(descriptor: int) -> None:
 
 
 @contextmanager
-def managed_runtime_file_lock(app_state_root: str | os.PathLike[str]) -> Iterator[None]:
-    """Serialize mutations across threads and Backend processes for one state root."""
+def _managed_runtime_named_lock(
+    app_state_root: str | os.PathLike[str], lock_file_name: str
+) -> Iterator[None]:
+    """Serialize cooperating processes using one named lock under the state root."""
     root = Path(app_state_root).expanduser()
     if not root.is_absolute() or root.is_symlink() or not root.is_dir():
         raise RuntimeError("unsafe_managed_runtime_lock_root")
     root = root.resolve(strict=True)
-    key = str(root)
-    lock_path = root / _LOCK_FILE_NAME
+    key = f"{root}\0{lock_file_name}"
+    lock_path = root / lock_file_name
 
     with _thread_lock(key):
         held: dict[str, list[int]] = getattr(_LOCAL, "held", {})
@@ -124,3 +127,17 @@ def managed_runtime_file_lock(app_state_root: str | os.PathLike[str]) -> Iterato
                 _release_os_lock(descriptor)
             finally:
                 os.close(descriptor)
+
+
+@contextmanager
+def managed_runtime_file_lock(app_state_root: str | os.PathLike[str]) -> Iterator[None]:
+    """Serialize registry and activation transactions across cooperating processes."""
+    with _managed_runtime_named_lock(app_state_root, _LOCK_FILE_NAME):
+        yield
+
+
+@contextmanager
+def managed_runtime_install_lock(app_state_root: str | os.PathLike[str]) -> Iterator[None]:
+    """Serialize installer lifecycles without blocking activation during downloads."""
+    with _managed_runtime_named_lock(app_state_root, _INSTALL_LOCK_FILE_NAME):
+        yield
