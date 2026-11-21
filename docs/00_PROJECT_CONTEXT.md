@@ -1,9 +1,9 @@
-### Batch 06 — managed runtime startup recovery gate (SOURCE COMMITTED; VALIDATION PENDING)
+### Batch 06 — managed runtime startup recovery gate (FOCUSED LOCAL VALIDATION PASS)
 
 - FastAPI lifespan delegates recovery to a focused startup orchestrator; synchronous controller recovery executes off the event loop.
 - Only `active`, `rolled_back` and `deactivated` are accepted as successful results. Missing method, exceptions and invalid results set a fail-closed error consumed by the lifecycle API gate.
 - No release controller is explicitly reported as `not_configured`; it does not imply managed runtime readiness.
-- Added startup lifecycle and API fail-closed regressions. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+- Added startup lifecycle and API fail-closed regressions. User-reported local validation passed after the B023 fix: targeted Ruff `All checks passed!`; focused pytest `44 passed, 3 subtests passed in 0.74s`. Targeted compileall was not rerun in this follow-up. This is a focused slice only; see `docs/history/VALIDATION_LOG.md`.
 
 ### Batch 06 — fail-closed runtime recovery snapshot handling (FOCUSED LOCAL VALIDATION PASS)
 
