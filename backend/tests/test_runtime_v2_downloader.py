@@ -80,6 +80,7 @@ class RuntimeV2ResumableDownloaderTests(unittest.TestCase):
         opener = _Opener(response)
         return RuntimeV2ResumableDownloader(
             allowed_hosts={"downloads.example.test"},
+            chunk_size=4,
             opener_factory=lambda *_handlers: opener,
         ), opener
 
@@ -155,13 +156,23 @@ class RuntimeV2ResumableDownloaderTests(unittest.TestCase):
     def test_cancellation_retains_partial(self):
         response = _Response(self.payload, 200, {"Content-Length": str(len(self.payload))})
         downloader, _ = self._downloader(response)
+        checks = {"count": 0}
+
+        def cancelled():
+            checks["count"] += 1
+            return checks["count"] > 1
+
         with self.assertRaisesRegex(RuntimeV2DownloadError, "runtime_download_cancelled"):
             downloader.download(
                 self.package,
                 self.root / "runtime.archive",
-                cancelled=lambda: True,
+                cancelled=cancelled,
             )
         self.assertFalse((self.root / "runtime.archive").exists())
+        self.assertEqual(
+            (self.root / "runtime.archive.partial").read_bytes(),
+            self.payload[:4],
+        )
 
 
 if __name__ == "__main__":
