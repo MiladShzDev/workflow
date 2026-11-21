@@ -172,6 +172,7 @@ class WindowsJobProcessRunner:
         reader_threads: list[threading.Thread] = []
         process_started = False
         job_assigned = False
+        attribute_list_initialized = False
 
         try:
             handles["stdout_read"], handles["stdout_write"] = self._create_pipe(
@@ -224,6 +225,7 @@ class WindowsJobProcessRunner:
                 handles["attribute_list"], 1, 0, ctypes.byref(attribute_size)
             ):
                 self._raise_last_error("runtime_probe_handle_allowlist_failed")
+            attribute_list_initialized = True
             if not kernel32.UpdateProcThreadAttribute(
                 handles["attribute_list"],
                 0,
@@ -399,7 +401,7 @@ class WindowsJobProcessRunner:
                 "process",
             ):
                 self._close_handle(kernel32, handles[name])
-            if handles["attribute_list"]:
+            if attribute_list_initialized and handles["attribute_list"]:
                 kernel32.DeleteProcThreadAttributeList(handles["attribute_list"])
 
     @staticmethod
