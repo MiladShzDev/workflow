@@ -1,20 +1,14 @@
-## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility (VALIDATED)
 
 - Added `backend/agent/inference/model_runtime_compatibility.py`, `backend/tests/test_model_runtime_compatibility.py`, and exports from `backend/agent/inference/__init__.py`.
 - Contract: `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`; ADR-093.
-- Focused regression suite currently contains **20 test cases**.
-- **Developer validation evidence received (2026-11-20):** focused unit tests **20/20 PASS**; adjacent regression tests **46/46 PASS**; `compileall` completed without errors. Ruff initially reported two auto-fixable findings (`UP035` and `F401`); both fixes are now committed as `40c30c47b53732aa0488d8174a14e1529bf2df2e` and `4da51e71267a005dd7b99199def0f900f8363028`. Ruff must be rerun against the corrected `main` source before final acceptance.
-- **Validation status: PENDING (Ruff rerun required).** Run from `backend/`:
-
-```bash
-.venv/bin/python -m unittest tests.test_model_runtime_compatibility -v
-.venv/bin/python -m compileall -q agent/inference/model_runtime_compatibility.py tests/test_model_runtime_compatibility.py agent/inference/__init__.py
-.venv/bin/ruff check agent/inference/model_runtime_compatibility.py tests/test_model_runtime_compatibility.py agent/inference/__init__.py
-.venv/bin/python -m unittest tests.test_gguf_metadata_parser tests.test_gguf_planning_pipeline tests.test_runtime_packages tests.test_runtime_registry -v
-```
-
-- Expected scope: focused compatibility tests, syntax compilation, Ruff, and adjacent GGUF/platform/registry regression suites. Record actual local output before changing this status to PASS.
-- Safetensors/ONNX inspection, trusted runtime-profile production, runtime catalog integration, installation/activation, API/Desktop/Provider wiring and model inference remain out of scope.
+- **Developer-reported local validation: PASS.**
+  - `.venv/bin/python -m unittest tests.test_model_runtime_compatibility -v` — **20/20 PASS**.
+  - `.venv/bin/python -m compileall -q agent/inference/model_runtime_compatibility.py tests/test_model_runtime_compatibility.py agent/inference/__init__.py` — completed without errors.
+  - `.venv/bin/ruff check agent/inference/model_runtime_compatibility.py tests/test_model_runtime_compatibility.py agent/inference/__init__.py` — **All checks passed!** (confirmed after the two Ruff corrections).
+  - `.venv/bin/python -m unittest tests.test_gguf_metadata_parser tests.test_gguf_planning_pipeline tests.test_runtime_packages tests.test_runtime_registry -v` — **46/46 PASS**.
+- **Validation status: PASS / VALIDATED** for Batch 02's focused automated scope. Evidence is the developer-provided terminal output dated 2026-11-20.
+- Safetensors/ONNX inspection, trusted runtime-profile production, runtime catalog integration, installation/activation, API/Desktop/Provider wiring and model inference remain out of scope. This validation does not establish those capabilities.
 
 ---
 
