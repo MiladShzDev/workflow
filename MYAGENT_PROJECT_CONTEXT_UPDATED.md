@@ -1,3 +1,11 @@
+## 2026-11-21 — UMRMP Batch 06: bounded capability probe evidence (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Activation now bounds capability evidence to the v2 manifest maximum of 64 identifiers and validates the manifest identifier grammar for both probe output and signed required-capability inputs. Malformed, oversized or duplicate required IDs fail before active-pointer publication.
+- This is not a concrete platform probe and does not establish timeout/process isolation or llama.cpp invocation semantics.
+- Source commits: manager `924d2768e997c9eb84c79de333bea302abbc2c2a`; tests `e76bd8f0a5366958a809429487ef0d95d1653224`.
+- Local pytest, compileall and Ruff validation are pending. See `docs/history/VALIDATION_LOG.md`.
+
+
 ### Batch 06 — explicit release activation composition hook (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a release composition builder and `configure_release_runtime_activation()` hook in `backend/main.py`. It composes the current trusted-candidate provider, exact installed-closure resolver, transactional manager and controller over one shared registry.
