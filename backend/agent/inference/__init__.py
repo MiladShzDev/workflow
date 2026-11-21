@@ -31,6 +31,11 @@ from agent.inference.runtime_activation import (
     RuntimeActivationError,
     RuntimeActivationManager,
 )
+from agent.inference.runtime_activation_controller import (
+    InstalledRuntimeClosureResolver,
+    ResolvedRuntimeActivation,
+    RuntimeActivationController,
+)
 from agent.inference.runtime_catalog import (
     RuntimeCatalogCandidate,
     RuntimeCatalogRejection,
@@ -103,6 +108,9 @@ __all__ = [
     "ResourcePlanner",
     "RuntimeActivationError",
     "RuntimeActivationManager",
+    "InstalledRuntimeClosureResolver",
+    "ResolvedRuntimeActivation",
+    "RuntimeActivationController",
     "RuntimeAdapterError",
     "RuntimeCapabilityProfile",
     "RuntimeCatalogCandidate",
