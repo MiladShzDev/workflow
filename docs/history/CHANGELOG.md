@@ -2,7 +2,7 @@
 
 - Added a 64-item bound and signed-manifest identifier grammar validation for runtime capability probe results and required-capability inputs.
 - Duplicate required capability IDs and malformed/oversized evidence fail before active-pointer publication.
-- Commits: `924d2768e997c9eb84c79de333bea302abbc2c2a`, `e76bd8f0a5366958a809429487ef0d95d1653224`.
+- Commits: `924d2768e997c9eb84c79de333bea302abbc2c2a`, `ff885ca0d7a5cd6d892d55f4d46dad8c81ca5a35`, `e76bd8f0a5366958a809429487ef0d95d1653224`, `7d3fd8ef9c3d29dffafdcd452c84c18103c66972`.
 - Focused local validation is pending; no concrete platform probe or runtime readiness is claimed.
 
 
