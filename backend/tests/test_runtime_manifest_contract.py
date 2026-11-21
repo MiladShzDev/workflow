@@ -73,11 +73,10 @@ class RuntimeManifestContractTests(unittest.TestCase):
             (b'{"schema_version":2,"packages":[]}', {"max_payload_bytes": 10}),
             (b'\xff', {}),
         ):
-            with self.subTest(raw=raw):
-                with self.assertRaises((RuntimeManifestContractError, ValueError)):
-                    RuntimeManifestContract.from_json_bytes(
-                        raw, allowed_hosts={"downloads.example.test"}, **kwargs
-                    )
+            with self.subTest(raw=raw), self.assertRaises((RuntimeManifestContractError, ValueError)):
+                RuntimeManifestContract.from_json_bytes(
+                    raw, allowed_hosts={"downloads.example.test"}, **kwargs
+                )
 
     def test_rejects_missing_required_fields_and_boolean_schema_version(self):
         incomplete = self.package()
@@ -99,12 +98,11 @@ class RuntimeManifestContractTests(unittest.TestCase):
 
     def test_rejects_bool_float_negative_and_over_limit_sizes(self):
         for value in (True, 1.5, -1, 8 * 1024**3 + 1):
-            with self.subTest(value=value):
-                with self.assertRaises(RuntimeManifestContractError):
-                    self.parse(self.manifest(self.package(
-                        archive={**self.package()["archive"], "size_bytes": value},
-                        resources={**self.package()["resources"], "download_bytes": value},
-                    )))
+            with self.subTest(value=value), self.assertRaises(RuntimeManifestContractError):
+                self.parse(self.manifest(self.package(
+                    archive={**self.package()["archive"], "size_bytes": value},
+                    resources={**self.package()["resources"], "download_bytes": value},
+                )))
 
     def test_parser_rejects_attempt_to_raise_hard_payload_limit(self):
         with self.assertRaises(ValueError):
@@ -122,17 +120,15 @@ class RuntimeManifestContractTests(unittest.TestCase):
             {"archive": {**self.package()["archive"], "max_entries": 100001}},
         )
         for override in variants:
-            with self.subTest(override=override):
-                with self.assertRaises(RuntimeManifestContractError):
-                    self.parse(self.manifest(self.package(**override)))
+            with self.subTest(override=override), self.assertRaises(RuntimeManifestContractError):
+                self.parse(self.manifest(self.package(**override)))
 
     def test_rejects_entrypoint_traversal_absolute_and_windows_paths(self):
         for path in ("", "/bin/runtime", "../runtime", "bin/../../runtime", "C:/runtime", "bin\\runtime", "%2e%2e/runtime"):
-            with self.subTest(path=path):
-                with self.assertRaises(RuntimeManifestContractError):
-                    self.parse(self.manifest(self.package(
-                        entrypoint={"path": path, "kind": "native_executable"}
-                    )))
+            with self.subTest(path=path), self.assertRaises(RuntimeManifestContractError):
+                self.parse(self.manifest(self.package(
+                    entrypoint={"path": path, "kind": "native_executable"}
+                )))
 
     def test_rejects_unknown_entrypoint_kind_and_inconsistent_resource_sizes(self):
         with self.assertRaises(RuntimeManifestContractError):
@@ -151,17 +147,15 @@ class RuntimeManifestContractTests(unittest.TestCase):
             ("https://user@downloads.example.test/runtime.zip", {"downloads.example.test"}),
             ("https://downloads.example.test:8443/runtime.zip", {"downloads.example.test"}),
         ):
-            with self.subTest(url=url):
-                with self.assertRaises(RuntimeManifestContractError):
-                    RuntimeManifestContract.from_dict(
-                        self.manifest(self.package(artifact_url=url)), allowed_hosts=hosts
-                    )
+            with self.subTest(url=url), self.assertRaises(RuntimeManifestContractError):
+                RuntimeManifestContract.from_dict(
+                    self.manifest(self.package(artifact_url=url)), allowed_hosts=hosts
+                )
 
     def test_rejects_invalid_versions_and_mutable_latest_alias(self):
         for version in ("latest", "1", "01.2.3", "1.2.3.4", "1.2.x"):
-            with self.subTest(version=version):
-                with self.assertRaises(RuntimeManifestContractError):
-                    self.parse(self.manifest(self.package(version=version)))
+            with self.subTest(version=version), self.assertRaises(RuntimeManifestContractError):
+                self.parse(self.manifest(self.package(version=version)))
 
     def test_rejects_duplicate_package_identity_and_dependency(self):
         p = self.package()
@@ -223,12 +217,12 @@ class RuntimeManifestContractTests(unittest.TestCase):
             app_version="1.2.0", capabilities={"avx2"},
         )), 1)
         for args in (
-            dict(os_name="windows", architecture="arm64", backend="cpu", abi="macos-arm64",
-                 app_version="1.2.0", capabilities={"avx2"}),
-            dict(os_name="darwin", architecture="arm64", backend="cpu", abi="macos-arm64",
-                 app_version="0.9.9", capabilities={"avx2"}),
-            dict(os_name="darwin", architecture="arm64", backend="cpu", abi="macos-arm64",
-                 app_version="1.2.0", capabilities=set()),
+            {"os_name": "windows", "architecture": "arm64", "backend": "cpu", "abi": "macos-arm64",
+             "app_version": "1.2.0", "capabilities": {"avx2"}},
+            {"os_name": "darwin", "architecture": "arm64", "backend": "cpu", "abi": "macos-arm64",
+             "app_version": "0.9.9", "capabilities": {"avx2"}},
+            {"os_name": "darwin", "architecture": "arm64", "backend": "cpu", "abi": "macos-arm64",
+             "app_version": "1.2.0", "capabilities": set()},
         ):
             self.assertEqual(contract.compatible_packages(**args), ())
 
@@ -295,10 +289,10 @@ class RuntimeManifestContractTests(unittest.TestCase):
 
     def test_semver_compatibility_respects_prerelease_precedence(self):
         contract = self.parse(self.manifest(self.package(minimum_app_version="1.0.0-rc.2")))
-        common = dict(
-            os_name="darwin", architecture="arm64", backend="cpu", abi="macos-arm64",
-            capabilities=set(),
-        )
+        common = {
+            "os_name": "darwin", "architecture": "arm64", "backend": "cpu", "abi": "macos-arm64",
+            "capabilities": set(),
+        }
         self.assertEqual(contract.compatible_packages(app_version="1.0.0-rc.1", **common), ())
         self.assertEqual(len(contract.compatible_packages(app_version="1.0.0-rc.3", **common)), 1)
         self.assertEqual(len(contract.compatible_packages(app_version="1.0.0", **common)), 1)
