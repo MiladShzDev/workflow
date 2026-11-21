@@ -142,12 +142,14 @@ class RuntimeProbeRunnerTests(unittest.TestCase):
             self._run(executable, timeout=60)
 
     def test_routes_windows_execution_to_job_object_supervisor(self) -> None:
+        executable = Path("/package/probe.exe")
+        package_root = Path("/package")
         with (
             patch("agent.inference.runtime_probe_runner.os.name", "nt"),
             patch.object(
                 RuntimeProbeRunner,
                 "_validate_paths",
-                return_value=(Path("/package/probe.exe"), Path("/package")),
+                return_value=(executable, package_root),
             ),
             patch(
                 "agent.inference.runtime_probe_windows.WindowsJobProcessRunner.run",
@@ -155,9 +157,9 @@ class RuntimeProbeRunnerTests(unittest.TestCase):
             ) as windows_run,
         ):
             result = self.runner.run(
-                executable=Path("/package/probe.exe"),
+                executable=executable,
                 arguments=("--health",),
-                package_root=Path("/package"),
+                package_root=package_root,
                 timeout_seconds=1,
                 environment={"LANG": "C"},
             )
