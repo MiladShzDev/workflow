@@ -1,0 +1,146 @@
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_registry import (
+    ManagedRuntimeRegistry,
+    ManagedRuntimeRegistryError,
+    RuntimeRecord,
+)
+
+
+class ManagedRuntimeRegistryTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.registry = ManagedRuntimeRegistry(self.root)
+        self.target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        self.record = self._record()
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def _record(self, *, version="1.2.3", active=False, **overrides):
+        values = {
+            "runtime_id": "llama.cpp-cli",
+            "version": version,
+            "target": self.target,
+            "package_sha256": "a" * 64,
+            "manifest_sequence": 7,
+            "manifest_sha256": "b" * 64,
+            "candidate_fingerprint": "c" * 64,
+            "package_directory": "llama.cpp-cli/1.2.3",
+            "entrypoint": "bin/llama-cli",
+            "installed_at": "2026-11-20T10:30:00+00:00",
+            "active": active,
+        }
+        values.update(overrides)
+        return RuntimeRecord(**values)
+
+    def test_construction_is_read_only_and_does_not_provision_registry(self):
+        self.assertFalse((self.root / self.registry.FILE_NAME).exists())
+        self.assertEqual(self.registry.list(), [])
+        self.assertFalse((self.root / self.registry.FILE_NAME).exists())
+
+    def test_register_persists_exact_identity_without_absolute_paths(self):
+        self.assertEqual(self.registry.register(self.record), self.record)
+        payload = json.loads((self.root / self.registry.FILE_NAME).read_text())
+        self.assertEqual(payload["schema_version"], 1)
+        self.assertEqual(payload["runtimes"], [self.record.to_dict()])
+        self.assertFalse(Path(payload["runtimes"][0]["package_directory"]).is_absolute())
+        self.assertEqual(self.registry.get("llama.cpp-cli", "1.2.3", self.target), self.record)
+
+    def test_register_is_idempotent_for_same_record_and_rejects_identity_drift(self):
+        self.registry.register(self.record)
+        self.assertEqual(self.registry.register(self.record), self.record)
+        changed = self._record(package_sha256="d" * 64)
+        with self.assertRaisesRegex(ManagedRuntimeRegistryError, "runtime_record_conflict"):
+            self.registry.register(changed)
+
+    def test_multiple_versions_can_coexist_but_only_one_can_be_active(self):
+        first = self._record(version="1.2.3", active=True)
+        second = self._record(version="1.3.0", package_sha256="d" * 64)
+        self.registry.register(first)
+        self.registry.register(second)
+        with self.assertRaisesRegex(
+            ManagedRuntimeRegistryError, "multiple_active_runtime_versions"
+        ):
+            self.registry.register(self._record(
+                version="1.4.0", package_sha256="e" * 64, active=True
+            ))
+
+    def test_activation_switches_exact_runtime_target_atomically(self):
+        first = self._record(active=True)
+        second = self._record(version="1.3.0", package_sha256="d" * 64)
+        self.registry.register(first)
+        self.registry.register(second)
+        activated = self.registry.set_active("llama.cpp-cli", "1.3.0", self.target, True)
+        self.assertTrue(activated.active)
+        self.assertFalse(self.registry.get("llama.cpp-cli", "1.2.3", self.target).active)
+        self.assertEqual(self.registry.active("llama.cpp-cli", self.target), activated)
+
+    def test_deactivation_does_not_remove_installed_record(self):
+        self.registry.register(self._record(active=True))
+        result = self.registry.set_active("llama.cpp-cli", "1.2.3", self.target, False)
+        self.assertFalse(result.active)
+        self.assertEqual(len(self.registry.list()), 1)
+
+    def test_activation_requires_an_existing_record(self):
+        with self.assertRaisesRegex(KeyError, "runtime_not_registered"):
+            self.registry.set_active("llama.cpp-cli", "9.9.9", self.target, True)
+
+    def test_rejects_invalid_digest_sequence_target_and_paths(self):
+        invalid_records = (
+            {"package_sha256": "A" * 64},
+            {"manifest_sequence": True},
+            {"manifest_sequence": 0},
+            {"entrypoint": "../escape"},
+            {"entrypoint": "/absolute/path"},
+            {"entrypoint": "bin\\\\llama-cli"},
+            {"package_directory": "runtime//version"},
+            {"active": 1},
+        )
+        for override in invalid_records:
+            with self.subTest(override=override), self.assertRaises(ManagedRuntimeRegistryError):
+                self._record(**override)
+
+    def test_rejects_registry_symlink_and_malformed_schema(self):
+        target_file = self.root / "target.json"
+        target_file.write_text("{}")
+        registry_path = self.root / self.registry.FILE_NAME
+        registry_path.symlink_to(target_file)
+        with self.assertRaisesRegex(ManagedRuntimeRegistryError, "unsafe_runtime_registry"):
+            self.registry.list()
+        registry_path.unlink()
+        registry_path.write_text(json.dumps({"schema_version": True, "runtimes": []}))
+        with self.assertRaisesRegex(ManagedRuntimeRegistryError, "invalid_runtime_registry"):
+            self.registry.list()
+
+    def test_rejects_duplicate_json_keys_and_duplicate_runtime_identity(self):
+        registry_path = self.root / self.registry.FILE_NAME
+        registry_path.write_text(
+            '{"schema_version":1,"schema_version":1,"runtimes":[]}'
+        )
+        with self.assertRaisesRegex(ManagedRuntimeRegistryError, "duplicate_runtime_registry_key"):
+            self.registry.list()
+        registry_path.write_text(json.dumps({
+            "schema_version": 1,
+            "runtimes": [self.record.to_dict(), self.record.to_dict()],
+        }))
+        with self.assertRaisesRegex(ManagedRuntimeRegistryError, "duplicate_runtime_identity"):
+            self.registry.list()
+
+    def test_rejects_symlinked_application_state_root(self):
+        alias = self.root / "alias"
+        alias.symlink_to(self.root, target_is_directory=True)
+        with self.assertRaisesRegex(ManagedRuntimeRegistryError, "unsafe_application_state_root"):
+            ManagedRuntimeRegistry(alias)
+
+
+if __name__ == "__main__":
+    unittest.main()
