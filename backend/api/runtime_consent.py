@@ -60,9 +60,9 @@ class RuntimeConsentSessionManager:
             self._purge(now)
             if len(self._sessions) + len(reviews) > 256:
                 raise RuntimeConsentWorkflowError("runtime_consent_session_capacity_exceeded")
+            if any(not isinstance(review, RuntimeConsentReview) for review in reviews):
+                raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
             for review in reviews:
-                if not isinstance(review, RuntimeConsentReview):
-                    raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
                 review_id = uuid.uuid4().hex
                 expires = now + self._ttl
                 self._sessions[review_id] = _ReviewSession(review, expires)
@@ -70,7 +70,6 @@ class RuntimeConsentSessionManager:
                 results.append({
                     "review_id": review_id,
                     **identity.to_document(),
-                    "target": list(identity.target),
                     "package_size_bytes": review.package_size_bytes,
                     "package_sha256": review.package_sha256,
                     "artifact_url": review.artifact_url,
