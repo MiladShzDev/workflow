@@ -27,6 +27,10 @@ from agent.inference.models import (
 )
 from agent.inference.planner import ResourcePlanner
 from agent.inference.runtime import RuntimeRegistry
+from agent.inference.runtime_activation import (
+    RuntimeActivationError,
+    RuntimeActivationManager,
+)
 from agent.inference.runtime_catalog import (
     RuntimeCatalogCandidate,
     RuntimeCatalogRejection,
@@ -98,6 +102,8 @@ __all__ = [
     "ResourceEstimate",
     "ResourcePlanner",
     "RuntimeAdapterError",
+    "RuntimeActivationError",
+    "RuntimeActivationManager",
     "RuntimeCapabilityProfile",
     "RuntimeCatalogCandidate",
     "RuntimeCatalogRejection",
