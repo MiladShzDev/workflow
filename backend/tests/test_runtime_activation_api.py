@@ -15,6 +15,10 @@ class FakeActivationController:
     def status(self):
         return {
             "active_runtime": {"runtime_id": "runtime.test", "version": "1.2.3"},
+            "installed_runtimes": [
+                {"runtime_id": "runtime.test", "version": "1.2.3"},
+                {"runtime_id": "runtime.test", "version": "1.0.0"},
+            ],
             "rollback_available": True,
             "recovery_status": "active",
         }
@@ -54,6 +58,10 @@ class RuntimeActivationApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {
             "active_runtime": {"runtime_id": "runtime.test", "version": "1.2.3"},
+            "installed_runtimes": [
+                {"runtime_id": "runtime.test", "version": "1.2.3"},
+                {"runtime_id": "runtime.test", "version": "1.0.0"},
+            ],
             "rollback_available": True,
             "recovery_status": "active",
         })
@@ -118,6 +126,7 @@ class RuntimeActivationApiTests(unittest.TestCase):
     def test_controller_response_with_private_paths_is_rejected(self):
         self.controller.status = lambda: {
             "active_runtime": None,
+            "installed_runtimes": [],
             "rollback_available": False,
             "recovery_status": "not_run",
             "entrypoint": "/private/runtime/bin/engine",
