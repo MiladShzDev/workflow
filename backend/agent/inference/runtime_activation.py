@@ -259,12 +259,12 @@ class RuntimeActivationManager:
                 not isinstance(required, Sequence)
                 or isinstance(required, (str, bytes))
                 or len(required) > MAX_RUNTIME_CAPABILITIES
-                or len(set(required)) != len(required)
                 or any(
                     not isinstance(item, str)
                     or not _CAPABILITY_ID_PATTERN.fullmatch(item)
                     for item in required
                 )
+                or len(set(required)) != len(required)
             ):
                 raise RuntimeActivationError("runtime_capability_requirements_invalid")
             if not set(required).issubset(actual):
