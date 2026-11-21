@@ -1,3 +1,16 @@
+## Batch 06 implementation boundary — Runtime Activation, Health Check, Rollback & Recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `backend/agent/inference/runtime_activation.py` with `RuntimeActivationManager`, operating only on complete installed `RuntimeRecord` dependency closures.
+- Activation revalidates registry identity and contained package/entrypoint paths, runs health and capability probes for each package, persists the prior pointer, then atomically replaces `active-runtime.json`.
+- The previous pointer is retained in `active-runtime.previous.json`; explicit rollback validates it before restoration. Explicit recovery reconciles pointer/registry state and rolls back an unhealthy, corrupt or registry-mismatched current pointer. With no usable backup, it deactivates rather than selecting an arbitrary version.
+- Registry active flags are synchronized after pointer commit; immutable package directories are never deleted by activation/rollback/recovery.
+- Focused tests: `backend/tests/test_runtime_activation.py`. Local execution, compileall and Ruff are pending; no PASS is claimed.
+- Health/capability probe callbacks and required capability policy remain release-owned. The generic manager intentionally does not guess executable flags or platform semantics.
+- Activation API/Desktop wiring, startup recovery invocation, inference-routing enablement and packaged runtime/model smoke tests are not included. Production acquisition remains fail-closed on the Batch 05 trust/replay release gates.
+- Normative details: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; decision: ADR-097.
+
+---
+
 ## Batch 05 implementation boundary — Runtime Downloader & Secure Installer (FOCUSED LOCAL AUTOMATED VALIDATION PASS; PACKAGED ACCEPTANCE PENDING)
 
 - `runtime_v2_downloader.py` provides resumable allowlisted HTTPS Range downloads with candidate-bound partial metadata, strict Content-Range and size accounting, SHA-256 verification and atomic artifact publication.
