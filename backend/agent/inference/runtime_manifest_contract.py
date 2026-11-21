@@ -268,7 +268,7 @@ class RuntimeManifestContract:
         max_manifest_packages: int = MAX_PACKAGES,
         max_artifact_bytes: int = MAX_ARTIFACT_BYTES,
         max_unpacked_bytes: int = MAX_UNPACKED_BYTES,
-    ) -> "RuntimeManifestContract":
+    ) -> RuntimeManifestContract:
         top = _object(document, "manifest", {"schema_version", "packages", "manifest_sequence", "issued_at", "expires_at"}, {"schema_version", "packages"})
         version = top["schema_version"]
         if isinstance(version, bool) or not isinstance(version, int) or version != 2:
