@@ -4191,7 +4191,7 @@ Desktop retains the original User prompt in memory so later approved Operations 
 **Decision:**
 1. Add a pure `TrustedRuntimeCatalogResolver` that accepts only `TrustedRuntimeManifestV2`; parsing an unsigned or structurally valid manifest is not sufficient.
 2. Require exact OS, architecture, backend and ABI matching, explicit application semantic version and explicit duplicate-free capability requirements.
-3. Pin each candidate to the exact signed package version. Resolve required dependencies by exact runtime ID/version/target and return dependency-first closure; missing, mismatched, ambiguous, duplicate or cyclic dependency graphs reject the candidate.
+3. Pin each candidate to the exact signed package version. Resolve required dependencies by exact runtime ID/version/target and return dependency-first closure; every dependency must also satisfy app-version and required-capability policy. Missing, mismatched, incompatible, ambiguous, duplicate or cyclic dependency graphs reject the candidate.
 4. Fingerprint canonical identity using manifest sequence/digest and every package's target, version, artifact digest/size/URL, entrypoint, resources, dependencies, capabilities, license and provenance metadata.
 5. Preserve incomplete license/provenance candidates for discovery but mark them not review-ready. Metadata presence does not attest to the truth of the claim.
 6. Keep this resolver read-only. No network, persistence, consent, download, install, activation, health-check, API, Desktop or inference wiring is added.
