@@ -15,8 +15,8 @@ from agent.inference.runtime_manifest_contract import (
     RuntimeDependency,
     RuntimeEntrypoint,
     RuntimeManifestContract,
-    RuntimeResourceRequirements,
     RuntimeProbePolicyContract,
+    RuntimeResourceRequirements,
 )
 from agent.inference.runtime_manifest_signatures import VerifiedRuntimeManifest
 from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2
