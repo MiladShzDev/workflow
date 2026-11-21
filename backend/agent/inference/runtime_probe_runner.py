@@ -109,7 +109,10 @@ class RuntimeProbeRunner:
                     stream = key.fileobj
                     target = key.data
                     remaining_capacity = self.MAX_OUTPUT_BYTES_PER_STREAM - len(target)
-                    chunk = os.read(stream.fileno(), min(8192, remaining_capacity + 1))
+                    try:
+                        chunk = os.read(stream.fileno(), min(8192, remaining_capacity + 1))
+                    except BlockingIOError:
+                        continue
                     if not chunk:
                         selector.unregister(stream)
                         stream.close()
