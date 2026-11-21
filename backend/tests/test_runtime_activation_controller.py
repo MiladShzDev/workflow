@@ -167,9 +167,9 @@ class RuntimeActivationControllerTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeActivationError, "runtime_activation_id_not_supported"):
             self.controller.activate(runtime_id="other-runtime", version="2.0.0")
 
-    def test_controller_rolls_back_and_exposes_last_known_good(self):
+    def test_controller_deactivates_when_no_last_known_good_exists(self):
         self.controller.activate(runtime_id="llama.cpp-cli", version="2.0.0")
-        self.assertTrue(self.controller.status()["rollback_available"])
+        self.assertFalse(self.controller.status()["rollback_available"])
         result = self.controller.rollback()
         self.assertEqual(result["status"], "deactivated")
         self.assertIsNone(result["active_runtime"])
