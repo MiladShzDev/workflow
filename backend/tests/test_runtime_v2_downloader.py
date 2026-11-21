@@ -112,6 +112,23 @@ class RuntimeV2ResumableDownloaderTests(unittest.TestCase):
         self.assertFalse(partial.exists())
         self.assertFalse(sidecar.exists())
 
+    def test_complete_partial_is_verified_and_published_without_network(self):
+        destination = self.root / "runtime.archive"
+        partial = destination.with_name(destination.name + ".partial")
+        sidecar = destination.with_name(destination.name + ".partial.json")
+        partial.write_bytes(self.payload)
+        sidecar.write_text(json.dumps({
+            "schema_version": 1,
+            "url": self.package.artifact_url,
+            "size_bytes": len(self.payload),
+            "sha256": self.package.archive.sha256,
+        }))
+        downloader, _ = self._downloader(None)
+        result = downloader.download(self.package, destination)
+        self.assertEqual(result.read_bytes(), self.payload)
+        self.assertFalse(partial.exists())
+        self.assertFalse(sidecar.exists())
+
     def test_interrupted_download_preserves_partial_bytes(self):
         response = _Response(self.payload[:5], 200, {"Content-Length": str(len(self.payload))})
         downloader, _ = self._downloader(response)
