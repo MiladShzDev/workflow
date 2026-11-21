@@ -1,3 +1,15 @@
+## 2026-11-21 — Batch 06: exact-artifact runtime probe callbacks (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added a release-owned probe policy model bound to the complete installed artifact identity: runtime/version/target, package SHA-256, manifest sequence/digest and candidate fingerprint.
+- Added callbacks that map an executable path to exactly one managed registry record, require a matching release policy, and invoke the bounded POSIX runner with explicit health/capability arguments, timeout and environment.
+- Health evidence requires exit code 0. Capability evidence requires a unique, bounded JSON string array of capability identifiers; malformed/nonzero/missing/drifted policy results fail closed.
+- Added focused tests for policy binding, registry executable resolution, health status, capability JSON validation and nonzero probe failures.
+- No llama.cpp flags or capability mappings are guessed. This is not yet wired into release startup and does not provide Windows process supervision, OS sandboxing, packaged probe policy or inference routing.
+- Source commits: adapter `160dc73942fa3de7207d23297570d01a7f8cb6d9`, typing/import refinement `5682d7bff173c1b4ea4553809aacfd36f78a6666`, tests `a38c32b2288100eee2a65efd3825c626d499a330`, exports `b4e9a4957fc7934fd9f825ed04906ac0e7edea0b`, test import order `092d4d5743367d0e212cb9f3084e0114b6d61006`.
+- Local pytest, compileall and Ruff validation are pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-21 — Batch 06: bounded runtime probe process runner (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a POSIX-only, shell-free runtime probe process runner with package-root executable containment, explicit environment allowlist, bounded arguments, 30-second maximum timeout, 64 KiB per-stream output limits enforced during streaming, and a two-process concurrency ceiling.
