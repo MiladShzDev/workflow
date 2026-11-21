@@ -411,6 +411,10 @@ class AppDelegate: FlutterAppDelegate {
         "MYAGENT_MANAGED_RUNTIME_ROOT": appStateRoot.appendingPathComponent("runtimes").path,
         "MYAGENT_LOCAL_CLIENT_TOKEN": try resolveLocalClientToken()
       ]
+      if let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
+         appVersion.range(of: #"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$"#, options: .regularExpression) != nil {
+        childEnvironment["MYAGENT_APP_VERSION"] = appVersion
+      }
       // A missing or invalid release-owned resource intentionally leaves the variable
       // unset so the backend catalog endpoint fails closed. Never inherit this setting.
       let acquisitionConfigURL = Bundle.main.resourceURL?.appendingPathComponent(
