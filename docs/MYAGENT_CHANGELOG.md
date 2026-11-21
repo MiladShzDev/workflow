@@ -1,3 +1,9 @@
+## 2026-11-21 — Batch 06 runtime probe callback validation
+
+The focused runtime probe callback/activation regression slice now has developer-reported local validation PASS: 42 tests passed (plus 2 subtests), targeted compileall completed without errors, and the final targeted Ruff rerun returned `All checks passed!`. The final `__all__` deduplication/order correction is commit `9a73acb0d2733c2d6e8da98470134f1db91a3638`.
+
+This is a focused validation result only; Batch 06 and production acceptance remain incomplete. Release-owned probe policy provisioning, Windows process-tree supervision, packaged activation acceptance, and real inference routing remain open.
+
 ## 2026-09-29 — Phase 25.1 Generic Intent Admission — CLOSED
 
 - Batch 25.1A: canonical PROJECT/TASK/CHAT/QUESTION/AMBIGUOUS resolution and domain-neutral generic Project admission.
