@@ -1,10 +1,15 @@
-## 2026-11-21 — Batch 06: Managed activation versus bundled inference routing boundary (VALIDATION PENDING)
+## 2026-11-21 — Batch 06: Managed activation versus bundled inference routing boundary (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** Added a regression proving that when the signed macOS app-bundle path is configured, `build_runtime_registry()` selects only the bundled `llama-cli` even if both an explicit executable override and a managed `active-runtime.json` point to a different executable. This protects ADR-066: managed activation state must not override the packaged engine in a Desktop-launched app. The unbundled development path retains the existing managed-pointer behavior covered by the adjacent bootstrap test. The fixture also writes a valid newline-terminated active pointer so the competing managed executable is a valid candidate rather than malformed test input.
 
 **Source commits:** `0ee61b8483141d9cf392975e79b3f1b9a41f5d70` (regression), `163b44c2da68729684b0cc3d0fd254fa73859fda` (ClassVar Ruff fix), `499b6389e5b16c82b3ddf3ea389766da8f19485a` (import ordering and fixture correction).
 
-**User-reported initial validation before lint fixes:** `tests/test_runtime_bootstrap.py` — 8 passed; targeted `compileall` — no errors. Ruff reported RUF012 and I001, both corrected in the source commits above. Re-run of pytest, compileall and Ruff after those corrections is **PENDING**; no final PASS is claimed.
+**User-reported validation after all source and fixture corrections:**
+- `.venv/bin/pytest -q tests/test_runtime_bootstrap.py` — **PASS: 8 passed**.
+- `.venv/bin/python -m compileall -q agent/inference/runtime.py agent/inference/runtime_bootstrap.py tests/test_runtime_bootstrap.py` — **PASS**, completed without errors.
+- `.venv/bin/ruff check agent/inference/runtime.py agent/inference/runtime_bootstrap.py tests/test_runtime_bootstrap.py` — **PASS: All checks passed!**
+
+**Result:** Focused local pytest, compileall and Ruff **PASS** for the managed-runtime versus signed app-bundle inference-routing boundary regression. This confirms the tested bootstrap precedence only; it does not establish managed-runtime production routing, packaged release composition, or end-to-end model inference.
 
 ---
 
