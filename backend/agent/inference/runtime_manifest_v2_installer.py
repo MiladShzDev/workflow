@@ -140,15 +140,7 @@ class RuntimeManifestV2Installer:
                     event["version"] = package.version
                 checkpoint(event)
 
-        self.runtime_root.mkdir(mode=0o700, parents=False, exist_ok=True)
-        if self.runtime_root.is_symlink() or not self.runtime_root.is_dir():
-            raise RuntimeV2InstallError("runtime_install_root_unsafe")
-        if os.name != "nt":
-            os.chmod(self.runtime_root, 0o700)
-            if self.runtime_root.stat().st_mode & (stat.S_IWGRP | stat.S_IWOTH):
-                raise RuntimeV2InstallError("runtime_install_root_permissions_rejected")
-
-        download_root = self.runtime_root / ".downloads"
+        download_root = self.app_state_root / "runtime-downloads"
         if download_root.is_symlink():
             raise RuntimeV2InstallError("runtime_download_root_symlink_rejected")
         download_root.mkdir(mode=0o700, exist_ok=True)
@@ -184,6 +176,14 @@ class RuntimeManifestV2Installer:
                 raise RuntimeV2InstallError("runtime_artifact_digest_mismatch")
             archives.append((package, archive_path))
             emit("downloading", index, len(closure), package)
+
+        self.runtime_root.mkdir(mode=0o700, parents=False, exist_ok=True)
+        if self.runtime_root.is_symlink() or not self.runtime_root.is_dir():
+            raise RuntimeV2InstallError("runtime_install_root_unsafe")
+        if os.name != "nt":
+            os.chmod(self.runtime_root, 0o700)
+            if self.runtime_root.stat().st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+                raise RuntimeV2InstallError("runtime_install_root_permissions_rejected")
 
         staging_root = self.runtime_root / ".staging"
         if staging_root.is_symlink():
