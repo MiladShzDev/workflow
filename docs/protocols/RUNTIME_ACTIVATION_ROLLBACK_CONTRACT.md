@@ -9,8 +9,8 @@
 
 ## Cross-process installer publication serialization — 2026-11-21 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-- The installer uses a separate `.managed-runtime-install.lock` for its complete lifecycle, protecting shared resumable archive/sidecar paths and staging from concurrent cooperating installers.
-- The installer does not hold `.managed-runtime.lock` during network download or extraction. It acquires the same `.managed-runtime.lock` used by registry mutations and activation/rollback/recovery only for final immutable directory publication, registry identity reconciliation, `register_many` and failure cleanup.
+- The installer uses a separate `.managed-runtime-install.lock` for its complete lifecycle, protecting shared resumable archive/sidecar paths and staging from concurrent cooperating installers. Recursive same-thread installer entry is rejected.
+- The installer does not hold `.managed-runtime.lock` during network download or extraction. It acquires the same `.managed-runtime.lock` used by registry mutations and activation/rollback/recovery only for final immutable directory publication, registry identity reconciliation, `register_many` and failure cleanup. User-supplied progress/checkpoint callbacks execute outside this transaction lock.
 - Lock order is installer lock then runtime transaction lock. The independent lock domains allow activation/status/rollback to continue during download while preventing pointer/registry transactions from observing a partially published install.
 - This guarantee is advisory and applies only to cooperating MYAGENT processes. It does not cover external writers or provide crash recovery for interrupted staging/commit. Source commits and local validation commands are recorded in `docs/history/VALIDATION_LOG.md`; local pytest, compileall and Ruff validation are pending.
 
