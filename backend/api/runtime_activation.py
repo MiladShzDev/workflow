@@ -99,7 +99,8 @@ async def get_runtime_activation_status(request: Request):
         or not isinstance(result.get("installed_runtimes"), (list, tuple))
         or len(result["installed_runtimes"]) > 256
         or type(result.get("rollback_available")) is not bool
-        or result.get("recovery_status") not in {"active", "rolled_back", "deactivated", "not_run"}
+        or not isinstance(result.get("recovery_status"), str)
+        or result["recovery_status"] not in {"active", "rolled_back", "deactivated", "not_run"}
     ):
         raise HTTPException(
             status_code=503,
@@ -112,10 +113,10 @@ async def get_runtime_activation_status(request: Request):
             not isinstance(item, Mapping)
             or set(item) != {"runtime_id", "version"}
             or not isinstance(item.get("runtime_id"), str)
-            or not item["runtime_id"]
+            or not item["runtime_id"].strip()
             or len(item["runtime_id"]) > 128
             or not isinstance(item.get("version"), str)
-            or not item["version"]
+            or not item["version"].strip()
             or len(item["version"]) > 128
         ):
             raise HTTPException(
@@ -166,7 +167,8 @@ async def rollback_managed_runtime(request: Request):
     result = await _invoke(_controller(request), "rollback")
     if (
         set(result) != {"status", "active_runtime"}
-        or result.get("status") not in {"rolled_back", "deactivated"}
+        or not isinstance(result.get("status"), str)
+        or result["status"] not in {"rolled_back", "deactivated"}
     ):
         raise HTTPException(
             status_code=503,
