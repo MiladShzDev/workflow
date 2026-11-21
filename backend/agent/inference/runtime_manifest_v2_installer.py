@@ -1,9 +1,9 @@
 """Install verified Runtime Manifest v2 packages without activating them."""
 from __future__ import annotations
 
-from datetime import UTC, datetime
 import hashlib
 import os
+from datetime import UTC, datetime
 from pathlib import Path
 import shutil
 import stat
