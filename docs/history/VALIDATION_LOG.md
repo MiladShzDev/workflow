@@ -1,15 +1,16 @@
-## 2026-11-21 — UMRMP Batch 06: Serialize Activation Controller Lifecycle Snapshots (VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Serialize Activation Controller Lifecycle Snapshots (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** Serialized controller activation, rollback, recovery and status reads with a controller lock; status additionally takes the activation manager's transaction lock so registry inventory, active identity, rollback availability and recovery status are observed as one consistent snapshot. Added a concurrency regression that holds the manager lock and verifies status waits until the transaction boundary is released.
 
 **Source commits:** controller hardening `efe64095e3cd9b7726bcce35f41e7273c91fd38d`; import ordering `13563d285c1a8a9ba65c71b885ecc1c574c29481`; concurrency regression `606c27243e92baec4d1c919de16c3ef5fd153dd8`.
 
-**Developer-local validation:** PENDING. Run from `backend/` after syncing latest `main`:
-- `.venv/bin/pytest -q tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_registry.py`
-- `.venv/bin/python -m compileall -q agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_catalog.py agent/inference/runtime_registry.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py`
-- `.venv/bin/ruff check agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_catalog.py agent/inference/runtime_registry.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py`
+**Developer-local validation (user-reported, after syncing latest `main`):**
+- `.venv/bin/pytest -q tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_registry.py` — **30 passed, 11 subtests passed**.
+- Targeted `compileall` over activation controller, manager, catalog, registry and associated tests — completed without errors.
+- Targeted `ruff check` over the same implementation/test scope — **PASS: All checks passed!**
+- No format verification was run or requested.
 
-**Status:** SOURCE COMMITTED; LOCAL VALIDATION PENDING. No test, compile or Ruff result is inferred. No format verification is requested.
+**Result:** Focused local pytest, compileall and Ruff **PASS** for activation-controller lifecycle snapshot serialization. This does not establish packaged runtime acceptance or production release composition.
 
 ---
 
