@@ -1,8 +1,8 @@
-## 2026-11-21 — Batch 06 bounded probe runner implementation (VALIDATION PENDING)
+## 2026-11-21 — Batch 06 bounded probe runner implementation (FOCUSED LOCAL VALIDATION PASS)
 
 - [x] Added a POSIX-only shell-free process runner for future release-owned runtime probe callbacks. It enforces package-root executable containment, explicit environment allowlisting, bounded arguments, a 30-second timeout ceiling, 64 KiB per-stream output caps while streaming, and at most two concurrent probes; timeout/output overflow triggers process-group termination.
 - [x] Added focused regression tests for successful execution, nonzero exit evidence, timeout, output overflow, path/symlink rejection, invalid argument/environment policy, timeout bounds and concurrency exhaustion.
-- [ ] Run focused local pytest, compileall and Ruff; record developer-reported evidence before marking this slice validated.
+- [x] Focused local validation reported 2026-11-21: pytest 9 passed in 1.75s; targeted compileall completed; targeted Ruff All checks passed. This marks only the runner slice validated.
 - [ ] Integrate reviewed, artifact-specific health/capability command policies with activation without inventing llama.cpp flags or capability mappings.
 - [ ] Implement equivalent Windows process-tree supervision before enabling this runner for Windows targets.
 - [ ] Preserve the distinction between process supervision and sandboxing; OS-level CPU/memory isolation remains a separate security requirement.
