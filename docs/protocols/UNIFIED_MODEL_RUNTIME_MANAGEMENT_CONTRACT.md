@@ -1,3 +1,10 @@
+## Batch 06 — bounded capability evidence validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Activation rejects capability probe outputs and signed required-capability inputs exceeding the v2 manifest maximum of 64 identifiers, malformed identifiers outside the manifest grammar, and duplicate required IDs. These checks run before active-pointer publication. This is a bounded data-contract guard, not a concrete OS/runtime probe or a claim of timeout/process isolation.
+
+Source commits: `924d2768e997c9eb84c79de333bea302abbc2c2a`, `e76bd8f0a5366958a809429487ef0d95d1653224`. Local validation is pending.
+
+
 ### Batch 06 — explicit release activation composition (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a release composition builder and main.py hook that connect the consent provider's exact trusted-candidate lookup to the installed-closure resolver and transactional activation manager.
