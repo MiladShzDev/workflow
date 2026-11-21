@@ -1,10 +1,10 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from unittest.mock import patch
 
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentIdentity,
