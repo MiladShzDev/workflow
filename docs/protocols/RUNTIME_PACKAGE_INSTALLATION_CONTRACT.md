@@ -47,8 +47,8 @@ The v2 extraction implementation is shared with `RuntimeManifestV2UpdateCoordina
 
 ## Cross-process install and publication serialization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-- `.managed-runtime-install.lock` serializes cooperating installer instances for the same application state root across the complete explicit install lifecycle, including download and staging. This protects the shared candidate-bound archive and sidecar paths from concurrent installer mutation.
-- The installer acquires `.managed-runtime.lock` only for final immutable version-directory publication and the matching `ManagedRuntimeRegistry.register_many` transaction. Activation, rollback, recovery and other registry mutations use this same transaction lock; they are not blocked by the install's network/download phase.
+- `.managed-runtime-install.lock` serializes cooperating installer instances for the same application state root across the complete explicit install lifecycle, including download and staging. It rejects same-thread recursive installation attempts. This protects the shared candidate-bound archive and sidecar paths from concurrent installer mutation.
+- The installer acquires `.managed-runtime.lock` only for final immutable version-directory publication and the matching `ManagedRuntimeRegistry.register_many` transaction. Activation, rollback, recovery and other registry mutations use this same transaction lock; they are not blocked by the install's network/download phase. User-supplied progress/checkpoint callbacks are not invoked while this transaction lock is held.
 - Lock ordering is install lock, then runtime transaction lock. The transaction lock is held through rollback cleanup if final publication fails, preventing a cooperating registry writer from registering a path while the installer removes it.
 - Both locks are advisory and serialize only cooperating MYAGENT processes. They do not protect against external writers or establish crash recovery for in-flight staging/commit.
 ## Managed installation and dependencies
