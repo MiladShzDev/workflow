@@ -293,6 +293,30 @@ class ManagedRuntimeRegistry:
             self._save(records)
             return record
 
+    def register_many(self, records: list[RuntimeRecord]) -> list[RuntimeRecord]:
+        """Atomically publish a complete dependency closure as inactive inventory."""
+        if not isinstance(records, list) or not records or any(
+            not isinstance(record, RuntimeRecord) or record.active for record in records
+        ):
+            raise ManagedRuntimeRegistryError("invalid_runtime_records")
+        with self._lock:
+            existing = self.list()
+            by_identity = {record.identity: record for record in existing}
+            additions: list[RuntimeRecord] = []
+            for record in records:
+                current = by_identity.get(record.identity)
+                if current is not None:
+                    if current != record:
+                        raise ManagedRuntimeRegistryError("runtime_record_conflict")
+                    continue
+                if any(item.identity == record.identity for item in additions):
+                    raise ManagedRuntimeRegistryError("duplicate_runtime_identity")
+                additions.append(record)
+            if not additions:
+                return records
+            self._save(existing + additions)
+            return records
+
     def set_active(
         self, runtime_id: str, version: str, target: PlatformTarget, active: bool
     ) -> RuntimeRecord:
