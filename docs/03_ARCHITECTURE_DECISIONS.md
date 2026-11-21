@@ -1,3 +1,23 @@
+## ADR-098 — Bounded POSIX process runner for release-owned runtime probes (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
+
+**Context:** Batch 06 requires runtime health and capability checks before active-pointer publication. The activation manager deliberately does not invent runtime-specific CLI arguments or capability semantics. A reusable execution boundary is needed without granting a caller shell execution, inherited environment, unbounded output, unlimited process creation or unlimited execution time.
+
+**Decision:**
+1. Add a POSIX-only `RuntimeProbeRunner` that executes an absolute executable only when it resolves beneath the declared package root and is a regular executable file.
+2. Accept only an explicit argument vector and explicit environment; do not invoke a shell or inherit the parent process environment. Restrict environment keys to `HOME`, `LANG`, `LC_ALL`, `PATH` and `TMPDIR`.
+3. Bound arguments/environment, enforce a maximum 30-second timeout, cap stdout and stderr independently at 64 KiB while streaming, and admit at most two concurrent probes.
+4. Terminate the process group on timeout or output overflow. Return exit code/output/duration as bounded evidence; runtime-specific callers own the meaning of the result and capability parsing.
+5. Fail closed on non-POSIX platforms until an equivalent Windows process-tree supervisor exists. Do not treat this runner as an OS sandbox or CPU/memory resource quota.
+6. Do not add default llama.cpp arguments or capability mappings, and do not wire this primitive as the default activation callback absent reviewed release policy.
+
+**Rationale:** This separates process supervision from runtime policy, keeps the generic activation manager engine-neutral, and gives release bootstrap a constrained execution primitive without guessing upstream CLI behavior.
+
+**Consequences:** New source module `backend/agent/inference/runtime_probe_runner.py` and focused tests are committed. Local pytest/compileall/Ruff validation is pending. Production probe policy, callback integration, Windows supervision, packaged trust/replay and real model inference remain open.
+
+**Status:** Accepted for the bounded process-execution primitive only; not production activation acceptance.
+
+---
+
 ### ADR-097 addendum — installer and activation publication lock domains validated (2026-11-21)
 
 The installer uses a dedicated advisory lock across download, extraction and staging, then acquires the shared managed-runtime transaction lock for final immutable package publication and registry commit. This preserves the rule that network transfer does not block activation while serializing cooperating MYAGENT installer/activation/registry writers at the commit boundary. Recursive same-thread installation is rejected. The focused local validation passed (**73 tests, 11 subtests; compileall; Ruff**). External writers and interrupted-install crash recovery remain outside this decision's guarantee.
