@@ -7,7 +7,7 @@
 - Desktop handles the installed-but-inactive result. Activation, executable health-check, active pointer, model loading and inference enablement remain Batch 06 scope.
 - Contracts: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`, `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`, `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`; ADR-096.
 - Source commits: downloader `1e6ffb2fbfeb0459a4eed074ad9e2192494105b0`; installer `4b0f29b16669a4608a0e53a1c2d74a11a43217d8`; registry `87d24f55bbe8cf79da54666559ebbf08c9e23f37`; API/provider `078a4014fd16e520e3cde3c5ecf115537511fb7d`; Desktop service/screen `c93e756f2207e1a8bd18828c87b8166941182844`, `dcf2c2a1639c6f44d5ded2288c2eba6f43fa582d`.
-- Validation remains **PENDING** until developer-local Backend/Flutter/Xcode commands are executed. Production acquisition also remains fail-closed pending release trust config and replay checkpoint provisioning.
+- Follow-up hardening commits: installer post-commit safety `3f4b1e75eedcb6616b48789a184944af256d2e04`, downloader oversized-body rejection `bf8693ff62bf5caef013904feb7d9f6d4bab79f1`, dependency/extraction tests `10813d4220c892a3899226ae1cb88f71622d3092` and `be0a34b547c3d3c16269682f5b2fe0619603fc21`, Desktop consent disclosure `7668a3453146c94d2d67226c6ba66ad83244dbc0`. Validation remains **PENDING** until developer-local Backend/Flutter/Xcode commands are executed. Production acquisition also remains fail-closed pending release trust config and replay checkpoint provisioning.
 
 ## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (VALIDATED)
 
