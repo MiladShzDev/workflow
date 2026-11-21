@@ -19,7 +19,9 @@ from agent.inference.runtime_consent_workflow import (
 )
 from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
 from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
-from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2Loader
+from agent.inference.runtime_manifest_v2_loader import (
+    TrustedRuntimeManifestV2Loader,
+)
 from agent.inference.runtime_packages import PlatformCapabilityDetector
 from agent.inference.runtime_registry import ManagedRuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
@@ -74,7 +76,9 @@ class RuntimeConsentCandidateProvider:
 
     def _install_approved(self, decision_id: str):
         from agent.inference.runtime_consent_workflow import RuntimeConsentDecisionStore
-        from agent.inference.runtime_manifest_v2_installer import RuntimeManifestV2Installer
+        from agent.inference.runtime_manifest_v2_installer import (
+            RuntimeManifestV2Installer,
+        )
         from agent.inference.runtime_packages import PlatformTarget
         from agent.inference.runtime_registry import ManagedRuntimeRegistry
         from agent.inference.runtime_v2_downloader import RuntimeV2ResumableDownloader
