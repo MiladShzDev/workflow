@@ -41,6 +41,16 @@ def _controller(request: Request):
             status_code=503,
             detail={"code": "RUNTIME_ACTIVATION_UNAVAILABLE"},
         )
+    recovery_status = getattr(
+        request.app.state,
+        "runtime_activation_recovery_status",
+        None,
+    )
+    if recovery_status not in {"active", "rolled_back", "deactivated"}:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE"},
+        )
     return controller
 
 
