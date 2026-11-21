@@ -1,6 +1,8 @@
-## UMRMP Batch 06 — Runtime activation and recovery boundary (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
+## UMRMP Batch 06 — Runtime activation and recovery boundary (2026-11-21; FOCUSED LOCAL AUTOMATED VALIDATION PASS; PRODUCTION INTEGRATION OPEN)
 
 The installed-runtime inventory remains separate from the inference-time executable resolver. `RuntimeActivationManager` is the explicit lifecycle owner that accepts a complete installed dependency closure, validates contained entrypoints, invokes release-owned health/capability probes, persists the prior active-pointer snapshot and atomically replaces `active-runtime.json`. The active pointer is the activation commit point; registry active flags are reconciled immediately afterward. Explicit rollback and recovery validate the saved/current pointer and restore the last-known-good state without deleting installed version directories. Recovery is not implicitly run at startup until the application composition layer supplies reviewed bounded probes. No activation API/UI, inference route switch or packaged runtime acceptance is claimed by this source slice. See ADR-097 and `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`.
+
+Focused user-reported local validation after syncing through `28f11af4d8cd0ec9a785e93181f2d7139f03df48`: targeted Backend tests **35 passed, 11 subtests passed**; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`. Production probe composition, API/Desktop wiring, startup recovery invocation, packaged platform validation and real inference smoke tests remain open. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
