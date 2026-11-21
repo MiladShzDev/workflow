@@ -446,7 +446,11 @@ class RuntimeManifestV2Installer:
                 registered_payload = registered.to_dict()
                 marker_payload = record.to_dict()
                 registered_payload["active"] = False
-                if registered_payload != marker_payload or len(identity_records) != 1:
+                if (
+                    registered_payload != marker_payload
+                    or len(identity_records) != 1
+                    or any(item.identity != record.identity for item in path_records)
+                ):
                     raise RuntimeV2InstallError(
                         "runtime_publication_recovery_conflict"
                     )
