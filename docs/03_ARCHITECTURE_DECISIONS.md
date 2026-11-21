@@ -1,3 +1,12 @@
+### ADR-097 addendum — installer and activation publication lock domains (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Decision:** Serialize cooperating installer lifecycles with a dedicated application-state-root `.managed-runtime-install.lock`. Do not hold the activation transaction lock during network download or extraction. Acquire the existing `.managed-runtime.lock` only for final immutable package-directory publication, registry reconciliation, atomic inactive inventory publication, and failure cleanup.
+
+**Rationale:** Shared candidate-bound partial archives and sidecars must not be mutated by concurrent installers, while long network transfers must not block runtime activation, rollback, recovery or status. A second shared commit lock is required so directory publication and registry visibility remain one serialized transaction relative to activation and registry writers.
+
+**Consequences:** Lock order is install lock then runtime transaction lock. The locks are advisory and protect only cooperating MYAGENT processes; arbitrary external writers remain outside the guarantee. This does not add crash recovery for interrupted extraction/commit. Source commits and local validation status are in `docs/history/VALIDATION_LOG.md`; focused local pytest, compileall and Ruff are pending.
+
+---
 ### ADR-097 addendum — cooperating-process activation serialization (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 The original single-Backend-process assumption is narrowed: managed-runtime registry mutations and activation lifecycle transactions now coordinate through one advisory lock file under the existing application state root. POSIX uses `flock`; Windows uses a byte-range file lock. The same lock covers registry read-modify-write mutations and activation/rollback/recovery pointer-plus-registry transactions; controller status takes it for a consistent snapshot. The lock is reentrant within a thread and is not provisioned by read-only registry operations.
