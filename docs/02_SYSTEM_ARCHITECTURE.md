@@ -612,7 +612,7 @@ The profiles are data supplied by a future trusted catalog/adapter owner. This b
 
 ## UMRMP Batch 03 — Trusted runtime catalog and package resolution (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
 
-The Backend's `TrustedRuntimeCatalogResolver` is a read-only domain boundary over `TrustedRuntimeManifestV2`. The existing loader remains responsible for Ed25519 signature, freshness and durable replay verification. The resolver filters packages by exact host target (OS/architecture/backend/ABI), app semantic version and explicit capability set, then creates exact-version candidates with deterministic dependency-first required closures.
+The Backend's `TrustedRuntimeCatalogResolver` is a read-only domain boundary over `TrustedRuntimeManifestV2`. The existing loader remains responsible for Ed25519 signature, freshness and durable replay verification. The resolver filters packages by exact host target (OS/architecture/backend/ABI), app semantic version and explicit capability set, then creates exact-version candidates with deterministic dependency-first required closures. Each dependency is independently checked against the app-version and capability policy.
 
 Candidate fingerprints bind the signed manifest sequence and payload digest plus all security-relevant package, artifact, entrypoint, resource, dependency, capability, license and provenance fields. Incomplete review metadata is surfaced as not review-ready. Rejected dependency closures carry stable reason codes; partial closures are never returned.
 
