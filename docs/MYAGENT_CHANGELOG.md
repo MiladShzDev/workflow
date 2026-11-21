@@ -1,3 +1,12 @@
+## 2026-11-21 — Batch 06 signed-manifest runtime probe policy integration (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added optional signed Runtime Manifest v2 package `probe_policy` metadata with bounded health/capability argv, timeout and environment.
+- Candidate fingerprints bind the policy when present; manifests without the optional field preserve their previous fingerprint canonicalization.
+- The consent provider resolves policies only for exact installed artifacts in a fresh, trust-verified dependency closure. A bounded resolver caches by full artifact identity and only reuses an unexpired manifest with the same sequence/digest.
+- Activation composition and the Backend release hook now use these signed policies to construct health/capability callbacks. Desktop/HTTP cannot supply command arguments or environment; missing policy fails closed.
+- Added manifest, fingerprint, provider, policy resolver and composition tests. Exact source commits and required local commands are recorded in `docs/history/VALIDATION_LOG.md`.
+- Local pytest, compileall and Ruff are **PENDING**. This is not full Batch 06 or production acceptance; concrete signed release policies, Windows supervision, packaged trust/replay and actual inference routing remain open.
+
 ## 2026-11-21 — Batch 06 runtime probe callback validation
 
 The focused runtime probe callback/activation regression slice now has developer-reported local validation PASS: 42 tests passed (plus 2 subtests), targeted compileall completed without errors, and the final targeted Ruff rerun returned `All checks passed!`. The final `__all__` deduplication/order correction is commit `9a73acb0d2733c2d6e8da98470134f1db91a3638`.
