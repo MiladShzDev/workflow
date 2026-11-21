@@ -2757,7 +2757,8 @@ Fresh local AX evidence:
                 item['version'] is String,
           );
       final nonInstallingResultValid = decoded is Map<String, dynamic> &&
-          (decoded['status'] == action || decoded['status'] == 'review_required') &&
+          ((action != 'approve' && decoded['status'] == action) ||
+              decoded['status'] == 'review_required') &&
           decoded['download_started'] == false &&
           decoded['install_started'] == false &&
           decoded['activation_started'] == false;
