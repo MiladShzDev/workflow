@@ -34,6 +34,13 @@ from agent.inference.runtime_catalog import (
     RuntimeCatalogResolutionError,
     TrustedRuntimeCatalogResolver,
 )
+from agent.inference.runtime_consent_workflow import (
+    RuntimeConsentDecision,
+    RuntimeConsentDecisionStore,
+    RuntimeConsentIdentity,
+    RuntimeConsentReview,
+    RuntimeConsentWorkflowError,
+)
 from agent.inference.runtime_manifest_loader import (
     TrustedRuntimePackageManifest,
     TrustedRuntimePackageManifestError,
@@ -57,13 +64,6 @@ from agent.inference.runtime_packages import (
     RuntimeManifestError,
     RuntimePackage,
     RuntimePackageManifest,
-)
-from agent.inference.runtime_consent_workflow import (
-    RuntimeConsentDecision,
-    RuntimeConsentDecisionStore,
-    RuntimeConsentIdentity,
-    RuntimeConsentReview,
-    RuntimeConsentWorkflowError,
 )
 from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
