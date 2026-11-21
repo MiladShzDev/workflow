@@ -1,12 +1,20 @@
-## 2026-11-21 — UMRMP Batch 06: Activation API, Startup Recovery Hook & Desktop Controls (LOCAL VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Activation API, Startup Recovery Hook & Desktop Controls (FOCUSED LOCAL AUTOMATED VALIDATION PASS)
 
 **Source scope:** authenticated fail-closed activation status/activate/rollback API; server-side controller boundary that never accepts client executable paths, probe arguments or capability policy; conditional Startup Recovery invocation; bounded installed-runtime inventory response; authenticated Desktop service calls and explicit activation/rollback confirmation controls.
 
 **Source commits:** API c553f23ad678c14df9f05e389231e9125f94929a; main/startup wiring c8047401ccd39b241256f5904801e6578d4284d0; API import cleanup 6b76f72fe536d03c0d4464a28c0c14c17af39ef9; import ordering c0c705e963f2060bda19b136b616c7d9adc6a61c; Backend API tests 7291fe09753a15a74e3030f73cf86918fcbb24a, cleanup 60c66fdfd8ab1fcb02d8e24d7aeb5bfa6c63f410, identity regression c5b63e6435b76be1baba221c4de12979e1ff5ad2; Desktop service 643d8fe4eaa39bb4789bdc523648202c682f0863; Desktop service tests 60aa11a6813c0f91faf8b81ca1cbe75c449056a4; UI 32bf2b9dc43675dc11bcdb69c60fe44c5d138d49, refresh correction 18d4f34854d6313de8a7e0ad92bffc92d78427bb; installed inventory API 950a5f58ec32670e0b6de8efe9cedc644ca0bf0b, API tests dce08593223d1fd6207d9a8a95f21559bd826a2a, Desktop validation 0770f89fd5201ee677f364b00e13645d06215fcf, fixture 4888c752b7531248f6cd59b99c62207e65e11741, UI inventory f61bd53139c5457c602611c48929b447435bf482; main route registration test 9aff358615f39dddd4f99008bf16cda3d54a9099; API response hardening b5b2800aedffa70faf344e73b21b19a3021e0669; Desktop response hardening 25f9b087fb6132e5b2dc7570b980545362d57a79.
 
-**Validation:** PENDING. No local pytest, compileall, Ruff, Flutter test or analyzer evidence has been supplied for this integration slice. Do not treat GitHub Actions as acceptance evidence. No format verification is requested or claimed.
+**Developer-local validation (user-reported, run after syncing latest `main`):**
+- Backend: `.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_activation_api.py tests/test_runtime_manifest_v2_update.py tests/test_runtime_registry.py` — **PASS: 44 passed, 11 subtests passed**.
+- Backend: targeted `compileall` over activation manager, registry, API, `main.py` and related tests — **PASS**, no errors reported.
+- Backend: targeted Ruff over the same implementation/test scope — **PASS: All checks passed!**
+- Desktop: `flutter test test/native_inference_service_test.dart` — **PASS: 89 tests passed**.
+- Desktop: `flutter analyze --no-fatal-infos lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart` — **PASS: 39 info-level lints, no warnings/errors**.
+- No format verification was run or requested. GitHub Actions is not treated as local acceptance evidence.
 
-**Release boundary:** app.state.runtime_activation_controller remains unset by default. Release composition must inject a controller with exact installed dependency-closure resolution and reviewed bounded non-shell health/capability probes. Packaged platform acceptance, inference routing and real model load/inference smoke tests remain open.
+**Result:** PASS for the focused Backend API/core and Desktop service/analyzer automated validation scope. This validates the source integration, not a configured release runtime.
+
+**Release boundary:** `app.state.runtime_activation_controller` remains unset by default. Release composition must inject a controller with exact installed dependency-closure resolution and reviewed bounded non-shell health/capability probes. Packaged platform acceptance, inference routing and real model load/inference smoke tests remain open.
 
 ---
 
