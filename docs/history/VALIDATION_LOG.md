@@ -20,12 +20,12 @@ Pytest:
 
 Compileall:
 ```bash
-.venv/bin/python -m compileall -q api/runtime_activation.py main.py tests/test_runtime_activation_api.py tests/test_runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py
+.venv/bin/python -m compileall -q api/runtime_activation.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py main.py tests/test_runtime_activation_api.py tests/test_runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py
 ```
 
 Ruff:
 ```bash
-.venv/bin/ruff check api/runtime_activation.py main.py tests/test_runtime_activation_api.py tests/test_runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py
+.venv/bin/ruff check api/runtime_activation.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py main.py tests/test_runtime_activation_api.py tests/test_runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py
 ```
 
 **Status: PENDING.** No local validation result is inferred from GitHub writes or CI.
