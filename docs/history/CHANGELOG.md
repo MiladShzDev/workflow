@@ -2,7 +2,7 @@
 
 - Serialized controller status, activation, rollback and recovery operations. Status now reads installed inventory, active identity, rollback availability and recovery status under the same transaction lock used by activation/recovery, preventing mixed snapshots during a lifecycle transition.
 - Added a threaded regression proving status waits while the activation transaction lock is held.
-- Source commits: controller `efe64095e3cd9b7726bcce35f41e7273c91fd38d`; regression `606c27243e92baec4d1c919de16c3ef5fd153dd8`.
+- Source commits: controller `efe64095e3cd9b7726bcce35f41e7273c91fd38d`; import ordering `13563d285c1a8a9ba65c71b885ecc1c574c29481`; regression `606c27243e92baec4d1c919de16c3ef5fd153dd8`.
 - Focused Backend tests, compileall and Ruff are pending developer-local validation. See `docs/history/VALIDATION_LOG.md`.
 
 ---
