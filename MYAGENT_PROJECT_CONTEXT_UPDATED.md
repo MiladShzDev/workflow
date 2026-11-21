@@ -1,3 +1,13 @@
+## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added `TrustedRuntimeCatalogResolver` over trust-verified Runtime Manifest v2 objects. It performs exact target, app-version and capability matching; pins exact package versions; and resolves required dependencies in dependency-first order.
+- Candidate fingerprints bind signed manifest sequence/digest and package artifact, entrypoint, resource, dependency, capability, license and provenance metadata. Incomplete review metadata remains visible but not review-ready.
+- The resolver is pure/read-only. No trust roots, replay provisioning, consent, API/Desktop wiring, download, install, activation, health-check or runtime execution is enabled.
+- Contract: `docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md`; decision: ADR-094.
+- Local validation is pending. Exact commands and evidence status: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility (VALIDATED)
 
 - Added engine-neutral `ModelRuntimeInspector`, immutable `ModelCapabilityRequirements` / `CapabilityRequirement`, declarative `RuntimeCapabilityProfile`, and `RuntimeCompatibilityResolver`.
