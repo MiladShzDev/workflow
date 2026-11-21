@@ -1,3 +1,9 @@
+
+## 2026-11-21 — UMRMP Batch 06: Managed activation and bundled inference routing boundary (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added a regression test proving that a Desktop-launched macOS app resolves llama.cpp only from its signed app bundle even when a different explicit executable and managed active pointer are configured. This preserves ADR-066 and prevents managed activation from bypassing bundle verification.
+- The unbundled development path retains managed-pointer resolution. Managed activation state is not itself inference-readiness evidence; actual bundled verification and model-backed generation remain required.
+- Source commit: `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`. Local validation is pending; see `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`.
 ## 2026-11-21 — UMRMP Batch 06: Activation Controller Concurrency Hardening (FOCUSED LOCAL VALIDATION PASS)
 
 - Serialized activation-controller status, activation, rollback and recovery. Status obtains one transaction-consistent snapshot of inventory, active identity, rollback availability and recovery status.
