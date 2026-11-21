@@ -1,11 +1,10 @@
-## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (FOCUSED AUTOMATED VALIDATION PASS; PACKAGED ACCEPTANCE PENDING)
 
-- Added resumable allowlisted HTTPS artifact download with strict Range/Content-Range handling, candidate-bound partial metadata, exact size/SHA-256 verification and atomic publication.
-- Added v2 install-only orchestration: fresh signed-manifest/candidate revalidation, one-time approval consumption, dependency-first required closure download, independent artifact hash verification, bounded ZIP/TAR.GZ extraction, immutable version directories and atomic inactive registry publication.
-- Consent approval now automatically starts installation; decline/defer do not download or install. Desktop validates and reports installed-but-inactive results.
-- Batch 05 does not write an active pointer, activate runtime records, execute entrypoints, health-check, load models or enable inference. Batch 06 owns activation/health-check/rollback.
-- Release-owned acquisition config and replay checkpoint remain mandatory; absent trust/replay inputs fail closed. Local Backend/Desktop validation and packaged acquisition acceptance are pending.
-- Contract: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`; UMRMP contract: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; decision: ADR-096; validation: `docs/history/VALIDATION_LOG.md`.
+- Implemented candidate-bound resumable HTTPS downloads, exact size/SHA-256 verification, secure bounded ZIP/TAR.GZ extraction, dependency-first installation, immutable version directories and atomic inactive registry publication.
+- Authenticated Approve revalidates signed manifest/replay/candidate state and consumes one-time approval before installation; Decline/Defer remain non-installing. Desktop strictly handles installed-but-inactive results.
+- User-reported local validation: Backend **52/52 tests PASS**, Ruff PASS and compileall PASS; Desktop focused tests **85/85 PASS**. `flutter analyze --no-fatal-infos` completed with **0 errors, 0 warnings and 96 info-level lints**. Dart formatter validation was not run.
+- Focused local automated implementation scope is validated. Packaged acquisition remains pending release-owned trust configuration and replay checkpoint provisioning. Runtime activation, health-check, rollback, model loading and inference enablement remain Batch 06 scope.
+- Contract: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; package details: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`; API: `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`; ADR-096; evidence: `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-21 — UMRMP Batch 04: User Consent & Approval Workflow (CLOSED; ANALYZER DEBT ACCEPTED)
 
