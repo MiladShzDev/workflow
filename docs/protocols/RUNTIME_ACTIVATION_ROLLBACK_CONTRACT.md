@@ -1,3 +1,12 @@
+## Cross-process transaction serialization — 2026-11-21 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- `backend/agent/inference/runtime_file_lock.py` provides a shared application-state-root advisory lock for cooperating Backend processes. POSIX uses `flock`; Windows uses the platform byte-range lock. The lock is reentrant within a thread and guarded by a process-local reentrant mutex.
+- ManagedRuntimeRegistry mutations (`register`, `register_many`, `set_active`) acquire this lock before read-modify-write. RuntimeActivationManager activation, rollback and recovery hold the same lock across the complete pointer/registry transaction. Controller status takes it while collecting its snapshot.
+- The lock file is `.managed-runtime.lock` in the already-existing application state root. First mutation/activation creates it with private POSIX permissions; read-only construction and listing do not create it. Symlink, non-regular and multiply-linked lock files are rejected.
+- This serializes cooperating MYAGENT processes only. It is advisory and does not protect against external writers that bypass the lock. It does not make installed package directories immutable against external modification.
+- Source commits: lock primitive `6931f6c2fafdf833b0d61002d1a061ac3ac6373c`, registry integration `93439eeef42a959e8448d780d5ff14c035175e34`, activation integration `7d6b4468c702adeafa4f32104e12183154b0596f`, controller status `df8830070a2e83cd3bad349214dc933cb85f870a`, tests `1f3f62659edf203377caf44b399d5a37132a98d8` and `73be612604a73d4bacfd300a1fdde533706f616a`.
+- Local pytest, compileall and Ruff validation are pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## Bounded capability probe evidence — 2026-11-21 (FOCUSED LOCAL VALIDATION PASS)
 
 - The activation manager enforces the Runtime Manifest Contract v2 capability bound of 64 entries on probe results and required-capability inputs.
