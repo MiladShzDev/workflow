@@ -10,6 +10,9 @@ from pydantic import BaseModel
 from agent.inference.runtime_activation_composition import (
     configure_runtime_activation_controller,
 )
+from agent.inference.runtime_activation_startup import (
+    recover_runtime_activation_at_startup,
+)
 from agent.inference.runtime_bootstrap import build_runtime_registry
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
 from agent.inference.runtime_packages import PlatformTarget
@@ -56,18 +59,7 @@ async def lifespan(_app: FastAPI):
         container.cleanup_expired_computer_use_payloads()
 
         # Recovery requires release-owned bounded probes; never infer CLI policy.
-        activation_controller = getattr(_app.state, "runtime_activation_controller", None)
-        _app.state.runtime_activation_recovery_error = None
-        if activation_controller is not None:
-            recover = getattr(activation_controller, "recover", None)
-            if not callable(recover):
-                _app.state.runtime_activation_recovery_error = "recovery_unavailable"
-            else:
-                try:
-                    await asyncio.to_thread(recover)
-                except Exception:
-                    _app.state.runtime_activation_recovery_error = "recovery_failed"
-                    logger.exception("Managed runtime startup recovery failed")
+        await recover_runtime_activation_at_startup(_app)
 
         async def purge_expired_payloads() -> None:
             while True:
