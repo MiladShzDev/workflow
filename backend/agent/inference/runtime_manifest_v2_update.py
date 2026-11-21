@@ -326,6 +326,12 @@ class RuntimeManifestV2UpdateCoordinator:
             entries = archive.infolist()
             if not entries or len(entries) > min(package.archive.max_entries, self.max_archive_entries):
                 raise RuntimeManifestV2UpdateError("runtime_archive_entry_limit")
+            total_unpacked = 0
+            unpacked_limit = min(
+                package.archive.unpacked_size_bytes,
+                package.resources.unpacked_bytes,
+                self.max_total_unpacked_bytes,
+            )
             for item in entries:
                 name = item.filename
                 relative = self._safe_archive_path(name, is_dir=item.is_dir())
@@ -340,33 +346,55 @@ class RuntimeManifestV2UpdateCoordinator:
                 if item.is_dir():
                     target.mkdir(parents=True, exist_ok=True)
                     continue
+                total_unpacked += item.file_size
+                if total_unpacked > unpacked_limit:
+                    raise RuntimeManifestV2UpdateError("runtime_archive_size_limit")
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with archive.open(item) as source, target.open("xb") as output:
-                    shutil.copyfileobj(source, output, length=1024 * 1024)
+                    remaining = item.file_size
+                    while remaining:
+                        chunk = source.read(min(1024 * 1024, remaining))
+                        if not chunk:
+                            raise RuntimeManifestV2UpdateError("runtime_archive_entry_size_mismatch")
+                        output.write(chunk)
+                        remaining -= len(chunk)
                 if target.stat().st_size != item.file_size:
                     raise RuntimeManifestV2UpdateError("runtime_archive_entry_size_mismatch")
-                if item.file_size > package.archive.unpacked_size_bytes:
-                    raise RuntimeManifestV2UpdateError("runtime_archive_size_limit")
 
     def _extract_tar_gz(self, package: RuntimeContractPackage, archive_path: Path, destination: Path) -> None:
         with tarfile.open(name=str(archive_path), mode="r:gz") as archive:
             members = archive.getmembers()
             if not members or len(members) > min(package.archive.max_entries, self.max_archive_entries):
                 raise RuntimeManifestV2UpdateError("runtime_archive_entry_limit")
+            total_unpacked = 0
+            unpacked_limit = min(
+                package.archive.unpacked_size_bytes,
+                package.resources.unpacked_bytes,
+                self.max_total_unpacked_bytes,
+            )
             for member in members:
                 relative = self._safe_archive_path(member.name, is_dir=member.isdir())
                 target = destination.joinpath(*relative.parts)
                 if member.isdir():
                     target.mkdir(parents=True, exist_ok=True)
                 elif member.isfile():
-                    if member.size < 0 or member.size > package.archive.unpacked_size_bytes:
+                    if member.size < 0:
+                        raise RuntimeManifestV2UpdateError("runtime_archive_size_limit")
+                    total_unpacked += member.size
+                    if total_unpacked > unpacked_limit:
                         raise RuntimeManifestV2UpdateError("runtime_archive_size_limit")
                     target.parent.mkdir(parents=True, exist_ok=True)
                     source = archive.extractfile(member)
                     if source is None:
                         raise RuntimeManifestV2UpdateError("runtime_archive_entry_invalid")
                     with source, target.open("xb") as output:
-                        shutil.copyfileobj(source, output, length=1024 * 1024)
+                        remaining = member.size
+                        while remaining:
+                            chunk = source.read(min(1024 * 1024, remaining))
+                            if not chunk:
+                                raise RuntimeManifestV2UpdateError("runtime_archive_entry_size_mismatch")
+                            output.write(chunk)
+                            remaining -= len(chunk)
                     if target.stat().st_size != member.size:
                         raise RuntimeManifestV2UpdateError("runtime_archive_entry_size_mismatch")
                 else:
