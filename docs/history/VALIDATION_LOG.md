@@ -972,3 +972,14 @@ Source commits:
 - `.venv/bin/ruff check agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py`
 
 **Status: PENDING.** No local pytest, compileall or Ruff PASS is claimed for this source update. On non-Windows hosts the Windows-native integration tests are expected to be skipped; Windows execution acceptance still requires running those integration tests on a Windows host. This does not close Batch 06 or establish packaged production acceptance.
+
+
+### Windows runtime probe supervision — local validation feedback and source corrections (2026-11-21)
+
+- User-reported macOS validation against the initial Windows supervision source:
+  - Focused pytest: **1 failed, 9 passed, 4 skipped**. The dispatch regression attempted to resolve the lazily imported Windows module through a dotted patch target while os.name was patched to nt; module resolution failed before the runner call.
+  - Targeted compileall completed without errors.
+  - Ruff reported I001 in the Windows dispatch import and Windows module import block, plus SIM102 in process cleanup.
+- Corrected the dispatch test to import the Windows supervisor before platform patching and patch its method directly. Wrapped the lazy import in the runner and corrected the Windows module import ordering and cleanup conditional.
+- Correction commits: runner import e637da66ae88f0233ece2e4b3556948c6b41e2b9; dispatch test 1529044c0cc17df1afae2c728d0c844886cbf328; cleanup conditional d92186acdfaaf32a08d8b0ff32dec77a07ac669a; Windows module import ordering daf1a221996b911fe4cb2453c3f5f122448a7dbb.
+- **Status: PENDING.** The corrected pytest and Ruff commands have not yet been rerun by the user. Compileall previously passed before these corrections and must be rerun against the corrected source. Windows-native integration tests still require a Windows host.
