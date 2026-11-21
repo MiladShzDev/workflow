@@ -1,3 +1,12 @@
+## 2026-11-21 — Batch 06: installer and activation publication transaction serialization (FOCUSED LOCAL VALIDATION PASS)
+
+- Final user-reported local validation: **73 pytest tests passed, 11 subtests passed in 1.86s**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!**.
+- Corrected the remaining test-fixture timezone reference and Ruff findings, including the final import spacing in tests/test_runtime_manifest_v2_installer.py.
+- Final test-only correction commit: 46d598eccc07e65c35dce16acd2ed59613e72dca; preceding corrections are recorded in Validation Log.
+- This closes the focused automated validation for installer/activation lock serialization only. Concrete probes, crash recovery for interrupted installation, packaged release acceptance and managed inference routing remain open.
+
+---
+
 ## 2026-11-21 — Batch 06: serialize runtime installer and activation publication transactions (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added a dedicated cross-process installer lock to serialize use of candidate-bound resumable archive/sidecar paths and staging across cooperating Backend installers.
