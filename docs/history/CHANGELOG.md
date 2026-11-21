@@ -1,3 +1,11 @@
+## 2026-11-21 — Batch 06: Protect bundled inference routing from managed activation
+
+- Added a regression test proving that a Desktop-launched app with `MYAGENT_APP_BUNDLE_PATH` configured always resolves the llama.cpp executable from the signed app bundle, even when a different explicit executable and a managed `active-runtime.json` are present.
+- This preserves ADR-066's bundle-only macOS execution boundary. Managed activation remains a separate lifecycle state and cannot silently replace the packaged inference engine in the app-bundle launch path.
+- Source commit: `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`. Local validation pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: Serialize Activation Controller Lifecycle Snapshots (FOCUSED LOCAL VALIDATION PASS)
 
 - Serialized controller status, activation, rollback and recovery operations. Status reads installed inventory, active identity, rollback availability and recovery marker under the same transaction lock used by activation/recovery, preventing mixed snapshots during lifecycle transitions.
