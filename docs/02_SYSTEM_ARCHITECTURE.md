@@ -1,3 +1,7 @@
+### Managed runtime installation — cross-process publication boundary (FOCUSED LOCAL VALIDATION PASS)
+
+Final developer-reported focused validation passed: **73 pytest tests and 11 subtests**, targeted compileall without errors, and targeted Ruff (All checks passed!). The installer lock serializes cooperating installer lifecycles; the shared runtime transaction lock covers only final package publication and registry commit, not network download/extraction. External writers and interrupted-install crash recovery remain outside the guarantee. See docs/history/VALIDATION_LOG.md.
+
 ### Managed runtime activation — cross-process transaction boundary (FOCUSED LOCAL VALIDATION PASS)
 
 The managed-runtime registry and activation lifecycle now share an application-state-root advisory lock. Registry read-modify-write mutations and activation/rollback/recovery hold the same process lock, preventing lost registry updates between cooperating Backend processes. Controller status uses the same lock for a consistent pointer/registry snapshot. Read-only registry access remains non-provisioning. The guarantee is cooperative only; direct external writes are not serialized. Developer-reported focused validation passed: **68 pytest tests and 11 subtests**, targeted compileall without errors, and Ruff **All checks passed!** See `docs/history/VALIDATION_LOG.md`.
