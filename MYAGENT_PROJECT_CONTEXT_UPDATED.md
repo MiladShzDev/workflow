@@ -1,4 +1,10 @@
 
+### Batch 06 follow-up — routing-boundary test lint corrections (2026-11-21)
+
+- Fixed Ruff RUF012 by declaring `RuntimeRegistry.SUPPORTED_PLATFORMS` as `ClassVar[set[str]]`.
+- Fixed Ruff I001 import ordering in `test_runtime_bootstrap.py` and corrected the fixture to contain a valid newline-terminated managed active pointer and executable script, so the competing managed candidate is genuinely valid.
+- User-reported initial validation: 8 tests passed and compileall passed; Ruff identified the two issues above. Post-fix rerun is pending. Commits: `163b44c2da68729684b0cc3d0fd254fa73859fda`, `499b6389e5b16c82b3ddf3ea389766da8f19485a`; evidence in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-21 — UMRMP Batch 06: Managed activation and bundled inference routing boundary (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added a regression test proving that a Desktop-launched macOS app resolves llama.cpp only from its signed app bundle even when a different explicit executable and managed active pointer are configured. This preserves ADR-066 and prevents managed activation from bypassing bundle verification.
