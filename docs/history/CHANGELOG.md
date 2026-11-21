@@ -605,3 +605,9 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Corrected the Windows runner lazy-import formatting, Windows module import ordering, and process cleanup conditional.
 - Source commits: e637da66ae88f0233ece2e4b3556948c6b41e2b9, 1529044c0cc17df1afae2c728d0c844886cbf328, d92186acdfaaf32a08d8b0ff32dec77a07ac669a, daf1a221996b911fe4cb2453c3f5f122448a7dbb.
 - Corrected local validation remains pending; see docs/history/VALIDATION_LOG.md.
+
+
+## 2026-11-21 — Windows runtime probe import-order correction
+
+- Follow-up macOS validation confirmed 10 focused tests passed, 4 Windows-native tests skipped, and compileall completed; Ruff exposed one remaining I001 import-order issue.
+- Corrected the Windows module import ordering in commit `e66f308ca4eacbc81a80d3406e47a67f031307b3`. Final Ruff rerun remains pending; see `docs/history/VALIDATION_LOG.md`.
