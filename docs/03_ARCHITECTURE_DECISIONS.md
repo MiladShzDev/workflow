@@ -1,3 +1,24 @@
+## ADR-099 — Artifact-bound release-owned runtime probe callbacks (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
+
+**Context:** ADR-098 introduced bounded POSIX process execution but left interpretation of process results and selection of command arguments to the release owner. Activation needs health and capability callbacks whose policy cannot drift between installed artifacts or be supplied by Desktop/HTTP callers.
+
+**Decision:**
+1. Add `RuntimeProbePolicy` with separate explicit health and capability argument vectors, timeout and environment.
+2. Bind every policy to the full installed artifact identity: runtime ID/version/target, package SHA-256, manifest sequence/digest and candidate fingerprint.
+3. Resolve each callback executable to exactly one registry record and require the policy lookup to return a policy whose identity exactly matches that record.
+4. Health evidence is successful only when the bounded process exits with code zero.
+5. Capability evidence is accepted only from a successful process returning strict UTF-8 JSON array output with at most 64 unique capability identifiers matching the capability identifier grammar.
+6. Keep command selection and capability meaning release-owned. Do not invent llama.cpp CLI flags or accept policy/arguments from Desktop or HTTP.
+7. Keep the adapter injectable; do not enable it as a production default until a reviewed release policy and packaged acquisition configuration are provisioned.
+
+**Rationale:** The generic activation manager remains engine-neutral while the callback adapter enforces exact artifact binding and deterministic evidence parsing.
+
+**Consequences:** Added `backend/agent/inference/runtime_probe_callbacks.py`, focused tests, and public exports. Source is committed; local validation is pending. Windows process-tree supervision, OS sandbox/resource limits, actual release policy provisioning, packaged activation and real inference routing remain open.
+
+**Status:** Accepted for the callback/policy boundary only; not production activation acceptance.
+
+---
+
 ## ADR-098 — Bounded POSIX process runner for release-owned runtime probes (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 **Context:** Batch 06 requires runtime health and capability checks before active-pointer publication. The activation manager deliberately does not invent runtime-specific CLI arguments or capability semantics. A reusable execution boundary is needed without granting a caller shell execution, inherited environment, unbounded output, unlimited process creation or unlimited execution time.
