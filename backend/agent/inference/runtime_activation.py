@@ -109,6 +109,7 @@ class RuntimeActivationManager:
             if (
                 not isinstance(backup, dict)
                 or set(backup) != {"schema_version", "previous"}
+                or type(backup["schema_version"]) is not int
                 or backup["schema_version"] != 1
             ):
                 raise RuntimeActivationError("runtime_rollback_snapshot_invalid")
