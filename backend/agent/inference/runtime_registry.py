@@ -34,15 +34,15 @@ def _validate_relative_path(value: Any, field: str, *, max_length: int = 1024) -
         or not value
         or len(value) > max_length
         or value != value.strip()
-        or "\x00" in value
-        or "\\\\" in value
+        or "\\" in value
+        or "\\" in value
     ):
         raise ManagedRuntimeRegistryError(f"invalid_runtime_{field}")
     path = PurePosixPath(value)
     if (
         path.is_absolute()
         or not path.parts
-        or any(part in ("", ".", "..") for part in value.split("/"))
+        or "\\" in value
         or str(path) != value
     ):
         raise ManagedRuntimeRegistryError(f"invalid_runtime_{field}")
