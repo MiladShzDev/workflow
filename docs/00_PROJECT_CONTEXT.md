@@ -3,7 +3,7 @@
 - Recovery validates backup schema and previous runtime health before rollback.
 - Invalid backup state now deactivates registry flags; failure to repair a symlinked/unsafe active pointer also clears registry active flags before propagating the error.
 - Added regressions for corrupt backup JSON, unsupported schema, unhealthy previous runtime and symlinked active pointer.
-- Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+- User-reported focused local validation passed (2026-11-21): 37 pytest tests in 0.74s across activation/controller/composition/API, targeted compileall clean, Ruff `All checks passed!`. This does not establish full Batch 06 acceptance; see `docs/history/VALIDATION_LOG.md`.
 
 ### Batch 06 — signed-manifest runtime probe policy integration (FOCUSED LOCAL VALIDATION PASS)
 
