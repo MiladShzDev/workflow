@@ -154,4 +154,5 @@ __all__ = [
     "TrustedRuntimePackageManifestLoader",
     "UnsupportedModelState",
     "VerifiedRuntimeManifest",
+    "runtime_probe_record_identity"
 ]
