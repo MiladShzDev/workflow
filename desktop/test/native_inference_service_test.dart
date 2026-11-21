@@ -150,6 +150,25 @@ void main() {
       expect(result['activation_started'], isFalse);
     });
 
+    test('rejects an approval response that did not install the candidate', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((_) async => http.Response(jsonEncode({
+        'status': 'approve',
+        'download_started': false,
+        'install_started': false,
+        'activation_started': false,
+      }), 200));
+
+      await expectLater(
+        NativeInferenceService.decideRuntimeCandidate(
+          reviewId: 'a' * 32,
+          action: 'approve',
+          client: client,
+        ),
+        throwsFormatException,
+      );
+    });
+
     test('rejects decision responses with download side effects', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((_) async => http.Response(jsonEncode({
