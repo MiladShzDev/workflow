@@ -1,3 +1,10 @@
+### Batch 06 — installer and activation publication serialization (FOCUSED LOCAL VALIDATION PASS)
+
+- Focused local validation passed: **73 tests, 11 subtests**, targeted compileall without errors, and targeted Ruff (All checks passed!).
+- The dedicated installer lock covers download/extraction/staging; the shared activation/registry transaction lock covers final immutable package publication and registry commit only.
+- Lock guarantees apply to cooperating MYAGENT processes. External writers and interrupted-install crash recovery remain outside scope.
+- Exact commands and final test-only correction commit 46d598eccc07e65c35dce16acd2ed59613e72dca: docs/history/VALIDATION_LOG.md.
+
 ### Batch 06 — cross-process installer publication serialization (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added a separate `.managed-runtime-install.lock` to serialize cooperating installer processes over download, resumable archive/sidecar and staging operations.
