@@ -5,12 +5,13 @@ semantic validity only; it does not establish signature trust or installability.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
 import re
-from typing import Any, Iterable, Mapping
-from urllib.parse import urlparse, unquote
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
 from pathlib import PurePosixPath
+from typing import Any
+from urllib.parse import unquote, urlparse
 
 
 class RuntimeManifestContractError(ValueError):
@@ -236,7 +237,7 @@ class RuntimeManifestContract:
         allowed_hosts: Iterable[str],
         max_payload_bytes: int = 2 * 1024 * 1024,
         **kwargs: Any,
-    ) -> "RuntimeManifestContract":
+    ) -> RuntimeManifestContract:
         """Decode bounded UTF-8 JSON and validate it without I/O or other side effects."""
         if (
             isinstance(max_payload_bytes, bool)
