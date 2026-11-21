@@ -15,6 +15,7 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from agent.inference.runtime_file_lock import managed_runtime_file_lock
 from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
     ManagedRuntimeRegistryError,
@@ -74,7 +75,7 @@ class RuntimeActivationManager:
         capability_probe: CapabilityProbe,
     ) -> Path:
         """Validate every package, persist the previous pointer, then activate."""
-        with self._LOCK:
+        with self._LOCK, managed_runtime_file_lock(self.app_state_root):
             normalized = self._validate_records(records)
             self._validate_callbacks(health_check, capability_probe)
             self._ensure_runtime_root()
@@ -102,7 +103,7 @@ class RuntimeActivationManager:
         capability_probe: CapabilityProbe,
     ) -> Path | None:
         """Restore the durable previous pointer and reconcile registry flags."""
-        with self._LOCK:
+        with self._LOCK, managed_runtime_file_lock(self.app_state_root):
             self._validate_callbacks(health_check, capability_probe)
             backup = self._read_json(self.backup_path, missing_ok=False)
             if (
@@ -143,7 +144,7 @@ class RuntimeActivationManager:
         snapshot. No download, installation, trust provisioning or process launch
         is performed by recovery itself beyond the supplied bounded probes.
         """
-        with self._LOCK:
+        with self._LOCK, managed_runtime_file_lock(self.app_state_root):
             self._validate_callbacks(health_check, capability_probe)
             try:
                 current = self._read_pointer(self.pointer_path, missing_ok=True)
