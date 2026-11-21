@@ -89,16 +89,13 @@ Do not expose local filesystem paths, trust-store contents, or detailed signatur
 6. Test backend and Flutter contracts, then run packaged end-to-end tests for install, activation, failure, rollback, and real inference.
 7. Update the project context, domain docs, validation log, and changelog with actual test attribution and results.
 
-## Current blockers confirmed by source audit
+## Current blockers after UMRMP Batch 04 source implementation
 
-- The current runtime catalog endpoint is review-only and marks candidates non-installable.
-- The Flutter service has no runtime-specific consent submission or updater invocation.
-- The checked-in macOS runtime acquisition configuration is `{}`.
-- The updater's fresh-manifest callback is a primitive, not a live API orchestration.
-- Production release trust provisioning, replay-state lifecycle, and an executable health-check policy are not established by the current source audit.
-- Manifest v2's package contract is not yet wired to the v1 updater lifecycle.
-
-Until these blockers are resolved and validated, keep runtime download/install/activation disconnected and keep Native Inference / Phase 25.7 **OPEN / NOT ACCEPTED**.
+- The authenticated UMRMP v2 review/consent API and Desktop UI are implemented, but real candidate discovery remains unavailable while the signed app-bundle acquisition config is `{}`.
+- The provider requires `MYAGENT_APP_VERSION` from the signed Desktop bundle and an already-provisioned canonical replay checkpoint; this batch does not provision either.
+- Manifest v2 remains disconnected from an accepted v2 downloader/installer/activation lifecycle. Approval is consent-only and cannot trigger acquisition.
+- Production release trust provisioning, replay-state lifecycle ownership and an executable health-check/rollback policy remain release/integration gates.
+- Native Inference / Phase 25.7 remains **OPEN / NOT ACCEPTED** until local validation and packaged end-to-end acceptance are complete.
 
 
 ## Implementation progress — canonical v1 identity helper
