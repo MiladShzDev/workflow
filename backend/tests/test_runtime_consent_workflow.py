@@ -186,6 +186,14 @@ class RuntimeConsentDecisionStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeConsentWorkflowError, "runtime_consent_store_symlink_forbidden"):
             self.store.get(decision.decision_id)
 
+    def test_store_rejects_symlinked_app_state_root(self):
+        alternate = Path(self.temp.name) / "alternate"
+        alternate.mkdir()
+        linked_root = Path(self.temp.name) / "linked-root"
+        linked_root.symlink_to(alternate, target_is_directory=True)
+        with self.assertRaisesRegex(RuntimeConsentWorkflowError, "unsafe_app_state_root"):
+            RuntimeConsentDecisionStore(linked_root)
+
     def test_ttl_is_bounded(self):
         with self.assertRaisesRegex(RuntimeConsentWorkflowError, "invalid_runtime_consent_ttl"):
             RuntimeConsentDecisionStore(self.root, ttl=timedelta(days=1))
