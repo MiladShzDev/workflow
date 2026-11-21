@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -101,7 +100,7 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             {"manifest_sequence": 0},
             {"entrypoint": "../escape"},
             {"entrypoint": "/absolute/path"},
-            {"entrypoint": "bin\\\\llama-cli"},
+            {"entrypoint": "bin\\llama-cli"},
             {"package_directory": "runtime//version"},
             {"active": 1},
         )
