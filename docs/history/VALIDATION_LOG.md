@@ -1,4 +1,21 @@
-## 2026-11-21 — Batch 06 recovery fail-closed hardening (LOCAL VALIDATION PENDING)
+## 2026-11-21 — Batch 06 startup recovery lifecycle gate (LOCAL VALIDATION PENDING)
+
+**Source committed; local validation is PENDING.** No PASS is claimed until the developer reports local command output.
+
+Scope:
+- Extracted lifespan activation recovery into `runtime_activation_startup.py`.
+- Runs synchronous recovery off the asyncio event loop.
+- Accepts only `active`, `rolled_back` and `deactivated`; missing method, exception or unexpected return value sets a fail-closed app-state error consumed by the existing lifecycle API gate.
+- Explicitly records `not_configured` when release composition has not injected a controller.
+- Added focused startup tests for unconfigured/missing controller method, valid statuses, worker-thread execution, exception, invalid result and invalid app state; added API regression for invalid recovery result.
+
+Source commits:
+- Startup orchestration: `e522c1541489e50df2fcba04b77cb47eea17f239`
+- Startup tests: `ca1e8152e2c2cc21b65366d171e4351feb5345c5`, `f3c63ab35abdca515cf93b478c423542b55610a7`
+- Lifespan integration: `534c47fde577d5186cf1ca4e1b410ff23f90cbac`
+- API fail-closed regression: `246685c807de12e63dbfb78370e19fea6f50ba4b`
+
+## 2026-11-21 — Batch 06 recovery fail-closed hardening (FOCUSED LOCAL VALIDATION PASS)
 
 **Focused local validation PASS (user-reported, 2026-11-21).**
 
