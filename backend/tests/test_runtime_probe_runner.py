@@ -11,6 +11,7 @@ from agent.inference.runtime_probe_runner import (
     RuntimeProbeResult,
     RuntimeProbeRunner,
 )
+from agent.inference.runtime_probe_windows import WindowsJobProcessRunner
 
 
 @unittest.skipUnless(os.name == "posix", "POSIX process runner tests")
@@ -174,8 +175,9 @@ class RuntimeProbeDispatchTests(unittest.TestCase):
                 "_validate_paths",
                 return_value=(executable, package_root),
             ),
-            patch(
-                "agent.inference.runtime_probe_windows.WindowsJobProcessRunner.run",
+            patch.object(
+                WindowsJobProcessRunner,
+                "run",
                 return_value=RuntimeProbeResult(0, b"ok", b"", 0.01),
             ) as windows_run,
         ):
