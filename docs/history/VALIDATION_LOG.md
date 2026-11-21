@@ -2,6 +2,7 @@
 
 - Added `backend/agent/inference/model_runtime_compatibility.py`, `backend/tests/test_model_runtime_compatibility.py`, and exports from `backend/agent/inference/__init__.py`.
 - Contract: `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`; ADR-093.
+- Focused regression suite currently contains **20 test cases**.
 - **Validation status: PENDING. No PASS is claimed.** Run from `backend/`:
 
 ```bash
