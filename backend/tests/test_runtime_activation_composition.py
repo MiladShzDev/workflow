@@ -15,6 +15,7 @@ from agent.inference.runtime_consent_provider import (
     RuntimeConsentCandidateProviderError,
 )
 from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_probe_callbacks import RuntimeProbeCallbacks
 
 
 class RuntimeActivationCompositionTests(unittest.TestCase):
@@ -32,16 +33,12 @@ class RuntimeActivationCompositionTests(unittest.TestCase):
         )
         self.provider._replay_store = object()
         self.target = PlatformTarget("darwin", "arm64", "cpu", "generic")
-        self.health_check = lambda _path: True
-        self.capability_probe = lambda _path: {"gguf-inference"}
 
     def test_builder_composes_shared_registry_and_provider_lookup_without_fetch(self):
         with patch.object(self.provider, "_load_trusted_catalog") as fetch_catalog:
             controller = build_runtime_activation_controller(
                 candidate_provider=self.provider,
                 target=self.target,
-                health_check=self.health_check,
-                capability_probe=self.capability_probe,
             )
 
         fetch_catalog.assert_not_called()
@@ -49,8 +46,16 @@ class RuntimeActivationCompositionTests(unittest.TestCase):
         lookup = controller._closure_resolver._candidate_lookup
         self.assertIs(lookup.__self__, self.provider)
         self.assertIs(lookup.__func__, RuntimeConsentCandidateProvider.resolve_trusted_candidate)
-        self.assertIs(controller._health_check, self.health_check)
-        self.assertIs(controller._capability_probe, self.capability_probe)
+        self.assertIsInstance(controller._health_check.__self__, RuntimeProbeCallbacks)
+        self.assertIsInstance(controller._capability_probe.__self__, RuntimeProbeCallbacks)
+        self.assertIs(
+            controller._health_check.__self__,
+            controller._capability_probe.__self__,
+        )
+        self.assertIs(
+            controller._health_check.__self__._policy_lookup._policy_lookup.__self__,
+            self.provider,
+        )
         self.assertEqual(controller.status()["recovery_status"], "not_run")
 
     def test_configure_installs_controller_only_after_successful_composition(self):
@@ -64,8 +69,6 @@ class RuntimeActivationCompositionTests(unittest.TestCase):
         controller = configure_runtime_activation_controller(
             app,
             target=self.target,
-            health_check=self.health_check,
-            capability_probe=self.capability_probe,
         )
 
         self.assertIs(app.state.runtime_activation_controller, controller)
@@ -87,8 +90,6 @@ class RuntimeActivationCompositionTests(unittest.TestCase):
             configure_runtime_activation_controller(
                 app,
                 target=self.target,
-                health_check=self.health_check,
-                capability_probe=self.capability_probe,
             )
 
         self.assertIsNone(app.state.runtime_activation_controller)
@@ -134,14 +135,14 @@ class RuntimeActivationCompositionTests(unittest.TestCase):
             )
         self.assertIs(app.state.runtime_activation_controller, existing)
 
-    def test_builder_rejects_missing_probe_callbacks(self):
-        with self.assertRaisesRegex(TypeError, "release_owned_bounded_runtime_probes_required"):
-            build_runtime_activation_controller(
+    def test_builder_uses_trusted_manifest_policy_lookup_without_fetching_during_composition(self):
+        with patch.object(self.provider, "resolve_trusted_probe_policy") as lookup:
+            controller = build_runtime_activation_controller(
                 candidate_provider=self.provider,
                 target=self.target,
-                health_check=None,
-                capability_probe=self.capability_probe,
             )
+        lookup.assert_not_called()
+        self.assertIsInstance(controller._health_check.__self__, RuntimeProbeCallbacks)
 
 
 if __name__ == "__main__":
