@@ -589,3 +589,11 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 
 - The startup recovery lifecycle gate's focused local validation is now PASS after the B023 test fix in commit `894f64bc2b1be634ba8e02f2ce9f0d244be12654`: targeted Ruff passed and the five-suite pytest run passed with 44 tests plus 3 subtests.
 - Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`. This is a focused validation result; Batch 06 and packaged production acceptance remain open.
+
+
+## 2026-11-21 — Batch 06 Windows runtime probe supervision (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Extended the runtime probe runner with a Windows-native Job Object supervisor. The process is created suspended, assigned to a kill-on-close Job Object, then resumed; inherited handles are restricted to explicit standard streams.
+- Bounded stdout/stderr reader threads preserve the 64 KiB per-stream limit and timeout contract. Remaining descendants are terminated after the primary process exits so inherited pipe handles cannot hold the probe open.
+- Added cross-platform dispatch coverage and Windows-only integration tests for output, timeout and descendant cleanup. No OS sandbox or CPU/memory quota is claimed.
+- Source, test, ADR and contract commits plus required local commands are recorded in `docs/history/VALIDATION_LOG.md`. Local validation is pending; Windows-native integration still requires a Windows host.
