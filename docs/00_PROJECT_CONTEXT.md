@@ -1,3 +1,10 @@
+## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added an explicit registry-backed activation manager with package health/capability probes, atomic `active-runtime.json`, durable last-known-good snapshot, rollback and explicit pointer/registry recovery.
+- Focused Backend tests are committed but have not yet been run locally. Validation remains PENDING.
+- Release-owned probe policy, activation API/Desktop wiring, startup recovery invocation, packaged runtime acceptance and real inference smoke test remain open. Batch 05 trust/replay provisioning remains a separate release gate.
+- Contract: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; ADR-097; evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (FOCUSED AUTOMATED VALIDATION PASS; PACKAGED ACCEPTANCE PENDING)
 
 - Implemented candidate-bound resumable HTTPS downloads, exact size/SHA-256 verification, secure bounded ZIP/TAR.GZ extraction, dependency-first installation, immutable version directories and atomic inactive registry publication.
