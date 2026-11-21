@@ -4,7 +4,7 @@
 - Unmarked/unknown entries and symlinks are preserved; normal cleanup removes the owned marker.
 - Focused local pytest, compileall and Ruff are pending. Exact commands: docs/history/VALIDATION_LOG.md.
 - The marker-creation crash window and crash after final-directory rename before registry publication remain open. No startup sweep or inference-routing change is introduced; Batch 06 and packaged acceptance remain incomplete.
-- Source commits: installer 8652401ac531a0c5f6967992aa4d40db90844505 / bc10b1fd45819d8b9e3628fd18fb9532726381b5; tests 7c74bc5d4249708b3fd8a602f1d5e60744990f94 / d6b6f848e03ae4894fb70dc55ed9129de9a3cd84.
+- Source commits: installer 8652401ac531a0c5f6967992aa4d40db90844505 / bc10b1fd45819d8b9e3628fd18fb9532726381b5; recovery enumeration hardening f32da05c2e84e732e094581efa9da6208046353a; tests 7c74bc5d4249708b3fd8a602f1d5e60744990f94 / d6b6f848e03ae4894fb70dc55ed9129de9a3cd84.
 
 ### Batch 06 — completed startup recovery prerequisite for lifecycle API (FOCUSED LOCAL VALIDATION PASS)
 
