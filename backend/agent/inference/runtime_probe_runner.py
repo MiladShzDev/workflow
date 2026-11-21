@@ -185,11 +185,18 @@ class RuntimeProbeRunner:
             or any(
                 not isinstance(item, str)
                 or not item
-                or "\x00" in item
-                or len(item.encode("utf-8")) > cls.MAX_ARGUMENT_BYTES
+                or "\\x00" in item
                 for item in arguments
             )
-            or sum(len(item.encode("utf-8")) for item in arguments) > cls.MAX_TOTAL_ARGUMENT_BYTES
+        ):
+            raise RuntimeProbeExecutionError("runtime_probe_arguments_invalid")
+        try:
+            sizes = tuple(len(item.encode("utf-8")) for item in arguments)
+        except UnicodeEncodeError as exc:
+            raise RuntimeProbeExecutionError("runtime_probe_arguments_invalid") from exc
+        if (
+            any(size > cls.MAX_ARGUMENT_BYTES for size in sizes)
+            or sum(sizes) > cls.MAX_TOTAL_ARGUMENT_BYTES
         ):
             raise RuntimeProbeExecutionError("runtime_probe_arguments_invalid")
         return tuple(arguments)
@@ -204,14 +211,22 @@ class RuntimeProbeRunner:
                 or not cls._ENVIRONMENT_KEY.fullmatch(key)
                 or key not in cls._ALLOWED_ENVIRONMENT_KEYS
                 or not isinstance(value, str)
-                or "\x00" in value
-                or len(value.encode("utf-8")) > cls.MAX_ENVIRONMENT_VALUE_BYTES
+                or "\\x00" in value
                 for key, value in environment.items()
             )
-            or sum(
+        ):
+            raise RuntimeProbeExecutionError("runtime_probe_environment_invalid")
+        try:
+            sizes = tuple(
                 len(key.encode("utf-8")) + len(value.encode("utf-8"))
                 for key, value in environment.items()
-            ) > cls.MAX_TOTAL_ENVIRONMENT_BYTES
+            )
+            value_sizes = tuple(len(value.encode("utf-8")) for value in environment.values())
+        except UnicodeEncodeError as exc:
+            raise RuntimeProbeExecutionError("runtime_probe_environment_invalid") from exc
+        if (
+            any(size > cls.MAX_ENVIRONMENT_VALUE_BYTES for size in value_sizes)
+            or sum(sizes) > cls.MAX_TOTAL_ENVIRONMENT_BYTES
         ):
             raise RuntimeProbeExecutionError("runtime_probe_environment_invalid")
         return dict(environment)
