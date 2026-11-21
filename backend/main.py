@@ -7,11 +7,11 @@ from datetime import datetime
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-from agent.inference.runtime_bootstrap import build_runtime_registry
+from agent.inference.runtime_activation import CapabilityProbe, HealthCheck
 from agent.inference.runtime_activation_composition import (
     configure_runtime_activation_controller,
 )
-from agent.inference.runtime_activation import CapabilityProbe, HealthCheck
+from agent.inference.runtime_bootstrap import build_runtime_registry
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
 from api.chat_assets import router as chat_assets_router
