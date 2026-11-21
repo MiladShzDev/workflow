@@ -235,7 +235,7 @@ class RuntimeConsentDecisionStore:
             created_at=moment,
             expires_at=moment + self._ttl,
             explicit_update_approval=explicit_update_approval,
-            installed_version=reviewed.installed_version,
+            installed_version=reviewed.installed_version if reviewed.is_update else None,
         )
         with self._lock:
             records = self._load()
