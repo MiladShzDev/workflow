@@ -11,7 +11,8 @@
 - The adapter fails closed on missing release configuration/checkpoint or absent exact candidate and does not provision replay state.
 - The controller remains unset during ordinary startup. A release composition hook now exists, but release-owned bounded non-shell health/capability probes and packaged trust/replay provisioning remain required. App Bundle inference routing remains protected by ADR-066.
 - User-reported focused validation: 41 tests + 11 subtests passed; targeted compileall completed without errors; targeted Ruff returned `All checks passed!` after commit `94b71f6d467f47605714cba8261576949adb6946`.
-- Source commits: `6ca496acbac1372afe73b11d0a28d58e56709c5f`, Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`, import ordering `9ddfb12819437d163eb7bd237629973d41b549e3`, `aeecc99ac672b871b0bc94ed966ea357a1d27140`. Validation pending in `docs/history/VALIDATION_LOG.md`.
+- Release composition validation subsequently passed: **56 tests + 11 subtests**, targeted compileall without reported errors, and targeted Ruff (`All checks passed!`). See the latest Batch 06 entry in `docs/history/VALIDATION_LOG.md`.
+- Source commits: `6ca496acbac1372afe73b11d0a28d58e56709c5f`, Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`, import ordering `9ddfb12819437d163eb7bd237629973d41b549e3`, `aeecc99ac672b871b0bc94ed966ea357a1d27140`. Release composition focused validation passed; see `docs/history/VALIDATION_LOG.md`.
 
 ---
 
