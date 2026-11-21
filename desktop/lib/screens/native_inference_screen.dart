@@ -252,7 +252,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         builder: (dialogContext) => AlertDialog(
           title: const Text('Approve runtime update?'),
           content: Text(
-            'This explicitly approves replacing version ${candidate['installed_version']} with ${candidate['version']}. No download or installation starts now.',
+            'This explicitly approves replacing version ${candidate['installed_version']} with ${candidate['version']}. After fresh signature and candidate verification, the runtime and its required dependencies will be downloaded and installed. The installed version remains inactive until the separate activation step.',
           ),
           actions: [
             TextButton(
@@ -286,12 +286,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             .toList(growable: false);
         _runtimeConsentMessage = result['status'] == 'review_required'
             ? 'Candidate changed or expired. Review the current candidate again.'
-            : switch (action) {
-                'approve' => isUpdate
-                    ? 'Update approval recorded for this exact candidate. No download or installation has started.'
-                    : 'Approval recorded for this exact candidate. No download or installation has started.',
-                'decline' => 'Candidate declined. No download or installation has started.',
-                _ => 'Candidate deferred. No download or installation has started.',
+            : switch (result['status']) {
+                'installed' => 'Runtime and required dependencies were downloaded, hash-verified, safely extracted and installed. The installed runtime remains inactive until the separate activation step.',
+                'decline' => 'Candidate declined. No download or installation was started.',
+                _ => 'Candidate deferred. No download or installation was started.',
               };
       });
     } catch (exception) {
