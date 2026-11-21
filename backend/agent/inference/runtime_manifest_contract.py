@@ -176,6 +176,15 @@ class RuntimeEntrypoint:
 
 
 @dataclass(frozen=True, slots=True)
+class RuntimeProbePolicyContract:
+    """Probe invocation policy carried by the trust-verified signed manifest."""
+    health_arguments: tuple[str, ...]
+    capability_arguments: tuple[str, ...]
+    timeout_seconds: float
+    environment: tuple[tuple[str, str], ...]
+
+
+@dataclass(frozen=True, slots=True)
 class RuntimeResourceRequirements:
     minimum_ram_bytes: int
     download_bytes: int
@@ -203,6 +212,7 @@ class RuntimeContractPackage:
     source_url: str | None = None
     source_revision: str | None = None
     provenance_url: str | None = None
+    probe_policy: RuntimeProbePolicyContract | None = None
 
     @property
     def review_metadata_complete(self) -> bool:
@@ -288,7 +298,7 @@ class RuntimeManifestContract:
                 "runtime_id", "version", "release_id", "os", "architecture", "backend", "abi",
                 "minimum_app_version", "artifact_url", "archive", "entrypoint", "resources",
                 "dependencies", "required_capabilities", "license_id", "source_url",
-                "source_revision", "provenance_url",
+                "source_revision", "provenance_url", "probe_policy",
             }, {
                 "runtime_id", "version", "release_id", "os", "architecture", "backend", "abi",
                 "minimum_app_version", "artifact_url", "archive", "entrypoint", "resources",
@@ -404,6 +414,77 @@ class RuntimeManifestContract:
             if provenance_url is not None:
                 provenance_url = _https_url(provenance_url, "provenance_url")
 
+            probe_policy = None
+            if "probe_policy" in item:
+                policy_raw = _object(
+                    item["probe_policy"],
+                    "probe_policy",
+                    {"health_arguments", "capability_arguments", "timeout_seconds", "environment"},
+                    {"health_arguments", "capability_arguments", "timeout_seconds", "environment"},
+                )
+
+                def parse_probe_arguments(value: Any, field: str) -> tuple[str, ...]:
+                    if not isinstance(value, list) or not 1 <= len(value) <= 64:
+                        raise RuntimeManifestContractError(f"invalid_{field}")
+                    parsed: list[str] = []
+                    total_bytes = 0
+                    for argument in value:
+                        argument = _string(argument, field, max_length=4096)
+                        if "\x00" in argument:
+                            raise RuntimeManifestContractError(f"invalid_{field}")
+                        try:
+                            size = len(argument.encode("utf-8", errors="strict"))
+                        except UnicodeEncodeError as exc:
+                            raise RuntimeManifestContractError(f"invalid_{field}") from exc
+                        if size > 4096:
+                            raise RuntimeManifestContractError(f"invalid_{field}")
+                        total_bytes += size
+                        if total_bytes > 65536:
+                            raise RuntimeManifestContractError(f"invalid_{field}")
+                        parsed.append(argument)
+                    return tuple(parsed)
+
+                timeout_seconds = policy_raw["timeout_seconds"]
+                if (
+                    isinstance(timeout_seconds, bool)
+                    or not isinstance(timeout_seconds, (int, float))
+                    or not 0.1 <= timeout_seconds <= 30.0
+                ):
+                    raise RuntimeManifestContractError("invalid_probe_timeout")
+                environment_raw = policy_raw["environment"]
+                allowed_environment = {"HOME", "LANG", "LC_ALL", "PATH", "TMPDIR"}
+                if (
+                    not isinstance(environment_raw, dict)
+                    or len(environment_raw) > len(allowed_environment)
+                    or set(environment_raw) - allowed_environment
+                ):
+                    raise RuntimeManifestContractError("invalid_probe_environment")
+                environment: list[tuple[str, str]] = []
+                environment_bytes = 0
+                for key, value in environment_raw.items():
+                    if not isinstance(value, str) or "\x00" in value:
+                        raise RuntimeManifestContractError("invalid_probe_environment")
+                    try:
+                        value_bytes = len(value.encode("utf-8", errors="strict"))
+                    except UnicodeEncodeError as exc:
+                        raise RuntimeManifestContractError("invalid_probe_environment") from exc
+                    if value_bytes > 4096:
+                        raise RuntimeManifestContractError("invalid_probe_environment")
+                    environment_bytes += len(key) + value_bytes
+                    if environment_bytes > 16384:
+                        raise RuntimeManifestContractError("invalid_probe_environment")
+                    environment.append((key, value))
+                probe_policy = RuntimeProbePolicyContract(
+                    health_arguments=parse_probe_arguments(
+                        policy_raw["health_arguments"], "health_probe_arguments"
+                    ),
+                    capability_arguments=parse_probe_arguments(
+                        policy_raw["capability_arguments"], "capability_probe_arguments"
+                    ),
+                    timeout_seconds=float(timeout_seconds),
+                    environment=tuple(sorted(environment)),
+                )
+
             package = RuntimeContractPackage(
                 runtime_id=runtime_id, version=version_text, release_id=release_id,
                 os_name=os_name, architecture=architecture, backend=backend, abi=abi,
@@ -413,6 +494,7 @@ class RuntimeManifestContract:
                 dependencies=tuple(dependencies), required_capabilities=tuple(capabilities),
                 license_id=license_id, source_url=source_url,
                 source_revision=source_revision, provenance_url=provenance_url,
+                probe_policy=probe_policy,
             )
             key = (runtime_id, version_text, package.target)
             if key in identity_to_package:
