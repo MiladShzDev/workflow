@@ -7,7 +7,6 @@ from datetime import datetime
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-from agent.inference.runtime_activation import CapabilityProbe, HealthCheck
 from agent.inference.runtime_activation_composition import (
     configure_runtime_activation_controller,
 )
@@ -121,20 +120,15 @@ app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
 def configure_release_runtime_activation(
     *,
     target: PlatformTarget,
-    health_check: HealthCheck,
-    capability_probe: CapabilityProbe,
 ):
-    """Configure activation from release-owned, bounded non-shell probes.
+    """Configure activation using probe policy from the trusted signed manifest.
 
-    Release bootstrap code must call this explicitly after constructing probes
-    for the packaged runtime. No default probe or activation controller is
-    enabled by the ordinary Backend startup path.
+    Release bootstrap must call this explicitly before lifespan startup. The
+    ordinary Backend startup path still enables no activation controller.
     """
     return configure_runtime_activation_controller(
         app,
         target=target,
-        health_check=health_check,
-        capability_probe=capability_probe,
     )
 
 
