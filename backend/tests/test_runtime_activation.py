@@ -198,6 +198,49 @@ class RuntimeActivationManagerTests(unittest.TestCase):
         self.assertFalse((self.runtime_root / "active-runtime.json").exists())
         self.assertFalse(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
 
+    def test_recovery_deactivates_when_backup_json_is_corrupt(self) -> None:
+        self._activate(self.v1)
+        self._activate(self.v2)
+        self.manager.backup_path.write_text("{broken")
+        (self.runtime_root / "active-runtime.json").write_text("{broken")
+        status = self.manager.recover(
+            health_check=self._health,
+            capability_probe=self._capabilities,
+        )
+        self.assertEqual(status, "deactivated")
+        self.assertFalse((self.runtime_root / "active-runtime.json").exists())
+        self.assertFalse(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
+        self.assertFalse(self.registry.get("llama.cpp-cli", "2.0.0", self.target).active)
+
+    def test_recovery_deactivates_when_backup_schema_is_invalid(self) -> None:
+        self._activate(self.v1)
+        self._activate(self.v2)
+        self.manager.backup_path.write_text(json.dumps({
+            "schema_version": 2,
+            "previous": json.loads(self.manager.pointer_path.read_text()),
+        }))
+        (self.runtime_root / "active-runtime.json").write_text("{broken")
+        status = self.manager.recover(
+            health_check=self._health,
+            capability_probe=self._capabilities,
+        )
+        self.assertEqual(status, "deactivated")
+        self.assertFalse(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
+        self.assertFalse(self.registry.get("llama.cpp-cli", "2.0.0", self.target).active)
+
+    def test_recovery_deactivates_when_previous_runtime_is_unhealthy(self) -> None:
+        self._activate(self.v1)
+        self._activate(self.v2)
+        (self.runtime_root / "llama-1" / "bin" / "llama-cli").unlink()
+        (self.runtime_root / "active-runtime.json").write_text("{broken")
+        status = self.manager.recover(
+            health_check=self._health,
+            capability_probe=self._capabilities,
+        )
+        self.assertEqual(status, "deactivated")
+        self.assertFalse(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
+        self.assertFalse(self.registry.get("llama.cpp-cli", "2.0.0", self.target).active)
+
 
 if __name__ == "__main__":
     unittest.main()
