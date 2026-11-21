@@ -1,3 +1,13 @@
+## 2026-11-21 — Batch 06: ownership-marked abandoned runtime staging recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Runtime installer now marks each newly created extraction staging directory with a private adjacent ownership sidecar.
+- On the next explicit install, while holding the installer lifecycle lock, only staging directories with the exact MYAGENT marker are recovered and removed. Unmarked directories, malformed/unknown markers, symlinks and unrelated entries are preserved.
+- Normal success/failure cleanup removes the staging directory and its ownership marker.
+- Added regressions for removal of abandoned marked staging and preservation of unmarked/unknown entries.
+- Local pytest, targeted compileall and Ruff are pending; exact commands are in docs/history/VALIDATION_LOG.md.
+- This does not recover the marker-creation crash window or a crash after immutable final-directory rename but before registry publication. It does not enable startup cleanup, production trust/replay, activation or inference routing.
+
+---
 ## 2026-11-21 — Batch 06 runtime lifecycle recovery prerequisite
 
 - Runtime activation status, activate and rollback API operations now require a configured controller and a successful startup recovery result (`active`, `rolled_back` or `deactivated`).
