@@ -610,10 +610,18 @@ The model compatibility boundary is engine-neutral and follows this flow:
 
 The profiles are data supplied by a future trusted catalog/adapter owner. This batch does not wire the resolver to runtime catalog, consent, installer, activation, startup, API, Desktop, Provider Router or inference execution. Unknown or incomplete metadata fails closed. See ADR-093 and `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`.
 
-## UMRMP Batch 03 — Trusted runtime catalog and package resolution (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
+## UMRMP Batch 03 — Trusted runtime catalog and package resolution (2026-11-21; SOURCE COMMITTED; FOCUSED VALIDATION PASS)
 
 The Backend's `TrustedRuntimeCatalogResolver` is a read-only domain boundary over `TrustedRuntimeManifestV2`. The existing loader remains responsible for Ed25519 signature, freshness and durable replay verification. The resolver filters packages by exact host target (OS/architecture/backend/ABI), app semantic version and explicit capability set, then creates exact-version candidates with deterministic dependency-first required closures. Each dependency is independently checked against the app-version and capability policy.
 
 Candidate fingerprints bind the signed manifest sequence and payload digest plus all security-relevant package, artifact, entrypoint, resource, dependency, capability, license and provenance fields. Incomplete review metadata is surfaced as not review-ready. Rejected dependency closures carry stable reason codes; partial closures are never returned.
 
 The resolver has no network, filesystem, persistence, consent, installation, activation or execution authority. It is not wired into startup, API, Desktop or inference dispatch. Runtime acquisition remains fail-closed. See ADR-094 and `docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md`.
+
+
+## UMRMP Batch 04 — User consent and approval workflow (2026-11-21; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The consent boundary is a separate authenticated UMRMP v2 API, not an install endpoint. A lazy release-configured provider performs signed-manifest retrieval, signature/freshness/replay verification and exact target/dependency resolution only after a local Desktop review request. It requires the existing canonical replay checkpoint and never provisions trust/replay state. The packaged acquisition configuration remains empty, so production review currently fails closed.
+
+Backend consent sessions are server-owned, random, bounded and expire after 15 minutes. Decision requests contain only the review ID, Approve/Decline/Defer action and a strict update-approval flag. The provider re-fetches and re-resolves the candidate before recording a decision; manifest/candidate drift requires a new review. Decisions are stored atomically in a private app-state journal; approval is exact-identity, expires after 15 minutes and can be consumed once. Active-version updates require a separate Desktop confirmation. The UI shows package, manifest, source, license, provenance, dependency and candidate fingerprint details. No downloader, installer, health check or activation is invoked. See ADR-095 and `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`.
+
