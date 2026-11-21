@@ -14,13 +14,13 @@ from agent.inference.runtime_catalog import (
     RuntimeCatalogCandidate,
     TrustedRuntimeCatalogResolver,
 )
-from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2
-from agent.inference.runtime_manifest_v2_update import (
-    RuntimeManifestV2UpdateCoordinator,
-)
 from agent.inference.runtime_file_lock import (
     managed_runtime_file_lock,
     managed_runtime_install_lock,
+)
+from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2
+from agent.inference.runtime_manifest_v2_update import (
+    RuntimeManifestV2UpdateCoordinator,
 )
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import (
