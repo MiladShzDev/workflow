@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
+import stat
 import tempfile
 from collections.abc import Callable
 from contextlib import suppress
@@ -25,6 +27,7 @@ from agent.inference.runtime_manifest_v2_update import (
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
+    ManagedRuntimeRegistryError,
     RuntimeRecord,
 )
 
@@ -35,6 +38,8 @@ class RuntimeV2InstallError(RuntimeError):
 
 _STAGING_OWNER_SUFFIX = ".owner"
 _STAGING_OWNER_CONTENT = b"myagent-runtime-staging-v1\n"
+_PUBLICATION_OWNER_NAME = ".myagent-runtime-install-owner"
+_PUBLICATION_OWNER_PREFIX = b"myagent-runtime-publication-v1\n"
 
 
 class RuntimeManifestV2Installer:
@@ -230,6 +235,16 @@ class RuntimeManifestV2Installer:
             staging_root.mkdir(mode=0o700)
         elif os.name != "nt" and staging_root.stat().st_mode & 0o077:
             raise RuntimeV2InstallError("runtime_staging_root_permissions_rejected")
+        registry = ManagedRuntimeRegistry(self.app_state_root)
+        try:
+            with managed_runtime_file_lock(self.app_state_root):
+                self._recover_abandoned_publications(self.runtime_root, registry)
+        except RuntimeV2InstallError:
+            raise
+        except Exception as exc:
+            raise RuntimeV2InstallError(
+                "runtime_publication_recovery_failed"
+            ) from exc
         self._recover_abandoned_staging(staging_root)
         helper = RuntimeManifestV2UpdateCoordinator(
             install_root=self.runtime_root,
@@ -237,9 +252,11 @@ class RuntimeManifestV2Installer:
             target=current.target,
             max_total_unpacked_bytes=self.max_total_unpacked_bytes,
         )
-        staged: list[tuple[object, Path, Path]] = []
+        staged: list[tuple[object, Path, Path, RuntimeRecord]] = []
         staging_paths: list[Path] = []
         committed: list[Path] = []
+        target = PlatformTarget(*current.target)
+        now = datetime.now(UTC).isoformat()
         try:
             emit("staging", 0, len(archives))
             for index, (package, archive_path) in enumerate(archives, start=1):
@@ -259,13 +276,27 @@ class RuntimeManifestV2Installer:
                 try:
                     helper._extract(package, archive_path, stage)
                     entrypoint = helper._validate_entrypoint(stage, package)
+                    expected = RuntimeRecord(
+                        runtime_id=package.runtime_id,
+                        version=package.version,
+                        target=target,
+                        package_sha256=package.archive.sha256,
+                        manifest_sequence=trusted_manifest.verified.manifest_sequence,
+                        manifest_sha256=trusted_manifest.verified.payload_sha256,
+                        candidate_fingerprint=current.candidate_fingerprint,
+                        package_directory=helper._version_dir(package),
+                        entrypoint=package.entrypoint.path,
+                        installed_at=now,
+                        active=False,
+                    )
                     if final_dir.exists():
                         if not final_dir.is_dir() or not helper._tree_matches(final_dir, stage):
                             raise RuntimeV2InstallError("existing_runtime_content_mismatch")
                         shutil.rmtree(stage)
-                        staged.append((package, final_dir, entrypoint))
+                        staged.append((package, final_dir, entrypoint, expected))
                     else:
-                        staged.append((package, stage, entrypoint))
+                        self._mark_publication_owned(stage, expected)
+                        staged.append((package, stage, entrypoint, expected))
                 except Exception:
                     if stage.exists() and not stage.is_symlink():
                         shutil.rmtree(stage, ignore_errors=True)
@@ -275,7 +306,7 @@ class RuntimeManifestV2Installer:
             emit("installing", 0, len(staged))
             with managed_runtime_file_lock(self.app_state_root):
                 try:
-                    for package, source_dir, _entrypoint in staged:
+                    for package, source_dir, _entrypoint, _expected in staged:
                         final_dir = self.runtime_root / helper._version_dir(package)
                         if source_dir != final_dir:
                             if final_dir.exists() or final_dir.is_symlink():
@@ -283,27 +314,12 @@ class RuntimeManifestV2Installer:
                             os.replace(source_dir, final_dir)
                             committed.append(final_dir)
 
-                    target = PlatformTarget(*current.target)
-                    now = datetime.now(UTC).isoformat()
-                    registry = ManagedRuntimeRegistry(self.app_state_root)
                     to_register: list[RuntimeRecord] = []
                     published_records: list[RuntimeRecord] = []
-                    for package, _source_dir, _entrypoint in staged:
-                        package_dir = helper._version_dir(package)
-                        expected = RuntimeRecord(
-                            runtime_id=package.runtime_id,
-                            version=package.version,
-                            target=target,
-                            package_sha256=package.archive.sha256,
-                            manifest_sequence=trusted_manifest.verified.manifest_sequence,
-                            manifest_sha256=trusted_manifest.verified.payload_sha256,
-                            candidate_fingerprint=current.candidate_fingerprint,
-                            package_directory=package_dir,
-                            entrypoint=package.entrypoint.path,
-                            installed_at=now,
-                            active=False,
+                    for _package, _source_dir, _entrypoint, expected in staged:
+                        existing = registry.get(
+                            expected.runtime_id, expected.version, expected.target
                         )
-                        existing = registry.get(package.runtime_id, package.version, target)
                         if existing is not None:
                             if (
                                 existing.package_sha256 != expected.package_sha256
@@ -320,6 +336,10 @@ class RuntimeManifestV2Installer:
                     if to_register:
                         registry.register_many(to_register)
                     published_result = tuple(published_records)
+                    # Registry publication is atomic. If the process stops before
+                    # marker removal, the next install reconciles against this record.
+                    for final_dir in committed:
+                        self._remove_publication_marker(final_dir)
 
                 except Exception:
                     self._cleanup([], committed)
@@ -349,6 +369,114 @@ class RuntimeManifestV2Installer:
                 os.fsync(stream.fileno())
         finally:
             os.close(descriptor)
+
+    @staticmethod
+    def _publication_marker_payload(record: RuntimeRecord) -> bytes:
+        payload = json.dumps(
+            record.to_dict(),
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        ).encode("utf-8")
+        return _PUBLICATION_OWNER_PREFIX + payload + b"\n"
+
+    @classmethod
+    def _mark_publication_owned(cls, stage: Path, record: RuntimeRecord) -> None:
+        marker = stage / _PUBLICATION_OWNER_NAME
+        descriptor = os.open(marker, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        try:
+            with os.fdopen(descriptor, "wb", closefd=False) as stream:
+                stream.write(cls._publication_marker_payload(record))
+                stream.flush()
+                os.fsync(stream.fileno())
+        finally:
+            os.close(descriptor)
+
+    @classmethod
+    def _recover_abandoned_publications(
+        cls, runtime_root: Path, registry: ManagedRuntimeRegistry
+    ) -> None:
+        """Reconcile only installer-owned final directories against atomic registry state."""
+        try:
+            directories = tuple(runtime_root.iterdir())
+            records = registry.list()
+        except (OSError, ManagedRuntimeRegistryError) as exc:
+            raise RuntimeV2InstallError(
+                "runtime_publication_recovery_failed"
+            ) from exc
+
+        for directory in directories:
+            if (
+                directory.name == ".staging"
+                or directory.is_symlink()
+                or not directory.is_dir()
+            ):
+                continue
+            marker = directory / _PUBLICATION_OWNER_NAME
+            try:
+                metadata = marker.stat(follow_symlinks=False)
+                if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
+                    continue
+                raw = marker.read_bytes()
+                if not raw.startswith(_PUBLICATION_OWNER_PREFIX):
+                    continue
+                payload = json.loads(
+                    raw[len(_PUBLICATION_OWNER_PREFIX):-1].decode("utf-8")
+                )
+                record = RuntimeRecord.from_dict(payload)
+                if (
+                    raw != cls._publication_marker_payload(record)
+                    or record.active
+                    or record.package_directory != directory.name
+                ):
+                    continue
+            except (
+                OSError, UnicodeError, ValueError, TypeError, KeyError,
+                RecursionError, ManagedRuntimeRegistryError,
+            ):
+                # Unknown or malformed ownership evidence is never destructive.
+                continue
+
+            identity_records = [item for item in records if item.identity == record.identity]
+            path_records = [
+                item for item in records if item.package_directory == directory.name
+            ]
+            if identity_records:
+                registered = identity_records[0]
+                registered_payload = registered.to_dict()
+                marker_payload = record.to_dict()
+                registered_payload["active"] = False
+                if registered_payload != marker_payload or len(identity_records) != 1:
+                    raise RuntimeV2InstallError(
+                        "runtime_publication_recovery_conflict"
+                    )
+                cls._remove_publication_marker(directory)
+                continue
+            if path_records:
+                raise RuntimeV2InstallError("runtime_publication_recovery_conflict")
+            try:
+                shutil.rmtree(directory)
+            except OSError as exc:
+                raise RuntimeV2InstallError(
+                    "runtime_publication_recovery_failed"
+                ) from exc
+
+    @staticmethod
+    def _remove_publication_marker(directory: Path) -> None:
+        marker = directory / _PUBLICATION_OWNER_NAME
+        try:
+            metadata = marker.stat(follow_symlinks=False)
+            if (
+                stat.S_ISREG(metadata.st_mode)
+                and metadata.st_nlink == 1
+                and marker.read_bytes().startswith(_PUBLICATION_OWNER_PREFIX)
+            ):
+                marker.unlink()
+        except FileNotFoundError:
+            return
+        except OSError:
+            # A committed registry record makes a leftover marker recoverable.
+            return
 
     @staticmethod
     def _recover_abandoned_staging(staging_root: Path) -> None:
