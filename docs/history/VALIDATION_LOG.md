@@ -1,3 +1,17 @@
+## 2026-11-21 — UMRMP Batch 06: cross-process installer and publication serialization (VALIDATION PENDING)
+
+**Scope:** Added a dedicated `.managed-runtime-install.lock` to serialize cooperating installer lifecycles over the shared resumable download/archive paths and staging. Installer download/extraction does not hold the activation transaction lock. Final immutable version-directory publication, registry identity reconciliation, `register_many` and failure cleanup now run under the existing `.managed-runtime.lock`, preventing cooperating activation/registry writers from racing the publication transaction. The install lock and activation transaction lock are independent; lock order is installer lock then transaction lock.
+
+**Source commits:** named lock domains `741346dd125ce65a4bbedf69a508fb72eb128f83`; installer integration `e2d525d60cb1508e49fb5ff4fac0de8518329bbd`, import ordering `36ced89d32c77f84d209cdf04902f40682a12e2d`, lock failure mapping `46ff8744c614cc7f7240a52eaf2d971942d40f39`; lock tests `416cfa34d17d62fffd0fd6c4c2a668b4d537188f`; installer transaction tests `24c3f516add81d6804954d12b9d50febbd1ed2fb`, import ordering `37a223406892b554583ddc030d100c8e8f6d6fa3`; lock module documentation `5606629b4b9f50ecfd174e2feef58c9c3ddd4463`.
+
+**Local validation: PENDING.** Run from `backend/`:
+- `.venv/bin/pytest -q tests/test_runtime_file_lock.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_file_lock.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_file_lock.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py main.py`
+- `.venv/bin/ruff check agent/inference/runtime_file_lock.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_file_lock.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py`
+
+**Guarantee boundary:** This protects only cooperating MYAGENT processes. It does not serialize arbitrary external writers, and it does not add crash recovery for an interrupted extraction or installer commit. The dedicated install lock is advisory and does not hold the activation transaction lock during download. No runtime executable is launched and no inference-routing behavior changes.
+
+---
 ## 2026-11-21 — UMRMP Batch 06: cross-process activation and registry transaction lock (VALIDATION PENDING)
 
 **Scope:** Introduced one application-state-root-scoped advisory lock shared by managed-runtime registry mutations and activation/rollback/recovery transactions. The lock serializes concurrent Backend processes as well as threads, is reentrant within a thread, rejects symlinked/non-regular/multiply-linked lock files, and uses private file permissions on POSIX. Read-only registry construction/listing does not provision the lock file. Controller status takes the same transaction lock to avoid observing a mixed registry/pointer snapshot.
