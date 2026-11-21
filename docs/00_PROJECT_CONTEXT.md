@@ -2,7 +2,7 @@
 
 - Added a separate `.managed-runtime-install.lock` to serialize cooperating installer processes over download, resumable archive/sidecar and staging operations.
 - The installer acquires the shared `.managed-runtime.lock` only during final immutable package-directory publication, registry reconciliation/publication and failure cleanup. Activation is not blocked during network download or extraction.
-- Added process-level lock-domain tests and installer lock-boundary/commit-serialization regressions. Both lock files are advisory; external writers are not serialized and interrupted install crash recovery is not added.
+- Added process-level lock-domain tests, recursive installer-lock rejection, and installer lock-boundary/commit-serialization regressions. Progress callbacks remain outside the transaction lock. Both lock files are advisory; external writers are not serialized and interrupted install crash recovery is not added.
 - Source commits and exact local validation commands are in `docs/history/VALIDATION_LOG.md`. Pytest, compileall and Ruff validation are pending.
 
 ### Batch 06 — cross-process activation transaction lock (FOCUSED LOCAL VALIDATION PASS)
