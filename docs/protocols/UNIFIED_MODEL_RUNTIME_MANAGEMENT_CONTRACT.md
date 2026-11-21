@@ -9,7 +9,7 @@
 - Added authenticated `GET /api/v1/native-inference/runtime-activation/status`, `POST .../activate` and `POST .../rollback`. Requests contain only exact runtime ID/version; server-side controller owns installed-closure resolution and probe policy. API response validation prevents private path leakage.
 - `main.py` now invokes recovery before serving requests only when a release-owned controller has been injected. A failed recovery blocks lifecycle API calls; no controller is configured by default.
 - Desktop now has authenticated activation status/activate/rollback clients and confirmation controls over the installed-runtime inventory. The controls remain hidden while the release controller is unavailable.
-- **Integration local validation is pending.** No release-owned controller, health/capability probe mapping, inference-routing switch or real model smoke test is claimed. Production acquisition remains fail-closed on the Batch 05 trust/replay release gates.
+- **Focused integration local validation PASS (user-reported):** Backend 44 tests + 11 subtests, compileall and Ruff; Desktop 89 service tests and scoped analyzer with 39 info-only lints and no warnings/errors. No release-owned controller, health/capability probe mapping, inference-routing switch or real model smoke test is claimed. Production acquisition remains fail-closed on the Batch 05 trust/replay release gates.
 - Normative details: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; decision: ADR-097.
 
 ---
