@@ -18,6 +18,10 @@ from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2
 from agent.inference.runtime_manifest_v2_update import (
     RuntimeManifestV2UpdateCoordinator,
 )
+from agent.inference.runtime_file_lock import (
+    managed_runtime_file_lock,
+    managed_runtime_install_lock,
+)
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
@@ -82,6 +86,24 @@ class RuntimeManifestV2Installer:
         self.max_total_unpacked_bytes = max_total_unpacked_bytes
 
     def install(
+        self,
+        *,
+        candidate: RuntimeCatalogCandidate,
+        trusted_manifest: TrustedRuntimeManifestV2,
+        downloader,
+        checkpoint: Callable[[dict[str, object]], None] | None = None,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> tuple[RuntimeRecord, ...]:
+        with managed_runtime_install_lock(self.app_state_root):
+            return self._install_locked(
+                candidate=candidate,
+                trusted_manifest=trusted_manifest,
+                downloader=downloader,
+                checkpoint=checkpoint,
+                cancelled=cancelled,
+            )
+
+    def _install_locked(
         self,
         *,
         candidate: RuntimeCatalogCandidate,
@@ -233,54 +255,61 @@ class RuntimeManifestV2Installer:
                     raise
                 emit("staging", index, len(archives), package)
 
-            emit("installing", 0, len(staged))
-            for package, source_dir, _entrypoint in staged:
-                final_dir = self.runtime_root / helper._version_dir(package)
-                if source_dir != final_dir:
-                    if final_dir.exists() or final_dir.is_symlink():
-                        raise RuntimeV2InstallError("runtime_install_destination_conflict")
-                    os.replace(source_dir, final_dir)
-                    committed.append(final_dir)
+            with managed_runtime_file_lock(self.app_state_root):
+                try:
+                    emit("installing", 0, len(staged))
+                    for package, source_dir, _entrypoint in staged:
+                        final_dir = self.runtime_root / helper._version_dir(package)
+                        if source_dir != final_dir:
+                            if final_dir.exists() or final_dir.is_symlink():
+                                raise RuntimeV2InstallError("runtime_install_destination_conflict")
+                            os.replace(source_dir, final_dir)
+                            committed.append(final_dir)
 
-            target = PlatformTarget(*current.target)
-            now = datetime.now(UTC).isoformat()
-            registry = ManagedRuntimeRegistry(self.app_state_root)
-            to_register: list[RuntimeRecord] = []
-            published_records: list[RuntimeRecord] = []
-            for package, _source_dir, _entrypoint in staged:
-                package_dir = helper._version_dir(package)
-                expected = RuntimeRecord(
-                    runtime_id=package.runtime_id,
-                    version=package.version,
-                    target=target,
-                    package_sha256=package.archive.sha256,
-                    manifest_sequence=trusted_manifest.verified.manifest_sequence,
-                    manifest_sha256=trusted_manifest.verified.payload_sha256,
-                    candidate_fingerprint=current.candidate_fingerprint,
-                    package_directory=package_dir,
-                    entrypoint=package.entrypoint.path,
-                    installed_at=now,
-                    active=False,
-                )
-                existing = registry.get(package.runtime_id, package.version, target)
-                if existing is not None:
-                    if (
-                        existing.package_sha256 != expected.package_sha256
-                        or existing.manifest_sha256 != expected.manifest_sha256
-                        or existing.candidate_fingerprint != expected.candidate_fingerprint
-                        or existing.package_directory != expected.package_directory
-                        or existing.entrypoint != expected.entrypoint
-                    ):
-                        raise RuntimeV2InstallError("runtime_registry_identity_conflict")
-                    published_records.append(existing)
-                else:
-                    to_register.append(expected)
-                    published_records.append(expected)
-            if to_register:
-                registry.register_many(to_register)
-            with suppress(Exception):
-                emit("complete", len(staged), len(staged))
-            return tuple(published_records)
+                    target = PlatformTarget(*current.target)
+                    now = datetime.now(UTC).isoformat()
+                    registry = ManagedRuntimeRegistry(self.app_state_root)
+                    to_register: list[RuntimeRecord] = []
+                    published_records: list[RuntimeRecord] = []
+                    for package, _source_dir, _entrypoint in staged:
+                        package_dir = helper._version_dir(package)
+                        expected = RuntimeRecord(
+                            runtime_id=package.runtime_id,
+                            version=package.version,
+                            target=target,
+                            package_sha256=package.archive.sha256,
+                            manifest_sequence=trusted_manifest.verified.manifest_sequence,
+                            manifest_sha256=trusted_manifest.verified.payload_sha256,
+                            candidate_fingerprint=current.candidate_fingerprint,
+                            package_directory=package_dir,
+                            entrypoint=package.entrypoint.path,
+                            installed_at=now,
+                            active=False,
+                        )
+                        existing = registry.get(package.runtime_id, package.version, target)
+                        if existing is not None:
+                            if (
+                                existing.package_sha256 != expected.package_sha256
+                                or existing.manifest_sha256 != expected.manifest_sha256
+                                or existing.candidate_fingerprint != expected.candidate_fingerprint
+                                or existing.package_directory != expected.package_directory
+                                or existing.entrypoint != expected.entrypoint
+                            ):
+                                raise RuntimeV2InstallError("runtime_registry_identity_conflict")
+                            published_records.append(existing)
+                        else:
+                            to_register.append(expected)
+                            published_records.append(expected)
+                    if to_register:
+                        registry.register_many(to_register)
+                    with suppress(Exception):
+                        emit("complete", len(staged), len(staged))
+                    return tuple(published_records)
+
+                except Exception:
+                    self._cleanup([], committed)
+                    committed.clear()
+                    raise
         except RuntimeV2InstallError:
             self._cleanup(staging_paths, committed)
             raise
