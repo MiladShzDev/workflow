@@ -178,6 +178,19 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             {"runtime.dep", "llama.cpp-cli"},
         )
 
+    def test_existing_unowned_staging_entries_are_preserved(self):
+        self.runtime_root.mkdir(mode=0o700)
+        staging_root = self.runtime_root / ".staging"
+        staging_root.mkdir(mode=0o700)
+        unrelated = staging_root / "external-owner.txt"
+        unrelated.write_text("preserve")
+        self.installer.install(
+            candidate=self.candidate,
+            trusted_manifest=self.manifest,
+            downloader=_Downloader(self.payload),
+        )
+        self.assertEqual(unrelated.read_text(), "preserve")
+
     def test_artifact_digest_is_rechecked_by_installer(self):
         with self.assertRaisesRegex(RuntimeV2InstallError, "runtime_artifact_digest_mismatch"):
             self.installer.install(
