@@ -8,6 +8,11 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from agent.inference.runtime_bootstrap import build_runtime_registry
+from agent.inference.runtime_activation_composition import (
+    configure_runtime_activation_controller,
+)
+from agent.inference.runtime_activation import CapabilityProbe, HealthCheck
+from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
 from api.chat_assets import router as chat_assets_router
 from api.computer_use_approvals import approval_store
@@ -109,6 +114,26 @@ app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
     app_version=os.environ.get("MYAGENT_APP_VERSION"),
     capabilities=("gguf-inference",),
 )
+
+
+def configure_release_runtime_activation(
+    *,
+    target: PlatformTarget,
+    health_check: HealthCheck,
+    capability_probe: CapabilityProbe,
+):
+    """Configure activation from release-owned, bounded non-shell probes.
+
+    Release bootstrap code must call this explicitly after constructing probes
+    for the packaged runtime. No default probe or activation controller is
+    enabled by the ordinary Backend startup path.
+    """
+    return configure_runtime_activation_controller(
+        app,
+        target=target,
+        health_check=health_check,
+        capability_probe=capability_probe,
+    )
 
 
 class HealthResponse(BaseModel):
