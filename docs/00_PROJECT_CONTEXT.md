@@ -1,9 +1,10 @@
-### Batch 06 — Windows runtime probe process supervision (SOURCE COMMITTED; VALIDATION PENDING)
+### Batch 06 — Windows runtime probe process supervision (MACOS FOCUSED VALIDATION PASS; WINDOWS-NATIVE ACCEPTANCE DEFERRED)
 
-- Added a Windows Job Object execution path without changing the existing POSIX process-group path.
+- Added a Windows Job Object execution path without changing the existing POSIX process-group path. Preserve the Windows-specific source and tests; do not remove them or infer production acceptance.
 - Windows probes start suspended, are assigned to a kill-on-close Job Object before resume, inherit only explicit standard handles, and use bounded stdout/stderr reader threads. Remaining descendants are terminated after the primary process exits.
 - Added dispatch regression and Windows-only integration tests for success, timeout, output overflow and descendant cleanup.
-- Local pytest, compileall and Ruff validation are pending; Windows-native integration requires a Windows host. This is not an OS sandbox and does not add CPU/memory quotas. See ADR-098, UMRMP contract and docs/history/VALIDATION_LOG.md.
+- Developer-reported macOS validation: Ruff clean, **10 passed / 4 skipped**, targeted compileall successful. The four Windows-native integration tests remain unexecuted without a Windows host. This is not an OS sandbox and does not add CPU/memory quotas. See ADR-098, UMRMP contract and docs/history/VALIDATION_LOG.md.
+- Windows compatibility is deferred until the complete macOS product scope is implemented and accepted. A dedicated, numbered Windows phase will be defined only after a fresh repository/architecture audit; see docs/roadmap/ROADMAP.md.
 
 ### Batch 06 — managed runtime startup recovery gate (FOCUSED LOCAL VALIDATION PASS)
 
@@ -32,7 +33,7 @@
 
 - Added the POSIX shell-free runner baseline with package-root executable containment, explicit environment allowlist, bounded argv/environment, timeout <=30s, stdout/stderr <=64 KiB each while streaming, and concurrency <=2.
 - Timeout/output overflow triggers process-group termination. Runtime-specific command policy and capability interpretation remain release-owned; no default llama.cpp flags are guessed.
-- Developer-reported focused validation passed 2026-11-21: 9 tests, targeted compileall, and targeted Ruff. This validates only the runner slice. Windows supervision, OS sandboxing/resource quotas, release-policy integration, packaged acceptance and inference routing remain open.
+- Developer-reported focused validation passed 2026-11-21: 9 tests, targeted compileall, and targeted Ruff. This validates only the runner slice. Windows-native process-tree acceptance, OS sandboxing/resource quotas, release-policy integration, packaged acceptance and inference routing remain open.
 - See ADR-098 and `docs/history/VALIDATION_LOG.md`.
 
 ### Batch 06 — installer and activation publication serialization (FOCUSED LOCAL VALIDATION PASS)
