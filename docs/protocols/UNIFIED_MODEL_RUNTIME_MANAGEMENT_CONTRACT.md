@@ -1,3 +1,9 @@
+### Batch 06 — installer publication serialization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The install-only Runtime Manifest v2 installer now uses a dedicated `.managed-runtime-install.lock` to serialize cooperating installer lifecycles over shared resumable artifact paths and staging. During final immutable package-directory publication and the atomic inactive-registry update, it additionally acquires `.managed-runtime.lock`, shared with registry mutations and activation/rollback/recovery. Download and extraction do not hold the activation transaction lock, so an in-progress network transfer does not block activation/status. Lock ordering is install lock then transaction lock; the transaction lock remains held through cleanup after a failed publication. These are advisory locks for cooperating MYAGENT processes only; external writers and crash recovery of interrupted staging/commit remain outside the guarantee.
+
+Source commits and focused validation commands: `docs/history/VALIDATION_LOG.md`. Local pytest, compileall and Ruff validation are pending.
+
 ### Batch 06 — cross-process activation transaction lock (FOCUSED LOCAL VALIDATION PASS)
 
 Managed runtime registry mutations and activation lifecycle transactions now share an application-state-root advisory file lock. This prevents cooperating Backend processes from racing registry read-modify-write operations against active-pointer publication, rollback or recovery. The lock is reentrant within a thread; read-only registry construction/listing does not create its lock file. Symlinked, non-regular and multiply-linked lock files fail closed. The lock is advisory and does not constrain external writers that do not use MYAGENT's registry implementation.
