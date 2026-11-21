@@ -1,3 +1,11 @@
+## UMRMP Batch 06 — activation trusted-candidate lookup bridge (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
+
+- `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` now provides the exact current candidate to the activation closure resolver through the existing signed-manifest and replay-checkpoint verification path.
+- The adapter fails closed on missing release configuration/checkpoint or absent exact candidate and does not provision replay state.
+- The activation controller remains unset by default because reviewed bounded non-shell health/capability probes and release composition are not yet supplied. App Bundle inference routing remains protected by ADR-066.
+- Source commits: `6ca496acbac1372afe73b11d0a28d58e56709c5f`, `aeecc99ac672b871b0bc94ed966ea357a1d27140`. Validation pending in `docs/history/VALIDATION_LOG.md`.
+
+---
 
 ## UMRMP Batch 06 — managed activation and bundled inference isolation (2026-11-21)
 
