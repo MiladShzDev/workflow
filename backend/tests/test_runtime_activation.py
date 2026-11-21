@@ -136,6 +136,18 @@ class RuntimeActivationManagerTests(unittest.TestCase):
             )
         self.assertFalse((self.runtime_root / "active-runtime.json").exists())
 
+    def test_non_string_required_capability_fails_with_activation_error(self) -> None:
+        with self.assertRaisesRegex(
+            RuntimeActivationError, "runtime_capability_requirements_invalid"
+        ):
+            self.manager.activate(
+                records=(self.v1,),
+                required_capabilities={"llama.cpp-cli": (["not", "hashable"],)},
+                health_check=self._health,
+                capability_probe=self._capabilities,
+            )
+        self.assertFalse((self.runtime_root / "active-runtime.json").exists())
+
     def test_rollback_restores_previous_known_good_version(self) -> None:
         self._activate(self.v1)
         self._activate(self.v2)
