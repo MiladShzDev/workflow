@@ -196,6 +196,7 @@ class RuntimeManifestV2Installer:
             max_total_unpacked_bytes=self.max_total_unpacked_bytes,
         )
         staged: list[tuple[object, Path, Path]] = []
+        staging_paths: list[Path] = []
         committed: list[Path] = []
         try:
             emit("staging", 0, len(archives))
@@ -205,6 +206,7 @@ class RuntimeManifestV2Installer:
                 if final_dir.is_symlink():
                     raise RuntimeV2InstallError("existing_runtime_version_symlink_rejected")
                 stage = Path(tempfile.mkdtemp(prefix="runtime-v2-", dir=staging_root))
+                staging_paths.append(stage)
                 try:
                     helper._extract(package, archive_path, stage)
                     entrypoint = helper._validate_entrypoint(stage, package)
@@ -273,27 +275,21 @@ class RuntimeManifestV2Installer:
                 pass
             return tuple(published_records)
         except RuntimeV2InstallError:
-            self._cleanup(staging_root, committed)
+            self._cleanup(staging_paths, committed)
             raise
         except Exception as exc:
-            self._cleanup(staging_root, committed)
+            self._cleanup(staging_paths, committed)
             raise RuntimeV2InstallError("runtime_install_failed") from exc
         finally:
-            if staging_root.exists() and not staging_root.is_symlink():
-                for child in staging_root.iterdir():
-                    if child.is_dir() and not child.is_symlink():
-                        shutil.rmtree(child, ignore_errors=True)
-                    else:
-                        child.unlink(missing_ok=True)
+            for stage_path in staging_paths:
+                if stage_path.exists() and stage_path.is_dir() and not stage_path.is_symlink():
+                    shutil.rmtree(stage_path, ignore_errors=True)
 
     @staticmethod
-    def _cleanup(staging_root: Path, committed: list[Path]) -> None:
+    def _cleanup(staging_paths: list[Path], committed: list[Path]) -> None:
         for path in reversed(committed):
             if path.exists() and path.is_dir() and not path.is_symlink():
                 shutil.rmtree(path, ignore_errors=True)
-        if staging_root.exists() and not staging_root.is_symlink():
-            for child in staging_root.iterdir():
-                if child.is_dir() and not child.is_symlink():
-                    shutil.rmtree(child, ignore_errors=True)
-                else:
-                    child.unlink(missing_ok=True)
+        for path in reversed(staging_paths):
+            if path.exists() and path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path, ignore_errors=True)
