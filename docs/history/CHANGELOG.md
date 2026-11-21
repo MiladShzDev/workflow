@@ -1,3 +1,13 @@
+## 2026-11-21 — Batch 06: bounded runtime probe process runner (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added a POSIX-only, shell-free runtime probe process runner with package-root executable containment, explicit environment allowlist, bounded arguments, 30-second maximum timeout, 64 KiB per-stream output limits enforced during streaming, and a two-process concurrency ceiling.
+- Timeout/output overflow triggers process-group termination. Nonzero exit status is returned as structured probe evidence; the runner does not invent command arguments or capability mappings.
+- Added focused tests for success, nonzero exit, timeout, output overflow, path/symlink rejection, invalid arguments/environment, timeout policy and capacity exhaustion.
+- Source commits: runner `59ccdd9d82cba92f128348e1c4a23235d5260265`, cleanup hardening `b5314176a19293e222034e0e40578b4297b30036`, environment allowlist `68d71a11457bc9bdb1da24cc390ef5ddfeca59c9`, nonblocking read handling `3d02d4100ddc78b7c8f789e6aa194b0cdf46cbf1`; tests `0bf5ac214da676eba70323b034013df4b48dbe6`, import cleanup `b37a0b979b203015cd3d70d12d283cd6794050a6`.
+- Local pytest, compileall and Ruff validation are pending. The runner is not yet wired as a default activation callback and does not establish Windows support, OS sandboxing, CPU/memory quotas, production probe policy, packaged activation or inference routing.
+
+---
+
 ## 2026-11-21 — Batch 06: installer and activation publication transaction serialization (FOCUSED LOCAL VALIDATION PASS)
 
 - Final user-reported local validation: **73 pytest tests passed, 11 subtests passed in 1.86s**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!**.
