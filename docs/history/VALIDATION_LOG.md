@@ -1,20 +1,30 @@
-## 2026-11-21 — Developer validation report and Ruff correction
+## 2026-11-21 — Batch 06 abandoned runtime staging recovery: post-correction local validation (FOCUSED PASS)
 
-**User-reported local evidence (before the Ruff correction commit):**
+**Developer-reported local evidence after Ruff correction commit `1f4102f37750cf858d75792316cb522da23bf1f0`:**
 
-- Pytest command: `.venv/bin/pytest -q tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py`
-- Result: `87 passed, 15 subtests passed in 1.99s`.
-- Compileall command: `.venv/bin/python -m compileall -q agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_file_lock.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py`
-- Result: completed without reported errors.
-- Ruff command: `.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py`
-- Result: FAIL — BLE001 at `runtime_manifest_v2_installer.py:253`, broad `except Exception` around staging ownership marker creation.
+Pytest (run from `backend/`):
+```bash
+.venv/bin/pytest -q tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py
+```
+Result: `87 passed, 15 subtests passed in 1.98s`.
 
-**Correction:** commit `1f4102f37750cf858d75792316cb522da23bf1f0` narrows the handler to `OSError` and preserves exception chaining. This avoids swallowing programming errors while mapping filesystem/descriptor failures to the installer error contract.
+Compileall (run from `backend/`):
+```bash
+.venv/bin/python -m compileall -q agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_file_lock.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py
+```
+Result: completed without reported errors.
 
-**Current status: PENDING.** The reported pytest and compileall runs predate the correction commit; Ruff failed before it. Re-run the focused pytest, compileall and Ruff commands from the abandoned-staging recovery entry after syncing `main`. Do not mark this slice PASS until fresh post-correction evidence is supplied.
+Ruff (run from `backend/`):
+```bash
+.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py
+```
+Result: `All checks passed!`.
+
+**Status: FOCUSED LOCAL VALIDATION PASS.** These results validate the installer staging-recovery slice and the listed runtime regression suites against the post-correction source. They do not establish full Batch 06 completion, managed inference routing, packaged production acceptance, or the unresolved installer publication crash-reconciliation window.
 
 ---
-## 2026-11-21 — Batch 06 abandoned runtime staging recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+## 2026-11-21 — Batch 06 abandoned runtime staging recovery (FOCUSED LOCAL VALIDATION PASS)
 
 **Implementation commits:** installer recovery 8652401ac531a0c5f6967992aa4d40db90844505, recovery error mapping/static helper cleanup bc10b1fd45819d8b9e3628fd18fb9532726381b5; recovery enumeration hardening f32da05c2e84e732e094581efa9da6208046353a; regression tests 7c74bc5d4249708b3fd8a602f1d5e60744990f94, marker-fixture correction d6b6f848e03ae4894fb70dc55ed9129de9a3cd84.
 
@@ -37,7 +47,7 @@ Ruff:
 .venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py
 ```
 
-**Status: PENDING.** No local test, compileall or Ruff result has been reported for these commits. The recovery deliberately does not handle the crash window between directory creation and marker creation, nor a crash after final-directory rename but before registry publication. This is a focused installer reliability slice, not full Batch 06 or packaged production acceptance.
+**Status: FOCUSED LOCAL VALIDATION PASS.** Post-correction developer-reported pytest, compileall and Ruff evidence is recorded at the top of this log. The recovery deliberately does not handle the crash window between directory creation and marker creation, nor a crash after final-directory rename but before registry publication. This is a focused installer reliability slice, not full Batch 06 or packaged production acceptance.
 
 ---
 ## 2026-11-21 — Batch 06 runtime lifecycle recovery API prerequisite (FOCUSED LOCAL VALIDATION PASS)
