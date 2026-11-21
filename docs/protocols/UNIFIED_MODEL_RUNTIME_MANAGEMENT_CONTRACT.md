@@ -2,7 +2,7 @@
 
 Activation rejects capability probe outputs and signed required-capability inputs exceeding the v2 manifest maximum of 64 identifiers, malformed identifiers outside the manifest grammar, and duplicate required IDs. These checks run before active-pointer publication. This is a bounded data-contract guard, not a concrete OS/runtime probe or a claim of timeout/process isolation.
 
-Source commits: `924d2768e997c9eb84c79de333bea302abbc2c2a`, `e76bd8f0a5366958a809429487ef0d95d1653224`. Local validation is pending.
+Source commits: `924d2768e997c9eb84c79de333bea302abbc2c2a`, `ff885ca0d7a5cd6d892d55f4d46dad8c81ca5a35`, `e76bd8f0a5366958a809429487ef0d95d1653224`, `7d3fd8ef9c3d29dffafdcd452c84c18103c66972`. Local validation is pending.
 
 
 ### Batch 06 — explicit release activation composition (FOCUSED LOCAL VALIDATION PASS)
