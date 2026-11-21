@@ -1,3 +1,14 @@
+## 2026-11-21 — UMRMP Batch 06: ownership-marked abandoned staging recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Runtime Manifest v2 installer now marks newly created extraction staging directories with a private adjacent ownership sidecar.
+- At the beginning of a subsequent explicit install, while holding the installer lifecycle lock, it removes only direct-child staging directories with the exact MYAGENT marker; unmarked directories, malformed/unknown markers, symlinks and unrelated entries are preserved.
+- Normal cleanup removes owned staging markers. Added regressions for stale marked staging removal and preservation of unknown/unmarked entries.
+- Focused local pytest, compileall and Ruff have not yet been reported. Exact commands and evidence status: docs/history/VALIDATION_LOG.md.
+- The marker-creation crash window and crash after final-directory rename but before registry publication remain open. No startup sweep or inference-routing change is introduced. Batch 06 and packaged production acceptance remain incomplete.
+- Source commits: installer 8652401ac531a0c5f6967992aa4d40db90844505 / bc10b1fd45819d8b9e3628fd18fb9532726381b5; tests 7c74bc5d4249708b3fd8a602f1d5e60744990f94 / d6b6f848e03ae4894fb70dc55ed9129de9a3cd84.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: completed startup recovery prerequisite for lifecycle API (FOCUSED LOCAL VALIDATION PASS)
 
 - Runtime activation status, activate and rollback API operations now require an injected controller and a successful startup recovery result (`active`, `rolled_back` or `deactivated`).
