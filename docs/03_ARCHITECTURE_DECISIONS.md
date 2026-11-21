@@ -4218,6 +4218,6 @@ Desktop retains the original User prompt in memory so later approved Operations 
 
 **Rationale:** The server-owned review session prevents a client from substituting package metadata, fresh revalidation detects candidate drift, and single-use expiry limits replay. Keeping the installer out of this batch ensures that approval cannot accidentally trigger acquisition before the v2 installer lifecycle is accepted.
 
-**Consequences:** Batch 04 implements the consent domain/store, authenticated API, lazy trusted candidate provider and Desktop review UI. Because the packaged acquisition configuration remains empty and replay state is not provisioned, production candidate review currently fails closed. Local validation and packaged release acceptance remain pending; Native Inference / Phase 25.7 stays OPEN / NOT ACCEPTED.
+**Consequences:** Batch 04 implements the consent domain/store, authenticated API, lazy trusted candidate provider and Desktop review UI. Because the packaged acquisition configuration remains empty, the signed-bundle `MYAGENT_APP_VERSION` handoff is not yet exercised in a release build, and replay state is not provisioned, production candidate review currently fails closed. Local validation and packaged release acceptance remain pending; Native Inference / Phase 25.7 stays OPEN / NOT ACCEPTED.
 
 **Contracts:** `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`, `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`.
