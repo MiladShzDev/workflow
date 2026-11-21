@@ -1,10 +1,10 @@
-### Batch 06 — explicit release activation composition (SOURCE COMMITTED; VALIDATION PENDING)
+### Batch 06 — explicit release activation composition (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a release composition builder and main.py hook that connect the consent provider's exact trusted-candidate lookup to the installed-closure resolver and transactional activation manager.
 - Composition uses the same ManagedRuntimeRegistry instance for resolver and manager, and requires the provider's validated app-state storage plus existing replay checkpoint. It does not fetch a manifest or provision replay state during startup composition.
 - Release bootstrap must supply the exact host PlatformTarget and bounded non-shell health/capability callbacks before lifespan startup. Missing callbacks/configuration, unsafe storage, late configuration or controller replacement fail closed.
 - Ordinary Backend startup remains activation-disabled. No default CLI flags/probes or accelerator capability mappings are invented; ADR-066 app-bundle inference routing remains separate.
-- Source commits and validation commands: docs/history/VALIDATION_LOG.md. Local validation is pending.
+- User-reported focused validation: **56 tests + 11 subtests passed in 0.79s**, targeted compileall completed without errors, and targeted Ruff returned **All checks passed!** Exact commands and source commits: docs/history/VALIDATION_LOG.md.
 
 ### Batch 06 — trusted candidate lookup bridge (FOCUSED LOCAL VALIDATION PASS)
 
