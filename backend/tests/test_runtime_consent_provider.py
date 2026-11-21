@@ -11,22 +11,28 @@ from agent.inference.runtime_consent_provider import (
 class RuntimeConsentCandidateProviderTests(unittest.TestCase):
     def test_empty_release_config_fails_closed_without_network_or_state_creation(self):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
-        with patch.dict("os.environ", {"MYAGENT_RUNTIME_ACQUISITION_CONFIG": "{}"}, clear=False):
-            with self.assertRaises(RuntimeConsentCandidateProviderError):
-                asyncio.run(provider.list_reviews())
+        with (
+            patch.dict("os.environ", {"MYAGENT_RUNTIME_ACQUISITION_CONFIG": "{}"}, clear=False),
+            self.assertRaises(RuntimeConsentCandidateProviderError),
+        ):
+            asyncio.run(provider.list_reviews())
 
     def test_missing_release_config_fails_closed(self):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
-        with patch.dict("os.environ", {}, clear=True):
-            with self.assertRaises(RuntimeConsentCandidateProviderError):
-                asyncio.run(provider.list_reviews())
+        with (
+            patch.dict("os.environ", {}, clear=True),
+            self.assertRaises(RuntimeConsentCandidateProviderError),
+        ):
+            asyncio.run(provider.list_reviews())
 
     def test_duplicate_keys_in_release_config_are_rejected(self):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
         raw = '{"schema_version":1,"schema_version":1}'
-        with patch.dict("os.environ", {"MYAGENT_RUNTIME_ACQUISITION_CONFIG": raw}, clear=False):
-            with self.assertRaises(RuntimeConsentCandidateProviderError):
-                asyncio.run(provider.list_reviews())
+        with (
+            patch.dict("os.environ", {"MYAGENT_RUNTIME_ACQUISITION_CONFIG": raw}, clear=False),
+            self.assertRaises(RuntimeConsentCandidateProviderError),
+        ):
+            asyncio.run(provider.list_reviews())
 
     def test_missing_release_bundle_version_fails_closed(self):
         provider = RuntimeConsentCandidateProvider(app_version=None)
