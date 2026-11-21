@@ -1,10 +1,13 @@
-## 2026-11-21 — Batch 06 probe callback Ruff correction (second follow-up)
+## 2026-11-21 — Batch 06 probe callback validation (FOCUSED LOCAL VALIDATION PASS)
 
-The subsequent targeted Ruff run exposed that the prior export edit had left the lowercase helper in its original position and appended a duplicate. Corrected `backend/agent/inference/__init__.py` by deduplicating `__all__` and placing the single lowercase helper after all uppercase exports.
+**Status: PASS — focused slice only.** Developer-reported local evidence:
+- pytest: **42 passed, 2 subtests passed in 3.84s**.
+- Targeted compileall: completed without errors.
+- Targeted Ruff: **All checks passed!** on the corrected source state.
 
-Correction commit: `9a73acb0d2733c2d6e8da98470134f1db91a3638`.
+The final Ruff rerun was performed against the targeted runtime probe/activation files and their regression tests. The last finding was a duplicated and incorrectly ordered `runtime_probe_record_identity` entry in `backend/agent/inference/__init__.py`; `__all__` was deduplicated and correctly sorted in commit `9a73acb0d2733c2d6e8da98470134f1db91a3638`. The validation log records the earlier failed attempts below as history; they are superseded by this successful rerun.
 
-**Status: PENDING.** Ruff must be rerun against this exact source state. No PASS is claimed for Ruff yet.
+This is a focused callback/activation validation result only. It does **not** establish full Batch 06 completion, production runtime-probe policy provisioning, Windows process-tree supervision, packaged activation acceptance, or real inference routing.
 
 ## 2026-11-21 — Batch 06 probe callback Ruff follow-up
 
