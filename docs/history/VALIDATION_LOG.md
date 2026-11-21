@@ -3,7 +3,8 @@
 - Added `backend/agent/inference/model_runtime_compatibility.py`, `backend/tests/test_model_runtime_compatibility.py`, and exports from `backend/agent/inference/__init__.py`.
 - Contract: `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`; ADR-093.
 - Focused regression suite currently contains **20 test cases**.
-- **Validation status: PENDING. No PASS is claimed.** Run from `backend/`:
+- **Developer validation evidence received (2026-11-20):** focused unit tests **20/20 PASS**; adjacent regression tests **46/46 PASS**; `compileall` completed without errors. Ruff initially reported two auto-fixable findings (`UP035` and `F401`); both fixes are now committed as `40c30c47b53732aa0488d8174a14e1529bf2df2e` and `4da51e71267a005dd7b99199def0f900f8363028`. Ruff must be rerun against the corrected `main` source before final acceptance.
+- **Validation status: PENDING (Ruff rerun required).** Run from `backend/`:
 
 ```bash
 .venv/bin/python -m unittest tests.test_model_runtime_compatibility -v
