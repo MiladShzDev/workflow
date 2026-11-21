@@ -1,5 +1,6 @@
 import hashlib
 import io
+import json
 import tempfile
 import threading
 import unittest
@@ -324,7 +325,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             if (path / ".myagent-runtime-install-owner").is_file()
         )
         payload = json.loads(
-            (package_dir / ".myagent-runtime-install-owner").read_text().split("\\n", 1)[1]
+            (package_dir / ".myagent-runtime-install-owner").read_text().split("\n", 1)[1]
         )
         owned_record = RuntimeRecord.from_dict(payload)
         conflict = RuntimeRecord(
