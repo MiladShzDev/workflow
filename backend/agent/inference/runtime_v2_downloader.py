@@ -202,6 +202,8 @@ class RuntimeV2ResumableDownloader:
                             output.write(chunk)
                             if checkpoint is not None:
                                 checkpoint()
+                        if received == package.archive.size_bytes and response.read(1):
+                            raise RuntimeV2DownloadError("runtime_download_size_limit")
                         output.flush()
                         os.fsync(output.fileno())
                 except Exception:
