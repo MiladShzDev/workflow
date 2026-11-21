@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from agent.inference.runtime_manifest_contract import (
     RuntimeContractPackage,
-    RuntimeManifestContract,
     RuntimeDependency,
+    RuntimeManifestContract,
 )
 
 
