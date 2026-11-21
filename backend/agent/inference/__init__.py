@@ -74,6 +74,12 @@ from agent.inference.runtime_packages import (
     RuntimePackage,
     RuntimePackageManifest,
 )
+from agent.inference.runtime_probe_callbacks import (
+    RuntimeProbeCallbacks,
+    RuntimeProbePolicy,
+    RuntimeProbePolicyError,
+    runtime_probe_record_identity,
+)
 from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
     ManagedRuntimeRegistryError,
@@ -133,6 +139,10 @@ __all__ = [
     "RuntimeManifestVerificationError",
     "RuntimePackage",
     "RuntimePackageManifest",
+    "RuntimeProbeCallbacks",
+    "RuntimeProbePolicy",
+    "RuntimeProbePolicyError",
+    "runtime_probe_record_identity",
     "RuntimeRecord",
     "RuntimeRegistry",
     "RuntimeResolution",
