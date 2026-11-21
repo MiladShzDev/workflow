@@ -102,3 +102,7 @@ Safety boundary and release blocker:
 - Batch 04 is CLOSED for its candidate-consent workflow scope. Packaged candidate discovery remains fail-closed until release-owned trust configuration and an existing replay checkpoint are provisioned. Download/install/activation/health-check/rollback and Native Inference / Phase 25.7 acceptance remain outside this batch and OPEN.
 
 Normative API details: `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`; decision: ADR-095.
+
+### Batch 06 — trusted activation candidate lookup validation
+
+The consent provider now exposes exact current trusted-catalog candidate resolution for the activation-controller boundary, sharing manifest verification and catalog resolution with consent review. It requires release-owned configuration and the existing replay checkpoint, and fails closed if either is unavailable. Focused user-reported local validation: 41 tests, 11 subtests, compileall and Ruff passed. Production release composition, bounded non-shell health/capability probes, packaged acceptance and inference integration remain open.
