@@ -4,7 +4,7 @@
 - Candidate lookup reuses the consent provider's current release configuration, existing replay checkpoint and signed-manifest/catalog verification path; it requires an exact runtime/version and complete review metadata. Missing configuration/checkpoint and unavailable candidates fail closed.
 - Factored current trusted-catalog loading for review and activation lookup. No startup network activity, replay provisioning, runtime activation, executable probing or inference routing was enabled.
 - Added focused tests for exact candidate selection, absent candidates, invalid identity and missing release configuration.
-- Commits: implementation `6ca496acbac1372afe73b11d0a28d58e56709c5f`; tests `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
+- Commits: implementation `6ca496acbac1372afe73b11d0a28d58e56709c5f`; Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`; tests `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
 - Focused Backend pytest, compileall and Ruff are pending; see `docs/history/VALIDATION_LOG.md`.
 
 ---
