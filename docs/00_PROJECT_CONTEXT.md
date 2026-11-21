@@ -1,10 +1,18 @@
-## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 04: User Consent & Approval Workflow (CLOSED; ANALYZER DEBT ACCEPTED)
+
+- Implemented candidate-bound Approve/Decline/Defer decisions through authenticated review/decision APIs and an explicit Desktop review flow, including separate update approval.
+- Review sessions and approvals are short-lived; approval consumption is one-time and bound to the exact verified candidate and installed-version baseline. Candidate drift fails closed.
+- User-reported local validation: Backend **142/142 tests PASS**, compileall PASS, Ruff PASS; Desktop service tests **83/83 PASS**, formatter verification **0 changed files**, macOS Runner **10/10 PASS**.
+- Scoped Flutter analyzer exited 1 with **2 unused-field warnings** and **49 info lints**. This known analyzer debt is accepted for Batch 04 and is not represented as analyzer PASS.
+- Consent only: no runtime download/install/activation/health-check/rollback is enabled. Packaged candidate review remains fail-closed until release trust configuration and the existing replay checkpoint are provisioned. See ADR-095, the UMRMP contract and Validation Log.
+
+## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (VALIDATED)
 
 - Added a read-only `TrustedRuntimeCatalogResolver` that accepts only signature/freshness/replay-verified Manifest v2 objects.
 - Filters by exact OS/architecture/backend/ABI, app version and explicit capabilities; pins exact package versions and resolves required dependencies in dependency-first order; every dependency must also satisfy app-version and capability requirements.
 - Candidate fingerprint binds signed manifest identity and all package security metadata, including digest/size, entrypoint, resources, dependencies, license and provenance. Incomplete metadata is not review-ready.
 - Dependency failures are explicit and fail closed. No API/Desktop/startup/download/install/activation/inference wiring is added.
-- See ADR-094, `docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`. Local validation is pending.
+- See ADR-094 and `docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md`. User-reported local validation: 44/44 focused tests PASS, compileall PASS and Ruff PASS. Evidence: `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility (VALIDATED)
 
