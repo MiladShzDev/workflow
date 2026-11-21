@@ -2,6 +2,8 @@
 
 **Status:** Activation primitive and fail-closed API/Desktop integration source committed on `main`; earlier focused integration validation PASS (Backend 44 tests + 11 subtests, compileall, Ruff; Desktop 89 tests and scoped analyzer with 39 info-only lints). The reusable controller and exact-closure composition are source-committed; its focused tests (29 tests + 11 subtests), compileall and targeted Ruff all pass (user-reported). Release-owned trusted-candidate lookup, bounded probe adapters and packaged runtime acceptance remain explicit gates.
 
+**Concurrency amendment — 2026-11-21 (SOURCE COMMITTED; LOCAL VALIDATION PENDING):** `RuntimeActivationController` serializes status, activation, rollback and recovery. Status acquires the controller lock and the manager transaction lock while reading the registry inventory, active identity, rollback snapshot availability and recovery marker. This makes the public status response a consistent lifecycle snapshot rather than a mixture of pre-/post-commit state. A focused threaded regression verifies that status blocks while the activation transaction lock is held. Source commits: `efe64095e3cd9b7726bcce35f41e7273c91fd38d`, `606c27243e92baec4d1c919de16c3ef5fd153dd8`. Local pytest/compileall/Ruff validation is pending; see Validation Log.
+
 ## Scope
 
 Batch 06 owns the transition from a verified inactive ManagedRuntimeRegistry dependency closure to an active runtime pointer:
