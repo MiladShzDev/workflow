@@ -16,7 +16,6 @@ from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentDecisionStore,
-    RuntimeConsentIdentity,
     RuntimeConsentReview,
     RuntimeConsentWorkflowError,
 )
