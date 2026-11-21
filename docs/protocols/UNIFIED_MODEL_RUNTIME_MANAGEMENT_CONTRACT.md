@@ -2,7 +2,7 @@
 
 Managed runtime registry mutations and activation lifecycle transactions now share an application-state-root advisory file lock. This prevents cooperating Backend processes from racing registry read-modify-write operations against active-pointer publication, rollback or recovery. The lock is reentrant within a thread; read-only registry construction/listing does not create its lock file. Symlinked, non-regular and multiply-linked lock files fail closed. The lock is advisory and does not constrain external writers that do not use MYAGENT's registry implementation.
 
-Source commits: `6931f6c2fafdf833b0d61002d1a061ac3ac6373c`, `93439eeef42a959e8448d780d5ff14c035175e34`, `7d6b4468c702adeafa4f32104e12183154b0596f`, `df8830070a2e83cd3bad349214dc933cb85f870a`, tests `1f3f62659edf203377caf44b399d5a37132a98d8` and `73be612604a73d4bacfd300a1fdde533706f616a`. Local pytest, compileall and Ruff validation are pending.
+Source commits: `6931f6c2fafdf833b0d61002d1a061ac3ac6373c`, `1a09933f02abf293ddda79a7e88d9ecafa2d352b`, `b3be69ffc521a1b514ceb1fc4fa1625b8b24f345`, `06bc132d2283f339a26857476d8c62da3d8b880e`, `93439eeef42a959e8448d780d5ff14c035175e34`, `d72f83d37a89b2fae66e6f811f87161de4372daf`, `7d6b4468c702adeafa4f32104e12183154b0596f`, `df8830070a2e83cd3bad349214dc933cb85f870a`, tests `1f3f62659edf203377caf44b399d5a37132a98d8` and `73be612604a73d4bacfd300a1fdde533706f616a`. Local pytest, compileall and Ruff validation are pending.
 
 ## Batch 06 — bounded capability evidence validation (FOCUSED LOCAL VALIDATION PASS)
 
