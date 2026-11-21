@@ -1,3 +1,13 @@
+## 2026-11-21 — Batch 06: Managed activation versus bundled inference routing boundary (VALIDATION PENDING)
+
+**Scope:** Added a regression proving that when the signed macOS app-bundle path is configured, `build_runtime_registry()` selects only the bundled `llama-cli` even if both an explicit executable override and a managed `active-runtime.json` point to a different executable. This protects ADR-066: managed activation state must not override the packaged engine in a Desktop-launched app. The unbundled development path retains the existing managed-pointer behavior covered by the adjacent bootstrap test.
+
+**Source commit:** `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`.
+
+**Validation status:** PENDING. No local pytest, compileall or Ruff result is claimed for this change.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: Serialize Activation Controller Lifecycle Snapshots (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** Serialized controller activation, rollback, recovery and status reads with a controller lock; status additionally takes the activation manager's transaction lock so registry inventory, active identity, rollback availability and recovery status are observed as one consistent snapshot. Added a concurrency regression that holds the manager lock and verifies status waits until the transaction boundary is released.
