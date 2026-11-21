@@ -58,7 +58,14 @@ from agent.inference.runtime_packages import (
     RuntimePackage,
     RuntimePackageManifest,
 )
-from agent.inference.runtime_consent_workflow import (\n    RuntimeConsentDecision,\n    RuntimeConsentDecisionStore,\n    RuntimeConsentIdentity,\n    RuntimeConsentReview,\n    RuntimeConsentWorkflowError,\n)\nfrom agent.inference.runtime_registry import (
+from agent.inference.runtime_consent_workflow import (
+    RuntimeConsentDecision,
+    RuntimeConsentDecisionStore,
+    RuntimeConsentIdentity,
+    RuntimeConsentReview,
+    RuntimeConsentWorkflowError,
+)
+from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
     ManagedRuntimeRegistryError,
     RuntimeRecord,
@@ -99,6 +106,11 @@ __all__ = [
     "RuntimeCompatibilityRejection",
     "RuntimeCompatibilityResolution",
     "RuntimeCompatibilityResolver",
+    "RuntimeConsentDecision",
+    "RuntimeConsentDecisionStore",
+    "RuntimeConsentIdentity",
+    "RuntimeConsentReview",
+    "RuntimeConsentWorkflowError",
     "RuntimeManifestError",
     "RuntimeManifestReplayStoreError",
     "RuntimeManifestSignatureVerifier",
