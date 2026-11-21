@@ -4,6 +4,20 @@ from agent.inference.gguf_parser import GGUFMetadata, GGUFMetadataParser, GGUFPa
 from agent.inference.gguf_planning import GGUFPlanningResult, GGUFPlanningService
 from agent.inference.inspector import ModelInspector
 from agent.inference.llama_cpp_adapter import LlamaCppCliAdapter, RuntimeAdapterError
+from agent.inference.model_runtime_compatibility import (
+    CapabilityRequirement,
+    CompatibilityStatus,
+    ModelCapabilityRequirements,
+    ModelRuntimeCompatibilityError,
+    ModelRuntimeInspection,
+    ModelRuntimeInspector,
+    ModelTask,
+    RuntimeCapabilityProfile,
+    RuntimeCompatibilityRejection,
+    RuntimeCompatibilityResolution,
+    RuntimeCompatibilityResolver,
+    UnsupportedModelState,
+)
 from agent.inference.models import (
     ModelFormat,
     ModelInspection,
@@ -45,6 +59,8 @@ from agent.inference.runtime_registry import (
 from agent.inference.system_profiler import SystemProfiler
 
 __all__ = [
+    "CapabilityRequirement",
+    "CompatibilityStatus",
     "DurableManifestReplayStore",
     "GGUFMetadata",
     "GGUFMetadataParser",
@@ -55,14 +71,23 @@ __all__ = [
     "ManagedRuntimeRegistry",
     "ManagedRuntimeRegistryError",
     "ManifestReplayState",
+    "ModelCapabilityRequirements",
     "ModelFormat",
     "ModelInspection",
     "ModelInspector",
+    "ModelRuntimeCompatibilityError",
+    "ModelRuntimeInspection",
+    "ModelRuntimeInspector",
+    "ModelTask",
     "PlatformCapabilityDetector",
     "PlatformTarget",
     "ResourceEstimate",
     "ResourcePlanner",
     "RuntimeAdapterError",
+    "RuntimeCapabilityProfile",
+    "RuntimeCompatibilityRejection",
+    "RuntimeCompatibilityResolution",
+    "RuntimeCompatibilityResolver",
     "RuntimeManifestError",
     "RuntimeManifestReplayStoreError",
     "RuntimeManifestSignatureVerifier",
@@ -79,5 +104,6 @@ __all__ = [
     "TrustedRuntimePackageManifest",
     "TrustedRuntimePackageManifestError",
     "TrustedRuntimePackageManifestLoader",
+    "UnsupportedModelState",
     "VerifiedRuntimeManifest",
 ]
