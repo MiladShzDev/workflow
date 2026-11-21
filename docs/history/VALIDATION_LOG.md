@@ -1,3 +1,16 @@
+## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (VALIDATION PENDING)
+
+- Source commits: catalog resolver `678706c1a9e045c0dbef2cf1e71ae4b968c19c22`; focused tests `adadc0ae3f2dfd78c0745e6e8049ea626cc55d2e`; test fixture correction `9afab3e248aa3989891a14ffc2d8fe9034859891`; package exports `c80d5fd09317d00822b113e3fc3ad698de7cc6bf`; catalog contract `38e67561d3b5454fc1a9a7efdb621622605d281f`.
+- Added exact-target/app-version/capability filtering over trust-verified Manifest v2, exact package-version pinning, required dependency closure, deterministic SHA-256 candidate fingerprints and signed license/source/provenance completeness reporting.
+- Tests cover exact closure ordering, target/capability exclusion, missing dependency rejection, stable fingerprint, manifest-digest binding, incomplete review metadata and invalid resolver inputs.
+- From `backend/`, pending commands:
+  - `.venv/bin/python -m unittest tests.test_runtime_catalog tests.test_runtime_manifest_v2_dependencies tests.test_runtime_manifest_contract tests.test_runtime_manifest_v2_loader -v`
+  - `.venv/bin/python -m compileall -q agent/inference/runtime_catalog.py tests/test_runtime_catalog.py agent/inference/__init__.py agent/inference/runtime_manifest_contract.py agent/inference/runtime_manifest_v2_dependencies.py agent/inference/runtime_manifest_v2_loader.py`
+  - `.venv/bin/ruff check agent/inference/runtime_catalog.py tests/test_runtime_catalog.py agent/inference/__init__.py`
+- **Status: PENDING.** No local validation has been run by the assistant. Do not treat source commits or CI as local validation evidence. Runtime acquisition, production trust configuration, consent, install, activation, rollback and packaged E2E remain outside Batch 03.
+
+---
+
 ## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility (VALIDATED)
 
 - Added `backend/agent/inference/model_runtime_compatibility.py`, `backend/tests/test_model_runtime_compatibility.py`, and exports from `backend/agent/inference/__init__.py`.
