@@ -5,6 +5,7 @@
 - Backend app state now initializes recovery status explicitly as `not_configured`.
 - Added API regressions covering all three lifecycle endpoints and nonterminal/missing recovery states.
 - Local pytest, compileall and Ruff validation are pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+- Source commits: API gate `df185f78bb75cd883e89fe2b51b7b0abde926ba6`, Backend initialization `f15af7e36cfd212cd7f5e638279adca89d26df7f`, API tests `2ffbf99fa673679d87480f0f15cf2f70af068678` and `376b0c4c6be0ac0d25351f5f72a89c1684879260`, terminal-state validation `421707ba85465a22ba7aba5ba06d65f7898d693f`.
 
 ---
 
