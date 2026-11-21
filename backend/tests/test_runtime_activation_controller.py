@@ -23,11 +23,11 @@ class RuntimeActivationControllerTests(unittest.TestCase):
         self.runtime_root = self.state / "runtimes"
         self.runtime_root.mkdir(mode=0o700)
         self.target = PlatformTarget("darwin", "arm64", "cpu", "generic")
-        self.registry = ManagedRuntimeRegistry(self.state)
         self.manager = RuntimeActivationManager(
             app_state_root=self.state,
             runtime_root=self.runtime_root,
         )
+        self.registry = self.manager.registry
         self.records = (
             self._record("llama.cpp-common", "1.0.0", "common", "a" * 64),
             self._record("llama.cpp-cli", "2.0.0", "cli", "b" * 64),
@@ -58,7 +58,6 @@ class RuntimeActivationControllerTests(unittest.TestCase):
         )
         self.controller = RuntimeActivationController(
             manager=self.manager,
-            registry=self.registry,
             target=self.target,
             primary_runtime_id="llama.cpp-cli",
             closure_resolver=self.resolver,
