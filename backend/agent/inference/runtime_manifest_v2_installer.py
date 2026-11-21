@@ -260,9 +260,9 @@ class RuntimeManifestV2Installer:
                     raise
                 emit("staging", index, len(archives), package)
 
+            emit("installing", 0, len(staged))
             with managed_runtime_file_lock(self.app_state_root):
                 try:
-                    emit("installing", 0, len(staged))
                     for package, source_dir, _entrypoint in staged:
                         final_dir = self.runtime_root / helper._version_dir(package)
                         if source_dir != final_dir:
@@ -307,14 +307,15 @@ class RuntimeManifestV2Installer:
                             published_records.append(expected)
                     if to_register:
                         registry.register_many(to_register)
-                    with suppress(Exception):
-                        emit("complete", len(staged), len(staged))
-                    return tuple(published_records)
+                    published_result = tuple(published_records)
 
                 except Exception:
                     self._cleanup([], committed)
                     committed.clear()
                     raise
+            with suppress(Exception):
+                emit("complete", len(staged), len(staged))
+            return published_result
         except RuntimeV2InstallError:
             self._cleanup(staging_paths, committed)
             raise
