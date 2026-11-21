@@ -1,3 +1,14 @@
+## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a resumable v2 runtime artifact downloader using allowlisted HTTPS, strict Range/Content-Range validation, candidate-bound partial metadata, exact size/SHA-256 verification and atomic publication.
+- Added v2 install-only orchestration: exact signed-candidate revalidation, required dependency-first closure download, independent artifact verification, secure bounded ZIP/TAR.GZ extraction, immutable package directories and atomic inactive registry publication.
+- Added `ManagedRuntimeRegistry.register_many` for all-or-nothing dependency closure inventory publication.
+- A valid Approve decision now automatically consumes the exact one-time approval after fresh manifest/replay/candidate checks and starts installation. Decline/Defer remain non-installing.
+- Desktop handles the installed-but-inactive result. Activation, executable health-check, active pointer, model loading and inference enablement remain Batch 06 scope.
+- Contracts: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`, `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`, `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`; ADR-096.
+- Source commits: downloader `1e6ffb2fbfeb0459a4eed074ad9e2192494105b0`; installer `4b0f29b16669a4608a0e53a1c2d74a11a43217d8`; registry `87d24f55bbe8cf79da54666559ebbf08c9e23f37`; API/provider `078a4014fd16e520e3cde3c5ecf115537511fb7d`; Desktop service/screen `c93e756f2207e1a8bd18828c87b8166941182844`, `dcf2c2a1639c6f44d5ded2288c2eba6f43fa582d`.
+- Validation remains **PENDING** until developer-local Backend/Flutter/Xcode commands are executed. Production acquisition also remains fail-closed pending release trust config and replay checkpoint provisioning.
+
 ## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (VALIDATED)
 
 - Added a pure Backend resolver over already trust-verified Runtime Manifest v2 objects. It filters exact OS/architecture/backend/ABI targets, minimum app version and explicit capabilities.
