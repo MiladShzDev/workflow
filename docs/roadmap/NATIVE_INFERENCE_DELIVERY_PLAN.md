@@ -137,3 +137,10 @@ Next slice: inspect and integrate the application-owned replay-state lifecycle w
 - The refreshed package object is used for the download rather than the pre-consent package object.
 - Regression tests cover changed manifest and failed refresh; tests have not been run by the assistant.
 - **Still blocked:** wire the callback to the actual release-configured fetcher/loader/replay store, connect Flutter consent to an update operation, establish production trust config and app-state lifecycle, and validate real executable health checks. No acquisition enabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-11-21 — UMRMP Batch 04 consent implementation status
+
+The candidate-bound consent contract now has a concrete authenticated UMRMP v2 API and Desktop UI. Review sessions are server-owned, short-lived and single-decision; the Backend re-fetches/re-verifies the signed manifest and compares the full candidate review, including the active installed-version baseline, before recording Approve/Decline/Defer. Approvals expire after 15 minutes and can be consumed once for the exact candidate and prior installed version. Updates require a separate confirmation dialog. This is consent-only: no v2 download/install/activation/health-check/rollback path is connected.
+
+The macOS AppDelegate passes the signed bundle's `CFBundleShortVersionString` as `MYAGENT_APP_VERSION` and passes only the validated bundled acquisition config. The checked-in config remains `{}`; the canonical replay checkpoint is not provisioned by this batch. Therefore real candidate review still fails closed. Backend/Flutter/Xcode local validation and production release trust review remain pending. Native Inference / Phase 25.7 stay OPEN / NOT ACCEPTED.
