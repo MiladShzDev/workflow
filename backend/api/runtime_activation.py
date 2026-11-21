@@ -93,7 +93,11 @@ def _active_runtime(value):
 async def get_runtime_activation_status(request: Request):
     result = await _invoke(_controller(request), "status")
     if (
-        set(result) != {"active_runtime", "rollback_available", "recovery_status"}
+        set(result) != {
+            "active_runtime", "installed_runtimes", "rollback_available", "recovery_status"
+        }
+        or not isinstance(result.get("installed_runtimes"), (list, tuple))
+        or len(result["installed_runtimes"]) > 256
         or type(result.get("rollback_available")) is not bool
         or result.get("recovery_status") not in {"active", "rolled_back", "deactivated", "not_run"}
     ):
@@ -101,8 +105,34 @@ async def get_runtime_activation_status(request: Request):
             status_code=503,
             detail={"code": "RUNTIME_ACTIVATION_RESPONSE_INVALID"},
         )
+    installed: list[dict[str, str]] = []
+    identities: set[tuple[str, str]] = set()
+    for item in result["installed_runtimes"]:
+        if (
+            not isinstance(item, Mapping)
+            or set(item) != {"runtime_id", "version"}
+            or not isinstance(item.get("runtime_id"), str)
+            or not item["runtime_id"]
+            or len(item["runtime_id"]) > 128
+            or not isinstance(item.get("version"), str)
+            or not item["version"]
+            or len(item["version"]) > 128
+        ):
+            raise HTTPException(
+                status_code=503,
+                detail={"code": "RUNTIME_ACTIVATION_RESPONSE_INVALID"},
+            )
+        identity = (item["runtime_id"], item["version"])
+        if identity in identities:
+            raise HTTPException(
+                status_code=503,
+                detail={"code": "RUNTIME_ACTIVATION_RESPONSE_INVALID"},
+            )
+        identities.add(identity)
+        installed.append({"runtime_id": identity[0], "version": identity[1]})
     return {
         "active_runtime": _active_runtime(result["active_runtime"]),
+        "installed_runtimes": installed,
         "rollback_available": result["rollback_available"],
         "recovery_status": result["recovery_status"],
     }
