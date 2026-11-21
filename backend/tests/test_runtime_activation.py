@@ -95,6 +95,47 @@ class RuntimeActivationManagerTests(unittest.TestCase):
             )
         self.assertFalse((self.runtime_root / "active-runtime.json").exists())
 
+    def test_oversized_capability_probe_result_fails_before_pointer_commit(self) -> None:
+        with self.assertRaisesRegex(
+            RuntimeActivationError, "runtime_capability_probe_invalid"
+        ):
+            self.manager.activate(
+                records=(self.v1,),
+                required_capabilities={},
+                health_check=self._health,
+                capability_probe=lambda _path: {
+                    f"capability-{index}" for index in range(65)
+                },
+            )
+        self.assertFalse((self.runtime_root / "active-runtime.json").exists())
+        self.assertFalse(
+            self.registry.get("llama.cpp-cli", "1.0.0", self.target).active
+        )
+
+    def test_malformed_capability_probe_identifier_fails_closed(self) -> None:
+        with self.assertRaisesRegex(
+            RuntimeActivationError, "runtime_capability_probe_invalid"
+        ):
+            self.manager.activate(
+                records=(self.v1,),
+                required_capabilities={},
+                health_check=self._health,
+                capability_probe=lambda _path: {"valid-capability", "../escape"},
+            )
+        self.assertFalse((self.runtime_root / "active-runtime.json").exists())
+
+    def test_malformed_required_capability_identifier_fails_closed(self) -> None:
+        with self.assertRaisesRegex(
+            RuntimeActivationError, "runtime_capability_requirements_invalid"
+        ):
+            self.manager.activate(
+                records=(self.v1,),
+                required_capabilities={"llama.cpp-cli": ("../escape",)},
+                health_check=self._health,
+                capability_probe=self._capabilities,
+            )
+        self.assertFalse((self.runtime_root / "active-runtime.json").exists())
+
     def test_rollback_restores_previous_known_good_version(self) -> None:
         self._activate(self.v1)
         self._activate(self.v2)
