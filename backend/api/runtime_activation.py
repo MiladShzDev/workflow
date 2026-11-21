@@ -110,7 +110,7 @@ async def get_runtime_activation_status(request: Request):
         or len(result["installed_runtimes"]) > 256
         or type(result.get("rollback_available")) is not bool
         or not isinstance(result.get("recovery_status"), str)
-        or result["recovery_status"] not in {"active", "rolled_back", "deactivated", "not_run"}
+        or result["recovery_status"] not in {"active", "rolled_back", "deactivated"}
     ):
         raise HTTPException(
             status_code=503,
