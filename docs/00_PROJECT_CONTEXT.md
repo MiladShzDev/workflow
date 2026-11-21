@@ -1,7 +1,7 @@
 ## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added a read-only `TrustedRuntimeCatalogResolver` that accepts only signature/freshness/replay-verified Manifest v2 objects.
-- Filters by exact OS/architecture/backend/ABI, app version and explicit capabilities; pins exact package versions and resolves required dependencies in dependency-first order.
+- Filters by exact OS/architecture/backend/ABI, app version and explicit capabilities; pins exact package versions and resolves required dependencies in dependency-first order; every dependency must also satisfy app-version and capability requirements.
 - Candidate fingerprint binds signed manifest identity and all package security metadata, including digest/size, entrypoint, resources, dependencies, license and provenance. Incomplete metadata is not review-ready.
 - Dependency failures are explicit and fail closed. No API/Desktop/startup/download/install/activation/inference wiring is added.
 - See ADR-094, `docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`. Local validation is pending.
