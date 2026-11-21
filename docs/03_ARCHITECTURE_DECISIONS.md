@@ -4213,7 +4213,7 @@ Desktop retains the original User prompt in memory so later approved Operations 
 3. Issue random, bounded, 15-minute server-owned review sessions. Desktop submits only the review ID, decision action and strict explicit-update flag. Package URLs, digests, paths and trust data are never accepted from the client.
 4. Re-fetch, re-verify and re-resolve the candidate before recording every decision. Exact identity equality covers manifest sequence/digest, candidate fingerprint, runtime ID/version and full OS/architecture/backend/ABI target. Drift or candidate removal requires a new review.
 5. Persist decisions atomically in a private journal under the existing app-state root. Approval expires after 15 minutes and is consumable once for the exact identity. Decline and Defer never create approval. No decision authorizes startup acquisition.
-6. Require a separate confirmation dialog and `explicit_update_approval=true` when an active managed runtime version would be replaced.
+6. Require a separate confirmation dialog and `explicit_update_approval=true` when an active managed runtime version would be replaced. Bind the decision to the exact previous installed version and require that same baseline at one-time consumption.
 7. Keep download, installation, health check, activation and rollback disconnected. Consent API responses must explicitly report no acquisition side effects.
 
 **Rationale:** The server-owned review session prevents a client from substituting package metadata, fresh revalidation detects candidate drift, and single-use expiry limits replay. Keeping the installer out of this batch ensures that approval cannot accidentally trigger acquisition before the v2 installer lifecycle is accepted.
