@@ -1,3 +1,14 @@
+## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added registry-backed `RuntimeActivationManager` for complete installed dependency closures.
+- Activation validates contained package/entrypoint paths and requires health plus capability probes before writing the active pointer.
+- Added durable last-known-good pointer snapshot, atomic pointer replacement, registry active-flag reconciliation, explicit rollback and explicit recovery from corrupt/unhealthy/mismatched pointer state.
+- Added focused tests for activation, capability mismatch, health failure, rollback, unhealthy-current recovery and corrupt-pointer recovery.
+- Production probe composition, activation API/Desktop wiring, startup recovery invocation, packaged validation and real inference smoke test remain open. Local validation is PENDING.
+- Contract: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; ADR-097.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (FOCUSED AUTOMATED VALIDATION PASS; PACKAGED ACCEPTANCE PENDING)
 
 - Implemented resumable candidate-bound HTTPS download, exact size/SHA-256 verification, secure bounded archive extraction, dependency-first installation, immutable version directories and atomic inactive registry publication.
