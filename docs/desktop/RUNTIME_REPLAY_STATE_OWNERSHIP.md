@@ -1,3 +1,11 @@
+## 2026-11-21 — Current UMRMP replay-state integration status (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+This section supersedes the older 2026-10-23 statements below that say the packaged launcher, app-state handoff, or consent workflow do not exist. Current source now has a macOS BackendSupervisor/AppDelegate handoff; AppDelegate passes the app-state root, managed runtime root, signed-bundle `MYAGENT_APP_VERSION`, and only a validated app-bundled `MYAGENT_RUNTIME_ACQUISITION_CONFIG`. The checked-in acquisition resource remains `{}`, so no production trust configuration is supplied.
+
+The UMRMP v2 `RuntimeConsentCandidateProvider` opens the canonical `runtime-security/runtime-manifest-replay.json` checkpoint only after explicit review/decision requests. It reuses one replay coordinator per Backend process, never provisions replay state, and fails closed if the checkpoint or release configuration is unavailable. The authenticated candidate-bound review/consent API and Desktop UI are implemented; no decision triggers download/install/activation. Windows lifecycle support, local macOS/Flutter validation, production trust values and replay-state provisioning remain open. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Source-audit correction: macOS supervisor/root handoff exists
 
 **Current status: source implemented for macOS; validation and cross-platform integration pending.** This correction supersedes older statements later in this file that claim no repository-owned backend process launcher or application-support handoff exists.
