@@ -1,12 +1,14 @@
-## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (SOURCE FIXES COMMITTED; REVALIDATION PENDING)
 
 - Added registry-backed `RuntimeActivationManager` for complete installed dependency closures.
 - Activation validates contained package/entrypoint paths and requires health plus capability probes before writing the active pointer.
 - Added durable last-known-good pointer snapshot, atomic pointer replacement, registry active-flag reconciliation, explicit rollback and explicit recovery from corrupt/unhealthy/mismatched pointer state.
 - Added focused tests for activation, capability mismatch, health failure, rollback, unhealthy-current recovery and corrupt-pointer recovery.
-- Production probe composition, activation API/Desktop wiring, startup recovery invocation, packaged validation and real inference smoke test remain open. Local validation is PENDING.
-- Source commits: manager `7a17725aff7e6acf8559fee6b5e122f943dfafa6`; recovery hardening `8141750612e083963ef4b5de3967b7536fde0132`; tests `82fe31d0c1821898921a9926c687cb47a88cd55b`; exports `f0afb5dd30d7ed36a1dcddf2287c77f91679d839`; import cleanup `e8687f492e47276c0c119610fee70ad0644bc3ff`; closure identity hardening `7c65d5b2abba9be04e054015c8ea52770c310e57`; strict pointer validation `e05415cf752b437a62578716b3ef0b7c520a6a2d`. recovery hardening `8141750612e083963ef4b5de3967b7536fde0132`; tests `82fe31d0c1821898921a9926c687cb47a88cd55b`; exports `f0afb5dd30d7ed36a1dcddf2287c77f91679d839`; import cleanup `e8687f492e47276c0c119610fee70ad0644bc3ff`.
+- Initial developer-local validation found two test expectation failures caused by canonical symlink-resolved paths and four Ruff findings. Corrections now compare canonical paths, narrow recovery exception handling, remove unused code/imports and sort public exports. The corrected suite has not yet been rerun.
+- Fix commits: `b9cdc1fb1ac92b70fc5cb699f410e9ef2e88c641`, `19262eb388e884dd8853d57fbd1abbaaba262305`, `4bb8192c03fc74b7a4045b423c6430a0bf010f7f`.
+- Production probe composition, activation API/Desktop wiring, startup recovery invocation, packaged validation and real inference smoke test remain open. Local validation is REVALIDATION PENDING.
 - Contract: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; ADR-097.
+
 
 ---
 
