@@ -1,3 +1,42 @@
+## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+Source commits on `main` include:
+- Resumable v2 downloader: `1e6ffb2fbfeb0459a4eed074ad9e2192494105b0`, follow-up recovery/serialization/test hardening through `5d9e6551375543e23e5796bdcaa3410bb747206d`.
+- Inactive installer and artifact verification: `4b0f29b16669a4608a0e53a1c2d74a11a43217d8`, with follow-up fixes through `a272fed50a25a83941492dd71cb8beb1d8ae6ac9`.
+- Atomic dependency registry publication: `87d24f55bbe8cf79da54666559ebbf08c9e23f37`; tests `2324201faef1a9c08a62ced0079fc23c346644d1`.
+- Consent/provider/API automatic install integration and API tests: `9e6fc6822183376b40945e50b5ee437df7aabfa1`, `078a4014fd16e520e3cde3c5ecf115537511fb7d`, `3a7c5b3c2c0ad5ce7429c3f2b74a5c7543663ea8`, and `8c33ec888c422e2f0c2aafd748684cf21ac3362f`.
+- Desktop result handling: service `c93e756f2207e1a8bd18828c87b8166941182844`, service test `0d8f3d29b593f798520237ee4c8551c8ca8ecfb7`, screen `dcf2c2a1639c6f44d5ded2288c2eba6f43fa582d`.
+- Extraction cumulative-size hardening: `4562a0876bebc033d1c564395d3a360230dfc21c`.
+
+Implemented behaviors:
+- Candidate-bound resumable HTTPS Range download with exact URL/size/digest sidecar binding, strict Content-Range, no redirects, interruption/cancellation preservation, SHA-256 and exact-size verification.
+- Secure ZIP/TAR.GZ extraction with path/link/special-file rejection, bounded entry count and cumulative expanded bytes.
+- Required dependency closure installed dependency-first; exact candidate re-resolution and independent artifact hash verification.
+- Immutable version directories and one atomic inactive ManagedRuntimeRegistry publication for the full closure.
+- Approval endpoint automatically starts installation only after fresh signed-manifest/replay/candidate validation and atomic one-time approval consumption. Decline/Defer remain non-installing.
+- Runtime remains inactive; no active pointer, executable health-check, model loading or inference activation is introduced.
+
+Backend local commands (run from `backend/` after syncing the latest `main`):
+
+```bash
+.venv/bin/python -m unittest tests.test_runtime_v2_downloader tests.test_runtime_manifest_v2_installer tests.test_runtime_manifest_v2_update tests.test_runtime_registry tests.test_runtime_consent_workflow tests.test_runtime_consent_provider tests.test_runtime_consent_api -v
+.venv/bin/python -m compileall -q main.py api/runtime_consent.py agent/inference/runtime_v2_downloader.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_manifest_v2_update.py agent/inference/runtime_consent_provider.py agent/inference/runtime_registry.py tests/test_runtime_v2_downloader.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_consent_api.py
+.venv/bin/ruff check api/runtime_consent.py agent/inference/runtime_v2_downloader.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_manifest_v2_update.py agent/inference/runtime_consent_provider.py agent/inference/runtime_registry.py tests/test_runtime_v2_downloader.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_consent_api.py
+```
+
+Desktop local commands (run from `desktop/` after safely reconciling existing local Dart edits with latest `main`):
+
+```bash
+flutter test test/native_inference_service_test.dart
+dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
+flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
+xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'
+```
+
+Repository check (from repository root): `git diff --check`.
+
+**Evidence:** No Batch 05 local test, compileall, Ruff, Dart, Flutter analyzer or Xcode output has been supplied yet. All commands above are **PENDING**. No PASS is claimed. Existing packaged acquisition configuration is empty and the replay checkpoint is not provisioned, so real production download remains fail-closed even after source validation.
+
 ## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (VALIDATED; FINAL EVIDENCE BELOW)
 
 - Source commits: catalog resolver `678706c1a9e045c0dbef2cf1e71ae4b968c19c22`; dependency app-version/capability hardening `768ce891b545cc0307d4a0b9102eb64c967f9eda`; focused tests `adadc0ae3f2dfd78c0745e6e8049ea626cc55d2e`, fixture correction `9afab3e248aa3989891a14ffc2d8fe9034859891` and dependency regressions `770ec938001513e57b704ea6d1100298682cf4d0` version/provenance regressions `52c48e2bddc73d28b654eecab3cee2cac9eab9a1`, and import-order cleanup `a55ce6de9e12fa4388d32bfe28c1f0175d324d90`; exports `c80d5fd09317d00822b113e3fc3ad698de7cc6bf`; catalog contract `38e67561d3b5454fc1a9a7efdb621622605d281f`.
