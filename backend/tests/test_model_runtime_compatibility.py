@@ -80,7 +80,7 @@ class ModelRuntimeCompatibilityTests(unittest.TestCase):
     def test_task_is_never_guessed_from_model_architecture(self):
         result = self._model(task=None)
         self.assertIsNone(result.requirements)
-        self.assertEqual(result.unsupported_state, UnsupportedModelState.TASK_UNDECLARED)
+        self.assertIsNone(result.unsupported_state)
         self.assertEqual(result.reason_code, "MODEL_TASK_UNDECLARED")
 
     def test_rejects_unapproved_model_path_before_metadata_parsing(self):
@@ -179,7 +179,7 @@ class ModelRuntimeCompatibilityTests(unittest.TestCase):
         result = RuntimeCompatibilityResolver().resolve(
             unsupported, host_target=self.target, runtime_profiles=[self._profile()]
         )
-        self.assertEqual(result.status, CompatibilityStatus.UNSUPPORTED_MODEL)
+        self.assertEqual(result.status, CompatibilityStatus.REQUIREMENTS_INCOMPLETE)
         self.assertEqual(result.reason_code, "MODEL_TASK_UNDECLARED")
         self.assertFalse(result.compatible_profiles)
 
