@@ -1,0 +1,285 @@
+"""Install verified Runtime Manifest v2 packages without activating them."""
+from __future__ import annotations
+
+from datetime import UTC, datetime
+import os
+from pathlib import Path
+import shutil
+import stat
+import tempfile
+from typing import Callable
+
+from agent.inference.runtime_catalog import RuntimeCatalogCandidate, TrustedRuntimeCatalogResolver
+from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2
+from agent.inference.runtime_manifest_v2_update import (
+    RuntimeManifestV2UpdateCoordinator,
+    RuntimeManifestV2UpdateError,
+)
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_registry import (
+    ManagedRuntimeRegistry,
+    RuntimeRecord,
+)
+
+
+class RuntimeV2InstallError(RuntimeError):
+    """A trusted runtime dependency closure could not be installed safely."""
+
+
+class RuntimeManifestV2Installer:
+    """Download, verify, extract and atomically register a candidate dependency closure.
+
+    Installation creates immutable version directories and publishes the complete
+    inactive inventory in one atomic registry write. It never changes active state,
+    writes an active pointer, executes a package, or performs a health check.
+    """
+
+    def __init__(
+        self,
+        *,
+        app_state_root: str | os.PathLike[str],
+        runtime_root: str | os.PathLike[str],
+        app_version: str,
+        capabilities: tuple[str, ...],
+        max_total_download_bytes: int = 16 * 1024**3,
+        max_total_unpacked_bytes: int = 16 * 1024**3,
+    ) -> None:
+        self.app_state_root = Path(app_state_root).expanduser()
+        self.runtime_root = Path(runtime_root).expanduser()
+        if (
+            not self.app_state_root.is_absolute()
+            or self.app_state_root.is_symlink()
+            or not self.app_state_root.is_dir()
+            or not self.runtime_root.is_absolute()
+            or self.runtime_root.parent.resolve() != self.app_state_root.resolve()
+            or self.runtime_root.is_symlink()
+        ):
+            raise ValueError("unsafe_runtime_storage_roots")
+        if not isinstance(app_version, str) or not app_version.strip():
+            raise ValueError("runtime_app_version_required")
+        if (
+            not isinstance(capabilities, tuple)
+            or not capabilities
+            or any(not isinstance(value, str) or not value for value in capabilities)
+            or len(set(capabilities)) != len(capabilities)
+        ):
+            raise ValueError("runtime_capabilities_required")
+        if (
+            isinstance(max_total_download_bytes, bool)
+            or not isinstance(max_total_download_bytes, int)
+            or not 1 <= max_total_download_bytes <= 16 * 1024**3
+            or isinstance(max_total_unpacked_bytes, bool)
+            or not isinstance(max_total_unpacked_bytes, int)
+            or not 1 <= max_total_unpacked_bytes <= 16 * 1024**3
+        ):
+            raise ValueError("invalid_runtime_install_limits")
+        self.app_version = app_version
+        self.capabilities = capabilities
+        self.max_total_download_bytes = max_total_download_bytes
+        self.max_total_unpacked_bytes = max_total_unpacked_bytes
+
+    def install(
+        self,
+        *,
+        candidate: RuntimeCatalogCandidate,
+        trusted_manifest: TrustedRuntimeManifestV2,
+        downloader,
+        checkpoint: Callable[[dict[str, object]], None] | None = None,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> tuple[RuntimeRecord, ...]:
+        if not isinstance(candidate, RuntimeCatalogCandidate) or not isinstance(
+            trusted_manifest, TrustedRuntimeManifestV2
+        ):
+            raise RuntimeV2InstallError("trusted_runtime_candidate_and_manifest_required")
+        try:
+            resolved = TrustedRuntimeCatalogResolver().resolve(
+                trusted_manifest,
+                target=candidate.target,
+                app_version=self.app_version,
+                capabilities=self.capabilities,
+            )
+        except Exception as exc:
+            raise RuntimeV2InstallError("runtime_candidate_revalidation_failed") from exc
+        current = next(
+            (
+                item for item in resolved.candidates
+                if item.runtime_id == candidate.runtime_id
+                and item.version == candidate.version
+                and item.target == candidate.target
+            ),
+            None,
+        )
+        if current is None or current != candidate or not current.review_metadata_complete:
+            raise RuntimeV2InstallError("runtime_candidate_changed_before_install")
+        closure = current.dependency_closure
+        download_total = sum(item.archive.size_bytes for item in closure)
+        unpacked_total = sum(item.archive.unpacked_size_bytes for item in closure)
+        if download_total > self.max_total_download_bytes:
+            raise RuntimeV2InstallError("runtime_download_resource_limit")
+        if unpacked_total > self.max_total_unpacked_bytes:
+            raise RuntimeV2InstallError("runtime_unpacked_resource_limit")
+
+        def emit(stage: str, completed: int, total: int, package=None) -> None:
+            if cancelled is not None:
+                try:
+                    if cancelled() is True:
+                        raise RuntimeV2InstallError("runtime_install_cancelled")
+                except RuntimeV2InstallError:
+                    raise
+                except Exception as exc:
+                    raise RuntimeV2InstallError("runtime_cancellation_check_failed") from exc
+            if checkpoint is not None:
+                event: dict[str, object] = {
+                    "stage": stage,
+                    "completed": completed,
+                    "total": total,
+                }
+                if package is not None:
+                    event["runtime_id"] = package.runtime_id
+                    event["version"] = package.version
+                checkpoint(event)
+
+        self.runtime_root.mkdir(mode=0o700, parents=False, exist_ok=True)
+        if self.runtime_root.is_symlink() or not self.runtime_root.is_dir():
+            raise RuntimeV2InstallError("runtime_install_root_unsafe")
+        if os.name != "nt":
+            os.chmod(self.runtime_root, 0o700)
+            if self.runtime_root.stat().st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+                raise RuntimeV2InstallError("runtime_install_root_permissions_rejected")
+
+        download_root = self.runtime_root / ".downloads"
+        if download_root.is_symlink():
+            raise RuntimeV2InstallError("runtime_download_root_symlink_rejected")
+        download_root.mkdir(mode=0o700, exist_ok=True)
+        if os.name != "nt":
+            os.chmod(download_root, 0o700)
+
+        archives: list[tuple[object, Path]] = []
+        emit("downloading", 0, len(closure))
+        for index, package in enumerate(closure, start=1):
+            emit("downloading", index - 1, len(closure), package)
+            safe_name = RuntimeManifestV2UpdateCoordinator._version_dir(package)
+            archive_path = download_root / f"{safe_name}.archive"
+            try:
+                downloaded = downloader.download(
+                    package,
+                    archive_path,
+                    checkpoint=lambda: emit("downloading", index - 1, len(closure), package),
+                    cancelled=cancelled,
+                )
+            except Exception as exc:
+                if isinstance(exc, RuntimeV2InstallError):
+                    raise
+                raise RuntimeV2InstallError("runtime_artifact_download_failed") from exc
+            if downloaded != archive_path or archive_path.is_symlink():
+                raise RuntimeV2InstallError("runtime_artifact_path_invalid")
+            archives.append((package, archive_path))
+            emit("downloading", index, len(closure), package)
+
+        staging_root = self.runtime_root / ".staging"
+        if staging_root.is_symlink():
+            raise RuntimeV2InstallError("runtime_staging_root_symlink_rejected")
+        staging_root.mkdir(mode=0o700, exist_ok=True)
+        if os.name != "nt":
+            os.chmod(staging_root, 0o700)
+        helper = RuntimeManifestV2UpdateCoordinator(
+            install_root=self.runtime_root,
+            runtime_id=current.runtime_id,
+            target=current.target,
+            max_total_unpacked_bytes=self.max_total_unpacked_bytes,
+        )
+        staged: list[tuple[object, Path, Path]] = []
+        committed: list[Path] = []
+        try:
+            emit("staging", 0, len(archives))
+            for index, (package, archive_path) in enumerate(archives, start=1):
+                emit("staging", index - 1, len(archives), package)
+                final_dir = self.runtime_root / helper._version_dir(package)
+                if final_dir.is_symlink():
+                    raise RuntimeV2InstallError("existing_runtime_version_symlink_rejected")
+                stage = Path(tempfile.mkdtemp(prefix="runtime-v2-", dir=staging_root))
+                try:
+                    helper._extract(package, archive_path, stage)
+                    entrypoint = helper._validate_entrypoint(stage, package)
+                    if final_dir.exists():
+                        if not final_dir.is_dir() or not helper._tree_matches(final_dir, stage):
+                            raise RuntimeV2InstallError("existing_runtime_content_mismatch")
+                        shutil.rmtree(stage)
+                        staged.append((package, final_dir, entrypoint))
+                    else:
+                        staged.append((package, stage, entrypoint))
+                except Exception:
+                    if stage.exists() and not stage.is_symlink():
+                        shutil.rmtree(stage, ignore_errors=True)
+                    raise
+                emit("staging", index, len(archives), package)
+
+            emit("installing", 0, len(staged))
+            for package, source_dir, _entrypoint in staged:
+                final_dir = self.runtime_root / helper._version_dir(package)
+                if source_dir != final_dir:
+                    if final_dir.exists() or final_dir.is_symlink():
+                        raise RuntimeV2InstallError("runtime_install_destination_conflict")
+                    os.replace(source_dir, final_dir)
+                    committed.append(final_dir)
+
+            target = PlatformTarget(*current.target)
+            now = datetime.now(UTC).isoformat()
+            registry = ManagedRuntimeRegistry(self.app_state_root)
+            to_register: list[RuntimeRecord] = []
+            for package, _source_dir, _entrypoint in staged:
+                package_dir = helper._version_dir(package)
+                expected = RuntimeRecord(
+                    runtime_id=package.runtime_id,
+                    version=package.version,
+                    target=target,
+                    package_sha256=package.archive.sha256,
+                    manifest_sequence=trusted_manifest.verified.manifest_sequence,
+                    manifest_sha256=trusted_manifest.verified.payload_sha256,
+                    candidate_fingerprint=current.candidate_fingerprint,
+                    package_directory=package_dir,
+                    entrypoint=package.entrypoint.path,
+                    installed_at=now,
+                    active=False,
+                )
+                existing = registry.get(package.runtime_id, package.version, target)
+                if existing is not None:
+                    if (
+                        existing.package_sha256 != expected.package_sha256
+                        or existing.manifest_sha256 != expected.manifest_sha256
+                        or existing.candidate_fingerprint != expected.candidate_fingerprint
+                        or existing.package_directory != expected.package_directory
+                        or existing.entrypoint != expected.entrypoint
+                    ):
+                        raise RuntimeV2InstallError("runtime_registry_identity_conflict")
+                else:
+                    to_register.append(expected)
+            if to_register:
+                registry.register_many(to_register)
+            emit("complete", len(staged), len(staged))
+            return tuple(registry.get(item.runtime_id, item.version, target) for item in closure)
+        except RuntimeV2InstallError:
+            self._cleanup(staging_root, committed)
+            raise
+        except Exception as exc:
+            self._cleanup(staging_root, committed)
+            raise RuntimeV2InstallError("runtime_install_failed") from exc
+        finally:
+            if staging_root.exists() and not staging_root.is_symlink():
+                for child in staging_root.iterdir():
+                    if child.is_dir() and not child.is_symlink():
+                        shutil.rmtree(child, ignore_errors=True)
+                    else:
+                        child.unlink(missing_ok=True)
+
+    @staticmethod
+    def _cleanup(staging_root: Path, committed: list[Path]) -> None:
+        for path in reversed(committed):
+            if path.exists() and path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path, ignore_errors=True)
+        if staging_root.exists() and not staging_root.is_symlink():
+            for child in staging_root.iterdir():
+                if child.is_dir() and not child.is_symlink():
+                    shutil.rmtree(child, ignore_errors=True)
+                else:
+                    child.unlink(missing_ok=True)
