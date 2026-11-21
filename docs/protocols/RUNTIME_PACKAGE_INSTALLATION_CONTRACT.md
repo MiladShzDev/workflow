@@ -1,0 +1,80 @@
+# UMRMP Batch 05 — Runtime Package Acquisition & Installation Contract
+
+**Status:** Source implemented on `main`; developer-local validation pending. Production acquisition remains fail-closed until the release-owned trust configuration and existing replay checkpoint are provisioned.
+
+## Scope
+
+Batch 05 owns the transition from a fresh, candidate-bound approval to an installed but inactive runtime dependency closure:
+
+1. resumable HTTPS artifact download;
+2. exact artifact byte-count and SHA-256 verification;
+3. secure ZIP / TAR.GZ extraction;
+4. dependency-first package installation;
+5. atomic publication of inactive `ManagedRuntimeRegistry` records.
+
+Batch 05 does not select or activate a runtime, execute an installed binary, perform health checks, change inference routing, or roll back an active runtime. Those are later lifecycle responsibilities.
+
+## Approval and trust boundary
+
+- The Desktop still submits only the server-issued review ID, decision and strict update-approval flag. It never submits URLs, digests, package sizes, paths, target metadata or executable information.
+- An Approve decision is persisted first, then the Backend re-fetches and verifies the signed Manifest v2 using the release-owned trust store and the already-provisioned replay checkpoint.
+- The exact manifest sequence/digest, candidate fingerprint, runtime ID/version and target must match the persisted approval. The active installed-version baseline must also remain unchanged.
+- The decision store atomically consumes the approval once. Expired, declined, deferred, consumed, changed or unavailable approvals fail closed before artifact download.
+- A consumed approval is not restored after an installation failure. The user must review and approve the current candidate again. Candidate-pinned partial bytes may be resumed only when URL, declared size and SHA-256 match the sidecar.
+- The checked-in acquisition configuration remains empty and replay state is not provisioned by this feature. Therefore ordinary packaged builds continue to fail closed until release engineering supplies reviewed trust configuration and the canonical checkpoint.
+
+## Resumable downloader
+
+Implementation: `backend/agent/inference/runtime_v2_downloader.py`.
+
+- HTTPS only; exact allowlisted host; credentials, fragments, nonstandard ports and redirects are rejected.
+- Uses exact HTTP Range requests for partial bytes and validates the complete `Content-Range` tuple and declared remaining length.
+- If the origin ignores Range and returns a full 200 response, the partial is truncated and the transfer restarts; bytes are never appended to a full response.
+- Partial metadata is private and binds schema version, exact URL, expected byte count and expected SHA-256. A mismatched or unowned partial is rejected.
+- Transport interruption and cooperative cancellation preserve partial bytes. A complete partial left by process interruption is re-hashed and atomically published without another network request.
+- The downloader verifies exact size and SHA-256 before atomic publication. The installer independently repeats size/hash verification before extraction.
+- Redirects are not followed and no bearer credentials are sent to artifact hosts.
+
+## Secure extraction and resource bounds
+
+The v2 extraction implementation is shared with `RuntimeManifestV2UpdateCoordinator` and used by the install-only coordinator:
+
+- Only signed `zip` and `tar.gz` formats are accepted.
+- Absolute paths, traversal, backslashes, NULs, symlinks, hardlinks, devices, FIFOs, encrypted ZIP entries and unsupported special entries are rejected.
+- Entry count, per-entry size, cumulative unpacked size and total dependency-closure size are bounded by the signed package/resource declarations and local ceilings.
+- Files are created exclusively in a private staging directory; duplicate file paths and overwrite attempts fail.
+- The declared entrypoint must exist inside the extracted package. It is not executed in Batch 05.
+
+## Managed installation and dependencies
+
+Implementation: `backend/agent/inference/runtime_manifest_v2_installer.py`.
+
+- Re-resolves the candidate against the exact trusted manifest and requires complete candidate equality before installation.
+- Installs the resolver's required dependency closure in dependency-first order. Optional dependencies are not installed.
+- Artifacts are downloaded into a private app-state cache; version directories are immutable and derived from target, runtime ID/version, release ID and artifact digest.
+- Existing version directories are reused only when their complete file-tree content matches the freshly extracted candidate.
+- All new version directories are staged and moved into place before one atomic `ManagedRuntimeRegistry.register_many` write publishes the complete inactive dependency closure.
+- If staging, directory commit or registry publication fails, newly committed unregistered directories are removed. The previous active inventory is not modified.
+- Registry records retain package digest, manifest sequence/digest, candidate fingerprint, exact target and safe managed-root-relative paths. Every new record is inactive.
+
+## API behavior
+
+The authenticated decision endpoint remains:
+
+`POST /api/v1/native-inference/runtime-consent/decisions`
+
+- `decline` and `defer` return without download or install side effects.
+- A valid `approve` is followed automatically by fresh trust/candidate verification, one-time approval consumption and Batch 05 installation.
+- `status=installed` is returned only after every package in the required closure is digest-verified, extracted and atomically registered.
+- The response reports installed package IDs/versions, `download_started=true`, `install_started=true` and `activation_started=false`.
+- Installation failure after approval consumption returns a stable unavailable response. A new review/approval is required; resumable partial bytes remain candidate-bound.
+- Desktop waits for the bounded install request and reports that the runtime remains inactive pending the separate activation step.
+
+## Explicit non-goals and gates
+
+- No active pointer is written and no record is marked active.
+- No executable is launched; no health-check policy is implied by entrypoint presence.
+- No model is loaded and no inference capability is enabled.
+- No automatic startup acquisition is introduced.
+- Cross-process download/install locking and crash-resume of an in-flight installer are not claimed. Partial artifact transfer can resume on a later explicit approval, but a process interruption during extraction/registry commit requires a fresh install attempt and safe orphan handling.
+- Release trust provisioning, replay-checkpoint lifecycle, local validation, packaged macOS/Windows acquisition and Batch 06 activation/health-check/rollback remain separate gates.
