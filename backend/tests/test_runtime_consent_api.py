@@ -152,6 +152,18 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CONSENT_REVIEW_EXPIRED")
 
+    def test_update_approval_flag_requires_strict_boolean(self):
+        review_id = self.review_id()
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/decisions",
+            json={
+                "review_id": review_id,
+                "action": "approve",
+                "explicit_update_approval": 1,
+            },
+        )
+        self.assertEqual(response.status_code, 422)
+
     def test_unknown_fields_are_rejected(self):
         review_id = self.review_id()
         response = self.client.post(
