@@ -386,3 +386,9 @@
 - Architecture: ADR-092. Contracts: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md` and `docs/protocols/RUNTIME_REGISTRY_CONTRACT.md`.
 - Source commits: `e84b2cd3520c305e458add772a007e9ac654233c`, `1da8015c0c9b2d8c68d94abd73147a3ac4c467e3`, `b124ae79d61065a85e3088747895c2888b002a34`, `46582e9bfc026a24e87e10023a8bc4bf883c90db`, `4c45cd820a88bce85b0d34863739c910710cfb35`, `b2e383fd7c241892a539fdf80a07c7ed88809a6f`; tests: `0fc8db09c01f2a6d1ae0542505823ab185557075`, `b22635ea7aeb0889598a118d40493edd93ac594b`, `a63b1162019bf26459b710d0a50188952abb3522`; exports: `74b132ab7a53e5442e31ccf99d3ca612a34e3505`.
 - User-reported local validation passed: 14/14 focused tests, compileall and Ruff (`All checks passed!`). Packaged-runtime and end-to-end acquisition acceptance remain out of scope. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog validation
+
+- Batch 03 focused Backend validation is complete: 44/44 catalog/manifest/dependency/loader tests passed, targeted compileall succeeded, and targeted Ruff reported `All checks passed!`.
+- The catalog remains a read-only resolver. Runtime download, installation, consent, activation and execution are not enabled by this batch. See `docs/history/VALIDATION_LOG.md` for commands and evidence.
