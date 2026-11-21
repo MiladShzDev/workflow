@@ -1,9 +1,11 @@
-### Batch 06 — artifact-bound runtime probe callbacks (SOURCE COMMITTED; VALIDATION PENDING)
+### Batch 06 — signed-manifest runtime probe policy integration (SOURCE COMMITTED; VALIDATION PENDING)
 
-- Added a release-owned policy model bound to the full installed artifact identity and callback adapter for activation health/capability checks.
-- Executable paths must map to exactly one registry record; policies must match package digest, manifest identity and candidate fingerprint. Health requires exit code zero; capabilities require bounded strict JSON with unique valid IDs.
-- No runtime CLI flags or capability semantics are guessed; release bootstrap must supply the policy. Local validation is pending. Windows supervision, OS resource isolation, packaged release integration and inference routing remain open.
-- See ADR-099 and `docs/history/VALIDATION_LOG.md`.
+- Runtime Manifest v2 packages may carry an optional signed `probe_policy` with bounded health/capability argument vectors, timeout and allowlisted environment.
+- Candidate fingerprints include the signed policy when present and preserve the previous fingerprint shape when absent.
+- The provider resolves policies only against exact installed artifact identity and a trust-verified dependency closure. A bounded cache reuses only an unexpired manifest with matching sequence and digest.
+- Activation composition now builds the probe callbacks from this signed policy path; Desktop/HTTP cannot provide command arguments or environment. Missing policy fails closed.
+- Added contract, fingerprint, provider, policy resolver and composition regression tests. Local pytest, compileall and Ruff are pending.
+- See ADR-100, UMRMP contract and `docs/history/VALIDATION_LOG.md`. Concrete signed release policy values, Windows process supervision, packaged trust/replay and real inference routing remain open.
 
 ### Batch 06 — bounded runtime probe process runner (FOCUSED LOCAL VALIDATION PASS)
 
