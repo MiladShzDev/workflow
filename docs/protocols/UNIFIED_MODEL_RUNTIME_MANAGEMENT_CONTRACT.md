@@ -6,13 +6,14 @@
 - Ordinary Backend startup remains activation-disabled. No default CLI flags/probes or accelerator capability mappings are invented; ADR-066 app-bundle inference routing remains separate.
 - Source commits and validation commands: docs/history/VALIDATION_LOG.md. Local validation is pending.
 
-### Batch 06 — trusted candidate lookup bridge (SOURCE COMMITTED; VALIDATION PENDING)
+### Batch 06 — trusted candidate lookup bridge (FOCUSED LOCAL VALIDATION PASS)
 
 - Added an activation-facing exact candidate lookup method to `RuntimeConsentCandidateProvider`; it reuses the current signed-manifest, trust-store, replay-checkpoint, host-target and catalog resolver path used for consent review.
 - Lookup is exact by runtime ID/version and rejects incomplete review metadata. Missing release configuration, absent/corrupt replay checkpoint, manifest verification errors and missing candidates fail closed.
-- Replay state is never provisioned by the adapter. Startup remains network-free, `main.py` still does not inject an activation controller, and reviewed non-shell health/capability probes remain a separate release gate.
+- Replay state is never provisioned by the adapter. Startup remains network-free and the controller remains unset by default; `configure_release_runtime_activation()` now provides an explicit pre-lifespan release hook. Reviewed non-shell health/capability probes remain a separate release gate.
+- User-reported focused validation: 41 tests + 11 subtests passed, targeted compileall completed without errors and targeted Ruff returned `All checks passed!` after Ruff correction commit `94b71f6d467f47605714cba8261576949adb6946`.
 - Source commits: `6ca496acbac1372afe73b11d0a28d58e56709c5f`, Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`, import ordering `9ddfb12819437d163eb7bd237629973d41b549e3`, `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
-- Focused local validation pending; see `docs/history/VALIDATION_LOG.md`.
+- Focused local validation passed; exact commands and evidence are in `docs/history/VALIDATION_LOG.md`.
 
 ---
 
