@@ -1,9 +1,9 @@
-### Batch 06 — explicit release activation composition hook (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+### Batch 06 — explicit release activation composition hook (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a release composition builder and `configure_release_runtime_activation()` hook in `backend/main.py`. It composes the current trusted-candidate provider, exact installed-closure resolver, transactional manager and controller over one shared registry.
 - Composition validates the release configuration and opens only the existing replay checkpoint; it does not fetch a manifest or provision state. Release bootstrap must supply the exact host target and bounded non-shell health/capability callbacks before lifespan startup.
 - Normal Backend startup remains controller-disabled. Late configuration and controller replacement are rejected. ADR-066 app-bundle inference isolation is unchanged.
-- Source commits and exact local validation commands are recorded in `docs/history/VALIDATION_LOG.md`; local validation is pending.
+- User-reported focused validation: **56 tests + 11 subtests passed in 0.79s**, targeted compileall completed without reported errors, and targeted Ruff returned **All checks passed!** Exact commands and source commits are recorded in `docs/history/VALIDATION_LOG.md`.
 
 ---
 
