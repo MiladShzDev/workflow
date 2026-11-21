@@ -15,8 +15,8 @@ from pathlib import Path, PurePosixPath
 from threading import RLock
 from typing import Any
 
-from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_file_lock import managed_runtime_file_lock
+from agent.inference.runtime_packages import PlatformTarget
 
 
 class ManagedRuntimeRegistryError(RuntimeError):
