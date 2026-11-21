@@ -21,7 +21,7 @@ This layer does not select an installed runtime, choose a package, establish tru
 1. Model paths must pass the existing approved-root and symlink checks before a parser receives the resolved path.
 2. The initial metadata parser is GGUF only. It reads bounded metadata and never reads tensor payloads or imports a runtime.
 3. GGUF architecture is taken only from `general.architecture`. Missing architecture yields `ARCHITECTURE_UNDECLARED`.
-4. Task is an explicit caller-supplied `ModelTask`; it is never guessed from filename, model name, or architecture.
+4. Task is an explicit caller-supplied `ModelTask`; it is never guessed from filename, model name, or architecture. A missing task produces `REQUIREMENTS_INCOMPLETE`, not an unsupported-model verdict.
 5. Safetensors and ONNX may be recognized by the existing suffix inspection, but this batch does not parse their metadata. They return `UNSUPPORTED_FORMAT`, not a compatibility claim.
 6. Malformed or truncated GGUF metadata returns `INVALID_METADATA`. Rejected paths preserve the existing inspector reason code.
 7. Inspection does not deserialize tensor weights, invoke a runtime, modify artifacts, or access network resources.
@@ -62,8 +62,8 @@ The resolver returns every matching profile and structured rejection reason code
 ## 6. Result states
 
 - `COMPATIBLE`: one or more declarative profiles satisfy every requirement. This is candidate compatibility only, not installation/readiness proof.
-- `UNSUPPORTED_MODEL`: path inspection, format, metadata, architecture or task is unsupported.
-- `REQUIREMENTS_INCOMPLETE`: requirements cannot be formed.
+- `UNSUPPORTED_MODEL`: path inspection, format, metadata or architecture is unsupported.
+- `REQUIREMENTS_INCOMPLETE`: required inputs such as the explicit model task are missing.
 - `NO_COMPATIBLE_RUNTIME`: no supplied profile matches. Rejections distinguish platform/architecture/ABI, format, model architecture, task and missing capability.
 
 An empty profile list returns `NO_RUNTIME_CANDIDATES`. Unknown metadata remains unknown; it is never treated as a wildcard.
