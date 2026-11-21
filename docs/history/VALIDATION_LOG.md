@@ -1,3 +1,16 @@
+## 2026-11-21 — UMRMP Batch 06: installer and activation publication serialization (FOCUSED LOCAL VALIDATION PASS)
+
+**Final developer-reported local validation: PASS.** The focused suite completed with **73 passed, 11 subtests passed in 1.86s**. Targeted compileall completed without errors. Targeted Ruff returned **All checks passed!** after the final import-spacing correction.
+
+**Commands (run from backend/):**
+- .venv/bin/pytest -q tests/test_runtime_file_lock.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py — **PASS**, 73 passed, 11 subtests passed in 1.86s.
+- .venv/bin/python -m compileall -q agent/inference/runtime_file_lock.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_file_lock.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py main.py — **PASS**, completed without errors.
+- .venv/bin/ruff check agent/inference/runtime_file_lock.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_file_lock.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py — **PASS**, All checks passed!.
+
+Final test-only lint corrections: SIM117 9dd1cc9; initial import-spacing correction 49dde3e; datetime import ordering 0045af8f; final import/constant spacing 46d598eccc07e65c35dce16acd2ed59613e72dca. The earlier timezone fixture failure was corrected in 4daabdd8ed60f4004ca2401e523f7b015179d6fe. This focused validation does not establish full Batch 06 completion, concrete runtime probes, packaged acceptance, or inference routing.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: cross-process installer and publication serialization (VALIDATION PENDING)
 **Validation attempt after Ruff corrections — FAIL (2026-11-21):** Developer-reported focused pytest run returned `8 failed, 65 passed, 11 subtests passed`. All eight failures shared one setup-time `NameError`: one `timezone.utc` reference remained after the `datetime.UTC` import change in `tests/test_runtime_manifest_v2_installer.py`. Targeted `compileall` and post-correction Ruff were not reported in this attempt. Corrected the remaining reference to `UTC` in source commit `4daabdd8ed60f4004ca2401e523f7b015179d6fe`. Rerun the focused pytest, compileall and Ruff commands below before changing this validation status.
 
