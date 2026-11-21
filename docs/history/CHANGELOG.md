@@ -8,14 +8,14 @@
 - Source commits: composition 970b0c4361b5d40f970089ac64ec2a97394f33fe; provider accessor d6e0e2e9a14bad30600a2c4770a93164afdd76ff; main hook 9db699b8feada4d62f2cb33713cdae320a513587; lifecycle guard 58de6e38a984490975a8c22820fed17eb7da5b03; tests 7d82e67d9196d04814e42904c154ffb34b4e50d9 and 08e07eaef4d8f314cf0a20b238ecd57924ebd0a6; final lint/import fixes f9ad009f312134c550b27417733d8e1d7216ff79, 5b7fb0e01b8fd816801a9ea8aaa132b17e70c1a7, af3f07c0e0df6ce815ae1cfe0830118183413aee, ea33164572714e9fb5479f6a2c4638c1dceb0da5, 55cc42ea6551f29ae5d0aa298fcbee656a3d3f99.
 - Focused Backend validation is pending; see docs/history/VALIDATION_LOG.md.
 
-## 2026-11-21 — Batch 06 trusted candidate lookup bridge (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-21 — Batch 06 trusted candidate lookup bridge (FOCUSED LOCAL VALIDATION PASS)
 
 - Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` as the exact signed-catalog lookup seam required by `InstalledRuntimeClosureResolver`.
 - Candidate lookup reuses the consent provider's current release configuration, existing replay checkpoint and signed-manifest/catalog verification path; it requires an exact runtime/version and complete review metadata. Missing configuration/checkpoint and unavailable candidates fail closed.
 - Factored current trusted-catalog loading for review and activation lookup. No startup network activity, replay provisioning, runtime activation, executable probing or inference routing was enabled.
 - Added focused tests for exact candidate selection, absent candidates, invalid identity and missing release configuration.
 - Commits: implementation `6ca496acbac1372afe73b11d0a28d58e56709c5f`; Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`; test import ordering `9ddfb12819437d163eb7bd237629973d41b549e3`; tests `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
-- Focused Backend pytest, compileall and Ruff are pending; see `docs/history/VALIDATION_LOG.md`.
+- User-reported focused Backend validation: 41 tests + 11 subtests passed, targeted compileall completed without errors and targeted Ruff returned `All checks passed!` after correction commit `94b71f6d467f47605714cba8261576949adb6946`. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 ## 2026-11-21 — Batch 06 routing-boundary regression lint corrections
