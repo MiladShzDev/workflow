@@ -617,3 +617,10 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 
 - Focused macOS validation passed against source commit `0525dd1f7d82c4ef2fcb37af193172e691f1a0fa`: 10 tests passed, 4 Windows-native tests skipped; targeted compileall completed without errors; Ruff reported `All checks passed!`.
 - Windows-native Job Object integration remains pending a Windows host. This result does not claim OS sandboxing, CPU/memory quotas, full Batch 06 completion or packaged production acceptance. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-21 — Windows compatibility deferred until macOS product acceptance
+
+- macOS remains the primary implementation and acceptance platform. The committed Windows runtime-probe supervisor and tests are preserved; the macOS POSIX/dispatch slice is locally validated (10 passed, 4 Windows-native tests skipped; targeted compileall and Ruff passed).
+- Windows-native Job Object integration remains unvalidated because no Windows host is available. This does not block macOS implementation and does not establish full Windows compatibility.
+- A dedicated numbered Windows compatibility phase will be defined only after the complete macOS product scope and applicable acceptance gates are complete, following a fresh repository/architecture/contract audit. Until then this is a deferred roadmap candidate, not an active phase. See `docs/roadmap/ROADMAP.md` and `docs/history/VALIDATION_LOG.md`.
