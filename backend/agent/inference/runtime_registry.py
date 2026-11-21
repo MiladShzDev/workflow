@@ -22,8 +22,8 @@ class ManagedRuntimeRegistryError(RuntimeError):
     """The managed runtime inventory is invalid or unsafe."""
 
 
-_RUNTIME_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}\\Z")
-_SHA256 = re.compile(r"[0-9a-f]{64}\\Z")
+_RUNTIME_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}\Z")
+_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _MAX_REGISTRY_BYTES = 2 * 1024 * 1024
 _MAX_RECORDS = 256
 
@@ -34,7 +34,7 @@ def _validate_relative_path(value: Any, field: str, *, max_length: int = 1024) -
         or not value
         or len(value) > max_length
         or value != value.strip()
-        or "\\x00" in value
+        or "\x00" in value
         or "\\\\" in value
     ):
         raise ManagedRuntimeRegistryError(f"invalid_runtime_{field}")
@@ -135,9 +135,11 @@ class RuntimeRecord:
         if not isinstance(payload, dict) or set(payload) != fields:
             raise ManagedRuntimeRegistryError("invalid_runtime_record")
         target = payload["target"]
-        if not isinstance(target, dict) or set(target) != {
-            "os_name", "architecture", "backend", "abi"
-        }:
+        if (
+            not isinstance(target, dict)
+            or set(target) != {"os_name", "architecture", "backend", "abi"}
+            or any(not isinstance(target[key], str) for key in target)
+        ):
             raise ManagedRuntimeRegistryError("invalid_runtime_target")
         try:
             platform_target = PlatformTarget(
