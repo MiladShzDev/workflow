@@ -193,6 +193,7 @@ async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, reque
         "version": decision.identity.version,
         "expires_at": decision.expires_at.isoformat(),
         "explicit_update_approval": decision.explicit_update_approval,
+        "installed_version": decision.installed_version,
         "download_started": False,
         "install_started": False,
         "activation_started": False,
