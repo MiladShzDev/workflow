@@ -199,6 +199,10 @@ void main() {
         expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
         return http.Response(jsonEncode({
           'active_runtime': {'runtime_id': 'runtime.test', 'version': '1.2.3'},
+          'installed_runtimes': [
+            {'runtime_id': 'runtime.test', 'version': '1.2.3'},
+            {'runtime_id': 'runtime.test', 'version': '1.0.0'},
+          ],
           'rollback_available': true,
           'recovery_status': 'active',
         }), 200);
@@ -280,6 +284,7 @@ void main() {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((_) async => http.Response(jsonEncode({
         'active_runtime': {'runtime_id': 'runtime.test'},
+        'installed_runtimes': [],
         'rollback_available': true,
         'recovery_status': 'active',
       }), 200));
