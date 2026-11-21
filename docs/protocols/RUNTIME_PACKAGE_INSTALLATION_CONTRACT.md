@@ -4,7 +4,7 @@ The installer/activation publication lock implementation has passed its focused 
 
 # UMRMP Batch 05 — Runtime Package Acquisition & Installation Contract
 
-**Status:** Source implemented on `main`; developer-local validation pending. Production acquisition remains fail-closed until the release-owned trust configuration and existing replay checkpoint are provisioned.
+**Status:** Source implemented on `main`; focused installer/activation lock validation PASS. Production acquisition remains fail-closed until the release-owned trust configuration and existing replay checkpoint are provisioned.
 
 ## Scope
 
