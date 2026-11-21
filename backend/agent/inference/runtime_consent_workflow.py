@@ -64,7 +64,7 @@ class RuntimeConsentIdentity:
             raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
 
     @classmethod
-    def from_candidate(cls, candidate: RuntimeCatalogCandidate) -> "RuntimeConsentIdentity":
+    def from_candidate(cls, candidate: RuntimeCatalogCandidate) -> RuntimeConsentIdentity:
         if not isinstance(candidate, RuntimeCatalogCandidate):
             raise RuntimeConsentWorkflowError("trusted_runtime_candidate_required")
         return cls(
@@ -110,7 +110,7 @@ class RuntimeConsentReview:
         candidate: RuntimeCatalogCandidate,
         *,
         installed_version: str | None = None,
-    ) -> "RuntimeConsentReview":
+    ) -> RuntimeConsentReview:
         identity = RuntimeConsentIdentity.from_candidate(candidate)
         package = candidate.package
         if not candidate.review_metadata_complete:
