@@ -1,3 +1,18 @@
+## 2026-11-21 — UMRMP Batch 06: Serialize Activation Controller Lifecycle Snapshots (VALIDATION PENDING)
+
+**Scope:** Serialized controller activation, rollback, recovery and status reads with a controller lock; status additionally takes the activation manager's transaction lock so registry inventory, active identity, rollback availability and recovery status are observed as one consistent snapshot. Added a concurrency regression that holds the manager lock and verifies status waits until the transaction boundary is released.
+
+**Source commits:** controller hardening `efe64095e3cd9b7726bcce35f41e7273c91fd38d`; concurrency regression `606c27243e92baec4d1c919de16c3ef5fd153dd8`.
+
+**Developer-local validation:** PENDING. Run from `backend/` after syncing latest `main`:
+- `.venv/bin/pytest -q tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_registry.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_catalog.py agent/inference/runtime_registry.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py`
+- `.venv/bin/ruff check agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_catalog.py agent/inference/runtime_registry.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py`
+
+**Status:** SOURCE COMMITTED; LOCAL VALIDATION PENDING. No test, compile or Ruff result is inferred. No format verification is requested.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: Exact Installed-Closure Resolver & Activation Controller (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** Added `InstalledRuntimeClosureResolver` and `RuntimeActivationController`. The resolver maps a trusted exact `RuntimeCatalogCandidate` dependency closure to unique installed `RuntimeRecord` values, matching package SHA-256, target, manifest sequence/digest, candidate fingerprint and entrypoint. Required capability IDs are taken from signed package metadata. The controller composes this with `RuntimeActivationManager` and exposes bounded status/activate/rollback/recovery results. Trusted-candidate lookup and bounded non-shell health/capability probes remain release-owned injection points; no default probes or production controller wiring are enabled.
