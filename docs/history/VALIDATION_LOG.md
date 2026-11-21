@@ -1,3 +1,21 @@
+## 2026-11-21 — Batch 06 installer publication reconciliation: second Ruff correction (LOCAL VALIDATION PENDING)
+
+Developer-reported local validation against the pre-correction source:
+- Focused pytest: **92 passed, 15 subtests passed in 1.92s**.
+- Targeted compileall completed without reported errors.
+- Ruff still found two `SIM117` findings in `tests/test_runtime_manifest_v2_installer.py` (lines 325 and 351), both nested context managers in crash-recovery regressions.
+
+Corrected those two test blocks by combining the patch and exception-assertion context managers without changing test behavior. Source commit: `e0364bebad5917fddfccadc8ce0011773cda5eb4`.
+
+Required rerun from `backend/` against the corrected `main`:
+- `.venv/bin/pytest -q tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_file_lock.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py`
+- `.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py`
+
+**Status: PENDING.** The pytest and compileall evidence predates commit `e0364bebad5917fddfccadc8ce0011773cda5eb4`; Ruff failed on that pre-correction source. No validation PASS is claimed for the corrected revision. This remains a focused installer publication-reconciliation slice and does not complete Batch 06 or packaged production acceptance.
+
+---
+
 ## 2026-11-21 — Batch 06 installer publication reconciliation validation attempt (Ruff FAIL; rerun pending)
 
 Developer-reported evidence against the then-current `main` revision:
