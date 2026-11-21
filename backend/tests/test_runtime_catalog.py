@@ -135,6 +135,32 @@ class TrustedRuntimeCatalogResolverTests(unittest.TestCase):
         self.assertEqual(result.candidates, ())
         self.assertEqual(result.rejections[0].reason_code, "runtime_dependency_missing")
 
+    def test_rejects_dependency_missing_required_capability(self):
+        base = replace(package("base"), required_capabilities=("gpu-inference",))
+        engine = package(
+            "engine",
+            dependencies=(RuntimeDependency("base", "1.0.0", True),),
+        )
+        result = self.resolve(trusted_manifest(engine, base))
+        self.assertEqual(result.candidates, ())
+        self.assertEqual(
+            result.rejections[0].reason_code,
+            "runtime_dependency_not_compatible",
+        )
+
+    def test_rejects_dependency_with_higher_minimum_app_version(self):
+        base = replace(package("base"), minimum_app_version="2.0.0")
+        engine = package(
+            "engine",
+            dependencies=(RuntimeDependency("base", "1.0.0", True),),
+        )
+        result = self.resolve(trusted_manifest(engine, base))
+        self.assertEqual(result.candidates, ())
+        self.assertEqual(
+            result.rejections[0].reason_code,
+            "runtime_dependency_not_compatible",
+        )
+
     def test_candidate_fingerprint_is_deterministic(self):
         manifest = trusted_manifest(package("engine"))
         first = self.resolve(manifest).candidates[0].candidate_fingerprint
