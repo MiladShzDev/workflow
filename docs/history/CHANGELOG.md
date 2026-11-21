@@ -4,7 +4,7 @@
 - On the next explicit install, under the installer lock followed by the shared runtime transaction lock, exact registry matches preserve committed packages and clear stale markers; owned directories with no registry identity/path reference are removed. Conflicting references fail closed; unknown or malformed markers and unrelated entries are preserved.
 - Marker cleanup after registry publication is recoverable if the process exits before cleanup.
 - Added crash-window regressions for interruption after directory rename but before registry publication, interruption after registry publication, activation after commit, and unknown-marker preservation.
-- Source commit: c10198d48c301e5859dea2c8f433179b6d98318d; tests: 5a6304525a98508e4ffd3264cddc7878c6fc8de4. Focused local validation is pending; see docs/history/VALIDATION_LOG.md.
+- Source commits: c10198d48c301e5859dea2c8f433179b6d98318d, 58726743426e232716521397b3b66feeee13b41f; tests: 5a6304525a98508e4ffd3264cddc7878c6fc8de4, f50acf9fa2b38149598142df7c6c0f76d6f7a767, 2915cbdafe9febb12726231fd1b9236e032d117c. Focused local validation is pending; see docs/history/VALIDATION_LOG.md.
 - The staging-directory/sidecar creation window, power-loss durability, external writers, managed inference routing and packaged acceptance remain outside this slice.
 
 ---
