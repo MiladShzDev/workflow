@@ -1,8 +1,8 @@
-## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (CORE FOCUSED VALIDATION PASS; INTEGRATION VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (CORE AND API/DESKTOP INTEGRATION FOCUSED VALIDATION PASS)
 
 - Added `RuntimeActivationManager` over ManagedRuntimeRegistry. It requires the full installed dependency closure and verifies package containment, executable entrypoints, health and required capabilities before activation. Atomic active-pointer publication, durable last-known-good snapshot, explicit rollback and recovery are implemented.
 - Core local validation previously passed: pytest **35 passed, 11 subtests passed**, targeted compileall completed without errors, and targeted Ruff returned `All checks passed!`.
-- Added authenticated activation status/activate/rollback API, conditional Startup Recovery hook, installed-runtime inventory, Desktop service calls and explicit confirmation controls. This integration source is committed; local validation is PENDING.
+- Added authenticated activation status/activate/rollback API, conditional Startup Recovery hook, installed-runtime inventory, Desktop service calls and explicit confirmation controls. User-reported local validation passed: Backend 44 tests + 11 subtests, compileall and Ruff; Desktop 89 tests and scoped analyzer (39 info-level lints, no warnings/errors).
 - The release-owned controller remains unset by default. Exact installed-closure resolution, reviewed bounded non-shell probes, inference-routing integration, packaged platform validation and real inference smoke tests remain open. Batch 05 trust/replay release gates remain unchanged. Evidence: `docs/history/VALIDATION_LOG.md`.
 - Contract: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; ADR-097; Validation Log.
 
