@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from agent.inference.runtime_bootstrap import build_runtime_registry
+from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
 from core.agent_container import container
 
 from api.events import router as events_router
@@ -82,6 +83,11 @@ app = FastAPI(
 # Resolve only already-present executables for diagnostics. Startup never downloads
 # or installs engines; bundled-engine readiness remains fail-closed until verified.
 app.state.native_runtime_registry = build_runtime_registry()
+# Candidate discovery is lazy: no manifest request or replay-state provisioning at startup.
+app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
+    app_version=app.version,
+    capabilities=("gguf-inference",),
+)
 
 
 class HealthResponse(BaseModel):
