@@ -6,9 +6,9 @@ model runtime.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from enum import Enum
-import re
 from typing import Iterable
 
 from agent.inference.gguf_parser import GGUFMetadataParser, GGUFParseError
