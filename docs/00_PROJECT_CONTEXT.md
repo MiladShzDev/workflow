@@ -1,10 +1,17 @@
-### Batch 06 — signed-manifest runtime probe policy integration (SOURCE COMMITTED; VALIDATION PENDING)
+### Batch 06 — fail-closed runtime recovery snapshot handling (VALIDATION PENDING)
+
+- Recovery validates backup schema and previous runtime health before rollback.
+- Invalid backup state now deactivates registry flags; failure to repair a symlinked/unsafe active pointer also clears registry active flags before propagating the error.
+- Added regressions for corrupt backup JSON, unsupported schema, unhealthy previous runtime and symlinked active pointer.
+- Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+### Batch 06 — signed-manifest runtime probe policy integration (FOCUSED LOCAL VALIDATION PASS)
 
 - Runtime Manifest v2 packages may carry an optional signed `probe_policy` with bounded health/capability argument vectors, timeout and allowlisted environment.
 - Candidate fingerprints include the signed policy when present and preserve the previous fingerprint shape when absent.
 - The provider resolves policies only against exact installed artifact identity and a trust-verified dependency closure. A bounded cache reuses only an unexpired manifest with matching sequence and digest.
 - Activation composition now builds the probe callbacks from this signed policy path; Desktop/HTTP cannot provide command arguments or environment. Missing policy fails closed.
-- Added contract, fingerprint, provider, policy resolver and composition regression tests. Local pytest, compileall and Ruff are pending.
+- Added contract, fingerprint, provider, policy resolver and composition regression tests. User-reported local validation passed: 104 tests, 38 subtests, targeted compileall and Ruff All checks passed!; see `docs/history/VALIDATION_LOG.md`.
 - See ADR-100, UMRMP contract and `docs/history/VALIDATION_LOG.md`. Concrete signed release policy values, Windows process supervision, packaged trust/replay and real inference routing remain open.
 
 ### Batch 06 — bounded runtime probe process runner (FOCUSED LOCAL VALIDATION PASS)
