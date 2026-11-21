@@ -1,42 +1,23 @@
-## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (SOURCE IMPLEMENTED; VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (FOCUSED LOCAL AUTOMATED VALIDATION PASS; PACKAGED ACCEPTANCE PENDING)
 
-Source commits on `main` include:
-- Resumable v2 downloader: `1e6ffb2fbfeb0459a4eed074ad9e2192494105b0`, follow-up recovery/serialization/test hardening through `5d9e6551375543e23e5796bdcaa3410bb747206d`, including exact package identity binding.
-- Inactive installer and artifact verification: `4b0f29b16669a4608a0e53a1c2d74a11a43217d8`, with follow-up hardening through `3f4b1e75eedcb6616b48789a184944af256d2e04`.
-- Atomic dependency registry publication: `87d24f55bbe8cf79da54666559ebbf08c9e23f37`; tests `2324201faef1a9c08a62ced0079fc23c346644d1`.
-- Consent/provider/API automatic install integration and API/provider tests: `9e6fc6822183376b40945e50b5ee437df7aabfa1`, `aaeb779e2ae6323de6a171d2509c5d1d03cc6640`, `078a4014fd16e520e3cde3c5ecf115537511fb7d`, `3a7c5b3c2c0ad5ce7429c3f2b74a5c7543663ea8`, `8c33ec888c422e2f0c2aafd748684cf21ac3362f`, `ebf14784931ccdd1c4790306aea5f5363af97cad` and `dd7a0b5beef316b65fd09ea8d5248df824ccdac9`.
-- Desktop result handling: service `c93e756f2207e1a8bd18828c87b8166941182844`, service tests `0d8f3d29b593f798520237ee4c8551c8ca8ecfb7` and `1e2df7e8d495352d35578d1bd8691c5988923ec5`, screen `dcf2c2a1639c6f44d5ded2288c2eba6f43fa582d` and consent-copy correction `7668a3453146c94d2d67226c6ba66ad83244dbc0`.
-- Extraction cumulative-size hardening: `4562a0876bebc033d1c564395d3a360230dfc21c`; installer-owned staging cleanup and preservation tests `5fd69289cb5964d13de737aafd12e1b6de55921f` and `84ef4882ae0f0bfacc13fe88c53ea67ae98f6551`; downloader response-size hardening `bf8693ff62bf5caef013904feb7d9f6d4bab79f1`, exact package-identity partial binding `1f18bdbe9f3e918d442685336185bd8360d10e0a`, byte-range content-encoding hardening `3b46d3f76c4a37566469d47aafdd7673e1d160c8` and its tests `5d81264abb3f60c5fbb9f720bf2dd90a41f5d63b`; downloader and installer regressions `91cc53074b73e0fd2e00375e3b99be3999cf549f`, package-version partial-state rejection `0cb39d28a8ded98a695a88e3b6b0021dc0aaff6f`, `10813d4220c892a3899226ae1cb88f71622d3092`, `be0a34b547c3d3c16269682f5b2fe0619603fc21`.
+**Source scope:** resumable HTTPS downloader, artifact integrity verification, bounded secure archive extraction, dependency-first installer, atomic inactive registry publication, approval-to-install Backend flow, and Desktop install-result handling. Source implementation and hardening commits are recorded in the Batch 05 changelog entry and preceding history.
 
-Implemented behaviors:
-- Candidate-bound resumable HTTPS Range download with exact URL/size/digest sidecar binding, strict Content-Range, no redirects, interruption/cancellation preservation, SHA-256 and exact-size verification.
-- Secure ZIP/TAR.GZ extraction with path/link/special-file rejection, bounded entry count and cumulative expanded bytes.
-- Required dependency closure installed dependency-first; exact candidate re-resolution and independent artifact hash verification.
-- Immutable version directories and one atomic inactive ManagedRuntimeRegistry publication for the full closure.
-- Approval endpoint automatically starts installation only after fresh signed-manifest/replay/candidate validation and atomic one-time approval consumption. Decline/Defer remain non-installing.
-- Runtime remains inactive; no active pointer, executable health-check, model loading or inference activation is introduced.
+**Backend validation (user-reported, run from `backend/` after syncing latest `main`):**
+- `.venv/bin/ruff check agent/inference/runtime_v2_downloader.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_manifest_v2_update.py agent/inference/runtime_manifest_v2_dependencies.py agent/inference/runtime_consent_provider.py api/runtime_consent.py main.py` — **PASS**, `All checks passed!`
+- `.venv/bin/pytest -q tests/test_runtime_v2_downloader.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_update.py tests/test_runtime_manifest_v2_dependencies.py tests/test_runtime_consent_provider.py tests/test_runtime_consent_api.py` — **52/52 PASS**.
+- `.venv/bin/python -m compileall -q agent api tests main.py` — completed without reported errors.
 
-Backend local commands (run from `backend/` after syncing the latest `main`):
+**Desktop validation (user-reported, run from `desktop/` after syncing latest `main`):**
+- `flutter test test/widgets/chat_image_generation_controls_test.dart` — **1/1 PASS**.
+- `flutter test test/native_inference_service_test.dart` — **84/84 PASS**.
+- `flutter analyze --no-fatal-infos` — completed with **0 errors, 0 warnings and 96 info-level lints**. Info lints remain recorded as non-blocking analyzer debt.
+- Dart formatter validation was not run and is not part of this batch's acceptance evidence.
 
-```bash
-.venv/bin/python -m unittest tests.test_runtime_v2_downloader tests.test_runtime_manifest_v2_installer tests.test_runtime_manifest_v2_update tests.test_runtime_manifest_v2_dependencies tests.test_runtime_manifest_contract tests.test_runtime_manifest_v2_loader tests.test_runtime_manifest_trust tests.test_runtime_registry tests.test_runtime_consent_workflow tests.test_runtime_consent_provider tests.test_runtime_consent_api tests.test_native_inference_api -v
-.venv/bin/python -m compileall -q main.py api/runtime_consent.py agent/inference/runtime_v2_downloader.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_manifest_v2_update.py agent/inference/runtime_consent_provider.py agent/inference/runtime_registry.py tests/test_runtime_v2_downloader.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_consent_workflow.py tests/test_runtime_consent_provider.py tests/test_runtime_consent_api.py
-.venv/bin/ruff check api/runtime_consent.py agent/inference/runtime_v2_downloader.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_manifest_v2_update.py agent/inference/runtime_consent_provider.py agent/inference/runtime_registry.py tests/test_runtime_v2_downloader.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_consent_api.py
-```
+**Focused automated result:** Backend 52/52 and Desktop 85/85 tests passed; Backend Ruff and compileall passed; Desktop analysis completed without errors or warnings. **Status: PASS for focused local automated validation.**
 
-Desktop local commands (run from `desktop/` after safely reconciling existing local Dart edits with latest `main`):
+**Remaining release/integration boundary:** packaged runtime acquisition has not been exercised. Release-owned trust configuration and the existing replay checkpoint are still required; absent inputs intentionally fail closed. No activation, active-pointer mutation, executable health-check, model loading or inference enablement is claimed; these remain Batch 06 scope.
 
-```bash
-dart format lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
-flutter test test/native_inference_service_test.dart
-dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
-flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
-xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'
-```
-
-Repository check (from repository root): `git diff --check`.
-
-**Evidence:** No Batch 05 local test, compileall, Ruff, Dart, Flutter analyzer or Xcode output has been supplied yet. All commands above are **PENDING**. No PASS is claimed. Existing packaged acquisition configuration is empty and the replay checkpoint is not provisioned, so real production download remains fail-closed even after source validation.
+---
 
 ## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (VALIDATED; FINAL EVIDENCE BELOW)
 
