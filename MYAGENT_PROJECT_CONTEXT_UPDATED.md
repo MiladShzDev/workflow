@@ -723,3 +723,10 @@ The user-reported Timeline Widget suite passed 24/24. Scoped Flutter analysis re
 ### UMRMP Batch 06 — trusted candidate lookup bridge (focused validation pass)
 
 `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` now resolves only an exact current candidate from the trust-verified catalog shared with consent review. It requires release-owned acquisition configuration and the already-provisioned replay checkpoint; no provisioning or activation is performed. User-reported local validation: 41 passed, 11 subtests passed, targeted compileall completed without errors, and Ruff passed after commit `94b71f6d467f47605714cba8261576949adb6946`. This remains a focused implementation validation, not packaged production acceptance.
+
+
+## 2026-11-21 — Windows runtime probe supervision: macOS validation result
+
+- Focused macOS validation against source commit `0525dd1f7d82c4ef2fcb37af193172e691f1a0fa` passed: Ruff `All checks passed!`, pytest `10 passed, 4 skipped in 1.14s`, and targeted compileall completed without errors.
+- This validates the POSIX runner and cross-platform dispatch tests on macOS. Four Windows-native integration tests were skipped and remain pending execution on a Windows host; do not infer Windows Job Object acceptance from this result.
+- OS sandboxing and CPU/memory quotas are not implemented or claimed. Batch 06 and packaged production acceptance remain open. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
