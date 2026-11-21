@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 from dataclasses import replace
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from types import MappingProxyType
 
 from agent.inference.runtime_catalog import (
