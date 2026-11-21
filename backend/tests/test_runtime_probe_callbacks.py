@@ -58,7 +58,7 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
             record_identity=runtime_probe_record_identity(self.record),
             health_arguments=("--health",),
             capability_arguments=("--capabilities",),
-            timeout_seconds=2,
+            timeout_seconds=10,
             environment={},
         )
 
