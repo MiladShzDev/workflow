@@ -585,3 +585,14 @@ Runtime installation, real-device generation, local test execution and Desktop e
 ## Image editing runtime extension — Batch 4 (2026-11-17; SOURCE COMMITTED, VALIDATION PENDING)
 
 The existing local MLX-Gen image-generation adapter now also accepts image-to-image and conditional inpainting requests. The Desktop/API boundary carries only opaque ChatAssetManager IDs and exact activation fingerprints. Backend reads request-owned source/mask bytes, invokes the managed offline CLI and registers a separate transient generated output with source lineage. Source bytes are never overwritten; explicit generated-output save remains the only durable persistence path. Editing and mask support are derived from the selected model's explicit MLX-Gen capabilities response; a model without the relevant task/mode/mask flag remains unavailable. This does not connect Computer Use or grant Provider filesystem authority. See the Batch 4 runtime contract and delivery plan.
+
+
+## Unified Model Runtime Management — Batch 01 (2026-11-20; source committed, validation pending)
+
+The managed installed-runtime inventory is a separate Backend component from the inference-time `RuntimeRegistry`:
+
+`RuntimePackageManifest / trusted candidate → consent + updater lifecycle (future batches) → ManagedRuntimeRegistry`
+
+The new `ManagedRuntimeRegistry` persists exact installed runtime identity and provenance metadata under the existing application state root. It stores OS, architecture, backend and ABI as target dimensions, and uses only safe paths relative to the managed runtime root. It does not create state, perform network or filesystem package operations, inspect/execute binaries, or establish model compatibility.
+
+The existing inference-time `RuntimeRegistry` remains responsible only for resolving an already-configured executable. Batch 01 does not wire inventory reads into startup or inference dispatch and does not alter the active runtime pointer. See ADR-092 and `docs/protocols/RUNTIME_REGISTRY_CONTRACT.md`.
