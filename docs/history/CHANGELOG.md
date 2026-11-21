@@ -1,3 +1,11 @@
+## 2026-11-21 — Batch 06 routing-boundary regression lint corrections
+
+- Corrected the test import ordering and ensured the managed active-pointer fixture is valid and newline-terminated, so the regression genuinely tests a competing managed executable.
+- Annotated `RuntimeRegistry.SUPPORTED_PLATFORMS` as `ClassVar[set[str]]` to satisfy Ruff RUF012.
+- User-reported initial pytest (8 passed) and compileall passed before these lint fixes; Ruff findings RUF012/I001 were corrected. Post-fix rerun remains pending; see `docs/history/VALIDATION_LOG.md`.
+- Commits: `163b44c2da68729684b0cc3d0fd254fa73859fda`, `499b6389e5b16c82b3ddf3ea389766da8f19485a`.
+
+---
 ## 2026-11-21 — Batch 06: Protect bundled inference routing from managed activation
 
 - Added a regression test proving that a Desktop-launched app with `MYAGENT_APP_BUNDLE_PATH` configured always resolves the llama.cpp executable from the signed app bundle, even when a different explicit executable and a managed `active-runtime.json` are present.
