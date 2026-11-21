@@ -43,6 +43,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Recover durable state and own the temporary Computer Use resource lifecycle."""
+    _app.state.runtime_activation_lifecycle_started = True
     container.start_computer_use_payload_resources()
     cleanup_task = None
     try:
@@ -109,6 +110,7 @@ app = FastAPI(
 app.state.native_runtime_registry = build_runtime_registry()
 # Release composition may inject a controller before lifespan startup.
 app.state.runtime_activation_controller = None
+app.state.runtime_activation_lifecycle_started = False
 # Candidate discovery is lazy: no manifest request or replay-state provisioning at startup.
 app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
     app_version=os.environ.get("MYAGENT_APP_VERSION"),
