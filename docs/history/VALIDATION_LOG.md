@@ -1,3 +1,22 @@
+## 2026-11-21 — Batch 06: exact-artifact runtime probe callbacks (VALIDATION PENDING)
+
+**Source committed; local validation not yet reported.** Added `backend/agent/inference/runtime_probe_callbacks.py` and `backend/tests/test_runtime_probe_callbacks.py`.
+
+The callback adapter resolves the executable path against the managed registry and runtime root, requires exactly one installed-record match, and requires a release-owned `RuntimeProbePolicy` bound to the complete artifact identity (runtime/version/target/package digest/manifest sequence+digest/candidate fingerprint). It invokes the existing POSIX shell-free runner with the policy's explicit health/capability argv, timeout and environment. Health succeeds only on exit code 0. Capability evidence must be a strict UTF-8 JSON array of unique capability identifiers (maximum 64); nonzero exit, malformed output, missing policy, or identity drift fails closed.
+
+No llama.cpp command arguments, capability mapping, or release policy values are supplied by this adapter. It is an injectable callback implementation and is not wired as the production default. Windows process-tree supervision, OS sandboxing/resource quotas, release-owned policy provisioning, packaged activation and real inference routing remain open.
+
+**Required local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_probe_callbacks.py tests/test_runtime_probe_runner.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_callbacks.py agent/inference/runtime_probe_runner.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation_composition.py agent/inference/__init__.py tests/test_runtime_probe_callbacks.py tests/test_runtime_probe_runner.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py`
+- `.venv/bin/ruff check agent/inference/runtime_probe_callbacks.py agent/inference/runtime_probe_runner.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation_composition.py agent/inference/__init__.py tests/test_runtime_probe_callbacks.py tests/test_runtime_probe_runner.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py`
+
+**Status: PENDING.** No test, compileall or Ruff PASS is claimed until actual local output is reported.
+
+Source commits: callback adapter `160dc73942fa3de7207d23297570d01a7f8cb6d9`, type/import refinement `5682d7bff173c1b4ea4553809aacfd36f78a6666`, callback tests `a38c32b2288100eee2a65efd3825c626d499a330`, public exports `b4e9a4957fc7934fd9f825ed04906ac0e7edea0b`, test import order `092d4d5743367d0e212cb9f3084e0114b6d61006`.
+
+---
+
 ## 2026-11-21 — Batch 06: bounded runtime probe process runner (FOCUSED LOCAL VALIDATION PASS)
 
 **Source committed; developer-reported local validation passed on 2026-11-21.** Added `backend/agent/inference/runtime_probe_runner.py` and focused tests in `backend/tests/test_runtime_probe_runner.py`.
