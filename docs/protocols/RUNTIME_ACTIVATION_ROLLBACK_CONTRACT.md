@@ -1,3 +1,7 @@
+## Focused validation update — shared installer publication transaction (2026-11-21)
+
+The installer now participates in the same advisory transaction lock as registry mutation and activation/rollback/recovery for final package publication and registry commit, while downloads/extraction remain outside that lock. The focused local suite passed **73 tests and 11 subtests**; targeted compileall completed without errors and Ruff returned All checks passed!. The lock guarantee remains cooperative among MYAGENT processes; external writers and interrupted-install crash recovery are not covered. See docs/history/VALIDATION_LOG.md.
+
 ## Cross-process transaction serialization — 2026-11-21 (FOCUSED LOCAL VALIDATION PASS)
 
 - `backend/agent/inference/runtime_file_lock.py` provides a shared application-state-root advisory lock for cooperating Backend processes. POSIX uses `flock`; Windows uses the platform byte-range lock. The lock is reentrant within a thread and guarded by a process-local reentrant mutex.
