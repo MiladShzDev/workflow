@@ -5,11 +5,12 @@
 - Release bootstrap must inject the exact host target and bounded non-shell health/capability callbacks before lifespan startup. Normal startup remains fail-closed with no controller configured. Late configuration/replacement is rejected.
 - ADR-066 app-bundle inference isolation remains unchanged. Focused Backend validation is pending; see docs/history/VALIDATION_LOG.md.
 
-## UMRMP Batch 06 — activation trusted-candidate lookup bridge (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
+## UMRMP Batch 06 — activation trusted-candidate lookup bridge (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 - `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` now provides the exact current candidate to the activation closure resolver through the existing signed-manifest and replay-checkpoint verification path.
 - The adapter fails closed on missing release configuration/checkpoint or absent exact candidate and does not provision replay state.
-- The activation controller remains unset by default because reviewed bounded non-shell health/capability probes and release composition are not yet supplied. App Bundle inference routing remains protected by ADR-066.
+- The controller remains unset during ordinary startup. A release composition hook now exists, but release-owned bounded non-shell health/capability probes and packaged trust/replay provisioning remain required. App Bundle inference routing remains protected by ADR-066.
+- User-reported focused validation: 41 tests + 11 subtests passed; targeted compileall completed without errors; targeted Ruff returned `All checks passed!` after commit `94b71f6d467f47605714cba8261576949adb6946`.
 - Source commits: `6ca496acbac1372afe73b11d0a28d58e56709c5f`, Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`, import ordering `9ddfb12819437d163eb7bd237629973d41b549e3`, `aeecc99ac672b871b0bc94ed966ea357a1d27140`. Validation pending in `docs/history/VALIDATION_LOG.md`.
 
 ---
