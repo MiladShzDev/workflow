@@ -94,6 +94,20 @@ class RuntimeConsentDecisionStoreTests(unittest.TestCase):
         self.assertEqual(decision.action, "review_required")
         self.assertFalse(self.store.path.exists())
 
+    def test_update_baseline_drift_requires_new_review(self):
+        reviewed = review(version="2.0.0", installed_version="1.2.3")
+        changed_baseline = review(version="2.0.0", installed_version="1.5.0")
+        decision = self.store.decide(
+            reviewed=reviewed,
+            current=changed_baseline,
+            submitted_identity=reviewed.identity,
+            action="approve",
+            explicit_update_approval=True,
+            now=self.now,
+        )
+        self.assertEqual(decision.action, "review_required")
+        self.assertFalse(self.store.path.exists())
+
     def test_candidate_removed_from_current_catalog_requires_new_review(self):
         candidate = review()
         decision = self.store.decide(
@@ -137,6 +151,27 @@ class RuntimeConsentDecisionStoreTests(unittest.TestCase):
             "approve", candidate=update, explicit_update_approval=True
         )
         self.assertTrue(approved.explicit_update_approval)
+        self.assertEqual(approved.installed_version, "1.2.3")
+
+    def test_update_approval_consumption_requires_same_installed_baseline(self):
+        update = review(version="2.0.0", installed_version="1.2.3")
+        decision = self.decide(
+            "approve", candidate=update, explicit_update_approval=True
+        )
+        self.assertIsNone(self.store.consume_approval(
+            decision.decision_id,
+            identity=update.identity,
+            installed_version="1.5.0",
+            now=self.now + timedelta(seconds=1),
+        ))
+        consumed = self.store.consume_approval(
+            decision.decision_id,
+            identity=update.identity,
+            installed_version="1.2.3",
+            now=self.now + timedelta(seconds=2),
+        )
+        self.assertIsNotNone(consumed)
+        self.assertEqual(consumed.installed_version, "1.2.3")
 
     def test_update_flag_is_rejected_for_initial_install(self):
         with self.assertRaisesRegex(RuntimeConsentWorkflowError, "unexpected_update_approval_flag"):
