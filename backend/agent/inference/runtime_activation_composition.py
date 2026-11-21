@@ -28,12 +28,12 @@ def build_runtime_activation_controller(
     target: PlatformTarget,
     primary_runtime_id: str = "llama.cpp-cli",
 ) -> RuntimeActivationController:
-    """Build a controller only when release trust/replay and probes are supplied.
+    """Build a controller when release trust/replay configuration is available.
 
     Provider context initialization reads release configuration and opens the
     existing replay checkpoint, but does not fetch a manifest or provision state.
-    The candidate lookup performs fresh signed-catalog resolution only when an
-    explicit activation request is made.
+    Candidate and probe-policy lookups perform signed-catalog resolution only
+    during an explicit activation or recovery operation.
     """
     if not isinstance(candidate_provider, RuntimeConsentCandidateProvider):
         raise TypeError("runtime_consent_candidate_provider_required")
