@@ -28,6 +28,12 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             with self.assertRaises(RuntimeConsentCandidateProviderError):
                 asyncio.run(provider.list_reviews())
 
+    def test_missing_release_bundle_version_fails_closed(self):
+        provider = RuntimeConsentCandidateProvider(app_version=None)
+        with patch.dict("os.environ", {"MYAGENT_RUNTIME_ACQUISITION_CONFIG": "{}"}, clear=False):
+            with self.assertRaises(RuntimeConsentCandidateProviderError):
+                asyncio.run(provider.list_reviews())
+
     def test_invalid_provider_capability_set_is_rejected(self):
         with self.assertRaises(ValueError):
             RuntimeConsentCandidateProvider(app_version="0.1.0", capabilities=())
