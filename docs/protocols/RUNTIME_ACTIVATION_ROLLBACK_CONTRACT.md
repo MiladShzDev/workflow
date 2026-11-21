@@ -2,7 +2,7 @@
 
 `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` is the activation controller's release-owned candidate lookup adapter. It synchronously resolves the current signed manifest through the same provider-owned `RuntimeAcquisitionConfig`, `RuntimeManifestReplayStateOwner.open_existing()` checkpoint, signature verifier, host target detector and `TrustedRuntimeCatalogResolver` used by consent review. It returns only an exact runtime ID/version candidate with complete review metadata. It never creates replay state. Missing/invalid release config, missing/corrupt checkpoint, manifest verification failure or an absent exact candidate fails closed.
 
-The adapter does not itself enable activation: `main.py` still leaves `runtime_activation_controller` unset, and health/capability probes remain release-owned and unconfigured. The macOS signed App Bundle inference path remains isolated under ADR-066. Source commits: implementation `6ca496acbac1372afe73b11d0a28d58e56709c5f`; tests `aeecc99ac672b871b0bc94ed966ea357a1d27140`. Focused local validation pending; see `docs/history/VALIDATION_LOG.md`.
+The adapter does not itself enable activation: `main.py` still leaves `runtime_activation_controller` unset, and health/capability probes remain release-owned and unconfigured. The macOS signed App Bundle inference path remains isolated under ADR-066. Source commits: implementation `6ca496acbac1372afe73b11d0a28d58e56709c5f`; Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`; tests `aeecc99ac672b871b0bc94ed966ea357a1d27140`. Focused local validation pending; see `docs/history/VALIDATION_LOG.md`.
 
 ---
 
