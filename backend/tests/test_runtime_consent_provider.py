@@ -1,6 +1,11 @@
 import asyncio
+import tempfile
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
+
+from agent.inference.runtime_packages import PlatformTarget
 
 from agent.inference.runtime_consent_provider import (
     RuntimeConsentCandidateProvider,
@@ -45,6 +50,95 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
     def test_invalid_provider_capability_set_is_rejected(self):
         with self.assertRaises(ValueError):
             RuntimeConsentCandidateProvider(app_version="0.1.0", capabilities=())
+
+    def test_install_consumes_fresh_exact_approval_before_invoking_installer(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            target = ("darwin", "arm64", "metal", "macos-arm64")
+            identity = SimpleNamespace(
+                runtime_id="runtime.test",
+                version="1.2.3",
+                target=target,
+                manifest_sequence=7,
+                manifest_sha256="b" * 64,
+                candidate_fingerprint="c" * 64,
+            )
+            decision = SimpleNamespace(
+                action="approve",
+                consumed=False,
+                usable_approval=True,
+                identity=identity,
+                installed_version=None,
+                decision_id="a" * 32,
+            )
+            candidate = SimpleNamespace(
+                runtime_id="runtime.test",
+                version="1.2.3",
+                target=target,
+                manifest_sequence=7,
+                manifest_sha256="b" * 64,
+                candidate_fingerprint="c" * 64,
+                review_metadata_complete=True,
+            )
+            manifest = object()
+            config = SimpleNamespace(
+                trust_store=object(),
+                allowed_hosts=frozenset({"downloads.example.test"}),
+                fetch_manifest=lambda: SimpleNamespace(payload=b"signed", envelope={}),
+            )
+            storage = SimpleNamespace(
+                app_state_root=root,
+                runtime_root=root / "runtimes",
+            )
+            provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+            provider._config = config
+            provider._storage = storage
+            provider._replay_store = object()
+            installed = (SimpleNamespace(runtime_id="runtime.test", version="1.2.3"),)
+
+            with (
+                patch("agent.inference.runtime_consent_workflow.RuntimeConsentDecisionStore") as store_type,
+                patch("agent.inference.runtime_consent_provider.TrustedRuntimeManifestV2Loader") as loader_type,
+                patch("agent.inference.runtime_consent_provider.SystemProfiler") as profiler_type,
+                patch("agent.inference.runtime_consent_provider.PlatformCapabilityDetector") as detector_type,
+                patch("agent.inference.runtime_consent_provider.TrustedRuntimeCatalogResolver") as resolver_type,
+                patch("agent.inference.runtime_registry.ManagedRuntimeRegistry.active", return_value=None),
+                patch("agent.inference.runtime_v2_downloader.RuntimeV2ResumableDownloader") as downloader_type,
+                patch("agent.inference.runtime_manifest_v2_installer.RuntimeManifestV2Installer") as installer_type,
+            ):
+                store = store_type.return_value
+                store.get.return_value = decision
+                store.consume_approval.return_value = SimpleNamespace(consumed=True)
+                loader_type.return_value.load_and_verify.return_value = manifest
+                profiler_type.return_value.profile_system.return_value = object()
+                profiler_type._metal_support.return_value = True
+                detector_type.detect_profile.return_value = PlatformTarget(*target)
+                resolver_type.return_value.resolve.return_value.candidates = (candidate,)
+                installer_type.return_value.install.return_value = installed
+
+                result = asyncio.run(provider.install_approved("a" * 32))
+
+            self.assertEqual(result, installed)
+            store.consume_approval.assert_called_once_with(
+                "a" * 32,
+                identity=identity,
+                installed_version=None,
+            )
+            installer_type.return_value.install.assert_called_once()
+            self.assertEqual(
+                installer_type.return_value.install.call_args.kwargs["candidate"],
+                candidate,
+            )
+            self.assertEqual(
+                installer_type.return_value.install.call_args.kwargs["trusted_manifest"],
+                manifest,
+            )
+
+    def test_install_rejects_invalid_approval_id_before_loading_release_config(self):
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+        with self.assertRaises(RuntimeConsentCandidateProviderError):
+            asyncio.run(provider.install_approved("not-an-approval"))
+
 
 
 if __name__ == "__main__":
