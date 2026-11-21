@@ -32,7 +32,7 @@ from agent.inference.runtime_manifest_v2_update import (
     RuntimeManifestV2UpdateError,
 )
 from agent.inference.runtime_packages import PlatformTarget
-from agent.inference.runtime_registry import ManagedRuntimeRegistry
+from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
 
 TARGET = ("darwin", "arm64", "cpu", "macos-arm64")
 
@@ -302,6 +302,57 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.assertTrue(package_dir.is_dir())
         self.assertFalse(marker.exists())
         self.assertTrue(registry.active(record.runtime_id, record.target).active)
+
+    def test_publication_recovery_preserves_directory_on_registry_path_conflict(self):
+        class SimulatedProcessCrash(BaseException):
+            pass
+
+        with patch.object(
+            ManagedRuntimeRegistry,
+            "register_many",
+            side_effect=SimulatedProcessCrash,
+        ):
+            with self.assertRaises(SimulatedProcessCrash):
+                self.installer.install(
+                    candidate=self.candidate,
+                    trusted_manifest=self.manifest,
+                    downloader=_Downloader(self.payload),
+                )
+
+        package_dir = next(
+            path for path in self.runtime_root.iterdir()
+            if (path / ".myagent-runtime-install-owner").is_file()
+        )
+        payload = json.loads(
+            (package_dir / ".myagent-runtime-install-owner").read_text().split("\\n", 1)[1]
+        )
+        owned_record = RuntimeRecord.from_dict(payload)
+        conflict = RuntimeRecord(
+            runtime_id="runtime.other",
+            version="9.9.9",
+            target=owned_record.target,
+            package_sha256=owned_record.package_sha256,
+            manifest_sequence=owned_record.manifest_sequence,
+            manifest_sha256=owned_record.manifest_sha256,
+            candidate_fingerprint=owned_record.candidate_fingerprint,
+            package_directory=owned_record.package_directory,
+            entrypoint=owned_record.entrypoint,
+            installed_at=owned_record.installed_at,
+            active=False,
+        )
+        registry = ManagedRuntimeRegistry(self.state_root)
+        registry.register(conflict)
+
+        with managed_runtime_file_lock(self.state_root):
+            with self.assertRaisesRegex(
+                RuntimeV2InstallError, "runtime_publication_recovery_conflict"
+            ):
+                RuntimeManifestV2Installer._recover_abandoned_publications(
+                    self.runtime_root, registry
+                )
+
+        self.assertTrue(package_dir.is_dir())
+        self.assertTrue((package_dir / ".myagent-runtime-install-owner").is_file())
 
     def test_publication_recovery_preserves_unknown_marker_and_directory(self):
         self.runtime_root.mkdir(mode=0o700)
