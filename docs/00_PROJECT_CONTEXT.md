@@ -1,3 +1,11 @@
+### Batch 06 — cross-process activation transaction lock (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- ManagedRuntimeRegistry mutations and RuntimeActivationManager activation/rollback/recovery now share an application-state-root advisory file lock. Controller status uses the same lock for a transaction-consistent snapshot.
+- The lock serializes cooperating Backend processes and threads; it rejects unsafe lock-file types and does not create the lock file during read-only registry operations.
+- Added spawned-process lock exclusion and registry lock lifecycle regression tests.
+- Local pytest, compileall and Ruff validation are pending. The lock is advisory and does not constrain external writers that bypass the MYAGENT registry code.
+- Source commits and exact commands: `docs/history/VALIDATION_LOG.md`.
+
 ### Batch 06 — capability evidence bounds (FOCUSED LOCAL VALIDATION PASS)
 
 - Activation rejects malformed or oversized capability probe evidence (maximum 64 identifiers, matching signed-manifest identifier grammar) before active-pointer publication.
