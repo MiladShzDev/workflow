@@ -27,6 +27,13 @@ from agent.inference.models import (
 )
 from agent.inference.planner import ResourcePlanner
 from agent.inference.runtime import RuntimeRegistry
+from agent.inference.runtime_catalog import (
+    RuntimeCatalogCandidate,
+    RuntimeCatalogRejection,
+    RuntimeCatalogResolution,
+    RuntimeCatalogResolutionError,
+    TrustedRuntimeCatalogResolver,
+)
 from agent.inference.runtime_manifest_loader import (
     TrustedRuntimePackageManifest,
     TrustedRuntimePackageManifestError,
@@ -84,6 +91,10 @@ __all__ = [
     "ResourceEstimate",
     "ResourcePlanner",
     "RuntimeAdapterError",
+    "RuntimeCatalogCandidate",
+    "RuntimeCatalogRejection",
+    "RuntimeCatalogResolution",
+    "RuntimeCatalogResolutionError",
     "RuntimeCapabilityProfile",
     "RuntimeCompatibilityRejection",
     "RuntimeCompatibilityResolution",
@@ -101,6 +112,7 @@ __all__ = [
     "RuntimeResolution",
     "SystemProfile",
     "SystemProfiler",
+    "TrustedRuntimeCatalogResolver",
     "TrustedRuntimePackageManifest",
     "TrustedRuntimePackageManifestError",
     "TrustedRuntimePackageManifestLoader",
