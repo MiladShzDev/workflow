@@ -11,12 +11,13 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
 import shutil
 import stat
-import tempfile
 import tarfile
-from typing import Callable
+import tempfile
+from collections.abc import Callable
+from contextlib import suppress
+from pathlib import Path, PurePosixPath
 from zipfile import BadZipFile, ZipFile
 
 from agent.inference.runtime_manifest_contract import RuntimeContractPackage
@@ -136,8 +137,16 @@ class RuntimeManifestV2UpdateCoordinator:
                 written = 0
                 try:
                     if download_to_file is not None:
-                        def on_chunk() -> None:
-                            checkpoint("downloading", index - 1, len(closure), package)
+                        def on_chunk(
+                            current_index: int = index,
+                            current_package: RuntimeContractPackage = package,
+                        ) -> None:
+                            checkpoint(
+                                "downloading",
+                                current_index - 1,
+                                len(closure),
+                                current_package,
+                            )
                         download_to_file(package, package.archive.size_bytes, archive_path, on_chunk)
                         if not archive_path.is_file() or archive_path.is_symlink():
                             raise RuntimeManifestV2UpdateError("runtime_package_file_missing")
@@ -232,12 +241,14 @@ class RuntimeManifestV2UpdateCoordinator:
                 # Do every fallible validation before the active-pointer commit point.
                 self._atomic_write_active(active_document)
                 if progress is not None:
-                    try:
-                        progress({"stage": "complete", "completed": len(staged), "total": len(staged)})
-                    except Exception:
-                        # The runtime is already activated; a UI reporting failure must not
-                        # cause callers to treat the committed installation as rolled back.
-                        pass
+                    with suppress(Exception):
+                        progress(
+                            {
+                                "stage": "complete",
+                                "completed": len(staged),
+                                "total": len(staged),
+                            }
+                        )
                 return activated_executable
             except RuntimeManifestV2UpdateError:
                 self._remove_staging_and_unactivated(staging_root, committed_dirs)
@@ -464,10 +475,9 @@ class RuntimeManifestV2UpdateCoordinator:
 
     @staticmethod
     def _healthy(check: Callable[[Path], bool], executable: Path) -> bool:
-        try:
+        with suppress(Exception):
             return check(executable) is True
-        except Exception:
-            return False
+        return False
 
     def _atomic_write_active(self, document: dict[str, object]) -> None:
         temporary: Path | None = None
