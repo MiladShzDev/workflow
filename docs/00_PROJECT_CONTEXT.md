@@ -2,7 +2,8 @@
 
 - Added registry-backed activation manager with health/capability probe callbacks, atomic active pointer, durable last-known-good snapshot, rollback and pointer/registry recovery. Core local validation previously passed: 35 tests + 11 subtests, compileall and Ruff.
 - Added authenticated activation status/activate/rollback API, conditional Startup Recovery hook, installed-runtime inventory, Desktop service calls and explicit confirmation controls. This new integration source is committed, but its local validation is PENDING.
-- The release-owned controller remains unset by default. Exact installed-closure resolution, reviewed bounded non-shell probes, inference-routing integration, packaged platform acceptance and real inference smoke tests remain open. Batch 05 trust/replay provisioning is a separate release gate.
+- Added `InstalledRuntimeClosureResolver` and `RuntimeActivationController` to map trusted candidate closures to exact installed records and compose them with activation/rollback/recovery. Required capabilities come from signed package metadata. The new controller slice is source-committed; local validation is PENDING.
+- The controller remains unset by default because release-owned trusted-candidate lookup and reviewed bounded non-shell probes are not configured. Batch 05 trust/replay provisioning, packaged platform acceptance and real inference smoke tests remain open.
 - Contract: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; ADR-097; evidence: `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (FOCUSED AUTOMATED VALIDATION PASS; PACKAGED ACCEPTANCE PENDING)
