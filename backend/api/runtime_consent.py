@@ -11,7 +11,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 
 from agent.inference.runtime_consent_workflow import (
@@ -25,7 +25,7 @@ from api.local_client_auth import require_local_desktop_client
 router = APIRouter(
     prefix="/api/v1/native-inference/runtime-consent",
     tags=["native-inference-runtime-consent"],
-    dependencies=[__import__("fastapi").Depends(require_local_desktop_client)],
+    dependencies=[Depends(require_local_desktop_client)],
 )
 
 
@@ -159,7 +159,7 @@ async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, reque
         raise HTTPException(status_code=409, detail={"code": "RUNTIME_CONSENT_REVIEW_EXPIRED"})
     try:
         current = await provider.resolve_current(session.review.identity)
-        if not isinstance(current, RuntimeConsentReview):
+        if current is not None and not isinstance(current, RuntimeConsentReview):
             raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
         store = _decision_store()
         decision = store.decide(
