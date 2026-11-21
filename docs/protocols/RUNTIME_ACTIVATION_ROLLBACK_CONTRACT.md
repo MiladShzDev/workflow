@@ -4,6 +4,8 @@ The authenticated runtime activation API now requires both an injected controlle
 
 The Backend initializes recovery state explicitly to `not_configured`; the lifespan recovery hook replaces it only after a valid terminal result. This protects deployments and tests where ASGI lifespan execution is absent or interrupted and prevents accidental use of a controller before recovery. It does not configure production trust/replay inputs, provision probes, change ADR-066 app-bundle inference precedence or claim packaged acceptance.
 
+The same activation/recovery hardening also requires backup snapshot `schema_version` to be an actual integer (not a boolean, despite Python's `bool` subclassing `int`) in explicit rollback and the `rollback_available` status calculation. Recovery already applied this exact-type check; rollback and status now use the same rule. Regressions cover boolean schema values in recovery, explicit rollback and availability.
+
 Regression coverage verifies that status, activate and rollback all fail closed for missing or nonterminal recovery states. Source committed; local validation is pending. See `docs/history/VALIDATION_LOG.md`.
 
 ---
