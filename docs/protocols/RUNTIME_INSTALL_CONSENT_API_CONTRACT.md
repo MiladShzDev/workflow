@@ -79,15 +79,15 @@ Do not expose local filesystem paths, trust-store contents, or detailed signatur
 - The old synchronous endpoint remains for compatibility and retains its request-disconnect cancellation behavior. New clients should use the operation endpoints.
 - The operation lifecycle has focused regression tests in `backend/tests/test_runtime_install_operations.py` and API gate tests in `backend/tests/test_native_inference_api.py`. They have not yet been run in this change environment.
 
-## Required implementation sequence
+## Implementation sequence and current status
 
-1. Add a strict typed request model and unit tests for exact fields, strict boolean/integer handling, lowercase digests, and malformed identity rejection.
-2. Add one backend orchestration service that owns fresh-manifest verification, candidate selection, fingerprint comparison, explicit consent, and updater invocation. Do not duplicate fingerprint canonicalization between catalog and install paths; extract a shared versioned identity helper first.
-3. Keep v2 candidates non-installable until a v2 installer maps its archive, entrypoint, dependency, resource, health-check, and rollback contract into the updater lifecycle. The current v1 updater must not silently accept a v2 package.
-4. Add an API route only when the service can fail closed and all required release-owned configuration is available. The route must not provision trust keys or replay state.
-5. Add Flutter request/response types and explicit candidate-specific approval/decline UI. Clear consent whenever the catalog or selected candidate changes; prevent duplicate submissions while a request is in flight.
-6. Test backend and Flutter contracts, then run packaged end-to-end tests for install, activation, failure, rollback, and real inference.
-7. Update the project context, domain docs, validation log, and changelog with actual test attribution and results.
+1. [x] Strict typed candidate-bound request/decision models and focused tests. Desktop sends only a server-issued review ID, action and strict update flag; package identity is never client-authored.
+2. [x] Backend review/consent service re-fetches and verifies the signed manifest, resolves the candidate and revalidates the complete review before recording the decision. It deliberately does **not** invoke the updater in Batch 04.
+3. [ ] Keep v2 candidates non-installable until Batch 05+ maps archive, entrypoint, dependency, resource, health-check and rollback contracts into the v2 installer lifecycle. The v1 updater must not silently accept a v2 package.
+4. [x] Register authenticated review/decision routes that fail closed when release config, signed-bundle app version or existing replay checkpoint is unavailable. They never provision trust keys or replay state.
+5. [x] Add Flutter request/response types and candidate-specific Approve/Decline/Defer UI. Server-owned review sessions are single-decision; pending UI submissions are disabled and candidate changes require a fresh review.
+6. [ ] Run focused Backend/Flutter/Xcode validation, then packaged end-to-end tests for install, activation, failure, rollback and real inference. Local validation is pending; packaged acquisition remains blocked by the empty release config and absent replay checkpoint.
+7. [x] Update project context, domain contracts, ADR, validation log and changelog. Validation log remains PENDING until user-provided local command output is reviewed.
 
 ## Current blockers after UMRMP Batch 04 source implementation
 
