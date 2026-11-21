@@ -1,4 +1,9 @@
-## Batch 06 controller lifecycle serialization — SOURCE COMMITTED; LOCAL VALIDATION PENDING
+## Batch 06 controller lifecycle serialization — FOCUSED LOCAL VALIDATION PASS
+
+- Controller status, activation, rollback and recovery are serialized. Status reads installed inventory, active runtime, rollback availability and recovery marker under the manager's activation transaction lock, preventing a mixed lifecycle snapshot during pointer/registry reconciliation.
+- A threaded regression verifies status waits until an activation transaction releases the lock.
+- User-reported focused validation: **30 tests + 11 subtests passed**, targeted compileall completed without errors, targeted Ruff **PASS**.
+- Source commits: `efe64095e3cd9b7726bcce35f41e7273c91fd38d`, import ordering `13563d285c1a8a9ba65c71b885ecc1c574c29481`, regression `606c27243e92baec4d1c919de16c3ef5fd153dd8`. Full release composition, trusted candidate lookup and runtime probes remain open.
 
 - Controller status, activation, rollback and recovery are serialized. Status reads the installed inventory, active runtime, rollback availability and recovery marker under the manager's activation transaction lock, preventing a mixed lifecycle snapshot during pointer/registry reconciliation.
 - A threaded regression verifies status waits until an activation transaction releases the lock.
