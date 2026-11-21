@@ -993,3 +993,13 @@ Source commits:
   - Ruff: **1 remaining I001** in the Windows module import block.
 - Corrected the remaining import ordering in commit `e66f308ca4eacbc81a80d3406e47a67f031307b3`.
 - **Status: PENDING.** The user must rerun Ruff (and preferably the focused command set) against this final import-only correction. Windows-native integration tests remain unexecuted and require a Windows host.
+
+
+### Windows runtime probe supervision — macOS focused validation PASS (2026-11-21)
+
+Developer-reported local validation against source commit `0525dd1f7d82c4ef2fcb37af193172e691f1a0fa`:
+- `.venv/bin/ruff check agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **PASS**, `All checks passed!`.
+- `.venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **PASS**, `10 passed, 4 skipped in 1.14s`.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **PASS**, completed without errors.
+
+This supersedes the preceding PENDING entries for the macOS POSIX runner and cross-platform dispatch validation. The four skipped tests are Windows-native integration tests; Windows Job Object behavior has **not** been validated on a Windows host and remains PENDING. No OS sandbox, CPU quota or memory quota is claimed. Batch 06 and packaged production acceptance remain open.
