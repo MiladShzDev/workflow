@@ -8,11 +8,11 @@
 - Source commits: composition 970b0c4361b5d40f970089ac64ec2a97394f33fe; provider accessor d6e0e2e9a14bad30600a2c4770a93164afdd76ff; main hook/lifecycle 9db699b8feada4d62f2cb33713cdae320a513587 and 58de6e38a984490975a8c22820fed17eb7da5b03; tests 7d82e67d9196d04814e42904c154ffb34b4e50d9 and 08e07eaef4d8f314cf0a20b238ecd57924ebd0a6.
 - Validation pending; exact commands are in docs/history/VALIDATION_LOG.md.
 
-## Trusted candidate lookup bridge — 2026-11-21 (SOURCE COMMITTED; VALIDATION PENDING)
+## Trusted candidate lookup bridge — 2026-11-21 (FOCUSED LOCAL VALIDATION PASS)
 
 `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` is the activation controller's release-owned candidate lookup adapter. It synchronously resolves the current signed manifest through the same provider-owned `RuntimeAcquisitionConfig`, `RuntimeManifestReplayStateOwner.open_existing()` checkpoint, signature verifier, host target detector and `TrustedRuntimeCatalogResolver` used by consent review. It returns only an exact runtime ID/version candidate with complete review metadata. It never creates replay state. Missing/invalid release config, missing/corrupt checkpoint, manifest verification failure or an absent exact candidate fails closed.
 
-The adapter does not itself enable activation: `main.py` still leaves `runtime_activation_controller` unset, and health/capability probes remain release-owned and unconfigured. The macOS signed App Bundle inference path remains isolated under ADR-066. Source commits: implementation `6ca496acbac1372afe73b11d0a28d58e56709c5f`; Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`; test import ordering `9ddfb12819437d163eb7bd237629973d41b549e3`; tests `aeecc99ac672b871b0bc94ed966ea357a1d27140`. Focused local validation pending; see `docs/history/VALIDATION_LOG.md`.
+The adapter does not itself enable activation: `main.py` still leaves `runtime_activation_controller` unset, and health/capability probes remain release-owned and unconfigured. The macOS signed App Bundle inference path remains isolated under ADR-066. Source commits: implementation `6ca496acbac1372afe73b11d0a28d58e56709c5f`; Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`; test import ordering `9ddfb12819437d163eb7bd237629973d41b549e3`; tests `aeecc99ac672b871b0bc94ed966ea357a1d27140`. User-reported focused local validation: 41 tests + 11 subtests passed, targeted compileall completed without errors and targeted Ruff returned `All checks passed!` after correction commit `94b71f6d467f47605714cba8261576949adb6946`. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
