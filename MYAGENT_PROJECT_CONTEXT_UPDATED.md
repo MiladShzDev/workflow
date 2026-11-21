@@ -1,3 +1,10 @@
+## 2026-11-21 — UMRMP Batch 06: Activation Controller Concurrency Hardening (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Serialized activation-controller status, activation, rollback and recovery. Status obtains one transaction-consistent snapshot of inventory, active identity, rollback availability and recovery status.
+- Added a threaded regression proving status waits for the activation-manager transaction lock.
+- Source commits: `efe64095e3cd9b7726bcce35f41e7273c91fd38d`, `606c27243e92baec4d1c919de16c3ef5fd153dd8`.
+- Focused local pytest, compileall and Ruff validation are pending. The controller remains unconfigured by default; trust/replay release configuration, reviewed probes, packaged acceptance and real model inference remain open.
+
 ## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (CORE AND API/DESKTOP INTEGRATION FOCUSED VALIDATION PASS)
 
 - Added `RuntimeActivationManager` over ManagedRuntimeRegistry. It requires the full installed dependency closure and verifies package containment, executable entrypoints, health and required capabilities before activation. Atomic active-pointer publication, durable last-known-good snapshot, explicit rollback and recovery are implemented.
