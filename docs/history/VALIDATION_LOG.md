@@ -1,4 +1,4 @@
-## 2026-11-21 — UMRMP Batch 06: Exact Installed-Closure Resolver & Activation Controller (SOURCE COMMITTED; PARTIAL LOCAL VALIDATION PASS)
+## 2026-11-21 — UMRMP Batch 06: Exact Installed-Closure Resolver & Activation Controller (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** Added `InstalledRuntimeClosureResolver` and `RuntimeActivationController`. The resolver maps a trusted exact `RuntimeCatalogCandidate` dependency closure to unique installed `RuntimeRecord` values, matching package SHA-256, target, manifest sequence/digest, candidate fingerprint and entrypoint. Required capability IDs are taken from signed package metadata. The controller composes this with `RuntimeActivationManager` and exposes bounded status/activate/rollback/recovery results. Trusted-candidate lookup and bounded non-shell health/capability probes remain release-owned injection points; no default probes or production controller wiring are enabled.
 
@@ -7,10 +7,10 @@
 **Developer-local validation (user-reported, 2026-11-21):**
 - `.venv/bin/pytest -q tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_registry.py` — **29 passed, 11 subtests passed**.
 - `.venv/bin/python -m compileall -q agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_catalog.py agent/inference/runtime_registry.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py` — completed without errors.
-- Initial `.venv/bin/ruff check agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_catalog.py agent/inference/runtime_registry.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py` — **FAILED** with one `I001` import-order issue in the controller test. Fixed in `d0eb00d3050f5eb58fbc40500dc7c434851802d0`; rerun is **PENDING**.
+- `.venv/bin/ruff check agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_catalog.py agent/inference/runtime_registry.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py` — **PASS: All checks passed!** after the import-order correction in `d0eb00d3050f5eb58fbc40500dc7c434851802d0`.
 - No format verification was run or requested.
 
-**Result:** Focused pytest and compileall PASS; Ruff is not yet validated after the source correction. Overall controller slice validation remains **PARTIAL / PENDING RUFF**. The controller remains unconfigured in `main.py`. Packaged trust/replay provisioning, concrete release-owned probe adapters, packaged target-platform acceptance and real inference smoke tests remain open.
+**Result:** Focused pytest, compileall and Ruff PASS. The exact installed-closure resolver and activation-controller slice has **FOCUSED LOCAL AUTOMATED VALIDATION PASS**. The controller remains unconfigured in `main.py`. Packaged trust/replay provisioning, concrete release-owned probe adapters, packaged target-platform acceptance and real inference smoke tests remain open.
 
 ---
 ## 2026-11-21 — UMRMP Batch 06: Activation API, Startup Recovery Hook & Desktop Controls (FOCUSED LOCAL AUTOMATED VALIDATION PASS)
