@@ -349,9 +349,9 @@ The Flutter app and FastAPI backend may continue to be launched separately as be
 From `desktop/`, run `flutter test test/native_inference_service_test.dart test/backend_supervisor_test.dart`, then `flutter analyze` and the full Flutter test suite. Also manually confirm the screen displays the backend's actual status, candidate metadata for a verified test catalog, and a retryable connection error when FastAPI is stopped. These checks have not been run by the assistant.
 
 
-## Consent contract progress (SOURCE IMPLEMENTED; UI INTEGRATION BLOCKED)
+## Consent contract progress (UMRMP v2 API/UI SOURCE IMPLEMENTED; RELEASE VALIDATION BLOCKED)
 
-The backend updater now accepts a candidate-bound consent decision rather than a boolean for an unqualified package. Consent is bound to the verified manifest sequence/digest and the same candidate fingerprint shown by the catalog endpoint, including package digest/size, target, license, provenance and source revision. Stale/mismatched decisions fail closed before download, and candidates without complete review metadata are rejected. The Flutter screen still has no approve/decline controls and does not call the updater. End-to-end consent remains blocked on release-owned trust configuration, app-owned replay-state lifecycle, current-manifest revalidation at the update boundary, and an executable health-check/activation policy.
+The v1 updater primitive accepts a candidate-bound consent request, and Batch 04 now adds a distinct authenticated UMRMP v2 review/decision API plus Desktop Approve/Decline/Defer controls. The v2 UI submits only a server-issued review ID; the Backend re-fetches and re-verifies the signed manifest, resolves the candidate again and rejects candidate or installed-version drift. The UI does not call the updater and no decision starts download/install. Production review remains unavailable until release-owned trust configuration, signed-bundle app-version handoff and the already-provisioned replay checkpoint are available; v2 installer/health-check/activation/rollback integration remains a later batch.
 
 
 ## Revalidation boundary (SOURCE IMPLEMENTED; INTEGRATION PENDING)
@@ -361,7 +361,7 @@ The updater now requires a fresh trusted-manifest callback after consent and bef
 
 ## Replay-state path alignment (SOURCE UPDATED; VALIDATION PENDING)
 
-The catalog-check endpoint now opens replay state through the application-owned `RuntimeManifestReplayStateOwner` and its canonical `runtime-security/runtime-manifest-replay.json` path. Missing or unsafe state fails before manifest network access; the endpoint does not create the directory or checkpoint. Regression tests cover fail-closed behavior and the canonical path. Local tests have not been run by the assistant. This aligns backend path ownership only; it does not resolve the still-open desktop/backend state-root handoff or authorize replay-state provisioning.
+The UMRMP v2 `RuntimeConsentCandidateProvider` opens replay state through the application-owned `RuntimeManifestReplayStateOwner` at the canonical `runtime-security/runtime-manifest-replay.json` path. It is invoked only on explicit review/decision requests, never provisions the checkpoint and fails closed if it is missing or unsafe. The historical `/runtime-catalog/check` route is not registered in the current Backend router; the new review API is `/api/v1/native-inference/runtime-consent/review`. The macOS AppDelegate now passes the state root and signed-bundle app version; local/package validation and release-owned replay provisioning remain pending.
 
 
 ## Artifact review invalidation (SOURCE UPDATED; VALIDATION PENDING)
@@ -369,9 +369,9 @@ The catalog-check endpoint now opens replay state through the application-owned 
 Editing the repository ID, immutable revision, or artifact filename now clears the displayed review and explicit download consent. The user must review the newly specified artifact again before the download action can be enabled. These inputs are disabled while review/download requests are active. This prevents the screen from presenting a stale reviewed candidate alongside modified input fields; it does not enable Runtime acquisition or model generation.
 
 
-## Runtime installation consent contract (DESIGN ONLY)
+## Runtime installation consent contract (CONSENT API/UI SOURCE IMPLEMENTED; INSTALLER INTEGRATION PENDING)
 
-The proposed API and UI boundary is specified in `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`. The current screen remains review-only: no runtime-specific approval/decline submission or installation action is implemented. Candidate consent must be bound to the exact manifest and fingerprint shown, invalidated when the candidate changes, and revalidated by the backend against a fresh trusted manifest. Do not expose install controls until the backend orchestration, release trust/replay lifecycle, schema-specific installer and health-check/rollback policy are implemented and tested. Runtime acquisition remains disabled.
+The authenticated review/decision API and explicit Desktop Approve/Decline/Defer UI are implemented under `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`. The UI records consent only; it does not expose an install action or invoke the updater. Candidate and active installed-version identity are revalidated on the Backend, and approvals expire and can be consumed once. Do not connect approval to download until release trust/replay provisioning, schema-specific v2 installer orchestration, health-check and rollback policy are implemented and locally validated. Runtime acquisition remains disabled.
 
 ## 2026-10-28 — قرارداد الزام‌آور بازطراحی Local AI Setup
 
