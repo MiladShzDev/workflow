@@ -93,6 +93,47 @@ class RuntimeActivationCompositionTests(unittest.TestCase):
 
         self.assertIsNone(app.state.runtime_activation_controller)
 
+    def test_configure_rejects_calls_after_lifespan_start(self):
+        app = SimpleNamespace(
+            state=SimpleNamespace(
+                runtime_consent_candidate_provider=self.provider,
+                runtime_activation_controller=None,
+                runtime_activation_lifecycle_started=True,
+            )
+        )
+        with self.assertRaisesRegex(
+            RuntimeError,
+            "runtime_activation_composition_after_startup_forbidden",
+        ):
+            configure_runtime_activation_controller(
+                app,
+                target=self.target,
+                health_check=self.health_check,
+                capability_probe=self.capability_probe,
+            )
+        self.assertIsNone(app.state.runtime_activation_controller)
+
+    def test_configure_rejects_replacing_existing_controller(self):
+        existing = object()
+        app = SimpleNamespace(
+            state=SimpleNamespace(
+                runtime_consent_candidate_provider=self.provider,
+                runtime_activation_controller=existing,
+                runtime_activation_lifecycle_started=False,
+            )
+        )
+        with self.assertRaisesRegex(
+            RuntimeError,
+            "runtime_activation_controller_already_configured",
+        ):
+            configure_runtime_activation_controller(
+                app,
+                target=self.target,
+                health_check=self.health_check,
+                capability_probe=self.capability_probe,
+            )
+        self.assertIs(app.state.runtime_activation_controller, existing)
+
     def test_builder_rejects_missing_probe_callbacks(self):
         with self.assertRaisesRegex(TypeError, "release_owned_bounded_runtime_probes_required"):
             build_runtime_activation_controller(
