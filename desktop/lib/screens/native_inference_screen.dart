@@ -2845,6 +2845,36 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   'Package: ${_humanBytes(candidate['package_size_bytes'])} · License: ${candidate['license_id']}',
                   style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
                 ),
+                Text(
+                  'Manifest sequence: ${candidate['manifest_sequence']}',
+                  style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
+                ),
+                if (candidate['dependency_ids'] is List &&
+                    (candidate['dependency_ids'] as List).isNotEmpty)
+                  Text(
+                    'Required dependencies: ${(candidate['dependency_ids'] as List).join(', ')}',
+                    style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
+                  ),
+                if (candidate['source_url'] is String)
+                  SelectableText(
+                    'Source: ${candidate['source_url']}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                if (candidate['source_revision'] is String)
+                  SelectableText(
+                    'Source revision: ${candidate['source_revision']}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                if (candidate['provenance_url'] is String)
+                  SelectableText(
+                    'Provenance: ${candidate['provenance_url']}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                if (candidate['artifact_url'] is String)
+                  SelectableText(
+                    'Artifact: ${candidate['artifact_url']}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
                 if (candidate['is_update'] == true)
                   Text(
                     'Installed version: ${candidate['installed_version']}. This action explicitly approves the update.',
