@@ -1,6 +1,6 @@
 ### ADR-097 addendum — installer and activation publication lock domains (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-**Decision:** Serialize cooperating installer lifecycles with a dedicated application-state-root `.managed-runtime-install.lock`. Do not hold the activation transaction lock during network download or extraction. Acquire the existing `.managed-runtime.lock` only for final immutable package-directory publication, registry reconciliation, atomic inactive inventory publication, and failure cleanup.
+**Decision:** Serialize cooperating installer lifecycles with a dedicated application-state-root `.managed-runtime-install.lock`; reject recursive same-thread installer entry. Do not hold the activation transaction lock during network download or extraction. Acquire the existing `.managed-runtime.lock` only for final immutable package-directory publication, registry reconciliation, atomic inactive inventory publication, and failure cleanup. Keep caller-supplied progress/checkpoint callbacks outside the transaction lock.
 
 **Rationale:** Shared candidate-bound partial archives and sidecars must not be mutated by concurrent installers, while long network transfers must not block runtime activation, rollback, recovery or status. A second shared commit lock is required so directory publication and registry visibility remain one serialized transaction relative to activation and registry writers.
 
