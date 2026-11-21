@@ -30,6 +30,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   List<Map<String, dynamic>> _runtimeConsentCandidates = const [];
   String? _runtimeConsentError;
   String? _runtimeConsentMessage;
+  final List<Map<String, dynamic>> _installedRuntimeCandidates = [];
+  Map<String, dynamic>? _runtimeActivationStatus;
+  bool _runtimeActivationBusy = false;
+  String? _runtimeActivationError;
+  String? _runtimeActivationMessage;
   final TextEditingController _repoController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
@@ -137,6 +142,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _refreshManagedModels();
     _refreshManagedLocalPackages();
     _refreshImageGenerationModels();
+    _refreshRuntimeActivationStatus();
     _refreshHuggingFaceCredentialStatus();
   }
 
@@ -214,6 +220,117 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     });
   }
 
+  Future<void> _refreshRuntimeActivationStatus() async {
+    try {
+      final next =
+          await NativeInferenceService.getManagedRuntimeActivationStatus();
+      if (!mounted) return;
+      setState(() {
+        _runtimeActivationStatus = next;
+        _runtimeActivationError = null;
+      });
+    } catch (_) {
+      // Activation is hidden until a release-owned controller and probes exist.
+      if (mounted) setState(() => _runtimeActivationStatus = null);
+    }
+  }
+
+  Future<void> _activateInstalledRuntime(
+    Map<String, dynamic> candidate,
+  ) async {
+    if (_runtimeActivationBusy) return;
+    final runtimeId = candidate['runtime_id'];
+    final version = candidate['version'];
+    if (runtimeId is! String || version is! String) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Activate managed runtime?'),
+        content: Text(
+          'MYAGENT will validate the installed dependency closure, run the configured health and capability probes, and then switch the active runtime. Continue with $runtimeId $version?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Activate runtime'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      _runtimeActivationBusy = true;
+      _runtimeActivationError = null;
+      _runtimeActivationMessage = null;
+    });
+    try {
+      await NativeInferenceService.activateManagedRuntime(
+        runtimeId: runtimeId,
+        version: version,
+      );
+      await _refreshRuntimeActivationStatus();
+      if (!mounted) return;
+      setState(() {
+        _runtimeActivationMessage = 'Runtime $runtimeId $version is active.';
+      });
+    } catch (exception) {
+      if (mounted) {
+        setState(() => _runtimeActivationError = exception.toString());
+      }
+    } finally {
+      if (mounted) setState(() => _runtimeActivationBusy = false);
+    }
+  }
+
+  Future<void> _rollbackManagedRuntime() async {
+    if (_runtimeActivationBusy) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Roll back active runtime?'),
+        content: const Text(
+          'The previous installed runtime will be revalidated with the configured health and capability probes before it becomes active.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Roll back'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      _runtimeActivationBusy = true;
+      _runtimeActivationError = null;
+      _runtimeActivationMessage = null;
+    });
+    try {
+      final result = await NativeInferenceService.rollbackManagedRuntime();
+      await _refreshRuntimeActivationStatus();
+      if (!mounted) return;
+      setState(() {
+        _runtimeActivationMessage = result['status'] == 'deactivated'
+            ? 'No healthy previous runtime was available; runtime activation is disabled.'
+            : 'The previous managed runtime was restored.';
+      });
+    } catch (exception) {
+      if (mounted) {
+        setState(() => _runtimeActivationError = exception.toString());
+      }
+    } finally {
+      if (mounted) setState(() => _runtimeActivationBusy = false);
+    }
+  }
+
   Future<void> _reviewRuntimeCandidates() async {
     if (_reviewingRuntimeCandidates) return;
     setState(() {
@@ -231,6 +348,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ? 'No trusted runtime candidates are currently available.'
             : 'Review the exact signed candidate. Approve & Install starts verified download and installation; activation remains a separate step.';
       });
+      if (result['status'] == 'installed') await _refreshRuntimeActivationStatus();
     } catch (exception) {
       if (!mounted) return;
       setState(() => _runtimeConsentError = exception.toString());
@@ -284,6 +402,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentCandidates = _runtimeConsentCandidates
             .where((item) => item['review_id'] != reviewId)
             .toList(growable: false);
+        if (result['status'] == 'installed') {
+          _installedRuntimeCandidates.removeWhere(
+            (item) => item['runtime_id'] == candidate['runtime_id'],
+          );
+          _installedRuntimeCandidates.add({
+            'runtime_id': candidate['runtime_id'],
+            'version': candidate['version'],
+          });
+        }
         _runtimeConsentMessage = result['status'] == 'review_required'
             ? 'Candidate changed or expired. Review the current candidate again.'
             : switch (result['status']) {
@@ -2847,6 +2974,82 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         Text(
           _runtimeConsentMessage!,
           style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
+        ),
+      ],
+      if (_runtimeActivationStatus != null) ...[
+        const SizedBox(height: 14),
+        Card(
+          key: const ValueKey('runtime-activation-panel'),
+          color: MyAgentTokens.surface,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Managed Runtime Activation',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  (_runtimeActivationStatus!['active_runtime'] is Map)
+                      ? 'Active: ${(_runtimeActivationStatus!['active_runtime'] as Map)['runtime_id']} · ${(_runtimeActivationStatus!['active_runtime'] as Map)['version']}'
+                      : 'No managed runtime is active.',
+                  style: const TextStyle(
+                    color: MyAgentTokens.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+                if (_runtimeActivationError != null)
+                  Text(
+                    _runtimeActivationError!,
+                    style: const TextStyle(
+                      color: MyAgentTokens.danger,
+                      fontSize: 12,
+                    ),
+                  ),
+                if (_runtimeActivationMessage != null)
+                  Text(
+                    _runtimeActivationMessage!,
+                    style: const TextStyle(
+                      color: MyAgentTokens.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                for (final installed in _installedRuntimeCandidates)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${installed['runtime_id']} · ${installed['version']}',
+                          ),
+                        ),
+                        OutlinedButton(
+                          onPressed: _runtimeActivationBusy
+                              ? null
+                              : () => _activateInstalledRuntime(installed),
+                          child: const Text('Activate'),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (_runtimeActivationStatus!['rollback_available'] == true)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: OutlinedButton(
+                      onPressed: _runtimeActivationBusy
+                          ? null
+                          : _rollbackManagedRuntime,
+                      child: const Text('Roll back'),
+                    ),
+                  ),
+                if (_runtimeActivationBusy)
+                  const LinearProgressIndicator(),
+              ],
+            ),
+          ),
         ),
       ],
       for (final candidate in _runtimeConsentCandidates) ...[
