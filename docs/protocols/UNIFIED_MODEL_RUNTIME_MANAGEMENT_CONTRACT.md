@@ -1,3 +1,11 @@
+## Batch 06 — interrupted installer publication reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Each newly extracted package directory receives a private package-local ownership marker containing the canonical inactive RuntimeRecord identity before its staging directory is renamed to the immutable final path. On the next explicit install, recovery runs under the installer lifecycle lock followed by the shared runtime transaction lock. An exact registry identity and immutable-field match (ignoring a subsequently changed active flag) preserves the package and clears the marker. If no registry identity or path reference exists, the marked directory is an interrupted pre-publication orphan and is removed. Conflicting registry references fail closed without deleting the directory. Unknown/malformed markers, symlinks and unmarked entries are preserved.
+
+Marker cleanup after successful atomic registry publication is best-effort and can be completed by a later explicit install. This is process-crash reconciliation, not a startup sweep or power-loss durability guarantee. It does not protect external writers and does not close the earlier staging-directory/adjacent-marker creation window. Focused local validation is pending; exact commands and source commits are in docs/history/VALIDATION_LOG.md.
+
+---
+
 ## Batch 06 — ownership-marked abandoned runtime staging recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Runtime Manifest v2 installer now writes a private adjacent ownership sidecar immediately after creating each extraction staging directory. At the beginning of a subsequent explicit install, while the non-reentrant installer lifecycle lock is held, it removes only direct-child staging directories with the exact MYAGENT marker in a regular, single-link sidecar. Unmarked directories, malformed/unknown markers, symlinks and unrelated entries are preserved. Normal completion and handled failures remove the operation's staging directory and marker.
