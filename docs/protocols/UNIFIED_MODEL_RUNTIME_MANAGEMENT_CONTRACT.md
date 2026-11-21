@@ -1,4 +1,11 @@
-## Batch 06 — fail-closed runtime recovery snapshot handling (VALIDATION PENDING)
+## Batch 06 — ownership-marked abandoned runtime staging recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Runtime Manifest v2 installer now writes a private adjacent ownership sidecar immediately after creating each extraction staging directory. At the beginning of a subsequent explicit install, while the non-reentrant installer lifecycle lock is held, it removes only direct-child staging directories with the exact MYAGENT marker in a regular, single-link sidecar. Unmarked directories, malformed/unknown markers, symlinks and unrelated entries are preserved. Normal completion and handled failures remove the operation's staging directory and marker.
+
+This is deliberately bounded recovery, not a general staging-root cleanup. A crash between temporary-directory creation and sidecar creation leaves an unmarked directory that is preserved. A crash after immutable final-directory rename but before the atomic registry publication is not reconciled by this slice. No startup sweep, active-pointer change, release trust provisioning or inference-routing change is introduced. Local pytest, compileall and Ruff are pending; exact commands and source commits are recorded in docs/history/VALIDATION_LOG.md.
+
+---
+## Batch 06 — fail-closed runtime recovery snapshot handling (FOCUSED LOCAL VALIDATION PASS)
 
 Recovery accepts a previous activation only when the backup JSON has exactly `schema_version` and `previous`, schema version is the integer `1`, the pointer resolves to the exact installed registry closure, and every package passes the release-owned health and capability probes. Invalid JSON, unknown schema, malformed pointer, registry drift or unhealthy previous packages makes the backup unavailable.
 
@@ -28,9 +35,9 @@ The Windows path fails closed if Job Object creation/assignment, process resume,
 
 The focused local validation for installer lifecycle serialization and shared activation/registry publication locking passed: **73 tests, 11 subtests**, targeted compileall, and targeted Ruff (All checks passed!). This validates only the lock/installer integration slice. Concrete release-owned health/capability probes, bounded process isolation, packaged acceptance, and production inference routing remain separate open gates. See docs/history/VALIDATION_LOG.md.
 
-### Batch 06 — installer publication serialization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+### Batch 06 — installer publication serialization (FOCUSED LOCAL VALIDATION PASS)
 
-The install-only Runtime Manifest v2 installer now uses a dedicated `.managed-runtime-install.lock` to serialize cooperating installer lifecycles over shared resumable artifact paths and staging; recursive same-thread installation is rejected. During final immutable package-directory publication and the atomic inactive-registry update, it additionally acquires `.managed-runtime.lock`, shared with registry mutations and activation/rollback/recovery. Download and extraction do not hold the activation transaction lock, so an in-progress network transfer does not block activation/status. Lock ordering is install lock then transaction lock; the transaction lock remains held through cleanup after a failed publication. User-supplied progress/checkpoint callbacks are kept outside the transaction lock. These are advisory locks for cooperating MYAGENT processes only; external writers and crash recovery of interrupted staging/commit remain outside the guarantee.
+The install-only Runtime Manifest v2 installer now uses a dedicated `.managed-runtime-install.lock` to serialize cooperating installer lifecycles over shared resumable artifact paths and staging; recursive same-thread installation is rejected. During final immutable package-directory publication and the atomic inactive-registry update, it additionally acquires `.managed-runtime.lock`, shared with registry mutations and activation/rollback/recovery. Download and extraction do not hold the activation transaction lock, so an in-progress network transfer does not block activation/status. Lock ordering is install lock then transaction lock; the transaction lock remains held through cleanup after a failed publication. User-supplied progress/checkpoint callbacks are kept outside the transaction lock. These are advisory locks for cooperating MYAGENT processes only; external writers remain outside the guarantee. Ownership-marked abandoned extraction staging is recovered by the bounded slice above; the marker-creation and final-directory/registry commit crash windows remain open.
 
 Source commits and focused validation commands: `docs/history/VALIDATION_LOG.md`. Local pytest, compileall and Ruff validation are pending.
 
