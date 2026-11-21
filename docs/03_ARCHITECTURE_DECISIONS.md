@@ -4271,3 +4271,7 @@ Desktop retains the original User prompt in memory so later approved Operations 
 **Consequences:** Batch 04 implements the consent domain/store, authenticated API, lazy trusted candidate provider and Desktop review UI. Because the packaged acquisition configuration remains empty, the signed-bundle `MYAGENT_APP_VERSION` handoff is not yet exercised in a release build, and replay state is not provisioned, production candidate review currently fails closed. Local validation and packaged release acceptance remain pending; Native Inference / Phase 25.7 stays OPEN / NOT ACCEPTED.
 
 **Contracts:** `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`, `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`.
+
+### Batch 06 implementation note — trusted candidate lookup
+
+Activation candidate resolution reuses the consent provider's existing trust-verified catalog path and exact runtime/version identity. It does not provision trust/replay state, activate a runtime, or bypass the packaged app-bundle inference precedence established by ADR-066. Focused local validation passed (41 tests, 11 subtests, compileall and Ruff); production composition and inference routing remain separate gates.
