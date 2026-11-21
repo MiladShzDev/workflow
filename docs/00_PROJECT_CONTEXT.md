@@ -4,7 +4,7 @@
 - On the next explicit install, recovery checks marked directories against the registry under the installer lock followed by the runtime transaction lock: exact committed records are retained and markers cleared; unregistered owned orphans are removed; conflicting registry references fail closed.
 - Unknown/malformed markers, symlinks and unmarked entries are preserved. No startup sweep or active-state change is introduced.
 - Crash-window regression tests cover interruption before registry publication, after registry publication, post-commit activation, and unknown markers.
-- Local pytest, compileall and Ruff are pending. Source commits: c10198d48c301e5859dea2c8f433179b6d98318d, 58726743426e232716521397b3b66feeee13b41f, c49039b4cbebdccadd2bd7282ab89906d68dd02c, 0ad5660cb25e1f4f7739472e12687c62b830352b; tests: 5a6304525a98508e4ffd3264cddc7878c6fc8de4, f50acf9fa2b38149598142df7c6c0f76d6f7a767, 2915cbdafe9febb12726231fd1b9236e032d117c. Exact commands: docs/history/VALIDATION_LOG.md.
+- Local pytest, compileall and Ruff are pending. Source commits: c10198d48c301e5859dea2c8f433179b6d98318d, 58726743426e232716521397b3b66feeee13b41f, c49039b4cbebdccadd2bd7282ab89906d68dd02c, 0ad5660cb25e1f4f7739472e12687c62b830352b, 0d81dcc2f286ab1bf1cfb5567560e8cf18ae1bd6; tests: 5a6304525a98508e4ffd3264cddc7878c6fc8de4, f50acf9fa2b38149598142df7c6c0f76d6f7a767, 2915cbdafe9febb12726231fd1b9236e032d117c, 9b6374ff2c2304f5a1a68a7e9e0a3744806ecab7. Exact commands: docs/history/VALIDATION_LOG.md.
 - The staging directory/adjacent-marker creation interval, power-loss durability, external writers, real inference routing and packaged production acceptance remain open.
 
 ### Batch 06 — ownership-marked abandoned staging recovery (FOCUSED LOCAL VALIDATION PASS)
