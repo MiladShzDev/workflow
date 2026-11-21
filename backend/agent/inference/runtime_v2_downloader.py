@@ -16,6 +16,9 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from agent.inference.runtime_manifest_contract import RuntimeContractPackage
 
 
+_DOWNLOAD_LOCK = threading.RLock()
+
+
 class RuntimeV2DownloadError(RuntimeError):
     """A v2 artifact download failed its transport or integrity contract."""
 
@@ -57,7 +60,7 @@ class RuntimeV2ResumableDownloader:
         self._timeout = float(timeout_seconds)
         self._chunk_size = chunk_size
         self._opener_factory = opener_factory
-        self._lock = threading.RLock()
+        self._lock = _DOWNLOAD_LOCK
 
     def download(
         self,
