@@ -5,12 +5,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from agent.inference.runtime_packages import PlatformTarget
-
 from agent.inference.runtime_consent_provider import (
     RuntimeConsentCandidateProvider,
     RuntimeConsentCandidateProviderError,
 )
+from agent.inference.runtime_packages import PlatformTarget
 
 
 class RuntimeConsentCandidateProviderTests(unittest.TestCase):
