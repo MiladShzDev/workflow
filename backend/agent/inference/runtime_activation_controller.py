@@ -6,7 +6,7 @@ installed registry records and delegates the activation transaction.
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -150,6 +150,8 @@ class RuntimeActivationController:
             raise TypeError("managed_runtime_registry_required")
         if not isinstance(target, PlatformTarget):
             raise TypeError("runtime_target_required")
+        if manager.registry._root != registry._root:
+            raise ValueError("runtime_activation_registry_mismatch")
         if not isinstance(primary_runtime_id, str) or not primary_runtime_id.strip():
             raise ValueError("primary_runtime_id_required")
         if not isinstance(closure_resolver, InstalledRuntimeClosureResolver):
