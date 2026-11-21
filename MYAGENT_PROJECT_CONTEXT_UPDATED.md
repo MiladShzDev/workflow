@@ -1,12 +1,18 @@
-### Batch 06 — activation trusted-candidate lookup bridge (SOURCE COMMITTED; VALIDATION PENDING)
+### Batch 06 — explicit release activation composition hook (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-- Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` as the activation controller's exact current signed-catalog lookup adapter.
-- The adapter shares the consent review's release config, existing replay checkpoint, signed-manifest verification, platform target detection and trusted catalog resolution. It requires complete review metadata and fails closed for missing release inputs or candidate identity.
-- No replay provisioning, startup network access, health/capability probe defaults, controller injection or inference routing change was introduced. Production activation remains disabled pending reviewed release-owned probes and composition. ADR-066 App Bundle isolation remains intact.
-- Commits: implementation `6ca496acbac1372afe73b11d0a28d58e56709c5f`; Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`; test import ordering `9ddfb12819437d163eb7bd237629973d41b549e3`; tests `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
-- Validation is pending; exact commands are in `docs/history/VALIDATION_LOG.md` and the implementation contract is `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`.
+- Added a release composition builder and `configure_release_runtime_activation()` hook in `backend/main.py`. It composes the current trusted-candidate provider, exact installed-closure resolver, transactional manager and controller over one shared registry.
+- Composition validates the release configuration and opens only the existing replay checkpoint; it does not fetch a manifest or provision state. Release bootstrap must supply the exact host target and bounded non-shell health/capability callbacks before lifespan startup.
+- Normal Backend startup remains controller-disabled. Late configuration and controller replacement are rejected. ADR-066 app-bundle inference isolation is unchanged.
+- Source commits and exact local validation commands are recorded in `docs/history/VALIDATION_LOG.md`; local validation is pending.
 
 ---
+
+### Batch 06 — activation trusted-candidate lookup bridge (FOCUSED LOCAL VALIDATION PASS)
+
+- `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` returns only an exact current candidate from the consent workflow's trust-verified signed catalog and existing replay checkpoint.
+- Missing release configuration/checkpoint, invalid identity or absent/incomplete candidate fails closed. No replay provisioning or startup network access occurs.
+- User-reported focused validation: 41 tests + 11 subtests passed; targeted compileall completed without errors; targeted Ruff returned `All checks passed!` after commit `94b71f6d467f47605714cba8261576949adb6946`.
+- This validates the lookup bridge only; release composition/probes, packaged activation, inference routing and real model inference remain separate gates. See `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 
 ### Batch 06 follow-up — routing-boundary test lint corrections (2026-11-21)
 
