@@ -609,3 +609,11 @@ The model compatibility boundary is engine-neutral and follows this flow:
 `RuntimeCompatibilityResolver` compares immutable requirements against injected declarative `RuntimeCapabilityProfile` values. A match requires exact OS, CPU architecture, backend and ABI equality, plus model format, architecture, task and all required capability IDs. The resolver returns all matching profiles and per-profile rejection reasons; it does not select a runtime version, inspect installed state, or imply executable health.
 
 The profiles are data supplied by a future trusted catalog/adapter owner. This batch does not wire the resolver to runtime catalog, consent, installer, activation, startup, API, Desktop, Provider Router or inference execution. Unknown or incomplete metadata fails closed. See ADR-093 and `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`.
+
+## UMRMP Batch 03 — Trusted runtime catalog and package resolution (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
+
+The Backend's `TrustedRuntimeCatalogResolver` is a read-only domain boundary over `TrustedRuntimeManifestV2`. The existing loader remains responsible for Ed25519 signature, freshness and durable replay verification. The resolver filters packages by exact host target (OS/architecture/backend/ABI), app semantic version and explicit capability set, then creates exact-version candidates with deterministic dependency-first required closures.
+
+Candidate fingerprints bind the signed manifest sequence and payload digest plus all security-relevant package, artifact, entrypoint, resource, dependency, capability, license and provenance fields. Incomplete review metadata is surfaced as not review-ready. Rejected dependency closures carry stable reason codes; partial closures are never returned.
+
+The resolver has no network, filesystem, persistence, consent, installation, activation or execution authority. It is not wired into startup, API, Desktop or inference dispatch. Runtime acquisition remains fail-closed. See ADR-094 and `docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md`.
