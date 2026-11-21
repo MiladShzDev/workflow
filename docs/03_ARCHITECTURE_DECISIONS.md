@@ -13,10 +13,12 @@
 6. Explicit rollback and recovery validate the saved/current pointer against registry identity and rerun health/capability checks before retaining or restoring it. If no valid last-known-good pointer exists, recovery deactivates rather than selecting an arbitrary installed version.
 7. Activation, rollback and recovery never delete immutable installed version directories. Recovery is explicit and does not fetch manifests, provision trust/replay state, download or install packages.
 8. The current manager assumes the existing single-Backend-process lifecycle. Cross-process activation locking is not claimed.
+9. Add `InstalledRuntimeClosureResolver` to map a currently trusted exact catalog candidate to unique installed records, matching target, package digest, manifest sequence/digest, candidate fingerprint and entrypoint for every dependency in dependency-first order.
+10. Add `RuntimeActivationController` as the composition boundary for exact closure resolution, manager activation/rollback/recovery and bounded lifecycle status. Required capabilities come from signed package metadata; trusted-candidate lookup and bounded non-shell probes remain release-owned dependencies.
 
 **Rationale:** The active pointer is the single activation commit point. A durable pre-commit snapshot makes pointer restoration deterministic, while explicit registry reconciliation repairs the two-file consistency window after a process interruption. Runtime-specific probes remain a release-owned boundary rather than embedding guessed command-line semantics in the generic lifecycle layer.
 
-**Consequences:** The new domain API and focused regression tests are source committed. Production activation is not enabled: release-owned health/capability probe composition, activation API/Desktop wiring, startup recovery invocation, packaged platform validation and real inference smoke tests remain open. This decision does not override the Batch 05 trust/replay release gates.
+**Consequences:** The activation manager, exact installed-closure resolver, composition controller, API/Desktop boundary and focused regression tests are source committed. The new controller-composition tests have not yet received developer-local validation. Production activation remains disabled because the signed-candidate lookup and reviewed bounded non-shell probes are not configured; the controller remains unset in `main.py`. Packaged platform validation and real inference smoke tests remain open. This decision does not override the Batch 05 trust/replay release gates.
 
 **Contract:** `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`.
 
