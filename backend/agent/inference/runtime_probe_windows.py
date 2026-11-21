@@ -39,7 +39,6 @@ _WAIT_OBJECT_0 = 0
 _WAIT_TIMEOUT = 0x00000102
 _WAIT_FAILED = 0xFFFFFFFF
 _INFINITE = 0xFFFFFFFF
-_STILL_ACTIVE = 259
 
 
 class _SecurityAttributes(ctypes.Structure):
@@ -352,9 +351,6 @@ class WindowsJobProcessRunner:
                 handles["process"], ctypes.byref(exit_code)
             ):
                 self._raise_last_error("runtime_probe_process_exit_code_failed")
-            if exit_code.value == _STILL_ACTIVE:
-                raise RuntimeProbeExecutionError("runtime_probe_process_cleanup_failed")
-
             return RuntimeProbeResult(
                 return_code=int(exit_code.value),
                 stdout=bytes(stdout),
