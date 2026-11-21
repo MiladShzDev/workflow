@@ -369,9 +369,11 @@ The UMRMP v2 `RuntimeConsentCandidateProvider` opens replay state through the ap
 Editing the repository ID, immutable revision, or artifact filename now clears the displayed review and explicit download consent. The user must review the newly specified artifact again before the download action can be enabled. These inputs are disabled while review/download requests are active. This prevents the screen from presenting a stale reviewed candidate alongside modified input fields; it does not enable Runtime acquisition or model generation.
 
 
-## Runtime installation consent contract (CONSENT API/UI SOURCE IMPLEMENTED; INSTALLER INTEGRATION PENDING)
+## Runtime installation consent and Batch 05 acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-The authenticated review/decision API and explicit Desktop Approve/Decline/Defer UI are implemented under `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`. The UI records consent only; it does not expose an install action or invoke the updater. Candidate and active installed-version identity are revalidated on the Backend, and approvals expire and can be consumed once. Do not connect approval to download until release trust/replay provisioning, schema-specific v2 installer orchestration, health-check and rollback policy are implemented and locally validated. Runtime acquisition remains disabled.
+The authenticated review/decision API and explicit Desktop Approve/Decline/Defer UI are implemented under `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`. A valid Approve now triggers fresh signed-manifest/replay/candidate verification, consumes the exact one-time approval and automatically starts the Batch 05 v2 downloader/installer. Desktop waits for the bounded result and reports verified package installation.
+
+Batch 05 installs the required dependency closure and atomically registers all installed versions as inactive. It does not activate a runtime, execute an entrypoint, run a health check, load a model or enable inference. Batch 06 owns activation, health-check and rollback. Release trust configuration and the pre-provisioned replay checkpoint remain mandatory; absent inputs fail closed. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and ADR-096. Local Backend/Flutter validation remains pending.
 
 ## 2026-10-28 — قرارداد الزام‌آور بازطراحی Local AI Setup
 
