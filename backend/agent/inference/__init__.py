@@ -13,6 +13,11 @@ from agent.inference.models import (
 )
 from agent.inference.planner import ResourcePlanner
 from agent.inference.runtime import RuntimeRegistry
+from agent.inference.runtime_registry import (
+    ManagedRuntimeRegistry,
+    ManagedRuntimeRegistryError,
+    RuntimeRecord,
+)
 from agent.inference.runtime_manifest_loader import (
     TrustedRuntimePackageManifest,
     TrustedRuntimePackageManifestError,
@@ -66,6 +71,9 @@ __all__ = [
     "RuntimePackage",
     "RuntimePackageManifest",
     "RuntimeRegistry",
+    "ManagedRuntimeRegistry",
+    "ManagedRuntimeRegistryError",
+    "RuntimeRecord",
     "RuntimeResolution",
     "SystemProfile",
     "TrustedRuntimePackageManifest",
