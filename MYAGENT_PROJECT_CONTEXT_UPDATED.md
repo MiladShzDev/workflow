@@ -1,4 +1,4 @@
-## 2026-11-21 — UMRMP Batch 06: completed startup recovery prerequisite for lifecycle API (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: completed startup recovery prerequisite for lifecycle API (FOCUSED LOCAL VALIDATION PASS)
 
 - Runtime activation status, activate and rollback API operations now require an injected controller and a successful startup recovery result (`active`, `rolled_back` or `deactivated`).
 - Missing, `not_configured`, `not_run`, `failed` or unknown recovery state fails closed with HTTP 503; controller injection alone is insufficient.
