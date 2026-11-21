@@ -1,24 +1,18 @@
-## 2026-11-21 — UMRMP Batch 06: Exact Installed-Closure Resolver & Activation Controller (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Exact Installed-Closure Resolver & Activation Controller (SOURCE COMMITTED; PARTIAL LOCAL VALIDATION PASS)
 
 **Scope:** Added `InstalledRuntimeClosureResolver` and `RuntimeActivationController`. The resolver maps a trusted exact `RuntimeCatalogCandidate` dependency closure to unique installed `RuntimeRecord` values, matching package SHA-256, target, manifest sequence/digest, candidate fingerprint and entrypoint. Required capability IDs are taken from signed package metadata. The controller composes this with `RuntimeActivationManager` and exposes bounded status/activate/rollback/recovery results. Trusted-candidate lookup and bounded non-shell health/capability probes remain release-owned injection points; no default probes or production controller wiring are enabled.
 
-**Source commits:** controller `e771d961611f9ab61b90a49a84c21abfc533f128`; tests `e88078aaf717477f5f440e91b13fb94a21269ed7`; public exports `e77f3e869950ddf05834f39e15f5e4e1ad7027c0`; controller hardening `d4c92f77c169017caf8c7dce06f0529d21954476`, strict trusted-candidate metadata `0ea7006ed5f30cabc12f005b83553cbf72faf82a`; registry ownership correction `eee4b5221c61300efac9daaa2fb1fff1bdb611bc`, test alignment `65094ba03cdbc71b1b82980d3d1dc88b0fedc8b9`, test import cleanup `0541a06ca7cf69d21f53f8dfcb9cd74ae4fe7604`; test expectation correction `8ba02850394adaa6d63830e42d988e1ddb60c3e1`.
+**Source commits:** controller `e771d961611f9ab61b90a49a84c21abfc533f128`; tests `e88078aaf717477f5f440e91b13fb94a21269ed7`; public exports `e77f3e869950ddf05834f39e15f5e4e1ad7027c0`; controller hardening `d4c92f77c169017caf8c7dce06f0529d21954476`, strict trusted-candidate metadata `0ea7006ed5f30cabc12f005b83553cbf72faf82a`; registry ownership correction `eee4b5221c61300efac9daaa2fb1fff1bdb611bc`, test alignment `65094ba03cdbc71b1b82980d3d1dc88b0fedc8b9`, test import cleanup `0541a06ca7cf69d21f53f8dfcb9cd74ae4fe7604`; test expectation correction `8ba02850394adaa6d63830e42d988e1ddb60c3e1`; import-order fix `d0eb00d3050f5eb58fbc40500dc7c434851802d0`.
 
-**Developer-local validation (user-reported, 2026-11-21; partial PASS):**
+**Developer-local validation (user-reported, 2026-11-21):**
 - `.venv/bin/pytest -q tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_registry.py` — **29 passed, 11 subtests passed**.
 - `.venv/bin/python -m compileall -q agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_catalog.py agent/inference/runtime_registry.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py` — completed without errors.
-- `.venv/bin/ruff check agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_catalog.py agent/inference/runtime_registry.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py` — initially **FAILED** with one `I001` import-order issue in the controller test. Fixed in commit `d0eb00d3050f5eb58fbc40500dc7c434851802d0`; rerun is **PENDING**.
+- Initial `.venv/bin/ruff check agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_catalog.py agent/inference/runtime_registry.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py` — **FAILED** with one `I001` import-order issue in the controller test. Fixed in `d0eb00d3050f5eb58fbc40500dc7c434851802d0`; rerun is **PENDING**.
 - No format verification was run or requested.
 
-- `.venv/bin/pytest -q tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_registry.py` — PENDING.
-- `.venv/bin/python -m compileall -q agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_catalog.py agent/inference/runtime_registry.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py` — PENDING.
-- `.venv/bin/ruff check agent/inference/runtime_activation_controller.py agent/inference/runtime_activation.py agent/inference/runtime_catalog.py agent/inference/runtime_registry.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py` — PENDING.
-- No format verification was run or requested.
-
-**Result:** SOURCE COMMITTED; local validation PENDING. The controller remains unconfigured in `main.py`. Packaged trust/replay provisioning, concrete release-owned probe adapters, packaged target-platform acceptance and real inference smoke tests remain open.
+**Result:** Focused pytest and compileall PASS; Ruff is not yet validated after the source correction. Overall controller slice validation remains **PARTIAL / PENDING RUFF**. The controller remains unconfigured in `main.py`. Packaged trust/replay provisioning, concrete release-owned probe adapters, packaged target-platform acceptance and real inference smoke tests remain open.
 
 ---
-
 ## 2026-11-21 — UMRMP Batch 06: Activation API, Startup Recovery Hook & Desktop Controls (FOCUSED LOCAL AUTOMATED VALIDATION PASS)
 
 **Source scope:** authenticated fail-closed activation status/activate/rollback API; server-side controller boundary that never accepts client executable paths, probe arguments or capability policy; conditional Startup Recovery invocation; bounded installed-runtime inventory response; authenticated Desktop service calls and explicit activation/rollback confirmation controls.
