@@ -2,11 +2,11 @@
 
 Source commits on `main` include:
 - Resumable v2 downloader: `1e6ffb2fbfeb0459a4eed074ad9e2192494105b0`, follow-up recovery/serialization/test hardening through `5d9e6551375543e23e5796bdcaa3410bb747206d`.
-- Inactive installer and artifact verification: `4b0f29b16669a4608a0e53a1c2d74a11a43217d8`, with follow-up fixes through `a272fed50a25a83941492dd71cb8beb1d8ae6ac9`.
+- Inactive installer and artifact verification: `4b0f29b16669a4608a0e53a1c2d74a11a43217d8`, with follow-up hardening through `3f4b1e75eedcb6616b48789a184944af256d2e04`.
 - Atomic dependency registry publication: `87d24f55bbe8cf79da54666559ebbf08c9e23f37`; tests `2324201faef1a9c08a62ced0079fc23c346644d1`.
-- Consent/provider/API automatic install integration and API tests: `9e6fc6822183376b40945e50b5ee437df7aabfa1`, `078a4014fd16e520e3cde3c5ecf115537511fb7d`, `3a7c5b3c2c0ad5ce7429c3f2b74a5c7543663ea8`, and `8c33ec888c422e2f0c2aafd748684cf21ac3362f`.
-- Desktop result handling: service `c93e756f2207e1a8bd18828c87b8166941182844`, service test `0d8f3d29b593f798520237ee4c8551c8ca8ecfb7`, screen `dcf2c2a1639c6f44d5ded2288c2eba6f43fa582d`.
-- Extraction cumulative-size hardening: `4562a0876bebc033d1c564395d3a360230dfc21c`.
+- Consent/provider/API automatic install integration and API tests: `9e6fc6822183376b40945e50b5ee437df7aabfa1`, `078a4014fd16e520e3cde3c5ecf115537511fb7d`, `3a7c5b3c2c0ad5ce7429c3f2b74a5c7543663ea8`, `8c33ec888c422e2f0c2aafd748684cf21ac3362f`, `ebf14784931ccdd1c4790306aea5f5363af97cad` and `dd7a0b5beef316b65fd09ea8d5248df824ccdac9`.
+- Desktop result handling: service `c93e756f2207e1a8bd18828c87b8166941182844`, service test `0d8f3d29b593f798520237ee4c8551c8ca8ecfb7`, screen `dcf2c2a1639c6f44d5ded2288c2eba6f43fa582d` and consent-copy correction `7668a3453146c94d2d67226c6ba66ad83244dbc0`.
+- Extraction cumulative-size hardening: `4562a0876bebc033d1c564395d3a360230dfc21c`; downloader response-size hardening `bf8693ff62bf5caef013904feb7d9f6d4bab79f1`; downloader and installer regressions `91cc53074b73e0fd2e00375e3b99be3999cf549f`, `10813d4220c892a3899226ae1cb88f71622d3092`, `be0a34b547c3d3c16269682f5b2fe0619603fc21`.
 
 Implemented behaviors:
 - Candidate-bound resumable HTTPS Range download with exact URL/size/digest sidecar binding, strict Content-Range, no redirects, interruption/cancellation preservation, SHA-256 and exact-size verification.
@@ -27,6 +27,7 @@ Backend local commands (run from `backend/` after syncing the latest `main`):
 Desktop local commands (run from `desktop/` after safely reconciling existing local Dart edits with latest `main`):
 
 ```bash
+dart format lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
 flutter test test/native_inference_service_test.dart
 dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
 flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
