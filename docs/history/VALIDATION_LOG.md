@@ -1,3 +1,29 @@
+## 2026-11-21 — Batch 06 abandoned runtime staging recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Implementation commits:** installer recovery 8652401ac531a0c5f6967992aa4d40db90844505, recovery error mapping/static helper cleanup bc10b1fd45819d8b9e3628fd18fb9532726381b5; regression tests 7c74bc5d4249708b3fd8a602f1d5e60744990f94, marker-fixture correction d6b6f848e03ae4894fb70dc55ed9129de9a3cd84.
+
+**Scope:** During an explicit install, while holding .managed-runtime-install.lock, remove only direct-child staging directories with an exact, regular, single-link MYAGENT ownership sidecar. Preserve unmarked directories and unknown markers. Normal cleanup removes owned markers. No startup sweep, release trust provisioning, activation or inference-routing change is introduced.
+
+**Required local validation (run from backend/ after syncing main):**
+
+Pytest:
+```bash
+.venv/bin/pytest -q tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py
+```
+
+Compileall:
+```bash
+.venv/bin/python -m compileall -q agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_file_lock.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py
+```
+
+Ruff:
+```bash
+.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py
+```
+
+**Status: PENDING.** No local test, compileall or Ruff result has been reported for these commits. The recovery deliberately does not handle the crash window between directory creation and marker creation, nor a crash after final-directory rename but before registry publication. This is a focused installer reliability slice, not full Batch 06 or packaged production acceptance.
+
+---
 ## 2026-11-21 — Batch 06 runtime lifecycle recovery API prerequisite (FOCUSED LOCAL VALIDATION PASS)
 
 **Developer-reported local validation PASS (2026-11-21).** Pytest: `49 passed, 7 subtests passed in 0.87s`; targeted `compileall` completed without errors; targeted Ruff returned `All checks passed!`. Commands and exact scope are listed below. This validates the lifecycle recovery API prerequisite and its five focused Backend suites only.
