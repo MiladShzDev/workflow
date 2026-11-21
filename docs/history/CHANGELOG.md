@@ -1,3 +1,14 @@
+## 2026-11-21 — Batch 06: reconcile interrupted runtime package publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a private package-local ownership marker before each new staging directory is renamed to its immutable final directory.
+- On the next explicit install, under the installer lock followed by the shared runtime transaction lock, exact registry matches preserve committed packages and clear stale markers; owned directories with no registry identity/path reference are removed. Conflicting references fail closed; unknown or malformed markers and unrelated entries are preserved.
+- Marker cleanup after registry publication is recoverable if the process exits before cleanup.
+- Added crash-window regressions for interruption after directory rename but before registry publication, interruption after registry publication, activation after commit, and unknown-marker preservation.
+- Source commit: c10198d48c301e5859dea2c8f433179b6d98318d; tests: 5a6304525a98508e4ffd3264cddc7878c6fc8de4. Focused local validation is pending; see docs/history/VALIDATION_LOG.md.
+- The staging-directory/sidecar creation window, power-loss durability, external writers, managed inference routing and packaged acceptance remain outside this slice.
+
+---
+
 ## 2026-11-21 — Batch 06: ownership-marked abandoned runtime staging recovery (FOCUSED LOCAL VALIDATION PASS)
 
 - Runtime installer now marks each newly created extraction staging directory with a private adjacent ownership sidecar.
