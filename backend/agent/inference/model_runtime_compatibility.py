@@ -30,6 +30,7 @@ class UnsupportedModelState(str, Enum):
     UNSUPPORTED_FORMAT = "unsupported_format"
     INVALID_METADATA = "invalid_metadata"
     ARCHITECTURE_UNDECLARED = "architecture_undeclared"
+    INVALID_ARCHITECTURE = "invalid_architecture"
 
 
 class CompatibilityStatus(str, Enum):
@@ -204,6 +205,11 @@ class ModelRuntimeInspector:
             return self._unsupported(
                 inspection, UnsupportedModelState.ARCHITECTURE_UNDECLARED,
                 "MODEL_ARCHITECTURE_UNDECLARED",
+            )
+        if not _ARCHITECTURE_ID.fullmatch(architecture):
+            return self._unsupported(
+                inspection, UnsupportedModelState.INVALID_ARCHITECTURE,
+                "MODEL_ARCHITECTURE_INVALID",
             )
         try:
             resolved_task = task if isinstance(task, ModelTask) else ModelTask(task)
