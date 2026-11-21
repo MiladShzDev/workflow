@@ -1,11 +1,11 @@
-## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility (VALIDATED)
 
 - Added engine-neutral `ModelRuntimeInspector`, immutable `ModelCapabilityRequirements` / `CapabilityRequirement`, declarative `RuntimeCapabilityProfile`, and `RuntimeCompatibilityResolver`.
 - Inspection reuses the approved-root/symlink guard and bounded GGUF metadata parser. The task is explicit input; model architecture is read from GGUF metadata. Safetensors and ONNX remain unsupported because bounded metadata inspection is not implemented for them.
 - Compatibility requires exact OS, architecture, backend and ABI matching, plus model format, architecture, task and all required capability IDs. All compatible profiles are returned; no runtime is selected or activated.
 - Unsupported/incomplete model states and structured profile rejection reasons are explicit. No runtime catalog, trust, install, API, Desktop, startup or inference wiring was added.
 - Contract: `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`; decision: ADR-093.
-- Local focused tests, compileall, Ruff and adjacent regression suites are pending. Exact commands: `docs/history/VALIDATION_LOG.md`.
+- User-reported local validation: **20/20 focused tests PASS**, **46/46 adjacent regression tests PASS**, compileall PASS and Ruff PASS (`All checks passed!`). Batch 02 focused automated scope is **VALIDATED**. Exact commands: `docs/history/VALIDATION_LOG.md`.
 
 ---
 
