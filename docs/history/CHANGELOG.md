@@ -595,5 +595,5 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 
 - Extended the runtime probe runner with a Windows-native Job Object supervisor. The process is created suspended, assigned to a kill-on-close Job Object, then resumed; inherited handles are restricted to explicit standard streams.
 - Bounded stdout/stderr reader threads preserve the 64 KiB per-stream limit and timeout contract. Remaining descendants are terminated after the primary process exits so inherited pipe handles cannot hold the probe open.
-- Added cross-platform dispatch coverage and Windows-only integration tests for output, timeout and descendant cleanup. No OS sandbox or CPU/memory quota is claimed.
+- Added cross-platform dispatch coverage and Windows-only integration tests for normal output, timeout, output overflow and descendant cleanup. No OS sandbox or CPU/memory quota is claimed.
 - Source, test, ADR and contract commits plus required local commands are recorded in `docs/history/VALIDATION_LOG.md`. Local validation is pending; Windows-native integration still requires a Windows host.
