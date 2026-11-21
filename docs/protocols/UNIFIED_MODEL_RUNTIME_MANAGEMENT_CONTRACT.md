@@ -1,3 +1,7 @@
+
+### Batch 06 routing isolation amendment — 2026-11-21 (SOURCE COMMITTED; VALIDATION PENDING)
+
+Managed-runtime activation state and Native Inference readiness are distinct. In the Desktop-launched macOS application, the app-bundle runtime composition is authoritative: `MYAGENT_APP_BUNDLE_PATH` selects the verified bundled llama.cpp executable and prevents explicit executable or managed-root overrides from changing the selected engine. This preserves ADR-066 and prevents the managed `active-runtime.json` pointer from bypassing signed-bundle verification. The unbundled development composition may resolve the managed active pointer, but that does not constitute packaged acceptance. A focused bootstrap regression covers the bundle-precedence rule. Source commit: `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`; local validation pending.
 ## Batch 06 controller lifecycle serialization — FOCUSED LOCAL VALIDATION PASS
 
 - Controller status, activation, rollback and recovery are serialized. Status reads installed inventory, active runtime, rollback availability and recovery marker under the manager's activation transaction lock, preventing a mixed lifecycle snapshot during pointer/registry reconciliation.
