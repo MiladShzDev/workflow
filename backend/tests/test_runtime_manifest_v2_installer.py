@@ -1,9 +1,11 @@
 import hashlib
 import io
 import tempfile
+import threading
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from agent.inference.runtime_catalog import TrustedRuntimeCatalogResolver
@@ -26,6 +28,10 @@ from agent.inference.runtime_manifest_v2_update import (
     RuntimeManifestV2UpdateError,
 )
 from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_file_lock import (
+    managed_runtime_file_lock,
+    managed_runtime_install_lock,
+)
 from agent.inference.runtime_registry import ManagedRuntimeRegistry
 
 
@@ -190,6 +196,83 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             downloader=_Downloader(self.payload),
         )
         self.assertEqual(unrelated.read_text(), "preserve")
+
+    def test_install_lock_covers_download_without_holding_activation_lock(self):
+        installer_threads = []
+
+        class LockBoundaryDownloader:
+            def download(inner_self, package, destination, **kwargs):
+                transaction_acquired = threading.Event()
+
+                def acquire_transaction_lock():
+                    with managed_runtime_file_lock(self.state_root):
+                        transaction_acquired.set()
+
+                transaction_thread = threading.Thread(target=acquire_transaction_lock)
+                transaction_thread.start()
+                transaction_thread.join(timeout=5)
+                self.assertTrue(transaction_acquired.is_set())
+                self.assertFalse(transaction_thread.is_alive())
+
+                install_acquired = threading.Event()
+
+                def acquire_install_lock():
+                    with managed_runtime_install_lock(self.state_root):
+                        install_acquired.set()
+
+                install_thread = threading.Thread(target=acquire_install_lock)
+                install_thread.start()
+                install_thread.join(timeout=0.1)
+                self.assertFalse(install_acquired.is_set())
+                installer_threads.append((install_thread, install_acquired))
+                destination.write_bytes(self.payload)
+                return destination
+
+        records = self.installer.install(
+            candidate=self.candidate,
+            trusted_manifest=self.manifest,
+            downloader=LockBoundaryDownloader(),
+        )
+        self.assertEqual(len(records), 1)
+        for thread, acquired in installer_threads:
+            thread.join(timeout=5)
+            self.assertFalse(thread.is_alive())
+            self.assertTrue(acquired.is_set())
+
+    def test_install_commit_holds_activation_transaction_lock(self):
+        original_register_many = ManagedRuntimeRegistry.register_many
+        lock_attempts = []
+
+        def verify_transaction_lock(registry, records):
+            acquired = threading.Event()
+
+            def acquire_transaction_lock():
+                with managed_runtime_file_lock(self.state_root):
+                    acquired.set()
+
+            thread = threading.Thread(target=acquire_transaction_lock)
+            thread.start()
+            thread.join(timeout=0.1)
+            self.assertFalse(acquired.is_set())
+            lock_attempts.append((thread, acquired))
+            return original_register_many(registry, records)
+
+        with patch.object(
+            ManagedRuntimeRegistry,
+            "register_many",
+            verify_transaction_lock,
+        ):
+            records = self.installer.install(
+                candidate=self.candidate,
+                trusted_manifest=self.manifest,
+                downloader=_Downloader(self.payload),
+            )
+
+        self.assertEqual(len(records), 1)
+        for thread, acquired in lock_attempts:
+            thread.join(timeout=5)
+            self.assertFalse(thread.is_alive())
+            self.assertTrue(acquired.is_set())
 
     def test_artifact_digest_is_rechecked_by_installer(self):
         with self.assertRaisesRegex(RuntimeV2InstallError, "runtime_artifact_digest_mismatch"):
