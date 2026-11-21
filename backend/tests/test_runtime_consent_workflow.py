@@ -1,0 +1,140 @@
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+import tempfile
+import unittest
+
+from agent.inference.runtime_consent_workflow import (
+    RuntimeConsentDecisionStore,
+    RuntimeConsentIdentity,
+    RuntimeConsentReview,
+    RuntimeConsentWorkflowError,
+)
+
+
+def identity(*, fingerprint="a" * 64, version="1.2.3"):
+    return RuntimeConsentIdentity(
+        manifest_sequence=7,
+        manifest_sha256="b" * 64,
+        candidate_fingerprint=fingerprint,
+        runtime_id="runtime.test",
+        version=version,
+        target=("darwin", "arm64", "metal", "macos-arm64"),
+    )
+
+
+def review(*, fingerprint="a" * 64, version="1.2.3", installed_version=None):
+    return RuntimeConsentReview(
+        identity=identity(fingerprint=fingerprint, version=version),
+        package_size_bytes=1024,
+        package_sha256="c" * 64,
+        artifact_url="https://downloads.example.test/runtime.zip",
+        license_id="apache-2.0",
+        source_url="https://github.com/example/runtime",
+        source_revision="d" * 40,
+        provenance_url="https://github.com/example/runtime/attestations",
+        dependency_ids=("dependency.test@1.0.0",),
+        review_metadata_complete=True,
+        is_update=installed_version is not None and installed_version != version,
+        installed_version=installed_version,
+    )
+
+
+class RuntimeConsentDecisionStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name) / "app-state"
+        self.root.mkdir()
+        self.store = RuntimeConsentDecisionStore(self.root)
+        self.now = datetime(2026, 11, 21, 12, 0, tzinfo=UTC)
+
+    def decide(self, action, *, candidate=None, current=None, explicit_update_approval=False):
+        candidate = candidate or review()
+        current = current or candidate
+        return self.store.decide(
+            reviewed=candidate,
+            current=current,
+            submitted_identity=candidate.identity,
+            action=action,
+            explicit_update_approval=explicit_update_approval,
+            now=self.now,
+        )
+
+    def test_construction_is_read_only_and_decision_creates_only_private_security_state(self):
+        self.assertFalse(self.store.path.parent.exists())
+        decision = self.decide("approve")
+        self.assertEqual(decision.action, "approve")
+        self.assertTrue(self.store.path.is_file())
+        self.assertEqual(self.store.path.parent.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(self.store.path.stat().st_mode & 0o777, 0o600)
+        self.assertFalse((self.root / "runtimes").exists())
+
+    def test_approval_is_bound_to_exact_candidate_and_single_use(self):
+        decision = self.decide("approve")
+        consumed = self.store.consume_approval(
+            decision.decision_id, identity=identity(), now=self.now + timedelta(seconds=1)
+        )
+        self.assertIsNotNone(consumed)
+        self.assertTrue(consumed.consumed)
+        self.assertIsNone(self.store.consume_approval(
+            decision.decision_id, identity=identity(), now=self.now + timedelta(seconds=2)
+        ))
+
+    def test_candidate_drift_requires_new_review_without_persisting_approval(self):
+        changed = review(fingerprint="e" * 64)
+        decision = self.decide("approve", current=changed)
+        self.assertEqual(decision.action, "review_required")
+        self.assertFalse(self.store.path.exists())
+
+    def test_decline_and_defer_are_explicit_non_approval_decisions(self):
+        declined = self.decide("decline")
+        deferred = self.decide("defer")
+        self.assertEqual(declined.action, "decline")
+        self.assertEqual(deferred.action, "defer")
+        self.assertIsNone(self.store.consume_approval(
+            declined.decision_id, identity=identity(), now=self.now
+        ))
+        self.assertIsNone(self.store.consume_approval(
+            deferred.decision_id, identity=identity(), now=self.now
+        ))
+        self.assertFalse((self.root / "runtimes").exists())
+
+    def test_expired_approval_cannot_be_consumed(self):
+        decision = self.decide("approve")
+        expired = self.store.get(
+            decision.decision_id, now=self.now + timedelta(minutes=16)
+        )
+        self.assertEqual(expired.action, "expired")
+        self.assertIsNone(self.store.consume_approval(
+            decision.decision_id, identity=identity(), now=self.now + timedelta(minutes=16)
+        ))
+
+    def test_update_requires_separate_explicit_approval(self):
+        update = review(version="2.0.0", installed_version="1.2.3")
+        with self.assertRaisesRegex(RuntimeConsentWorkflowError, "explicit_update_approval_required"):
+            self.decide("approve", candidate=update)
+        approved = self.decide(
+            "approve", candidate=update, explicit_update_approval=True
+        )
+        self.assertTrue(approved.explicit_update_approval)
+
+    def test_update_flag_is_rejected_for_initial_install(self):
+        with self.assertRaisesRegex(RuntimeConsentWorkflowError, "unexpected_update_approval_flag"):
+            self.decide("approve", explicit_update_approval=True)
+
+    def test_store_rejects_symlinked_state_file(self):
+        decision = self.decide("defer")
+        self.store.path.unlink()
+        target = self.root / "elsewhere.json"
+        target.write_text("{}", encoding="utf-8")
+        self.store.path.symlink_to(target)
+        with self.assertRaisesRegex(RuntimeConsentWorkflowError, "runtime_consent_store_symlink_forbidden"):
+            self.store.get(decision.decision_id)
+
+    def test_ttl_is_bounded(self):
+        with self.assertRaisesRegex(RuntimeConsentWorkflowError, "invalid_runtime_consent_ttl"):
+            RuntimeConsentDecisionStore(self.root, ttl=timedelta(days=1))
+
+
+if __name__ == "__main__":
+    unittest.main()
