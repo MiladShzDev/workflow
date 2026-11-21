@@ -14,7 +14,7 @@
 
 **Consequences:** New source module `backend/agent/inference/runtime_probe_runner.py` and focused tests are committed. Local pytest/compileall/Ruff validation is pending. Production probe policy, callback integration, Windows supervision, packaged trust/replay and real model inference remain open.
 
-**Status:** Accepted for the bounded process-execution primitive only; not production activation acceptance.
+**Status:** Accepted for the bounded process-execution primitive only; not production activation acceptance. Source hardening commit `f295a596beaedaab5c5d8ead1ecb805f35544e89` corrects NUL-byte input validation; focused local validation remains pending.
 
 ---
 
