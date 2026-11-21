@@ -245,17 +245,19 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         class SimulatedProcessCrash(BaseException):
             pass
 
-        with patch.object(
-            ManagedRuntimeRegistry,
-            "register_many",
-            side_effect=SimulatedProcessCrash,
+        with (
+            patch.object(
+                ManagedRuntimeRegistry,
+                "register_many",
+                side_effect=SimulatedProcessCrash,
+            ),
+            self.assertRaises(SimulatedProcessCrash),
         ):
-            with self.assertRaises(SimulatedProcessCrash):
-                self.installer.install(
-                    candidate=self.candidate,
-                    trusted_manifest=self.manifest,
-                    downloader=_Downloader(self.payload),
-                )
+            self.installer.install(
+                candidate=self.candidate,
+                trusted_manifest=self.manifest,
+                downloader=_Downloader(self.payload),
+            )
 
         owned = [
             path for path in self.runtime_root.iterdir()
@@ -276,17 +278,19 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         class SimulatedProcessCrash(BaseException):
             pass
 
-        with patch.object(
-            RuntimeManifestV2Installer,
-            "_remove_publication_marker",
-            side_effect=SimulatedProcessCrash,
+        with (
+            patch.object(
+                RuntimeManifestV2Installer,
+                "_remove_publication_marker",
+                side_effect=SimulatedProcessCrash,
+            ),
+            self.assertRaises(SimulatedProcessCrash),
         ):
-            with self.assertRaises(SimulatedProcessCrash):
-                self.installer.install(
-                    candidate=self.candidate,
-                    trusted_manifest=self.manifest,
-                    downloader=_Downloader(self.payload),
-                )
+            self.installer.install(
+                candidate=self.candidate,
+                trusted_manifest=self.manifest,
+                downloader=_Downloader(self.payload),
+            )
 
         registry = ManagedRuntimeRegistry(self.state_root)
         record = registry.list()[0]
@@ -380,13 +384,15 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         registry = ManagedRuntimeRegistry(self.state_root)
         registry.register(conflict)
 
-        with managed_runtime_file_lock(self.state_root):
-            with self.assertRaisesRegex(
+        with (
+            managed_runtime_file_lock(self.state_root),
+            self.assertRaisesRegex(
                 RuntimeV2InstallError, "runtime_publication_recovery_conflict"
-            ):
-                RuntimeManifestV2Installer._recover_abandoned_publications(
-                    self.runtime_root, registry
-                )
+            ),
+        ):
+            RuntimeManifestV2Installer._recover_abandoned_publications(
+                self.runtime_root, registry
+            )
 
         self.assertTrue(package_dir.is_dir())
         self.assertTrue((package_dir / ".myagent-runtime-install-owner").is_file())
