@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/main.dart' show AgentHome;
 
 void main() {
-  testWidgets('ordinary Chat exposes the selected local image model and actions', (
+  testWidgets('ordinary Chat exposes the selected local image model without saved-image picker', (
     tester,
   ) async {
     final view = tester.view;
@@ -18,7 +18,6 @@ void main() {
     view.devicePixelRatio = 1;
     final controller = TextEditingController();
     addTearDown(controller.dispose);
-    var reuseCalls = 0;
     String? selectedModel;
 
     await tester.pumpWidget(
@@ -49,7 +48,6 @@ void main() {
             onImageModelChanged: (value) => rebuild(
               () => selectedModel = value,
             ),
-            onChooseSavedImage: () => reuseCalls++,
           ),
         ),
         ),
@@ -105,11 +103,7 @@ void main() {
     );
     expect(
       find.byKey(const ValueKey<String>('chat-image-reuse-saved')),
-      findsOneWidget,
+      findsNothing,
     );
-    await tester.tap(
-      find.byKey(const ValueKey<String>('chat-image-reuse-saved')),
-    );
-    expect(reuseCalls, 1);
   });
 }
