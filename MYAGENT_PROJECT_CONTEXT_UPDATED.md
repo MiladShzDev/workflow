@@ -1,3 +1,14 @@
+## 2026-11-20 — UMRMP Batch 01: Managed Runtime Registry & Data Model (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `RuntimeRecord` and a separate `ManagedRuntimeRegistry` for durable installed-runtime inventory. The existing inference-time `RuntimeRegistry` remains unchanged.
+- Runtime identity binds runtime ID/version and OS/architecture/backend/ABI, with package SHA-256, signed manifest sequence/digest, candidate fingerprint and safe managed-root-relative package/entrypoint paths.
+- Registry reads/construction do not provision storage; persistence is atomic/private and validates schema, identities, digests, paths, symlinks and the one-active-version-per-runtime/target invariant.
+- No downloader, installer, startup wiring, active-pointer integration, model compatibility, API or Desktop flow is enabled.
+- ADR-092 and contracts: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`, `docs/protocols/RUNTIME_REGISTRY_CONTRACT.md`.
+- Focused Backend tests, compileall and Ruff are **PENDING**. No PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-20 — Inline conversation message copy/edit (FOCUSED AUTOMATED VALIDATION PASS; MANUAL ACCEPTANCE PENDING)
 
 - User and assistant text turns expose Copy; eligible user turns expose an inline Edit editor with Send/Cancel.
