@@ -1,8 +1,8 @@
-## Batch 06 — bounded runtime probe execution primitive (SOURCE COMMITTED; VALIDATION PENDING)
+## Batch 06 — bounded runtime probe execution primitive (FOCUSED LOCAL VALIDATION PASS)
 
 A reusable POSIX-only process runner now provides shell-free, package-contained command execution with explicit environment allowlisting, bounded argv/environment, a 30-second maximum timeout, 64 KiB stdout/stderr limits enforced during streaming, and concurrency capped at two. It terminates the process group on timeout or output overflow and returns nonzero exit status as evidence rather than interpreting it as success.
 
-No llama.cpp command line, capability parser, or default activation callback is assumed. The primitive is not yet connected to production release composition. Windows process supervision, OS sandboxing, CPU/memory quotas, packaged release trust and actual inference routing remain open. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+No llama.cpp command line, capability parser, or default activation callback is assumed. The primitive is not yet connected to production release composition. Windows process supervision, OS sandboxing, CPU/memory quotas, packaged release trust and actual inference routing remain open. Developer-reported focused local validation passed on 2026-11-21: 9 tests, targeted compileall, and targeted Ruff. This is not full Batch 06 acceptance; see `docs/history/VALIDATION_LOG.md`.
 
 ## Batch 06 validation update — installer/activation lock domains (2026-11-21)
 
