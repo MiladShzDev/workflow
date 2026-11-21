@@ -1,3 +1,13 @@
+## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `RuntimeActivationManager` over the current ManagedRuntimeRegistry. It requires the full installed dependency closure and verifies package containment, executable entrypoints, health and required capabilities before activation.
+- Added atomic active-pointer publication with a durable last-known-good snapshot, explicit rollback, and explicit recovery that reconciles pointer/registry state after interruption. If no valid previous pointer exists, recovery deactivates rather than choosing an arbitrary runtime.
+- Focused tests are committed; local pytest, compileall and Ruff are pending. No PASS is claimed.
+- Production release-owned probe policy, activation API/Desktop wiring, startup recovery invocation, packaged platform validation and real inference smoke tests remain open. Batch 05 trust/replay release gates remain unchanged.
+- Contract: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; ADR-097; Validation Log.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (FOCUSED AUTOMATED VALIDATION PASS; PACKAGED ACCEPTANCE PENDING)
 
 - Added resumable allowlisted HTTPS downloads with candidate-bound partial state, strict Range/Content-Range validation, exact byte-count and SHA-256 verification, and atomic artifact publication.
