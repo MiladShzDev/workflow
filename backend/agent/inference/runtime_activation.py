@@ -173,10 +173,14 @@ class RuntimeActivationManager:
                 health_check=health_check,
                 capability_probe=capability_probe,
             )
-            # Reconcile the registry first. Even an unsafe symlink at the pointer
-            # path must not leave stale registry records marked active.
+            try:
+                self._restore_pointer(previous)
+            except (RuntimeActivationError, OSError):
+                # Never leave registry flags claiming an activation when the
+                # durable pointer could not be safely replaced or removed.
+                self._sync_registry_from_pointer(None)
+                raise
             self._sync_registry_from_pointer(previous)
-            self._restore_pointer(previous)
             return "rolled_back" if previous is not None else "deactivated"
 
     def _last_known_good_pointer(
