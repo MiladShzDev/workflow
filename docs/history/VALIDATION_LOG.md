@@ -1,3 +1,17 @@
+## 2026-11-21 — UMRMP Batch 06: Bound capability probe evidence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Enforce the v2 manifest's maximum of 64 capability identifiers on release-owned probe results and required-capability inputs. Validate each identifier against the signed manifest grammar and reject duplicate required IDs before active-pointer publication. This does not implement concrete OS/runtime probes, timeouts, process isolation or llama.cpp CLI semantics.
+
+**Source commits:** manager `924d2768e997c9eb84c79de333bea302abbc2c2a`; regression tests `e76bd8f0a5366958a809429487ef0d95d1653224`.
+
+**Local validation: PENDING.** Run from `backend/`:
+- `.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_registry.py tests/test_runtime_activation_api.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation_composition.py agent/inference/runtime_consent_provider.py agent/inference/runtime_registry.py api/runtime_activation.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py main.py`
+- `.venv/bin/ruff check agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation_composition.py agent/inference/runtime_consent_provider.py agent/inference/runtime_registry.py api/runtime_activation.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py main.py`
+
+No PASS is claimed until the developer reports actual local results.
+
+
 ## 2026-11-21 — UMRMP Batch 06: Explicit release activation composition hook (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** Added an explicit composition builder that joins the existing consent provider's validated storage/replay context, exact trusted-candidate lookup, one shared ManagedRuntimeRegistry instance, the transactional activation manager and controller. Added RuntimeConsentCandidateProvider.activation_storage() as a local-only context accessor: it validates release configuration and opens the already-existing replay checkpoint without fetching a manifest or provisioning state. Added configure_release_runtime_activation() in main.py; it must be called by release bootstrap before Backend lifespan startup with a host target and release-owned bounded non-shell health/capability callbacks. Ordinary startup still leaves the controller unset. Configuration is rejected after lifespan start or when replacing an existing controller. No executable probe semantics, timeout policy, trust roots, endpoints or capability mappings were invented; no inference routing changed.
