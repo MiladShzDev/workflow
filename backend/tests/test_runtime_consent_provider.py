@@ -87,6 +87,102 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         self.assertIs(resolved, candidate)
         load_catalog.assert_called_once_with()
 
+    def test_probe_policy_lookup_requires_exact_signed_artifact_identity(self):
+        target = ("darwin", "arm64", "metal", "macos-arm64")
+        signed_policy = object()
+        package = SimpleNamespace(
+            runtime_id="llama.cpp-common",
+            version="1.2.3",
+            target=target,
+            archive=SimpleNamespace(sha256="a" * 64),
+            entrypoint=SimpleNamespace(path="bin/common"),
+            probe_policy=signed_policy,
+        )
+        candidate = RuntimeCatalogCandidate(
+            runtime_id="llama.cpp-cli",
+            version="2.0.0",
+            target=target,
+            manifest_sequence=9,
+            manifest_sha256="b" * 64,
+            candidate_fingerprint="c" * 64,
+            package=SimpleNamespace(),
+            dependency_closure=(package,),
+            review_metadata_complete=True,
+        )
+        record = SimpleNamespace(
+            runtime_id="llama.cpp-common",
+            version="1.2.3",
+            target=PlatformTarget(*target),
+            package_sha256="a" * 64,
+            manifest_sequence=9,
+            manifest_sha256="b" * 64,
+            candidate_fingerprint="c" * 64,
+            entrypoint="bin/common",
+        )
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+        with patch.object(
+            provider,
+            "_load_trusted_catalog",
+            return_value=(
+                object(),
+                PlatformTarget(*target),
+                SimpleNamespace(candidates=(candidate,)),
+                object(),
+            ),
+        ) as load_catalog:
+            self.assertIs(provider.resolve_trusted_probe_policy(record), signed_policy)
+        load_catalog.assert_called_once_with()
+
+    def test_probe_policy_lookup_rejects_manifest_or_artifact_drift(self):
+        target = ("darwin", "arm64", "metal", "macos-arm64")
+        package = SimpleNamespace(
+            runtime_id="llama.cpp-common",
+            version="1.2.3",
+            target=target,
+            archive=SimpleNamespace(sha256="a" * 64),
+            entrypoint=SimpleNamespace(path="bin/common"),
+            probe_policy=object(),
+        )
+        candidate = RuntimeCatalogCandidate(
+            runtime_id="llama.cpp-cli",
+            version="2.0.0",
+            target=target,
+            manifest_sequence=9,
+            manifest_sha256="b" * 64,
+            candidate_fingerprint="c" * 64,
+            package=SimpleNamespace(),
+            dependency_closure=(package,),
+            review_metadata_complete=True,
+        )
+        record = SimpleNamespace(
+            runtime_id="llama.cpp-common",
+            version="1.2.3",
+            target=PlatformTarget(*target),
+            package_sha256="d" * 64,
+            manifest_sequence=9,
+            manifest_sha256="b" * 64,
+            candidate_fingerprint="c" * 64,
+            entrypoint="bin/common",
+        )
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+        with (
+            patch.object(
+                provider,
+                "_load_trusted_catalog",
+                return_value=(
+                    object(),
+                    PlatformTarget(*target),
+                    SimpleNamespace(candidates=(candidate,)),
+                    object(),
+                ),
+            ),
+            self.assertRaisesRegex(
+                RuntimeConsentCandidateProviderError,
+                "runtime_probe_signed_package_identity_unavailable",
+            ),
+        ):
+            provider.resolve_trusted_probe_policy(record)
+
     def test_activation_lookup_rejects_candidate_not_in_current_trusted_catalog(self):
         provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
         with (
