@@ -217,6 +217,8 @@ class RuntimeConsentDecisionStore:
                 expires_at=moment,
                 explicit_update_approval=False,
             )
+        if action != "approve" and explicit_update_approval is not False:
+            raise RuntimeConsentWorkflowError("unexpected_update_approval_flag")
         if reviewed.is_update:
             if action == "approve" and explicit_update_approval is not True:
                 raise RuntimeConsentWorkflowError("explicit_update_approval_required")
@@ -317,7 +319,7 @@ class RuntimeConsentDecisionStore:
             raise
         except (OSError, UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError) as exc:
             raise RuntimeConsentWorkflowError("runtime_consent_store_unavailable") from exc
-        if not isinstance(document, dict) or set(document) != {"schema_version", "decisions"} or document["schema_version"] != 1:
+        if not isinstance(document, dict) or set(document) != {"schema_version", "decisions"} or type(document["schema_version"]) is not int or document["schema_version"] != 1:
             raise RuntimeConsentWorkflowError("runtime_consent_store_invalid")
         decisions = document["decisions"]
         if not isinstance(decisions, list) or len(decisions) > 256 or any(not isinstance(item, dict) for item in decisions):
@@ -408,6 +410,7 @@ class RuntimeConsentDecisionStore:
         if (
             not isinstance(record["decision_id"], str)
             or not re.fullmatch(r"[0-9a-f]{32}", record["decision_id"])
+            or not isinstance(record["action"], str)
             or record["action"] not in _ACTIONS
             or type(record["explicit_update_approval"]) is not bool
             or type(record["consumed"]) is not bool
