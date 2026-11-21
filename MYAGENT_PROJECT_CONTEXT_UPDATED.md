@@ -5,6 +5,7 @@
 - Added cross-platform dispatch coverage and Windows-only integration tests for success, timeout, output overflow and descendant cleanup.
 - Local pytest, compileall and Ruff validation are pending. The Windows-native integration tests require a Windows host. This is process-tree supervision, not an OS sandbox; CPU/memory quotas are not implemented.
 - Initial macOS validation found one dispatch-test patch-resolution failure and three Ruff findings. Corrective commits: `e637da66ae88f0233ece2e4b3556948c6b41e2b9`, `1529044c0cc17df1afae2c728d0c844886cbf328`, `d92186acdfaaf32a08d8b0ff32dec77a07ac669a`, `daf1a221996b911fe4cb2453c3f5f122448a7dbb`. Corrected local rerun is pending; details are in the Validation Log.
+- Second macOS rerun: focused pytest 10 passed/4 skipped and compileall completed; Ruff found one remaining I001 import-order issue. Corrected in `e66f308ca4eacbc81a80d3406e47a67f031307b3`; final Ruff rerun and Windows-native tests remain pending.
 - ADR-098 and the UMRMP contract are updated. Exact source commits and required commands: docs/history/VALIDATION_LOG.md. Batch 06 and packaged production acceptance remain incomplete.
 
 ---
