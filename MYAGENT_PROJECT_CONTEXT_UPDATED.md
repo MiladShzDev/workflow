@@ -1,3 +1,12 @@
+## 2026-11-21 — UMRMP Batch 06: installer publication reconciliation (FOCUSED LOCAL VALIDATION PASS)
+
+- User-reported validation against the corrected installer recovery tests: **92 passed, 15 subtests passed in 1.90s**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!**.
+- The final test-only Ruff correction combines two nested context-manager pairs in the publication crash regressions. Commit: `e0364bebad5917fddfccadc8ce0011773cda5eb4`.
+- Exact commands and scope: `docs/history/VALIDATION_LOG.md`.
+- This PASS covers the focused installer/registry/activation regression suites only. The staging-directory/adjacent-marker creation window, power-loss durability, external writers, managed inference routing and packaged production acceptance remain open. Batch 06 is not complete.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: interrupted installer final-directory publication reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Newly extracted package directories receive a private package-local marker containing the canonical inactive RuntimeRecord identity before staging-to-final rename.
