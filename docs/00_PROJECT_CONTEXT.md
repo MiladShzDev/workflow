@@ -1,3 +1,12 @@
+## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added resumable allowlisted HTTPS artifact download with strict Range/Content-Range handling, candidate-bound partial metadata, exact size/SHA-256 verification and atomic publication.
+- Added v2 install-only orchestration: fresh signed-manifest/candidate revalidation, one-time approval consumption, dependency-first required closure download, independent artifact hash verification, bounded ZIP/TAR.GZ extraction, immutable version directories and atomic inactive registry publication.
+- Consent approval now automatically starts installation; decline/defer do not download or install. Desktop validates and reports installed-but-inactive results.
+- Batch 05 does not write an active pointer, activate runtime records, execute entrypoints, health-check, load models or enable inference. Batch 06 owns activation/health-check/rollback.
+- Release-owned acquisition config and replay checkpoint remain mandatory; absent trust/replay inputs fail closed. Local Backend/Desktop validation and packaged acquisition acceptance are pending.
+- Contract: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`; UMRMP contract: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; decision: ADR-096; validation: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-21 — UMRMP Batch 04: User Consent & Approval Workflow (CLOSED; ANALYZER DEBT ACCEPTED)
 
 - Implemented candidate-bound Approve/Decline/Defer decisions through authenticated review/decision APIs and an explicit Desktop review flow, including separate update approval.
@@ -997,7 +1006,6 @@ A malformed diagnostic source edit caused a Dart compilation failure. The Deskto
 - Evidence provenance: terminal output and checkout SHA supplied by the developer; the assistant did not execute the tests. This is focused regression evidence for these three modules only. `backend/tests/test_computer_use_task_session_lifecycle.py` and the full `pytest -q backend/tests` suite were not run for this validation. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 ---
-
 ## 2026-11-14 — ADR-080 CU-B-03 Provider Tool Capability Negotiation (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Added `backend/agent/computer_use/provider_tool_capabilities.py`: immutable trusted adapter capability profile bound to exact Provider ID, Model ID and Provider fingerprint; strict parsing of untrusted Provider capability declarations; deterministic negotiation against both the trusted adapter upper bound and the closed Tool Schema Registry.
@@ -1497,7 +1505,6 @@ The authenticated Desktop Operation lifecycle transport passed its focused 8/8 F
 ---
 
 ## 2026-11-10 — Backend global macOS AX inventory batch (HISTORICAL STATUS; SUPERSEDED BY LOCAL VALIDATION PASS)
-
 - Added a separate target-free `observe_running_applications` action for explicit global application/window-title inventory requests. The existing `OBSERVE_UI_TEXT` target-specific intent guard is unchanged.
 - macOS discovery uses NSWorkspace + AXUIElement through the trusted helper, with 100-app / 100-window bounds, timeout, truncated/unavailable outcomes, and request-bound digest evidence.
 - Added focused regression tests. At the time of this entry, local execution was pending; the subsequent developer-reported validation PASS is recorded in the latest entry above and Validation Log. See ADR-078 and [Global Running-Application Discovery Contract](protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DISCOVERY.md).
@@ -2997,7 +3004,6 @@ The exact Action request fence is released only after the terminal ledger write 
 Added an offline verifier and focused tests for the staged public trust config, signed manifest, manifest contract, review metadata, and local artifact digests. This is a release-preparation gate only: no production trust inputs were added, no artifacts were published, and runtime acquisition remains fail-closed. Run local focused tests before treating this implementation as validated; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
-
 ## 2026-10-26 — CPU model reporting in runtime profile (VALIDATION PENDING)
 
 Native Inference now displays the OS/runtime-reported CPU model string when available, CPU architecture, RAM, accelerator identity/memory, and app-volume storage. Capability gating remains conservative and local validation is pending.
@@ -3497,7 +3503,6 @@ The macOS launcher now reads a bounded strict-UTF-8 configuration resource from 
 ADR-060 now defines the intended release-owned configuration handoff for runtime catalog checks. Implementation is not present: the macOS launcher still omits `MYAGENT_RUNTIME_ACQUISITION_CONFIG`, and no reviewed bundle resource or packaging inclusion rule has been established. Catalog checks must fail closed. No production trust values may be fabricated; acquisition, installation, activation, model loading and generation remain disabled. No local tests or packaged-app validation were run in this documentation step. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-060) and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
 
 ---
-
 ## 2026-10-23 — Bounded metadata streaming validated (USER-REPORTED)
 
 The developer reports 24/24 focused tests passing and `compileall` completing without errors after pulling `ff49a98ef5ec4f7113f27d68c61d2455a27dd4b7`. The suite includes a declared oversized metadata-response regression. This is focused mocked-service/API validation only; no model download, loading/generation, Desktop integration, or Provider E2E is established. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
@@ -3997,7 +4002,6 @@ Desktop progress is now cleared only when the status belongs to TaskService's ca
 Commits: `bd8ea8e84fb8b587a802a5767295d0d956236d17`, `18c4506263c0ed0c084703fab517817f476e1efe`, `8cfe20377e293f76778a7b08b8266ac338121c33`.
 
 ---
-
 ## 2026-10-17 — Workspace visibility idle polling backoff (IMPLEMENTED; NOT VALIDATED)
 
 Workspace Visibility polling now uses one-shot scheduling instead of a fixed periodic timer. Empty/no-pending challenge results back off from 750 ms to a 5-second cap; a pending challenge restores the fast interval. This reduces repeated idle requests and avoids overlapping timer ticks while an async check is still running. A widget regression test was added but has not been run. This does not establish Desktop E2E acceptance or replace Task terminal-state ownership. See `docs/history/VALIDATION_LOG.md`.
@@ -4497,7 +4501,6 @@ Current milestone: **Batch 24.5.3.4 — Committed Revision → Execution Orchest
 - History: `docs/history/PHASE24_BATCH24_5_3_4_COMMITTED_REVISION_EXECUTION_ORCHESTRATION_DEFINITION_2026-09-28.md`
 
 **Next bounded slice: Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop.**
-
 ---
 
 ## 2026-09-28 — Batch 24.5.3.3 Closed — Durable Revision Commit + Persistent Audit History
@@ -4997,7 +5000,6 @@ History:
 - `docs/history/PHASE18_BATCH31_APPLICATION_TASK_INPUT_BINDING_2026-09-21.md`
 
 Status: **implementation merged via PR #170 at `33b46435accb7861ad2a71b3fb0d8c93c3acbb79`. Documentation closure follows this implementation merge.**
-
 The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
 
 Current state: Phase 18 remains active. Batch 31 is closed. The next batch must be selected only after fresh repository/code/contract inspection.
@@ -5497,7 +5499,6 @@ A new focused regression asserts that the reconciliation-only repair path refuse
 
 
 ## 2026-10-26 — macOS minimum support decision
-
 The product minimum for MYAGENT Desktop is **macOS 15 Sequoia**. All 12 explicit Xcode build-configuration deployment target settings have been updated to 15.0; `LSMinimumSystemVersion` is sourced from `MACOSX_DEPLOYMENT_TARGET`. Native XCTest, Flutter tests, analyzer, effective build settings, and packaged Info.plist validation for the permanent 15.0 configuration remain pending. The prior 12/12 XCTest report used a temporary 12.0 override and does not validate this configuration.
 
 
@@ -5997,7 +5998,6 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 
 
 ## 2026-11-15 — ADR-080 CU-A native AX process-identity binding (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
-
 - Task postcondition capture now verifies AX application and focused-window element PIDs against the exact target process, failing closed on lookup errors or mismatches.
 - Added focused regression assertion. Local pytest, Swift helper type-check and compileall are pending; no validation PASS is claimed for this change.
 - This is separate from live Debug-build TCC responsible-process attribution, which remains open. CU-A PARTIAL; CU-B BLOCKED; all ADR-080 E2E remains deferred until complete contract implementation.
