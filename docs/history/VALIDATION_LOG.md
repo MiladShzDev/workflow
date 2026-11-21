@@ -983,3 +983,13 @@ Source commits:
 - Corrected the dispatch test to import the Windows supervisor before platform patching and patch its method directly. Wrapped the lazy import in the runner and corrected the Windows module import ordering and cleanup conditional.
 - Correction commits: runner import e637da66ae88f0233ece2e4b3556948c6b41e2b9; dispatch test 1529044c0cc17df1afae2c728d0c844886cbf328; cleanup conditional d92186acdfaaf32a08d8b0ff32dec77a07ac669a; Windows module import ordering daf1a221996b911fe4cb2453c3f5f122448a7dbb.
 - **Status: PENDING.** The corrected pytest and Ruff commands have not yet been rerun by the user. Compileall previously passed before these corrections and must be rerun against the corrected source. Windows-native integration tests still require a Windows host.
+
+
+### Windows runtime probe supervision — second macOS validation feedback (2026-11-21)
+
+- User reran the focused macOS checks after the first correction set:
+  - pytest: **10 passed, 4 skipped**.
+  - Targeted compileall: completed without errors.
+  - Ruff: **1 remaining I001** in the Windows module import block.
+- Corrected the remaining import ordering in commit `e66f308ca4eacbc81a80d3406e47a67f031307b3`.
+- **Status: PENDING.** The user must rerun Ruff (and preferably the focused command set) against this final import-only correction. Windows-native integration tests remain unexecuted and require a Windows host.
