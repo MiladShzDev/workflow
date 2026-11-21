@@ -374,10 +374,15 @@ class WindowsJobProcessRunner:
                     kernel32.TerminateProcess(handles["process"], 1)
                     kernel32.WaitForSingleObject(handles["process"], 2000)
                 self._close_handle(kernel32, handles["job"])
-                if process_started and job_assigned and handles["process"]:
-                    if kernel32.WaitForSingleObject(handles["process"], 2000) != _WAIT_OBJECT_0:
-                        kernel32.TerminateProcess(handles["process"], 1)
-                        kernel32.WaitForSingleObject(handles["process"], 2000)
+                if (
+                    process_started
+                    and job_assigned
+                    and handles["process"]
+                    and kernel32.WaitForSingleObject(handles["process"], 2000)
+                    != _WAIT_OBJECT_0
+                ):
+                    kernel32.TerminateProcess(handles["process"], 1)
+                    kernel32.WaitForSingleObject(handles["process"], 2000)
             elif process_started and handles["process"]:
                 kernel32.TerminateProcess(handles["process"], 1)
                 kernel32.WaitForSingleObject(handles["process"], 2000)
