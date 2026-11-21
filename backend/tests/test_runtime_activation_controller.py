@@ -1,0 +1,184 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+from agent.inference.runtime_activation import RuntimeActivationManager, RuntimeActivationError
+from agent.inference.runtime_activation_controller import (
+    InstalledRuntimeClosureResolver,
+    RuntimeActivationController,
+)
+from agent.inference.runtime_catalog import RuntimeCatalogCandidate
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
+
+
+class RuntimeActivationControllerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.state = Path(self.temp.name)
+        self.runtime_root = self.state / "runtimes"
+        self.runtime_root.mkdir(mode=0o700)
+        self.target = PlatformTarget("darwin", "arm64", "cpu", "generic")
+        self.registry = ManagedRuntimeRegistry(self.state)
+        self.manager = RuntimeActivationManager(
+            app_state_root=self.state,
+            runtime_root=self.runtime_root,
+        )
+        self.records = (
+            self._record("llama.cpp-common", "1.0.0", "common", "a" * 64),
+            self._record("llama.cpp-cli", "2.0.0", "cli", "b" * 64),
+        )
+        self.packages = (
+            self._package("llama.cpp-common", "1.0.0", "a" * 64, ("common-runtime",)),
+            self._package("llama.cpp-cli", "2.0.0", "b" * 64, ("gguf-inference",)),
+        )
+        self.candidate = RuntimeCatalogCandidate(
+            runtime_id="llama.cpp-cli",
+            version="2.0.0",
+            target=("darwin", "arm64", "cpu", "generic"),
+            manifest_sequence=7,
+            manifest_sha256="c" * 64,
+            candidate_fingerprint="d" * 64,
+            package=self.packages[-1],
+            dependency_closure=self.packages,
+            review_metadata_complete=True,
+        )
+        self.resolver = InstalledRuntimeClosureResolver(
+            registry=self.registry,
+            target=self.target,
+            candidate_lookup=lambda runtime_id, version: (
+                self.candidate
+                if (runtime_id, version) == ("llama.cpp-cli", "2.0.0")
+                else None
+            ),
+        )
+        self.controller = RuntimeActivationController(
+            manager=self.manager,
+            registry=self.registry,
+            target=self.target,
+            primary_runtime_id="llama.cpp-cli",
+            closure_resolver=self.resolver,
+            health_check=lambda path: path.is_file(),
+            capability_probe=lambda _path: {
+                "common-runtime",
+                "gguf-inference",
+            },
+        )
+
+    def _record(self, runtime_id, version, folder, digest):
+        package = self.runtime_root / folder
+        executable = package / "bin" / ("llama-cli" if folder == "cli" else "common")
+        executable.parent.mkdir(parents=True)
+        executable.write_bytes(b"runtime")
+        executable.chmod(0o700)
+        record = RuntimeRecord(
+            runtime_id=runtime_id,
+            version=version,
+            target=self.target,
+            package_sha256=digest,
+            manifest_sequence=7,
+            manifest_sha256="c" * 64,
+            candidate_fingerprint="d" * 64,
+            package_directory=folder,
+            entrypoint=f"bin/{executable.name}",
+            installed_at="2026-11-21T00:00:00+00:00",
+            active=False,
+        )
+        self.registry.register(record)
+        return record
+
+    @staticmethod
+    def _package(runtime_id, version, digest, capabilities):
+        return SimpleNamespace(
+            runtime_id=runtime_id,
+            version=version,
+            target=("darwin", "arm64", "cpu", "generic"),
+            archive=SimpleNamespace(sha256=digest),
+            entrypoint=SimpleNamespace(
+                path="bin/llama-cli" if runtime_id == "llama.cpp-cli" else "bin/common"
+            ),
+            required_capabilities=capabilities,
+        )
+
+    def test_resolver_returns_exact_dependency_first_registry_closure(self):
+        resolved = self.resolver.resolve("llama.cpp-cli", "2.0.0")
+        self.assertEqual(resolved.records, self.records)
+        self.assertEqual(
+            resolved.required_capabilities,
+            {
+                "llama.cpp-common": ("common-runtime",),
+                "llama.cpp-cli": ("gguf-inference",),
+            },
+        )
+
+    def test_resolver_rejects_changed_installed_digest(self):
+        self.registry.set_active(
+            self.records[0].runtime_id,
+            self.records[0].version,
+            self.target,
+            False,
+        )
+        altered = RuntimeRecord(
+            runtime_id=self.records[0].runtime_id,
+            version=self.records[0].version,
+            target=self.target,
+            package_sha256="e" * 64,
+            manifest_sequence=7,
+            manifest_sha256="c" * 64,
+            candidate_fingerprint="d" * 64,
+            package_directory=self.records[0].package_directory,
+            entrypoint=self.records[0].entrypoint,
+            installed_at=self.records[0].installed_at,
+            active=False,
+        )
+        self.registry._save([altered, self.records[1]])
+        with self.assertRaisesRegex(
+            RuntimeActivationError,
+            "runtime_installed_dependency_closure_mismatch",
+        ):
+            self.resolver.resolve("llama.cpp-cli", "2.0.0")
+
+    def test_controller_activates_exact_root_and_reports_inventory(self):
+        result = self.controller.activate(
+            runtime_id="llama.cpp-cli",
+            version="2.0.0",
+        )
+        self.assertEqual(result, {
+            "status": "active",
+            "runtime_id": "llama.cpp-cli",
+            "version": "2.0.0",
+        })
+        status = self.controller.status()
+        self.assertEqual(status["active_runtime"], {
+            "runtime_id": "llama.cpp-cli",
+            "version": "2.0.0",
+        })
+        self.assertEqual(status["installed_runtimes"], [{
+            "runtime_id": "llama.cpp-cli",
+            "version": "2.0.0",
+        }])
+        self.assertFalse(status["rollback_available"])
+
+    def test_controller_rejects_unconfigured_runtime_id(self):
+        with self.assertRaisesRegex(RuntimeActivationError, "runtime_activation_id_not_supported"):
+            self.controller.activate(runtime_id="other-runtime", version="2.0.0")
+
+    def test_controller_rolls_back_and_exposes_last_known_good(self):
+        self.controller.activate(runtime_id="llama.cpp-cli", version="2.0.0")
+        self.assertTrue(self.controller.status()["rollback_available"])
+        result = self.controller.rollback()
+        self.assertEqual(result["status"], "deactivated")
+        self.assertIsNone(result["active_runtime"])
+
+    def test_controller_recovery_status_is_explicit(self):
+        self.assertEqual(self.controller.status()["recovery_status"], "not_run")
+        self.assertEqual(self.controller.recover(), "deactivated")
+        self.assertEqual(self.controller.status()["recovery_status"], "deactivated")
+
+
+if __name__ == "__main__":
+    unittest.main()
