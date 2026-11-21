@@ -161,6 +161,25 @@ class TrustedRuntimeCatalogResolverTests(unittest.TestCase):
             "runtime_dependency_not_compatible",
         )
 
+    def test_returns_each_exact_manifest_version_without_implicit_upgrade(self):
+        result = self.resolve(
+            trusted_manifest(package("engine", "1.0.0"), package("engine", "2.0.0"))
+        )
+        self.assertEqual(
+            [candidate.version for candidate in result.candidates],
+            ["1.0.0", "2.0.0"],
+        )
+        self.assertTrue(all(candidate.version_pinned for candidate in result.candidates))
+
+    def test_fingerprint_binds_signed_package_provenance(self):
+        first = self.resolve(
+            trusted_manifest(package("engine", source_revision="a" * 40))
+        ).candidates[0]
+        second = self.resolve(
+            trusted_manifest(package("engine", source_revision="b" * 40))
+        ).candidates[0]
+        self.assertNotEqual(first.candidate_fingerprint, second.candidate_fingerprint)
+
     def test_candidate_fingerprint_is_deterministic(self):
         manifest = trusted_manifest(package("engine"))
         first = self.resolve(manifest).candidates[0].candidate_fingerprint
