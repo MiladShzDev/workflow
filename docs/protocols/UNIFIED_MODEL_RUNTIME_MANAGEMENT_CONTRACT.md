@@ -1,6 +1,6 @@
 # Unified Model Runtime Management & Provisioning Contract (UMRMP)
 
-**Status:** Batch 01 source committed and developer-validated; Batch 02 source committed with local validation pending. Runtime acquisition remains governed by the existing consent contract and must remain fail-closed.
+**Status:** Batch 01 and Batch 02 source committed and developer-validated within their documented focused automated scopes. Batch 02: 20 focused tests and 46 adjacent regression tests PASS; compileall and Ruff PASS. Runtime acquisition remains governed by the existing consent contract and must remain fail-closed.
 
 ## Purpose
 
