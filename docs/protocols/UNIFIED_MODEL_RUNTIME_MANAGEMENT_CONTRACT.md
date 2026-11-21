@@ -1,3 +1,15 @@
+## Batch 06 — signed runtime probe policy integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Runtime Manifest v2 package metadata now accepts an optional signed `probe_policy` object. It defines separate non-empty health and capability argument vectors, a timeout between 0.1 and 30 seconds, and an environment restricted to `HOME`, `LANG`, `LC_ALL`, `PATH`, and `TMPDIR`. Argument count and byte sizes, environment size, NUL bytes, unknown fields and timeout types are validated by the manifest contract parser. The policy is covered by the manifest signature and candidate fingerprint. For packages without a policy, the prior fingerprint canonicalization is preserved.
+
+The consent provider resolves a policy only from a fresh trust-verified manifest and only when the installed record matches the manifest sequence/digest, candidate fingerprint, target, package digest, runtime/version and entrypoint. Dependency packages are matched against the exact dependency closure. A bounded in-memory resolver caches up to 256 policies by full artifact identity and reuses only an unexpired verified manifest with the same sequence and digest.
+
+Release activation composition now constructs the bounded probe callbacks and obtains their policies through that trusted provider path. No probe command or environment can be supplied by Desktop or HTTP. Missing policy fails closed at activation; package installation/review remains possible. No llama.cpp flags or capability meanings are invented.
+
+This connects the policy boundary but does not provision concrete production policy values. The runner remains POSIX-only; Windows process-tree supervision, packaged trust/replay configuration and real inference routing remain open. Source is committed; local pytest, compileall and Ruff validation are pending. See ADR-100 and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Batch 06 — bounded runtime probe execution primitive (FOCUSED LOCAL VALIDATION PASS)
 
 A reusable POSIX-only process runner now provides shell-free, package-contained command execution with explicit environment allowlisting, bounded argv/environment, a 30-second maximum timeout, 64 KiB stdout/stderr limits enforced during streaming, and concurrency capped at two. It terminates the process group on timeout or output overflow and returns nonzero exit status as evidence rather than interpreting it as success.
