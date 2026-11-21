@@ -1,7 +1,7 @@
 ## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a pure Backend resolver over already trust-verified Runtime Manifest v2 objects. It filters exact OS/architecture/backend/ABI targets, minimum app version and explicit capabilities.
-- Candidates pin exact semantic versions and carry dependency-first required closures. Every dependency is independently checked against minimum app version and required capabilities; missing or mismatched dependencies, duplicate identities, ambiguous roots and cycles fail closed.
+- Candidates pin exact semantic versions and carry dependency-first required closures. Every dependency is independently checked against minimum app version and required capabilities; multiple signed versions remain separately pinned; missing or mismatched dependencies, duplicate identities, ambiguous roots and cycles fail closed.
 - Candidate fingerprints bind signed manifest sequence/digest and package artifact, entrypoint, resource, dependency, capability, license and provenance metadata. Incomplete review metadata remains visible but not review-ready.
 - Added focused tests, public exports, ADR-094 and `docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md`.
 - Commits: resolver `678706c1a9e045c0dbef2cf1e71ae4b968c19c22`; tests `adadc0ae3f2dfd78c0745e6e8049ea626cc55d2e` and fixture correction `9afab3e248aa3989891a14ffc2d8fe9034859891`; exports `c80d5fd09317d00822b113e3fc3ad698de7cc6bf`; contract `38e67561d3b5454fc1a9a7efdb621622605d281f`.
