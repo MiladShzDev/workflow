@@ -86,12 +86,15 @@ class ManagedRuntimeFileLockTests(unittest.TestCase):
     def test_install_lock_rejects_same_thread_reentrancy(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            with managed_runtime_install_lock(root), self.assertRaisesRegex(
-                RuntimeError,
-                "managed_runtime_install_reentrancy_rejected",
+            with (
+                managed_runtime_install_lock(root),
+                self.assertRaisesRegex(
+                    RuntimeError,
+                    "managed_runtime_install_reentrancy_rejected",
+                ),
+                managed_runtime_install_lock(root),
             ):
-                with managed_runtime_install_lock(root):
-                    self.fail("recursive installer lock must be rejected")
+                self.fail("recursive installer lock must be rejected")
 
     def test_lock_rejects_symlinked_lock_file(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
