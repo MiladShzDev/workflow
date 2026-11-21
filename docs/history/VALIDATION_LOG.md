@@ -1,3 +1,15 @@
+## 2026-11-21 — UMRMP Batch 06: Activation API, Startup Recovery Hook & Desktop Controls (LOCAL VALIDATION PENDING)
+
+**Source scope:** authenticated fail-closed activation status/activate/rollback API; server-side controller boundary that never accepts client executable paths, probe arguments or capability policy; conditional Startup Recovery invocation; bounded installed-runtime inventory response; authenticated Desktop service calls and explicit activation/rollback confirmation controls.
+
+**Source commits:** API c553f23ad678c14df9f05e389231e9125f94929a; main/startup wiring c8047401ccd39b241256f5904801e6578d4284d0; API import cleanup 6b76f72fe536d03c0d4464a28c0c14c17af39ef9; import ordering c0c705e963f2060bda19b136b616c7d9adc6a61c; Backend API tests 7291fe09753a15a74e3030f73cf86918fcbb24a, cleanup 60c66fdfd8ab1fcb02d8e24d7aeb5bfa6c63f410, identity regression c5b63e6435b76be1baba221c4de12979e1ff5ad2; Desktop service 643d8fe4eaa39bb4789bdc523648202c682f0863; Desktop service tests 60aa11a6813c0f91faf8b81ca1cbe75c449056a4; UI 32bf2b9dc43675dc11bcdb69c60fe44c5d138d49, refresh correction 18d4f34854d6313de8a7e0ad92bffc92d78427bb; installed inventory API 950a5f58ec32670e0b6de8efe9cedc644ca0bf0b, API tests dce08593223d1fd6207d9a8a95f21559bd826a2a, Desktop validation 0770f89fd5201ee677f364b00e13645d06215fcf, fixture 4888c752b7531248f6cd59b99c62207e65e11741, UI inventory f61bd53139c5457c602611c48929b447435bf482.
+
+**Validation:** PENDING. No local pytest, compileall, Ruff, Flutter test or analyzer evidence has been supplied for this integration slice. Do not treat GitHub Actions as acceptance evidence. No format verification is requested or claimed.
+
+**Release boundary:** app.state.runtime_activation_controller remains unset by default. Release composition must inject a controller with exact installed dependency-closure resolution and reviewed bounded non-shell health/capability probes. Packaged platform acceptance, inference routing and real model load/inference smoke tests remain open.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (FOCUSED LOCAL AUTOMATED VALIDATION PASS)
 
 **Source scope:** registry-backed activation manager, package health/capability probe boundary, atomic active pointer, durable last-known-good snapshot, explicit rollback and pointer/registry recovery.
