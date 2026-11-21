@@ -295,7 +295,12 @@ class RuntimeManifestV2Installer:
                         shutil.rmtree(stage)
                         staged.append((package, final_dir, entrypoint, expected))
                     else:
-                        self._mark_publication_owned(stage, expected)
+                        try:
+                            self._mark_publication_owned(stage, expected)
+                        except OSError as exc:
+                            raise RuntimeV2InstallError(
+                                "runtime_publication_ownership_marker_failed"
+                            ) from exc
                         staged.append((package, stage, entrypoint, expected))
                 except Exception:
                     if stage.exists() and not stage.is_symlink():
