@@ -1,3 +1,13 @@
+## 2026-11-21 — Batch 06 probe callback validation update
+
+Developer-reported local results for the focused callback/activation regression command:
+- pytest: **42 passed, 2 subtests passed in 3.84s**.
+- Targeted compileall: completed without errors.
+- Initial targeted Ruff: **failed with two findings** — unsorted `__all__` in `agent/inference/__init__.py` (RUF022) and nested context managers in `tests/test_runtime_probe_callbacks.py` (SIM117).
+- Corrective commits: sorted exports `a7eb2340ca5b4fbba72ecd06d179c1e6f826b271`; combined test context managers `1fc68a3d7b3343fb816310ae5ca97b3b9c8606a7`.
+
+**Status: PARTIAL / PENDING.** Pytest and compileall are PASS based on developer output. Ruff must be rerun against the corrected files before this validation slice can be marked PASS. Batch 06 and production acceptance remain incomplete.
+
 ## 2026-11-21 — Batch 06: exact-artifact runtime probe callbacks (VALIDATION PENDING)
 
 **Source committed; local validation not yet reported.** Added `backend/agent/inference/runtime_probe_callbacks.py` and `backend/tests/test_runtime_probe_callbacks.py`.
