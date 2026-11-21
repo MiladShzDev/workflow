@@ -1,3 +1,11 @@
+## Batch 06 — fail-closed runtime recovery snapshot handling (VALIDATION PENDING)
+
+Recovery accepts a previous activation only when the backup JSON has exactly `schema_version` and `previous`, schema version is the integer `1`, the pointer resolves to the exact installed registry closure, and every package passes the release-owned health and capability probes. Invalid JSON, unknown schema, malformed pointer, registry drift or unhealthy previous packages makes the backup unavailable.
+
+When no trustworthy previous activation exists, recovery removes the active pointer and deactivates registry active flags. If the pointer path cannot safely be replaced or removed (for example, it is a symlink), registry active flags are cleared before the filesystem error is propagated. This prevents registry state from continuing to advertise an activation that recovery could not durably publish.
+
+Regression coverage includes corrupt backup JSON, unsupported backup schema, unhealthy previous package and symlinked active pointer. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## Batch 06 — signed runtime probe policy integration (FOCUSED LOCAL VALIDATION PASS)
 
 Runtime Manifest v2 package metadata now accepts an optional signed `probe_policy` object. It defines separate non-empty health and capability argument vectors, a timeout between 0.1 and 30 seconds, and an environment restricted to `HOME`, `LANG`, `LC_ALL`, `PATH`, and `TMPDIR`. Argument count and byte sizes, environment size, NUL bytes, unknown fields and timeout types are validated by the manifest contract parser. The policy is covered by the manifest signature and candidate fingerprint. For packages without a policy, the prior fingerprint canonicalization is preserved.
