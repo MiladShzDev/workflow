@@ -3,6 +3,7 @@
 - Runtime activation status, activate and rollback now require an injected controller plus a successful startup recovery result: `active`, `rolled_back` or `deactivated`.
 - Missing or nonterminal recovery state is fail-closed with HTTP 503, including `not_configured` and `not_run`.
 - Backend app state initializes the recovery status explicitly; regression tests cover all lifecycle endpoints.
+- Backup snapshot schema validation is exact-type checked in recovery, explicit rollback and rollback-availability reporting; boolean schema versions are rejected.
 - Source is committed on `main`; developer-local pytest, compileall and Ruff validation are pending. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`.
 
 ### Batch 06 — Windows runtime probe process supervision (MACOS FOCUSED VALIDATION PASS; WINDOWS-NATIVE ACCEPTANCE DEFERRED)
