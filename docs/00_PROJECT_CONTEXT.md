@@ -1,3 +1,10 @@
+### Batch 06 — capability evidence bounds (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Activation now rejects malformed or oversized capability probe evidence (maximum 64 identifiers, matching signed-manifest identifier grammar) before active-pointer publication.
+- Concrete release-owned health/capability probes, timeout/process isolation, packaged activation and model-backed inference remain open.
+- Source commits: `924d2768e997c9eb84c79de333bea302abbc2c2a`, `e76bd8f0a5366958a809429487ef0d95d1653224`. Local validation pending; see Validation Log.
+
+
 ## UMRMP Batch 06 — explicit release activation composition hook (FOCUSED LOCAL VALIDATION PASS)
 
 - Added runtime_activation_composition.py and configure_release_runtime_activation() in main.py to compose the existing trusted candidate provider, exact installed closure resolver, activation manager and controller.
