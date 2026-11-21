@@ -475,3 +475,16 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - Scoped analyzer completed with no errors or warnings; three non-blocking `prefer_interpolation_to_compose_strings` info lints remain at lines 1144, 1164 and 1763 in the user's formatted checkout.
 - The reported formatter command indicated that two files changed. A subsequent formatter check with `--output=none --set-exit-if-changed` is still required to establish formatting PASS. Manual macOS hover-tooltip verification is also pending.
 - Automated test result: PASS; formatter and visual acceptance: PENDING. User's formatter-produced local edits are not assumed committed.
+
+
+## 2026-11-20 — UMRMP Batch 01: Runtime Registry & Data Model (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added immutable `RuntimeRecord` and a separate `ManagedRuntimeRegistry` for installed-runtime inventory. The existing inference-time `RuntimeRegistry` and GGUF resolver are unchanged.
+- The registry uses a schema-versioned private JSON file under an already-existing app-state root; construction/read are non-provisioning. Records bind runtime/version, full OS/architecture/backend/ABI target, package digest, signed manifest identity, candidate fingerprint, managed-root-relative package/entrypoint paths and installation timestamp.
+- Regression source covers read-only initialization, persistence, idempotency/conflicts, multiple versions, single-active-per-target metadata, activation/deactivation, strict identity/path validation, symlink and malformed-registry rejection.
+- Source commits: registry `e84b2cd3520c305e458add772a007e9ac654233c`, validation hardening `1da8015c0c9b2d8c68d94abd73147a3ac4c467e3`, path validation `b124ae79d61065a85e3088747895c2888b002a34`, dangling-symlink guard `46582e9bfc026a24e87e10023a8bc4bf883c90db`; tests `0fc8db09c01f2a6d1ae0542505823ab185557075`, fixture/import cleanup `b22635ea7aeb0889598a118d40493edd93ac594b`; exports `74b132ab7a53e5442e31ccf99d3ca612a34e3505`.
+- **Validation status: PENDING.** From `backend/`, run:
+  - `.venv/bin/python -m unittest tests.test_runtime_registry -v`
+  - `.venv/bin/python -m compileall -q agent/inference/runtime_registry.py tests/test_runtime_registry.py`
+  - `.venv/bin/ruff check agent/inference/runtime_registry.py tests/test_runtime_registry.py agent/inference/__init__.py`
+- No test, compile or Ruff PASS is claimed in this environment.
