@@ -1,10 +1,10 @@
-### Batch 06 — completed startup recovery prerequisite for lifecycle API (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+### Batch 06 — completed startup recovery prerequisite for lifecycle API (FOCUSED LOCAL VALIDATION PASS)
 
 - Runtime activation status, activate and rollback now require an injected controller plus a successful startup recovery result: `active`, `rolled_back` or `deactivated`.
 - Missing or nonterminal recovery state is fail-closed with HTTP 503, including `not_configured` and `not_run`.
 - Backend app state initializes the recovery status explicitly; regression tests cover all lifecycle endpoints.
 - Backup snapshot schema validation is exact-type checked in recovery, explicit rollback and rollback-availability reporting; boolean schema versions are rejected.
-- Source is committed on `main`; developer-local pytest, compileall and Ruff validation are pending. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`.
+- Developer-reported focused local validation passed (2026-11-21): **49 pytest tests + 7 subtests**, targeted compileall clean and Ruff `All checks passed!`. This validates the five runtime activation/recovery Backend suites only; Batch 06 and packaged production acceptance remain open. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`.
 
 ### Batch 06 — Windows runtime probe process supervision (MACOS FOCUSED VALIDATION PASS; WINDOWS-NATIVE ACCEPTANCE DEFERRED)
 
