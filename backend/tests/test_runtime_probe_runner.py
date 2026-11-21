@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +13,7 @@ from agent.inference.runtime_probe_runner import (
 )
 
 
+@unittest.skipUnless(os.name == "posix", "POSIX process runner tests")
 class RuntimeProbeRunnerTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
@@ -141,6 +143,27 @@ class RuntimeProbeRunnerTests(unittest.TestCase):
         ):
             self._run(executable, timeout=60)
 
+    def test_rejects_probe_capacity_exhaustion(self) -> None:
+        executable = self._executable("probe", "exit 0\n")
+        acquired = [self.runner._capacity.acquire(blocking=False) for _ in range(
+            self.runner.MAX_CONCURRENT_PROBES
+        )]
+        self.assertTrue(all(acquired))
+        try:
+            with self.assertRaisesRegex(
+                RuntimeProbeExecutionError,
+                "runtime_probe_capacity_exhausted",
+            ):
+                self._run(executable)
+        finally:
+            for _ in acquired:
+                self.runner._capacity.release()
+
+
+class RuntimeProbeDispatchTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.runner = RuntimeProbeRunner()
+
     def test_routes_windows_execution_to_job_object_supervisor(self) -> None:
         executable = Path("/package/probe.exe")
         package_root = Path("/package")
@@ -170,22 +193,6 @@ class RuntimeProbeRunnerTests(unittest.TestCase):
             windows_run.call_args.kwargs["max_output_bytes_per_stream"],
             RuntimeProbeRunner.MAX_OUTPUT_BYTES_PER_STREAM,
         )
-
-    def test_rejects_probe_capacity_exhaustion(self) -> None:
-        executable = self._executable("probe", "exit 0\n")
-        acquired = [self.runner._capacity.acquire(blocking=False) for _ in range(
-            self.runner.MAX_CONCURRENT_PROBES
-        )]
-        self.assertTrue(all(acquired))
-        try:
-            with self.assertRaisesRegex(
-                RuntimeProbeExecutionError,
-                "runtime_probe_capacity_exhausted",
-            ):
-                self._run(executable)
-        finally:
-            for _ in acquired:
-                self.runner._capacity.release()
 
 
 if __name__ == "__main__":
