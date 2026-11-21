@@ -93,6 +93,11 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertFalse(body["activation_started"])
         self.assertTrue((Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").is_file())
         self.assertFalse((Path(self.temp.name) / "runtimes").exists())
+        replay = self.client.post(
+            "/api/v1/native-inference/runtime-consent/decisions",
+            json={"review_id": review_id, "action": "approve"},
+        )
+        self.assertEqual(replay.status_code, 409)
 
     def test_candidate_drift_returns_review_required(self):
         review_id = self.review_id()
@@ -104,6 +109,16 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "review_required")
         self.assertFalse((Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").exists())
+
+    def test_removed_candidate_returns_review_required(self):
+        review_id = self.review_id()
+        self.provider.current = None
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/decisions",
+            json={"review_id": review_id, "action": "approve"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "review_required")
 
     def test_update_approval_requires_explicit_second_flag(self):
         self.provider.current = make_review(version="2.0.0", installed_version="1.2.3")
