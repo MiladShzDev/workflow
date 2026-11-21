@@ -3,7 +3,7 @@
 - Added an application-state-root-scoped advisory file lock shared by registry mutations and activation, rollback, recovery and status transactions.
 - The lock serializes cooperating Backend processes and threads, is reentrant within a thread, and rejects symlinked, non-regular or multiply-linked lock files. Read-only registry construction/listing remains non-provisioning.
 - Added a spawned-process exclusion test and registry lock-file lifecycle assertions.
-- Source commits: lock primitive `6931f6c2fafdf833b0d61002d1a061ac3ac6373c`, import correction `b3be69ffc521a1b514ceb1fc4fa1625b8b24f345`, registry `93439eeef42a959e8448d780d5ff14c035175e34`, activation manager `7d6b4468c702adeafa4f32104e12183154b0596f`, controller `df8830070a2e83cd3bad349214dc933cb85f870a`, tests `1f3f62659edf203377caf44b399d5a37132a98d8` and `73be612604a73d4bacfd300a1fdde533706f616a`.
+- Source commits: lock primitive `6931f6c2fafdf833b0d61002d1a061ac3ac6373c`, byte initialization `1a09933f02abf293ddda79a7e88d9ecafa2d352b`, import corrections `b3be69ffc521a1b514ceb1fc4fa1625b8b24f345` and `06bc132d2283f339a26857476d8c62da3d8b880e`, registry `93439eeef42a959e8448d780d5ff14c035175e34` / import ordering `d72f83d37a89b2fae66e6f811f87161de4372daf`, activation manager `7d6b4468c702adeafa4f32104e12183154b0596f`, controller `df8830070a2e83cd3bad349214dc933cb85f870a`, tests `1f3f62659edf203377caf44b399d5a37132a98d8` and `73be612604a73d4bacfd300a1fdde533706f616a`.
 - Local pytest, compileall and Ruff validation are pending. This does not implement concrete release-owned probes or change ADR-066 inference routing.
 
 ## 2026-11-21 — UMRMP Batch 06: Bound capability probe evidence (FOCUSED LOCAL VALIDATION PASS)
