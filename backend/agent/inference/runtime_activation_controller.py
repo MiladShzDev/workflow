@@ -1,0 +1,240 @@
+"""Release-composed activation controller and exact installed-closure resolver.
+
+Trust verification/catalog retrieval and platform probes remain injected release
+boundaries. This module only maps a trusted, exact catalog candidate to immutable
+installed registry records and delegates the activation transaction.
+"""
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+from agent.inference.runtime_activation import (
+    CapabilityProbe,
+    HealthCheck,
+    RuntimeActivationError,
+    RuntimeActivationManager,
+)
+from agent.inference.runtime_catalog import RuntimeCatalogCandidate
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
+
+
+@dataclass(frozen=True, slots=True)
+class ResolvedRuntimeActivation:
+    """A trusted catalog candidate mapped to its exact installed records."""
+
+    records: tuple[RuntimeRecord, ...]
+    required_capabilities: Mapping[str, tuple[str, ...]]
+
+
+class InstalledRuntimeClosureResolver:
+    """Resolve dependency-first installed records against a trusted candidate."""
+
+    def __init__(
+        self,
+        *,
+        registry: ManagedRuntimeRegistry,
+        target: PlatformTarget,
+        candidate_lookup: Callable[[str, str], RuntimeCatalogCandidate | None],
+    ) -> None:
+        if not isinstance(registry, ManagedRuntimeRegistry):
+            raise TypeError("managed_runtime_registry_required")
+        if not isinstance(target, PlatformTarget):
+            raise TypeError("runtime_target_required")
+        if not callable(candidate_lookup):
+            raise TypeError("trusted_candidate_lookup_required")
+        self._registry = registry
+        self._target = target
+        self._candidate_lookup = candidate_lookup
+
+    def resolve(self, runtime_id: str, version: str) -> ResolvedRuntimeActivation:
+        if (
+            not isinstance(runtime_id, str)
+            or not runtime_id
+            or not isinstance(version, str)
+            or not version
+        ):
+            raise RuntimeActivationError("runtime_activation_identity_invalid")
+        try:
+            candidate = self._candidate_lookup(runtime_id, version)
+        except Exception as exc:
+            raise RuntimeActivationError("runtime_trusted_candidate_unavailable") from exc
+        if (
+            not isinstance(candidate, RuntimeCatalogCandidate)
+            or candidate.runtime_id != runtime_id
+            or candidate.version != version
+            or candidate.target != (
+                self._target.os_name,
+                self._target.architecture,
+                self._target.backend,
+                self._target.abi,
+            )
+            or not candidate.dependency_closure
+            or candidate.dependency_closure[-1] != candidate.package
+        ):
+            raise RuntimeActivationError("runtime_trusted_candidate_mismatch")
+
+        installed = self._registry.list()
+        records: list[RuntimeRecord] = []
+        required_capabilities: dict[str, tuple[str, ...]] = {}
+        seen_runtime_ids: set[str] = set()
+        for package in candidate.dependency_closure:
+            package_target = getattr(package, "target", None)
+            if package_target != candidate.target:
+                raise RuntimeActivationError("runtime_dependency_target_mismatch")
+            package_id = getattr(package, "runtime_id", None)
+            package_version = getattr(package, "version", None)
+            archive = getattr(package, "archive", None)
+            entrypoint = getattr(package, "entrypoint", None)
+            digest = getattr(archive, "sha256", None)
+            entrypoint_path = getattr(entrypoint, "path", None)
+            capabilities = getattr(package, "required_capabilities", None)
+            if (
+                not isinstance(package_id, str)
+                or not package_id
+                or package_id in seen_runtime_ids
+                or not isinstance(package_version, str)
+                or not package_version
+                or not isinstance(digest, str)
+                or not isinstance(entrypoint_path, str)
+                or not isinstance(capabilities, tuple)
+                or any(not isinstance(item, str) or not item for item in capabilities)
+                or len(set(capabilities)) != len(capabilities)
+            ):
+                raise RuntimeActivationError("runtime_trusted_package_metadata_invalid")
+            seen_runtime_ids.add(package_id)
+            matches = [
+                record
+                for record in installed
+                if record.runtime_id == package_id
+                and record.version == package_version
+                and record.target == self._target
+                and record.package_sha256 == digest
+                and record.manifest_sequence == candidate.manifest_sequence
+                and record.manifest_sha256 == candidate.manifest_sha256
+                and record.candidate_fingerprint == candidate.candidate_fingerprint
+                and record.entrypoint == entrypoint_path
+            ]
+            if len(matches) != 1:
+                raise RuntimeActivationError("runtime_installed_dependency_closure_mismatch")
+            records.append(matches[0])
+            required_capabilities[package_id] = capabilities
+
+        if records[-1].runtime_id != runtime_id or records[-1].version != version:
+            raise RuntimeActivationError("runtime_activation_root_mismatch")
+        return ResolvedRuntimeActivation(
+            records=tuple(records),
+            required_capabilities=required_capabilities,
+        )
+
+
+class RuntimeActivationController:
+    """Compose exact installed-closure resolution with transactional activation."""
+
+    def __init__(
+        self,
+        *,
+        manager: RuntimeActivationManager,
+        registry: ManagedRuntimeRegistry,
+        target: PlatformTarget,
+        primary_runtime_id: str,
+        closure_resolver: InstalledRuntimeClosureResolver,
+        health_check: HealthCheck,
+        capability_probe: CapabilityProbe,
+    ) -> None:
+        if not isinstance(manager, RuntimeActivationManager):
+            raise TypeError("runtime_activation_manager_required")
+        if not isinstance(registry, ManagedRuntimeRegistry):
+            raise TypeError("managed_runtime_registry_required")
+        if not isinstance(target, PlatformTarget):
+            raise TypeError("runtime_target_required")
+        if not isinstance(primary_runtime_id, str) or not primary_runtime_id.strip():
+            raise ValueError("primary_runtime_id_required")
+        if not isinstance(closure_resolver, InstalledRuntimeClosureResolver):
+            raise TypeError("installed_runtime_closure_resolver_required")
+        if not callable(health_check) or not callable(capability_probe):
+            raise TypeError("release_owned_runtime_probes_required")
+        self._manager = manager
+        self._registry = registry
+        self._target = target
+        self._primary_runtime_id = primary_runtime_id
+        self._closure_resolver = closure_resolver
+        self._health_check = health_check
+        self._capability_probe = capability_probe
+        self._recovery_status = "not_run"
+
+    def status(self) -> dict[str, object]:
+        records = [
+            item
+            for item in self._registry.list()
+            if item.runtime_id == self._primary_runtime_id and item.target == self._target
+        ]
+        records.sort(key=lambda item: item.version)
+        active = self._registry.active(self._primary_runtime_id, self._target)
+        return {
+            "active_runtime": (
+                {"runtime_id": active.runtime_id, "version": active.version}
+                if active is not None
+                else None
+            ),
+            "installed_runtimes": [
+                {"runtime_id": item.runtime_id, "version": item.version}
+                for item in records
+            ],
+            "rollback_available": self._rollback_available(),
+            "recovery_status": self._recovery_status,
+        }
+
+    def activate(self, *, runtime_id: str, version: str) -> dict[str, str]:
+        if runtime_id != self._primary_runtime_id:
+            raise RuntimeActivationError("runtime_activation_id_not_supported")
+        resolved = self._closure_resolver.resolve(runtime_id, version)
+        self._manager.activate(
+            records=resolved.records,
+            required_capabilities=resolved.required_capabilities,
+            health_check=self._health_check,
+            capability_probe=self._capability_probe,
+        )
+        return {"status": "active", "runtime_id": runtime_id, "version": version}
+
+    def rollback(self) -> dict[str, object]:
+        self._manager.rollback(
+            health_check=self._health_check,
+            capability_probe=self._capability_probe,
+        )
+        active = self._registry.active(self._primary_runtime_id, self._target)
+        return {
+            "status": "rolled_back" if active is not None else "deactivated",
+            "active_runtime": (
+                {"runtime_id": active.runtime_id, "version": active.version}
+                if active is not None
+                else None
+            ),
+        }
+
+    def recover(self) -> str:
+        self._recovery_status = self._manager.recover(
+            health_check=self._health_check,
+            capability_probe=self._capability_probe,
+        )
+        return self._recovery_status
+
+    def _rollback_available(self) -> bool:
+        path: Path = self._manager.backup_path
+        if path.is_symlink() or not path.is_file():
+            return False
+        try:
+            backup = self._manager._read_json(path, missing_ok=False)
+            if (
+                not isinstance(backup, dict)
+                or set(backup) != {"schema_version", "previous"}
+                or backup["schema_version"] != 1
+                or backup["previous"] is None
+            ):
+                return False
+            self._manager._records_for_pointer(backup["previous"])
+            return True
+        except (OSError, RuntimeActivationError, ValueError, TypeError):
+            return False
