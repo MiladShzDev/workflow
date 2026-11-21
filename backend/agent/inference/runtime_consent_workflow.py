@@ -365,11 +365,15 @@ class RuntimeConsentDecisionStore:
                 os.replace(temporary, self._path)
                 temporary = ""
                 if os.name != "nt":
-                    directory_fd = os.open(self._directory, os.O_RDONLY)
                     try:
-                        os.fsync(directory_fd)
-                    finally:
-                        os.close(directory_fd)
+                        directory_fd = os.open(self._directory, os.O_RDONLY)
+                        try:
+                            os.fsync(directory_fd)
+                        finally:
+                            os.close(directory_fd)
+                    except OSError:
+                        # Some supported filesystems do not permit directory fsync.
+                        pass
             finally:
                 if fd >= 0:
                     os.close(fd)
