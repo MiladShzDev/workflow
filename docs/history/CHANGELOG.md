@@ -4,7 +4,7 @@
 - On the next explicit install, while holding the installer lifecycle lock, only staging directories with the exact MYAGENT marker are recovered and removed. Unmarked directories, malformed/unknown markers, symlinks and unrelated entries are preserved.
 - Normal success/failure cleanup removes the staging directory and its ownership marker.
 - Added regressions for removal of abandoned marked staging and preservation of unmarked/unknown entries.
-- Local pytest, targeted compileall and Ruff are pending; exact commands are in docs/history/VALIDATION_LOG.md.
+- Local pytest and compileall were reported successful before the final Ruff correction; Ruff identified BLE001 and the handler was narrowed to OSError in commit 1f4102f. Fresh post-correction validation remains pending; details: docs/history/VALIDATION_LOG.md.
 - This does not recover the marker-creation crash window or a crash after immutable final-directory rename but before registry publication. It does not enable startup cleanup, production trust/replay, activation or inference routing.
 
 ---
