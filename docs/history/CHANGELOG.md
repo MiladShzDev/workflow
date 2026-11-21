@@ -401,4 +401,5 @@
 - Active managed runtime updates require a separate confirmation dialog and explicit update-approval flag.
 - Added Desktop review UI for signed manifest/package identity, target, license, dependencies, source revision and provenance.
 - Approval remains consent-only: no download/install/activation path is called. The empty packaged acquisition config and unprovisioned replay state keep real candidate discovery fail-closed.
-- Source, API, Desktop and focused tests are committed; local Backend/Flutter validation is pending. See ADR-095 and `docs/history/VALIDATION_LOG.md`.
+- Local focused validation: Backend 142/142 tests, compileall and Ruff PASS; Desktop service tests 83/83 PASS, formatter check 0 changed files, and macOS Runner tests 10/10 PASS. Scoped Flutter analyzer exited 1 with 2 unused-field warnings and 49 info lints; this known analyzer debt is accepted and recorded, not reported as PASS.
+- Batch 04 is closed for the consent workflow scope. Packaged candidate discovery remains fail-closed until release trust configuration and the existing replay checkpoint are provisioned; runtime download/install/activation/health-check/rollback are not enabled. See ADR-095 and `docs/history/VALIDATION_LOG.md`.
