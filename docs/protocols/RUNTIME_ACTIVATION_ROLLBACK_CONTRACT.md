@@ -60,4 +60,10 @@ Any failure before pointer replacement leaves the active pointer unchanged. Reco
 
 ## Validation
 
-Focused tests are committed but developer-local execution is pending. No PASS is claimed until the user runs the documented Backend test, compileall and Ruff commands and provides the output.
+**Focused local automated validation: PASS (user-reported, 2026-11-21).** After syncing through `28f11af4d8cd0ec9a785e93181f2d7139f03df48` and running from `backend/`:
+
+- `.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_manifest_v2_update.py tests/test_runtime_registry.py` — 35 passed, 11 subtests passed.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_activation.py agent/inference/runtime_registry.py tests/test_runtime_activation.py` — completed without reported errors.
+- `.venv/bin/ruff check agent/inference/runtime_activation.py agent/inference/runtime_registry.py agent/inference/__init__.py tests/test_runtime_activation.py` — `All checks passed!`.
+
+This is focused local automated validation only. Production probe composition, API/Desktop activation wiring, startup recovery invocation, packaged platform validation and real inference smoke tests remain open; see `docs/history/VALIDATION_LOG.md`.
