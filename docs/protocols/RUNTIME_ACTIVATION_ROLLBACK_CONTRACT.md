@@ -1,6 +1,6 @@
 # UMRMP Batch 06 — Runtime Activation, Health Check, Rollback & Recovery Contract
 
-**Status:** Activation primitive and fail-closed API/Desktop integration source committed on `main`; focused local automated validation PASS (Backend 44 tests + 11 subtests, compileall, Ruff; Desktop 89 tests and scoped analyzer with 39 info-only lints). The reusable controller and exact-closure composition are source-committed; release-owned trusted-candidate lookup, bounded probe adapters, local validation and packaged runtime acceptance remain explicit gates.
+**Status:** Activation primitive and fail-closed API/Desktop integration source committed on `main`; earlier focused integration validation PASS (Backend 44 tests + 11 subtests, compileall, Ruff; Desktop 89 tests and scoped analyzer with 39 info-only lints). The reusable controller and exact-closure composition are source-committed; its focused tests and compileall now pass (29 tests + 11 subtests), while Ruff rerun after an import-order correction is pending. Release-owned trusted-candidate lookup, bounded probe adapters and packaged runtime acceptance remain explicit gates.
 
 ## Scope
 
@@ -68,7 +68,7 @@ Any failure before pointer replacement leaves the active pointer unchanged. Reco
 
 ## Validation
 
-**Controller composition validation: PENDING.** New source and tests are committed; local pytest, compileall and Ruff evidence has not yet been supplied. Do not treat this slice as validated until the developer runs the exact commands recorded in `docs/history/VALIDATION_LOG.md`.
+**Controller composition validation: PARTIAL PASS (user-reported).** Focused pytest passed (29 tests + 11 subtests) and targeted compileall completed without errors. Ruff reported one `I001` import-order issue, fixed in commit `d0eb00d3050f5eb58fbc40500dc7c434851802d0`; rerun is pending. See `docs/history/VALIDATION_LOG.md`.
 
 **Focused local automated validation: PASS (user-reported, 2026-11-21).** After syncing through `28f11af4d8cd0ec9a785e93181f2d7139f03df48` and running from `backend/`:
 
