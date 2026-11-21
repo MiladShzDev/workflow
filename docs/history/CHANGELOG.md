@@ -1,10 +1,10 @@
-## 2026-11-21 — Batch 06: ownership-marked abandoned runtime staging recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — Batch 06: ownership-marked abandoned runtime staging recovery (FOCUSED LOCAL VALIDATION PASS)
 
 - Runtime installer now marks each newly created extraction staging directory with a private adjacent ownership sidecar.
 - On the next explicit install, while holding the installer lifecycle lock, only staging directories with the exact MYAGENT marker are recovered and removed. Unmarked directories, malformed/unknown markers, symlinks and unrelated entries are preserved.
 - Normal success/failure cleanup removes the staging directory and its ownership marker.
 - Added regressions for removal of abandoned marked staging and preservation of unmarked/unknown entries.
-- Local pytest and compileall were reported successful before the final Ruff correction; Ruff identified BLE001 and the handler was narrowed to OSError in commit 1f4102f. Fresh post-correction validation remains pending; details: docs/history/VALIDATION_LOG.md.
+- Post-correction developer-reported local validation passed: 87 pytest tests + 15 subtests; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`. Exact commands and evidence: docs/history/VALIDATION_LOG.md.
 - This does not recover the marker-creation crash window or a crash after immutable final-directory rename but before registry publication. It does not enable startup cleanup, production trust/replay, activation or inference routing.
 
 ---
