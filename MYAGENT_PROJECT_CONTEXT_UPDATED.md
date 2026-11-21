@@ -550,7 +550,7 @@ The user-reported Timeline Widget suite passed 24/24. Scoped Flutter analysis re
 
 - Added a lazy trusted v2 candidate provider, authenticated review/decision API, candidate-bound consent identity and private atomic decision journal.
 - Review and approval are bound to signed manifest sequence/digest, complete candidate fingerprint, runtime ID/version and OS/architecture/backend/ABI target. Every decision re-fetches and verifies the manifest and re-resolves the candidate; drift or removal requires new review.
-- Approve, Decline and Defer are explicit actions. Review sessions and decisions expire after 15 minutes; approvals are single-use. Active managed runtime replacement requires a separate confirmation dialog and explicit update approval.
+- Approve, Decline and Defer are explicit actions. Review sessions and decisions expire after 15 minutes; approvals are single-use. Active managed runtime replacement requires a separate confirmation dialog and explicit update approval, and the approval is bound to the exact previous installed version.
 - Desktop Native Inference UI displays manifest/package digests, exact target, license, source, revision, provenance, dependencies and candidate fingerprint. No downloader/installer/activation is called.
 - API routes: `POST /api/v1/native-inference/runtime-consent/review` and `POST /api/v1/native-inference/runtime-consent/decisions`; both require local Desktop authentication.
 - The checked-in macOS runtime acquisition config remains `{}` and replay state is not provisioned by this batch. The candidate provider therefore fails closed until release-owned trust configuration and the existing replay checkpoint are supplied. Native Inference remains OPEN / NOT ACCEPTED.
