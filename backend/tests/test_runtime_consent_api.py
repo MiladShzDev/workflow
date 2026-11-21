@@ -42,12 +42,18 @@ def make_review(*, fingerprint="a" * 64, version="1.2.3", installed_version=None
 class FakeCandidateProvider:
     def __init__(self, current=None):
         self.current = current or make_review()
+        self.install_calls = []
 
     async def list_reviews(self):
         return (self.current,)
 
     async def resolve_current(self, _identity):
         return self.current
+
+    async def install_approved(self, decision_id):
+        from types import SimpleNamespace
+        self.install_calls.append(decision_id)
+        return (SimpleNamespace(runtime_id="runtime.test", version="1.2.3"),)
 
 
 class RuntimeConsentApiTests(unittest.TestCase):
@@ -96,7 +102,7 @@ class RuntimeConsentApiTests(unittest.TestCase):
         review_id = self.review_id()
         self.assertEqual(len(review_id), 32)
 
-    def test_decision_is_bound_to_server_review_and_persists_without_installing(self):
+    def test_approval_automatically_installs_only_after_candidate_revalidation(self):
         review_id = self.review_id()
         response = self.client.post(
             "/api/v1/native-inference/runtime-consent/decisions",
@@ -104,17 +110,32 @@ class RuntimeConsentApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         body = response.json()
-        self.assertEqual(body["status"], "approve")
-        self.assertFalse(body["download_started"])
-        self.assertFalse(body["install_started"])
+        self.assertEqual(body["status"], "installed")
+        self.assertTrue(body["download_started"])
+        self.assertTrue(body["install_started"])
         self.assertFalse(body["activation_started"])
+        self.assertEqual(body["installed_packages"], [
+            {"runtime_id": "runtime.test", "version": "1.2.3"}
+        ])
+        self.assertEqual(len(self.provider.install_calls), 1)
         self.assertTrue((Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").is_file())
-        self.assertFalse((Path(self.temp.name) / "runtimes").exists())
         replay = self.client.post(
             "/api/v1/native-inference/runtime-consent/decisions",
             json={"review_id": review_id, "action": "approve"},
         )
         self.assertEqual(replay.status_code, 409)
+
+    def test_decline_never_starts_download_or_install(self):
+        review_id = self.review_id()
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/decisions",
+            json={"review_id": review_id, "action": "decline"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "decline")
+        self.assertFalse(response.json()["download_started"])
+        self.assertFalse(response.json()["install_started"])
+        self.assertEqual(self.provider.install_calls, [])
 
     def test_candidate_drift_returns_review_required(self):
         review_id = self.review_id()
