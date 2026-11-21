@@ -1,3 +1,11 @@
+## 2026-11-21 — Batch 06 probe callback Ruff correction (second follow-up)
+
+The subsequent targeted Ruff run exposed that the prior export edit had left the lowercase helper in its original position and appended a duplicate. Corrected `backend/agent/inference/__init__.py` by deduplicating `__all__` and placing the single lowercase helper after all uppercase exports.
+
+Correction commit: `9a73acb0d2733c2d6e8da98470134f1db91a3638`.
+
+**Status: PENDING.** Ruff must be rerun against this exact source state. No PASS is claimed for Ruff yet.
+
 ## 2026-11-21 — Batch 06 probe callback Ruff follow-up
 
 Developer reran the targeted Ruff command after the first cleanup. One RUF022 finding remained: `runtime_probe_record_identity` must sort after the uppercase export names. Corrected the export ordering in commit `b9d189de9dc63eabf25e9f129e82bf807c2d38e6`.
