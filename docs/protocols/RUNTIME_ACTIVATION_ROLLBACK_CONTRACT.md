@@ -1,4 +1,4 @@
-## Explicit release composition hook — 2026-11-21 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Explicit release composition hook — 2026-11-21 (FOCUSED LOCAL VALIDATION PASS)
 
 - backend/agent/inference/runtime_activation_composition.py builds the activation manager, exact installed-closure resolver and controller using the consent provider's existing trust/replay context and exact candidate lookup. Manager and resolver share the same ManagedRuntimeRegistry instance.
 - RuntimeConsentCandidateProvider.activation_storage() initializes only the release config and opens the existing replay checkpoint. It performs no manifest fetch, replay provisioning or managed-directory creation.
@@ -6,7 +6,7 @@
 - Composition rejects missing release configuration/checkpoint, unsafe storage, missing callbacks, late post-startup configuration and replacement of an existing controller. Ordinary startup still leaves the controller unset; if explicitly configured, existing lifespan recovery runs before serving requests.
 - This hook does not alter ADR-066 app-bundle inference selection and does not itself prove that the supplied callbacks are production-safe. Packaged probes, trust/replay provisioning, model-backed smoke tests and release acceptance remain open.
 - Source commits: composition 970b0c4361b5d40f970089ac64ec2a97394f33fe; provider accessor d6e0e2e9a14bad30600a2c4770a93164afdd76ff; main hook/lifecycle 9db699b8feada4d62f2cb33713cdae320a513587 and 58de6e38a984490975a8c22820fed17eb7da5b03; tests 7d82e67d9196d04814e42904c154ffb34b4e50d9 and 08e07eaef4d8f314cf0a20b238ecd57924ebd0a6.
-- Validation pending; exact commands are in docs/history/VALIDATION_LOG.md.
+- User-reported focused local validation passed: **56 tests + 11 subtests**, targeted compileall without reported errors, and targeted Ruff (`All checks passed!`). Exact commands are in docs/history/VALIDATION_LOG.md.
 
 ## Trusted candidate lookup bridge — 2026-11-21 (FOCUSED LOCAL VALIDATION PASS)
 
