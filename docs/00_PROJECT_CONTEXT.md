@@ -1,8 +1,8 @@
-## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (FOCUSED LOCAL AUTOMATED VALIDATION PASS; PRODUCTION INTEGRATION OPEN)
 
 - Added an explicit registry-backed activation manager with package health/capability probes, atomic `active-runtime.json`, durable last-known-good snapshot, rollback and explicit pointer/registry recovery.
-- Focused Backend tests are committed but have not yet been run locally. Validation remains PENDING.
-- Release-owned probe policy, activation API/Desktop wiring, startup recovery invocation, packaged runtime acceptance and real inference smoke test remain open. Batch 05 trust/replay provisioning remains a separate release gate.
+- User-reported focused local validation after syncing through `28f11af4d8cd0ec9a785e93181f2d7139f03df48`: pytest **35 passed, 11 subtests passed**, targeted compileall completed without errors, and targeted Ruff returned `All checks passed!`.
+- Release-owned probe policy, activation API/Desktop wiring, startup recovery invocation, packaged runtime acceptance and real inference smoke test remain open. Batch 05 trust/replay provisioning remains a separate release gate. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
 - Contract: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; ADR-097; evidence: `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (FOCUSED AUTOMATED VALIDATION PASS; PACKAGED ACCEPTANCE PENDING)
