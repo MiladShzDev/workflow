@@ -25,6 +25,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Map<String, dynamic>? status;
   String? error;
   bool loading = true;
+  bool _reviewingRuntimeCandidates = false;
+  final Set<String> _runtimeConsentPending = <String>{};
+  List<Map<String, dynamic>> _runtimeConsentCandidates = const [];
+  String? _runtimeConsentError;
+  String? _runtimeConsentMessage;
   final TextEditingController _repoController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
@@ -207,6 +212,74 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _tuningError = null;
       _tuningMessage = 'Unsaved changes discarded.';
     });
+  }
+
+  Future<void> _reviewRuntimeCandidates() async {
+    if (_reviewingRuntimeCandidates) return;
+    setState(() {
+      _reviewingRuntimeCandidates = true;
+      _runtimeConsentError = null;
+      _runtimeConsentMessage = null;
+      _runtimeConsentCandidates = const [];
+    });
+    try {
+      final candidates = await NativeInferenceService.reviewRuntimeCandidates();
+      if (!mounted) return;
+      setState(() {
+        _runtimeConsentCandidates = candidates;
+        _runtimeConsentMessage = candidates.isEmpty
+            ? 'No trusted runtime candidates are currently available.'
+            : 'Review each exact signed candidate before making a decision.';
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _runtimeConsentError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _reviewingRuntimeCandidates = false);
+    }
+  }
+
+  Future<void> _decideRuntimeCandidate(
+    Map<String, dynamic> candidate,
+    String action,
+  ) async {
+    final reviewId = candidate['review_id'];
+    if (reviewId is! String || _runtimeConsentPending.contains(reviewId)) return;
+    setState(() {
+      _runtimeConsentPending.add(reviewId);
+      _runtimeConsentError = null;
+      _runtimeConsentMessage = null;
+    });
+    try {
+      final isUpdate = candidate['is_update'] == true;
+      final result = await NativeInferenceService.decideRuntimeCandidate(
+        reviewId: reviewId,
+        action: action,
+        explicitUpdateApproval: action == 'approve' && isUpdate,
+      );
+      if (!mounted) return;
+      setState(() {
+        _runtimeConsentCandidates = _runtimeConsentCandidates
+            .where((item) => item['review_id'] != reviewId)
+            .toList(growable: false);
+        _runtimeConsentMessage = result['status'] == 'review_required'
+            ? 'Candidate changed or expired. Review the current candidate again.'
+            : switch (action) {
+                'approve' => isUpdate
+                    ? 'Update approval recorded for this exact candidate. No download or installation has started.'
+                    : 'Approval recorded for this exact candidate. No download or installation has started.',
+                'decline' => 'Candidate declined. No download or installation has started.',
+                _ => 'Candidate deferred. No download or installation has started.',
+              };
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _runtimeConsentError = exception.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _runtimeConsentPending.remove(reviewId));
+      }
+    }
   }
 
   Future<void> _refresh() async {
@@ -2698,6 +2771,121 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ]),
       const SizedBox(height: 14),
       const BundledInferenceEnginesSection(),
+      const Divider(height: 28),
+      Row(
+        children: [
+          const Expanded(
+            child: Text(
+              'External Runtime Review & Consent',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+          OutlinedButton.icon(
+            key: const ValueKey('runtime-consent-review'),
+            onPressed: _reviewingRuntimeCandidates ? null : _reviewRuntimeCandidates,
+            icon: _reviewingRuntimeCandidates
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.verified_user_outlined, size: 16),
+            label: const Text('Review candidates'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      const Text(
+        'Approval is bound to the exact signed candidate and expires. It does not download, install, or activate a runtime.',
+        style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
+      ),
+      if (_runtimeConsentError != null) ...[
+        const SizedBox(height: 8),
+        Text(
+          _runtimeConsentError!,
+          style: const TextStyle(color: MyAgentTokens.danger, fontSize: 12),
+        ),
+      ],
+      if (_runtimeConsentMessage != null) ...[
+        const SizedBox(height: 8),
+        Text(
+          _runtimeConsentMessage!,
+          style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
+        ),
+      ],
+      for (final candidate in _runtimeConsentCandidates) ...[
+        const SizedBox(height: 10),
+        Card(
+          key: ValueKey('runtime-consent-${candidate['review_id']}'),
+          color: MyAgentTokens.surface,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${candidate['runtime_id']} · ${candidate['version']}',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    if (candidate['is_update'] == true)
+                      const Chip(label: Text('Update approval required')),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  (candidate['target'] as List).join(' / '),
+                  style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  'Package: ${_humanBytes(candidate['package_size_bytes'])} · License: ${candidate['license_id']}',
+                  style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
+                ),
+                if (candidate['is_update'] == true)
+                  Text(
+                    'Installed version: ${candidate['installed_version']}. This action explicitly approves the update.',
+                    style: const TextStyle(color: MyAgentTokens.warning, fontSize: 12),
+                  ),
+                const SizedBox(height: 5),
+                SelectableText(
+                  'Candidate SHA-256: ${candidate['candidate_fingerprint']}',
+                  style: const TextStyle(fontSize: 11),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    OutlinedButton(
+                      onPressed: _runtimeConsentPending.contains(candidate['review_id'])
+                          ? null
+                          : () => _decideRuntimeCandidate(candidate, 'decline'),
+                      child: const Text('Decline'),
+                    ),
+                    OutlinedButton(
+                      onPressed: _runtimeConsentPending.contains(candidate['review_id'])
+                          ? null
+                          : () => _decideRuntimeCandidate(candidate, 'defer'),
+                      child: const Text('Defer'),
+                    ),
+                    FilledButton(
+                      key: ValueKey('runtime-consent-approve-${candidate['review_id']}'),
+                      onPressed: _runtimeConsentPending.contains(candidate['review_id'])
+                          ? null
+                          : () => _decideRuntimeCandidate(candidate, 'approve'),
+                      child: Text(candidate['is_update'] == true ? 'Approve update' : 'Approve'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     ], showTitle: false);
   }
 
