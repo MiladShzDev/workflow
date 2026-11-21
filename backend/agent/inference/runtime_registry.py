@@ -189,11 +189,12 @@ class ManagedRuntimeRegistry:
 
     def list(self) -> list[RuntimeRecord]:
         with self._lock:
+            if self._path.is_symlink():
+                raise ManagedRuntimeRegistryError("unsafe_runtime_registry")
             if not self._path.exists():
                 return []
             if (
-                self._path.is_symlink()
-                or not self._path.is_file()
+                not self._path.is_file()
                 or self._path.stat().st_size > _MAX_REGISTRY_BYTES
             ):
                 raise ManagedRuntimeRegistryError("unsafe_runtime_registry")
