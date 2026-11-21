@@ -1,8 +1,8 @@
-## 2026-11-21 — UMRMP Batch 06: bounded runtime probe process runner (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: bounded runtime probe process runner (FOCUSED LOCAL VALIDATION PASS)
 
 - Added `backend/agent/inference/runtime_probe_runner.py` and focused tests. The POSIX-only runner uses shell-free argument vectors, package-root executable containment, explicit allowlisted environment, a 30-second timeout ceiling, 64 KiB per-stream output caps enforced while streaming, and a two-process concurrency ceiling. Timeout/output overflow terminates the process group.
 - It is an execution primitive only: no llama.cpp command arguments or capability mapping are invented; no default activation callback is wired. Windows process supervision, OS sandboxing, CPU/memory quotas, production release policy, packaged activation and inference routing remain open.
-- Local pytest, compileall and Ruff validation are pending. Exact commands: `docs/history/VALIDATION_LOG.md`. See ADR-098.
+- Developer-reported local validation passed on 2026-11-21: focused pytest 9 passed in 1.75s, targeted compileall completed without errors, and targeted Ruff returned All checks passed!. Exact commands: `docs/history/VALIDATION_LOG.md`. See ADR-098.
 
 ---
 
