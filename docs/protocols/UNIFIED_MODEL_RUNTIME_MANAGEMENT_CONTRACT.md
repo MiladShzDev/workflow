@@ -1,4 +1,4 @@
-## Batch 06 implementation boundary — Runtime Activation, Health Check, Rollback & Recovery (FOCUSED LOCAL AUTOMATED VALIDATION PASS; PRODUCTION INTEGRATION OPEN)
+## Batch 06 implementation boundary — Runtime Activation, Health Check, Rollback & Recovery (CORE VALIDATED; API/DESKTOP INTEGRATION SOURCE COMMITTED; RELEASE COMPOSITION OPEN)
 
 - Added `backend/agent/inference/runtime_activation.py` with `RuntimeActivationManager`, operating only on complete installed `RuntimeRecord` dependency closures.
 - Activation revalidates registry identity and contained package/entrypoint paths, runs health and capability probes for each package, persists the prior pointer, then atomically replaces `active-runtime.json`.
@@ -6,7 +6,10 @@
 - Registry active flags are synchronized after pointer commit; immutable package directories are never deleted by activation/rollback/recovery.
 - User-reported focused local validation after syncing through `28f11af4d8cd0ec9a785e93181f2d7139f03df48`: targeted pytest **35 passed, 11 subtests passed**; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`. Exact commands and corrective commits are recorded in `docs/history/VALIDATION_LOG.md`.
 - Health/capability probe callbacks and required capability policy remain release-owned. The generic manager intentionally does not guess executable flags or platform semantics.
-- Activation API/Desktop wiring, startup recovery invocation, inference-routing enablement and packaged runtime/model smoke tests are not included. Production acquisition remains fail-closed on the Batch 05 trust/replay release gates.
+- Added authenticated `GET /api/v1/native-inference/runtime-activation/status`, `POST .../activate` and `POST .../rollback`. Requests contain only exact runtime ID/version; server-side controller owns installed-closure resolution and probe policy. API response validation prevents private path leakage.
+- `main.py` now invokes recovery before serving requests only when a release-owned controller has been injected. A failed recovery blocks lifecycle API calls; no controller is configured by default.
+- Desktop now has authenticated activation status/activate/rollback clients and confirmation controls over the installed-runtime inventory. The controls remain hidden while the release controller is unavailable.
+- **Integration local validation is pending.** No release-owned controller, health/capability probe mapping, inference-routing switch or real model smoke test is claimed. Production acquisition remains fail-closed on the Batch 05 trust/replay release gates.
 - Normative details: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; decision: ADR-097.
 
 ---
