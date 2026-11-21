@@ -1,3 +1,10 @@
+## Batch 06 controller lifecycle serialization — SOURCE COMMITTED; LOCAL VALIDATION PENDING
+
+- Controller status, activation, rollback and recovery are serialized. Status reads the installed inventory, active runtime, rollback availability and recovery marker under the manager's activation transaction lock, preventing a mixed lifecycle snapshot during pointer/registry reconciliation.
+- A threaded regression verifies status waits until an activation transaction releases the lock.
+- Source commits: `efe64095e3cd9b7726bcce35f41e7273c91fd38d`, `606c27243e92baec4d1c919de16c3ef5fd153dd8`.
+- Focused local tests, compileall and Ruff are pending. This hardening does not supply release-owned trust, candidate lookup or runtime probes.
+
 ## Batch 06 implementation boundary — Runtime Activation, Health Check, Rollback & Recovery (CORE VALIDATED; API/DESKTOP INTEGRATION SOURCE COMMITTED; RELEASE COMPOSITION OPEN)
 
 - Added `backend/agent/inference/runtime_activation.py` with `RuntimeActivationManager`, operating only on complete installed `RuntimeRecord` dependency closures.
