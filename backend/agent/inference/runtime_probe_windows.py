@@ -24,6 +24,7 @@ from agent.inference.runtime_probe_runner import (
 
 _CREATE_SUSPENDED = 0x00000004
 _CREATE_UNICODE_ENVIRONMENT = 0x00000400
+_CREATE_NO_WINDOW = 0x08000000
 _EXTENDED_STARTUPINFO_PRESENT = 0x00080000
 _STARTF_USESTDHANDLES = 0x00000100
 _HANDLE_FLAG_INHERIT = 0x00000001
@@ -38,7 +39,6 @@ _FILE_ATTRIBUTE_NORMAL = 0x00000080
 _WAIT_OBJECT_0 = 0
 _WAIT_TIMEOUT = 0x00000102
 _WAIT_FAILED = 0xFFFFFFFF
-_INFINITE = 0xFFFFFFFF
 
 
 class _SecurityAttributes(ctypes.Structure):
@@ -250,6 +250,7 @@ class WindowsJobProcessRunner:
             creation_flags = (
                 _CREATE_SUSPENDED
                 | _CREATE_UNICODE_ENVIRONMENT
+                | _CREATE_NO_WINDOW
                 | _EXTENDED_STARTUPINFO_PRESENT
             )
             if not kernel32.CreateProcessW(
@@ -345,6 +346,8 @@ class WindowsJobProcessRunner:
                     raise RuntimeProbeExecutionError(
                         "runtime_probe_process_cleanup_failed"
                     )
+            if overflow.is_set():
+                raise RuntimeProbeExecutionError("runtime_probe_output_limit_exceeded")
             if read_failure.is_set():
                 raise RuntimeProbeExecutionError("runtime_probe_output_read_failed")
 
