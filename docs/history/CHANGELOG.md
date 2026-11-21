@@ -583,3 +583,9 @@
 ### 2026-11-21 — Batch 06 trusted activation-candidate lookup bridge
 
 Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` to expose only an exact candidate from the current trust-verified catalog, reusing the consent provider's shared release-config, replay-checkpoint, manifest-verification and catalog-resolution path. The focused Backend suite passed locally: 41 tests and 11 subtests; targeted compileall completed without errors; Ruff reported `All checks passed!`. The unused patch binding found by the first Ruff run was removed in commit `94b71f6d467f47605714cba8261576949adb6946`. This does not wire the activation controller into release composition or enable packaged activation/inference routing.
+
+
+## 2026-11-21 — Batch 06 startup recovery validation
+
+- The startup recovery lifecycle gate's focused local validation is now PASS after the B023 test fix in commit `894f64bc2b1be634ba8e02f2ce9f0d244be12654`: targeted Ruff passed and the five-suite pytest run passed with 44 tests plus 3 subtests.
+- Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`. This is a focused validation result; Batch 06 and packaged production acceptance remain open.
