@@ -1,9 +1,9 @@
-## UMRMP Batch 06 — explicit release activation composition hook (SOURCE COMMITTED; VALIDATION PENDING)
+## UMRMP Batch 06 — explicit release activation composition hook (FOCUSED LOCAL VALIDATION PASS)
 
 - Added runtime_activation_composition.py and configure_release_runtime_activation() in main.py to compose the existing trusted candidate provider, exact installed closure resolver, activation manager and controller.
 - Composition opens only the existing replay checkpoint and uses one shared ManagedRuntimeRegistry; it performs no manifest fetch or provisioning.
 - Release bootstrap must inject the exact host target and bounded non-shell health/capability callbacks before lifespan startup. Normal startup remains fail-closed with no controller configured. Late configuration/replacement is rejected.
-- ADR-066 app-bundle inference isolation remains unchanged. Focused Backend validation is pending; see docs/history/VALIDATION_LOG.md.
+- ADR-066 app-bundle inference isolation remains unchanged. User-reported focused Backend validation passed: **56 tests + 11 subtests**, targeted compileall without reported errors, and targeted Ruff (`All checks passed!`). See docs/history/VALIDATION_LOG.md.
 
 ## UMRMP Batch 06 — activation trusted-candidate lookup bridge (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
