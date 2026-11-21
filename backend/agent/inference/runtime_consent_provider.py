@@ -1,8 +1,8 @@
-"""Release-configured source of current trusted UMRMP v2 consent reviews.
+"""Release-configured UMRMP v2 candidate review and approval-gated installation.
 
-All network, trust, replay, host-target and package-resolution work is performed
-on explicit review/decision requests. This provider never provisions replay
-state and never downloads or installs a runtime.
+Network, trust, replay, host-target and package-resolution work is performed only
+on explicit review/decision requests. The provider never provisions trust or replay
+state; installation consumes a fresh, exact, one-time approval.
 """
 from __future__ import annotations
 
