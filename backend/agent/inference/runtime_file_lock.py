@@ -5,12 +5,12 @@ constructing or reading a registry does not create it.
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
 import os
 from pathlib import Path
 import stat
 import threading
-from collections.abc import Iterator
 
 
 _LOCKS_GUARD = threading.Lock()
