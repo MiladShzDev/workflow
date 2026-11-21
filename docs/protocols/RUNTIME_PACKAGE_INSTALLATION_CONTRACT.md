@@ -1,3 +1,7 @@
+## Focused validation update — installer transaction serialization (2026-11-21)
+
+The installer/activation publication lock implementation has passed its focused local validation: **73 tests and 11 subtests**, targeted Python compileall, and targeted Ruff (All checks passed!). The tests cover the separate installer lock domain, exclusion of the activation lock during download/extraction, and use of the shared transaction lock for final publication. This evidence does not claim recovery from process crashes during extraction/commit, serialization against external writers, packaged acquisition acceptance, or runtime activation. See docs/history/VALIDATION_LOG.md.
+
 # UMRMP Batch 05 — Runtime Package Acquisition & Installation Contract
 
 **Status:** Source implemented on `main`; developer-local validation pending. Production acquisition remains fail-closed until the release-owned trust configuration and existing replay checkpoint are provisioned.
