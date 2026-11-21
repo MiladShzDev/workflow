@@ -1,3 +1,14 @@
+## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility
+
+- Added engine-neutral `ModelRuntimeInspector` using approved-root inspection and bounded GGUF metadata parsing; task is an explicit input and unknown architecture/task states fail closed.
+- Added immutable model capability requirements, declarative runtime capability profiles, and exact OS/architecture/backend/ABI + format/architecture/task/capability matching with structured rejection reasons.
+- Safetensors and ONNX remain unsupported pending bounded metadata parsers. No runtime selection, installation, activation, execution, or app integration is enabled.
+- Source/test commits: `474ab982d0c6cfbfbd9ecf276b25609c1bd00e97`, `4cc7f3957987042d6a533d374257692a10b1287b`, `c8903d86816812a5b03f594cf85fbbefebd44ee9`, regex correction `4b584993aa616f589b4c3565dbc83596c8d4b090`.
+- Contract and architecture commits: `63f07c279d6e1898030d6ea32a60deba3ad7a3f9`, `c4717c55f9b10cfeb925bfd9bdc1f053bc24649c`, `22cd735295fd4f789ee9b93ec67e8ea463295399`, `6c5a5bcd8d8fb13f7f2577e2b6975f9d3af2ee4b`.
+- Local validation pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-20 — Inline Chat message copy and edit/regenerate (FOCUSED AUTOMATED VALIDATION PASS)
 
 - Added Copy under user and assistant text and inline Edit with Send/Cancel under eligible user turns.
