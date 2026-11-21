@@ -1,6 +1,14 @@
 ## 2026-11-21 — Batch 06 signed-manifest probe policy integration (LOCAL VALIDATION PENDING)
 
-**Source committed; no local validation evidence has been reported for this batch.**
+**Source committed; focused local validation PASS (user-reported, 2026-11-21).**
+
+Validation evidence:
+- Pytest: **104 passed, 38 subtests passed in 5.46s**.
+- Targeted compileall: completed without errors.
+- Targeted Ruff: **All checks passed!** after correction commit `5b3be23a455bd6651cf4bc5b90ebadb98055aed0`, which removed the remaining UP037 quoted-annotation finding in `runtime_manifest_contract.py`.
+- Earlier pytest fixture timeout was addressed by increasing the test fixture timeout to 10 seconds; the subsequent 104-test run passed.
+
+This is a focused signed-manifest probe-policy integration validation only. It does **not** establish full Batch 06 completion or production acceptance. Actual release-signed probe policy values, Windows process-tree supervision, OS sandbox/resource quotas, packaged trust/replay provisioning and real inference routing remain open.
 
 Implemented:
 - Runtime Manifest v2 optional signed `probe_policy` package metadata with strict argument, timeout and environment bounds.
@@ -40,7 +48,7 @@ Ruff:
 .venv/bin/ruff check agent/inference/runtime_manifest_contract.py agent/inference/runtime_catalog.py agent/inference/runtime_consent_provider.py agent/inference/runtime_probe_callbacks.py agent/inference/runtime_activation_composition.py agent/inference/__init__.py main.py tests/test_runtime_manifest_contract.py tests/test_runtime_catalog.py tests/test_runtime_consent_provider.py tests/test_runtime_probe_callbacks.py tests/test_runtime_probe_runner.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_activation_api.py
 ```
 
-**Status: PENDING.** Batch 06 and production acceptance remain incomplete. Actual signed production probe values, Windows process-tree supervision, OS sandbox/resource quotas, packaged trust/replay provisioning and real inference routing remain open.
+**Status: FOCUSED VALIDATION PASS.** Batch 06 and production acceptance remain incomplete. Actual signed production probe values, Windows process-tree supervision, OS sandbox/resource quotas, packaged trust/replay provisioning and real inference routing remain open.
 
 ---
 
