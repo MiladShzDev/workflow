@@ -1,3 +1,8 @@
+### Batch 06 — shared trusted candidate lookup for activation (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
+
+`RuntimeConsentCandidateProvider` now exposes `resolve_trusted_candidate(runtime_id, version)` for `InstalledRuntimeClosureResolver`. The method shares the same release acquisition configuration, pre-existing replay checkpoint, signed-manifest verifier, platform target detection and trusted catalog resolver used by consent review. Exact identity and review-metadata completeness are required. No startup fetch, replay provisioning, probe execution or controller injection is added. Activation remains unavailable until release-owned health/capability probes are configured; the app-bundle routing boundary under ADR-066 is unchanged. Source commits: `6ca496acbac1372afe73b11d0a28d58e56709c5f`, `aeecc99ac672b871b0bc94ed966ea357a1d27140`. Local validation pending.
+
+---
 
 ### Batch 06 routing-boundary regression follow-up — 2026-11-21
 
