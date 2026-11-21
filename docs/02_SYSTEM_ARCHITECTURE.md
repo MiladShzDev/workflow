@@ -1,3 +1,8 @@
+### Managed runtime activation — bounded capability evidence
+
+The activation manager validates release-owned capability probe output against the Runtime Manifest Contract v2 maximum of 64 identifiers and its identifier grammar. Malformed or oversized evidence is rejected before active-pointer publication. This guard does not replace concrete release-owned platform probes or establish timeout/process isolation.
+
+
 ### Batch 06 — release-owned activation composition hook (SOURCE COMMITTED; VALIDATION PENDING)
 
 Backend now exposes an explicit release composition path for managed runtime activation. The builder joins the existing consent provider's validated storage/replay context and exact trusted-candidate lookup with a single shared ManagedRuntimeRegistry, RuntimeActivationManager, InstalledRuntimeClosureResolver and RuntimeActivationController. It performs no manifest fetch, installation, activation or replay provisioning while composing. User-reported focused local validation passed: **56 tests + 11 subtests**, targeted compileall without reported errors, and targeted Ruff (`All checks passed!`). This confirms the composition implementation slice only; production probe implementation and packaged release wiring remain open.
