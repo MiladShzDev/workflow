@@ -106,6 +106,16 @@ class RuntimeConsentCandidateProvider:
                     "runtime_candidate_review_unavailable"
                 ) from exc
 
+    def activation_storage(self) -> ManagedInferenceStorage:
+        """Return the validated app storage after opening the existing replay state.
+
+        This is a local-only composition check: it does not fetch a manifest,
+        create replay state, or provision managed directories.
+        """
+        with self._lock:
+            _config, storage, _replay_store = self._ensure_acquisition_context()
+            return storage
+
     def _ensure_acquisition_context(self):
         if self._config is None:
             if not isinstance(self._app_version, str) or not self._app_version.strip():
