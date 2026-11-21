@@ -189,6 +189,110 @@ void main() {
     });
   });
 
+  group('Managed runtime activation API', () {
+    test('reads the exact active runtime status with local authentication', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path,
+            '/api/v1/native-inference/runtime-activation/status');
+        expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
+        return http.Response(jsonEncode({
+          'active_runtime': {'runtime_id': 'runtime.test', 'version': '1.2.3'},
+          'rollback_available': true,
+          'recovery_status': 'active',
+        }), 200);
+      });
+
+      final result = await NativeInferenceService
+          .getManagedRuntimeActivationStatus(client: client);
+      expect(result['active_runtime']['runtime_id'], 'runtime.test');
+      expect(result['rollback_available'], isTrue);
+    });
+
+    test('activates only the requested exact runtime identity', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path,
+            '/api/v1/native-inference/runtime-activation/activate');
+        expect(jsonDecode(request.body), {
+          'runtime_id': 'runtime.test',
+          'version': '1.2.3',
+        });
+        return http.Response(jsonEncode({
+          'status': 'active',
+          'runtime_id': 'runtime.test',
+          'version': '1.2.3',
+          'activation_started': true,
+        }), 200);
+      });
+
+      final result = await NativeInferenceService.activateManagedRuntime(
+        runtimeId: 'runtime.test',
+        version: '1.2.3',
+        client: client,
+      );
+      expect(result['status'], 'active');
+      expect(result['activation_started'], isTrue);
+    });
+
+    test('rejects activation responses for a different runtime identity', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((_) async => http.Response(jsonEncode({
+        'status': 'active',
+        'runtime_id': 'runtime.other',
+        'version': '1.2.3',
+        'activation_started': true,
+      }), 200));
+
+      await expectLater(
+        NativeInferenceService.activateManagedRuntime(
+          runtimeId: 'runtime.test',
+          version: '1.2.3',
+          client: client,
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('rolls back through the authenticated explicit endpoint', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path,
+            '/api/v1/native-inference/runtime-activation/rollback');
+        expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
+        return http.Response(jsonEncode({
+          'status': 'rolled_back',
+          'active_runtime': {'runtime_id': 'runtime.test', 'version': '1.0.0'},
+        }), 200);
+      });
+
+      final result = await NativeInferenceService.rollbackManagedRuntime(
+        client: client,
+      );
+      expect(result['status'], 'rolled_back');
+      expect(result['active_runtime']['version'], '1.0.0');
+    });
+
+    test('rejects malformed runtime activation status', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((_) async => http.Response(jsonEncode({
+        'active_runtime': {'runtime_id': 'runtime.test'},
+        'rollback_available': true,
+        'recovery_status': 'active',
+      }), 200));
+
+      await expectLater(
+        NativeInferenceService.getManagedRuntimeActivationStatus(
+          client: client,
+        ),
+        throwsFormatException,
+      );
+    });
+  });
+
   group('Managed model storage sandbox access', () {
     const channel = MethodChannel('com.myagent/backend-supervisor');
 
