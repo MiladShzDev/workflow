@@ -1,4 +1,11 @@
-## 2026-11-21 — UMRMP Batch 06: artifact-bound runtime probe callbacks (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: artifact-bound runtime probe callbacks (FOCUSED LOCAL VALIDATION PASS)
+
+- Added `runtime_probe_callbacks.py` and focused tests. Runtime probe policies bind separate health/capability argv, timeout and explicit environment to the complete installed artifact identity (runtime/version/target, package digest, manifest sequence/digest and candidate fingerprint).
+- Callbacks resolve the executable to exactly one managed registry record, require an exact policy match, and use the bounded POSIX runner. Health requires exit code zero; capability output must be strict bounded JSON with unique valid capability IDs.
+- Developer-reported focused local validation: pytest **42 passed, 2 subtests passed in 3.84s**; targeted compileall completed without errors; final targeted Ruff returned **All checks passed!**. Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+- The adapter is injectable only; no llama.cpp arguments/capability mappings are guessed and no production default is enabled. Windows supervision, OS sandbox/resource quotas, release policy provisioning, packaged activation and inference routing remain open. Batch 06 and production acceptance are not complete.
+
+---
 
 - Added `runtime_probe_callbacks.py` and focused tests. Runtime probe policies bind separate health/capability argv, timeout and explicit environment to the complete installed artifact identity (runtime/version/target, package digest, manifest sequence/digest and candidate fingerprint).
 - Callbacks resolve the executable to exactly one managed registry record, require an exact policy match, and use the bounded POSIX runner. Health requires exit code zero; capability output must be strict bounded JSON with unique valid capability IDs.
