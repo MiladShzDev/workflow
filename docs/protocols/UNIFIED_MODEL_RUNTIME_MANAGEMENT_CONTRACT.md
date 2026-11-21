@@ -12,7 +12,7 @@ This is a read-only domain resolver. It does not fetch or verify trust itself, p
 
 ---
 
-## Batch 04 implementation boundary — User Consent & Approval Workflow (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## Batch 04 implementation boundary — User Consent & Approval Workflow (CLOSED — FOCUSED VALIDATION PASS; ANALYZER DEBT RECORDED)
 
 Implemented source:
 - `backend/agent/inference/runtime_consent_workflow.py`: immutable review identity, candidate-bound decision records, private atomic decision journal, bounded expiry and one-time approval consumption.
@@ -37,6 +37,7 @@ Safety boundary and release blocker:
 - Approval is recorded only. No downloader, installer, activation, health check or updater is called; all response flags explicitly report no download/install/activation.
 - The packaged `MYAGENT_RUNTIME_ACQUISITION_CONFIG` resource is still `{}`, `MYAGENT_APP_VERSION` is supplied only from the signed Desktop bundle's `CFBundleShortVersionString`, and replay-state provisioning remains a separate release-controlled operation. Consequently the production candidate provider fails closed and the UI reports candidate review unavailable until reviewed trust configuration and an existing replay checkpoint are supplied.
 - The prior `/runtime-catalog/check` route is not registered in the current Backend router source; Batch 04 introduces the authenticated UMRMP v2 review/consent API rather than reviving retired legacy catalog/install routes.
-- Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED. Local validation and packaged release acceptance are pending.
+- Local focused validation: Backend 142/142 tests PASS, targeted compileall PASS and Ruff PASS after the import-order correction; Desktop service tests 83/83 PASS, Dart formatter verification 0 changed files, and macOS Runner XCTest 10/10 PASS. The scoped Flutter analyzer exited 1 with 2 `unused_field` warnings and 49 info-level lints; this known issue is explicitly accepted as follow-up analyzer debt, not reported as analyzer PASS.
+- Batch 04 is CLOSED for its candidate-consent workflow scope. Packaged candidate discovery remains fail-closed until release-owned trust configuration and an existing replay checkpoint are provisioned. Download/install/activation/health-check/rollback and Native Inference / Phase 25.7 acceptance remain outside this batch and OPEN.
 
 Normative API details: `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`; decision: ADR-095.
