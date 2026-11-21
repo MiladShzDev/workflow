@@ -19,6 +19,7 @@ from agent.inference.runtime_activation import (
 )
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_file_lock import managed_runtime_file_lock
 from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
 
 
@@ -192,7 +193,7 @@ class RuntimeActivationController:
     def status(self) -> dict[str, object]:
         # Read the pointer-derived registry state and recovery marker as one
         # lifecycle snapshot; do not expose an intermediate activation commit.
-        with self._lock, self._manager._LOCK:
+        with self._lock, self._manager._LOCK, managed_runtime_file_lock(self._manager.app_state_root):
             records = [
                 item
                 for item in self._registry.list()
