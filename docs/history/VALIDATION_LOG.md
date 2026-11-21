@@ -2,6 +2,12 @@
 
 **Source committed; local validation is PENDING.** No PASS is claimed until the developer reports local command output.
 
+Commands to run from `backend/`:
+- `.venv/bin/pytest -q tests/test_runtime_activation_startup.py tests/test_runtime_activation_api.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_activation_startup.py main.py tests/test_runtime_activation_startup.py tests/test_runtime_activation_api.py`
+- `.venv/bin/ruff check agent/inference/runtime_activation_startup.py main.py tests/test_runtime_activation_startup.py tests/test_runtime_activation_api.py`
+
+
 Scope:
 - Extracted lifespan activation recovery into `runtime_activation_startup.py`.
 - Runs synchronous recovery off the asyncio event loop.
