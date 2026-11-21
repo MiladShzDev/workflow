@@ -44,8 +44,8 @@ class ModelRuntimeCompatibilityError(ValueError):
     """A model requirement or runtime capability profile is invalid."""
 
 
-_CAPABILITY_ID = re.compile(r"[a-z][a-z0-9._-]{0,127}\\Z")
-_ARCHITECTURE_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._+-]{0,127}\\Z")
+_CAPABILITY_ID = re.compile(r"[a-z][a-z0-9._-]{0,127}\Z")
+_ARCHITECTURE_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._+-]{0,127}\Z")
 
 
 @dataclass(frozen=True, slots=True)
