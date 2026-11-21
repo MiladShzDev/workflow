@@ -1,3 +1,9 @@
+
+## Batch 06 integration boundary — managed activation versus bundled inference
+
+When `MYAGENT_APP_BUNDLE_PATH` is present, `build_runtime_registry()` resolves the engine exclusively from `Contents/Frameworks/InferenceEngines/llama-cli` inside that app bundle. It does not fall through to `MYAGENT_LLAMA_CPP_EXECUTABLE`, `MYAGENT_MANAGED_RUNTIME_ROOT`, or the app-state managed-runtime pointer. This is required by ADR-066: a managed activation pointer must not replace the signed bundled engine in the Desktop-launched macOS application. The unbundled development composition may still resolve the managed active pointer, which remains subject to the existing path and pointer validation.
+
+The managed activation controller therefore owns installed-runtime lifecycle state, but it is not itself proof of Native Inference readiness and must not be used to bypass the bundled-runtime verifier or model-backed generation gate. A routing regression test covers precedence when both a bundle and a different managed runtime are configured. Source commit: `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`; local validation is pending.
 # UMRMP Batch 06 — Runtime Activation, Health Check, Rollback & Recovery Contract
 
 **Status:** Activation primitive and fail-closed API/Desktop integration source committed on `main`; earlier focused integration validation PASS (Backend 44 tests + 11 subtests, compileall, Ruff; Desktop 89 tests and scoped analyzer with 39 info-only lints). The reusable controller and exact-closure composition are source-committed; its focused tests (29 tests + 11 subtests), compileall and targeted Ruff all pass (user-reported). Release-owned trusted-candidate lookup, bounded probe adapters and packaged runtime acceptance remain explicit gates.
