@@ -44,6 +44,7 @@ class RuntimeProbeRunner:
     MAX_TOTAL_ENVIRONMENT_BYTES = 16 * 1024
     MAX_CONCURRENT_PROBES = 2
     _ENVIRONMENT_KEY = re.compile(r"^[A-Z_][A-Z0-9_]{0,63}$")
+    _ALLOWED_ENVIRONMENT_KEYS = frozenset({"HOME", "LANG", "LC_ALL", "PATH", "TMPDIR"})
     _capacity = threading.BoundedSemaphore(MAX_CONCURRENT_PROBES)
 
     def run(
@@ -198,6 +199,7 @@ class RuntimeProbeRunner:
             or any(
                 not isinstance(key, str)
                 or not cls._ENVIRONMENT_KEY.fullmatch(key)
+                or key not in cls._ALLOWED_ENVIRONMENT_KEYS
                 or not isinstance(value, str)
                 or "\x00" in value
                 or len(value.encode("utf-8")) > cls.MAX_ENVIRONMENT_VALUE_BYTES
