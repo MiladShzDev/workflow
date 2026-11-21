@@ -167,7 +167,16 @@ class RuntimeV2ResumableDownloaderTests(unittest.TestCase):
     def test_candidate_mismatch_never_reuses_partial(self):
         destination = self.root / "runtime.archive"
         destination.with_name(destination.name + ".partial").write_bytes(b"partial")
-        destination.with_name(destination.name + ".partial.json").write_text("{}")
+        destination.with_name(destination.name + ".partial.json").write_text(json.dumps({
+            "schema_version": 1,
+            "runtime_id": self.package.runtime_id,
+            "version": "9.9.9",
+            "release_id": self.package.release_id,
+            "target": list(self.package.target),
+            "url": self.package.artifact_url,
+            "size_bytes": len(self.payload),
+            "sha256": self.package.archive.sha256,
+        }))
         downloader, _ = self._downloader(_Response(b"", 200, {}))
         with self.assertRaisesRegex(RuntimeV2DownloadError, "runtime_partial_candidate_mismatch"):
             downloader.download(self.package, destination)
