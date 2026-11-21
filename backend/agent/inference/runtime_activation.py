@@ -271,12 +271,24 @@ class RuntimeActivationManager:
                 "schema_version", "runtime_id", "version", "manifest_sequence",
                 "manifest_sha256", "packages", "entrypoints",
             }
+            or type(pointer["schema_version"]) is not int
             or pointer["schema_version"] != 1
             or not isinstance(pointer["runtime_id"], str)
+            or not pointer["runtime_id"]
             or not isinstance(pointer["version"], str)
+            or not pointer["version"]
+            or isinstance(pointer["manifest_sequence"], bool)
+            or not isinstance(pointer["manifest_sequence"], int)
+            or pointer["manifest_sequence"] < 1
+            or not isinstance(pointer["manifest_sha256"], str)
+            or len(pointer["manifest_sha256"]) != 64
+            or any(char not in "0123456789abcdef" for char in pointer["manifest_sha256"])
             or not isinstance(pointer["packages"], dict)
             or not isinstance(pointer["entrypoints"], dict)
             or set(pointer["packages"]) != set(pointer["entrypoints"])
+            or any(not isinstance(key, str) or not key for key in pointer["packages"])
+            or any(not isinstance(value, str) or not value for value in pointer["packages"].values())
+            or any(not isinstance(value, str) or not value for value in pointer["entrypoints"].values())
         ):
             raise RuntimeActivationError("runtime_active_pointer_invalid")
         inventory = self.registry.list()
