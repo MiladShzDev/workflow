@@ -1,15 +1,17 @@
-## 2026-11-21 — UMRMP Batch 06: Bound capability probe evidence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Bound capability probe evidence (FOCUSED LOCAL VALIDATION PASS)
 
-**Scope:** Enforce the v2 manifest's maximum of 64 capability identifiers on release-owned probe results and required-capability inputs. Validate each identifier against the signed manifest grammar and reject duplicate required IDs before active-pointer publication. This does not implement concrete OS/runtime probes, timeouts, process isolation or llama.cpp CLI semantics.
+**Scope:** Enforce the v2 manifest maximum of 64 capability identifiers on release-owned probe results and required-capability inputs. Validate identifiers against the signed manifest grammar and reject duplicate required IDs before active-pointer publication. This is a bounded data-contract guard only; it does not implement concrete OS/runtime probes, timeouts, process isolation or llama.cpp CLI semantics.
 
 **Source commits:** manager `924d2768e997c9eb84c79de333bea302abbc2c2a`, malformed-input hardening `ff885ca0d7a5cd6d892d55f4d46dad8c81ca5a35`; regression tests `e76bd8f0a5366958a809429487ef0d95d1653224`, non-string input regression `7d3fd8ef9c3d29dffafdcd452c84c18103c66972`.
 
-**Local validation: PENDING.** Run from `backend/`:
-- `.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_registry.py tests/test_runtime_activation_api.py`
-- `.venv/bin/python -m compileall -q agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation_composition.py agent/inference/runtime_consent_provider.py agent/inference/runtime_registry.py api/runtime_activation.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py main.py`
-- `.venv/bin/ruff check agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation_composition.py agent/inference/runtime_consent_provider.py agent/inference/runtime_registry.py api/runtime_activation.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py main.py`
+**User-reported local validation: PASS.** From `backend/`:
+- `.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_registry.py tests/test_runtime_activation_api.py` — **60 passed, 11 subtests passed in 0.77s**.
+- Targeted `compileall` over activation manager/controller/composition, consent provider, registry, activation API, focused tests and `main.py` — completed without errors.
+- Targeted `ruff check` over the same implementation/test scope — **All checks passed!**
+- No format verification was run or requested.
 
-No PASS is claimed until the developer reports actual local results.
+**Result:** Focused local pytest, compileall and Ruff **PASS** for capability evidence bounds and malformed-input handling. This does not certify a concrete platform probe, timeout/process isolation, packaged activation or end-to-end inference.
+
 
 
 ## 2026-11-21 — UMRMP Batch 06: Explicit release activation composition hook (FOCUSED LOCAL VALIDATION PASS)
