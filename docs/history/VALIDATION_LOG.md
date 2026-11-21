@@ -2,7 +2,7 @@
 
 **Scope:** Added `InstalledRuntimeClosureResolver` and `RuntimeActivationController`. The resolver maps a trusted exact `RuntimeCatalogCandidate` dependency closure to unique installed `RuntimeRecord` values, matching package SHA-256, target, manifest sequence/digest, candidate fingerprint and entrypoint. Required capability IDs are taken from signed package metadata. The controller composes this with `RuntimeActivationManager` and exposes bounded status/activate/rollback/recovery results. Trusted-candidate lookup and bounded non-shell health/capability probes remain release-owned injection points; no default probes or production controller wiring are enabled.
 
-**Source commits:** controller `e771d961611f9ab61b90a49a84c21abfc533f128`; tests `e88078aaf717477f5f440e91b13fb94a21269ed7`; public exports `e77f3e869950ddf05834f39e15f5e4e1ad7027c0`; controller hardening `d4c92f77c169017caf8c7dce06f0529d21954476`; test expectation correction `8ba02850394adaa6d63830e42d988e1ddb60c3e1`.
+**Source commits:** controller `e771d961611f9ab61b90a49a84c21abfc533f128`; tests `e88078aaf717477f5f440e91b13fb94a21269ed7`; public exports `e77f3e869950ddf05834f39e15f5e4e1ad7027c0`; controller hardening `d4c92f77c169017caf8c7dce06f0529d21954476`, strict trusted-candidate metadata `0ea7006ed5f30cabc12f005b83553cbf72faf82a`; test expectation correction `8ba02850394adaa6d63830e42d988e1ddb60c3e1`.
 
 **Developer-local validation (run from `backend/`; NOT YET RUN):**
 - `.venv/bin/pytest -q tests/test_runtime_activation_controller.py tests/test_runtime_activation.py tests/test_runtime_registry.py` — PENDING.
