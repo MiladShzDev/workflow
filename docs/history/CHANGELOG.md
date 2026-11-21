@@ -1,4 +1,12 @@
-## 2026-11-21 — UMRMP Batch 06: Bound capability probe evidence (VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Bound capability probe evidence (FOCUSED LOCAL VALIDATION PASS)
+
+- Added the v2 manifest maximum of 64 capability identifiers and identifier-grammar validation for probe results and signed required-capability inputs.
+- Malformed, oversized and duplicate required capability evidence fails before active-pointer publication.
+- Source commits: manager `924d2768e997c9eb84c79de333bea302abbc2c2a`, hardening `ff885ca0d7a5cd6d892d55f4d46dad8c81ca5a35`; tests `e76bd8f0a5366958a809429487ef0d95d1653224`, `7d3fd8ef9c3d29dffafdcd452c84c18103c66972`.
+- User-reported focused validation: **60 passed, 11 subtests passed**, compileall completed without errors, Ruff **All checks passed!**
+- This validates capability evidence bounds only; concrete release probes, execution timeout/isolation and packaged inference remain open.
+
+
 
 - Added a 64-item bound and signed-manifest identifier grammar validation for runtime capability probe results and required-capability inputs.
 - Duplicate required capability IDs and malformed/oversized evidence fail before active-pointer publication.
