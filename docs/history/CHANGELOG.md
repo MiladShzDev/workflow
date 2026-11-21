@@ -1,3 +1,12 @@
+## 2026-11-21 — UMRMP Batch 06: Activation API, Startup Recovery Hook & Desktop Controls (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added authenticated Backend endpoints for activation status, exact runtime ID/version activation and explicit rollback. Client payloads cannot supply executable paths, probe callbacks, command arguments or capability policy; responses expose only bounded installed/active runtime identities.
+- Startup now calls recover() only when a release-owned controller is injected. Recovery failure is logged and blocks activation lifecycle API operations. The controller is deliberately unset by default.
+- Desktop now reads the installed-runtime inventory and exposes explicit Activate and Roll back confirmations through authenticated service calls. Controls remain hidden when no release-owned controller is configured.
+- Added Backend API and Desktop service regression coverage. Local validation is PENDING; see docs/history/VALIDATION_LOG.md. Release-owned dependency-closure resolver, bounded health/capability probes, inference routing, packaged platform acceptance and real model inference remain open.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (FOCUSED LOCAL AUTOMATED VALIDATION PASS; PRODUCTION INTEGRATION OPEN)
 
 - Added registry-backed `RuntimeActivationManager` for complete installed dependency closures.
