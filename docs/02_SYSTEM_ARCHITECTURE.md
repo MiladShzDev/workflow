@@ -1,3 +1,7 @@
+### Managed runtime activation — cross-process transaction boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The managed-runtime registry and activation lifecycle now share an application-state-root advisory lock. Registry read-modify-write mutations and activation/rollback/recovery hold the same process lock, preventing lost registry updates between cooperating Backend processes. Controller status uses the same lock for a consistent pointer/registry snapshot. Read-only registry access remains non-provisioning. The guarantee is cooperative only; direct external writes are not serialized. Local validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
 ### Managed runtime activation — bounded capability evidence
 
 The activation manager validates release-owned capability probe output against the Runtime Manifest Contract v2 maximum of 64 identifiers and its identifier grammar. Malformed or oversized evidence is rejected before active-pointer publication. User-reported focused validation passed: **60 tests + 11 subtests**, targeted compileall without errors, and targeted Ruff (`All checks passed!`). This guard does not replace concrete release-owned platform probes or establish timeout/process isolation.
