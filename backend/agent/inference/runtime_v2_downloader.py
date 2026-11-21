@@ -148,6 +148,7 @@ class RuntimeV2ResumableDownloader:
                 offset = 0
             headers = {
                 "Accept": "application/octet-stream",
+                "Accept-Encoding": "identity",
                 "User-Agent": "MyAgent-Runtime-v2/1",
             }
             if offset:
