@@ -12,7 +12,7 @@ from agent.inference.runtime_activation_controller import (
 )
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 from agent.inference.runtime_packages import PlatformTarget
-from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
+from agent.inference.runtime_registry import RuntimeRecord
 
 
 class RuntimeActivationControllerTests(unittest.TestCase):
