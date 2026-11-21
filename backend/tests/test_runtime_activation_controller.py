@@ -193,6 +193,7 @@ class RuntimeActivationControllerTests(unittest.TestCase):
     def test_rollback_availability_rejects_boolean_snapshot_schema(self):
         self.controller.activate(runtime_id="llama.cpp-cli", version="2.0.0")
         backup = json.loads(self.manager.backup_path.read_text())
+        backup["previous"] = self.manager._pointer_document(self.records)
         backup["schema_version"] = True
         self.manager.backup_path.write_text(json.dumps(backup))
 
