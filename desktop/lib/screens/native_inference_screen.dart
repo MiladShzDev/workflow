@@ -348,7 +348,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ? 'No trusted runtime candidates are currently available.'
             : 'Review the exact signed candidate. Approve & Install starts verified download and installation; activation remains a separate step.';
       });
-      if (result['status'] == 'installed') await _refreshRuntimeActivationStatus();
     } catch (exception) {
       if (!mounted) return;
       setState(() => _runtimeConsentError = exception.toString());
@@ -419,6 +418,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 _ => 'Candidate deferred. No download or installation was started.',
               };
       });
+      if (result['status'] == 'installed') await _refreshRuntimeActivationStatus();
     } catch (exception) {
       if (!mounted) return;
       setState(() => _runtimeConsentError = exception.toString());
