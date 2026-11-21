@@ -25,8 +25,8 @@ from api.provider_capability_profiles import (
 )
 from api.provider_definitions import router as provider_definitions_router
 from api.providers import router as providers_router
-from api.runtime_consent import router as runtime_consent_router
 from api.runtime_activation import router as runtime_activation_router
+from api.runtime_consent import router as runtime_consent_router
 from api.task import reconcile_terminal_conversation_turns
 from api.task import router as task_router
 from api.workspace import router as workspace_router
