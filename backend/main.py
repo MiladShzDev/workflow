@@ -101,6 +101,8 @@ app = FastAPI(
 app.state.native_runtime_registry = build_runtime_registry()
 # Release composition may inject a controller before lifespan startup.
 app.state.runtime_activation_controller = None
+app.state.runtime_activation_recovery_error = None
+app.state.runtime_activation_recovery_status = "not_configured"
 app.state.runtime_activation_lifecycle_started = False
 # Candidate discovery is lazy: no manifest request or replay-state provisioning at startup.
 app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
