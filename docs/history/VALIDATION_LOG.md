@@ -1,3 +1,34 @@
+## 2026-11-21 — Batch 06 runtime lifecycle recovery API prerequisite (VALIDATION PENDING)
+
+**Source committed on `main`; developer-local validation has not yet been reported.**
+
+Scope:
+- Require a configured activation controller and a terminal successful startup recovery state before runtime status, activation or rollback API operations.
+- Accepted states: `active`, `rolled_back`, `deactivated`.
+- Missing, `not_configured`, `not_run`, `failed` and unknown states return HTTP 503 with `RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE`.
+- Initialize Backend recovery error/status state explicitly and add regressions proving all three lifecycle endpoints remain blocked until recovery succeeds.
+
+Run from `backend/`:
+
+Pytest:
+```bash
+.venv/bin/pytest -q tests/test_runtime_activation_api.py tests/test_runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py
+```
+
+Compileall:
+```bash
+.venv/bin/python -m compileall -q api/runtime_activation.py main.py tests/test_runtime_activation_api.py tests/test_runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py
+```
+
+Ruff:
+```bash
+.venv/bin/ruff check api/runtime_activation.py main.py tests/test_runtime_activation_api.py tests/test_runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py
+```
+
+**Status: PENDING.** No local validation result is inferred from GitHub writes or CI.
+
+---
+
 ## 2026-11-21 — Batch 06 startup recovery lifecycle gate (LOCAL VALIDATION PENDING)
 
 **Developer validation update (2026-11-21):**
