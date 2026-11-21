@@ -45,6 +45,12 @@ The v2 extraction implementation is shared with `RuntimeManifestV2UpdateCoordina
 - Files are created exclusively in a private staging directory; duplicate file paths and overwrite attempts fail.
 - The declared entrypoint must exist inside the extracted package. It is not executed in Batch 05.
 
+## Cross-process install and publication serialization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- `.managed-runtime-install.lock` serializes cooperating installer instances for the same application state root across the complete explicit install lifecycle, including download and staging. This protects the shared candidate-bound archive and sidecar paths from concurrent installer mutation.
+- The installer acquires `.managed-runtime.lock` only for final immutable version-directory publication and the matching `ManagedRuntimeRegistry.register_many` transaction. Activation, rollback, recovery and other registry mutations use this same transaction lock; they are not blocked by the install's network/download phase.
+- Lock ordering is install lock, then runtime transaction lock. The transaction lock is held through rollback cleanup if final publication fails, preventing a cooperating registry writer from registering a path while the installer removes it.
+- Both locks are advisory and serialize only cooperating MYAGENT processes. They do not protect against external writers or establish crash recovery for in-flight staging/commit.
 ## Managed installation and dependencies
 
 Implementation: `backend/agent/inference/runtime_manifest_v2_installer.py`.
@@ -76,5 +82,5 @@ The authenticated decision endpoint remains:
 - No executable is launched; no health-check policy is implied by entrypoint presence.
 - No model is loaded and no inference capability is enabled.
 - No automatic startup acquisition is introduced.
-- Cross-process download/install locking and crash-resume of an in-flight installer are not claimed. Partial artifact transfer can resume on a later explicit approval, but a process interruption during extraction/registry commit requires a fresh install attempt and safe orphan handling.
+- Cross-process installer serialization is implemented with `.managed-runtime-install.lock` under the existing application state root. It serializes cooperating installer lifecycles across download, extraction and commit so the shared candidate-bound resumable archive/sidecar paths cannot be concurrently mutated by another MYAGENT installer. During final version-directory publication and the atomic registry update, the installer additionally holds `.managed-runtime.lock`, the same transaction lock used by activation and registry mutations. The activation transaction lock is not held during network download or extraction. Both locks are advisory; external writers that bypass MYAGENT remain outside the guarantee. Process-crash recovery of an in-flight extraction/commit is not claimed. Partial artifact transfer remains resumable on a later explicit approval; interrupted staging/commit requires a fresh install attempt and safe orphan handling.
 - Release trust provisioning, replay-checkpoint lifecycle, local validation, packaged macOS/Windows acquisition and Batch 06 activation/health-check/rollback remain separate gates.
