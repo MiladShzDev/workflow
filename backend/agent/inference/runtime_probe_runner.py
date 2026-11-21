@@ -73,7 +73,9 @@ class RuntimeProbeRunner:
 
         if os.name == "nt":
             try:
-                from agent.inference.runtime_probe_windows import WindowsJobProcessRunner
+                from agent.inference.runtime_probe_windows import (
+                    WindowsJobProcessRunner,
+                )
 
                 return WindowsJobProcessRunner().run(
                     executable=executable_path,
