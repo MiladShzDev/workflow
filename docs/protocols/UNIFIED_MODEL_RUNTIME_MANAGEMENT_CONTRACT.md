@@ -1,3 +1,17 @@
+
+## Batch 05 implementation boundary — Runtime Downloader & Secure Installer (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- `runtime_v2_downloader.py` adds resumable allowlisted HTTPS Range downloads with candidate-bound partial metadata, exact Content-Range/size checks, SHA-256 verification and atomic publication.
+- `runtime_manifest_v2_installer.py` re-resolves the exact trusted candidate, downloads the required dependency closure in dependency-first order, independently verifies every artifact, securely extracts bounded ZIP/TAR.GZ archives, validates entrypoint presence without execution, and commits immutable version directories plus inactive registry records.
+- `ManagedRuntimeRegistry.register_many` atomically publishes all new inactive dependency records in one registry replacement. Failed staging/registry commits remove newly committed unregistered directories; active runtime state is untouched.
+- The authenticated consent decision API automatically performs fresh signed-manifest/replay/candidate verification, consumes the exact one-time approval, and invokes the installer only for `approve`. Decline/Defer do not start download/install.
+- Desktop accepts the install result and reports that the runtime is installed but inactive.
+- No active pointer, active registry flag, executable launch, health-check, model load or inference activation is introduced. Those are Batch 06 responsibilities.
+- Production acquisition remains fail-closed until the release-owned trust config and already-provisioned replay checkpoint are present. Local validation is pending; no PASS is claimed.
+- Normative details: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`; API amendment: `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`; next: Batch 06 — Activation, Health Check & Rollback.
+
+---
+
 ## Batch 03 implementation boundary (SOURCE COMMITTED; FOCUSED LOCAL VALIDATION PASS)
 
 Implemented source:
