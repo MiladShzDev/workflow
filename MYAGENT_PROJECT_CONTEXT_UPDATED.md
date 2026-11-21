@@ -3,13 +3,13 @@
 
 - Fixed Ruff RUF012 by declaring `RuntimeRegistry.SUPPORTED_PLATFORMS` as `ClassVar[set[str]]`.
 - Fixed Ruff I001 import ordering in `test_runtime_bootstrap.py` and corrected the fixture to contain a valid newline-terminated managed active pointer and executable script, so the competing managed candidate is genuinely valid.
-- User-reported initial validation: 8 tests passed and compileall passed; Ruff identified the two issues above. Post-fix rerun is pending. Commits: `163b44c2da68729684b0cc3d0fd254fa73859fda`, `499b6389e5b16c82b3ddf3ea389766da8f19485a`; evidence in `docs/history/VALIDATION_LOG.md`.
+- User-reported post-fix validation: 8 bootstrap tests passed, targeted compileall completed without errors and targeted Ruff returned `All checks passed!`. Commits: `163b44c2da68729684b0cc3d0fd254fa73859fda`, `499b6389e5b16c82b3ddf3ea389766da8f19485a`; evidence in `docs/history/VALIDATION_LOG.md`.
 
-## 2026-11-21 — UMRMP Batch 06: Managed activation and bundled inference routing boundary (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: Managed activation and bundled inference routing boundary (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a regression test proving that a Desktop-launched macOS app resolves llama.cpp only from its signed app bundle even when a different explicit executable and managed active pointer are configured. This preserves ADR-066 and prevents managed activation from bypassing bundle verification.
 - The unbundled development path retains managed-pointer resolution. Managed activation state is not itself inference-readiness evidence; actual bundled verification and model-backed generation remain required.
-- Source commit: `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`. Local validation is pending; see `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`.
+- Source commit: `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`. Focused local pytest (8 passed), compileall and Ruff passed; see `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`.
 ## 2026-11-21 — UMRMP Batch 06: Activation Controller Concurrency Hardening (FOCUSED LOCAL VALIDATION PASS)
 
 - Serialized activation-controller status, activation, rollback and recovery. Status obtains one transaction-consistent snapshot of inventory, active identity, rollback availability and recovery status.
