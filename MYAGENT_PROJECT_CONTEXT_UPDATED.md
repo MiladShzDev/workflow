@@ -1,16 +1,11 @@
-## 2026-11-21 — UMRMP Batch 06: artifact-bound runtime probe callbacks (FOCUSED LOCAL VALIDATION PASS)
+## 2026-11-21 — UMRMP Batch 06: signed-manifest runtime probe policy integration (SOURCE COMMITTED; VALIDATION PENDING)
 
-- Added `runtime_probe_callbacks.py` and focused tests. Runtime probe policies bind separate health/capability argv, timeout and explicit environment to the complete installed artifact identity (runtime/version/target, package digest, manifest sequence/digest and candidate fingerprint).
-- Callbacks resolve the executable to exactly one managed registry record, require an exact policy match, and use the bounded POSIX runner. Health requires exit code zero; capability output must be strict bounded JSON with unique valid capability IDs.
-- Developer-reported focused local validation: pytest **42 passed, 2 subtests passed in 3.84s**; targeted compileall completed without errors; final targeted Ruff returned **All checks passed!**. Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`.
-- The adapter is injectable only; no llama.cpp arguments/capability mappings are guessed and no production default is enabled. Windows supervision, OS sandbox/resource quotas, release policy provisioning, packaged activation and inference routing remain open. Batch 06 and production acceptance are not complete.
-
----
-
-- Added `runtime_probe_callbacks.py` and focused tests. Runtime probe policies bind separate health/capability argv, timeout and explicit environment to the complete installed artifact identity (runtime/version/target, package digest, manifest sequence/digest and candidate fingerprint).
-- Callbacks resolve the executable to exactly one managed registry record, require an exact policy match, and use the bounded POSIX runner. Health requires exit code zero; capability output must be strict bounded JSON with unique valid capability IDs.
-- This adapter is injectable only; no llama.cpp arguments/capability mappings are guessed and no production default is enabled. Windows supervision, OS sandbox/resource quotas, release policy provisioning, packaged activation and inference routing remain open.
-- Local validation is pending. See ADR-099 and `docs/history/VALIDATION_LOG.md`.
+- Runtime Manifest v2 packages may carry an optional signed `probe_policy` defining bounded health/capability argv, timeout and allowlisted environment.
+- Candidate fingerprints bind the policy when present while preserving legacy fingerprint canonicalization when the optional field is absent.
+- The consent provider resolves policy only for exact installed artifact identity in a trust-verified dependency closure. A bounded cache reuses only an unexpired manifest with matching sequence and digest.
+- Activation composition and the Backend release hook now construct probe callbacks from this signed policy path. Desktop/HTTP cannot supply probe arguments or environment; missing policy fails closed.
+- Contract, fingerprint, provider, resolver and composition regression tests were added. Local pytest, compileall and Ruff are PENDING; see `docs/history/VALIDATION_LOG.md`.
+- ADR-100 and `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md` define the boundary. Actual signed release policy values, Windows process-tree supervision, OS sandbox/resource quotas, packaged trust/replay and real inference routing remain open. Batch 06 and production acceptance are not complete.
 
 ---
 
