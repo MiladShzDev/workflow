@@ -83,6 +83,17 @@ class ManagedRuntimeFileLockTests(unittest.TestCase):
             self.assertFalse(process.is_alive())
             self.assertEqual(process.exitcode, 0)
 
+    def test_install_lock_rejects_same_thread_reentrancy(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with managed_runtime_install_lock(root):
+                with self.assertRaisesRegex(
+                    RuntimeError,
+                    "managed_runtime_install_reentrancy_rejected",
+                ):
+                    with managed_runtime_install_lock(root):
+                        self.fail("recursive installer lock must be rejected")
+
     def test_lock_rejects_symlinked_lock_file(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
