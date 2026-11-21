@@ -225,8 +225,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       final next =
           await NativeInferenceService.getManagedRuntimeActivationStatus();
       if (!mounted) return;
+      final installed = (next['installed_runtimes'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList(growable: false);
       setState(() {
         _runtimeActivationStatus = next;
+        _installedRuntimeCandidates
+          ..clear()
+          ..addAll(installed);
         _runtimeActivationError = null;
       });
     } catch (_) {
