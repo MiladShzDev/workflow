@@ -1,3 +1,13 @@
+## 2026-11-21 — Batch 06 explicit release activation composition hook (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added runtime_activation_composition.py to build the exact closure resolver, manager and controller over one shared ManagedRuntimeRegistry and the consent provider's trust-verified candidate lookup.
+- Added RuntimeConsentCandidateProvider.activation_storage(), which validates release configuration and opens only the existing replay checkpoint without fetching a manifest or creating state.
+- Exposed configure_release_runtime_activation() in main.py for release bootstrap before lifespan startup. It requires explicit host target and release-owned bounded non-shell health/capability callbacks; no defaults or CLI semantics are inferred.
+- The hook refuses late configuration and controller replacement. Ordinary startup remains controller-disabled; startup recovery runs only for an explicitly injected controller. ADR-066 app-bundle inference isolation is unchanged.
+- Added composition tests for no-network construction, shared registry/provider wiring, fail-closed missing release configuration, required probes and lifecycle guards.
+- Source commits: composition 970b0c4361b5d40f970089ac64ec2a97394f33fe; provider accessor d6e0e2e9a14bad30600a2c4770a93164afdd76ff; main hook 9db699b8feada4d62f2cb33713cdae320a513587; lifecycle guard 58de6e38a984490975a8c22820fed17eb7da5b03; tests 7d82e67d9196d04814e42904c154ffb34b4e50d9 and 08e07eaef4d8f314cf0a20b238ecd57924ebd0a6; final lint/import fixes f9ad009f312134c550b27417733d8e1d7216ff79, 5b7fb0e01b8fd816801a9ea8aaa132b17e70c1a7, af3f07c0e0df6ce815ae1cfe0830118183413aee, ea33164572714e9fb5479f6a2c4638c1dceb0da5, 55cc42ea6551f29ae5d0aa298fcbee656a3d3f99.
+- Focused Backend validation is pending; see docs/history/VALIDATION_LOG.md.
+
 ## 2026-11-21 — Batch 06 trusted candidate lookup bridge (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` as the exact signed-catalog lookup seam required by `InstalledRuntimeClosureResolver`.
