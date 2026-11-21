@@ -109,8 +109,6 @@ class RuntimeActivationCompositionTests(unittest.TestCase):
             configure_runtime_activation_controller(
                 app,
                 target=self.target,
-                health_check=self.health_check,
-                capability_probe=self.capability_probe,
             )
         self.assertIsNone(app.state.runtime_activation_controller)
 
