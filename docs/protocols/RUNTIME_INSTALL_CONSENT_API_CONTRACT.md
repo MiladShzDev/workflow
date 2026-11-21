@@ -1,3 +1,20 @@
+
+## UMRMP Batch 05 implementation update — SOURCE COMMITTED; LOCAL VALIDATION PENDING
+
+The authenticated `POST /decisions` endpoint now automatically starts installation after an `approve` decision. The Backend consumes the exact one-time approval only after a fresh signed Manifest v2 fetch/replay verification, exact candidate fingerprint resolution and installed-version-baseline check. Decline/Defer never invoke acquisition.
+
+- `backend/agent/inference/runtime_v2_downloader.py`: bounded allowlisted HTTPS transport, exact Range/Content-Range validation, candidate-bound private partial sidecar, resumable interruption/cancellation, exact size/SHA-256 verification and atomic artifact publication.
+- `backend/agent/inference/runtime_manifest_v2_installer.py`: exact candidate re-resolution, required dependency closure acquisition in dependency-first order, independent artifact hash verification, secure staged extraction and atomic inactive inventory publication.
+- `backend/agent/inference/runtime_manifest_v2_update.py`: ZIP/TAR.GZ extraction now enforces cumulative expanded-byte limits while streaming each file.
+- `backend/agent/inference/runtime_registry.py`: `register_many` publishes a complete inactive dependency closure in one atomic registry replacement.
+- `backend/agent/inference/runtime_consent_provider.py` and `backend/api/runtime_consent.py`: fresh approval consumption and automatic install orchestration.
+- Desktop service/screen now accept and report the installed-but-inactive result. The request timeout is bounded at 30 minutes.
+- Tests added/updated: `test_runtime_v2_downloader.py`, `test_runtime_manifest_v2_installer.py`, `test_runtime_registry.py`, `test_runtime_consent_api.py`, and Desktop Native Inference service tests.
+
+Batch 05 deliberately does not write the active pointer, set registry records active, execute entrypoints or perform health checks. Those belong to Batch 06. Production candidate discovery/acquisition remains fail-closed while the packaged trust config is empty or the replay checkpoint is absent. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`.
+
+**Local Backend/Desktop tests, compileall, Ruff, Dart formatter/analyzer and macOS Runner validation have not yet been run for Batch 05. Status: SOURCE IMPLEMENTED / VALIDATION PENDING.**
+
 ## Desktop consumer status — 2026-10-25 (VALIDATION PENDING)
 
 The Flutter Native Inference service and screen now consume the operation API: start returns an opaque ID, the screen polls the status endpoint for stage/counters, and a user action invokes the cancellation endpoint. Service-level tests cover these requests. Flutter test/analyzer execution remains pending. The UI reports cancellation as requested until the backend reaches a terminal state; a completed activation remains authoritative when cancellation races with the activation commit.
@@ -28,7 +45,7 @@ This contract defines the next safe integration boundary between the verified ru
 6. User decline must cause no download and no install-root/staging creation.
 7. Approval must be a request-scoped decision, not a persistent blanket authorization. No automatic startup installation is introduced.
 8. Model-artifact consent (including the Hugging Face download endpoint) is a different contract and must never be reused for runtime installation.
-9. A successful response may be returned only after the updater reports a verified, health-checked activation. Catalog verification alone is not installation success.
+9. Batch 05 may report `installed` only after every package in the exact required dependency closure has passed artifact size/SHA-256 verification, secure extraction and atomic inactive-registry publication. This does not mean activated or inference-ready. A later activation response may report success only after Batch 06 health-check and atomic activation.
 10. Runtime acquisition remains disabled until packaged lifecycle tests cover install, activation, failed health check, preservation of the previous active runtime, and rollback. The in-process operation lifecycle does not satisfy durable cross-restart recovery.
 
 ## Proposed HTTP boundary
@@ -66,7 +83,8 @@ Responses must distinguish at least:
 - `review_required`: candidate or manifest identity changed; user must review again.
 - `unavailable`: release trust, replay state, installer policy, or required configuration is unavailable.
 - `rejected`: malformed request or candidate fails policy.
-- `installed`: only after updater verification, health check, and activation have all succeeded.
+- `installed`: Batch 05 package closure is fully downloaded, digest-verified, securely extracted and atomically registered as inactive.
+- `activated`: reserved for Batch 06 after executable health check and atomic active-pointer/registry transition.
 
 Do not expose local filesystem paths, trust-store contents, or detailed signature-verifier internals in API error responses. Emit stable error codes and server-side diagnostic logs.
 
