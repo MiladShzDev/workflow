@@ -5,11 +5,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from agent.inference.runtime_manifest_contract import RuntimeProbePolicyContract
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_probe_callbacks import (
     RuntimeProbeCallbacks,
     RuntimeProbePolicy,
     RuntimeProbePolicyError,
+    TrustedRuntimeProbePolicyResolver,
     runtime_probe_record_identity,
 )
 from agent.inference.runtime_probe_runner import RuntimeProbeExecutionError
@@ -70,6 +72,38 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
             runtime_root=self.runtime_root,
             policy_lookup=policy_lookup or (lambda _record: self.policy),
         )
+
+    def test_trusted_policy_resolver_maps_signed_contract_and_caches_exact_identity(self) -> None:
+        signed = RuntimeProbePolicyContract(
+            health_arguments=("--health",),
+            capability_arguments=("--capabilities",),
+            timeout_seconds=3.5,
+            environment=(("LANG", "C"),),
+        )
+        calls = []
+        resolver = TrustedRuntimeProbePolicyResolver(
+            policy_lookup=lambda record: calls.append(record) or signed,
+        )
+
+        first = resolver(self.record)
+        second = resolver(self.record)
+
+        self.assertIs(first, second)
+        self.assertEqual(first.record_identity, runtime_probe_record_identity(self.record))
+        self.assertEqual(first.health_arguments, ("--health",))
+        self.assertEqual(first.capability_arguments, ("--capabilities",))
+        self.assertEqual(first.timeout_seconds, 3.5)
+        self.assertEqual(dict(first.environment), {"LANG": "C"})
+        self.assertEqual(calls, [self.record])
+
+    def test_trusted_policy_resolver_caches_missing_policy_fail_closed(self) -> None:
+        calls = []
+        resolver = TrustedRuntimeProbePolicyResolver(
+            policy_lookup=lambda record: calls.append(record) or None,
+        )
+        self.assertIsNone(resolver(self.record))
+        self.assertIsNone(resolver(self.record))
+        self.assertEqual(calls, [self.record])
 
     def test_health_and_capability_callbacks_use_exact_release_policy(self) -> None:
         callbacks = self._callbacks()
