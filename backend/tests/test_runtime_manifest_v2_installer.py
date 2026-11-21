@@ -239,6 +239,88 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         )
         self.assertEqual(unrelated.read_text(), "preserve")
 
+    def test_crash_after_directory_rename_is_reconciled_before_registry_publication(self):
+        class SimulatedProcessCrash(BaseException):
+            pass
+
+        with patch.object(
+            ManagedRuntimeRegistry,
+            "register_many",
+            side_effect=SimulatedProcessCrash,
+        ):
+            with self.assertRaises(SimulatedProcessCrash):
+                self.installer.install(
+                    candidate=self.candidate,
+                    trusted_manifest=self.manifest,
+                    downloader=_Downloader(self.payload),
+                )
+
+        owned = [
+            path for path in self.runtime_root.iterdir()
+            if (path / ".myagent-runtime-install-owner").is_file()
+        ]
+        self.assertEqual(len(owned), 1)
+        orphan = owned[0]
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+
+        with managed_runtime_file_lock(self.state_root):
+            RuntimeManifestV2Installer._recover_abandoned_publications(
+                self.runtime_root, ManagedRuntimeRegistry(self.state_root)
+            )
+
+        self.assertFalse(orphan.exists())
+
+    def test_crash_after_registry_commit_preserves_package_and_clears_marker(self):
+        class SimulatedProcessCrash(BaseException):
+            pass
+
+        with patch.object(
+            RuntimeManifestV2Installer,
+            "_remove_publication_marker",
+            side_effect=SimulatedProcessCrash,
+        ):
+            with self.assertRaises(SimulatedProcessCrash):
+                self.installer.install(
+                    candidate=self.candidate,
+                    trusted_manifest=self.manifest,
+                    downloader=_Downloader(self.payload),
+                )
+
+        registry = ManagedRuntimeRegistry(self.state_root)
+        record = registry.list()[0]
+        package_dir = self.runtime_root / record.package_directory
+        marker = package_dir / ".myagent-runtime-install-owner"
+        self.assertTrue(marker.is_file())
+
+        # A later activation must not make a committed directory look orphaned.
+        registry.set_active(record.runtime_id, record.version, record.target, True)
+        with managed_runtime_file_lock(self.state_root):
+            RuntimeManifestV2Installer._recover_abandoned_publications(
+                self.runtime_root, registry
+            )
+
+        self.assertTrue(package_dir.is_dir())
+        self.assertFalse(marker.exists())
+        self.assertTrue(registry.active(record.runtime_id, record.target).active)
+
+    def test_publication_recovery_preserves_unknown_marker_and_directory(self):
+        self.runtime_root.mkdir(mode=0o700)
+        external = self.runtime_root / "external-runtime"
+        external.mkdir(mode=0o700)
+        (external / ".myagent-runtime-install-owner").write_bytes(b"unknown-owner\n")
+        (external / "keep.txt").write_text("keep")
+
+        with managed_runtime_file_lock(self.state_root):
+            RuntimeManifestV2Installer._recover_abandoned_publications(
+                self.runtime_root, ManagedRuntimeRegistry(self.state_root)
+            )
+
+        self.assertEqual((external / "keep.txt").read_text(), "keep")
+        self.assertEqual(
+            (external / ".myagent-runtime-install-owner").read_bytes(),
+            b"unknown-owner\n",
+        )
+
     def test_install_lock_covers_download_without_holding_activation_lock(self):
         installer_threads = []
 
