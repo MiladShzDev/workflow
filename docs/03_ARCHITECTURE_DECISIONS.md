@@ -1,4 +1,4 @@
-## ADR-100 — Signed-manifest runtime probe policy and activation composition (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
+## ADR-100 — Signed-manifest runtime probe policy and activation composition (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 **Context:** ADR-099 defined artifact-bound probe callbacks but left policy provisioning to an external release bootstrap. The v2 manifest already provides a signed, replay-checked package contract and exact artifact identity. Keeping the probe command policy outside that trust boundary would leave the main activation integration incomplete.
 
@@ -15,7 +15,9 @@
 
 **Consequences:** Updated `runtime_manifest_contract.py`, `runtime_catalog.py`, `runtime_consent_provider.py`, `runtime_probe_callbacks.py`, activation composition, Backend release hook, and focused tests. This connects policy provisioning to trusted metadata but does not supply actual production llama.cpp policy values. The runner remains POSIX-only; Windows process-tree supervision, packaged release trust/replay provisioning, and real inference routing remain open.
 
-**Status:** Source committed; local validation pending. Not full Batch 06 or production acceptance.
+**Validation:** Developer-reported focused local validation passed on 2026-11-21: pytest **104 passed, 38 subtests passed in 5.46s**, targeted compileall completed without errors, and targeted Ruff returned **All checks passed!** after UP037 correction commit `5b3be23a455bd6651cf4bc5b90ebadb98055aed0`. The pytest fixture timeout was increased to 10 seconds before the successful rerun.
+
+**Status:** Focused validation PASS only. Not full Batch 06 or production acceptance.
 
 ---
 
