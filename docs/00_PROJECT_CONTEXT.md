@@ -5,12 +5,12 @@
 - Lock guarantees apply to cooperating MYAGENT processes. External writers and interrupted-install crash recovery remain outside scope.
 - Exact commands and final test-only correction commit 46d598eccc07e65c35dce16acd2ed59613e72dca: docs/history/VALIDATION_LOG.md.
 
-### Batch 06 — cross-process installer publication serialization (SOURCE COMMITTED; VALIDATION PENDING)
+### Batch 06 — cross-process installer publication serialization (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a separate `.managed-runtime-install.lock` to serialize cooperating installer processes over download, resumable archive/sidecar and staging operations.
 - The installer acquires the shared `.managed-runtime.lock` only during final immutable package-directory publication, registry reconciliation/publication and failure cleanup. Activation is not blocked during network download or extraction.
 - Added process-level lock-domain tests, recursive installer-lock rejection, and installer lock-boundary/commit-serialization regressions. Progress callbacks remain outside the transaction lock. Both lock files are advisory; external writers are not serialized and interrupted install crash recovery is not added.
-- Source commits and exact local validation commands are in `docs/history/VALIDATION_LOG.md`. Pytest, compileall and Ruff validation are pending.
+- Source commits and exact local validation commands are in `docs/history/VALIDATION_LOG.md`. Final focused validation passed: 73 tests, 11 subtests, targeted compileall and Ruff. Full commands/evidence are in `docs/history/VALIDATION_LOG.md`.
 
 ### Batch 06 — cross-process activation transaction lock (FOCUSED LOCAL VALIDATION PASS)
 
