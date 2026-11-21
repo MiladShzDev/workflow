@@ -1,4 +1,8 @@
 
+### Batch 06 routing-boundary test follow-up — 2026-11-21
+
+The bootstrap precedence regression fixture was corrected to provide a valid newline-terminated managed active pointer and executable, and the test imports were reordered. `RuntimeRegistry.SUPPORTED_PLATFORMS` now uses a `ClassVar[set[str]]` annotation. Initial user-reported run before these fixes: 8 pytest passes and compileall success; Ruff reported RUF012/I001, both fixed in commits `163b44c2da68729684b0cc3d0fd254fa73859fda` and `499b6389e5b16c82b3ddf3ea389766da8f19485a`. Post-fix validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
 ### Batch 06 routing isolation amendment — 2026-11-21 (SOURCE COMMITTED; VALIDATION PENDING)
 
 Managed-runtime activation state and Native Inference readiness are distinct. In the Desktop-launched macOS application, the app-bundle runtime composition is authoritative: `MYAGENT_APP_BUNDLE_PATH` selects the verified bundled llama.cpp executable and prevents explicit executable or managed-root overrides from changing the selected engine. This preserves ADR-066 and prevents the managed `active-runtime.json` pointer from bypassing signed-bundle verification. The unbundled development composition may resolve the managed active pointer, but that does not constitute packaged acceptance. A focused bootstrap regression covers the bundle-precedence rule. Source commit: `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`; local validation pending.
