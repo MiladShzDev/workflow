@@ -8,11 +8,12 @@ and the Python standard library.
 from __future__ import annotations
 
 import ctypes
+from ctypes import wintypes
+
 import os
 import subprocess
 import threading
 import time
-from ctypes import wintypes
 from pathlib import Path
 from typing import Any
 
