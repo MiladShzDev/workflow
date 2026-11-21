@@ -1,9 +1,9 @@
-## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility (VALIDATED)
 
 - Added engine-neutral Backend inspection and compatibility contracts. GGUF is inspected through the existing approved-root bounded parser; task requirements must be explicit. Safetensors/ONNX remain unsupported pending bounded parsers.
 - Exact OS/architecture/backend/ABI, format, model architecture, task and capability requirements are checked against declarative runtime profiles. Resolver returns candidate sets/rejection reasons and does not select, install, activate or execute a runtime.
 - No catalog/trust/acquisition/API/Desktop/Provider integration. See ADR-093 and `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`.
-- Local validation pending; exact commands are in `docs/history/VALIDATION_LOG.md`.
+- User-reported local validation: **20/20 focused tests PASS**, **46/46 adjacent regression tests PASS**, compileall PASS and Ruff PASS. Batch 02 focused automated scope is **VALIDATED**; exact commands are in `docs/history/VALIDATION_LOG.md`.
 
 
 
