@@ -35,6 +35,7 @@ class InstalledRuntimeClosureResolver:
     def __init__(
         self,
         *,
+        registry: ManagedRuntimeRegistry,
         target: PlatformTarget,
         candidate_lookup: Callable[[str, str], RuntimeCatalogCandidate | None],
     ) -> None:
@@ -44,7 +45,7 @@ class InstalledRuntimeClosureResolver:
             raise TypeError("runtime_target_required")
         if not callable(candidate_lookup):
             raise TypeError("trusted_candidate_lookup_required")
-        self._registry = manager.registry
+        self._registry = registry
         self._target = target
         self._candidate_lookup = candidate_lookup
 
@@ -159,7 +160,6 @@ class RuntimeActivationController:
         self,
         *,
         manager: RuntimeActivationManager,
-        registry: ManagedRuntimeRegistry,
         target: PlatformTarget,
         primary_runtime_id: str,
         closure_resolver: InstalledRuntimeClosureResolver,
@@ -170,16 +170,16 @@ class RuntimeActivationController:
             raise TypeError("runtime_activation_manager_required")
         if not isinstance(target, PlatformTarget):
             raise TypeError("runtime_target_required")
+        if not isinstance(closure_resolver, InstalledRuntimeClosureResolver):
+            raise TypeError("installed_runtime_closure_resolver_required")
         if closure_resolver.registry is not manager.registry:
             raise ValueError("runtime_activation_registry_mismatch")
         if not isinstance(primary_runtime_id, str) or not primary_runtime_id.strip():
             raise ValueError("primary_runtime_id_required")
-        if not isinstance(closure_resolver, InstalledRuntimeClosureResolver):
-            raise TypeError("installed_runtime_closure_resolver_required")
         if not callable(health_check) or not callable(capability_probe):
             raise TypeError("release_owned_runtime_probes_required")
         self._manager = manager
-        self._registry = registry
+        self._registry = manager.registry
         self._target = target
         self._primary_runtime_id = primary_runtime_id
         self._closure_resolver = closure_resolver
