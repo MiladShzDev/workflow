@@ -2680,6 +2680,454 @@ Fresh local AX evidence:
             raw['runtime_id'] is! String ||
             raw['version'] is! String ||
             raw['target'] is! List ||
+            (raw['target'] as List).length != 4 ||
+            (raw['target'] as List).any((value) => value is! String) ||
+            raw['package_size_bytes'] is! int ||
+            (raw['package_size_bytes'] as int) <= 0 ||
+            raw['package_sha256'] is! String ||
+            !RegExp(r'^[0-9a-f]{64}
+            raw['installable'] != false ||
+            raw['download_started'] != false ||
+            raw['activation_started'] != false) {
+          throw const FormatException(
+            'Runtime candidate review response violates the candidate-bound contract.',
+          );
+        }
+        candidates.add(Map<String, dynamic>.from(raw));
+      }
+      return candidates;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> decideRuntimeCandidate({
+    required String reviewId,
+    required String action,
+    bool explicitUpdateApproval = false,
+    http.Client? client,
+  }) async {
+    if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(reviewId) ||
+        !const {'approve', 'decline', 'defer'}.contains(action)) {
+      throw ArgumentError('A valid runtime review ID and decision are required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-consent/decisions',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({
+              'review_id': reviewId,
+              'action': action,
+              'explicit_update_approval': explicitUpdateApproval,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          (decoded['status'] != action && decoded['status'] != 'review_required') ||
+          decoded['download_started'] != false ||
+          decoded['install_started'] != false ||
+          decoded['activation_started'] != false) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException(
+          'Runtime consent decision rejected: ${code ?? 'HTTP_${response.statusCode}'}.',
+        );
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> getStatus({http.Client? client}) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .get(_statusUri)
+          .timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) {
+        throw Exception(
+          'Native inference status returned HTTP ${response.statusCode}.',
+        );
+      }
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException(
+          'Native inference status response must be a JSON object.',
+        );
+      }
+      if (decoded['runtime'] is! Map || decoded['system'] is! Map) {
+        throw const FormatException(
+          'Native inference status is missing runtime or system details.',
+        );
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<List<Map<String, dynamic>>> listComputerUseProposals({
+    required String conversationId,
+    http.Client? client,
+  }) async {
+    if (conversationId.trim().isEmpty)
+      throw ArgumentError('conversationId is required.');
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse(
+        'http://127.0.0.1:8765/api/v1/computer-use/proposals',
+      ).replace(queryParameters: {'conversation_id': conversationId});
+      final response = await requestClient
+          .get(uri, headers: LocalBackendAuth.headers())
+          .timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['success'] != true ||
+          decoded['execution_enabled'] is! bool ||
+          decoded['proposals'] is! List) {
+        throw const FormatException(
+          'Computer Use proposal list violates the review-only contract.',
+        );
+      }
+      return (decoded['proposals'] as List)
+          .whereType<Map<String, dynamic>>()
+          .toList(growable: false);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Only a model completion signal may probe the reject-only client endpoint.
+  /// Operation decisions/outcomes and Action failures are not Task terminal events.
+  static bool maySubmitComputerUseCompletionAssertion(
+    ComputerUseSessionCompletionTrigger trigger,
+  ) => trigger == ComputerUseSessionCompletionTrigger.modelCompletionSignal;
+
+  /// Requests Task completion from the Backend.
+  ///
+  /// Returns true only when the Backend confirms a trusted completion.
+  /// A client/model assertion is expected to return false until the Backend
+  /// owns and verifies the Task postconditions.
+  static Future<bool> completeComputerUseSession({
+    required String requestId,
+    required String conversationId,
+    required ComputerUseSessionCompletionTrigger trigger,
+    http.Client? client,
+  }) async {
+    // Enforce the Task-completion boundary here as well as at the UI call site.
+    // Operation decisions/outcomes and parent terminal callbacks must never
+    // submit a model completion assertion.
+    if (!maySubmitComputerUseCompletionAssertion(trigger)) return false;
+    if (requestId.trim().isEmpty || conversationId.length != 32) {
+      throw ArgumentError(
+        'A valid Computer Use request and conversation are required.',
+      );
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/computer-use/sessions/${Uri.encodeComponent(requestId)}/complete',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({'conversation_id': conversationId}),
+          )
+          .timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic>) {
+        throw const FormatException(
+          'Computer Use session completion returned an invalid response.',
+        );
+      }
+      if (decoded['success'] == false &&
+          decoded['status'] == 'trusted_completion_evidence_required') {
+        return false;
+      }
+      if (decoded['success'] == true && decoded['status'] == 'completed') {
+        return true;
+      }
+      throw FormatException(
+        'Computer Use session completion failed: ${decoded['status'] ?? 'invalid_response'}',
+      );
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> createComputerUseProposal({
+    required String conversationId,
+    required String requestId,
+    required String providerId,
+    required String modelId,
+    required String action,
+    required Map<String, dynamic> parameters,
+    int timeoutSeconds = 30,
+    required String idempotencyKey,
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse('http://127.0.0.1:8765/api/v1/computer-use/proposals'),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({
+              'schema_version': 1,
+              'computer_use_enabled': true,
+              'conversation_id': conversationId,
+              'request_id': requestId,
+              'provider_id': providerId,
+              'model_id': modelId,
+              'action': action,
+              'parameters': parameters,
+              'timeout_seconds': timeoutSeconds,
+              'idempotency_key': idempotencyKey,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      final proposal = decoded is Map<String, dynamic>
+          ? decoded['proposal']
+          : null;
+      if (response.statusCode != 201 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['success'] != true ||
+          decoded['execution_enabled'] is! bool ||
+          proposal is! Map<String, dynamic> ||
+          proposal['status'] != 'pending_approval') {
+        final status = decoded is Map ? decoded['status']?.toString() : null;
+        final reason = decoded is Map
+            ? (decoded['reason'] ?? decoded['message'])?.toString()
+            : null;
+        final details = [
+          if (status != null && status.isNotEmpty) status,
+          if (reason != null && reason.isNotEmpty) reason,
+        ].join(': ');
+        throw FormatException(
+          'Computer Use proposal rejected: ' +
+              (details.isEmpty ? 'invalid_response' : details),
+        );
+      }
+      return proposal;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> decideComputerUseProposal({
+    required String proposalId,
+    required String conversationId,
+    required String digest,
+    required String decision,
+    http.Client? client,
+  }) async {
+    if (!const {'approved', 'rejected'}.contains(decision))
+      throw ArgumentError('Invalid decision.');
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/computer-use/proposals/${Uri.encodeComponent(proposalId)}/decision',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({
+              'conversation_id': conversationId,
+              'digest': digest,
+              'decision': decision,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      final proposal = decoded is Map<String, dynamic>
+          ? decoded['proposal']
+          : null;
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['success'] != true ||
+          decoded['execution_enabled'] is! bool ||
+          proposal is! Map<String, dynamic> ||
+          proposal['status'] != decision) {
+        throw FormatException(
+          'Computer Use decision rejected: ${decoded is Map ? decoded['status'] : 'invalid_response'}',
+        );
+      }
+      return proposal;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Requests execution of one explicitly approved proposal.
+  ///
+  /// The Backend currently returns `disabled`; this client never treats an
+  /// approval decision as an execution trigger and never retries automatically.
+  static Future<Map<String, dynamic>> executeComputerUseProposal({
+    required String proposalId,
+    required String digest,
+    http.Client? client,
+  }) async {
+    if (proposalId.trim().isEmpty || !_sha256Pattern.hasMatch(digest)) {
+      throw ArgumentError('A proposal id and its SHA-256 digest are required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/computer-use/proposals/${Uri.encodeComponent(proposalId)}/execute',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({'digest': digest}),
+          )
+          .timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic> || response.statusCode != 200) {
+        throw FormatException(
+          'Computer Use execution request failed: HTTP ${response.statusCode}',
+        );
+      }
+      final status = decoded['status'];
+      if (status is! String ||
+          !const {
+            'disabled',
+            'busy',
+            'not_found',
+            'cancelled',
+            'conflict',
+            'succeeded',
+            'failed',
+            'unverified',
+            'unknown',
+          }.contains(status) ||
+          decoded['execution_enabled'] is! bool) {
+        throw const FormatException(
+          'Computer Use execution response violates the fail-closed runtime contract.',
+        );
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Requests cancellation of the exact approved proposal's active operation.
+  ///
+  /// A confirmed cancellation is not proof that an OS side effect was rolled
+  /// back; the Backend reports the operation outcome as unknown until persisted.
+  static Future<Map<String, dynamic>> cancelComputerUseProposal({
+    required String proposalId,
+    http.Client? client,
+  }) async {
+    if (proposalId.trim().isEmpty || proposalId.length > 256) {
+      throw ArgumentError('A valid proposal id is required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/computer-use/proposals/${Uri.encodeComponent(proposalId)}/cancel',
+            ),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          (decoded['status'] != 'not_found' &&
+              decoded['proposal_id'] != proposalId) ||
+          !const {
+            'cancellation_confirmed',
+            'cancellation_unconfirmed',
+            'conflict',
+            'unsupported',
+            'not_found',
+          }.contains(decoded['status']) ||
+          (decoded['status'] != 'not_found' &&
+              decoded['outcome'] != 'unknown')) {
+        throw const FormatException(
+          'Computer Use cancellation response violates the lifecycle contract.',
+        );
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Reads the durable execution outcome for a proposal without dispatching it.
+  static Future<Map<String, dynamic>> getComputerUseExecutionStatus({
+    required String proposalId,
+    http.Client? client,
+  }) async {
+    if (proposalId.trim().isEmpty)
+      throw ArgumentError('proposalId is required.');
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .get(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/computer-use/proposals/${Uri.encodeComponent(proposalId)}/execution',
+            ),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['success'] != true ||
+          decoded['proposal_id'] != proposalId ||
+          decoded['status'] is! String ||
+          decoded['execution_enabled'] is! bool) {
+        throw const FormatException(
+          'Computer Use execution status violates the fail-closed runtime contract.',
+        );
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+}
+
+).hasMatch(raw['package_sha256'] as String) ||
+            raw['artifact_url'] is! String ||
+            raw['license_id'] is! String ||
+            raw['source_url'] is! String ||
+            raw['source_revision'] is! String ||
+            raw['provenance_url'] is! String ||
+            raw['dependency_ids'] is! List ||
+            raw['is_update'] is! bool ||
+            raw['expires_at'] is! String ||
             raw['review_metadata_complete'] != true ||
             raw['installable'] != false ||
             raw['download_started'] != false ||
