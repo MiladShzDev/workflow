@@ -5,7 +5,7 @@
 - Added durable last-known-good pointer snapshot, atomic pointer replacement, registry active-flag reconciliation, explicit rollback and explicit recovery from corrupt/unhealthy/mismatched pointer state.
 - Added focused tests for activation, capability mismatch, health failure, rollback, unhealthy-current recovery and corrupt-pointer recovery.
 - Initial developer-local validation found two test expectation failures caused by canonical symlink-resolved paths and four Ruff findings. Corrections now compare canonical paths, narrow recovery exception handling, remove unused code/imports and sort public exports. The corrected suite has not yet been rerun.
-- Fix commits: `b9cdc1fb1ac92b70fc5cb699f410e9ef2e88c641`, `19262eb388e884dd8853d57fbd1abbaaba262305`, `4bb8192c03fc74b7a4045b423c6430a0bf010f7f`.
+- Fix commits: `b9cdc1fb1ac92b70fc5cb699f410e9ef2e88c641`, `19262eb388e884dd8853d57fbd1abbaaba262305`, `4bb8192c03fc74b7a4045b423c6430a0bf010f7f`, `273df86d0c36df2e6ede280db54a481e11b98e21`.
 - Production probe composition, activation API/Desktop wiring, startup recovery invocation, packaged validation and real inference smoke test remain open. Local validation is REVALIDATION PENDING.
 - Contract: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; ADR-097.
 
