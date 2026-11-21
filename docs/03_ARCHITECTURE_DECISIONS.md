@@ -47,18 +47,20 @@
 **Context:** Batch 06 requires runtime health and capability checks before active-pointer publication. The activation manager deliberately does not invent runtime-specific CLI arguments or capability semantics. A reusable execution boundary is needed without granting a caller shell execution, inherited environment, unbounded output, unlimited process creation or unlimited execution time.
 
 **Decision:**
-1. Add a POSIX-only `RuntimeProbeRunner` that executes an absolute executable only when it resolves beneath the declared package root and is a regular executable file.
+1. Add a cross-platform `RuntimeProbeRunner` that executes an absolute executable only when it resolves beneath the declared package root and is a regular executable file. POSIX uses a new session/process group; Windows uses a native Job Object supervisor.
 2. Accept only an explicit argument vector and explicit environment; do not invoke a shell or inherit the parent process environment. Restrict environment keys to `HOME`, `LANG`, `LC_ALL`, `PATH` and `TMPDIR`.
 3. Bound arguments/environment, enforce a maximum 30-second timeout, cap stdout and stderr independently at 64 KiB while streaming, and admit at most two concurrent probes.
-4. Terminate the process group on timeout or output overflow. Return exit code/output/duration as bounded evidence; runtime-specific callers own the meaning of the result and capability parsing.
-5. Fail closed on non-POSIX platforms until an equivalent Windows process-tree supervisor exists. Do not treat this runner as an OS sandbox or CPU/memory resource quota.
+4. Terminate the POSIX process group or Windows Job Object on timeout or output overflow. On Windows, create the process suspended, assign it to a kill-on-close Job Object, and resume it only after assignment succeeds. Restrict inherited handles to the explicit standard streams, drain both output streams with bounded reader threads, and terminate remaining descendants when the primary probe exits. Return exit code/output/duration as bounded evidence; runtime-specific callers own the meaning of the result and capability parsing.
+5. Fail closed on platforms other than POSIX and Windows. The Windows Job Object is process-tree supervision, not an OS sandbox or CPU/memory resource quota; no such sandbox or quota is claimed.
 6. Do not add default llama.cpp arguments or capability mappings, and do not wire this primitive as the default activation callback absent reviewed release policy.
 
 **Rationale:** This separates process supervision from runtime policy, keeps the generic activation manager engine-neutral, and gives release bootstrap a constrained execution primitive without guessing upstream CLI behavior.
 
-**Consequences:** New source module `backend/agent/inference/runtime_probe_runner.py` and focused tests are committed. Developer-reported local validation passed on 2026-11-21: 9 focused tests, targeted compileall, and targeted Ruff. This validates the runner slice only. Production probe policy, callback integration, Windows supervision, packaged trust/replay and real model inference remain open.
+**Consequences:** The POSIX path remains process-group based. The Windows path uses `backend/agent/inference/runtime_probe_windows.py`: a suspended child is assigned to a kill-on-close Job Object before it can execute, only explicitly listed standard handles are inherited, output is drained with bounded reader threads, and surviving descendants are terminated when the primary process exits. Focused Windows integration tests cover normal output, timeout and descendants retaining pipe handles. This does not provide an OS sandbox or resource quotas.
 
-**Status:** Accepted for the bounded process-execution primitive only; focused local validation PASS; not production activation acceptance. Source hardening commit `f295a596beaedaab5c5d8ead1ecb805f35544e89` corrects NUL-byte input validation; focused local validation remains pending.
+**Validation:** The original POSIX runner slice was locally validated (9 tests, targeted compileall and Ruff). The Windows supervisor and cross-platform dispatch are newly committed; local validation is PENDING. The Windows-native integration tests execute only on Windows. See `docs/history/VALIDATION_LOG.md`.
+
+**Status:** Accepted for the bounded process-execution primitive only; Windows implementation source committed and validation pending; not production activation acceptance.
 
 ---
 
