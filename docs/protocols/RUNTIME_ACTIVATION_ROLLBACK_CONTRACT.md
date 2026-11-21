@@ -18,6 +18,8 @@ Batch 06 owns the transition from a verified inactive ManagedRuntimeRegistry dep
 ## Implementation
 
 - `backend/agent/inference/runtime_activation.py`: `RuntimeActivationManager`, `RuntimeActivationError`, typed health/capability probe callbacks.
+- `backend/agent/inference/runtime_activation_controller.py`: `InstalledRuntimeClosureResolver` maps a currently trusted exact catalog candidate to the unique installed records matching package digest, target, manifest sequence/digest, candidate fingerprint and entrypoint; `RuntimeActivationController` composes that resolver with the manager and bounded lifecycle API response.
+- `backend/tests/test_runtime_activation_controller.py`: dependency-first closure mapping, installed-record drift rejection, exact root identity, status, rollback boundary and recovery-status regressions.
 - `backend/tests/test_runtime_activation.py`: activation, capability mismatch, failed health check, rollback, unhealthy-pointer recovery and corrupt-pointer recovery regressions.
 - `backend/api/runtime_activation.py`: authenticated status, exact-identity activation and explicit rollback endpoints. The client cannot submit paths, executable arguments, capability requirements or probes; responses expose only bounded runtime identities.
 - `backend/main.py`: conditionally invokes the injected release-owned controller's recovery before serving requests. Recovery failure blocks activation lifecycle API operations.
@@ -30,7 +32,8 @@ Batch 06 owns the transition from a verified inactive ManagedRuntimeRegistry dep
 - Activation receives the complete dependency closure as `RuntimeRecord` values already present in `ManagedRuntimeRegistry`; it does not accept URLs, archive paths or executable paths from a client.
 - Each package directory and entrypoint is resolved beneath the configured managed runtime root. Symlinks, missing files, path escapes and non-executable entrypoints fail closed.
 - The closure order is dependency-first and the root runtime is the final record, consistent with `resolve_required_dependency_closure`.
-- Every package is probed before the active pointer changes. Capability requirements are explicit caller-supplied policy; unknown/missing capabilities fail closed.
+- Every package is probed before the active pointer changes. The composition resolver obtains required capability IDs from the trusted candidate's signed package metadata; it does not accept capability policy from Desktop. Unknown/missing capabilities fail closed.
+- Every package in the trusted dependency closure must map to exactly one installed registry record with matching package SHA-256, target, manifest sequence/digest, candidate fingerprint and entrypoint. Missing, duplicate or drifted records reject activation.
 - Health and capability probes are injected so platform/runtime-specific command lines and evidence are not guessed by this generic lifecycle manager. Production composition must provide bounded, non-shell probes and a reviewed capability-ID mapping.
 
 ## Active pointer and last-known-good state
@@ -59,11 +62,13 @@ Any failure before pointer replacement leaves the active pointer unchanged. Reco
 
 - This domain slice does not enable acquisition when release-owned trust configuration or the canonical replay checkpoint is absent.
 - The generic manager does not invent a llama.cpp CLI capability mapping, platform-specific probe arguments, or timeout policy. Production composition must supply these reviewed callbacks.
-- The HTTP/Desktop lifecycle boundary and conditional Startup Recovery hook are now source-wired, but `app.state.runtime_activation_controller` remains unset by default. Release composition must inject a controller that resolves the installed dependency closure and supplies reviewed bounded non-shell health/capability probes. No default CLI command, capability mapping or timeout is guessed.
+- The reusable controller composition and exact installed-closure mapper are now source-implemented. They still require a release-owned trusted-candidate lookup and reviewed bounded non-shell health/capability probes. `app.state.runtime_activation_controller` remains unset by default; no default CLI command, capability mapping or timeout is guessed.
 - No inference-routing switch or real model inference smoke test is included. Packaged runtime acceptance and Batch 05 trust/replay provisioning remain separate release gates.
 - Runtime/model loading and Provider Router enablement remain gated on successful runtime and model readiness.
 
 ## Validation
+
+**Controller composition validation: PENDING.** New source and tests are committed; local pytest, compileall and Ruff evidence has not yet been supplied. Do not treat this slice as validated until the developer runs the exact commands recorded in `docs/history/VALIDATION_LOG.md`.
 
 **Focused local automated validation: PASS (user-reported, 2026-11-21).** After syncing through `28f11af4d8cd0ec9a785e93181f2d7139f03df48` and running from `backend/`:
 
