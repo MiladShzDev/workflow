@@ -183,6 +183,49 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             {"runtime.dep", "llama.cpp-cli"},
         )
 
+    def test_abandoned_owned_staging_directories_are_recovered(self):
+        self.runtime_root.mkdir(mode=0o700)
+        staging_root = self.runtime_root / ".staging"
+        staging_root.mkdir(mode=0o700)
+        abandoned = staging_root / "runtime-v2-abandoned"
+        abandoned.mkdir(mode=0o700)
+        (abandoned / "partial.bin").write_bytes(b"partial")
+        marker = staging_root / "runtime-v2-abandoned.owner"
+        marker.write_bytes(b"myagent-runtime-staging-v1\\n")
+        marker.chmod(0o600)
+
+        self.installer.install(
+            candidate=self.candidate,
+            trusted_manifest=self.manifest,
+            downloader=_Downloader(self.payload),
+        )
+
+        self.assertFalse(abandoned.exists())
+        self.assertFalse(marker.exists())
+
+    def test_staging_recovery_preserves_unmarked_and_unknown_entries(self):
+        self.runtime_root.mkdir(mode=0o700)
+        staging_root = self.runtime_root / ".staging"
+        staging_root.mkdir(mode=0o700)
+        unmarked = staging_root / "runtime-v2-unmarked"
+        unmarked.mkdir(mode=0o700)
+        (unmarked / "keep.txt").write_text("keep")
+        marked_unknown = staging_root / "runtime-v2-unknown"
+        marked_unknown.mkdir(mode=0o700)
+        (marked_unknown / "keep.txt").write_text("keep")
+        marker = staging_root / "runtime-v2-unknown.owner"
+        marker.write_bytes(b"not-myagent-marker")
+
+        self.installer.install(
+            candidate=self.candidate,
+            trusted_manifest=self.manifest,
+            downloader=_Downloader(self.payload),
+        )
+
+        self.assertEqual((unmarked / "keep.txt").read_text(), "keep")
+        self.assertEqual((marked_unknown / "keep.txt").read_text(), "keep")
+        self.assertEqual(marker.read_bytes(), b"not-myagent-marker")
+
     def test_existing_unowned_staging_entries_are_preserved(self):
         self.runtime_root.mkdir(mode=0o700)
         staging_root = self.runtime_root / ".staging"
