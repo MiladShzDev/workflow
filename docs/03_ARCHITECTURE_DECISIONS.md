@@ -1,4 +1,7 @@
-### ADR-097 addendum — bounded capability evidence (2026-11-21; LOCAL VALIDATION PENDING)
+### ADR-097 addendum — bounded capability evidence (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
+
+The activation manager enforces the v2 manifest's 64-capability maximum and identifier grammar for probe output and required-capability inputs, rejecting malformed or duplicate required IDs before pointer commit. Focused user-reported validation passed: 60 tests + 11 subtests, targeted compileall without errors, and targeted Ruff (`All checks passed!`). This is a validation boundary only; release-owned probe implementation, execution deadline and process isolation remain unresolved. No CLI invocation semantics are inferred.
+
 
 The activation manager enforces the v2 manifest's 64-capability maximum and identifier grammar for probe output and required-capability inputs, rejecting malformed or duplicate required IDs before pointer commit. This is a validation boundary only; release-owned probe implementation, execution deadline and process isolation remain unresolved. No CLI invocation semantics are inferred.
 
