@@ -191,8 +191,12 @@ class RuntimeActivationManager:
         if any(not isinstance(record, RuntimeRecord) for record in normalized):
             raise RuntimeActivationError("runtime_activation_records_invalid")
         identities = [record.identity for record in normalized]
-        if len(identities) != len(set(identities)):
+        runtime_ids = [record.runtime_id for record in normalized]
+        targets = {record.target for record in normalized}
+        if len(identities) != len(set(identities)) or len(runtime_ids) != len(set(runtime_ids)):
             raise RuntimeActivationError("duplicate_runtime_activation_record")
+        if len(targets) != 1:
+            raise RuntimeActivationError("runtime_activation_target_mismatch")
         root_records = [record for record in normalized if record.runtime_id == normalized[-1].runtime_id]
         if len(root_records) != 1:
             raise RuntimeActivationError("runtime_activation_root_ambiguous")
@@ -214,7 +218,10 @@ class RuntimeActivationManager:
         health_check: HealthCheck,
         capability_probe: CapabilityProbe,
     ) -> None:
-        if not isinstance(required_capabilities, Mapping):
+        if (
+            not isinstance(required_capabilities, Mapping)
+            or set(required_capabilities) - {record.runtime_id for record in records}
+        ):
             raise RuntimeActivationError("runtime_capability_requirements_invalid")
         for record in records:
             package_root = self._contained_path(record.package_directory, directory=True)
