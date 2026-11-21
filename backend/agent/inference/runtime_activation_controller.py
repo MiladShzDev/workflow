@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+import threading
 
 from agent.inference.runtime_activation import (
     CapabilityProbe,
@@ -186,62 +187,69 @@ class RuntimeActivationController:
         self._health_check = health_check
         self._capability_probe = capability_probe
         self._recovery_status = "not_run"
+        self._lock = threading.RLock()
 
     def status(self) -> dict[str, object]:
-        records = [
-            item
-            for item in self._registry.list()
-            if item.runtime_id == self._primary_runtime_id and item.target == self._target
-        ]
-        records.sort(key=lambda item: item.version)
-        active = self._registry.active(self._primary_runtime_id, self._target)
-        return {
-            "active_runtime": (
-                {"runtime_id": active.runtime_id, "version": active.version}
-                if active is not None
-                else None
-            ),
-            "installed_runtimes": [
-                {"runtime_id": item.runtime_id, "version": item.version}
-                for item in records
-            ],
-            "rollback_available": self._rollback_available(),
-            "recovery_status": self._recovery_status,
-        }
+        # Read the pointer-derived registry state and recovery marker as one
+        # lifecycle snapshot; do not expose an intermediate activation commit.
+        with self._lock, self._manager._LOCK:
+            records = [
+                item
+                for item in self._registry.list()
+                if item.runtime_id == self._primary_runtime_id and item.target == self._target
+            ]
+            records.sort(key=lambda item: item.version)
+            active = self._registry.active(self._primary_runtime_id, self._target)
+            return {
+                "active_runtime": (
+                    {"runtime_id": active.runtime_id, "version": active.version}
+                    if active is not None
+                    else None
+                ),
+                "installed_runtimes": [
+                    {"runtime_id": item.runtime_id, "version": item.version}
+                    for item in records
+                ],
+                "rollback_available": self._rollback_available(),
+                "recovery_status": self._recovery_status,
+            }
 
     def activate(self, *, runtime_id: str, version: str) -> dict[str, str]:
-        if runtime_id != self._primary_runtime_id:
-            raise RuntimeActivationError("runtime_activation_id_not_supported")
-        resolved = self._closure_resolver.resolve(runtime_id, version)
-        self._manager.activate(
-            records=resolved.records,
-            required_capabilities=resolved.required_capabilities,
-            health_check=self._health_check,
-            capability_probe=self._capability_probe,
-        )
-        return {"status": "active", "runtime_id": runtime_id, "version": version}
+        with self._lock:
+            if runtime_id != self._primary_runtime_id:
+                raise RuntimeActivationError("runtime_activation_id_not_supported")
+            resolved = self._closure_resolver.resolve(runtime_id, version)
+            self._manager.activate(
+                records=resolved.records,
+                required_capabilities=resolved.required_capabilities,
+                health_check=self._health_check,
+                capability_probe=self._capability_probe,
+            )
+            return {"status": "active", "runtime_id": runtime_id, "version": version}
 
     def rollback(self) -> dict[str, object]:
-        self._manager.rollback(
-            health_check=self._health_check,
-            capability_probe=self._capability_probe,
-        )
-        active = self._registry.active(self._primary_runtime_id, self._target)
-        return {
-            "status": "rolled_back" if active is not None else "deactivated",
-            "active_runtime": (
-                {"runtime_id": active.runtime_id, "version": active.version}
-                if active is not None
-                else None
-            ),
-        }
+        with self._lock:
+            self._manager.rollback(
+                health_check=self._health_check,
+                capability_probe=self._capability_probe,
+            )
+            active = self._registry.active(self._primary_runtime_id, self._target)
+            return {
+                "status": "rolled_back" if active is not None else "deactivated",
+                "active_runtime": (
+                    {"runtime_id": active.runtime_id, "version": active.version}
+                    if active is not None
+                    else None
+                ),
+            }
 
     def recover(self) -> str:
-        self._recovery_status = self._manager.recover(
-            health_check=self._health_check,
-            capability_probe=self._capability_probe,
-        )
-        return self._recovery_status
+        with self._lock:
+            self._recovery_status = self._manager.recover(
+                health_check=self._health_check,
+                capability_probe=self._capability_probe,
+            )
+            return self._recovery_status
 
     def _rollback_available(self) -> bool:
         path: Path = self._manager.backup_path
