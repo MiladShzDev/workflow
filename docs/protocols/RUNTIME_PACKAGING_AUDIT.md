@@ -281,3 +281,10 @@ Only record a PASS after reviewing actual local output. Production trust remains
 ## Validation update — 2026-10-25 (focused unit tests PASS; native build pending)
 
 The developer reports local validation from `backend/` completed: the focused release-tooling unittest suite passed with 18 tests in 0.928s (`OK`), and `compileall` plus `git diff --check` completed without reported errors. The packager tests mock CMake build commands; this validates packaging/test logic, not a real native build. Next gate is a real macOS arm64 build from a clean official checkout pinned to an exact Git object ID, followed by artifact report review and real GGUF inference. CMake/Ninja/compiler/SDK versions are not pinned, and reproducible native binaries are not claimed. Keep acquisition disabled/fail-closed.
+
+
+## 2026-11-21 — UMRMP Batch 04 consent API/UI source update (LOCAL VALIDATION PENDING)
+
+The older audit statements above that no consent API or Desktop controls exist are historical and superseded by Batch 04. Current source registers the authenticated UMRMP v2 endpoints `POST /api/v1/native-inference/runtime-consent/review` and `POST /api/v1/native-inference/runtime-consent/decisions`, with a lazy provider that re-fetches and verifies the signed manifest against the existing replay checkpoint before review and again before recording a decision. The Desktop Native Inference screen exposes candidate-bound Approve/Decline/Defer and separate update confirmation. Approval is short-lived, one-time and bound to the exact previous installed version for updates. No endpoint or UI action starts download/install/activation.
+
+The macOS AppDelegate now passes the signed bundle's `CFBundleShortVersionString` as `MYAGENT_APP_VERSION` and passes the acquisition config only through the validated bundled-resource reader. The checked-in resource remains `{}`, and the canonical replay checkpoint is not provisioned by this batch, so production candidate review correctly fails closed. Local Backend/Flutter/Xcode validation is pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
