@@ -1,3 +1,25 @@
+## ADR-097 addendum — interrupted installer final-directory publication reconciliation (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** The installer previously removed newly renamed final package directories when a handled in-process failure occurred, but a process crash after the directory rename and before the atomic registry write could leave an unregistered immutable directory indefinitely.
+
+**Decision:**
+1. Before a new staging directory is renamed to its immutable final package directory, write a private package-local ownership marker with the canonical inactive RuntimeRecord identity. The marker is created exclusively and its file contents are flushed before publication.
+2. On the next explicit install, acquire .managed-runtime-install.lock and then .managed-runtime.lock; inspect only direct-child package directories carrying the exact supported marker format in a regular, single-link file.
+3. If the registry contains the exact runtime identity and all immutable record fields match (ignoring the active flag, which may legitimately change after commit), retain the directory and remove the stale marker.
+4. If neither the identity nor package-directory path is referenced by the registry, remove the marked directory as an interrupted pre-registry orphan.
+5. If the registry references the identity or path with conflicting fields, fail closed and preserve the directory. Preserve unknown/malformed markers, symlinks and unmarked entries.
+6. After successful registry publication, marker removal is best-effort. If the process exits before marker removal, the next explicit install reconciles it against the committed registry record.
+
+**Rationale:** The registry's atomic replacement is the commit point. A marker moves with the renamed directory, so recovery can distinguish an installer-owned pre-commit orphan from a committed package without broad directory-name cleanup. The registry identity is authoritative after commit.
+
+**Consequences:** Added process-crash recovery in runtime_manifest_v2_installer.py and regressions for interruption before and after registry publication, post-commit activation, and unknown-marker preservation. Recovery runs only during explicit install and under the established lock order. The earlier crash interval between staging-directory creation and its adjacent staging marker remains intentionally unowned. This decision does not guarantee power-loss durability or constrain external writers.
+
+**Validation:** Local pytest, targeted compileall and Ruff are pending developer execution. Exact commands and source commits: docs/history/VALIDATION_LOG.md.
+
+**Status:** Source committed; focused local validation pending. Not full Batch 06 or packaged production acceptance.
+
+---
+
 ## ADR-097 addendum — ownership-marked abandoned staging recovery (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Context:** The installer lock serializes cooperating install lifecycles, but a process crash during extraction can leave private temporary directories under `.staging`.
