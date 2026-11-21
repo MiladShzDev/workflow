@@ -4143,7 +4143,7 @@ Desktop retains the original User prompt in memory so later approved Operations 
 **Status:** Source changes committed to main; developer-local validation pending.
 
 
-## ADR-092 — Separate managed runtime inventory from inference executable resolution (2026-11-20; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-092 — Separate managed runtime inventory from inference executable resolution (2026-11-20; SOURCE COMMITTED; LOCAL VALIDATION PASS)
 
 **Context:** The existing `RuntimeRegistry` in `backend/agent/inference/runtime.py` resolves an already-configured executable and is used by GGUF inference. It is not a durable inventory of multiple installed runtime versions. Reusing or expanding it directly would conflate inference readiness with installation ownership and risk changing the existing execution path while the unified runtime lifecycle is still being introduced.
 
@@ -4157,6 +4157,6 @@ Desktop retains the original User prompt in memory so later approved Operations 
 
 **Rationale:** Installed-runtime inventory, executable resolution, and runtime acquisition have different trust and lifecycle responsibilities. A separate typed inventory gives later batches a stable source of installed-version metadata without granting it execution or filesystem authority.
 
-**Consequences:** Batch 01 adds the registry, data model and focused tests only. Runtime installation remains gated. The existing GGUF executable resolution behavior is unchanged. Local focused tests, compileall and Ruff validation are pending.
+**Consequences:** Batch 01 adds the registry, data model and focused tests only. Runtime installation remains gated. The existing GGUF executable resolution behavior is unchanged. User-reported local validation passed: 14 focused tests, compileall, and Ruff. Packaged-runtime and end-to-end acquisition acceptance remain outside this batch.
 
 **Contracts:** `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md` and `docs/protocols/RUNTIME_REGISTRY_CONTRACT.md`.
