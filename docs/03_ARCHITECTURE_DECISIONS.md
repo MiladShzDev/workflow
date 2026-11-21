@@ -20,7 +20,7 @@
 
 ---
 
-## ADR-097 addendum — ownership-marked abandoned staging recovery (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-097 addendum — ownership-marked abandoned staging recovery (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 **Context:** The installer lock serializes cooperating install lifecycles, but a process crash during extraction can leave private temporary directories under `.staging`.
 
