@@ -931,3 +931,14 @@ Closure decision:
 - **Batch 04: CLOSED** for the candidate-bound consent and approval workflow, based on the focused Backend, Desktop service and macOS Runner test evidence above.
 - **Known limitation:** scoped Flutter analyzer is not clean (exit 1); this is explicitly recorded and accepted rather than represented as PASS.
 - Packaged candidate discovery remains fail-closed while the packaged acquisition config is empty and the canonical replay checkpoint is not provisioned. This batch does not claim packaged release acceptance or enable runtime download, install, activation, health-check, rollback, or end-to-end inference.
+
+
+## 2026-11-21 — Batch 06 startup recovery lifecycle gate (FOCUSED LOCAL VALIDATION PASS)
+
+**Developer-reported local validation PASS after fix commit `894f64bc2b1be634ba8e02f2ce9f0d244be12654`.** This supersedes the immediately preceding PENDING entry for the same startup recovery lifecycle slice.
+
+Validation evidence (commands run from `backend/`):
+- `.venv/bin/ruff check agent/inference/runtime_activation_startup.py main.py tests/test_runtime_activation_startup.py tests/test_runtime_activation_api.py` — **PASS**, `All checks passed!`.
+- `.venv/bin/pytest -q tests/test_runtime_activation_startup.py tests/test_runtime_activation_api.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_controller.py tests/test_runtime_activation.py` — **PASS**, `44 passed, 3 subtests passed in 0.74s`.
+
+Targeted compileall was not rerun in this follow-up, so this entry makes no new compileall claim. This PASS covers the focused startup recovery lifecycle regression suite only; it does not close Batch 06 or establish packaged production acceptance.
