@@ -1,8 +1,9 @@
-"""Authenticated, fail-closed UMRMP candidate review and consent API.
+"""Authenticated, fail-closed UMRMP candidate review, consent and install API.
 
 A release-owned candidate provider must be installed by application bootstrap.
-The API never accepts package metadata from Desktop and never invokes an
-installer. Missing provider/configuration is an explicit unavailable response.
+The API never accepts package metadata from Desktop. Approval triggers the
+provider's fresh trust/candidate revalidation and inactive package installation.
+Missing provider/configuration is an explicit unavailable response.
 """
 from __future__ import annotations
 
