@@ -1,3 +1,9 @@
+## 2026-11-21 — Batch 06 probe callback Ruff follow-up
+
+Developer reran the targeted Ruff command after the first cleanup. One RUF022 finding remained: `runtime_probe_record_identity` must sort after the uppercase export names. Corrected the export ordering in commit `b9d189de9dc63eabf25e9f129e82bf807c2d38e6`.
+
+**Status: PENDING.** The previously reported 42 pytest passes and compileall result remain valid for the tested source state, but Ruff has not yet passed after this latest correction. Re-run the same targeted Ruff command before marking this validation slice PASS.
+
 ## 2026-11-21 — Batch 06 probe callback validation update
 
 Developer-reported local results for the focused callback/activation regression command:
