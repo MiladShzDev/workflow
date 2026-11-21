@@ -1,4 +1,8 @@
 
+### Batch 06 routing-boundary regression follow-up — 2026-11-21
+
+Ruff findings from the first local run were corrected: `SUPPORTED_PLATFORMS` now has a `ClassVar[set[str]]` annotation, test imports are sorted, and the competing managed-runtime fixture contains a valid pointer and executable. The initial user-reported run had 8 passing tests and successful compileall; post-fix validation is pending. See `docs/history/VALIDATION_LOG.md`.
+
 ### Batch 06 — managed activation and inference routing boundary (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
 
 `RuntimeActivationController` manages the installed-runtime lifecycle, but the active pointer is not a universal inference-routing override. In the Desktop-launched macOS app, `MYAGENT_APP_BUNDLE_PATH` takes precedence and `build_runtime_registry()` resolves only the executable under the signed `.app` bundle; explicit executable and managed-root overrides are ignored in that composition. This preserves ADR-066 and ensures managed activation cannot bypass bundled artifact verification or real-generation readiness. The unbundled development composition retains its existing managed-pointer resolution behavior. A regression test was added for the precedence boundary; local validation is pending. See `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
