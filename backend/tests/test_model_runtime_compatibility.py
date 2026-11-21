@@ -144,6 +144,24 @@ class ModelRuntimeCompatibilityTests(unittest.TestCase):
             ("PLATFORM_ARCHITECTURE_ABI_MISMATCH",),
         )
 
+    def test_each_platform_identity_dimension_must_match(self):
+        targets = (
+            PlatformTarget("windows", "arm64", "cpu", "generic"),
+            PlatformTarget("darwin", "x86_64", "cpu", "generic"),
+            PlatformTarget("darwin", "arm64", "metal", "generic"),
+            PlatformTarget("darwin", "arm64", "cpu", "different-abi"),
+        )
+        for target in targets:
+            with self.subTest(target=target):
+                result = RuntimeCompatibilityResolver().resolve(
+                    self._model(), host_target=self.target,
+                    runtime_profiles=[self._profile(target=target)],
+                )
+                self.assertEqual(
+                    result.rejected_profiles[0].reason_codes,
+                    ("PLATFORM_ARCHITECTURE_ABI_MISMATCH",),
+                )
+
     def test_rejects_unsupported_model_format(self):
         profile = self._profile(supported_formats=frozenset({ModelFormat.ONNX}))
         result = RuntimeCompatibilityResolver().resolve(
