@@ -71,6 +71,7 @@ class RuntimeProbeRunner:
             raise RuntimeProbeExecutionError("runtime_probe_capacity_exhausted")
 
         process: subprocess.Popen[bytes] | None = None
+        terminate_group = False
         selector = selectors.DefaultSelector()
         stdout = bytearray()
         stderr = bytearray()
@@ -101,6 +102,7 @@ class RuntimeProbeRunner:
             while selector.get_map() or process.poll() is None:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
+                    terminate_group = True
                     raise RuntimeProbeExecutionError("runtime_probe_timed_out")
                 for key, _ in selector.select(min(remaining, 0.1)):
                     stream = key.fileobj
@@ -112,6 +114,7 @@ class RuntimeProbeRunner:
                         stream.close()
                         continue
                     if len(chunk) > remaining_capacity:
+                        terminate_group = True
                         raise RuntimeProbeExecutionError("runtime_probe_output_limit_exceeded")
                     target.extend(chunk)
 
@@ -123,9 +126,10 @@ class RuntimeProbeRunner:
                 duration_seconds=max(0.0, time.monotonic() - started),
             )
         except subprocess.TimeoutExpired as exc:
+            terminate_group = True
             raise RuntimeProbeExecutionError("runtime_probe_timed_out") from exc
         finally:
-            if process is not None and process.poll() is None:
+            if process is not None and (terminate_group or process.poll() is None):
                 self._terminate_process_group(process)
             for key in tuple(selector.get_map().values()):
                 try:
@@ -218,11 +222,12 @@ class RuntimeProbeRunner:
         try:
             process.wait(timeout=0.25)
         except subprocess.TimeoutExpired:
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except OSError:
-                pass
-            try:
-                process.wait(timeout=2.0)
-            except subprocess.TimeoutExpired as exc:
-                raise RuntimeProbeExecutionError("runtime_probe_process_cleanup_failed") from exc
+            pass
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        try:
+            process.wait(timeout=2.0)
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeProbeExecutionError("runtime_probe_process_cleanup_failed") from exc
