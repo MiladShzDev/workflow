@@ -133,8 +133,6 @@ class RuntimeConsentCandidateProvider:
 
     def _load_trusted_catalog(self):
         """Fetch and verify the current catalog using the provider's shared replay owner."""
-        from agent.inference.runtime_packages import PlatformTarget
-
         config, storage, replay_store = self._ensure_acquisition_context()
         fetched = config.fetch_manifest()
         trusted_manifest = TrustedRuntimeManifestV2Loader(
