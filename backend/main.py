@@ -12,8 +12,8 @@ from agent.inference.runtime_activation_composition import (
     configure_runtime_activation_controller,
 )
 from agent.inference.runtime_bootstrap import build_runtime_registry
-from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
+from agent.inference.runtime_packages import PlatformTarget
 from api.chat_assets import router as chat_assets_router
 from api.computer_use_approvals import approval_store
 from api.computer_use_approvals import router as computer_use_approvals_router
