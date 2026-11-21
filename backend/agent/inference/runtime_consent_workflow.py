@@ -193,7 +193,7 @@ class RuntimeConsentDecisionStore:
         self,
         *,
         reviewed: RuntimeConsentReview,
-        current: RuntimeConsentReview,
+        current: RuntimeConsentReview | None,
         submitted_identity: RuntimeConsentIdentity,
         action: str,
         explicit_update_approval: bool = False,
@@ -201,14 +201,14 @@ class RuntimeConsentDecisionStore:
     ) -> RuntimeConsentDecision:
         if action not in _ACTIONS:
             raise RuntimeConsentWorkflowError("invalid_runtime_consent_action")
-        if not isinstance(reviewed, RuntimeConsentReview) or not isinstance(current, RuntimeConsentReview):
+        if not isinstance(reviewed, RuntimeConsentReview):
             raise RuntimeConsentWorkflowError("runtime_consent_review_required")
         if not isinstance(submitted_identity, RuntimeConsentIdentity):
             raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
         moment = now or datetime.now(UTC)
         if moment.tzinfo is None or moment.utcoffset() is None:
             raise RuntimeConsentWorkflowError("runtime_consent_clock_must_be_timezone_aware")
-        if reviewed.identity != submitted_identity or current.identity != reviewed.identity:
+        if current is None or not isinstance(current, RuntimeConsentReview) or reviewed.identity != submitted_identity or current.identity != reviewed.identity:
             return RuntimeConsentDecision(
                 decision_id=uuid.uuid4().hex,
                 action="review_required",
@@ -309,7 +309,7 @@ class RuntimeConsentDecisionStore:
             if not self._path.exists():
                 return []
             file_info = self._path.lstat()
-            if not stat.S_ISREG(file_info.st_mode) or file_info.st_size > _MAX_STORE_BYTES:
+            if not stat.S_ISREG(file_info.st_mode) or stat.S_IMODE(file_info.st_mode) & 0o077 or file_info.st_size > _MAX_STORE_BYTES:
                 raise RuntimeConsentWorkflowError("runtime_consent_store_invalid")
             raw = self._path.read_text(encoding="utf-8")
             document = json.loads(raw, object_pairs_hook=self._reject_duplicate_keys)
