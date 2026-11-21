@@ -2,7 +2,7 @@
 
 - Corrected the test import ordering and ensured the managed active-pointer fixture is valid and newline-terminated, so the regression genuinely tests a competing managed executable.
 - Annotated `RuntimeRegistry.SUPPORTED_PLATFORMS` as `ClassVar[set[str]]` to satisfy Ruff RUF012.
-- User-reported initial pytest (8 passed) and compileall passed before these lint fixes; Ruff findings RUF012/I001 were corrected. Post-fix rerun remains pending; see `docs/history/VALIDATION_LOG.md`.
+- User-reported post-fix validation: `tests/test_runtime_bootstrap.py` **8 passed**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!** See `docs/history/VALIDATION_LOG.md`.
 - Commits: `163b44c2da68729684b0cc3d0fd254fa73859fda`, `499b6389e5b16c82b3ddf3ea389766da8f19485a`.
 
 ---
@@ -10,7 +10,7 @@
 
 - Added a regression test proving that a Desktop-launched app with `MYAGENT_APP_BUNDLE_PATH` configured always resolves the llama.cpp executable from the signed app bundle, even when a different explicit executable and a managed `active-runtime.json` are present.
 - This preserves ADR-066's bundle-only macOS execution boundary. Managed activation remains a separate lifecycle state and cannot silently replace the packaged inference engine in the app-bundle launch path.
-- Source commit: `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`. Local validation pending; see `docs/history/VALIDATION_LOG.md`.
+- Source commit: `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`. Focused local pytest (8 passed), compileall and Ruff all passed; see `docs/history/VALIDATION_LOG.md`.
 
 ---
 
