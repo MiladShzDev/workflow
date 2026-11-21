@@ -143,10 +143,24 @@ class RuntimeActivationManager:
         """
         with self._LOCK:
             self._validate_callbacks(health_check, capability_probe)
-            current = self._read_pointer(self.pointer_path, missing_ok=True)
+            try:
+                current = self._read_pointer(self.pointer_path, missing_ok=True)
+            except RuntimeActivationError:
+                current = None
             if current is None:
-                self._sync_registry_from_pointer(None)
-                return "inactive"
+                backup = self._read_json(self.backup_path, missing_ok=True)
+                previous = backup.get("previous") if isinstance(backup, dict) else None
+                if previous is not None:
+                    previous_records = self._records_for_pointer(previous)
+                    self._validate_candidate(
+                        previous_records,
+                        {record.runtime_id: () for record in previous_records},
+                        health_check,
+                        capability_probe,
+                    )
+                self._restore_pointer(previous)
+                self._sync_registry_from_pointer(previous)
+                return "rolled_back" if previous is not None else "deactivated"
             try:
                 records = self._records_for_pointer(current)
                 self._validate_candidate(
@@ -416,11 +430,17 @@ class RuntimeActivationManager:
         else:
             active_records = self._records_for_pointer(pointer)
         selected = {record.identity for record in active_records}
-        runtime_targets = {(record.runtime_id, record.target) for record in active_records}
+        runtime_targets = (
+            {(record.runtime_id, record.target) for record in active_records}
+            if active_records else None
+        )
         for record in self.registry.list():
             if record.active and (
-                (record.runtime_id, record.target) in runtime_targets
-                and record.identity not in selected
+                runtime_targets is None
+                or (
+                    (record.runtime_id, record.target) in runtime_targets
+                    and record.identity not in selected
+                )
             ):
                 self.registry.set_active(record.runtime_id, record.version, record.target, False)
         for record in active_records:
