@@ -45,6 +45,23 @@ class RuntimeActivationApiTests(unittest.TestCase):
         self.app.state.runtime_activation_recovery_error = None
         self.client = TestClient(self.app)
 
+    def test_main_app_registers_activation_lifecycle_routes(self):
+        from main import app
+
+        paths = set(app.openapi()["paths"])
+        self.assertIn(
+            "/api/v1/native-inference/runtime-activation/status",
+            paths,
+        )
+        self.assertIn(
+            "/api/v1/native-inference/runtime-activation/activate",
+            paths,
+        )
+        self.assertIn(
+            "/api/v1/native-inference/runtime-activation/rollback",
+            paths,
+        )
+
     def test_blank_runtime_identity_is_rejected(self):
         response = self.client.post(
             "/api/v1/native-inference/runtime-activation/activate",
