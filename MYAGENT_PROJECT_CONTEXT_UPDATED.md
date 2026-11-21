@@ -2,7 +2,7 @@
 
 - Activation now bounds capability evidence to the v2 manifest maximum of 64 identifiers and validates the manifest identifier grammar for both probe output and signed required-capability inputs. Malformed, oversized or duplicate required IDs fail before active-pointer publication.
 - This is not a concrete platform probe and does not establish timeout/process isolation or llama.cpp invocation semantics.
-- Source commits: manager `924d2768e997c9eb84c79de333bea302abbc2c2a`; tests `e76bd8f0a5366958a809429487ef0d95d1653224`.
+- Source commits: manager `924d2768e997c9eb84c79de333bea302abbc2c2a`, malformed-input hardening `ff885ca0d7a5cd6d892d55f4d46dad8c81ca5a35`; tests `e76bd8f0a5366958a809429487ef0d95d1653224`, non-string input regression `7d3fd8ef9c3d29dffafdcd452c84c18103c66972`.
 - Local pytest, compileall and Ruff validation are pending. See `docs/history/VALIDATION_LOG.md`.
 
 
