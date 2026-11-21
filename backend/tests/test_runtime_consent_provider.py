@@ -10,6 +10,7 @@ from agent.inference.runtime_consent_provider import (
     RuntimeConsentCandidateProviderError,
 )
 from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 
 
 class RuntimeConsentCandidateProviderTests(unittest.TestCase):
@@ -49,6 +50,78 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
     def test_invalid_provider_capability_set_is_rejected(self):
         with self.assertRaises(ValueError):
             RuntimeConsentCandidateProvider(app_version="0.1.0", capabilities=())
+
+    def test_activation_lookup_returns_only_exact_current_trusted_candidate(self):
+        target = ("darwin", "arm64", "metal", "macos-arm64")
+        package = SimpleNamespace(required_capabilities=("gguf-inference",))
+        candidate = RuntimeCatalogCandidate(
+            runtime_id="llama.cpp-cli",
+            version="2.0.0",
+            target=target,
+            manifest_sequence=9,
+            manifest_sha256="a" * 64,
+            candidate_fingerprint="b" * 64,
+            package=package,
+            dependency_closure=(package,),
+            review_metadata_complete=True,
+        )
+        other = RuntimeCatalogCandidate(
+            runtime_id="llama.cpp-cli",
+            version="1.0.0",
+            target=target,
+            manifest_sequence=8,
+            manifest_sha256="c" * 64,
+            candidate_fingerprint="d" * 64,
+            package=package,
+            dependency_closure=(package,),
+            review_metadata_complete=True,
+        )
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+        with patch.object(
+            provider,
+            "_load_trusted_catalog",
+            return_value=(object(), PlatformTarget(*target), SimpleNamespace(candidates=(other, candidate)), object()),
+        ) as load_catalog:
+            resolved = provider.resolve_trusted_candidate("llama.cpp-cli", "2.0.0")
+
+        self.assertIs(resolved, candidate)
+        load_catalog.assert_called_once_with()
+
+    def test_activation_lookup_rejects_candidate_not_in_current_trusted_catalog(self):
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+        with (
+            patch.object(
+                provider,
+                "_load_trusted_catalog",
+                return_value=(object(), PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
+                              SimpleNamespace(candidates=()), object()),
+            ),
+            self.assertRaisesRegex(
+                RuntimeConsentCandidateProviderError,
+                "runtime_trusted_candidate_unavailable",
+            ),
+        ):
+            provider.resolve_trusted_candidate("llama.cpp-cli", "9.9.9")
+
+    def test_activation_lookup_rejects_invalid_identity_without_catalog_access(self):
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+        with (
+            patch.object(provider, "_load_trusted_catalog") as load_catalog,
+            self.assertRaisesRegex(
+                RuntimeConsentCandidateProviderError,
+                "runtime_candidate_identity_invalid",
+            ),
+        ):
+            provider.resolve_trusted_candidate(" ", "1.0.0")
+        load_catalog.assert_not_called()
+
+    def test_activation_lookup_fails_closed_without_release_configuration(self):
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+        with (
+            patch.dict("os.environ", {}, clear=True),
+            self.assertRaises(RuntimeConsentCandidateProviderError),
+        ):
+            provider.resolve_trusted_candidate("llama.cpp-cli", "1.0.0")
 
     def test_install_consumes_fresh_exact_approval_before_invoking_installer(self):
         with tempfile.TemporaryDirectory() as temporary:
