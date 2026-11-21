@@ -1,3 +1,13 @@
+## Batch 06 — completed startup recovery API prerequisite (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The authenticated runtime activation API now requires both an injected controller and a successful startup recovery result before serving status, activation or rollback operations. Accepted recovery states are exactly `active`, `rolled_back` and `deactivated`. Missing, `not_configured`, `not_run`, `failed` or unknown recovery state returns HTTP 503 with `RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE`. A configured controller alone is not evidence that durable pointer/registry reconciliation completed.
+
+The Backend initializes recovery state explicitly to `not_configured`; the lifespan recovery hook replaces it only after a valid terminal result. This protects deployments and tests where ASGI lifespan execution is absent or interrupted and prevents accidental use of a controller before recovery. It does not configure production trust/replay inputs, provision probes, change ADR-066 app-bundle inference precedence or claim packaged acceptance.
+
+Regression coverage verifies that status, activate and rollback all fail closed for missing or nonterminal recovery states. Source committed; local validation is pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Batch 06 — startup recovery lifecycle gate (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Backend lifespan delegates managed-runtime recovery to `recover_runtime_activation_at_startup(app)`. A configured controller's synchronous `recover()` runs through `asyncio.to_thread`, so bounded probe execution does not block the event loop. Startup records a separate recovery status: `active`, `rolled_back`, `deactivated`, `not_configured` or `failed`.
