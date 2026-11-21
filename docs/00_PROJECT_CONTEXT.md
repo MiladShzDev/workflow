@@ -1,7 +1,7 @@
 
 ## UMRMP Batch 06 — managed activation and bundled inference isolation (2026-11-21)
 
-A focused source regression now protects ADR-066: when the macOS app-bundle path is configured, the inference registry selects only the bundled llama.cpp executable even if explicit or managed runtime overrides point elsewhere. The unbundled development composition retains managed active-pointer resolution. This does not connect the managed activation controller to packaged inference routing or prove real model generation. Source commit `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`; local validation pending. See `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+A focused source regression now protects ADR-066: when the macOS app-bundle path is configured, the inference registry selects only the bundled llama.cpp executable even if explicit or managed runtime overrides point elsewhere. The unbundled development composition retains managed active-pointer resolution. This does not connect the managed activation controller to packaged inference routing or prove real model generation. Source commit `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`; user-reported focused pytest (8 passed), compileall and Ruff all passed. See `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 ## 2026-11-21 — UMRMP Batch 06: Activation Controller Concurrency Hardening (FOCUSED LOCAL VALIDATION PASS)
 
 - Serialized controller status, activation, rollback and recovery. Status reads inventory, active identity, rollback availability and recovery state under the manager transaction lock to avoid mixed snapshots during activation commits/recovery.
