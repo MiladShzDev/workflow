@@ -138,6 +138,17 @@ class RuntimeV2ResumableDownloaderTests(unittest.TestCase):
             self.payload[:5],
         )
 
+    def test_oversized_response_body_is_rejected(self):
+        response = _Response(
+            self.payload + b"extra",
+            200,
+            {},
+        )
+        downloader, _ = self._downloader(response)
+        with self.assertRaisesRegex(RuntimeV2DownloadError, "runtime_download_size_limit"):
+            downloader.download(self.package, self.root / "runtime.archive")
+        self.assertFalse((self.root / "runtime.archive").exists())
+
     def test_digest_mismatch_is_not_published(self):
         response = _Response(b"x" * len(self.payload), 200, {"Content-Length": str(len(self.payload))})
         downloader, _ = self._downloader(response)
