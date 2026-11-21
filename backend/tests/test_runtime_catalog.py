@@ -20,7 +20,6 @@ from agent.inference.runtime_manifest_contract import (
 from agent.inference.runtime_manifest_signatures import VerifiedRuntimeManifest
 from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2
 
-
 TARGET = ("darwin", "arm64", "metal", "macos-arm64")
 
 
