@@ -1,3 +1,16 @@
+## 2026-11-22 — Batch 06 POSIX Runtime Probe descendant cleanup (FOCUSED LOCAL VALIDATION PASS — macOS; WINDOWS-NATIVE ACCEPTANCE PENDING)
+
+- [x] POSIX supervisor terminates the complete process group after primary-process exit, even if a descendant retains inherited stdout/stderr handles.
+- [x] Regression verifies a SIGTERM-ignoring descendant cannot hold a successful probe open until timeout.
+- [x] Developer-reported macOS pytest: **13 passed, 5 skipped in 4.02s** across `test_runtime_probe_runner.py` and `test_runtime_probe_windows.py`.
+- [x] Targeted compileall completed without reported errors; targeted Ruff returned `All checks passed!`.
+- [ ] Run Windows-native Job Object tests on a Windows host; the five macOS skips are not Windows acceptance evidence.
+- [ ] Complete release-owned signed probe policy, trust/replay provisioning, packaged Runtime lifecycle and real inference acceptance.
+
+Source: `ec4f61d64e76df7577bba3df64711f06b01109e1`; regression: `7280ef1418a60d8f41ca56380016c670c60af37f`. Exact commands/evidence: `docs/history/VALIDATION_LOG.md`. No aggregate process-tree quota or OS sandbox is claimed. Batch 06 remains OPEN.
+
+---
+
 ## 2026-11-22 — Batch 06 POSIX package-tree durability before publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - [x] Re-walk newly extracted private package trees without following links; require real directories and regular single-link files.
