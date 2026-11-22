@@ -509,3 +509,13 @@ Windows-native tests skipped on macOS remain DEFERRED. In addition to this matri
 - [ ] Current checked-in `{}` config remains intentionally invalid for provisioning; production trust values are still not supplied.
 
 Batch 06 remains OPEN.
+## 2026-11-22 — ADR-066 bundled GGUF real-inference acceptance operation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Added packaged `inference-smoke` mode independent of UMRMP trust/replay state.
+- [x] Verifies the exact bundled `llama-cli` through `BundledRuntimeVerifier`: app/nested signatures, inventory and candidate metadata, artifact SHA-256/size and arm64 architecture.
+- [x] Executes the existing `GGUFInferenceService` against an explicitly supplied already-present GGUF model and requires a non-empty real response; records response length and SHA-256 without logging response text.
+- [ ] Run the expanded local test/compile/lint matrix.
+- [ ] Execute against accepted bundled engine artifacts and a real compatible GGUF model on the packaged macOS app.
+- [ ] This operation proves only llama.cpp text generation; it does not prove Whisper, ONNX Runtime, MLC-LLM, Vision/mmproj, or complete Native Inference release readiness.
+
+ADR-066 remains a separate gate; Batch 06 remains OPEN until actual artifacts and target-device evidence are supplied.
