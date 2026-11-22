@@ -14,7 +14,7 @@ from agent.inference.runtime_probe_callbacks import (
     TrustedRuntimeProbePolicyResolver,
     runtime_probe_record_identity,
 )
-from agent.inference.runtime_probe_runner import RuntimeProbeExecutionError
+from agent.inference.runtime_probe_runner import RuntimeProbeExecutionError, RuntimeProbeRunner
 from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
 
 
