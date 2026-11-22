@@ -130,8 +130,9 @@ void main() {
         return http.Response(jsonEncode({
           'status': 'installing',
           'operation_id': '12345678-1234-1234-1234-123456789abc',
-          'download_started': true,
-          'install_started': true,
+          'operation_started': true,
+          'download_started': false,
+          'install_started': false,
           'activation_started': false,
         }), 202);
       });
@@ -144,7 +145,8 @@ void main() {
       );
       expect(result['status'], 'installing');
       expect(result['operation_id'], '12345678-1234-1234-1234-123456789abc');
-      expect(result['download_started'], isTrue);
+      expect(result['operation_started'], isTrue);
+      expect(result['download_started'], isFalse);
       expect(result['install_started'], isTrue);
       expect(result['activation_started'], isFalse);
     });
