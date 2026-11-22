@@ -3555,8 +3555,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: OutlinedButton(
-                        onPressed: _runtimeInstallCancelling ? null : _cancelRuntimeInstallOperation,
-                        child: Text(_runtimeInstallCancelling ? 'Cancelling…' : 'Cancel installation'),
+                        onPressed: _runtimeInstallCancelling ||
+                                _runtimeInstallOperation!['cancellation_requested'] == true
+                            ? null
+                            : _cancelRuntimeInstallOperation,
+                        child: Text(
+                          _runtimeInstallCancelling ||
+                                  _runtimeInstallOperation!['cancellation_requested'] == true
+                              ? 'Cancellation requested…'
+                              : 'Cancel installation',
+                        ),
                       ),
                     ),
                   if (_runtimeInstallOperation!['error_code'] is String)
