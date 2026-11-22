@@ -132,7 +132,7 @@
 
 ---
 
-## 2026-11-21 — Batch 06 ambiguous active-pointer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — Batch 06 ambiguous active-pointer commit recovery (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** If the active-pointer atomic replacement reports a directory-fsync failure after the replace may already have occurred, RuntimeActivationManager.activate() now attempts to restore the pre-activation pointer and reconcile registry flags before returning the original error. If restoration/reconciliation fails, it best-effort clears active flags and raises runtime_activation_commit_recovery_failed. Added a POSIX regression that injects failure on the pointer publication directory fsync and verifies restoration of the prior active runtime.
 
@@ -248,7 +248,7 @@ The test-only cleanup was committed as `99487b8928140f533d1a75f1ad93c677683f99f4
 
 ---
 
-## 2026-11-21 — Batch 06 installer final-directory / registry crash reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — Batch 06 installer final-directory / registry crash reconciliation (FOCUSED LOCAL VALIDATION PASS)
 
 Implementation commits: installer c10198d48c301e5859dea2c8f433179b6d98318d and fail-closed registry path conflict hardening 58726743426e232716521397b3b66feeee13b41f; final post-commit marker cleanup hardening c49039b4cbebdccadd2bd7282ab89906d68dd02c and publication-marker error mapping 0ad5660cb25e1f4f7739472e12687c62b830352b and existing-record timestamp reconciliation 0d81dcc2f286ab1bf1cfb5567560e8cf18ae1bd6 and bounded recovery enumeration/marker size 31c1ae4890c8b10a26a26078e58cb37c1b0da66d. Crash-recovery regressions 5a6304525a98508e4ffd3264cddc7878c6fc8de4, path-conflict regression f50acf9fa2b38149598142df7c6c0f76d6f7a767, fixture correction 2915cbdafe9febb12726231fd1b9236e032d117c, and pre-existing registry timestamp regression 9b6374ff2c2304f5a1a68a7e9e0a3744806ecab7.
 
