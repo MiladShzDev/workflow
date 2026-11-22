@@ -1,3 +1,10 @@
+### Batch 06 — reject symlinked intermediate Runtime path components (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Runtime Activation now rejects symlinks at every component from the managed Runtime Root to the selected package entrypoint, including intermediate directories that resolve back inside the Runtime Root.
+- Runtime Probe callbacks independently apply the same component-wise check before associating an executable with an installed Registry record.
+- Added regressions for an internal symlinked `bin` directory in both Activation and probe-callback resolution.
+- Focused local pytest, compileall and Ruff validation are pending. This does not close concurrent path-replacement races or the external-writer boundary; Batch 06 remains open.
+
 ### Batch 06 — bounded Runtime Probe process-tree cleanup (FOCUSED LOCAL VALIDATION PASS — macOS; WINDOWS-NATIVE ACCEPTANCE PENDING)
 
 - POSIX supervision now terminates the process group immediately after primary-process exit, including descendants that keep inherited output pipes open; a regression test covers the case.
