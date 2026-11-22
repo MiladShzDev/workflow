@@ -1759,3 +1759,16 @@ Local execution remains PENDING; this is source-level integration only until the
 - `git diff --check`
 
 **Result:** PENDING. Windows native process-tree resource behavior must still be executed on Windows. The structural test and macOS skipped tests are not native acceptance. This does not resolve Darwin hard memory isolation or establish a complete OS sandbox. Batch 06 remains OPEN.
+## Batch 06 expanded implementation validation matrix (2026-11-22; LOCAL VALIDATION PENDING)
+
+Run from `backend/` after pulling the latest `main`:
+
+```sh
+.venv/bin/pytest -q tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py
+.venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+.venv/bin/python -m compileall -q packaged_entrypoint.py scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py agent/inference/runtime_probe_windows.py tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+.venv/bin/ruff check packaged_entrypoint.py scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py agent/inference/runtime_probe_windows.py tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+git diff --check
+```
+
+The second pytest command will skip Windows-native integration tests on macOS. Those skips must not be counted as Windows PASS; run the exact Windows-host commands already listed earlier in this log. Also run the macOS Xcode/Runner tests and build the signed app bundle to verify the PyInstaller hidden imports and `--batch06-acceptance` mode in the actual package. No new validation PASS is claimed until the developer supplies local command output.
