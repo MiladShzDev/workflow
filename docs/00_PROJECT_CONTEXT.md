@@ -3,7 +3,8 @@
 - Runtime Activation now rejects symlinks at every component from the managed Runtime Root to the selected package entrypoint, including intermediate directories that resolve back inside the Runtime Root.
 - Runtime Probe callbacks independently apply the same component-wise check before associating an executable with an installed Registry record.
 - Added regressions for an internal symlinked `bin` directory in both Activation and probe-callback resolution.
-- Focused local pytest, compileall and Ruff validation are pending. This does not close concurrent path-replacement races or the external-writer boundary; Batch 06 remains open.
+- Developer-reported focused macOS validation: **37 passed, 2 subtests passed in 3.04s** across Activation and probe-callback suites; targeted compileall completed without reported errors and Ruff returned `All checks passed!`. Exact commands: `docs/history/VALIDATION_LOG.md`.
+- This does not close concurrent path-replacement races or the external-writer boundary; Windows-native acceptance, signed release bootstrap, packaged Runtime lifecycle and real inference remain open. Batch 06 remains open.
 
 ### Batch 06 — bounded Runtime Probe process-tree cleanup (FOCUSED LOCAL VALIDATION PASS — macOS; WINDOWS-NATIVE ACCEPTANCE PENDING)
 
