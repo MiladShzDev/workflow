@@ -35,9 +35,9 @@
 
 **Consequences:** `RuntimeManifestV2Installer` now flushes extracted regular files and directories before POSIX publication, then flushes both sides of the rename. Post-rename sync failure is recoverable through the existing bounded explicit-install publication reconciliation. Install latency and filesystem I/O increase in proportion to package tree size; Windows behavior and packaged acceptance remain open.
 
-**Validation:** Source and regression tests are committed on `main`. Developer-local installer, registry and activation pytest, targeted compileall, Ruff and `git diff --check` are pending. Exact commands are recorded in `docs/history/VALIDATION_LOG.md`.
+**Validation:** Developer-reported focused local macOS validation passed for `tests/test_runtime_manifest_v2_installer.py`, `tests/test_runtime_registry.py` and `tests/test_runtime_activation.py`: **62 passed, 11 subtests passed in 0.52s**. The corresponding targeted `compileall`, targeted Ruff (`All checks passed!`) and `git diff --check` also passed. The installer test module includes the POSIX package-tree durability regressions. The developer supplied the command output; the assistant did not execute these commands. Exact commands/evidence: `docs/history/VALIDATION_LOG.md`.
 
-**Status:** Source committed; focused local validation pending. This is POSIX package-tree publication hardening, not full Batch 06 acceptance.
+**Status:** Focused local validation PASS on macOS (developer-reported). This does not establish Windows package-tree durability, universal filesystem power-loss guarantees, arbitrary external-writer safety, or full Batch 06 / packaged production acceptance.
 
 ---
 
