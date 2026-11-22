@@ -232,6 +232,10 @@ class RuntimeBatch06DebugAcceptanceTests(unittest.TestCase):
             "debug_backend_fresh_process_recovery_verified",
         )
         self.assertEqual(result["recovery_result"], "active")
+        self.assertEqual(
+            run.call_args.kwargs["env"]["MYAGENT_RUNTIME_ACQUISITION_CONFIG"],
+            self.config_path.read_text(encoding="utf-8"),
+        )
 
 
 if __name__ == "__main__":
