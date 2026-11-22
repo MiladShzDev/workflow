@@ -6729,3 +6729,9 @@ RuntimeProbePolicy now independently validates health/capability argument vector
 ### Batch 06 — Windows-native validation registered for deferred execution (2026-11-22)
 
 The existing Windows-native Job Object suite is registered for later execution by the developer on a Windows host: `backend/tests/test_runtime_probe_windows.py` (five native tests), with complementary dispatch/limit-structure tests in `backend/tests/test_runtime_probe_runner.py`. Exact pytest, compileall and Ruff commands plus evidence requirements are in `docs/history/VALIDATION_LOG.md`. Current macOS skips are not Windows acceptance. Windows package/state durability and packaged lifecycle remain pending; Batch 06 remains OPEN.
+
+## 2026-11-22 — Batch 06 release-input preflight harness
+
+A read-only macOS packaged-release preflight is now source-committed at `backend/scripts/runtime_batch06_preflight.py` with focused regressions. It checks the signed app-bundled acquisition config, existing trust-domain replay checkpoint, signed manifest freshness/signature/replay, exact host target, complete review metadata and signed probe policy for each compatible dependency closure. It does not provision state, install/activate a Runtime, execute probes, or change inference routing. Darwin hard memory isolation is explicitly reported as unavailable; ADR-066 bundled-engine inference readiness remains a separate gate.
+
+**Validation:** local pytest/compileall/Ruff are pending; no PASS is claimed. Production trust/replay/probe inputs, actual Runtime installation and probes, packaged lifecycle/restart/rollback, macOS memory isolation and real inference remain open. Batch 06 remains OPEN. Details: `docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md` and `docs/history/VALIDATION_LOG.md`.
