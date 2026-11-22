@@ -2,7 +2,7 @@
 
 - Changed staging creation to allocate a cryptographically unique name, create and fsync its exact adjacent ownership sidecar, and only then create the private staging directory.
 - Explicit-install recovery now removes valid marker-only claims left by a crash before mkdir as well as marked abandoned directories; unknown/unmarked entries and symlinks remain preserved.
-- Added crash-window and handled-mkdir-failure regressions. Focused local pytest, compileall and Ruff are pending; see `docs/history/VALIDATION_LOG.md`.
+- Added crash-window, handled-mkdir-failure and oversized-marker-preservation regressions; recovery enumeration is capped at 8,192 direct children and marker size is checked before reading. Focused local pytest, compileall and Ruff are pending; see `docs/history/VALIDATION_LOG.md`.
 - This closes only the previous staging ownership-claim process-crash interval. Power-loss durability, external writers, final-directory/registry reconciliation boundaries, managed inference routing and packaged production acceptance remain separate.
 
 ## 2026-11-21 — Batch 06: installer publication reconciliation validation (FOCUSED PASS)
