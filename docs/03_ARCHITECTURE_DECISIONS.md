@@ -48,7 +48,7 @@
 
 **Rationale:** The install lock proves no cooperating installer currently owns a marked staging directory. Exact ownership evidence prevents broad cleanup from deleting user or external-owner data.
 
-**Consequences:** A crash between temporary-directory creation and marker creation intentionally leaves an unmarked orphan. A crash after final-directory rename but before registry publication is not reconciled by this slice and remains a separate commit-recovery gap. Recovery runs only on a subsequent explicit install; no startup filesystem sweep is added.
+**Consequences:** The original post-mkdir marker ordering left an unmarked crash orphan; this limitation is superseded by the later ADR-097 preclaimed extraction staging ownership addendum at the top of this file. A crash after final-directory rename but before registry publication is not reconciled by this slice and remains a separate commit-recovery gap. Recovery runs only on a subsequent explicit install; no startup filesystem sweep is added.
 
 **Validation:** Developer-reported focused local validation passed: 87 pytest tests + 15 subtests, targeted compileall without errors and Ruff All checks passed!. See `docs/history/VALIDATION_LOG.md`.
 
