@@ -83,6 +83,30 @@ class RuntimeProbeRunnerTests(unittest.TestCase):
         result = self._run(executable)
         self.assertEqual(result.return_code, 7)
 
+    def test_primary_exit_terminates_descendants_holding_pipe_handles(self) -> None:
+        executable = self.package_root / "probe"
+        child = (
+            "import signal, time; "
+            "signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+            "time.sleep(20)"
+        )
+        executable.write_text(
+            f"#!{sys.executable}\n"
+            "import subprocess, sys\n"
+            "subprocess.Popen([sys.executable, '-c', "
+            + repr(child)
+            + "], stdout=sys.stdout, stderr=sys.stderr)\n"
+            "print('parent-exit', flush=True)\n",
+            encoding="utf-8",
+        )
+        executable.chmod(0o700)
+
+        result = self._run(executable, timeout=2.0)
+
+        self.assertEqual(result.return_code, 0)
+        self.assertEqual(result.stdout, b"parent-exit\n")
+        self.assertLess(result.duration_seconds, 1.5)
+
     def test_timeout_terminates_probe_process_group(self) -> None:
         executable = self._executable("probe", "/bin/sleep 5\n")
         with self.assertRaisesRegex(
