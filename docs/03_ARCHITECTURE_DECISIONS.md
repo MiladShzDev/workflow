@@ -84,7 +84,7 @@
 2. Accept this object only as part of the exact signed manifest payload. Enforce argument count/byte bounds, timeout 0.1–30 seconds, and the same five-key environment allowlist as the process runner. No shell strings or executable overrides are introduced; the installed package entrypoint remains the only executable.
 3. Include the policy in the candidate fingerprint when present. Preserve the previous canonical fingerprint shape for packages without a policy so existing installed artifact identities do not drift solely because the schema gained an optional field.
 4. Resolve a policy only when the installed record matches the signed manifest sequence/digest, candidate fingerprint, runtime/version/target, package digest and entrypoint. This also applies to dependency packages in the exact signed closure.
-5. Cache at most 256 resolved policies by complete installed artifact identity. Reuse only an unexpired, previously trust-verified manifest with the same sequence and payload digest; otherwise re-resolve through the provider's signed-manifest path.
+5. Do not cache resolved probe-policy objects in TrustedRuntimeProbePolicyResolver. Resolve through the provider on every health/capability callback; the provider alone may reuse its bounded trust-verified manifest cache while the manifest remains unexpired and its sequence/digest match the installed record. A policy object must never outlive the provider's freshness decision.
 6. Compose the Backend activation controller with `RuntimeProbeCallbacks` and this signed-policy resolver. Desktop/HTTP inputs cannot provide probe arguments or environment.
 7. A package without signed probe policy remains installable/reviewable but cannot pass managed activation; missing policy fails closed. Do not invent llama.cpp flags or capability meanings.
 
@@ -4445,3 +4445,16 @@ Desktop retains the original User prompt in memory so later approved Operations 
 ### Batch 06 implementation note — trusted candidate lookup
 
 Activation candidate resolution reuses the consent provider's existing trust-verified catalog path and exact runtime/version identity. It does not provision trust/replay state, activate a runtime, or bypass the packaged app-bundle inference precedence established by ADR-066. Focused local validation passed (41 tests, 11 subtests, compileall and Ruff); production composition and inference routing remain separate gates.
+
+
+### ADR-100 Amendment A — Probe-policy freshness enforcement (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** The original resolver cached converted policy objects by artifact identity without carrying the verified manifest expiry. That cache could return a previously accepted policy without consulting the provider again, bypassing the provider's freshness/fail-closed decision after manifest expiry or trust-resolution failure.
+
+**Decision:** The resolver is stateless with respect to policy values and calls the trusted provider for every resolution. Only the provider may reuse its bounded verified-manifest cache, and only while that manifest remains unexpired and matches the installed record's sequence and payload digest. Missing policy or provider failure remains fail-closed.
+
+**Rationale:** Freshness and replay checks stay centralized at the signed-manifest trust boundary; no second cache can extend the lifetime of derived authorization data.
+
+**Consequences:** Removed the resolver's policy cache and added regressions for repeated provider lookup, stale-policy rejection after provider failure, and re-evaluation of missing policy. No manifest schema, candidate fingerprint, probe command, or runtime activation semantics changed.
+
+**Status:** Source and regression tests committed; developer-local pytest/compileall/Ruff rerun pending. See docs/history/VALIDATION_LOG.md.
