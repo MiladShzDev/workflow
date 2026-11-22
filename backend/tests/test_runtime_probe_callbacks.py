@@ -305,6 +305,27 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
                 environment={},
             )
 
+    def test_policy_rejects_malformed_or_oversized_probe_arguments(self) -> None:
+        invalid_arguments = (
+            ("--health\\x00invalid",),
+            ("\\ud800",),
+            ("x" * (RuntimeProbeRunner.MAX_ARGUMENT_BYTES + 1),),
+            tuple(f"--arg-{index}" for index in range(RuntimeProbeRunner.MAX_ARGUMENTS + 1)),
+            ("x" * RuntimeProbeRunner.MAX_ARGUMENT_BYTES,) * 17,
+        )
+        for arguments in invalid_arguments:
+            with self.subTest(argument_count=len(arguments)), self.assertRaisesRegex(
+                RuntimeProbePolicyError,
+                "runtime_probe_policy_arguments_invalid",
+            ):
+                RuntimeProbePolicy(
+                    record_identity=runtime_probe_record_identity(self.record),
+                    health_arguments=arguments,
+                    capability_arguments=("--capabilities",),
+                    timeout_seconds=2,
+                    environment={},
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
