@@ -367,20 +367,6 @@ def main(argv: list[str] | None = None) -> int:
                 gpu_layers=args.gpu_layers,
                 context_size=args.context_size,
             )
-        elif args.operation == "inference-smoke":
-            if args.model_path is None or not isinstance(args.prompt, str) or not args.prompt.strip():
-                raise RuntimeBatch06AcceptanceError(
-                    "runtime_acceptance_model_path_and_prompt_required"
-                )
-            result = run_bundled_inference_smoke(
-                app_bundle=args.app_bundle,
-                model_path=args.model_path,
-                prompt=args.prompt,
-                max_tokens=args.max_tokens,
-                threads=args.threads,
-                gpu_layers=args.gpu_layers,
-                context_size=args.context_size,
-            )
         else:
             if args.app_state_root is None:
                 raise RuntimeBatch06AcceptanceError(
