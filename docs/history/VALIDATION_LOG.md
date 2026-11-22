@@ -15,11 +15,17 @@
 - .venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
 - .venv/bin/ruff check agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
 
-**Status: PENDING.** The previous test result is not a PASS. No corrected test, compileall or Ruff PASS is claimed. Darwin hard per-process memory isolation remains unsupported in this slice; Windows-native enforcement still requires a Windows host. The correction does not close Batch 06 or establish packaged production acceptance.
+**Corrected developer-local validation (macOS; 2026-11-22):**
+- Command: `.venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **12 passed, 5 skipped in 2.56s**.
+- Command: `.venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **PASS**, completed without reported errors.
+- Command: `.venv/bin/ruff check agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **PASS**, `All checks passed!`.
+- Evidence was supplied by the developer from the local macOS backend environment; the assistant did not execute these commands.
+
+**Status: FOCUSED LOCAL VALIDATION PASS (macOS).** This validates the corrected POSIX bootstrap, platform-qualified regression assertions and cross-platform dispatch/configuration coverage. The five skipped tests are not passes; Windows-native Job Object integration remains unvalidated and requires a Windows host. Darwin hard per-process memory isolation remains unsupported in this slice. This does not close Batch 06 or establish packaged production acceptance.
 
 ---
 
-## 2026-11-22 — Batch 06 Runtime Probe per-process CPU and memory ceilings (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-22 — Batch 06 Runtime Probe per-process CPU and platform-qualified memory ceilings (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** Add hard per-process CPU-time and memory ceilings to the existing bounded Runtime Probe process runner. POSIX uses RLIMIT_CPU and RLIMIT_AS applied by a trusted bootstrap before execve; Windows uses Job Object per-process CPU-time and committed-memory limits configured before child resume.
 
