@@ -443,3 +443,5 @@ Source commits and exact validation commands: `docs/history/CHANGELOG.md` and `d
 Source commits: `d291e809927b5fce345f628c6a9d68ee45bb3`, `2b68605c35e48cc5d2433b0c9ce66dd141913d88`. Test commit: `0f345eefd4c18ab1364332514c589b9eaf0d56bf`. Batch 06 remains OPEN.
 
 - Import-order cleanup for the preflight command is committed as `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`; local Ruff/test validation is still pending.
+
+- Preflight output is intentionally `release_policy_inputs_verified` only; app-bundle code signature, downloaded artifact bytes and real probe execution are explicitly outside its evidence. Source `c6a0c63c52d8b9887081b025770784038ffd7756`, regression `1ce36a60580e2fa5b4f2dd87107d27628e9fd79c`. Local validation remains pending.
