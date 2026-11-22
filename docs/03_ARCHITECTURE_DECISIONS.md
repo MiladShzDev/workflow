@@ -16,7 +16,7 @@
 
 **Consequences:** The Release-only runtime_batch06_preflight.py remains a Release-input inspection tool; it must not be weakened or repurposed. A separately explicit Debug acceptance path may be added only with a Development Trust Domain and the same cryptographic / lifecycle invariants. The roadmap now distinguishes Batch 06 Debug lifecycle acceptance, Windows-native follow-up, Darwin Production memory-isolation readiness and ADR-066 inference readiness. No implementation or acceptance is claimed by this decision alone.
 
-**Status:** Decision recorded. Debug trust/configuration, real Runtime artifact provisioning, lifecycle exercise and local validation remain OPEN. Production macOS memory isolation remains a separate unresolved release/security gate.
+**Status:** Decision recorded and the separate Debug acceptance harness is implemented. The CLI/import-path slice has developer-reported focused local validation PASS; the latest validated-config snapshot-binding correction is awaiting local rerun. Debug trust/configuration, real Runtime artifact provisioning and lifecycle exercise remain OPEN. Production macOS memory isolation remains a separate unresolved release/security gate.
 
 ## ADR-102 — Durable managed-runtime registry publication and ambiguous commit recovery (2026-11-22; FOCUSED LOCAL VALIDATION PASS — macOS)
 
