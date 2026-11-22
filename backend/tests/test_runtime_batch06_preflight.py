@@ -205,5 +205,6 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
         ):
             _read_bundled_config(self.bundle)
 
+
 if __name__ == "__main__":
     unittest.main()
