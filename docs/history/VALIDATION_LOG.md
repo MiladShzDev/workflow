@@ -1677,3 +1677,6 @@ Required from backend/: pytest -q tests/test_runtime_probe_callbacks.py; compile
 
 
 **Preflight evidence-boundary follow-up:** The result status is now `release_policy_inputs_verified` (not general release acceptance). The report explicitly states that app-bundle code signature, downloaded Runtime artifact bytes and actual probe execution are not checked by this command. `Contents` and `Resources` symlink checks were added. Source commit: `c6a0c63c52d8b9887081b025770784038ffd7756`; regression commit: `1ce36a60580e2fa5b4f2dd87107d27628e9fd79c`. Local validation remains PENDING.
+
+
+**Formatting follow-ups:** Wrapped long diagnostic/assertion lines after source review. Source commit: `fdf9f1e90f20e814d4fb69f12fcb8ada5ecd56a6`; test commit: `c8a82f72ddf5828ef6c696fcd71d49aa2f39e367`. These are formatting-only changes; pytest, compileall and Ruff remain PENDING.
