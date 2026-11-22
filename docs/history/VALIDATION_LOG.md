@@ -1680,3 +1680,20 @@ Required from backend/: pytest -q tests/test_runtime_probe_callbacks.py; compile
 
 
 **Formatting follow-ups:** Wrapped long diagnostic/assertion lines after source review. Source commit: `fdf9f1e90f20e814d4fb69f12fcb8ada5ecd56a6`; test commit: `c8a82f72ddf5828ef6c696fcd71d49aa2f39e367`. These are formatting-only changes; pytest, compileall and Ruff remain PENDING.
+
+
+## 2026-11-22 — Batch 06 preflight: developer-reported validation failure and corrective commits
+
+**Developer-reported local result before correction (macOS):**
+- `.venv/bin/pytest -q tests/test_runtime_batch06_preflight.py` — **1 passed, 3 failed**. The three failures exposed that app-state validation ran before config validation, and that strict equality with `Path.resolve()` rejected normal macOS temporary paths exposed through the `/var` alias.
+- `.venv/bin/python -m compileall -q scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_preflight.py` — completed without reported errors.
+- `.venv/bin/ruff check scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_preflight.py` — **3 errors**: EXE001, B008 and SIM117.
+- `git diff --check` — completed without reported errors.
+
+**Corrections committed on main:**
+- Parse and validate the app-bundled release config before inspecting app-state/replay paths, preserving deterministic config and probe-policy diagnostics.
+- Reject a symlink at the app bundle/state-root leaf, but canonicalize existing paths instead of requiring the input spelling to equal `Path.resolve()`; this supports normal macOS `/var` → `/private/var` aliases without accepting a symlink at the supplied leaf.
+- Replace the test's function-call default with a module sentinel; flatten the nested test context managers; remove the unused executable shebang because the documented invocation is via `python -m`.
+- Source/test correction commits: `7dbea02e075ba9d889180f41597023f41c738227`, `0404de306f01b067dcfd2988ec84831a487b9afd`, `629e99c39eaa86e3c79b38f93d91412693dcd7ed`, `6beb2554c41d9f73b5bfdf53d9a57e6b6489de89`.
+
+**Corrected validation:** PENDING developer rerun. The earlier FAIL remains recorded as the actual evidence; no corrected PASS is claimed. Batch 06 remains OPEN.
