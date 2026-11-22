@@ -512,6 +512,16 @@ class RuntimeConsentCandidateProvider:
                     cancelled=cancelled,
                 )
         except Exception as exc:
+            if callable(cancelled):
+                try:
+                    if cancelled():
+                        raise RuntimeConsentCandidateProviderError(
+                            "runtime_install_cancelled"
+                        ) from exc
+                except RuntimeConsentCandidateProviderError:
+                    raise
+                except Exception:
+                    pass
             raise RuntimeConsentCandidateProviderError(
                 "runtime_install_failed_after_approval_consumed"
             ) from exc
