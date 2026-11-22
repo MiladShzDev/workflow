@@ -914,3 +914,11 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Added a regression covering NaN, positive infinity, negative infinity and a very large integer timeout.
 - Source: `7a19fc8f66908e2a549cd101d7db1a61f11e0fca`; test: `dd4bb2ca8396379441247daabe9da8a7d2381930`.
 - Developer-reported focused macOS validation: 19 passed, 15 subtests passed; targeted compileall completed without reported errors; targeted Ruff passed. Windows-native, release provisioning, packaged Runtime and real inference acceptance remain open. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-22 — Batch 06 release startup composition integration validated
+
+- Developer-reported focused macOS validation: **92 passed, 22 subtests passed in 3.57s** across Runtime Activation, probe callbacks, consent provider and Backend lifespan tests.
+- Targeted compileall completed without reported errors; targeted Ruff returned **All checks passed!**.
+- Startup exception handling was narrowed to expected release-composition failures, and lifespan tests now use flattened context managers. Commits: `d52a6f6ef30528c8170b7d3c4c188b15a83b3d7a`, `4dccb6892955c91fef1dd413c51d1ac3bbf6b8f7`.
+- This validates the focused macOS integration slice only. Production trust/replay provisioning, signed Runtime probe policy/artifacts, Windows-native acceptance, packaged lifecycle and real inference remain open; Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
