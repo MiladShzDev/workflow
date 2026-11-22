@@ -1,9 +1,10 @@
-## 2026-11-22 — UMRMP Batch 06: durable registry publication and ambiguous installer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — UMRMP Batch 06: durable registry publication and ambiguous installer commit recovery (FOCUSED LOCAL VALIDATION PASS — macOS)
 
 - POSIX registry replacement now includes parent-directory fsync. If the post-replace sync fails, the registry attempts exact previous-state restoration and reports a stable recovery error if that cannot be confirmed.
 - Installer retains renamed package directories and ownership markers after ambiguous registry recovery so the next explicit install can reconcile safely.
 - Source: `f2b82cf5a144b505cc2ee42e14de586a1a50f6ad`, `a4886e40875a0e5bf81d4880542e33caa28c9d74`, `ab29cc14791c073617476d9deff8ee6ff9a9652b`; regressions: `919a71760242460eaadb9f94d53fb36560fc82cd`, `a9369f33c17711d78a31d063e9583168a95d6c66`.
-- Focused local pytest, compileall, Ruff and diff-check pending. This is not full filesystem power-loss durability or Batch 06 acceptance.
+- Developer-reported focused macOS validation: **59 passed, 11 subtests passed in 0.49s**, targeted compileall completed without errors, Ruff `All checks passed!`, and `git diff --check` clean. Activation regression correction: `eb8a41a149b38982ec06f2718058fcc3f6c57bc2`.
+- This does not establish full filesystem power-loss durability, Windows behavior or Batch 06 acceptance.
 
 ---
 
