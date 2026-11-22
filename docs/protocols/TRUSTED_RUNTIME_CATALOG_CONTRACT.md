@@ -53,3 +53,16 @@ Invalid trust wrapper, target, application version, or capability input fails th
 ## 7. Explicit non-goals
 
 No production trust roots, endpoint, allowed hosts, replay checkpoint provisioning, install consent UI, acquisition API wiring, downloader, installer, activation, rollback, or model-runtime dispatch is configured or enabled by this contract. Existing acquisition gates remain fail-closed.
+
+## 2026-11-22 — Signed model compatibility profile extension (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Runtime Manifest v2 package records may optionally include:
+
+- model_compatibility.formats: non-empty subset of gguf, safetensors, onnx.
+- model_compatibility.architectures: non-empty exact architecture identifiers; no wildcard or alias is inferred.
+- model_compatibility.tasks: non-empty subset of the explicit model task IDs.
+- model_compatibility.capabilities: must include every model.format.<format> and model.task.<task> capability implied by the declared lists.
+
+This object is part of the signed manifest payload and canonical candidate fingerprint. A package without the field remains a valid general Runtime candidate where the rest of its contract permits, but it cannot be offered as a model-specific install candidate by the compatibility handoff. The manifest draft generator accepts explicit operator declarations and does not infer architecture/task support from a runtime name or executable. Release owners must populate these claims only from reviewed, reproducible runtime evidence and then sign the manifest with the existing release-owned signing process.
+
+This extension does not change trust roots, allowed hosts, replay state, package artifacts, health probes, or activation policy. Local validation is pending.
