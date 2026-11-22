@@ -48,10 +48,10 @@ class RuntimeProbeRunnerTests(unittest.TestCase):
     def test_posix_child_inherits_hard_cpu_and_address_space_limits(self) -> None:
         executable = self.package_root / "limits-probe"
         executable.write_text(
-            f"#!{sys.executable}\\n"
-            "import json, resource\\n"
-            "print(json.dumps({\\"cpu\\": resource.getrlimit(resource.RLIMIT_CPU), "
-            "\\"memory\\": resource.getrlimit(resource.RLIMIT_AS)}))\\n",
+            f"#!{sys.executable}\n"
+            "import json, resource\n"
+            "print(json.dumps({\"cpu\": resource.getrlimit(resource.RLIMIT_CPU), "
+            "\"memory\": resource.getrlimit(resource.RLIMIT_AS)}))\n",
             encoding="utf-8",
         )
         executable.chmod(0o700)
