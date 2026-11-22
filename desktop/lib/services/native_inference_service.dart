@@ -2713,7 +2713,7 @@ Fresh local AX evidence:
             raw['is_update'] is! bool ||
             raw['expires_at'] is! String ||
             raw['review_metadata_complete'] != true ||
-            raw['installable'] != false ||
+            raw['installable'] != true ||
             raw['download_started'] != false ||
             raw['activation_started'] != false) {
           throw const FormatException(
