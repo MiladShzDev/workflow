@@ -9,10 +9,10 @@ from __future__ import annotations
 import math
 import os
 import re
-import sys
 import selectors
 import signal
 import subprocess
+import sys
 import threading
 import time
 from collections.abc import Mapping, Sequence
@@ -47,17 +47,17 @@ class RuntimeProbeRunner:
     MAX_CONCURRENT_PROBES = 2
     MAX_CPU_SECONDS_PER_PROCESS = 30
     MAX_ADDRESS_SPACE_BYTES_PER_PROCESS = 512 * 1024 * 1024
-    _POSIX_LIMIT_BOOTSTRAP = (\
-        "import os, resource, sys\\n"
-        "cpu_limit = int(sys.argv[1])\\n"
-        "memory_limit = int(sys.argv[2])\\n"
+    _POSIX_LIMIT_BOOTSTRAP = (
+        "import os, resource, sys\n"
+        "cpu_limit = int(sys.argv[1])\n"
+        "memory_limit = int(sys.argv[2])\n"
         "for resource_id, requested in ((resource.RLIMIT_CPU, cpu_limit), "
-        "(resource.RLIMIT_AS, memory_limit)):\\n"
-        "    hard = resource.getrlimit(resource_id)[1]\\n"
-        "    effective = requested if hard == resource.RLIM_INFINITY else min(requested, hard)\\n"
-        "    resource.setrlimit(resource_id, (effective, effective))\\n"
-        "executable = sys.argv[3]\\n"
-        "os.execve(executable, [executable, *sys.argv[4:]], os.environ)\\n"
+        "(resource.RLIMIT_AS, memory_limit)):\n"
+        "    hard = resource.getrlimit(resource_id)[1]\n"
+        "    effective = requested if hard == resource.RLIM_INFINITY else min(requested, hard)\n"
+        "    resource.setrlimit(resource_id, (effective, effective))\n"
+        "executable = sys.argv[3]\n"
+        "os.execve(executable, [executable, *sys.argv[4:]], os.environ)\n"
     )
     _ENVIRONMENT_KEY = re.compile(r"^[A-Z_][A-Z0-9_]{0,63}$")
     _ALLOWED_ENVIRONMENT_KEYS = frozenset({"HOME", "LANG", "LC_ALL", "PATH", "TMPDIR"})
