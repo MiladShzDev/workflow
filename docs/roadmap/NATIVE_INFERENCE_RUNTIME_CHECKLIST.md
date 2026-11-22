@@ -36,7 +36,7 @@ The second command also starts a fresh Backend process and verifies its lifespan
 git diff --check
 ```
 
-Source and regression tests are committed. The previous CLI/import-path slice passed developer-local validation (35 targeted tests; compileall, Ruff and `git diff --check` clean). A subsequent security review found that the validated external config path was reopened before composition/child startup; commits `0a818003c260dd5e22c1ca5f56037bd860d72716` and `394666a27a201e426e0da9c5086ef78c01aaca2e` now pass the exact parsed-and-validated config snapshot onward. Validation of this latest snapshot-binding correction is pending. None of these source tests establish real signed Development artifacts, actual installed Runtime closure, live probe success, rollback or fresh Backend recovery. Batch 06 remains OPEN.
+Source and regression tests are committed. The CLI/import-path and validated-config snapshot slices have developer-reported local validation PASS (latest focused run: 35 tests in 0.76s; compileall, Ruff and `git diff --check` clean). The harness passes the exact parsed-and-validated config snapshot to controller composition and fresh-process startup. These source tests do not establish real signed Development artifacts, actual installed Runtime closure, live probe success, rollback or fresh Backend recovery. Batch 06 remains OPEN.
 
 **Status:** Batch 06 remains OPEN until every Debug acceptance gate above has real developer-local evidence. Production readiness remains blocked by ADR-104 and any other outstanding Release gates.
 
