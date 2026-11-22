@@ -268,3 +268,9 @@ Regressions cover unsupported keys, NUL and invalid UTF-8 values, oversized indi
 ## Batch 06 — RuntimeProbePolicy argument-vector validation (2026-11-22)
 
 The typed RuntimeProbePolicy trust boundary independently validates directly constructed health/capability argument vectors: runner-aligned maximum argument count, non-empty arguments, NUL rejection, strict UTF-8 encodability, per-argument byte ceiling and aggregate byte ceiling. RuntimeProbeRunner repeats final validation immediately before process execution. Developer-reported focused macOS validation: 18 tests and 11 subtests passed; targeted compileall completed without reported errors; targeted Ruff passed. This does not configure release-owned probe policy or prove packaged Runtime/real inference acceptance. Windows-native and other Batch 06 gates remain open; see `docs/history/VALIDATION_LOG.md`.
+
+## Batch 06 — RuntimeProbePolicy timeout normalization and finite-value validation (2026-11-22)
+
+The typed `RuntimeProbePolicy` boundary now converts timeout values to a finite float within the RuntimeProbeRunner's supported minimum/maximum range. Conversion overflow/value errors are normalized to `RuntimeProbePolicyError`; NaN and positive/negative infinity are rejected. This prevents direct construction from bypassing the signed-manifest parser's finite/range guarantees.
+
+Regression coverage includes NaN, positive infinity, negative infinity and an integer too large to convert to float. Source: `7a19fc8f66908e2a549cd101d7db1a61f11e0fca`; test: `dd4bb2ca8396379441247daabe9da8a7d2381930`. Developer-reported focused macOS validation: 19 passed, 15 subtests passed; targeted compileall and Ruff passed. This is module-level evidence only; Windows-native, release-owned trust/probe, packaged Runtime and real inference gates remain open.
