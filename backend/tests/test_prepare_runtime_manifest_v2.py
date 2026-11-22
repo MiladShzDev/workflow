@@ -67,16 +67,34 @@ class PrepareRuntimeManifestV2Tests(unittest.TestCase):
             model_format=["gguf"],
             model_architecture=["llama", "mistral"],
             model_task=["text_generation"],
+            health_argument=["--health"],
+            capability_argument=["--capabilities", "--format=json"],
         ))
         manifest = json.loads(payload)
         profile = manifest["packages"][0]["model_compatibility"]
         self.assertEqual(profile["formats"], ["gguf"])
         self.assertEqual(profile["architectures"], ["llama", "mistral"])
         self.assertEqual(profile["tasks"], ["text_generation"])
+        self.assertEqual(manifest["packages"][0]["probe_policy"]["health_arguments"], ["--health"])
+        self.assertEqual(
+            manifest["packages"][0]["probe_policy"]["capability_arguments"],
+            ["--capabilities", "--format=json"],
+        )
         self.assertEqual(
             set(profile["capabilities"]),
             {"model.format.gguf", "model.task.text_generation"},
         )
+
+    def test_model_compatibility_profile_requires_health_and_capability_probe(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            "model_compatibility_profile_requires_probe_policy",
+        ):
+            build_manifest_draft(self._args(
+                model_format=["gguf"],
+                model_architecture=["llama"],
+                model_task=["text_generation"],
+            ))
 
     def test_rejects_partial_model_compatibility_profile(self):
         with self.assertRaisesRegex(
