@@ -1,3 +1,8 @@
+## 2026-11-22 — Correct activation rollback fsync regression expectation
+
+- Updated the pointer-directory fsync failure regression to expect three runtime-directory fsync attempts. Registry reconciliation is idempotent when the previous activation is already synchronized, so it correctly avoids a fourth registry write/fsync.
+- No production code changed. Combined Registry/Activation pytest must be rerun; see docs/history/VALIDATION_LOG.md.
+
 ## 2026-11-22 — Fix malformed Registry synchronization regression fixture
 
 - Replaced accidentally committed literal newline escapes in the Registry dependency-closure test with actual Python source newlines.
