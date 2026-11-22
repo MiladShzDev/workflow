@@ -20,7 +20,7 @@
 
 ---
 
-## ADR-103 — POSIX runtime package-tree durability before publication (2026-11-22; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-103 — POSIX runtime package-tree durability before publication (2026-11-22; FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 **Context:** ADR-102 makes the registry directory entry durable on POSIX, but that alone does not ensure the extracted package files and the final version-directory rename have been flushed before the registry begins referencing them. A power loss could otherwise leave a durable registry record pointing at package content or a directory entry that was not durably published.
 
