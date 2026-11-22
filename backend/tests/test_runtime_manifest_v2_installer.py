@@ -242,6 +242,22 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.assertFalse(abandoned.exists())
         self.assertFalse(marker.exists())
 
+    def test_staging_recovery_preserves_oversized_ownership_marker(self):
+        self.runtime_root.mkdir(mode=0o700)
+        staging_root = self.runtime_root / ".staging"
+        staging_root.mkdir(mode=0o700)
+        stage = staging_root / "runtime-v2-oversized"
+        stage.mkdir(mode=0o700)
+        (stage / "keep.txt").write_text("keep")
+        marker = staging_root / "runtime-v2-oversized.owner"
+        marker.write_bytes(b"myagent-runtime-staging-v1\\n" + b"x")
+
+        RuntimeManifestV2Installer._recover_abandoned_staging(staging_root)
+
+        self.assertTrue(stage.is_dir())
+        self.assertEqual((stage / "keep.txt").read_text(), "keep")
+        self.assertTrue(marker.is_file())
+
     def test_staging_recovery_preserves_unmarked_and_unknown_entries(self):
         self.runtime_root.mkdir(mode=0o700)
         staging_root = self.runtime_root / ".staging"
