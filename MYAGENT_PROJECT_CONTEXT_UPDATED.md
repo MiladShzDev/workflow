@@ -1,10 +1,10 @@
 ## 2026-11-22 — UMRMP Batch 06: Darwin Runtime Probe resource-limit correction (SOURCE COMMITTED; LOCAL RE-VALIDATION PENDING)
 
-- Developer-reported tests found that macOS rejects RLIMIT_AS in the Python bootstrap, preventing the probe entrypoint from running and cascading into five test failures. The same run reported one Ruff import-order issue; compileall completed without reported errors.
-- POSIX bootstrap now applies CPU limits on Darwin and adds RLIMIT_AS only on non-Darwin POSIX platforms. Lower inherited limits are preserved. POSIX regression assertions are platform-qualified; redundant local import removed.
-- **macOS has no hard per-process memory cap in this slice.** CPU, wall-clock, output, concurrency and process-group controls remain; native macOS memory isolation requires a separate design. Windows Job Object memory enforcement remains in source but requires Windows-native validation.
+- Developer-reported macOS focused re-validation passed: pytest **12 passed, 5 skipped in 2.56s**, targeted compileall completed without reported errors, and targeted Ruff returned **`All checks passed!`**.
+- Darwin applies the per-process CPU limit but does not attempt RLIMIT_AS; non-Darwin POSIX retains the address-space limit. Lower inherited limits are preserved. The five skipped tests are not PASS evidence; Windows-native Job Object integration still requires a Windows host.
+- **macOS has no hard per-process memory cap in this slice.** CPU, wall-clock, output, concurrency and process-group controls remain; native macOS memory isolation requires a separate design.
 - Source commit: 46fa1a2c3b0655af06de68779993eafcd4b6b2f0; tests: 42a1f2e6afd03d3bc28a4df2474938a86472a877 and ea1c7b25b8129a122d36a3f964abbb228e36919d.
-- Re-run focused pytest, compileall and Ruff is pending; exact commands are in docs/history/VALIDATION_LOG.md. Batch 06 remains open.
+- Exact commands and evidence are in docs/history/VALIDATION_LOG.md. Batch 06 remains open.
 
 ---
 
