@@ -1,3 +1,24 @@
+## 2026-11-22 — UMRMP Batch 06: POSIX package-tree durability before publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:**
+- Before a newly extracted package is published, the installer re-walks its private staging tree without following links and requires regular single-link files and real directories.
+- On POSIX, every regular file is fsynced, then directories are fsynced bottom-up.
+- After staging-to-final rename, both the staging parent and managed runtime root are fsynced before registry publication.
+- A post-rename directory-fsync failure raises `runtime_package_publication_sync_failed` and preserves the final directory and ownership marker for the next explicit install reconciliation.
+
+**Source commit:** `7d559b985166fe12a65114da5237715f16f7019c`.
+**Regression test commit:** `461a7bf8a6f823c9049fc91ee4bd6a9f3297177d`.
+
+**Required developer-local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py`
+- `.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py`
+- `git diff --check`
+
+**Status: PENDING.** No local test, compileall, Ruff or diff-check PASS is claimed for this slice. Windows package-tree and directory durability are unchanged and unvalidated. This is not universal filesystem power-loss acceptance or full Batch 06 completion.
+
+---
+
 ## 2026-11-22 — UMRMP Batch 06: durable registry publication and ambiguous installer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:**
