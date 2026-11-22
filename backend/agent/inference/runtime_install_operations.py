@@ -23,7 +23,7 @@ from uuid import uuid4
 _TERMINAL = frozenset({"completed", "failed", "cancelled"})
 _ACTIVE = ("queued", "running")
 _PUBLIC_STAGES = frozenset({
-    "queued", "validating", "downloading", "staging", "activating",
+    "queued", "validating", "downloading", "staging", "installing", "activating",
     "complete", "failed", "cancelled",
 })
 _MAX_OPERATIONS = 64
