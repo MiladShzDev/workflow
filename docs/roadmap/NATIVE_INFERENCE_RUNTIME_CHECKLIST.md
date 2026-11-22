@@ -471,3 +471,10 @@ git diff --check
 ```
 
 Batch 06 remains OPEN. The harness is source implementation, not evidence that production release inputs or target-device acceptance have been supplied.
+**Packaged execution correction:** The acceptance mode is now dispatched by `backend/packaged_entrypoint.py` and explicitly included in the PyInstaller app bundle through hidden imports. Release exercises must invoke `Contents/Resources/backend/myagent-backend --batch06-acceptance ...`, not `python -m` from the source checkout. Added entrypoint dispatch regressions. This makes the acceptance operation run the packaged backend code; it still does not replace actual signed release inputs, target-host execution, process-interruption evidence, or real inference.
+
+Additional local validation required:
+- `.venv/bin/pytest -q tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py`
+- `.venv/bin/python -m compileall -q packaged_entrypoint.py scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py`
+- `.venv/bin/ruff check packaged_entrypoint.py scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py`
+- `git diff --check`
