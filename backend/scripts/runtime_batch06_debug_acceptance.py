@@ -54,7 +54,7 @@ def load_debug_acquisition_config(config_path: Path) -> RuntimeAcquisitionConfig
                 "runtime_debug_config_path_unsafe"
             )
         canonical_path = config_path.resolve(strict=True)
-        repository_root = Path(__file__).resolve().parents[1]
+        repository_root = Path(__file__).resolve().parents[2]
         if canonical_path == repository_root or repository_root in canonical_path.parents:
             raise RuntimeBatch06DebugAcceptanceError(
                 "runtime_debug_config_must_be_external"
@@ -280,55 +280,77 @@ def verify_fresh_process_recovery(
     app_version: str,
     runtime_id: str,
 ) -> dict[str, object]:
-    """Start a separate Python process and run the same fail-closed recovery path."""
-    command = [
-        sys.executable,
-        str(Path(__file__).resolve()),
-        "--operation",
-        "recover",
-        "--config",
-        str(config_path.resolve(strict=True)),
-        "--app-state-root",
-        str(app_state_root),
-        "--app-version",
-        app_version,
-        "--runtime-id",
-        runtime_id,
-    ]
+    """Run the real FastAPI Backend lifespan in a separate Python process."""
     try:
+        config = load_debug_acquisition_config(config_path)
+        state_root = _validate_state_root(app_state_root)
+        raw_config = config_path.resolve(strict=True).read_text(encoding="utf-8")
+        child_env = os.environ.copy()
+        child_env["MYAGENT_RUNTIME_ACQUISITION_CONFIG"] = raw_config
+        child_env["MYAGENT_APP_STATE_ROOT"] = str(state_root)
+        child_env["MYAGENT_APP_VERSION"] = app_version
+        child_code = """
+import asyncio
+import json
+from main import app
+
+async def run():
+    async with app.router.lifespan_context(app):
+        state = app.state
+        controller = getattr(state, "runtime_activation_controller", None)
+        status = controller.status() if controller is not None else {}
+        print(json.dumps({
+            "recovery_status": getattr(state, "runtime_activation_recovery_status", None),
+            "recovery_error": getattr(state, "runtime_activation_recovery_error", None),
+            "active_runtime": status.get("active_runtime"),
+            "rollback_available": status.get("rollback_available") is True,
+        }, sort_keys=True))
+
+asyncio.run(run())
+"""
         result = subprocess.run(
-            command,
+            [sys.executable, "-c", child_code],
+            cwd=Path(__file__).resolve().parents[1],
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=90,
+            timeout=120,
             check=False,
             close_fds=True,
-            env=os.environ.copy(),
+            env=child_env,
         )
-    except (OSError, subprocess.SubprocessError) as exc:
+    except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
         raise RuntimeBatch06DebugAcceptanceError(
-            "runtime_debug_fresh_process_start_failed"
+            "runtime_debug_fresh_backend_start_failed"
         ) from exc
     if result.returncode != 0:
         raise RuntimeBatch06DebugAcceptanceError(
-            "runtime_debug_fresh_process_recovery_failed"
+            "runtime_debug_fresh_backend_recovery_failed"
         )
     try:
+        # The child emits one JSON result after the lifespan has completed startup
+        # recovery. Ignore no extra stdout: ambiguous output is a failed evidence run.
         document = json.loads(result.stdout)
     except (json.JSONDecodeError, TypeError) as exc:
         raise RuntimeBatch06DebugAcceptanceError(
-            "runtime_debug_fresh_process_result_invalid"
+            "runtime_debug_fresh_backend_result_invalid"
         ) from exc
-    if (
-        not isinstance(document, dict)
-        or document.get("status") != "debug_runtime_fresh_process_recovery_verified"
-    ):
+    recovery = document.get("recovery_status") if isinstance(document, dict) else None
+    if recovery not in {"active", "rolled_back", "deactivated"}:
         raise RuntimeBatch06DebugAcceptanceError(
-            "runtime_debug_fresh_process_result_invalid"
+            "runtime_debug_fresh_backend_recovery_not_verified"
         )
-    return document
-
+    if document.get("recovery_error") is not None:
+        raise RuntimeBatch06DebugAcceptanceError(
+            "runtime_debug_fresh_backend_recovery_error"
+        )
+    return {
+        "status": "debug_backend_fresh_process_recovery_verified",
+        "trust_domain": config.trust_store.trust_domain,
+        "recovery_result": recovery,
+        "active_runtime": document.get("active_runtime"),
+        "rollback_available": document.get("rollback_available") is True,
+    }
 
 def recover_in_fresh_process(
     *,
