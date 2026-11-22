@@ -231,7 +231,7 @@ def verify_runtime_batch06_preflight(
     if sys.platform == "darwin":
         memory_isolation = "not_provided_on_darwin"
     elif sys.platform == "win32":
-        memory_isolation = "windows_job_object_per_process_limit"
+        memory_isolation = "windows_job_object_per_process_and_job_memory_limits"
     else:
         memory_isolation = "unsupported_host_for_packaged_runtime_acceptance"
     return {
