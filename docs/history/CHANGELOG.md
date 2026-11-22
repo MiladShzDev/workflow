@@ -1,3 +1,10 @@
+## 2026-11-22 — UMRMP Runtime Management UI: focused Flutter validation (PARTIAL PASS; DEVELOPER-REPORTED)
+
+- Developer-reported `flutter test test/native_inference_service_test.dart` from `desktop/`: **89 passed**.
+- `flutter analyze --no-fatal-infos lib/screens/native_inference_screen.dart` completed with 14 info-level lints and no reported errors/fatal infos.
+- `dart format --set-exit-if-changed lib/screens/native_inference_screen.dart` reformatted one file; a clean rerun and commit status of that local formatting diff remain unverified.
+- This is focused service-test/analyzer evidence only; it does not establish full Desktop regression or end-to-end UMRMP Runtime lifecycle acceptance.
+
 ## 2026-11-22 — Batch 06 Debug acceptance validated-config snapshot binding (SOURCE + REGRESSION + LOCAL VALIDATION PASS)
 
 - Removed a config-path reopen after validation in the Debug acceptance harness. The exact bytes parsed and checked for the isolated Development Trust Domain are now reused by the current-process provider and the fresh Backend child process.
