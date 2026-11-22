@@ -7,13 +7,12 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from agent.inference.runtime_packages import PlatformTarget
-_DEFAULT_PROBE_POLICY = object()
-
-
 from scripts.runtime_batch06_preflight import (
     RuntimeBatch06PreflightError,
     verify_runtime_batch06_preflight,
 )
+
+_DEFAULT_PROBE_POLICY = object()
 
 
 class RuntimeBatch06PreflightTests(unittest.TestCase):
