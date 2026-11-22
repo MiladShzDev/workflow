@@ -1076,3 +1076,12 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Completed GGUF artifact/package downloads and local model imports now hand off to Runtime Management with contextual guidance. MLX image packages disclose the MLX-Gen 0.38.0 dependency and current UMRMP integration gap.
 - No trust configuration, replay state, runtime catalog or installer policy was fabricated or weakened. Model-specific compatibility resolution and automatic managed Runtime installation remain open.
 - Desktop local formatting, focused Flutter tests and analyzer validation are pending. No validation PASS is claimed.
+
+## 2026-11-22 — UMRMP Batch 07/08 Integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Connected candidate-bound approval to a durable RuntimeInstallOperationManager API with operation ID, latest/by-ID status, progress and cancellation.
+- Added explicit model compatibility API and signed Manifest v2 model_compatibility profiles bound into candidate fingerprints.
+- Bound model-specific candidate review to managed model ID, explicit task and exact signed candidate identity.
+- Added Flutter model compatibility selection/gating and runtime install progress/recovery/cancellation UI.
+- Added focused Backend and Desktop regression tests. Local execution remains pending; no PASS is claimed.
+- Live acquisition remains fail-closed while release-owned trust config is {}, and real signed manifest/profile/artifact/replay inputs are absent.
