@@ -259,6 +259,121 @@ class RuntimeConsentCandidateProvider:
         self._last_trusted_catalog = result
         return result
 
+    async def inspect_model_compatibility(
+        self,
+        model_path: str,
+        *,
+        task: str,
+    ) -> dict[str, object]:
+        """Inspect a managed model and match only profiles carried by the signed catalog."""
+        return await asyncio.to_thread(
+            self._inspect_model_compatibility,
+            model_path,
+            task=task,
+        )
+
+    def _inspect_model_compatibility(
+        self,
+        model_path: str,
+        *,
+        task: str,
+    ) -> dict[str, object]:
+        from agent.inference.inspector import ModelInspector
+        from agent.inference.model_runtime_compatibility import (
+            ModelRuntimeInspector,
+            ModelTask,
+            RuntimeCapabilityProfile,
+            RuntimeCompatibilityResolver,
+        )
+        from agent.inference.models import ModelFormat
+
+        if not isinstance(model_path, str) or not model_path.strip():
+            raise RuntimeConsentCandidateProviderError("model_path_required")
+        try:
+            requested_task = ModelTask(task)
+        except (TypeError, ValueError) as exc:
+            raise RuntimeConsentCandidateProviderError("model_task_unsupported") from exc
+
+        with self._lock:
+            try:
+                _manifest, target, resolution, storage = self._load_trusted_catalog()
+                if storage.model_root.is_symlink() or not storage.model_root.is_dir():
+                    raise RuntimeConsentCandidateProviderError("model_store_unavailable")
+                model_inspector = ModelRuntimeInspector(
+                    ModelInspector([storage.model_root])
+                )
+                inspected = model_inspector.inspect(model_path, task=requested_task)
+                profiles = []
+                candidates_by_identity = {}
+                for candidate in resolution.candidates:
+                    declared = candidate.package.model_compatibility
+                    if declared is None:
+                        continue
+                    profile = RuntimeCapabilityProfile(
+                        runtime_id=candidate.runtime_id,
+                        target=PlatformTarget(*candidate.target),
+                        supported_formats=frozenset(
+                            ModelFormat(value) for value in declared.formats
+                        ),
+                        supported_architectures=frozenset(declared.architectures),
+                        supported_tasks=frozenset(
+                            ModelTask(value) for value in declared.tasks
+                        ),
+                        capabilities=frozenset(declared.capabilities),
+                    )
+                    profiles.append(profile)
+                    candidates_by_identity[
+                        (candidate.runtime_id, candidate.version, candidate.target)
+                    ] = candidate
+
+                compatibility = RuntimeCompatibilityResolver().resolve(
+                    inspected,
+                    host_target=target,
+                    runtime_profiles=profiles,
+                )
+                compatible_candidates = []
+                for profile in compatibility.compatible_profiles:
+                    for identity, candidate in candidates_by_identity.items():
+                        if identity[0] != profile.runtime_id or identity[2] != (
+                            target.os_name,
+                            target.architecture,
+                            target.backend,
+                            target.abi,
+                        ):
+                            continue
+                        if not candidate.review_metadata_complete:
+                            continue
+                        compatible_candidates.append({
+                            "runtime_id": candidate.runtime_id,
+                            "version": candidate.version,
+                            "target": list(candidate.target),
+                            "manifest_sequence": candidate.manifest_sequence,
+                            "manifest_sha256": candidate.manifest_sha256,
+                            "candidate_fingerprint": candidate.candidate_fingerprint,
+                            "installable": True,
+                        })
+                return {
+                    "model": {
+                        "format": inspected.inspection.format.value,
+                        "architecture": inspected.metadata_architecture,
+                        "task": requested_task.value,
+                        "reason_code": inspected.reason_code,
+                        "requirements_complete": inspected.requirements_complete,
+                    },
+                    "compatibility": compatibility.status.value,
+                    "reason_code": compatibility.reason_code,
+                    "candidates": compatible_candidates,
+                    "installable": bool(compatible_candidates),
+                    "manifest_sequence": resolution.manifest_sequence,
+                    "manifest_sha256": resolution.manifest_sha256,
+                }
+            except RuntimeConsentCandidateProviderError:
+                raise
+            except Exception as exc:
+                raise RuntimeConsentCandidateProviderError(
+                    "model_runtime_compatibility_unavailable"
+                ) from exc
+
     async def install_approved(
         self,
         decision_id: str,
