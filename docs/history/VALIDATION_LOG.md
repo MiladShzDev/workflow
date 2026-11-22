@@ -1,17 +1,16 @@
-## 2026-11-22 — Batch 06 POSIX probe descendant cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — Batch 06 POSIX probe descendant cleanup (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
-**Scope:** The POSIX Runtime Probe runner now terminates the supervised process group as soon as the primary probe process exits, even if descendants retain inherited stdout/stderr handles. This prevents a completed probe from waiting until its timeout and being incorrectly reported as timed out. Added a regression whose child ignores SIGTERM and holds both output pipes open; the supervisor must still return the primary process's successful exit promptly.
+**Scope:** The POSIX Runtime Probe runner terminates the supervised process group as soon as the primary probe process exits, even if descendants retain inherited stdout/stderr handles. This prevents a completed probe from waiting until its timeout and being incorrectly reported as timed out. A regression uses a child that ignores SIGTERM and holds both output pipes open; the supervisor must still return the primary process's successful exit promptly.
 
 **Source commit:** `ec4f61d64e76df7577bba3df64711f06b01109e1`.
 **Regression commit:** `7280ef1418a60d8f41ca56380016c670c60af37f`.
 
-**Required developer-local validation from `backend/`:**
-- `.venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py`
-- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py`
-- `.venv/bin/ruff check agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py`
+**Developer-reported local validation from `backend/` on macOS:**
+- `.venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **PASS**, 13 passed, 5 skipped in 4.02s.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **PASS**, completed without reported errors.
+- `.venv/bin/ruff check agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **PASS**, `All checks passed!`.
 
-**Status: PENDING.** macOS can validate POSIX behavior and cross-platform dispatch, but Windows-native Job Object tests are skipped there and must be run on a Windows host. This change does not supply signed release probe policy, production trust/replay configuration, aggregate process-tree quotas, an OS sandbox, or packaged Runtime/inference acceptance.
-
+**Evidence boundary:** This validates the POSIX behavior and cross-platform dispatch on the developer's macOS host. The five skipped tests are not PASS evidence; Windows-native Job Object acceptance still requires a Windows host. This change does not supply signed release probe policy, production trust/replay configuration, aggregate process-tree quotas, an OS sandbox, or packaged Runtime/inference acceptance. **Batch 06 remains OPEN.**
 ---
 
 ## 2026-11-22 — Batch 06 Registry/Activation regression correction (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
