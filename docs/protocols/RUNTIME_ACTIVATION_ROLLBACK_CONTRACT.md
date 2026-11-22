@@ -1,3 +1,13 @@
+## Batch 06 — Runtime Probe nested package-path symlink rejection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The independent Runtime Probe callback resolver now validates the complete relative executable path from the canonical managed Runtime Root. It checks every component in both RuntimeRecord.package_directory and RuntimeRecord.entrypoint; a symlinked ancestor of a nested package directory is rejected even when the final package-root path itself is not a symlink. This complements the Activation manager's component-wise managed-path validation and prevents the callback boundary from accepting a redirected package path.
+
+Source commit: 006a2f42fbb403e43408824feb829b795eb42551; regression: 0457e632ee53a258b14cc15838ad353b6f543761. Focused local validation is pending; see docs/history/VALIDATION_LOG.md.
+
+This rejects static symlink components only; concurrent path-replacement races and general external-writer interference remain outside the guarantee.
+
+---
+
 ## Batch 06 — reject symlinked intermediate Runtime path components (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Runtime Activation's managed-path resolver and Runtime Probe callback resolution now inspect each path component between the managed Runtime Root and the package entrypoint. A symlinked package directory or intermediate directory is rejected even if the final resolved path remains inside the Runtime Root. Regressions cover an internal symlinked `bin` directory at both boundaries.
