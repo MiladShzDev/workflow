@@ -1,10 +1,11 @@
-## 2026-11-22 — Batch 06 closure-scope clarification
+## 2026-11-22 — UMRMP Batch 06 Debug acceptance scope (ADR-106)
 
-Windows-native Job Object acceptance is deferred as a platform-specific follow-up and is **not a blocker for closing the macOS-scoped Batch 06 acceptance**. The five macOS-skipped tests are not treated as Windows PASS evidence.
+Batch 06 remains OPEN, but its acceptance target is now the actual developer Debug Backend rather than a built Desktop Release bundle. The six UMRMP outputs remain unchanged: Health Check, Capability Probe, Atomic Activation, Active Runtime Pointer, Rollback and Runtime Recovery. Closure requires a Development Trust Domain, signed real Runtime artifacts and probe policies, explicit sequence-zero replay provisioning, actual installed-closure activation/rollback, and fresh-Backend-process recovery with local validation evidence. No verifier or lifecycle safety check is bypassed. See ADR-106 and [Native Inference Runtime Checklist](roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md).
 
-Batch 06 remains OPEN for independent release gates: approved production trust/configuration and signed Runtime/probe artifacts, sequence-zero replay provisioning, actual signed macOS app-bundle preflight, packaged Runtime activation/health/rollback and fresh-process recovery, plus the real bundled-engine inference smoke test. The repository's release-signing document explicitly states that production trust roots, approved endpoints, immutable Runtime builds and target archives are not yet supplied. See [Native Inference Runtime Checklist](roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md), [Runtime Release Signing](protocols/RUNTIME_RELEASE_SIGNING.md), and [Validation Log](history/VALIDATION_LOG.md).
+Production macOS hard per-process memory isolation remains unsupported under ADR-104 and is a separate Production release/security blocker; Debug acceptance does not imply a sandbox or Production readiness. Windows-native Job Object acceptance remains deferred. ADR-066 bundled-engine inference readiness is separate from UMRMP Batch 06; model-to-Runtime integration and Text/Image/Video E2E belong to Batch 08.
 
 ---
+
 ## 2026-11-22 — Batch 06 packaged entrypoint / preflight / acceptance compileall re-validation (LOCAL PASS — macOS; DEVELOPER-REPORTED)
 
 - After the three Ruff-driven corrections recorded immediately below, the developer reran the targeted compile check from `backend/`:
