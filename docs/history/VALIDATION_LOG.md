@@ -1,4 +1,4 @@
-## 2026-11-21 — Batch 06 preclaimed runtime staging ownership recovery (LOCAL VALIDATION PENDING)
+## 2026-11-21 — Batch 06 preclaimed runtime staging ownership recovery (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** The installer now creates and fsyncs an exclusive adjacent ownership sidecar before creating each unique private staging directory. On the next explicit install, recovery enumerates at most 8,192 direct children and removes either a valid marked directory or a valid marker-only claim left by interruption before directory creation; ownership markers are size-checked before reading. Unknown, malformed, symlinked, multiply-linked and unmarked entries remain preserved. Added regressions for simulated interruption before mkdir, ordinary mkdir failure cleanup, oversized marker preservation and the 8,192-entry recovery ceiling.
 
@@ -9,7 +9,12 @@
 - `.venv/bin/python -m compileall -q agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py`
 - `.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py`
 
-**Status: PENDING developer-local execution.** No PASS is claimed for this new revision. This closes only the prior staging-directory/sidecar process-crash interval in source; Batch 06 and packaged production acceptance remain incomplete.
+**Developer-reported local validation (2026-11-21):**
+- Focused pytest command above: **96 passed, 15 subtests passed in 2.10s**.
+- Targeted compileall command above: completed without reported errors.
+- Targeted Ruff command above: **PASS — `All checks passed!`**.
+
+**Status: FOCUSED LOCAL VALIDATION PASS.** This validates the listed installer/registry/activation regression suite and the targeted installer source/test compile and lint scope. It does not validate the Windows-native probe supervisor, packaged production acceptance, power-loss durability or arbitrary external writers. Batch 06 remains incomplete.
 
 ---
 
