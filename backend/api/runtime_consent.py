@@ -7,6 +7,7 @@ Missing provider/configuration is an explicit unavailable response.
 """
 from __future__ import annotations
 
+import re
 import threading
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -15,6 +16,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 
+from agent.inference.runtime_install_operations import runtime_install_operations
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentDecisionStore,
     RuntimeConsentReview,
@@ -82,7 +84,7 @@ class RuntimeConsentSessionManager:
                     "is_update": review.is_update,
                     "installed_version": review.installed_version,
                     "expires_at": expires.isoformat(),
-                    "installable": False,
+                    "installable": bool(review.review_metadata_complete),
                     "download_started": False,
                     "activation_started": False,
                 })
@@ -186,23 +188,71 @@ async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, reque
     except Exception as exc:
         raise HTTPException(status_code=503, detail={"code": "RUNTIME_CONSENT_UNAVAILABLE"}) from exc
 
-    installed_records = ()
-    if decision.action == "approve":
-        try:
-            installed_records = await provider.install_approved(decision.decision_id)
-        except Exception as exc:
-            raise HTTPException(
-                status_code=503,
-                detail={"code": "RUNTIME_INSTALL_FAILED_AFTER_APPROVAL"},
-            ) from exc
+    if decision.action != "approve":
+        return {
+            "decision_id": decision.decision_id,
+            "status": decision.action,
+            "manifest_sequence": decision.identity.manifest_sequence,
+            "manifest_sha256": decision.identity.manifest_sha256,
+            "candidate_fingerprint": decision.identity.candidate_fingerprint,
+            "runtime_id": decision.identity.runtime_id,
+            "version": decision.identity.version,
+            "expires_at": decision.expires_at.isoformat(),
+            "explicit_update_approval": decision.explicit_update_approval,
+            "installed_version": decision.installed_version,
+            "download_started": False,
+            "install_started": False,
+            "activation_started": False,
+        }
+
+    manager = getattr(request.app.state, "runtime_install_operations", None)
+    if manager is None:
+        manager = runtime_install_operations
+    async def runner(operation_id, cancel_event, report_progress):
+        if cancel_event.is_set():
+            raise RuntimeError("runtime_install_cancelled")
+        report_progress({"stage": "validating", "completed": 0, "total": 1})
+        installed_records = await provider.install_approved(
+            decision.decision_id,
+            checkpoint=report_progress,
+            cancelled=cancel_event.is_set,
+        )
+        if cancel_event.is_set():
+            raise RuntimeError("runtime_install_cancelled")
+        return {
+            "status": "installed",
+            "runtime_id": decision.identity.runtime_id,
+            "version": decision.identity.version,
+            "candidate_fingerprint": decision.identity.candidate_fingerprint,
+            "installed_packages": [
+                {"runtime_id": item.runtime_id, "version": item.version}
+                for item in installed_records
+            ],
+            "download_started": True,
+            "installation_enabled": True,
+            "generation_enabled": False,
+        }
+
+    try:
+        operation = manager.start(
+            runtime_id=decision.identity.runtime_id,
+            version=decision.identity.version,
+            candidate_fingerprint=decision.identity.candidate_fingerprint,
+            runner=runner,
+        )
+    except RuntimeError as exc:
+        code = str(exc)
+        status = 409 if code == "runtime_install_already_in_progress" else 503
+        raise HTTPException(
+            status_code=status,
+            detail={"code": code.upper()},
+        ) from exc
 
     return {
         "decision_id": decision.decision_id,
-        "status": "installed" if decision.action == "approve" else decision.action,
-        "installed_packages": [
-            {"runtime_id": item.runtime_id, "version": item.version}
-            for item in installed_records
-        ],
+        "status": "installing",
+        "operation_id": operation["operation_id"],
+        "operation": operation,
         "manifest_sequence": decision.identity.manifest_sequence,
         "manifest_sha256": decision.identity.manifest_sha256,
         "candidate_fingerprint": decision.identity.candidate_fingerprint,
@@ -211,7 +261,45 @@ async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, reque
         "expires_at": decision.expires_at.isoformat(),
         "explicit_update_approval": decision.explicit_update_approval,
         "installed_version": decision.installed_version,
-        "download_started": decision.action == "approve",
-        "install_started": bool(installed_records),
+        "download_started": True,
+        "install_started": True,
         "activation_started": False,
     }
+
+
+@router.get("/operations/{operation_id}")
+async def get_runtime_install_operation(operation_id: str, request: Request):
+    if not isinstance(operation_id, str) or not re.fullmatch(
+        r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+        operation_id,
+    ):
+        raise HTTPException(status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"})
+    manager = getattr(request.app.state, "runtime_install_operations", None)
+    if manager is None:
+        manager = runtime_install_operations
+    try:
+        operation = manager.get(operation_id)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
+    if operation is None:
+        raise HTTPException(status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"})
+    return {"operation": operation}
+
+
+@router.post("/operations/{operation_id}/cancel")
+async def cancel_runtime_install_operation(operation_id: str, request: Request):
+    if not isinstance(operation_id, str) or not re.fullmatch(
+        r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+        operation_id,
+    ):
+        raise HTTPException(status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"})
+    manager = getattr(request.app.state, "runtime_install_operations", None)
+    if manager is None:
+        manager = runtime_install_operations
+    try:
+        operation = manager.request_cancel(operation_id)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
+    if operation is None:
+        raise HTTPException(status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"})
+    return {"operation": operation}
