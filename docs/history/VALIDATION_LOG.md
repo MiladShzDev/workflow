@@ -20,7 +20,7 @@ Developer-reported local validation against the corrected source, including test
 - `.venv/bin/python -m compileall -q agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_file_lock.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py agent/inference/runtime_activation_controller.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py` — **PASS**, completed without reported errors.
 - `.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py` — **PASS**, `All checks passed!`.
 
-**Status: FOCUSED LOCAL VALIDATION PASS.** This supersedes the immediately preceding PENDING entry for this installer publication-reconciliation slice. It validates the listed focused Backend suites and targeted source/test files only. Batch 06, managed inference routing and packaged production acceptance remain incomplete. The staging-directory/adjacent-marker creation crash window, power-loss durability and arbitrary external writers remain outside this recovery guarantee.
+**Status: FOCUSED LOCAL VALIDATION PASS.** This supersedes the immediately preceding PENDING entry for this installer publication-reconciliation slice. It validates the listed focused Backend suites and targeted source/test files only. Batch 06, managed inference routing and packaged production acceptance remain incomplete. At the time of this earlier validation, the staging-directory/adjacent-marker creation crash window remained outside the recovery guarantee; the later preclaimed-staging follow-up is separately recorded at the top of this log and is still pending local validation. Power-loss durability and arbitrary external writers remain outside the guarantee.
 
 Source correction: `e0364bebad5917fddfccadc8ce0011773cda5eb4`.
 
@@ -90,7 +90,7 @@ Ruff:
 .venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py
 ```
 
-Status: PENDING developer-local validation. This is process-crash reconciliation for installer-owned final directories, not a general filesystem sweep. The pre-existing crash window between staging-directory creation and its adjacent staging ownership marker remains deliberately preserved as unowned. This does not provide power-loss durability guarantees, protect external writers, change activation state, or complete Batch 06 / packaged production acceptance.
+Status: PENDING developer-local validation. This is process-crash reconciliation for installer-owned final directories, not a general filesystem sweep. At the time of this earlier source commit, the crash window between staging-directory creation and its adjacent marker remained deliberately preserved as unowned; the later preclaimed-staging follow-up at the top of this log supersedes that limitation and awaits local validation. This does not provide power-loss durability guarantees, protect external writers, change activation state, or complete Batch 06 / packaged production acceptance.
 
 ---
 
