@@ -29,6 +29,8 @@ _STARTF_USESTDHANDLES = 0x00000100
 _HANDLE_FLAG_INHERIT = 0x00000001
 _PROC_THREAD_ATTRIBUTE_HANDLE_LIST = 0x00020002
 _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
+_JOB_OBJECT_LIMIT_PROCESS_TIME = 0x00000002
+_JOB_OBJECT_LIMIT_PROCESS_MEMORY = 0x00000100
 _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
 _GENERIC_READ = 0x80000000
 _FILE_SHARE_READ = 0x00000001
@@ -134,6 +136,8 @@ class WindowsJobProcessRunner:
         working_directory: Path,
         environment: dict[str, str],
         timeout_seconds: float,
+        cpu_limit_seconds: int,
+        max_memory_bytes: int,
         max_output_bytes_per_stream: int,
     ) -> RuntimeProbeResult:
         if os.name != "nt":
@@ -202,7 +206,15 @@ class WindowsJobProcessRunner:
             if not handles["job"]:
                 self._raise_last_error("runtime_probe_job_create_failed")
             limits = _ExtendedLimitInformation()
-            limits.BasicLimitInformation.LimitFlags = _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            limits.BasicLimitInformation.PerProcessUserTimeLimit = (
+                int(cpu_limit_seconds) * 10_000_000
+            )
+            limits.BasicLimitInformation.LimitFlags = (
+                _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+                | _JOB_OBJECT_LIMIT_PROCESS_TIME
+                | _JOB_OBJECT_LIMIT_PROCESS_MEMORY
+            )
+            limits.ProcessMemoryLimit = int(max_memory_bytes)
             if not kernel32.SetInformationJobObject(
                 handles["job"],
                 _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
