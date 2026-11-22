@@ -1,3 +1,10 @@
+## 2026-11-22 — Batch 06 closure-scope clarification
+
+Windows-native Job Object acceptance is deferred as a platform-specific follow-up and is **not a blocker for closing the macOS-scoped Batch 06 acceptance**. The five macOS-skipped tests are not treated as Windows PASS evidence.
+
+Batch 06 remains OPEN for independent release gates: approved production trust/configuration and signed Runtime/probe artifacts, sequence-zero replay provisioning, actual signed macOS app-bundle preflight, packaged Runtime activation/health/rollback and fresh-process recovery, plus the real bundled-engine inference smoke test. The repository's release-signing document explicitly states that production trust roots, approved endpoints, immutable Runtime builds and target archives are not yet supplied. See [Native Inference Runtime Checklist](roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md), [Runtime Release Signing](protocols/RUNTIME_RELEASE_SIGNING.md), and [Validation Log](history/VALIDATION_LOG.md).
+
+---
 ## 2026-11-22 — Batch 06 packaged entrypoint / preflight / acceptance compileall re-validation (LOCAL PASS — macOS; DEVELOPER-REPORTED)
 
 - After the three Ruff-driven corrections recorded immediately below, the developer reran the targeted compile check from `backend/`:
