@@ -1746,3 +1746,16 @@ This closes the corrected focused macOS preflight test/lint/compile validation o
 - `git diff --check`
 
 Local execution remains PENDING; this is source-level integration only until the developer runs the exact packaged executable from a signed app on the target host.
+## 2026-11-22 — Windows Runtime Probe aggregate Job Object memory cap (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Change:** Windows Job Object configuration now enforces both 512 MiB per-process committed memory and 512 MiB aggregate Job Object committed memory using `JOB_OBJECT_LIMIT_PROCESS_MEMORY` and `JOB_OBJECT_LIMIT_JOB_MEMORY`. Both are applied before the suspended child is resumed. Structural regressions in `test_runtime_probe_runner.py` and `test_runtime_probe_windows.py` assert the configured flags and fields.
+
+**Commits:** implementation `8e08259d4d9e30755d08b70df8147206322c102b`; Windows test `d2fe42b5cc6ec99e6600f1c554ea1dd11f00ed6c`; runner structural test `48b1cf7bdf712fcea0f92edc9025bf64ce8fd2ec`.
+
+**Required developer-local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py`
+- `.venv/bin/ruff check agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py`
+- `git diff --check`
+
+**Result:** PENDING. Windows native process-tree resource behavior must still be executed on Windows. The structural test and macOS skipped tests are not native acceptance. This does not resolve Darwin hard memory isolation or establish a complete OS sandbox. Batch 06 remains OPEN.
