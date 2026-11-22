@@ -4526,3 +4526,22 @@ Desktop retains the original User prompt in memory so later approved Operations 
 Activation candidate resolution reuses the consent provider's existing trust-verified catalog path and exact runtime/version identity. It does not provision trust/replay state, activate a runtime, or bypass the packaged app-bundle inference precedence established by ADR-066. Focused local validation passed (41 tests, 11 subtests, compileall and Ruff); production composition and inference routing remain separate gates.
 
 
+
+
+## ADR-104 — macOS managed Runtime Probe memory isolation remains an explicit release gate (2026-11-22; DECISION RECORDED; ACCEPTANCE OPEN)
+
+**Context:** Batch 06 bounds probe wall-clock duration, output, concurrency and per-process CPU. The POSIX runner deliberately does not apply `RLIMIT_AS` on Darwin because that limit is not a reliable macOS memory-isolation mechanism. Windows Job Objects have separate per-process limits; neither implementation is an aggregate process-tree quota or an OS sandbox.
+
+**Decision:**
+1. Do not claim hard per-process memory isolation on macOS and do not substitute `RLIMIT_RSS` or another unproven limit.
+2. Keep macOS managed Runtime Probe memory isolation marked unsupported until a separately reviewed native mechanism is implemented and exercised on supported macOS versions.
+3. Keep packaged Runtime acceptance and Batch 06 OPEN while this platform gate is unresolved. A release may not silently reinterpret CPU/time/output bounds as a memory sandbox.
+4. Preserve ADR-066: managed Runtime Activation does not replace the signed app-bundled Native Inference engine or establish inference readiness.
+
+**Rationale:** A false memory-safety guarantee is worse than an explicit limitation. Resource enforcement semantics differ by OS and must be demonstrated by native acceptance rather than inferred from a portable API name.
+
+**Consequences:** The new `backend/scripts/runtime_batch06_preflight.py` reports `not_provided_on_darwin` and never marks Batch 06 accepted. The preflight also reports managed-runtime inference routing as disabled and leaves the ADR-066 bundled-engine gate separate. No runtime activation behavior or production release configuration is changed.
+
+**Validation:** Source and regression tests are committed; developer-local pytest, compileall and Ruff are pending. This ADR records the current guarantee boundary, not successful platform acceptance.
+
+**Status:** Decision recorded; macOS memory-isolation implementation and packaged acceptance remain OPEN.
