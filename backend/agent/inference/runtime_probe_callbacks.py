@@ -197,7 +197,13 @@ class RuntimeProbeCallbacks:
         for record in self._registry.list():
             package_root = self._runtime_root / record.package_directory
             candidate = package_root / record.entrypoint
-            if package_root.is_symlink() or candidate.is_symlink():
+            if package_root.is_symlink():
+                continue
+            component = package_root
+            if any(
+                (component := component / part).is_symlink()
+                for part in Path(record.entrypoint).parts
+            ):
                 continue
             try:
                 if candidate.resolve(strict=True) == resolved:
