@@ -74,7 +74,7 @@ class RuntimeProbePolicy:
             if (
                 len(arguments) > RuntimeProbeRunner.MAX_ARGUMENTS
                 or any(
-                    not isinstance(item, str) or not item or "\\x00" in item
+                    not isinstance(item, str) or not item or "\x00" in item
                     for item in arguments
                 )
             ):
