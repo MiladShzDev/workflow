@@ -1737,3 +1737,12 @@ This closes the corrected focused macOS preflight test/lint/compile validation o
 - `git diff --check`
 
 **Result:** PENDING developer-local execution. No PASS is claimed for these new changes. Actual signed app/release inputs, installed Runtime binaries, fresh packaged-process recovery, Windows-native acceptance, Darwin hard memory isolation and ADR-066 real inference remain open. Batch 06 remains OPEN.
+**Packaged execution follow-up:** The opt-in acceptance CLI is now dispatched from `packaged_entrypoint.py` and included in the PyInstaller bundle with explicit hidden imports for the preflight and acceptance modules. The documented release command invokes `Contents/Resources/backend/myagent-backend --batch06-acceptance ...`, so acceptance runs the packaged Backend code rather than a source-checkout Python process. Added `tests/test_packaged_entrypoint.py` for command dispatch and normal Uvicorn startup. Source commits: `03906b7fac4df8783fcb34452973a8e725f67a6a`, `840ce0aaf2f957f857798ab4df11e350971f4ef4`; test commit: `03d4c400ff1fdab4c578ecc7e76efdf7bf8b9e63`. Documentation invocation corrections: `8527d6ee32107239c23193355d9e38180726af0c`, `25f4b0ff763d5c27c7250c165346efa3d473943a`, `8e2408b7b3e8a7259a39a0636b90e9059a58be15`.
+
+**Expanded required developer-local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py`
+- `.venv/bin/python -m compileall -q packaged_entrypoint.py scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py`
+- `.venv/bin/ruff check packaged_entrypoint.py scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py`
+- `git diff --check`
+
+Local execution remains PENDING; this is source-level integration only until the developer runs the exact packaged executable from a signed app on the target host.
