@@ -49,8 +49,10 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def load_debug_acquisition_config(config_path: Path) -> RuntimeAcquisitionConfig:
-    """Load an external, public-key-only development trust configuration."""
+def _load_debug_acquisition_config(
+    config_path: Path,
+) -> tuple[RuntimeAcquisitionConfig, str]:
+    """Load and validate one immutable snapshot of the external config bytes."""
     try:
         if (
             not config_path.is_absolute()
@@ -71,8 +73,9 @@ def load_debug_acquisition_config(config_path: Path) -> RuntimeAcquisitionConfig
             raise RuntimeBatch06DebugAcceptanceError(
                 "runtime_debug_config_size_invalid"
             )
+        raw_text = raw.decode("utf-8", errors="strict")
         document = json.loads(
-            raw.decode("utf-8", errors="strict"),
+            raw_text,
             object_pairs_hook=_reject_duplicate_keys,
             parse_constant=lambda _value: (_ for _ in ()).throw(
                 RuntimeBatch06DebugAcceptanceError(
@@ -92,6 +95,12 @@ def load_debug_acquisition_config(config_path: Path) -> RuntimeAcquisitionConfig
         raise RuntimeBatch06DebugAcceptanceError(
             "runtime_debug_trust_domain_not_isolated"
         )
+    return config, raw_text
+
+
+def load_debug_acquisition_config(config_path: Path) -> RuntimeAcquisitionConfig:
+    """Load an external, public-key-only development trust configuration."""
+    config, _raw_text = _load_debug_acquisition_config(config_path)
     return config
 
 
@@ -162,7 +171,7 @@ def _build_debug_controller(
     app_version: str,
     runtime_id: str,
 ):
-    config = load_debug_acquisition_config(config_path)
+    config, raw_config = _load_debug_acquisition_config(config_path)
     state_root = _validate_state_root(app_state_root)
     if not isinstance(app_version, str) or not app_version.strip():
         raise RuntimeBatch06DebugAcceptanceError(
@@ -179,9 +188,7 @@ def _build_debug_controller(
 
     # The provider consumes the exact validated public configuration. Private
     # signing material is neither accepted by the schema nor read by this tool.
-    os.environ["MYAGENT_RUNTIME_ACQUISITION_CONFIG"] = config_path.resolve(
-        strict=True
-    ).read_text(encoding="utf-8")
+    os.environ["MYAGENT_RUNTIME_ACQUISITION_CONFIG"] = raw_config
     os.environ["MYAGENT_APP_STATE_ROOT"] = str(state_root)
     provider = RuntimeConsentCandidateProvider(app_version=app_version)
     try:
@@ -293,9 +300,8 @@ def verify_fresh_process_recovery(
 ) -> dict[str, object]:
     """Run the real FastAPI Backend lifespan in a separate Python process."""
     try:
-        config = load_debug_acquisition_config(config_path)
+        config, raw_config = _load_debug_acquisition_config(config_path)
         state_root = _validate_state_root(app_state_root)
-        raw_config = config_path.resolve(strict=True).read_text(encoding="utf-8")
         child_env = os.environ.copy()
         child_env["MYAGENT_RUNTIME_ACQUISITION_CONFIG"] = raw_config
         child_env["MYAGENT_APP_STATE_ROOT"] = str(state_root)
