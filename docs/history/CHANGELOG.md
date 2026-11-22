@@ -1,3 +1,14 @@
+## 2026-11-22 — Batch 06 per-process Runtime Probe resource ceilings (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a trusted POSIX bootstrap that applies RLIMIT_CPU and RLIMIT_AS before execve of the validated runtime entrypoint. The bootstrap respects lower inherited hard limits and does not use preexec_fn.
+- Added Windows Job Object per-process CPU-time and committed-memory limits before resuming the suspended child.
+- The code-owned ceilings are at most 30 CPU seconds (bounded by the signed probe timeout) and 512 MiB per process. POSIX virtual address-space and Windows committed-memory accounting are distinct platform metrics.
+- Added regressions for POSIX inherited limits, Windows Job Object limit configuration and Windows dispatch. No manifest schema, release policy input, activation semantics or ADR-066 boundary changed.
+- Source commits: 9d785302b4de59f1205eda513ac700a7f2dd2ac4, 47a897effedd4b8f2f3b70f1072181b775e54710, 2f8b0ff86e6734a63ec6ca9a3b6dc15b63b80f9b, 8ba81aa771edaeb5a1c903d43ec202650e7cc76b; test commits: 41b09a355c0de783ff8eb0025a3433555722594c, 6b509995187612f5cf44c4ffe22fd8e672af731d, 9cc7f072dbfa229f3f80510b2b7b4eca7a7b15c4, 941daaa8485f74ffcd9b7da1d5326f0baf6d8284, e5908ca46f87b0635ad83a8e6f3a96d8cb8c2f2d.
+- Focused local validation is pending. This does not claim an OS sandbox, aggregate process-tree quotas, Windows-native acceptance, packaged runtime acceptance or completion of Batch 06.
+
+---
+
 ## 2026-11-22 — Batch 06: enforce signed probe-policy freshness (FOCUSED LOCAL VALIDATION PASS)
 
 - Removed the unbounded-lifetime policy-object cache from TrustedRuntimeProbePolicyResolver; each health/capability resolution now consults the trusted provider.
