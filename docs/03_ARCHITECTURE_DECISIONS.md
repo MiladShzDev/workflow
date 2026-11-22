@@ -14,7 +14,7 @@
 
 **Consequences:** `ManagedRuntimeRegistry._save()` now performs POSIX parent-directory fsync and attempts to restore the exact prior registry state on a post-replace fsync failure. If that recovery cannot be confirmed, the installer preserves committed directories and markers for later bounded reconciliation. Registry schema, record identity, activation pointer semantics, release policy, and ADR-066 inference precedence are unchanged.
 
-**Validation:** Developer-reported local macOS validation passed: 59 pytest tests and 11 subtests; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`; `git diff --check` was clean. Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`. Windows-native and filesystem-specific power-loss acceptance are not established.
+**Validation:** The newer developer-reported local macOS run passed **62 pytest tests and 11 subtests** across installer, registry and activation; targeted compileall completed without reported errors; targeted Ruff returned `All checks passed!`; `git diff --check` was clean. This supersedes the earlier 59-test report for the combined registry/installer/activation scope. Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`. Windows-native and filesystem-specific power-loss acceptance are not established.
 
 **Status:** Focused local validation PASS on macOS. This is a POSIX registry-publication hardening slice, not full filesystem power-loss durability or Batch 06 acceptance.
 
