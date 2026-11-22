@@ -6690,3 +6690,8 @@ The nested Runtime Probe package-directory symlink hardening is locally validate
 ### Batch 06 — RuntimeProbePolicy environment validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 RuntimeProbePolicy now independently enforces the signed probe environment allowlist, runner-aligned per-value and aggregate byte limits, strict UTF-8 encodability and NUL rejection. Direct-construction regressions cover disallowed keys, malformed values and size ceilings. Source: 62fa5aa1f6364773677489ad81a226ab191f435c and b4b9f10c25fbb56ee6cc677924f22ec9cd879aee; tests: aebd1bc90b378ed8eb6c4d351db93bc5f78ea6fb and e1f3153faa1253f9efea80f0143d53f4dcd262ed. Focused local validation is pending; Batch 06 remains OPEN.
+
+
+### Batch 06 — RuntimeProbePolicy direct argument-vector validation (2026-11-22)
+
+RuntimeProbePolicy now independently validates health/capability argument vectors when constructed directly: maximum argument count, non-empty values, NUL rejection, strict UTF-8 encodability, per-argument and aggregate byte ceilings. RuntimeProbeRunner retains final checks immediately before process creation. Developer-reported focused macOS validation: 18 tests passed, 11 subtests passed, targeted compileall completed without errors and targeted Ruff passed. This is module-level evidence only; Batch 06 remains OPEN pending Windows-native, release-owned trust/probe, packaged Runtime and real inference acceptance. See `docs/history/VALIDATION_LOG.md`.
