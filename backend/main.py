@@ -132,10 +132,11 @@ def configure_release_runtime_activation(
     *,
     target: PlatformTarget,
 ):
-    """Configure activation using probe policy from the trusted signed manifest.
+    """Configure activation using the trusted signed manifest's probe policy.
 
-    Release bootstrap must call this explicitly before lifespan startup. The
-    ordinary Backend startup path still enables no activation controller.
+    Lifespan invokes this after local trust/replay configuration and exact host
+    target resolution succeed. Release launchers may still inject a controller
+    before startup when they own a more specific target composition.
     """
     return configure_runtime_activation_controller(
         app,
