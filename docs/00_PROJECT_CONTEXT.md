@@ -6738,3 +6738,5 @@ A read-only macOS packaged-release preflight is now source-committed at `backend
 
 
 **Latest Batch 06 preflight source commit:** `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`. The source and regression suite are committed; local pytest, compileall and Ruff evidence remains pending. Batch 06 remains OPEN.
+
+**Evidence boundary:** Preflight reports `release_policy_inputs_verified` only. It does not verify the app bundle code signature or Runtime artifact bytes, execute probes, install/activate/rollback, or perform inference. Those remain separate acceptance gates. Local validation is pending.
