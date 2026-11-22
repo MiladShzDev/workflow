@@ -1,3 +1,9 @@
+## Batch 06 — Runtime Probe callback focused re-validation (macOS; DEVELOPER-REPORTED)
+
+The current Runtime Probe callback regression suite was rerun locally from `backend/`: **17 passed, 6 subtests passed in 2.64s**. Targeted compileall completed without reported errors and targeted Ruff returned `All checks passed!`. This supersedes the earlier 14-test callback-suite result. The evidence is limited to callback resolution on macOS; it does not establish Windows-native execution, signed production trust/probe configuration, packaged Runtime acceptance, concurrent path-replacement race resistance, or real inference. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Batch 06 — Runtime Probe nested package-path symlink rejection (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 The independent Runtime Probe callback resolver now validates the complete relative executable path from the canonical managed Runtime Root. It checks every component in both RuntimeRecord.package_directory and RuntimeRecord.entrypoint; a symlinked ancestor of a nested package directory is rejected even when the final package-root path itself is not a symlink. This complements the Activation manager's component-wise managed-path validation and prevents the callback boundary from accepting a redirected package path.
