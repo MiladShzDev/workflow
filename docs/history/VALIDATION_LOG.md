@@ -16,7 +16,9 @@
 
 **Lint correction:** source commit `0ee94f2b152a935e28776f727cbe1bab5044a1d4` removes only the unused exception binding (`except RuntimeActivationError:`); the bare re-raise and recovery behavior are unchanged.
 
-**Status: SOURCE CORRECTION COMMITTED; FINAL RE-RUN REQUIRED.** The pytest and compileall results above were obtained immediately before the F841-only source correction. No passing Ruff result is claimed for the corrected source. Re-run the three commands above against commit `0ee94f2b152a935e28776f727cbe1bab5044a1d4`. This narrows one ambiguous activation-commit failure window only; it does not establish general power-loss durability, protect arbitrary external writers, validate Windows-native behavior, or complete Batch 06 / packaged production acceptance.
+**Final developer-local run against source commit `0ee94f2b152a935e28776f727cbe1bab5044a1d4` (2026-11-21):** focused pytest **46 passed, 4 subtests passed in 0.67s**; targeted compileall completed without reported errors; targeted Ruff **PASS — `All checks passed!`**.
+
+**Status: FOCUSED LOCAL VALIDATION PASS.** This PASS applies to the exact source correction commit above and the listed activation/controller/composition/API test suite plus targeted compile and lint commands on the developer's local macOS environment. It does not establish whole-filesystem power-loss durability, arbitrary external-writer safety, Windows-native behavior, packaged acceptance, or completion of Batch 06.
 
 ---
 ## 2026-11-21 — Batch 06 durable active-pointer deactivation (FOCUSED LOCAL VALIDATION PASS)
