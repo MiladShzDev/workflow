@@ -83,7 +83,7 @@ class RuntimeBatch06AcceptanceTests(unittest.TestCase):
         return executable
 
     def test_inference_smoke_requires_verified_bundle_and_real_response(self):
-        executable = self._bundled_executable()
+        self._bundled_executable()
         service = SimpleNamespace(
             generate=AsyncMock(
                 return_value={
