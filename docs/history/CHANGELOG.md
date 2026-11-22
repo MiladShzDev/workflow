@@ -2,7 +2,7 @@
 
 - POSIX probe supervision now terminates the complete process group immediately after the primary probe exits, rather than waiting for EOF from pipes that a descendant may keep open. This preserves the primary exit code and prevents a successful probe from being misclassified as a timeout.
 - Added a regression where a descendant ignores SIGTERM and retains stdout/stderr handles.
-- Source: `ec4f61d64e76df7577bba3df64711f06b01109e1`; test: `7280ef1418a60d8f41ca56380016c670c60af37f`. Local validation pending.
+- Source: `ec4f61d64e76df7577bba3df64711f06b01109e1`; test: `7280ef1418a60d8f41ca56380016c670c60af37f`. Developer-reported macOS validation: 13 passed, 5 skipped; targeted compileall and Ruff passed. Windows-native tests remain unvalidated on a Windows host.
 - Updated the Runtime Probe contract/checklist to reflect the existing Windows Job Object process-tree supervisor and its still-pending native acceptance. No aggregate process-tree quota or OS sandbox is claimed.
 
 ---
