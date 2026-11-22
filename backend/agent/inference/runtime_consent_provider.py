@@ -35,6 +35,16 @@ class RuntimeConsentCandidateProviderError(RuntimeError):
 class RuntimeConsentCandidateProvider:
     """Resolve exact v2 candidate reviews using the current signed release catalog."""
 
+    @staticmethod
+    def _candidate_installable(candidate) -> bool:
+        """Require review provenance and a signed probe policy for every package."""
+        closure = getattr(candidate, "dependency_closure", ())
+        return (
+            bool(getattr(candidate, "review_metadata_complete", False))
+            and bool(closure)
+            and all(getattr(package, "probe_policy", None) is not None for package in closure)
+        )
+
     def __init__(
         self,
         *,
@@ -92,7 +102,7 @@ class RuntimeConsentCandidateProvider:
                         item for item in resolution.candidates
                         if item.runtime_id == runtime_id
                         and item.version == version
-                        and item.review_metadata_complete
+                        and self._candidate_installable(item)
                     ),
                     None,
                 )
@@ -332,7 +342,7 @@ class RuntimeConsentCandidateProvider:
                 compatible_candidates = []
                 for profile in compatibility.compatible_profiles:
                     candidate = candidate_by_profile.get(id(profile))
-                    if candidate is None or not candidate.review_metadata_complete:
+                    if candidate is None or not self._candidate_installable(candidate):
                         continue
                     compatible_candidates.append({
                         "runtime_id": candidate.runtime_id,
@@ -465,7 +475,7 @@ class RuntimeConsentCandidateProvider:
                         and item.manifest_sequence == decision.identity.manifest_sequence
                         and item.manifest_sha256 == decision.identity.manifest_sha256
                         and item.candidate_fingerprint == decision.identity.candidate_fingerprint
-                        and item.review_metadata_complete
+                        and self._candidate_installable(item)
                     ),
                     None,
                 )
@@ -548,7 +558,7 @@ class RuntimeConsentCandidateProvider:
                 }
                 reviews: list[RuntimeConsentReview] = []
                 for candidate in resolution.candidates:
-                    if not candidate.review_metadata_complete:
+                    if not self._candidate_installable(candidate):
                         continue
                     installed_version = active_by_identity.get(
                         (candidate.runtime_id, target)
