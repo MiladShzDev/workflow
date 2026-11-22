@@ -1657,3 +1657,17 @@ Required from backend/: pytest -q tests/test_runtime_probe_callbacks.py; compile
 5. Attach the exact command output, Windows edition/build, Python version/architecture, and test summary to this Validation Log. If any native test fails, keep the gate open and fix/re-run on Windows.
 
 **Status:** REGISTERED / DEFERRED. The five native tests were skipped on the available macOS host in prior runs (e.g. 14 passed, 5 skipped); that result is macOS-only evidence. Windows Job Object API/handle behavior, process-tree cleanup and Windows package/state durability remain unverified until the developer runs and records the above on Windows. Batch 06 remains OPEN.
+
+## 2026-11-22 — Batch 06 packaged release-input preflight (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Added `scripts/runtime_batch06_preflight.py` and `tests/test_runtime_batch06_preflight.py`. The preflight validates the actual app-bundled config resource, opens the pre-existing replay checkpoint without provisioning or updating it, verifies the fetched signed manifest against the loaded replay state, resolves the exact local target, and requires complete candidate review metadata and signed probe policy across every compatible dependency closure. It explicitly reports Darwin hard memory isolation as unsupported and leaves ADR-066 inference readiness separate.
+
+**Commits:** source `d291e809927b5fce345f628c6a9d68ee45bb3`; path hardening `2b68605c35e48cc5d2433b0c9ce66dd141913d88`; tests `531384cdac231c3474e914bd8b360435579d3a06`; test cleanup `0f345eefd4c18ab1364332514c589b9eaf0d56bf`.
+
+**Required developer-local validation from `backend/`:**
+- `python -m pytest -q tests/test_runtime_batch06_preflight.py`
+- `python -m compileall -q scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_preflight.py`
+- `python -m ruff check scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_preflight.py`
+- `git diff --check`
+
+**Result:** PENDING. No local tests were executed by the assistant. No PASS is claimed. The preflight does not install/execute Runtime binaries, provision trust or replay state, prove macOS memory isolation, validate the signed app-bundled inference engine, or run actual inference. Batch 06 remains OPEN.
