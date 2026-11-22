@@ -16,9 +16,12 @@ from typing import Any
 from agent.inference.runtime_activation_composition import (
     build_runtime_activation_controller,
 )
+from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
 from scripts.runtime_batch06_preflight import (
     RuntimeBatch06PreflightError,
+    _read_bundled_config,
+    _verify_app_bundle_code_signature,
     verify_runtime_batch06_preflight,
 )
 
@@ -144,6 +147,56 @@ def verify_fresh_process_recovery(controller: Any) -> dict[str, object]:
     }
 
 
+def provision_replay_checkpoint(
+    *,
+    app_bundle: Path,
+    app_state_root: Path,
+) -> dict[str, object]:
+    """Explicitly create the sequence-zero checkpoint for a signed bundle trust domain."""
+    try:
+        canonical_bundle = app_bundle.resolve(strict=True)
+        _verify_app_bundle_code_signature(canonical_bundle)
+        config = _read_bundled_config(app_bundle)
+        if (
+            not app_state_root.is_absolute()
+            or app_state_root.is_symlink()
+            or not app_state_root.is_dir()
+        ):
+            raise RuntimeBatch06AcceptanceError(
+                "runtime_acceptance_app_state_root_unavailable"
+            )
+        canonical_state_root = app_state_root.resolve(strict=True)
+        owner = RuntimeManifestReplayStateOwner(
+            canonical_state_root,
+            trust_domain=config.trust_store.trust_domain,
+        )
+        store = owner.provision()
+        state = store.load()
+    except (
+        OSError,
+        RuntimeBatch06PreflightError,
+        RuntimeError,
+        TypeError,
+        ValueError,
+    ) as exc:
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_replay_checkpoint_provision_failed"
+        ) from exc
+    if state.highest_sequence != 0 or state.last_payload_sha256 is not None:
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_replay_checkpoint_initial_state_invalid"
+        )
+    return {
+        "status": "replay_checkpoint_provisioned",
+        "trust_domain": config.trust_store.trust_domain,
+        "highest_sequence": state.highest_sequence,
+        "state_mutated": True,
+        "manifest_fetched": False,
+        "existing_checkpoint_overwritten": False,
+        "app_bundle_code_signature": "verified_integrity_not_team_identity_or_notarization",
+    }
+
+
 def _build_release_controller(
     *,
     app_bundle: Path,
@@ -181,34 +234,49 @@ def _build_release_controller(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--operation", choices=("activate-rollback", "recover"), required=True)
+    parser.add_argument(
+        "--operation",
+        choices=("provision-replay", "activate-rollback", "recover"),
+        required=True,
+    )
     parser.add_argument("--app-bundle", type=Path, required=True)
     parser.add_argument("--app-state-root", type=Path, required=True)
     parser.add_argument("--app-version", required=True)
     parser.add_argument("--runtime-id", default="llama.cpp-cli")
     parser.add_argument("--version")
+    parser.add_argument("--confirm-provision-replay", action="store_true")
     args = parser.parse_args(argv)
 
     try:
-        if args.operation == "activate-rollback" and not args.version:
-            raise RuntimeBatch06AcceptanceError(
-                "runtime_acceptance_version_required"
-            )
-        preflight, controller = _build_release_controller(
-            app_bundle=args.app_bundle,
-            app_state_root=args.app_state_root,
-            app_version=args.app_version,
-            runtime_id=args.runtime_id,
-        )
-        if args.operation == "activate-rollback":
-            result = exercise_activation_and_rollback(
-                controller,
-                runtime_id=args.runtime_id,
-                version=args.version,
+        if args.operation == "provision-replay":
+            if not args.confirm_provision_replay:
+                raise RuntimeBatch06AcceptanceError(
+                    "runtime_acceptance_explicit_replay_confirmation_required"
+                )
+            result = provision_replay_checkpoint(
+                app_bundle=args.app_bundle,
+                app_state_root=args.app_state_root,
             )
         else:
-            result = verify_fresh_process_recovery(controller)
-        result["release_policy_preflight"] = preflight["status"]
+            if args.operation == "activate-rollback" and not args.version:
+                raise RuntimeBatch06AcceptanceError(
+                    "runtime_acceptance_version_required"
+                )
+            preflight, controller = _build_release_controller(
+                app_bundle=args.app_bundle,
+                app_state_root=args.app_state_root,
+                app_version=args.app_version,
+                runtime_id=args.runtime_id,
+            )
+            if args.operation == "activate-rollback":
+                result = exercise_activation_and_rollback(
+                    controller,
+                    runtime_id=args.runtime_id,
+                    version=args.version,
+                )
+            else:
+                result = verify_fresh_process_recovery(controller)
+            result["release_policy_preflight"] = preflight["status"]
     except (
         OSError,
         RuntimeBatch06AcceptanceError,
