@@ -18,7 +18,7 @@
 - **Windows-native Job Object acceptance (ADR-105): DEFERRED.** Run on a Windows host; macOS skips are not Windows evidence.
 - **ADR-066 bundled-engine inference readiness: SEPARATE.** Its packaged llama.cpp smoke is not a UMRMP Batch 06 output. Model/runtime integration and real Text/Image/Video E2E acceptance remain in Batch 08.
 
-The existing `runtime_batch06_preflight.py` and `runtime_batch06_acceptance.py` remain Release-only and must not be weakened or repurposed. The separate `scripts/runtime_batch06_debug_acceptance.py` harness is now committed for developer-local execution. It accepts only an external configuration whose trust-domain begins with `myagent-debug-`, explicitly provisions sequence-zero replay state, uses the existing Runtime Provider / Activation Controller / signed probe-policy path, verifies exact rollback, and starts a separate Python process that enters the real FastAPI Backend lifespan for startup recovery. It does not download or install Runtime packages; Batch 05 must have installed the actual candidate and a distinct active last-known-good Runtime first.
+The existing `runtime_batch06_preflight.py` and `runtime_batch06_acceptance.py` remain Release-only and must not be weakened or repurposed. The Release bundled-config preflight now rejects any `myagent-debug-*` trust domain. The separate `scripts/runtime_batch06_debug_acceptance.py` harness is now committed for developer-local execution. It accepts only an external configuration whose trust-domain begins with `myagent-debug-`, explicitly provisions sequence-zero replay state, uses the existing Runtime Provider / Activation Controller / signed probe-policy path, verifies exact rollback, and starts a separate Python process that enters the real FastAPI Backend lifespan for startup recovery. It does not download or install Runtime packages; Batch 05 must have installed the actual candidate and a distinct active last-known-good Runtime first.
 
 **Debug harness commands (run from `backend/`; use canonical absolute paths):**
 ```sh
@@ -31,8 +31,8 @@ The second command also starts a fresh Backend process and verifies its lifespan
 **Required local source validation (from `backend/`):**
 ```sh
 .venv/bin/pytest -q tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_batch06_preflight.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py
-.venv/bin/python -m compileall -q scripts/runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_debug_acceptance.py
-.venv/bin/ruff check scripts/runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_debug_acceptance.py
+.venv/bin/python -m compileall -q scripts/runtime_batch06_debug_acceptance.py scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_preflight.py
+.venv/bin/ruff check scripts/runtime_batch06_debug_acceptance.py scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_preflight.py
 git diff --check
 ```
 
