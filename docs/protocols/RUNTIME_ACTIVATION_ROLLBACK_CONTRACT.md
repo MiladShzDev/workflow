@@ -1,3 +1,9 @@
+## Batch 06 — Signed Runtime Probe argument validation evidence (PARTIAL PASS; Ruff rerun pending)
+
+Developer-reported focused callback suite after adding policy-construction checks: **18 passed, 11 subtests passed in 3.36s**. Targeted compileall completed without reported errors. Ruff identified an `I001` import-formatting issue in the test module; the import was reformatted in commit `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`. Final Ruff confirmation is pending. Batch 06 remains OPEN; this evidence does not establish Windows-native or release/package/inference acceptance.
+
+---
+
 ## Batch 06 — Signed Runtime Probe argument validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The `RuntimeProbePolicy` constructor now enforces the bounded runner's argument contract before accepting a release-owned policy: at most `MAX_ARGUMENTS`, non-empty strings, no NUL, strict UTF-8 encoding, per-argument byte bounds and aggregate byte bounds. This makes the typed policy boundary independently fail-closed rather than relying only on the runner's final pre-process validation. Environment validation remains independently enforced at the policy boundary and by the runner.
