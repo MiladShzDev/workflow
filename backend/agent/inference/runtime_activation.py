@@ -411,12 +411,17 @@ class RuntimeActivationManager:
         ):
             raise RuntimeActivationError("runtime_managed_path_invalid")
         candidate = self.runtime_root.joinpath(*path.parts)
+        cursor = self.runtime_root
+        for part in path.parts:
+            cursor = cursor / part
+            if cursor.is_symlink():
+                raise RuntimeActivationError("runtime_managed_path_escape")
         try:
             resolved = candidate.resolve(strict=True)
             root = self.runtime_root.resolve(strict=True)
         except (OSError, RuntimeError) as exc:
             raise RuntimeActivationError("runtime_managed_path_missing") from exc
-        if not resolved.is_relative_to(root) or candidate.is_symlink():
+        if not resolved.is_relative_to(root):
             raise RuntimeActivationError("runtime_managed_path_escape")
         if directory and not resolved.is_dir():
             raise RuntimeActivationError("runtime_package_directory_invalid")
