@@ -165,6 +165,10 @@ def _build_debug_controller(
         raise RuntimeBatch06DebugAcceptanceError(
             "runtime_debug_runtime_id_required"
         )
+    if runtime_id != "llama.cpp-cli":
+        raise RuntimeBatch06DebugAcceptanceError(
+            "runtime_debug_primary_runtime_not_supported"
+        )
 
     # The provider consumes the exact validated public configuration. Private
     # signing material is neither accepted by the schema nor read by this tool.
