@@ -42,9 +42,9 @@ class ApplicationLifespanTests(unittest.TestCase):
             patch("main.container.close"),
         ):
             with TestClient(app):
-                self.assertIs(app.state.runtime_activation_controller, controller)
-                self.assertEqual(app.state.runtime_activation_recovery_status, "active")
-                self.assertIsNone(app.state.runtime_activation_recovery_error)
+            self.assertIs(app.state.runtime_activation_controller, controller)
+            self.assertEqual(app.state.runtime_activation_recovery_status, "active")
+            self.assertIsNone(app.state.runtime_activation_recovery_error)
 
         compose.assert_called_once_with(target=target)
         app.state.runtime_activation_controller = None
@@ -77,12 +77,12 @@ class ApplicationLifespanTests(unittest.TestCase):
             patch("main.container.close"),
         ):
             with TestClient(app):
-                self.assertIsNone(app.state.runtime_activation_controller)
-                self.assertEqual(
-                    app.state.runtime_activation_recovery_error,
-                    "release_composition_unavailable",
-                )
-                self.assertEqual(app.state.runtime_activation_recovery_status, "failed")
+            self.assertIsNone(app.state.runtime_activation_controller)
+            self.assertEqual(
+                app.state.runtime_activation_recovery_error,
+                "release_composition_unavailable",
+            )
+            self.assertEqual(app.state.runtime_activation_recovery_status, "failed")
 
         app.state.runtime_activation_recovery_error = None
         app.state.runtime_activation_recovery_status = "not_configured"
