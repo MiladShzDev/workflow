@@ -1,3 +1,30 @@
+## 2026-11-22 — UMRMP Batch 06: durable registry publication and ambiguous installer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:**
+- `ManagedRuntimeRegistry._save()` now fsyncs the application-state root directory after POSIX atomic registry replacement.
+- On post-replace directory-fsync failure, the registry checks that the visible file still equals the just-published payload, then attempts to restore the exact previous bytes (or remove a newly created registry) and fsync the directory again.
+- If that recovery cannot be confirmed, the stable error is `runtime_registry_commit_recovery_failed`.
+- The installer preserves committed package directories and ownership markers on that ambiguous-recovery error so the next explicit install can reconcile against the registry state that survived.
+
+**Source commits:**
+- Registry durability/recovery: `f2b82cf5a144b505cc2ee42e14de586a1a50f6ad`.
+- Installer preservation on ambiguous commit: `a4886e40875a0e5bf81d4880542e33caa28c9d74`.
+
+**Regression test commits:**
+- Registry fsync/restore/recovery-failure coverage: `919a71760242460eaadb9f94d53fb36560fc82cd`.
+- Installer ownership-marker preservation/reconciliation: `a9369f33c17711d78a31d063e9583168a95d6c66`.
+- Installer test import-order correction: `3837673333c791f8c934366dd93dfbfdf859b323`.
+
+**Required developer-local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_registry.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_activation.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_registry.py agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_manifest_v2_installer.py`
+- `.venv/bin/ruff check agent/inference/runtime_registry.py agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_manifest_v2_installer.py`
+- `git diff --check`
+
+**Status: PENDING.** No local pytest, compileall, Ruff or diff-check PASS is claimed for this slice. POSIX directory-fsync behavior must be validated on the developer's macOS filesystem. Windows behavior is unchanged and not validated here. This does not prove package-tree power-loss durability, arbitrary external-writer safety, or full Batch 06 acceptance.
+
+---
+
 ## 2026-11-22 — Darwin Runtime Probe resource-limit correction (LOCAL RE-VALIDATION PENDING)
 
 **Developer-reported initial validation against the previous source:**
