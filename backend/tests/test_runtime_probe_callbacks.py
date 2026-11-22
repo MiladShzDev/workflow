@@ -307,8 +307,8 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
 
     def test_policy_rejects_malformed_or_oversized_probe_arguments(self) -> None:
         invalid_arguments = (
-            ("--health\\x00invalid",),
-            ("\\ud800",),
+            ("--health\x00invalid",),
+            ("\ud800",),
             ("x" * (RuntimeProbeRunner.MAX_ARGUMENT_BYTES + 1),),
             tuple(f"--arg-{index}" for index in range(RuntimeProbeRunner.MAX_ARGUMENTS + 1)),
             ("x" * RuntimeProbeRunner.MAX_ARGUMENT_BYTES,) * 17,
