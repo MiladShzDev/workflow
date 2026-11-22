@@ -96,6 +96,18 @@
 
 **Status:** Focused validation PASS only. Not full Batch 06 or production acceptance.
 
+### ADR-100 Amendment A — Probe-policy freshness enforcement (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** The original resolver cached converted policy objects by artifact identity without carrying the verified manifest expiry. That cache could return a previously accepted policy without consulting the provider again, bypassing the provider's freshness/fail-closed decision after manifest expiry or trust-resolution failure.
+
+**Decision:** The resolver is stateless with respect to policy values and calls the trusted provider for every resolution. Only the provider may reuse its bounded verified-manifest cache, and only while that manifest remains unexpired and matches the installed record's sequence and payload digest. Missing policy or provider failure remains fail-closed.
+
+**Rationale:** Freshness and replay checks stay centralized at the signed-manifest trust boundary; no second cache can extend the lifetime of derived authorization data.
+
+**Consequences:** Removed the resolver's policy cache and added regressions for repeated provider lookup, stale-policy rejection after provider failure, and re-evaluation of missing policy. No manifest schema, candidate fingerprint, probe command, or runtime activation semantics changed.
+
+**Status:** Source and regression tests committed; developer-local pytest/compileall/Ruff rerun pending. See docs/history/VALIDATION_LOG.md.
+
 ---
 
 ## ADR-099 — Artifact-bound release-owned runtime probe callbacks (2026-11-21; SOURCE COMMITTED; VALIDATION PENDING)
@@ -4447,14 +4459,3 @@ Desktop retains the original User prompt in memory so later approved Operations 
 Activation candidate resolution reuses the consent provider's existing trust-verified catalog path and exact runtime/version identity. It does not provision trust/replay state, activate a runtime, or bypass the packaged app-bundle inference precedence established by ADR-066. Focused local validation passed (41 tests, 11 subtests, compileall and Ruff); production composition and inference routing remain separate gates.
 
 
-### ADR-100 Amendment A — Probe-policy freshness enforcement (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
-
-**Context:** The original resolver cached converted policy objects by artifact identity without carrying the verified manifest expiry. That cache could return a previously accepted policy without consulting the provider again, bypassing the provider's freshness/fail-closed decision after manifest expiry or trust-resolution failure.
-
-**Decision:** The resolver is stateless with respect to policy values and calls the trusted provider for every resolution. Only the provider may reuse its bounded verified-manifest cache, and only while that manifest remains unexpired and matches the installed record's sequence and payload digest. Missing policy or provider failure remains fail-closed.
-
-**Rationale:** Freshness and replay checks stay centralized at the signed-manifest trust boundary; no second cache can extend the lifetime of derived authorization data.
-
-**Consequences:** Removed the resolver's policy cache and added regressions for repeated provider lookup, stale-policy rejection after provider failure, and re-evaluation of missing policy. No manifest schema, candidate fingerprint, probe command, or runtime activation semantics changed.
-
-**Status:** Source and regression tests committed; developer-local pytest/compileall/Ruff rerun pending. See docs/history/VALIDATION_LOG.md.
