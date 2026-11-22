@@ -1,4 +1,4 @@
-The Debug acceptance script now explicitly bootstraps the Backend package import path for direct path-based invocation, with a subprocess regression from an unrelated working directory. Post-fix local validation passed (35 targeted tests; compileall, Ruff and `git diff --check` clean). Real signed-artifact acceptance remains pending. Batch 06 remains OPEN.
+The Debug acceptance script bootstraps the Backend package import path for direct path-based invocation; its focused suite passed locally (35 tests; compileall, Ruff and `git diff --check` clean). A follow-up security correction now reuses the exact parsed-and-validated Development config bytes for controller composition and fresh-process recovery (source/test commits `0a818003c260dd5e22c1ca5f56037bd860d72716`, `394666a27a201e426e0da9c5086ef78c01aaca2e`). Validation of that latest correction and real signed-artifact lifecycle acceptance remain pending. Batch 06 remains OPEN.
 
 ## 2026-11-22 — UMRMP Batch 06 Debug acceptance scope (ADR-106)
 
