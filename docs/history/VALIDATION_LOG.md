@@ -1,3 +1,16 @@
+## 2026-11-22 — Batch 06 activation rollback fsync-count regression correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Developer-reported combined Registry/Activation run: **44 passed, 1 failed, 11 subtests passed**. The failing test expected four runtime-directory fsync attempts after an injected pointer-directory fsync failure; actual count was three. The same run's targeted compileall completed and Ruff returned `All checks passed!`.
+- Inspection of the committed activation and Registry implementations shows the Registry reconciliation is idempotent in this scenario: the previous v1 Registry state is already active, and `synchronize_active` correctly skips an unnecessary disk write. The three runtime-directory fsync attempts are backup publication, failed v2 pointer publication, and restoration of the v1 pointer.
+- Corrected the stale test comment and expected count from four to three. No production code or durability behavior was weakened.
+- Required rerun from backend/:
+  - .venv/bin/pytest -q tests/test_runtime_registry.py tests/test_runtime_activation.py
+  - .venv/bin/python -m compileall -q agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation.py
+  - .venv/bin/ruff check agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation.py
+- Post-correction pytest status is **PENDING developer rerun**. The previous failure is not counted as a pass.
+
+---
+
 ## 2026-11-22 — Batch 06 Registry synchronization fixture syntax correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Developer-reported validation of the combined Registry/Activation suite exposed a Python SyntaxError in tests/test_runtime_registry.py:201: literal \\n escape sequences had been committed inside a multiline _record(...) call.
