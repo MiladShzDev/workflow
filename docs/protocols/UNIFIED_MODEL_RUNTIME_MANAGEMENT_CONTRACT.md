@@ -1,3 +1,11 @@
+## Batch 06 — Runtime Probe runner timeout boundary
+
+`RuntimeProbeRunner.run()` validates timeout values at the execution boundary: values must be numeric, convertible to a finite float, and within the runner's supported minimum/maximum. Conversion overflow/value failures and NaN/infinity are normalized to `RuntimeProbeExecutionError("runtime_probe_timeout_invalid")`; the normalized value is used for platform dispatch and all execution/CPU timeout calculations. The policy object performs its own earlier validation, while the runner retains this independent final boundary check for direct callers.
+
+Developer-reported focused macOS validation: `tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — 14 passed, 5 skipped, 4 subtests passed; targeted compileall and Ruff passed. The skipped tests are not Windows-native acceptance. Batch 06 remains OPEN; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Batch 06 — atomic Registry publication for activation closures (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Activation and pointer recovery now reconcile the complete selected dependency closure through one Managed Runtime Registry publication. The Registry validates exact immutable installed-record metadata and updates all affected active flags in one atomic replacement; it no longer performs a sequence of per-record writes for the activation closure. Recovery with no trusted pointer clears all active flags in one publication. The active pointer remains the durable activation commit point: if the process stops after pointer publication but before Registry publication, startup recovery derives the Registry state from that pointer.
