@@ -1,3 +1,13 @@
+## 2026-11-21 — UMRMP Batch 06: preclaimed runtime staging ownership recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Installer now writes and fsyncs an exclusive ownership sidecar before creating each cryptographically unique private staging directory. Explicit-install recovery handles both marked abandoned directories and marker-only claims left by interruption before directory creation.
+- Unknown/unmarked entries, malformed markers, symlinks and unrelated data remain preserved. Added simulated process-crash and ordinary mkdir-failure regressions.
+- Source commit: `edace0563a3da18e56b4e6fb27e9b8b30bc4400e`; test commits: `0e46cb98439512c8e485aec98ff96ae139e71fdb`, `f390d3a756bf43a77c5bb13a44897405ee980cce`.
+- Focused local pytest, targeted compileall and Ruff are pending developer execution. Exact commands: `docs/history/VALIDATION_LOG.md`.
+- This closes the previous staging-directory/ownership-marker process-crash interval in source only. Power-loss durability, arbitrary external writers, managed inference routing, signed release policy/provisioning and packaged production acceptance remain open. Batch 06 is not complete.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: installer publication reconciliation (FOCUSED LOCAL VALIDATION PASS)
 
 - User-reported validation against the corrected installer recovery tests: **92 passed, 15 subtests passed in 1.90s**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!**.
