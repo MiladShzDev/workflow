@@ -139,7 +139,7 @@ Batch 06 owns the transition from a verified inactive ManagedRuntimeRegistry dep
 
 - Canonical active pointer remains `runtimes/active-runtime.json`, schema version 1, compatible with the existing inference-time RuntimeRegistry resolver.
 - Before pointer replacement, the manager atomically writes `runtimes/active-runtime.previous.json` with the complete previous pointer document (or `null` when no prior activation exists).
-- Both files are private, same-directory atomic JSON writes with file and directory fsync on POSIX.
+- Both files are private, same-directory atomic JSON writes with file and directory fsync on POSIX. Deactivation also fsyncs the runtime directory after removing `active-runtime.json`, so the absence of the pointer is persisted before recovery reports a terminal deactivated state. A directory-fsync failure is surfaced as `runtime_activation_state_write_failed`; recovery then reconciles registry flags to inactive and fails closed.
 - Pointer replacement is the activation commit point. Registry active flags are reconciled immediately afterward. A registry-sync failure restores the previous pointer and attempts to restore registry flags.
 - Installed version directories are immutable and are never deleted by activation, rollback or recovery.
 
