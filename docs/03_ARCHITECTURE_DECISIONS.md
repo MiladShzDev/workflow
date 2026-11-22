@@ -1,4 +1,4 @@
-## ADR-102 — Durable managed-runtime registry publication and ambiguous commit recovery (2026-11-22; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-102 — Durable managed-runtime registry publication and ambiguous commit recovery (2026-11-22; FOCUSED LOCAL VALIDATION PASS — macOS)
 
 **Context:** The managed-runtime registry writes and fsyncs a temporary JSON file, then atomically replaces `managed-runtimes.json`. It did not fsync the application-state directory after replacement. A successful file fsync therefore did not establish persistence of the directory entry across a crash. More importantly, if a new directory-fsync step failed after replacement, the installer could treat registration as failed and delete package directories even though the visible registry might already reference them.
 
@@ -14,9 +14,30 @@
 
 **Consequences:** `ManagedRuntimeRegistry._save()` now performs POSIX parent-directory fsync and attempts to restore the exact prior registry state on a post-replace fsync failure. If that recovery cannot be confirmed, the installer preserves committed directories and markers for later bounded reconciliation. Registry schema, record identity, activation pointer semantics, release policy, and ADR-066 inference precedence are unchanged.
 
-**Validation:** Source and regression tests are committed on `main`. Developer-local pytest, compileall and Ruff for registry, installer and activation regression suites are pending. Exact commands and evidence will be recorded in `docs/history/VALIDATION_LOG.md`. Windows-native and filesystem-specific power-loss acceptance are not established.
+**Validation:** Developer-reported local macOS validation passed: 59 pytest tests and 11 subtests; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`; `git diff --check` was clean. Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`. Windows-native and filesystem-specific power-loss acceptance are not established.
 
-**Status:** Source committed; focused local validation pending. This is a POSIX registry-publication hardening slice, not full filesystem power-loss durability or Batch 06 acceptance.
+**Status:** Focused local validation PASS on macOS. This is a POSIX registry-publication hardening slice, not full filesystem power-loss durability or Batch 06 acceptance.
+
+---
+
+## ADR-103 — POSIX runtime package-tree durability before publication (2026-11-22; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** ADR-102 makes the registry directory entry durable on POSIX, but that alone does not ensure the extracted package files and the final version-directory rename have been flushed before the registry begins referencing them. A power loss could otherwise leave a durable registry record pointing at package content or a directory entry that was not durably published.
+
+**Decision:**
+1. Before publishing a newly extracted package, re-walk its private staging tree without following links. Require directories to remain directories and files to remain regular single-link files; reject unexpected filesystem nodes.
+2. On POSIX, fsync every regular file, then fsync directories bottom-up so package contents and nested directory entries are flushed before rename.
+3. After staging-to-final `os.replace`, fsync both the staging parent (source-name removal) and managed runtime root (final-name publication) before registry publication.
+4. If either parent-directory fsync fails after rename, preserve the final directory and its ownership marker, clear it from eager cleanup, and raise `runtime_package_publication_sync_failed`. The next explicit install reconciles the marker against the registry.
+5. Windows behavior remains unchanged in this slice; no Windows package-tree or directory durability guarantee is claimed. This decision does not claim universal power-loss durability or protection against non-cooperating external writers.
+
+**Rationale:** The package tree is the immutable payload referenced by the registry. Flushing files and directory entries before the registry transaction reduces the risk of a durable inventory pointing to content that was only present in volatile filesystem state. Retaining ownership evidence after an ambiguous rename commit avoids destructive cleanup.
+
+**Consequences:** `RuntimeManifestV2Installer` now flushes extracted regular files and directories before POSIX publication, then flushes both sides of the rename. Post-rename sync failure is recoverable through the existing bounded explicit-install publication reconciliation. Install latency and filesystem I/O increase in proportion to package tree size; Windows behavior and packaged acceptance remain open.
+
+**Validation:** Source and regression tests are committed on `main`. Developer-local installer, registry and activation pytest, targeted compileall, Ruff and `git diff --check` are pending. Exact commands are recorded in `docs/history/VALIDATION_LOG.md`.
+
+**Status:** Source committed; focused local validation pending. This is POSIX package-tree publication hardening, not full Batch 06 acceptance.
 
 ---
 
