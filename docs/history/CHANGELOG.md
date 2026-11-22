@@ -1,3 +1,10 @@
+## 2026-11-22 — Batch 06: atomic activation-closure Registry synchronization (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added `ManagedRuntimeRegistry.synchronize_active` to validate exact installed records and publish all affected active flags with one atomic inventory replacement.
+- Activation and recovery now use this batch operation rather than per-record Registry writes. Added focused Registry and activation integration regressions.
+- Local pytest, compileall and Ruff validation are pending; exact commands and source commit series are in `docs/history/VALIDATION_LOG.md`.
+- This does not combine active-pointer and Registry files into one atomic transaction or close Batch 06.
+
 ## 2026-11-22 — Validate activation process-crash recovery regressions
 
 - Developer-reported local macOS validation for `backend/tests/test_runtime_activation.py`: **22 passed in 0.30s**.
