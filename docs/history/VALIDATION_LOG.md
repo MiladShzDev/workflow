@@ -1,4 +1,4 @@
-## 2026-11-21 — Batch 06 durable active-pointer deactivation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — Batch 06 durable active-pointer deactivation (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** `RuntimeActivationManager` now fsyncs the runtime directory after removing an existing `active-runtime.json` pointer during deactivation/recovery. The same directory-fsync helper is used after atomic pointer writes. POSIX regression tests cover successful directory fsync and fail-closed handling when directory fsync raises. Windows directory-fsync semantics are unchanged and are not claimed by this slice.
 
@@ -9,7 +9,12 @@
 - `.venv/bin/python -m compileall -q agent/inference/runtime_activation.py tests/test_runtime_activation.py`
 - `.venv/bin/ruff check agent/inference/runtime_activation.py tests/test_runtime_activation.py`
 
-**Status: PENDING developer-local execution.** This change strengthens POSIX persistence of the deactivated pointer state; it does not establish whole-filesystem power-loss durability, protect arbitrary external writers, validate Windows-native behavior, or complete Batch 06 / packaged production acceptance.
+**Developer-reported local validation (2026-11-21):**
+- Focused pytest: **45 passed, 4 subtests passed in 0.81s**.
+- Targeted compileall: completed without reported errors.
+- Targeted Ruff: **PASS — `All checks passed!`**.
+
+**Status: FOCUSED LOCAL VALIDATION PASS.** This validates the listed activation/controller/composition/API regression suites and the targeted activation source/test compile and lint scope on the developer's local macOS environment. It does not establish whole-filesystem power-loss durability, protect arbitrary external writers, validate Windows-native behavior, or complete Batch 06 / packaged production acceptance.
 
 ---
 ## 2026-11-21 — Batch 06 preclaimed runtime staging ownership recovery (FOCUSED LOCAL VALIDATION PASS)
