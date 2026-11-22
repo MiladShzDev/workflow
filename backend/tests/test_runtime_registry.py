@@ -196,6 +196,86 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
         self.assertFalse(result.active)
         self.assertEqual(len(self.registry.list()), 1)
 
+    def test_synchronize_active_publishes_dependency_closure_in_one_inventory_write(self):
+        previous_root = self._record(active=True)
+        selected_root = self._record(version="1.3.0", package_sha256="d" * 64)
+        previous_dependency = self._record(
+            runtime_id="runtime.dependency",
+            version="1.0.0",
+            package_directory="runtime.dependency/1.0.0",
+            package_sha256="e" * 64,
+            active=True,
+        )
+        selected_dependency = self._record(
+            runtime_id="runtime.dependency",
+            version="2.0.0",
+            package_directory="runtime.dependency/2.0.0",
+            package_sha256="f" * 64,
+        )
+        self.registry.register_many([
+            previous_root,
+            selected_root,
+            previous_dependency,
+            selected_dependency,
+        ])
+
+        save = self.registry._save
+        with patch.object(self.registry, "_save", wraps=save) as save_registry:
+            result = self.registry.synchronize_active(
+                [selected_dependency, selected_root]
+            )
+
+        save_registry.assert_called_once()
+        self.assertEqual(len(result), 4)
+        self.assertTrue(
+            self.registry.get("llama.cpp-cli", "1.3.0", self.target).active
+        )
+        self.assertFalse(
+            self.registry.get("llama.cpp-cli", "1.2.3", self.target).active
+        )
+        self.assertTrue(
+            self.registry.get("runtime.dependency", "2.0.0", self.target).active
+        )
+        self.assertFalse(
+            self.registry.get("runtime.dependency", "1.0.0", self.target).active
+        )
+
+    def test_synchronize_active_rejects_missing_or_drifted_records_without_write(self):
+        self.registry.register(self.record)
+        missing = self._record(version="9.9.9")
+        drifted = self._record(package_sha256="d" * 64)
+
+        with patch.object(self.registry, "_save") as save_registry:
+            with self.assertRaisesRegex(KeyError, "runtime_not_registered"):
+                self.registry.synchronize_active([missing])
+            with self.assertRaisesRegex(
+                ManagedRuntimeRegistryError,
+                "runtime_record_conflict",
+            ):
+                self.registry.synchronize_active([drifted])
+
+        save_registry.assert_not_called()
+        self.assertEqual(self.registry.list(), [self.record])
+
+    def test_synchronize_active_clear_all_deactivates_inventory_in_one_write(self):
+        first = self._record(active=True)
+        second = self._record(
+            runtime_id="runtime.dependency",
+            version="2.0.0",
+            package_directory="runtime.dependency/2.0.0",
+            package_sha256="d" * 64,
+            active=True,
+        )
+        self.registry.register_many([first, second])
+
+        save = self.registry._save
+        with patch.object(self.registry, "_save", wraps=save) as save_registry:
+            result = self.registry.synchronize_active((), clear_all=True)
+
+        save_registry.assert_called_once()
+        self.assertTrue(all(not record.active for record in result))
+        self.assertEqual(len(self.registry.list()), 2)
+
     def test_activation_requires_an_existing_record(self):
         with self.assertRaisesRegex(KeyError, "runtime_not_registered"):
             self.registry.set_active("llama.cpp-cli", "9.9.9", self.target, True)
