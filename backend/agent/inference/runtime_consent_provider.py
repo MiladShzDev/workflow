@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import threading
 from datetime import UTC, datetime
 
@@ -306,13 +307,35 @@ class RuntimeConsentCandidateProvider:
 
         with self._lock:
             try:
-                _manifest, target, resolution, storage = self._load_trusted_catalog()
+                storage = ManagedInferenceStorage.from_environment()
                 if storage.model_root.is_symlink() or not storage.model_root.is_dir():
                     raise RuntimeConsentCandidateProviderError("model_store_unavailable")
                 model_inspector = ModelRuntimeInspector(
                     ModelInspector([storage.model_root])
                 )
                 inspected = model_inspector.inspect(model_path, task=requested_task)
+                try:
+                    _manifest, target, resolution, _trusted_storage = self._load_trusted_catalog()
+                except Exception as exc:
+                    code = str(exc)
+                    reason_code = (
+                        code.upper()
+                        if re.fullmatch(r"[a-z0-9_]{1,96}", code)
+                        else "TRUSTED_RUNTIME_CATALOG_UNAVAILABLE"
+                    )
+                    return {
+                        "model": {
+                            "format": inspected.inspection.format.value,
+                            "architecture": inspected.metadata_architecture,
+                            "task": requested_task.value,
+                            "reason_code": inspected.reason_code,
+                            "requirements_complete": inspected.requirements_complete,
+                        },
+                        "compatibility": "catalog_unavailable",
+                        "reason_code": reason_code,
+                        "candidates": [],
+                        "installable": False,
+                    }
                 profiles = []
                 candidate_by_profile = {}
                 for candidate in resolution.candidates:
