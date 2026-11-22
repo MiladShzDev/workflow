@@ -1012,3 +1012,6 @@ Windows validation is not blocked on this assistant's environment: the existing 
 ## 2026-11-22 — Batch 06 release-input preflight harness
 
 Source and regression tests for a read-only macOS packaged release-input preflight are committed on `main`. It checks the app-bundled trust config, existing replay checkpoint, signed manifest, exact host target, review metadata and signed probe policy closure. It does not provision trust/replay state, install or execute a Runtime, or claim inference readiness. macOS hard memory isolation remains unsupported and ADR-066 inference separation is preserved. Local pytest/compileall/Ruff are pending; no validation PASS is claimed. Batch 06 remains OPEN. See `docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+**Latest Batch 06 implementation commit:** `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`. The release-input preflight and regression tests are source-committed; local validation is still pending. No production trust, replay checkpoint, signed manifest, Runtime artifact or inference acceptance is claimed. Batch 06 remains OPEN.
