@@ -1,4 +1,4 @@
-The Debug acceptance script bootstraps the Backend package import path for direct path-based invocation; its focused suite passed locally (35 tests; compileall, Ruff and `git diff --check` clean). A follow-up security correction now reuses the exact parsed-and-validated Development config bytes for controller composition and fresh-process recovery (source/test commits `0a818003c260dd5e22c1ca5f56037bd860d72716`, `394666a27a201e426e0da9c5086ef78c01aaca2e`). Validation of that latest correction and real signed-artifact lifecycle acceptance remain pending. Batch 06 remains OPEN.
+The Debug acceptance script bootstraps the Backend package import path for direct path-based invocation. The validated-config snapshot correction has developer-reported local validation PASS: 35 focused tests passed (0.76s), compileall completed without reported errors, Ruff passed and `git diff --check` was clean. Source/test commits `0a818003c260dd5e22c1ca5f56037bd860d72716` and `394666a27a201e426e0da9c5086ef78c01aaca2e`. Real signed-artifact lifecycle acceptance remains pending. Batch 06 remains OPEN.
 
 ## 2026-11-22 — UMRMP Batch 06 Debug acceptance scope (ADR-106)
 
