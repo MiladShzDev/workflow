@@ -65,6 +65,23 @@ def build_manifest_draft(args: argparse.Namespace) -> bytes:
             "provenance_url": args.provenance_url,
         }],
     }
+    model_formats = tuple(getattr(args, "model_format", ()) or ())
+    model_architectures = tuple(getattr(args, "model_architecture", ()) or ())
+    model_tasks = tuple(getattr(args, "model_task", ()) or ())
+    if any((model_formats, model_architectures, model_tasks)):
+        if not all((model_formats, model_architectures, model_tasks)):
+            raise ValueError("model_compatibility_profile_requires_format_architecture_and_task")
+        model_capabilities = sorted({
+            *(f"model.format.{value}" for value in model_formats),
+            *(f"model.task.{value}" for value in model_tasks),
+        })
+        manifest["packages"][0]["model_compatibility"] = {
+            "formats": list(model_formats),
+            "architectures": list(model_architectures),
+            "tasks": list(model_tasks),
+            "capabilities": model_capabilities,
+        }
+
     payload = json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     RuntimeManifestContract.from_json_bytes(payload, allowed_hosts=hosts)
     if not manifest["packages"][0]["license_id"]:
@@ -90,6 +107,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--minimum-ram-bytes", type=int, required=True)
     parser.add_argument("--rollback-reserve-bytes", type=int, default=0)
     parser.add_argument("--required-capability", action="append", default=[])
+    parser.add_argument("--model-format", action="append", choices=("gguf", "safetensors", "onnx"), default=[])
+    parser.add_argument("--model-architecture", action="append", default=[])
+    parser.add_argument(
+        "--model-task",
+        action="append",
+        choices=("text_generation", "image_generation", "speech_to_text", "embeddings", "vision"),
+        default=[],
+    )
     parser.add_argument("--license-id", required=True)
     parser.add_argument("--source-url", required=True)
     parser.add_argument("--source-revision", required=True)
