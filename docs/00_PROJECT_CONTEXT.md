@@ -56,7 +56,7 @@
 
 - Runtime Manifest v2 packages may carry an optional signed `probe_policy` with bounded health/capability argument vectors, timeout and allowlisted environment.
 - Candidate fingerprints include the signed policy when present and preserve the previous fingerprint shape when absent.
-- The provider resolves policies only against exact installed artifact identity and a trust-verified dependency closure. A bounded cache reuses only an unexpired manifest with matching sequence and digest.
+- The provider resolves policies only against exact installed artifact identity and a trust-verified dependency closure. The callback resolver re-queries the provider on every health/capability resolution; only the provider may reuse its bounded, unexpired verified-manifest cache with matching sequence/digest. A regression slice correcting stale policy-object caching is source-committed and awaits local validation.
 - Activation composition now builds the probe callbacks from this signed policy path; Desktop/HTTP cannot provide command arguments or environment. Missing policy fails closed.
 - Added contract, fingerprint, provider, policy resolver and composition regression tests. User-reported local validation passed: 104 tests, 38 subtests, targeted compileall and Ruff All checks passed!; see `docs/history/VALIDATION_LOG.md`.
 - See ADR-100, UMRMP contract and `docs/history/VALIDATION_LOG.md`. Concrete signed release policy values, Windows-native validation, packaged trust/replay and real inference routing remain open; Windows supervisor source is committed but its validation is pending.
