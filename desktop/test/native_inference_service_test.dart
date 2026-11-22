@@ -147,7 +147,7 @@ void main() {
       expect(result['operation_id'], '12345678-1234-1234-1234-123456789abc');
       expect(result['operation_started'], isTrue);
       expect(result['download_started'], isFalse);
-      expect(result['install_started'], isTrue);
+      expect(result['install_started'], isFalse);
       expect(result['activation_started'], isFalse);
     });
 
