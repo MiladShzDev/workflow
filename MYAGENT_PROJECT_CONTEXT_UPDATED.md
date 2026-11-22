@@ -87,14 +87,14 @@
 
 ---
 
-## 2026-11-21 — UMRMP Batch 06: interrupted installer final-directory publication reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: interrupted installer final-directory publication reconciliation (FOCUSED LOCAL VALIDATION PASS)
 
 - Newly extracted package directories receive a private package-local marker containing the canonical inactive RuntimeRecord identity before staging-to-final rename.
 - On the next explicit install, under the established install-lock then runtime-transaction-lock order, exact registry matches retain the directory and clear the marker; marked directories with no registry identity/path reference are removed as interrupted pre-publication orphans. Conflicting references fail closed; unknown/malformed markers, symlinks and unmarked entries are preserved. The recovery scan is capped at 8,192 direct-child entries and marker files at 4 KiB.
 - Marker cleanup after atomic registry publication is best-effort and recoverable on a later explicit install. No startup sweep or active-state mutation is introduced.
 - Added crash-window regressions for interruption after rename/before registry publication, interruption after registry publication, post-commit activation, and unknown-marker preservation.
-- Source commits: c10198d48c301e5859dea2c8f433179b6d98318d, 58726743426e232716521397b3b66feeee13b41f, c49039b4cbebdccadd2bd7282ab89906d68dd02c, 0ad5660cb25e1f4f7739472e12687c62b830352b, 0d81dcc2f286ab1bf1cfb5567560e8cf18ae1bd6; test commits: 5a6304525a98508e4ffd3264cddc7878c6fc8de4, f50acf9fa2b38149598142df7c6c0f76d6f7a767, 2915cbdafe9febb12726231fd1b9236e032d117c, 9b6374ff2c2304f5a1a68a7e9e0a3744806ecab7. Focused local pytest, compileall and Ruff remain pending; see docs/history/VALIDATION_LOG.md.
-- At the time of this earlier source commit, the staging-directory/adjacent-marker creation window remained open; the newer preclaimed-staging slice above supersedes that gap and awaits local validation. Power-loss durability, external writers, managed inference routing and packaged production acceptance remain open. Batch 06 is not complete.
+- Source commits: c10198d48c301e5859dea2c8f433179b6d98318d, 58726743426e232716521397b3b66feeee13b41f, c49039b4cbebdccadd2bd7282ab89906d68dd02c, 0ad5660cb25e1f4f7739472e12687c62b830352b, 0d81dcc2f286ab1bf1cfb5567560e8cf18ae1bd6; test commits: 5a6304525a98508e4ffd3264cddc7878c6fc8de4, f50acf9fa2b38149598142df7c6c0f76d6f7a767, 2915cbdafe9febb12726231fd1b9236e032d117c, 9b6374ff2c2304f5a1a68a7e9e0a3744806ecab7. Developer-reported focused local validation for the installer/registry/activation suite passed: **92 pytest tests + 15 subtests**, targeted compileall and Ruff; see docs/history/VALIDATION_LOG.md. This is focused automated coverage, not packaged production acceptance or general power-loss acceptance.
+- At the time of this earlier source commit, the staging-directory/adjacent-marker creation window remained open; the newer preclaimed-staging slice above supersedes that gap and has its own focused local validation PASS recorded in docs/history/VALIDATION_LOG.md. Power-loss durability, external writers, managed inference routing and packaged production acceptance remain open. Batch 06 is not complete.
 
 ---
 
