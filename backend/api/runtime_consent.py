@@ -266,6 +266,12 @@ async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, reque
             checkpoint=report_progress,
             cancelled=cancel_event.is_set,
         )
+        if not installed_records or any(
+            not isinstance(getattr(item, "runtime_id", None), str)
+            or not isinstance(getattr(item, "version", None), str)
+            for item in installed_records
+        ):
+            raise RuntimeError("runtime_install_result_invalid")
         # Returning from the installer means the inactive registry publication
         # committed. A later cancellation request must not rewrite that success.
         return {
