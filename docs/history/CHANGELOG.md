@@ -1,3 +1,9 @@
+## 2026-11-22 — Validate activation process-crash recovery regressions
+
+- Developer-reported local macOS validation for `backend/tests/test_runtime_activation.py`: **22 passed in 0.30s**.
+- Targeted `compileall` completed successfully; targeted Ruff returned **`All checks passed!`**.
+- This confirms only the focused activation test module and its compile/lint checks. Packaged production acceptance and the remaining Batch 06 gates are still open. Evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-22 — Batch 06 activation recovery across process restart
 
 - Added real child-process crash regressions before active-pointer commit (after backup publication) and after active-pointer commit (before Registry synchronization).
