@@ -1018,3 +1018,6 @@ Source and regression tests for a read-only macOS packaged release-input preflig
 
 
 Preflight evidence is deliberately narrow: `release_policy_inputs_verified` does not mean packaged release acceptance. App-bundle code signature, Runtime artifact bytes, real probe execution, install/activation/rollback, macOS memory isolation and actual inference remain independent gates. Local validation is pending.
+
+
+Latest preflight source/test commits: `fdf9f1e90f20e814d4fb69f12fcb8ada5ecd56a6` and `c8a82f72ddf5828ef6c696fcd71d49aa2f39e367`. Source review is complete; developer-local pytest, compileall and Ruff remain pending. The five release/acceptance areas are not all closed; Batch 06 remains OPEN.
