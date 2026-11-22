@@ -1,3 +1,9 @@
+### Batch 06 — bounded Runtime Probe process-tree cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- POSIX supervision now terminates the process group immediately after primary-process exit, including descendants that keep inherited output pipes open; a regression test covers the case.
+- Windows Job Object supervision is source-implemented (suspended creation, assignment before resume, kill-on-close and descendant cleanup), but native Windows acceptance remains pending.
+- Targeted local pytest, compileall and Ruff rerun are pending. This does not provide aggregate process-tree quotas, an OS sandbox, release-owned signed probe policies, production trust/replay inputs, packaged lifecycle acceptance or real inference.
+
 ### Batch 06 — atomic activation-closure Registry synchronization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Runtime activation and recovery now reconcile all active flags for a selected dependency closure through one atomic Registry publication instead of multiple per-record writes.
