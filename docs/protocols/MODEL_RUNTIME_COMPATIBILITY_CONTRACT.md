@@ -94,3 +94,17 @@ Also run the adjacent regression suites:
 ```
 
 Record developer-local output before marking this batch validated.
+
+## 2026-11-22 — Signed catalog profile and Desktop handoff integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Batch 02 resolver now has a trusted profile producer for the managed Runtime v2 path:
+
+- RuntimeContractPackage.model_compatibility is an optional strict manifest field containing non-empty formats, architectures, tasks, and capabilities lists. The contract parser rejects unknown fields, duplicates, unsupported format/task IDs, invalid architecture/capability IDs, and profiles missing the corresponding model.format.* or model.task.* capability.
+- Because the profile is inside the signed manifest payload and _package_identity, changing any supported format, architecture, task, or capability changes the candidate fingerprint. Older manifests without the field retain their prior fingerprint canonicalization.
+- RuntimeConsentCandidateProvider.inspect_model_compatibility() inspects only a server-resolved path under managed model storage, requires an explicit ModelTask, builds RuntimeCapabilityProfile values only from the current trust-verified manifest, and performs exact host/format/architecture/task/capability matching.
+- POST /api/v1/native-inference/models/runtime-compatibility accepts a managed model ID and explicit task, not a client path. The candidate review endpoint can be scoped by the same model ID/task pair and returns only exact compatible signed candidates with complete review metadata.
+- The Flutter Runtime Management view selects a managed GGUF model and explicit task. It checks compatibility before enabling candidate review/approval. Download/import handoff selects the model when it can be identified; task selection remains explicit. A candidate without a signed matching profile is not installable from that model view.
+
+The initial inspector remains GGUF-only. Safetensors, ONNX, image/video adapter discovery and inference dispatch are not silently treated as supported by this change. Compatibility is a candidate-selection result, not proof of installed health or generation readiness.
+
+The new signed profile schema and integration tests are SOURCE COMMITTED; local pytest, compileall, Ruff, Dart format/test/analyze and git diff --check remain pending.
