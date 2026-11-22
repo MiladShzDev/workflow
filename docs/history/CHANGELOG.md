@@ -940,3 +940,5 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Local pytest, compileall, Ruff and diff validation are pending. This does not close Batch 06.
 
 - Follow-up import-order cleanup: `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`. Local validation remains pending.
+
+- Tightened the preflight evidence boundary: reports only `release_policy_inputs_verified`, explicitly discloses that app-bundle code signature, artifact bytes and actual probe execution are not checked, and rejects symlinked `Contents` resources. Source: `c6a0c63c52d8b9887081b025770784038ffd7756`; regression: `1ce36a60580e2fa5b4f2dd87107d27628e9fd79c`. Validation remains pending.
