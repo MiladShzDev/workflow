@@ -246,6 +246,44 @@ class RuntimeManifestContractTests(unittest.TestCase):
                 source_revision="main",
             )))
 
+    def test_signed_model_compatibility_profile_is_parsed_and_bound_to_package(self):
+        profile = {
+            "formats": ["gguf"],
+            "architectures": ["llama", "mistral"],
+            "tasks": ["text_generation"],
+            "capabilities": [
+                "model.format.gguf",
+                "model.task.text_generation",
+            ],
+        }
+        package = self.parse(
+            self.manifest(self.package(model_compatibility=profile))
+        ).packages[0]
+        self.assertEqual(package.model_compatibility.formats, ("gguf",))
+        self.assertEqual(package.model_compatibility.architectures, ("llama", "mistral"))
+        self.assertEqual(package.model_compatibility.tasks, ("text_generation",))
+
+    def test_signed_model_compatibility_profile_rejects_unknown_or_incomplete_claims(self):
+        valid = {
+            "formats": ["gguf"],
+            "architectures": ["llama"],
+            "tasks": ["text_generation"],
+            "capabilities": [
+                "model.format.gguf",
+                "model.task.text_generation",
+            ],
+        }
+        invalid = (
+            {**valid, "formats": ["unknown"]},
+            {**valid, "architectures": ["bad architecture"]},
+            {**valid, "tasks": ["unspecified"]},
+            {**valid, "capabilities": ["model.format.gguf"]},
+            {**valid, "extra": True},
+        )
+        for profile in invalid:
+            with self.subTest(profile=profile), self.assertRaises(RuntimeManifestContractError):
+                self.parse(self.manifest(self.package(model_compatibility=profile)))
+
     def test_signed_probe_policy_is_parsed_with_bounded_arguments_and_environment(self):
         policy = {
             "health_arguments": ["--health"],
