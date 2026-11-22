@@ -1634,3 +1634,26 @@ Required from backend/: pytest -q tests/test_runtime_probe_callbacks.py; compile
 - `.venv/bin/ruff check main.py agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_composition.py agent/inference/runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py` — **PASS**, `All checks passed!`.
 
 **Relevant correction commits:** `d52a6f6ef30528c8170b7d3c4c188b15a83b3d7a` narrows startup composition exception handling; `4dccb6892955c91fef1dd413c51d1ac3bbf6b8f7` flattens lifespan test context managers. This is developer-reported focused macOS validation, not packaged Runtime acceptance. It does not provision or validate production trust anchors, signed probe policy, replay checkpoint, Windows-native Job Objects, packaged restart/recovery, or actual inference. **Batch 06 remains OPEN.**
+
+
+## 2026-11-22 — Batch 06 Windows-native acceptance tests registered (DEFERRED — WINDOWS HOST UNAVAILABLE)
+
+**Decision:** Windows-native validation is explicitly registered for later execution by the developer on a Windows host. The current development host is macOS; no Windows PASS is claimed and no test is marked complete based on skipped tests.
+
+**Existing Windows integration suite:** `backend/tests/test_runtime_probe_windows.py` is guarded by `os.name == "nt"` and currently contains these five real-host tests:
+- `test_runs_suspended_process_after_job_assignment` — create suspended process, assign it to a Job Object, resume, and capture output.
+- `test_job_enforces_per_process_cpu_and_memory_limits` — currently verifies the Job Object limit structure/flags and configured per-process values; this is a structural check, not an adversarial resource-exhaustion measurement.
+- `test_timeout_terminates_job` — timeout terminates the supervised job.
+- `test_output_limit_terminates_job` — bounded stdout overflow terminates the job.
+- `test_primary_exit_terminates_descendants_holding_pipe_handles` — descendant process cleanup closes inherited pipe writers.
+
+**Cross-platform dispatch/structure coverage:** `backend/tests/test_runtime_probe_runner.py` additionally checks the Windows Job Object limit structure and that `RuntimeProbeRunner` dispatches to `WindowsJobProcessRunner`. These mocked/structural tests do not replace the native suite.
+
+**Developer execution checklist (run from `backend/` on Windows, with the project's supported Python and test dependencies installed):**
+1. `python -m pytest -q tests/test_runtime_probe_windows.py` — all five Windows integration tests must execute (not skip) and pass.
+2. `python -m pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_activation.py` — record pass/skip counts; POSIX-only fsync/process tests may be skipped on Windows, and skips must be listed rather than counted as passes.
+3. `python -m compileall -q agent/inference/runtime_probe_windows.py agent/inference/runtime_probe_runner.py tests/test_runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_activation.py`.
+4. `python -m ruff check agent/inference/runtime_probe_windows.py agent/inference/runtime_probe_runner.py tests/test_runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_activation.py`.
+5. Attach the exact command output, Windows edition/build, Python version/architecture, and test summary to this Validation Log. If any native test fails, keep the gate open and fix/re-run on Windows.
+
+**Status:** REGISTERED / DEFERRED. The five native tests were skipped on the available macOS host in prior runs (e.g. 14 passed, 5 skipped); that result is macOS-only evidence. Windows Job Object API/handle behavior, process-tree cleanup and Windows package/state durability remain unverified until the developer runs and records the above on Windows. Batch 06 remains OPEN.
