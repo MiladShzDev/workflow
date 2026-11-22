@@ -1,4 +1,4 @@
-The Debug acceptance CLI now bootstraps the `backend/` import root when launched directly by script path; a regression exercises this from an unrelated working directory. Post-fix local validation passed (35 targeted tests; compileall, Ruff and `git diff --check` clean). Execution against real Development trust/replay inputs and installed Runtime artifacts remains pending; Batch 06 remains OPEN.
+The Debug acceptance CLI bootstraps the `backend/` import root for direct path invocation; its focused suite passed locally (35 tests; compileall, Ruff and `git diff --check` clean). A follow-up security review removed a config-path reopen between validation and use: the exact parsed Development trust-config bytes are now reused for controller composition and fresh-process recovery (commits `0a818003c260dd5e22c1ca5f56037bd860d72716`, `394666a27a201e426e0da9c5086ef78c01aaca2e`). Validation of this latest correction is pending. Real trust/replay provisioning and installed-artifact lifecycle acceptance remain pending; Batch 06 remains OPEN.
 
 ## 2026-11-22 — UMRMP Batch 06 Debug acceptance scope (ADR-106)
 
