@@ -189,6 +189,7 @@ class RuntimeProbeDispatchTests(unittest.TestCase):
 
     def test_windows_job_runner_declares_per_process_cpu_and_memory_limits(self) -> None:
         from agent.inference.runtime_probe_windows import (
+            _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
             _JOB_OBJECT_LIMIT_PROCESS_MEMORY,
             _JOB_OBJECT_LIMIT_PROCESS_TIME,
             _ExtendedLimitInformation,
@@ -205,7 +206,7 @@ class RuntimeProbeDispatchTests(unittest.TestCase):
             limits.BasicLimitInformation.LimitFlags,
             _JOB_OBJECT_LIMIT_PROCESS_MEMORY
             | _JOB_OBJECT_LIMIT_PROCESS_TIME
-            | 0x00002000,
+            | _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
         )
         self.assertEqual(
             limits.BasicLimitInformation.PerProcessUserTimeLimit,
