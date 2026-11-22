@@ -3391,6 +3391,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       .toList(growable: false),
                   onChanged: (value) => setState(() {
                     _runtimeHandoffModelId = value;
+                    _runtimeHandoffTask = null;
                     _runtimeCompatibility = null;
                     _runtimeConsentCandidates = const [];
                   }),
