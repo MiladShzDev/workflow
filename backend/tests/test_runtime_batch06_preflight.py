@@ -93,7 +93,7 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
                 app_version="1.0.0",
             )
         owner_factory.assert_called_once_with(
-            self.state_root,
+            self.state_root.resolve(strict=True),
             trust_domain="fixture-trust-domain",
         )
         return result
