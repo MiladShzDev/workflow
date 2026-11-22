@@ -1,9 +1,8 @@
 ### Batch 06 — Darwin Runtime Probe resource-limit correction (SOURCE COMMITTED; LOCAL RE-VALIDATION PENDING)
 
-- Developer-reported focused tests exposed that macOS rejects the bootstrap's RLIMIT_AS update, so the probe never reached its entrypoint. The cascading failures affected exit status, environment, output cap and timeout tests; Ruff also found one local import-order issue. compileall completed without reported errors.
-- POSIX bootstrap now applies CPU-time limits on Darwin and address-space limits only on non-Darwin POSIX. Regression assertions reflect this platform distinction. Windows Job Object enforcement is unchanged.
-- **No hard per-process memory cap is implemented for macOS in this slice.** This is a remaining platform gap, not an accepted resource-isolation guarantee. See ADR-101 and docs/history/VALIDATION_LOG.md.
-- Source: 46fa1a2c3b0655af06de68779993eafcd4b6b2f0; regressions: 42a1f2e6afd03d3bc28a4df2474938a86472a877 and ea1c7b25b8129a122d36a3f964abbb228e36919d. Local re-validation is pending.
+- Developer-reported focused tests exposed that macOS rejects the bootstrap's RLIMIT_AS update, preventing probe startup. The correction applies CPU-time limits on Darwin and address-space limits only on non-Darwin POSIX; inherited lower limits are preserved. Windows Job Object enforcement is unchanged.
+- **Focused macOS local validation PASS:** 12 passed, 5 skipped in 2.56s; targeted compileall completed without reported errors; targeted Ruff returned `All checks passed!`. The five skips are not PASS evidence and Windows-native Job Object integration remains pending a Windows host.
+- **No hard per-process memory cap is implemented for macOS in this slice.** This remains an explicit platform gap. See ADR-101 and docs/history/VALIDATION_LOG.md.
 
 ### Batch 06 — per-process Runtime Probe CPU and memory ceilings (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
