@@ -1,4 +1,4 @@
-## Batch 06 — POSIX package-tree durability before registry publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Batch 06 — POSIX package-tree durability before registry publication (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 For a newly extracted package, the installer now re-walks the private staging tree without following links. On POSIX it requires regular single-link files and real directories, fsyncs every regular file, and fsyncs directories from leaves to root before publication. After the staging-to-final atomic rename, it fsyncs both the staging parent and managed runtime root before writing the registry.
 
