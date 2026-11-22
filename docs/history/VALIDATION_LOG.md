@@ -1,6 +1,6 @@
 ## 2026-11-22 — Batch 06: activation recovery after abrupt process termination (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-**Scope:** Added `test_process_crash_after_pointer_commit_is_recovered_after_restart` in `backend/tests/test_runtime_activation.py`. The test activates v1, starts a child process that commits the v2 active pointer, and terminates the child with `os._exit(73)` before Registry synchronization. The parent verifies the intentionally stale Registry state, creates a new `RuntimeActivationManager`, runs recovery and asserts that the healthy v2 pointer remains authoritative and Registry flags are reconciled.
+**Scope:** Added two process-level crash regressions in `backend/tests/test_runtime_activation.py`. `test_process_crash_after_backup_commit_keeps_previous_activation` terminates a child with `os._exit(74)` after the previous-pointer backup is published but before the new active pointer is written; a fresh manager must retain v1. `test_process_crash_after_pointer_commit_is_recovered_after_restart` terminates a child with `os._exit(73)` after v2 pointer publication but before Registry synchronization; a fresh manager must retain v2 and reconcile Registry flags.
 
 **Required developer-local validation from `backend/`:**
 - `.venv/bin/pytest -q tests/test_runtime_activation.py`
