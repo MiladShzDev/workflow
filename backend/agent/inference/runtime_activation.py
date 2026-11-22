@@ -86,7 +86,27 @@ class RuntimeActivationManager:
                 "schema_version": 1,
                 "previous": current,
             })
-            self._write_json_atomic(self.pointer_path, document)
+            try:
+                self._write_json_atomic(self.pointer_path, document)
+            except RuntimeActivationError as commit_error:
+                # os.replace() may have published the new pointer before the
+                # following directory fsync failed. Reconcile that ambiguous
+                # commit back to the previous durable pointer before returning
+                # an activation failure to the caller.
+                try:
+                    self._restore_pointer(current)
+                    self._sync_registry_from_pointer(current)
+                except Exception as rollback_error:
+                    # If pointer restoration cannot be confirmed, do not leave
+                    # registry flags advertising a possibly uncommitted runtime.
+                    try:
+                        self._sync_registry_from_pointer(None)
+                    except Exception:
+                        pass
+                    raise RuntimeActivationError(
+                        "runtime_activation_commit_recovery_failed"
+                    ) from rollback_error
+                raise commit_error
             try:
                 self._sync_registry(normalized, active=True)
             except Exception as exc:
