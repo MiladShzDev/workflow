@@ -986,3 +986,8 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Added an opt-in packaged-backend operation to provision the initial private sequence-zero replay checkpoint from the trust domain in the signed app-bundled public trust config.
 - Requires explicit confirmation, verifies app-bundle signature integrity, does not fetch manifests or modify trust roots, and refuses to overwrite existing state.
 - Tests and local validation are pending. The checked-in empty config remains fail-closed; no production trust values or checkpoint were fabricated. Batch 06 remains OPEN.
+## 2026-11-22 — ADR-066 bundled llama.cpp real-inference smoke gate
+
+- Added a packaged acceptance operation that verifies the bundled llama.cpp binary's signature, digest, size, architecture and release inventory, then performs actual GGUF text generation with an explicitly supplied local model.
+- The report records response length and digest without logging model output. The operation is independent of UMRMP trust/replay provisioning and does not change routing.
+- Local validation and real package/model execution are pending. This proves only llama.cpp text generation, not the complete four-engine/vision inference gate. Batch 06 remains OPEN.
