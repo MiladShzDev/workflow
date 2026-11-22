@@ -1,3 +1,19 @@
+## 2026-11-22 — Batch 06 Debug acceptance config snapshot binding (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Source commit: `0a818003c260dd5e22c1ca5f56037bd860d72716`; regression commit: `394666a27a201e426e0da9c5086ef78c01aaca2e`.
+- Security review found that the harness validated the external Development trust configuration, then reopened the path to populate the current process or fresh Backend child environment. A path replacement between those reads could make the verifier consume bytes other than the validated snapshot.
+- The loader now returns the exact UTF-8 config snapshot it parsed and validated; controller composition and fresh-process recovery pass those same bytes onward without reopening the path. The regression asserts the child receives the original validated bytes.
+- Required developer-local validation from `backend/`:
+  ```sh
+  .venv/bin/pytest -q tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_batch06_preflight.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py
+  .venv/bin/python -m compileall -q scripts/runtime_batch06_debug_acceptance.py scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_preflight.py
+  .venv/bin/ruff check scripts/runtime_batch06_debug_acceptance.py scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_preflight.py
+  git diff --check
+  ```
+- Local validation of this new change is pending. This source-level correction does not constitute replay provisioning, real artifact installation, live probes, activation/rollback or fresh-process operational acceptance. Batch 06 remains OPEN.
+
+---
+
 ## 2026-11-22 — Batch 06 Debug CLI import-path regression re-validation (LOCAL PASS — macOS; DEVELOPER-REPORTED)
 
 - After commits `f0d6f317b3abd91fcc137e4b8fa461b087e95448` (CLI Backend import bootstrap) and `594b52989628c7f762761267f872077d73d99fae` (direct-path subprocess regression), the developer reran from `backend/`:
