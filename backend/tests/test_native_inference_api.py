@@ -9,10 +9,71 @@ from fastapi.testclient import TestClient
 
 from agent.inference.runtime import RuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
+from api.local_client_auth import require_local_desktop_client
 from api.native_inference import router
 
 
 class NativeInferenceStatusTests(unittest.TestCase):
+    def test_model_compatibility_uses_server_owned_inventory_path_and_explicit_task(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        provider = SimpleNamespace(
+            inspect_model_compatibility=AsyncMock(return_value={
+                "model": {
+                    "format": "gguf",
+                    "architecture": "llama",
+                    "task": "text_generation",
+                    "reason_code": "MODEL_REQUIREMENTS_RESOLVED",
+                    "requirements_complete": True,
+                },
+                "compatibility": "compatible",
+                "reason_code": "COMPATIBLE_RUNTIME_CANDIDATES_FOUND",
+                "candidates": [{
+                    "runtime_id": "runtime.test",
+                    "version": "1.2.3",
+                    "installable": True,
+                }],
+                "installable": True,
+            })
+        )
+        app.state.runtime_consent_candidate_provider = provider
+        with patch(
+            "api.native_inference.list_managed_gguf_models",
+            new_callable=AsyncMock,
+            return_value={
+                "models": [{
+                    "model_id": "model.gguf",
+                    "path": "/private/managed/models/model.gguf",
+                }]
+            },
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/models/runtime-compatibility",
+                json={"model_id": "model.gguf", "task": "text_generation"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["installable"])
+        provider.inspect_model_compatibility.assert_awaited_once_with(
+            "/private/managed/models/model.gguf",
+            task="text_generation",
+        )
+
+    def test_model_compatibility_rejects_client_supplied_paths(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        response = TestClient(app).post(
+            "/api/v1/native-inference/models/runtime-compatibility",
+            json={
+                "model_id": "model.gguf",
+                "task": "text_generation",
+                "path": "/tmp/untrusted.gguf",
+            },
+        )
+        self.assertEqual(response.status_code, 422)
+
     def test_status_reports_runtime_unavailable_without_enabling_acquisition(self):
         app = FastAPI()
         app.state.native_runtime_registry = RuntimeRegistry()
