@@ -53,7 +53,8 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
 
         with (
             patch(
-                "scripts.runtime_batch06_preflight.RuntimeAcquisitionConfig.from_mapping",
+                "scripts.runtime_batch06_preflight."
+                "RuntimeAcquisitionConfig.from_mapping",
                 return_value=config,
             ),
             patch(
@@ -61,7 +62,8 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
                 return_value=owner,
             ) as owner_factory,
             patch(
-                "scripts.runtime_batch06_preflight.RuntimeManifestContract.from_json_bytes",
+                "scripts.runtime_batch06_preflight."
+                "RuntimeManifestContract.from_json_bytes",
                 return_value=object(),
             ),
             patch(
@@ -73,11 +75,13 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
                 return_value=True,
             ),
             patch(
-                "scripts.runtime_batch06_preflight.PlatformCapabilityDetector.detect_profile",
+                "scripts.runtime_batch06_preflight."
+                "PlatformCapabilityDetector.detect_profile",
                 return_value=self.target,
             ),
             patch(
-                "scripts.runtime_batch06_preflight.TrustedRuntimeCatalogResolver.resolve",
+                "scripts.runtime_batch06_preflight."
+                "TrustedRuntimeCatalogResolver.resolve",
                 return_value=resolution,
             ),
         ):
@@ -100,10 +104,22 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
         self.assertFalse(result["state_mutated"])
         self.assertEqual(result["manifest_sequence"], 12)
         self.assertEqual(result["signed_probe_policy_package_count"], 1)
-        self.assertEqual(result["app_bundle_code_signature"], "not_checked_by_this_preflight")
-        self.assertEqual(result["runtime_artifact_bytes"], "not_checked_by_this_preflight")
-        self.assertEqual(result["runtime_probe_execution"], "not_checked_by_this_preflight")
-        self.assertEqual(result["macos_hard_memory_isolation"], "not_provided_on_darwin")
+        self.assertEqual(
+            result["app_bundle_code_signature"],
+            "not_checked_by_this_preflight",
+        )
+        self.assertEqual(
+            result["runtime_artifact_bytes"],
+            "not_checked_by_this_preflight",
+        )
+        self.assertEqual(
+            result["runtime_probe_execution"],
+            "not_checked_by_this_preflight",
+        )
+        self.assertEqual(
+            result["macos_hard_memory_isolation"],
+            "not_provided_on_darwin",
+        )
         self.assertFalse(result["managed_runtime_inference_routing"])
         self.assertEqual(
             result["batch06_acceptance"],
