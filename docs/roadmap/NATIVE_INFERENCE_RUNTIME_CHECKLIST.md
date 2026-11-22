@@ -489,3 +489,14 @@ Additional local validation required:
 - [ ] Darwin hard memory isolation remains unresolved under ADR-104.
 
 Decision: ADR-105. Batch 06 remains OPEN.
+**Expanded validation matrix (all source changes remain pending local execution):**
+
+```sh
+.venv/bin/pytest -q tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py
+.venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+.venv/bin/python -m compileall -q packaged_entrypoint.py scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py agent/inference/runtime_probe_windows.py tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+.venv/bin/ruff check packaged_entrypoint.py scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py agent/inference/runtime_probe_windows.py tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+git diff --check
+```
+
+Windows-native tests skipped on macOS remain DEFERRED. In addition to this matrix, build and inspect a real signed macOS app and invoke the bundled executable's `--batch06-acceptance` mode. Full platform and inference acceptance remain OPEN.
