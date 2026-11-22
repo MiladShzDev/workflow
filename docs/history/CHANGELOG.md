@@ -1,3 +1,12 @@
+## 2026-11-22 — Batch 06 POSIX Runtime Probe descendant cleanup
+
+- POSIX probe supervision now terminates the complete process group immediately after the primary probe exits, rather than waiting for EOF from pipes that a descendant may keep open. This preserves the primary exit code and prevents a successful probe from being misclassified as a timeout.
+- Added a regression where a descendant ignores SIGTERM and retains stdout/stderr handles.
+- Source: `ec4f61d64e76df7577bba3df64711f06b01109e1`; test: `7280ef1418a60d8f41ca56380016c670c60af37f`. Local validation pending.
+- Updated the Runtime Probe contract/checklist to reflect the existing Windows Job Object process-tree supervisor and its still-pending native acceptance. No aggregate process-tree quota or OS sandbox is claimed.
+
+---
+
 ## 2026-11-22 — Batch 06 Registry/Activation regression correction (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 **Developer-reported rerun from `backend/` against main commit `fe0adbfbde0a332de45b2ba957f46013136c2306`:**
