@@ -217,5 +217,6 @@ class RuntimeBatch06DebugAcceptanceTests(unittest.TestCase):
         )
         self.assertEqual(result["recovery_result"], "active")
 
+
 if __name__ == "__main__":
     unittest.main()
