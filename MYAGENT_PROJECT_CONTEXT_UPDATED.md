@@ -21,10 +21,10 @@
 - Developer-reported pre-fix run: 44 passed, 1 failed, 11 subtests; compileall completed and Ruff passed. Post-fix developer-reported rerun passed: 45 tests, 11 subtests; targeted compileall and Ruff passed. Details: docs/history/VALIDATION_LOG.md.
 - No production behavior changed. Batch 06 remains open.
 
-## 2026-11-22 — Batch 06 Registry test syntax correction (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-22 — Batch 06 Registry test syntax correction (SOURCE COMMITTED; FOCUSED LOCAL VALIDATION RECORDED)
 
 - Fixed backend/tests/test_runtime_registry.py test fixture at line 201: literal \\n sequences were replaced with actual newlines after developer-reported SyntaxError during collection.
-- Production code is unchanged. The combined Registry/Activation pytest, compileall and Ruff commands must be rerun locally; current post-fix status is PENDING. The preceding failed run is recorded in docs/history/VALIDATION_LOG.md.
+- Production code is unchanged. Developer-reported combined Registry/Activation validation subsequently passed: 45 tests, 11 subtests, targeted compileall and Ruff. The exact evidence is recorded in docs/history/VALIDATION_LOG.md.
 - Batch 06 remains open; no new acceptance gate is claimed closed.
 
 ## 2026-11-22 — UMRMP Batch 06: atomic activation-closure Registry synchronization (SOURCE COMMITTED; VALIDATION PENDING)
