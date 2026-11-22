@@ -95,11 +95,14 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
     def test_verified_release_inputs_report_policy_and_keep_other_gates_open(self):
         result = self._run_with_release_fixtures()
 
-        self.assertEqual(result["status"], "release_inputs_verified")
+        self.assertEqual(result["status"], "release_policy_inputs_verified")
         self.assertFalse(result["runtime_acquisition_enabled"])
         self.assertFalse(result["state_mutated"])
         self.assertEqual(result["manifest_sequence"], 12)
         self.assertEqual(result["signed_probe_policy_package_count"], 1)
+        self.assertEqual(result["app_bundle_code_signature"], "not_checked_by_this_preflight")
+        self.assertEqual(result["runtime_artifact_bytes"], "not_checked_by_this_preflight")
+        self.assertEqual(result["runtime_probe_execution"], "not_checked_by_this_preflight")
         self.assertEqual(result["macos_hard_memory_isolation"], "not_provided_on_darwin")
         self.assertFalse(result["managed_runtime_inference_routing"])
         self.assertEqual(
