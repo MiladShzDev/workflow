@@ -504,6 +504,22 @@ manager.activate(
         self.assertFalse(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
         self.assertFalse(self.registry.get("llama.cpp-cli", "2.0.0", self.target).active)
 
+    def test_activation_rejects_symlinked_intermediate_package_directory(self) -> None:
+        package = self.runtime_root / self.v1.package_directory
+        original_bin = package / "bin"
+        real_bin = package / "bin-real"
+        original_bin.rename(real_bin)
+        original_bin.symlink_to(real_bin.name, target_is_directory=True)
+
+        with self.assertRaisesRegex(
+            RuntimeActivationError,
+            "runtime_managed_path_escape",
+        ):
+            self._activate(self.v1)
+
+        self.assertFalse(self.manager.pointer_path.exists())
+        self.assertFalse(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
+
     def test_recovery_deactivates_registry_when_pointer_is_symlinked(self) -> None:
         self._activate(self.v1)
         self._activate(self.v2)
