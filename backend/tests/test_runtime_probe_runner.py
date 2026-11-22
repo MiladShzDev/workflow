@@ -203,7 +203,7 @@ class RuntimeProbeRunnerTests(unittest.TestCase):
             self._run(executable, timeout=60)
 
     def test_rejects_non_finite_and_unrepresentable_timeouts(self) -> None:
-        executable = self._executable("probe", "exit 0\\n")
+        executable = self._executable("probe", "exit 0\n")
         for timeout in (float("nan"), float("inf"), float("-inf"), 10**10000):
             with self.subTest(timeout_type=type(timeout).__name__), self.assertRaisesRegex(
                 RuntimeProbeExecutionError,
