@@ -340,6 +340,92 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.assertFalse(orphan.exists())
 
     @unittest.skipIf(os.name == "nt", "directory fsync is POSIX-specific")
+    def test_package_tree_flushes_files_then_directories_bottom_up(self):
+        package_root = Path(self.temp.name) / "package"
+        nested = package_root / "bin"
+        nested.mkdir(parents=True)
+        executable = nested / "runtime"
+        executable.write_bytes(b"runtime")
+
+        events = []
+        with (
+            patch.object(
+                RuntimeManifestV2Installer,
+                "_fsync_regular_file",
+                side_effect=lambda path: events.append(("file", path)),
+            ),
+            patch.object(
+                RuntimeManifestV2Installer,
+                "_fsync_directory",
+                side_effect=lambda path: events.append(("directory", path)),
+            ),
+        ):
+            RuntimeManifestV2Installer._fsync_package_tree(package_root)
+
+        self.assertEqual(
+            events,
+            [
+                ("file", executable),
+                ("directory", nested),
+                ("directory", package_root),
+            ],
+        )
+
+    @unittest.skipIf(os.name == "nt", "directory fsync is POSIX-specific")
+    def test_package_tree_rejects_symlinked_file_before_publication(self):
+        package_root = Path(self.temp.name) / "package"
+        package_root.mkdir()
+        target = package_root / "target"
+        target.write_bytes(b"target")
+        (package_root / "link").symlink_to(target)
+
+        with self.assertRaises(OSError):
+            RuntimeManifestV2Installer._fsync_package_tree(package_root)
+
+    @unittest.skipIf(os.name == "nt", "directory fsync is POSIX-specific")
+    def test_runtime_directory_fsync_failure_preserves_owned_package_for_recovery(self):
+        real_fsync_directory = RuntimeManifestV2Installer._fsync_directory
+
+        def fail_runtime_root(path):
+            if Path(path) == self.runtime_root:
+                raise OSError("runtime directory fsync failed")
+            real_fsync_directory(path)
+
+        with (
+            patch.object(
+                RuntimeManifestV2Installer,
+                "_fsync_directory",
+                side_effect=fail_runtime_root,
+            ),
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "runtime_package_publication_sync_failed",
+            ),
+        ):
+            self.installer.install(
+                candidate=self.candidate,
+                trusted_manifest=self.manifest,
+                downloader=_Downloader(self.payload),
+            )
+
+        owned = [
+            path for path in self.runtime_root.iterdir()
+            if path.is_dir()
+            and (path / ".myagent-runtime-install-owner").is_file()
+        ]
+        self.assertEqual(len(owned), 1)
+        package_dir = owned[0]
+        self.assertTrue((package_dir / "bin" / "runtime").is_file())
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+
+        with managed_runtime_file_lock(self.state_root):
+            RuntimeManifestV2Installer._recover_abandoned_publications(
+                self.runtime_root,
+                ManagedRuntimeRegistry(self.state_root),
+            )
+        self.assertFalse(package_dir.exists())
+
+    @unittest.skipIf(os.name == "nt", "directory fsync is POSIX-specific")
     def test_ambiguous_registry_commit_preserves_owned_package_for_recovery(self):
         with (
             patch.object(
