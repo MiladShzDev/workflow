@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -221,6 +222,42 @@ class RuntimeActivationManagerTests(unittest.TestCase):
         self.assertEqual(status, "deactivated")
         self.assertFalse((self.runtime_root / "active-runtime.json").exists())
         self.assertFalse(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
+
+    @unittest.skipIf(os.name == "nt", "directory fsync is POSIX-specific")
+    def test_pointer_directory_fsync_failure_restores_previous_activation(self) -> None:
+        self._activate(self.v1)
+        real_fsync = os.fsync
+        directory_fsyncs = 0
+
+        def fail_pointer_directory_fsync(descriptor: int) -> None:
+            nonlocal directory_fsyncs
+            if stat.S_ISDIR(os.fstat(descriptor).st_mode):
+                directory_fsyncs += 1
+                if directory_fsyncs == 2:
+                    raise OSError("simulated pointer directory fsync failure")
+            real_fsync(descriptor)
+
+        with (
+            patch(
+                "agent.inference.runtime_activation.os.fsync",
+                side_effect=fail_pointer_directory_fsync,
+            ),
+            self.assertRaisesRegex(
+                RuntimeActivationError,
+                "runtime_activation_state_write_failed",
+            ),
+        ):
+            self._activate(self.v2)
+
+        self.assertEqual(directory_fsyncs, 3)
+        pointer = json.loads(self.manager.pointer_path.read_text())
+        self.assertEqual(pointer["version"], "1.0.0")
+        self.assertTrue(
+            self.registry.get("llama.cpp-cli", "1.0.0", self.target).active
+        )
+        self.assertFalse(
+            self.registry.get("llama.cpp-cli", "2.0.0", self.target).active
+        )
 
     @unittest.skipIf(os.name == "nt", "directory fsync is POSIX-specific")
     def test_deactivation_fsyncs_directory_after_removing_active_pointer(self) -> None:
