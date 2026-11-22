@@ -2,7 +2,7 @@
 
 - Installer now writes and fsyncs an exclusive ownership sidecar before creating each cryptographically unique private staging directory. Explicit-install recovery is capped at 8,192 direct children, checks exact marker size before reading, and handles both marked abandoned directories and marker-only claims left by interruption before directory creation.
 - Unknown/unmarked entries, malformed markers, symlinks and unrelated data remain preserved. Added simulated process-crash and ordinary mkdir-failure regressions.
-- Source commits: `edace0563a3da18e56b4e6fb27e9b8b30bc4400e`, bounded recovery hardening `a27d396534195e2295f787fa6e59886c8bd3d763`; test commits: `0e46cb98439512c8e485aec98ff96ae139e71fdb`, `f390d3a756bf43a77c5bb13a44897405ee980cce`, `7009e054c658df30b247fb4cfacf01b0e9833c07`, fixture correction `5bf906a59b88b8e5740ab2338fec4e3b7a9fe156`.
+- Source commits: `edace0563a3da18e56b4e6fb27e9b8b30bc4400e`, bounded recovery hardening `a27d396534195e2295f787fa6e59886c8bd3d763`; test commits: `0e46cb98439512c8e485aec98ff96ae139e71fdb`, `f390d3a756bf43a77c5bb13a44897405ee980cce`, `7009e054c658df30b247fb4cfacf01b0e9833c07`, fixture correction `5bf906a59b88b8e5740ab2338fec4e3b7a9fe156`, bounded enumeration regression `317683d7c5c3e1fe314a14e06e3accbfde4ac638`.
 - Focused local pytest, targeted compileall and Ruff are pending developer execution. Exact commands: `docs/history/VALIDATION_LOG.md`.
 - This closes the previous staging-directory/ownership-marker process-crash interval in source only. Power-loss durability, arbitrary external writers, managed inference routing, signed release policy/provisioning and packaged production acceptance remain open. Batch 06 is not complete.
 
