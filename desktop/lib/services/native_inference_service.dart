@@ -2638,8 +2638,22 @@ Fresh local AX evidence:
   }
 
   static Future<List<Map<String, dynamic>>> reviewRuntimeCandidates({
+    String? modelId,
+    String? task,
     http.Client? client,
   }) async {
+    if ((modelId == null) != (task == null) ||
+        (modelId != null && (modelId.trim().isEmpty || modelId.length > 512)) ||
+        (task != null &&
+            !const {
+              'text_generation',
+              'image_generation',
+              'speech_to_text',
+              'embeddings',
+              'vision',
+            }.contains(task))) {
+      throw ArgumentError('A valid model ID and explicit task are required together.');
+    }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
@@ -2647,6 +2661,10 @@ Fresh local AX evidence:
           .post(
             Uri.parse(
               'http://127.0.0.1:8765/api/v1/native-inference/runtime-consent/review',
+            ).replace(
+              queryParameters: modelId == null
+                  ? null
+                  : {'model_id': modelId, 'task': task!},
             ),
             headers: LocalBackendAuth.headers({
               'content-type': 'application/json',
@@ -2705,6 +2723,59 @@ Fresh local AX evidence:
         candidates.add(Map<String, dynamic>.from(raw));
       }
       return candidates;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> inspectModelRuntimeCompatibility({
+    required String modelId,
+    required String task,
+    http.Client? client,
+  }) async {
+    if (modelId.trim().isEmpty ||
+        modelId.length > 512 ||
+        !const {
+          'text_generation',
+          'image_generation',
+          'speech_to_text',
+          'embeddings',
+          'vision',
+        }.contains(task)) {
+      throw ArgumentError('A managed model ID and explicit supported task are required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/models/runtime-compatibility',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({'model_id': modelId, 'task': task}),
+          )
+          .timeout(const Duration(seconds: 30));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['model_id'] != modelId ||
+          decoded['model'] is! Map ||
+          decoded['compatibility'] is! String ||
+          decoded['reason_code'] is! String ||
+          decoded['candidates'] is! List ||
+          decoded['installable'] is! bool) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException(
+          'Model runtime compatibility unavailable: ' +
+              (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) +
+              '.',
+        );
+      }
+      return Map<String, dynamic>.from(decoded);
     } finally {
       if (ownsClient) requestClient.close();
     }
