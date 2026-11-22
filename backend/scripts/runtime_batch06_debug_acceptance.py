@@ -356,6 +356,7 @@ asyncio.run(run())
         "rollback_available": document.get("rollback_available") is True,
     }
 
+
 def recover_in_fresh_process(
     *,
     config_path: Path,
