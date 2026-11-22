@@ -1,3 +1,11 @@
+## 2026-11-22 — Batch 06 Runtime Probe runner timeout validation (FOCUSED LOCAL PASS — macOS; DEVELOPER-REPORTED)
+
+`RuntimeProbeRunner.run()` now rejects NaN/infinity and timeout values whose float conversion raises overflow/value errors, including extremely large integers. The normalized finite timeout is used consistently for platform dispatch and process/CPU timeout calculations.
+
+Developer-reported local validation from `backend/`: **14 passed, 5 skipped, 4 subtests passed in 2.99s** for `tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py`; targeted `compileall` completed without reported errors; targeted Ruff returned **All checks passed!**. Five skipped tests do not establish Windows-native acceptance. Implementation commits: `a115ed678554d5f4db9c0b8931b23c2ac07152d6`, `a018774f9f0519ad1c7ebc1e78f807a282201a13`, `e30227d81d4df6fd299c9cd66b068f3a8ed15ae0`. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-22 — Batch 06 signed Probe argument policy validation (PARTIAL PASS; Ruff rerun pending)
 
 Developer-reported callback tests passed (**18 passed, 11 subtests passed in 3.36s**) and targeted compileall completed without reported errors. Ruff found one test import-order issue, fixed in commit `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`; final Ruff confirmation is pending. This is focused macOS evidence only. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
