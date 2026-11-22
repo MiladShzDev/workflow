@@ -4,8 +4,8 @@ import base64
 import json
 import tempfile
 import unittest
-from types import SimpleNamespace
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
