@@ -381,9 +381,10 @@ These are developer-reported local results, not independently executed by the as
 - [x] Inactive installed dependency-closure publication is treated as a successful terminal operation, without claiming activation.
 - [x] Managed-model compatibility API uses server-owned inventory paths and explicit task input.
 - [x] Signed Runtime Manifest v2 compatibility profiles are validated and included in candidate fingerprints; manifest draft CLI accepts explicit profile declarations.
+- [x] Production consent filters out candidates without signed health/capability probe policies for every dependency package; manifest draft CLI can emit probe policy and rejects model profiles without probe commands.
 - [x] Model-scoped review filters to the exact signed candidate identity; Desktop candidate CTA requires installable=true.
 - [x] Flutter polls/reconnects to operation state, displays progress and cancellation, and offers a fresh review as the retry boundary.
-- [ ] Run focused Backend pytest, compileall, Ruff and git diff --check locally.
+- [ ] Run focused Backend unittest, compileall, Ruff and git diff --check locally.
 - [ ] Run focused Flutter test, Dart format verification and analyzer locally.
 - [ ] Supply a release-owned non-empty trust config, signed manifest with reviewed model compatibility profile, existing replay checkpoint and real immutable Runtime artifact.
 - [ ] Exercise a real model download/import → explicit task selection → signed candidate review → approval → operation progress/cancel → inactive install → health check/activation → real inference path.
