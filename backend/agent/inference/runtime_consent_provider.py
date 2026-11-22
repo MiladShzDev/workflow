@@ -259,11 +259,22 @@ class RuntimeConsentCandidateProvider:
         self._last_trusted_catalog = result
         return result
 
-    async def install_approved(self, decision_id: str):
-        """Consume one exact approval, reverify the signed candidate, then install it."""
-        return await asyncio.to_thread(self._install_approved, decision_id)
+    async def install_approved(
+        self,
+        decision_id: str,
+        *,
+        checkpoint=None,
+        cancelled=None,
+    ):
+        """Consume one exact approval and install it with operation-owned progress/cancellation."""
+        return await asyncio.to_thread(
+            self._install_approved,
+            decision_id,
+            checkpoint=checkpoint,
+            cancelled=cancelled,
+        )
 
-    def _install_approved(self, decision_id: str):
+    def _install_approved(self, decision_id: str, *, checkpoint=None, cancelled=None):
         from agent.inference.runtime_consent_workflow import RuntimeConsentDecisionStore
         from agent.inference.runtime_manifest_v2_installer import (
             RuntimeManifestV2Installer,
@@ -391,6 +402,8 @@ class RuntimeConsentCandidateProvider:
                     candidate=candidate,
                     trusted_manifest=trusted_manifest,
                     downloader=downloader,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
                 )
         except Exception as exc:
             raise RuntimeConsentCandidateProviderError(
