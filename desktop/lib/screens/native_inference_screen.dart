@@ -407,6 +407,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _reviewingRuntimeCandidates = true;
       _runtimeConsentError = null;
       _runtimeConsentMessage = null;
+      _runtimeConsentReviewModelId = null;
+      _runtimeConsentReviewTask = null;
       _runtimeConsentCandidates = const [];
     });
     try {
