@@ -28,14 +28,14 @@
 
 ---
 
-## 2026-11-22 — UMRMP Batch 06: per-process Runtime Probe CPU and memory ceilings (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — UMRMP Batch 06: per-process Runtime Probe CPU and platform-qualified memory ceilings (FOCUSED LOCAL VALIDATION PASS — macOS; WINDOWS-NATIVE ACCEPTANCE PENDING)
 
 - Added per-process CPU-time and memory ceilings to the existing bounded Runtime Probe runner. The CPU budget is min(30 seconds, ceil(signed probe timeout)); memory is 512 MiB per process.
 - POSIX uses a trusted standard-library bootstrap to set RLIMIT_CPU and RLIMIT_AS before execve of the validated entrypoint; it respects lower inherited hard limits and avoids preexec_fn.
 - Windows configures Job Object per-process CPU-time and committed-memory limits before resuming the suspended child.
 - Added POSIX inherited-limit and Windows limit-configuration/dispatch regressions. POSIX virtual address-space and Windows committed-memory are distinct native metrics. These are per-process ceilings, not aggregate process-tree quotas or an OS sandbox.
 - Source commits: 47a897effedd4b8f2f3b70f1072181b775e54710, 8ba81aa771edaeb5a1c903d43ec202650e7cc76b; tests: 6b509995187612f5cf44c4ffe22fd8e672af731d, 941daaa8485f74ffcd9b7da1d5326f0baf6d8284, e5908ca46f87b0635ad83a8e6f3a96d8cb8c2f2d.
-- Local pytest, targeted compileall and Ruff are pending developer execution. Exact commands: docs/history/VALIDATION_LOG.md. Batch 06 remains open.
+- Developer-reported corrected macOS validation: **12 passed, 5 skipped** across the POSIX runner and cross-platform dispatch suites; targeted compileall and Ruff passed. The five skipped tests include Windows-native integration and do not establish Windows acceptance. Darwin has no hard per-process memory cap in this slice. Exact commands: docs/history/VALIDATION_LOG.md. Batch 06 remains open.
 
 ---
 
