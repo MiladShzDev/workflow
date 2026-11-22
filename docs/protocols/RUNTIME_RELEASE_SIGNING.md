@@ -140,3 +140,19 @@ After closing and relaunching the packaged app (or after a controlled process-in
 The second command invokes the same durable recovery manager used by Backend startup, from the packaged backend executable. A fresh process is required for process-restart evidence; this command does not itself simulate power loss or forcibly terminate the packaged app. Record package build, OS version, commands, outputs, active identities and process lifecycle in the Validation Log. These commands require real release inputs and installed signed binaries; mocked unit tests are not packaged acceptance.
 
 The harness does not prove Windows-native behavior, Darwin hard memory isolation, filesystem power-loss durability, notarization/Team ID policy, or real model inference. ADR-066 bundled-engine readiness remains independent. Batch 06 remains OPEN until each target-specific gate has actual evidence.
+## Explicit initial replay-checkpoint provisioning
+
+The packaged acceptance entrypoint also provides a one-time, explicit provisioning operation. Run it only after the release/security review has approved the actual public trust configuration embedded in the signed app bundle:
+
+```sh
+'/absolute/path/to/MyAgent.app/Contents/Resources/backend/myagent-backend' \
+  --batch06-acceptance \
+  --operation provision-replay \
+  --confirm-provision-replay \
+  --app-bundle '/absolute/path/to/MyAgent.app' \
+  --app-state-root '/absolute/path/to/application-state'
+```
+
+This verifies the app-bundle code-signature integrity and parses the exact bundled trust config, then explicitly creates the private `runtime-security/runtime-manifest-replay.json` checkpoint at sequence zero for that config's trust domain. It does not fetch a manifest, accept a sequence, create a signing key, modify trust roots, or overwrite an existing checkpoint. A repeated invocation fails closed. The operation requires an existing app-state root and a non-empty valid release trust config; the checked-in `{}` resource is intentionally rejected. Code-signature integrity alone does not prove Team ID or notarization approval, which remain release-owner responsibilities.
+
+After this one-time operation, use the read-only preflight and the activation/rollback/recovery operations above. Record the exact signed app build, trust-domain identifier, provisioning output and operator approval in the release evidence. Never include private signing material in the app bundle or command line.
