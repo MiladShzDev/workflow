@@ -13,6 +13,7 @@ from agent.inference.runtime_probe_runner import (
     RuntimeProbeRunner,
 )
 from agent.inference.runtime_probe_windows import (
+    _JOB_OBJECT_LIMIT_JOB_MEMORY,
     _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
     _JOB_OBJECT_LIMIT_PROCESS_MEMORY,
     _JOB_OBJECT_LIMIT_PROCESS_TIME,
@@ -243,13 +244,15 @@ class RuntimeProbeDispatchTests(unittest.TestCase):
             limits.BasicLimitInformation.LimitFlags,
             _JOB_OBJECT_LIMIT_PROCESS_MEMORY
             | _JOB_OBJECT_LIMIT_PROCESS_TIME
-            | _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+            | _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            | _JOB_OBJECT_LIMIT_JOB_MEMORY,
         )
         self.assertEqual(
             limits.BasicLimitInformation.PerProcessUserTimeLimit,
             30_000_000,
         )
         self.assertEqual(limits.ProcessMemoryLimit, 512 * 1024 * 1024)
+        self.assertEqual(limits.JobMemoryLimit, 512 * 1024 * 1024)
 
     def test_routes_windows_execution_to_job_object_supervisor(self) -> None:
         executable = Path("/package/probe.exe")
