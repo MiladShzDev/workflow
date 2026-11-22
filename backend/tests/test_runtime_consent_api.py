@@ -3,7 +3,7 @@ import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 import time
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -99,6 +99,69 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertIn("/api/v1/native-inference/runtime-consent/operations", paths)
         self.assertIn("/api/v1/native-inference/runtime-consent/operations/{operation_id}", paths)
         self.assertIn("/api/v1/native-inference/runtime-consent/operations/{operation_id}/cancel", paths)
+
+    def test_model_specific_review_filters_candidates_by_signed_compatibility_identity(self):
+        self.provider.inspect_model_compatibility = AsyncMock(return_value={
+            "candidates": [{
+                "runtime_id": "runtime.test",
+                "version": "1.2.3",
+                "target": ["darwin", "arm64", "metal", "macos-arm64"],
+                "candidate_fingerprint": "a" * 64,
+            }],
+            "installable": True,
+            "compatibility": "compatible",
+            "reason_code": "COMPATIBLE_RUNTIME_CANDIDATES_FOUND",
+        })
+        with patch(
+            "api.native_inference.list_managed_gguf_models",
+            new_callable=AsyncMock,
+            return_value={
+                "models": [{
+                    "model_id": "model.gguf",
+                    "path": "/private/model.gguf",
+                }]
+            },
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/runtime-consent/review",
+                params={"model_id": "model.gguf", "task": "text_generation"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["candidates"]), 1)
+        self.assertEqual(
+            response.json()["candidates"][0]["candidate_fingerprint"],
+            "a" * 64,
+        )
+        self.provider.inspect_model_compatibility.assert_awaited_once_with(
+            "/private/model.gguf",
+            task="text_generation",
+        )
+
+    def test_model_specific_review_returns_no_install_cta_for_nonmatching_profile(self):
+        self.provider.inspect_model_compatibility = AsyncMock(return_value={
+            "candidates": [],
+            "installable": False,
+            "compatibility": "no_compatible_runtime",
+            "reason_code": "NO_RUNTIME_CANDIDATES",
+        })
+        with patch(
+            "api.native_inference.list_managed_gguf_models",
+            new_callable=AsyncMock,
+            return_value={
+                "models": [{
+                    "model_id": "model.gguf",
+                    "path": "/private/model.gguf",
+                }]
+            },
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/runtime-consent/review",
+                params={"model_id": "model.gguf", "task": "text_generation"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["candidates"], [])
 
     def test_review_session_expires_after_fifteen_minutes(self):
         manager = RuntimeConsentSessionManager()
