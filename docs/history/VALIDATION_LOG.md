@@ -9,6 +9,7 @@
 **Source commits:**
 - Registry durability/recovery: `f2b82cf5a144b505cc2ee42e14de586a1a50f6ad`.
 - Installer preservation on ambiguous commit: `a4886e40875a0e5bf81d4880542e33caa28c9d74`.
+- Follow-up exception-classification correction: `ab29cc14791c073617476d9deff8ee6ff9a9652b`.
 
 **Regression test commits:**
 - Registry fsync/restore/recovery-failure coverage: `919a71760242460eaadb9f94d53fb36560fc82cd`.
@@ -25,7 +26,7 @@
 
 ---
 
-## 2026-11-22 — Darwin Runtime Probe resource-limit correction (LOCAL RE-VALIDATION PENDING)
+## 2026-11-22 — Darwin Runtime Probe resource-limit correction (FOCUSED LOCAL VALIDATION PASS — macOS)
 
 **Developer-reported initial validation against the previous source:**
 - Focused pytest: **5 failed, 7 passed, 5 skipped**. The POSIX failures occurred because the bootstrap attempted to set Darwin RLIMIT_AS; the reported exception was ValueError: current limit exceeds maximum limit. The bootstrap exited before executing the probe, which caused the nonzero-exit, environment, output-limit and timeout regressions to fail as downstream symptoms.
