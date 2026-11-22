@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import (
@@ -89,6 +91,81 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ManagedRuntimeRegistryError, "runtime_record_conflict"):
             self.registry.register_many([extra, conflict])
+        self.assertEqual(self.registry.list(), [existing])
+
+    @unittest.skipIf(os.name == "nt", "directory fsync is POSIX-specific")
+    def test_directory_fsync_failure_restores_previous_registry_publication(self):
+        existing = self._record()
+        addition = self._record(
+            runtime_id="runtime.dependency",
+            version="2.0.0",
+            package_directory="runtime.dependency/2.0.0",
+            package_sha256="d" * 64,
+        )
+        self.registry.register(existing)
+
+        with (
+            patch.object(
+                ManagedRuntimeRegistry,
+                "_fsync_root_directory",
+                side_effect=[OSError("publish fsync failed"), None],
+            ),
+            self.assertRaisesRegex(
+                ManagedRuntimeRegistryError,
+                "runtime_registry_commit_failed",
+            ),
+        ):
+            self.registry.register(addition)
+
+        self.assertEqual(self.registry.list(), [existing])
+
+    @unittest.skipIf(os.name == "nt", "directory fsync is POSIX-specific")
+    def test_initial_directory_fsync_failure_removes_uncommitted_registry_file(self):
+        with (
+            patch.object(
+                ManagedRuntimeRegistry,
+                "_fsync_root_directory",
+                side_effect=[OSError("publish fsync failed"), None],
+            ),
+            self.assertRaisesRegex(
+                ManagedRuntimeRegistryError,
+                "runtime_registry_commit_failed",
+            ),
+        ):
+            self.registry.register(self.record)
+
+        self.assertFalse((self.root / self.registry.FILE_NAME).exists())
+        self.assertEqual(self.registry.list(), [])
+
+    @unittest.skipIf(os.name == "nt", "directory fsync is POSIX-specific")
+    def test_failed_registry_publication_recovery_reports_ambiguous_commit(self):
+        existing = self._record()
+        addition = self._record(
+            runtime_id="runtime.dependency",
+            version="2.0.0",
+            package_directory="runtime.dependency/2.0.0",
+            package_sha256="d" * 64,
+        )
+        self.registry.register(existing)
+
+        with (
+            patch.object(
+                ManagedRuntimeRegistry,
+                "_fsync_root_directory",
+                side_effect=[
+                    OSError("publish fsync failed"),
+                    OSError("restore fsync failed"),
+                ],
+            ),
+            self.assertRaisesRegex(
+                ManagedRuntimeRegistryError,
+                "runtime_registry_commit_recovery_failed",
+            ),
+        ):
+            self.registry.register(addition)
+
+        # The visible file is restored, but the failed directory fsync means
+        # crash durability is uncertain and callers must preserve referenced data.
         self.assertEqual(self.registry.list(), [existing])
 
     def test_multiple_versions_can_coexist_but_only_one_can_be_active(self):
