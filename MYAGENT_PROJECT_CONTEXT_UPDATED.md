@@ -13,7 +13,7 @@
 - User-reported validation against the corrected installer recovery tests: **92 passed, 15 subtests passed in 1.90s**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!**.
 - The final test-only Ruff correction combines two nested context-manager pairs in the publication crash regressions. Commit: `e0364bebad5917fddfccadc8ce0011773cda5eb4`.
 - Exact commands and scope: `docs/history/VALIDATION_LOG.md`.
-- This PASS covers the focused installer/registry/activation regression suites only. The staging-directory/adjacent-marker creation window, power-loss durability, external writers, managed inference routing and packaged production acceptance remain open. Batch 06 is not complete.
+- This PASS covers the focused installer/registry/activation regression suites only. At the time of this earlier publication-reconciliation validation, the staging-directory/adjacent-marker creation window remained open; the newer preclaimed-staging slice above supersedes that gap and awaits local validation. Power-loss durability, external writers, managed inference routing and packaged production acceptance remain open. Batch 06 is not complete.
 
 ---
 
@@ -24,7 +24,7 @@
 - Marker cleanup after atomic registry publication is best-effort and recoverable on a later explicit install. No startup sweep or active-state mutation is introduced.
 - Added crash-window regressions for interruption after rename/before registry publication, interruption after registry publication, post-commit activation, and unknown-marker preservation.
 - Source commits: c10198d48c301e5859dea2c8f433179b6d98318d, 58726743426e232716521397b3b66feeee13b41f, c49039b4cbebdccadd2bd7282ab89906d68dd02c, 0ad5660cb25e1f4f7739472e12687c62b830352b, 0d81dcc2f286ab1bf1cfb5567560e8cf18ae1bd6; test commits: 5a6304525a98508e4ffd3264cddc7878c6fc8de4, f50acf9fa2b38149598142df7c6c0f76d6f7a767, 2915cbdafe9febb12726231fd1b9236e032d117c, 9b6374ff2c2304f5a1a68a7e9e0a3744806ecab7. Focused local pytest, compileall and Ruff remain pending; see docs/history/VALIDATION_LOG.md.
-- The staging-directory/adjacent-marker creation window, power-loss durability, external writers, managed inference routing and packaged production acceptance remain open. Batch 06 is not complete.
+- At the time of this earlier source commit, the staging-directory/adjacent-marker creation window remained open; the newer preclaimed-staging slice above supersedes that gap and awaits local validation. Power-loss durability, external writers, managed inference routing and packaged production acceptance remain open. Batch 06 is not complete.
 
 ---
 
