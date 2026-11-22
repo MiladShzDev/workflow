@@ -102,6 +102,28 @@ void main() {
       expect(result.single['candidate_fingerprint'], 'c' * 64);
     });
 
+    test('scopes runtime review to the selected model and explicit task', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.url.queryParameters, {
+          'model_id': 'model.gguf',
+          'task': 'text_generation',
+        });
+        return http.Response(jsonEncode({
+          'consent_required': true,
+          'download_started': false,
+          'install_started': false,
+          'candidates': [candidate],
+        }), 200);
+      });
+      final result = await NativeInferenceService.reviewRuntimeCandidates(
+        modelId: 'model.gguf',
+        task: 'text_generation',
+        client: client,
+      );
+      expect(result.single['runtime_id'], 'runtime.test');
+    });
+
     test('rejects a review response without an installable signed candidate', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((_) async => http.Response(jsonEncode({
