@@ -1,3 +1,17 @@
+## 2026-11-21 — Batch 06 durable active-pointer deactivation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** `RuntimeActivationManager` now fsyncs the runtime directory after removing an existing `active-runtime.json` pointer during deactivation/recovery. The same directory-fsync helper is used after atomic pointer writes. POSIX regression tests cover successful directory fsync and fail-closed handling when directory fsync raises. Windows directory-fsync semantics are unchanged and are not claimed by this slice.
+
+**Source commits:** implementation `afe73b627ea43f05c3abd6a55c625b6beb8a52e1`; regression tests `13474404dff4ddaec60a9ead6797e945f1a0c3a0`; contract `22fb90ab783a81a33af708dec79e0393ba456447`.
+
+**Required developer-local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_api.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_activation.py tests/test_runtime_activation.py`
+- `.venv/bin/ruff check agent/inference/runtime_activation.py tests/test_runtime_activation.py`
+
+**Status: PENDING developer-local execution.** This change strengthens POSIX persistence of the deactivated pointer state; it does not establish whole-filesystem power-loss durability, protect arbitrary external writers, validate Windows-native behavior, or complete Batch 06 / packaged production acceptance.
+
+---
 ## 2026-11-21 — Batch 06 preclaimed runtime staging ownership recovery (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** The installer now creates and fsyncs an exclusive adjacent ownership sidecar before creating each unique private staging directory. On the next explicit install, recovery enumerates at most 8,192 direct children and removes either a valid marked directory or a valid marker-only claim left by interruption before directory creation; ownership markers are size-checked before reading. Unknown, malformed, symlinked, multiply-linked and unmarked entries remain preserved. Added regressions for simulated interruption before mkdir, ordinary mkdir failure cleanup, oversized marker preservation and the 8,192-entry recovery ceiling.
