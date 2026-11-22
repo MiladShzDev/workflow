@@ -38,6 +38,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _runtimeActivationMessage;
   Map<String, dynamic>? _runtimeInstallOperation;
   bool _runtimeInstallCancelling = false;
+  String? _runtimeHandoffModelId;
+  String _runtimeHandoffTask = 'text_generation';
+  Map<String, dynamic>? _runtimeCompatibility;
+  bool _checkingRuntimeCompatibility = false;
   final TextEditingController _repoController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
@@ -342,8 +346,46 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  Future<void> _checkRuntimeCompatibility() async {
+    final modelId = _runtimeHandoffModelId;
+    if (modelId == null || modelId.trim().isEmpty || _checkingRuntimeCompatibility) return;
+    setState(() {
+      _checkingRuntimeCompatibility = true;
+      _runtimeCompatibility = null;
+      _runtimeConsentError = null;
+      _runtimeConsentMessage = null;
+    });
+    try {
+      final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
+        modelId: modelId,
+        task: _runtimeHandoffTask,
+      );
+      if (!mounted) return;
+      setState(() {
+        _runtimeCompatibility = result;
+        _runtimeConsentMessage = result['installable'] == true
+            ? 'A signed Runtime candidate matches this model, task and host. Review its exact package before installation.'
+            : 'No installable signed Runtime candidate is verified for this model and task. Installation is disabled.';
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _runtimeConsentError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _checkingRuntimeCompatibility = false);
+    }
+  }
+
   Future<void> _reviewRuntimeCandidates() async {
     if (_reviewingRuntimeCandidates) return;
+    final modelId = _runtimeHandoffModelId;
+    if (modelId == null) {
+      setState(() => _runtimeConsentError = 'Select a downloaded GGUF model and its task before reviewing installable Runtime candidates.');
+      return;
+    }
+    if (_runtimeCompatibility?['installable'] != true) {
+      await _checkRuntimeCompatibility();
+      if (!mounted || _runtimeCompatibility?['installable'] != true) return;
+    }
     setState(() {
       _reviewingRuntimeCandidates = true;
       _runtimeConsentError = null;
@@ -351,7 +393,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeConsentCandidates = const [];
     });
     try {
-      final candidates = await NativeInferenceService.reviewRuntimeCandidates();
+      final candidates = await NativeInferenceService.reviewRuntimeCandidates(
+        modelId: modelId,
+        task: _runtimeHandoffTask,
+      );
       if (!mounted) return;
       setState(() {
         _runtimeConsentCandidates = candidates;
@@ -938,6 +983,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       });
       await _refreshManagedModels();
       await _refreshManagedLocalPackages();
+      final importedPackageId = package['package_id'];
+      final importedModels = _managedModels.where(
+        (model) => model['package_id'] == importedPackageId &&
+            model['model_id'] is String,
+      ).toList(growable: false);
+      if (mounted && importedModels.length == 1) {
+        setState(() {
+          _runtimeHandoffModelId = importedModels.single['model_id'] as String;
+          _runtimeHandoffTask = 'text_generation';
+          _runtimeCompatibility = null;
+        });
+      }
     } catch (exception) {
       if (mounted) setState(() => _localModelImportError = exception.toString());
     } finally {
@@ -1120,7 +1177,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _artifactMessage = 'Download completed and SHA-256 verified. Saved '
               '${completed['artifact_filename']} (${_humanBytes(completed['size_bytes'])}). '
               'The file is available in managed storage; a compatible verified llama.cpp runtime is still required.';
-          _runtimeGuidanceMessage = 'Downloaded GGUF artifact: ${completed['artifact_filename']}. This model path requires a compatible llama.cpp CLI runtime. Runtime compatibility is not yet resolved automatically for this artifact. The bundled engine and UMRMP-managed Runtime are separate; managed acquisition remains unavailable until release trust configuration and replay state are provisioned.';
+          _runtimeGuidanceMessage = 'Downloaded GGUF artifact: ${completed['artifact_filename']}. Select its task and verify the exact signed Runtime compatibility profile before installation. The bundled engine and UMRMP-managed Runtime are separate.';
+          _runtimeHandoffModelId = completed['artifact_filename'] is String
+              ? completed['artifact_filename'] as String
+              : null;
+          _runtimeHandoffTask = 'text_generation';
+          _runtimeCompatibility = null;
           _selectedNavigationIndex = 5;
           _downloadConsent = false;
         });
@@ -3298,13 +3360,89 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _managedModels.any(
+                    (model) => model['model_id'] == _runtimeHandoffModelId,
+                  ) ? _runtimeHandoffModelId : null,
+                  decoration: const InputDecoration(
+                    labelText: 'Downloaded GGUF model',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: _managedModels
+                      .where((model) => model['model_id'] is String)
+                      .map((model) => DropdownMenuItem<String>(
+                            value: model['model_id'] as String,
+                            child: Text(
+                              (model['model_id'] as String),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ))
+                      .toList(growable: false),
+                  onChanged: (value) => setState(() {
+                    _runtimeHandoffModelId = value;
+                    _runtimeCompatibility = null;
+                    _runtimeConsentCandidates = const [];
+                  }),
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  value: _runtimeHandoffTask,
+                  decoration: const InputDecoration(
+                    labelText: 'Model task',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'text_generation', child: Text('Text generation')),
+                    DropdownMenuItem(value: 'image_generation', child: Text('Image generation')),
+                    DropdownMenuItem(value: 'speech_to_text', child: Text('Speech to text')),
+                    DropdownMenuItem(value: 'embeddings', child: Text('Embeddings')),
+                    DropdownMenuItem(value: 'vision', child: Text('Vision')),
+                  ],
+                  onChanged: (value) => setState(() {
+                    if (value == null) return;
+                    _runtimeHandoffTask = value;
+                    _runtimeCompatibility = null;
+                    _runtimeConsentCandidates = const [];
+                  }),
+                ),
+                const SizedBox(height: 8),
+                if (_runtimeCompatibility != null) ...[
+                  Text(
+                    'Model architecture: ${(_runtimeCompatibility!['model'] as Map?)?['architecture'] ?? 'Unknown'} · Task: ${(_runtimeCompatibility!['model'] as Map?)?['task'] ?? _runtimeHandoffTask}',
+                    style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
+                  ),
+                  Text(
+                    'Compatibility: ${_runtimeCompatibility!['compatibility']} · ${_runtimeCompatibility!['reason_code']}',
+                    style: TextStyle(
+                      color: _runtimeCompatibility!['installable'] == true
+                          ? MyAgentTokens.success
+                          : MyAgentTokens.warning,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+                OutlinedButton.icon(
+                  key: const ValueKey('runtime-management-check-compatibility'),
+                  onPressed: _runtimeHandoffModelId == null || _checkingRuntimeCompatibility
+                      ? null
+                      : _checkRuntimeCompatibility,
+                  icon: _checkingRuntimeCompatibility
+                      ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.rule_folder_outlined, size: 17),
+                  label: const Text('Check model compatibility'),
+                ),
+                const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
                     FilledButton.icon(
                       key: const ValueKey('runtime-management-review-candidates'),
-                      onPressed: _reviewingRuntimeCandidates ? null : _reviewRuntimeCandidates,
+                      onPressed: _reviewingRuntimeCandidates ||
+                              _runtimeHandoffModelId == null ||
+                              _runtimeCompatibility?['installable'] != true
+                          ? null
+                          : _reviewRuntimeCandidates,
                       icon: _reviewingRuntimeCandidates
                           ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.verified_user_outlined, size: 17),
@@ -3320,7 +3458,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Candidate review is fail-closed. If release-owned trust configuration, the signed manifest, or the replay checkpoint is unavailable, MyAgent will show the unavailable reason instead of offering an unsafe download. A reviewed candidate is not proof of compatibility with a particular model.',
+                  'Candidate review is bound to the selected model, explicit task, exact host target and signed compatibility profile. If model metadata, signed capability declarations, trust configuration or replay state is unavailable, installation remains disabled.',
                   style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
                 ),
               ],
@@ -3354,7 +3492,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     LinearProgressIndicator(
                       value: ((_runtimeInstallOperation!['completed'] as int? ?? 0) /
                               (_runtimeInstallOperation!['total'] as int))
-                          .clamp(0.0, 1.0),
+                          .clamp(0.0, 1.0).toDouble(),
                     ),
                     const SizedBox(height: 4),
                     Text(
