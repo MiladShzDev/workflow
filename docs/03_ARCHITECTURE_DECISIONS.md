@@ -1,4 +1,4 @@
-## ADR-101 — Per-process CPU ceilings and platform-qualified memory limits for managed Runtime Probes (2026-11-22; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-101 — Per-process CPU ceilings and platform-qualified memory limits for managed Runtime Probes (2026-11-22; FOCUSED LOCAL VALIDATION PASS)
 
 **Context:** ADR-098 bounded wall-clock duration, output and concurrent probe count, and later added Windows process-tree cleanup. It did not constrain CPU time or memory consumption. A probe could therefore exhaust host resources before its wall-clock timeout. The first implementation attempted to apply RLIMIT_AS on all POSIX systems, but developer-reported macOS execution showed that Darwin rejects this operation before the probe starts.
 
@@ -15,9 +15,9 @@
 
 **Consequences:** The POSIX bootstrap always applies RLIMIT_CPU but adds RLIMIT_AS only when sys.platform is not darwin. Regression coverage verifies CPU inheritance on Darwin and address-space inheritance only where supported. Windows Job Object enforcement is unchanged. No inference-routing, activation semantics, manifest schema or ADR-066 trust boundary changes.
 
-**Validation:** Developer-reported focused pytest exposed five failures, all downstream of the Darwin RLIMIT_AS bootstrap failure, plus one Ruff import-order finding. Source and regression corrections are committed on main; rerun focused pytest, compileall and Ruff is pending. Windows-native enforcement still requires execution on a Windows host.
+**Validation:** Developer-reported corrected macOS local validation: `.venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **12 passed, 5 skipped in 2.56s**; targeted `compileall` completed without reported errors; targeted Ruff returned **`All checks passed!`**. The five skipped tests are not accepted as PASS and include Windows-native integration coverage, which still requires a Windows host.
 
-**Status:** Source correction committed; local re-validation pending. Hard per-process memory isolation remains incomplete on macOS. This does not establish Windows-native acceptance, an OS sandbox, aggregate process-tree quotas, packaged runtime acceptance or completion of Batch 06.
+**Status:** Focused local validation PASS on macOS for the corrected POSIX runner and cross-platform regression scope. Hard per-process memory isolation remains incomplete on macOS. This does not establish Windows-native acceptance, an OS sandbox, aggregate process-tree quotas, packaged runtime acceptance or completion of Batch 06.
 
 ---
 
