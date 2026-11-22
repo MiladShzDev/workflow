@@ -938,3 +938,5 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Explicitly reports macOS hard memory isolation as unsupported and preserves ADR-066 bundled-engine inference separation.
 - Source: `d291e809927b5fce345f628c6a9d68ee45bb3`; tests: `531384cdac231c3474e914bd8b360435579d3a06`; hardening/style follow-ups: `2b68605c35e48cc5d2433b0c9ce66dd141913d88`, `0f345eefd4c18ab1364332514c589b9eaf0d56bf`.
 - Local pytest, compileall, Ruff and diff validation are pending. This does not close Batch 06.
+
+- Follow-up import-order cleanup: `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`. Local validation remains pending.
