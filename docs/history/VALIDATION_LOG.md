@@ -1,3 +1,21 @@
+## 2026-11-22 — Batch 06 reject symlinked ancestors in Runtime Probe package paths (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Gap:** The prior callback hardening rejected symlinks in the entrypoint path relative to package_root, but only checked the final package_root itself for a symlink. Since Registry validation permits nested package_directory values, an ancestor such as runtimes/packages could be a symlink while runtimes/packages/llama-cli was not; resolution could then accept the redirected executable.
+
+**Change:** Runtime Probe callback resolution now walks every component from the canonical managed Runtime Root through both RuntimeRecord.package_directory and RuntimeRecord.entrypoint, rejecting any symlinked component before matching the executable. Added a regression with a symlinked parent of a nested package directory.
+
+**Source commit:** 006a2f42fbb403e43408824feb829b795eb42551.
+**Regression commit:** 0457e632ee53a258b14cc15838ad353b6f543761.
+
+**Required developer-local validation from backend/:**
+- .venv/bin/pytest -q tests/test_runtime_probe_callbacks.py
+- .venv/bin/python -m compileall -q agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py
+- .venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py
+
+**Status: PENDING.** The assistant did not execute local tests, compileall or Ruff. Static component checks do not eliminate concurrent path-replacement races or general external-writer interference. Windows-native acceptance, release-owned signed probe/trust inputs, packaged Runtime acceptance and real inference remain open. **Batch 06 remains OPEN.**
+
+---
+
 ## 2026-11-22 — Batch 06 reject symlinked intermediate Runtime path components (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** Runtime Activation path resolution and the independent probe-callback resolver now inspect every component between the managed Runtime Root and the entrypoint. Any symlinked package directory or intermediate entrypoint directory is rejected, even when its resolved destination remains inside the Runtime Root. This closes the gap where checking only the final file and final resolved containment could accept an internal directory symlink.
