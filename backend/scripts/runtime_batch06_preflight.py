@@ -38,8 +38,15 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def _read_bundled_config(app_bundle: Path) -> RuntimeAcquisitionConfig:
-    if app_bundle.is_symlink() or not app_bundle.is_dir():
-        raise RuntimeBatch06PreflightError("runtime_release_app_bundle_invalid")
+    try:
+        if (
+            app_bundle.is_symlink()
+            or not app_bundle.is_dir()
+            or app_bundle.resolve(strict=True) != app_bundle
+        ):
+            raise RuntimeBatch06PreflightError("runtime_release_app_bundle_invalid")
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise RuntimeBatch06PreflightError("runtime_release_app_bundle_invalid") from exc
     resources = app_bundle / "Contents" / "Resources"
     config_path = resources / "runtime-acquisition-config.json"
     if (
@@ -82,12 +89,16 @@ def verify_runtime_batch06_preflight(
     """Verify actual release inputs without provisioning or mutating replay state."""
     if not isinstance(app_version, str) or not app_version.strip():
         raise RuntimeBatch06PreflightError("runtime_release_app_version_unavailable")
-    if (
-        not app_state_root.is_absolute()
-        or app_state_root.is_symlink()
-        or not app_state_root.is_dir()
-    ):
-        raise RuntimeBatch06PreflightError("runtime_release_app_state_root_unavailable")
+    try:
+        if (
+            not app_state_root.is_absolute()
+            or app_state_root.is_symlink()
+            or not app_state_root.is_dir()
+            or app_state_root.resolve(strict=True) != app_state_root
+        ):
+            raise RuntimeBatch06PreflightError("runtime_release_app_state_root_unavailable")
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise RuntimeBatch06PreflightError("runtime_release_app_state_root_unavailable") from exc
 
     config = _read_bundled_config(app_bundle)
     replay_owner = RuntimeManifestReplayStateOwner(
@@ -148,11 +159,12 @@ def verify_runtime_batch06_preflight(
                 raise RuntimeBatch06PreflightError("runtime_release_signed_probe_policy_missing")
             policy_package_count += 1
 
-    memory_isolation = (
-        "not_provided_on_darwin"
-        if sys.platform == "darwin"
-        else "per_process_limit_configured"
-    )
+    if sys.platform == "darwin":
+        memory_isolation = "not_provided_on_darwin"
+    elif sys.platform == "win32":
+        memory_isolation = "windows_job_object_per_process_limit"
+    else:
+        memory_isolation = "unsupported_host_for_packaged_runtime_acceptance"
     return {
         "status": "release_inputs_verified",
         "runtime_acquisition_enabled": False,
