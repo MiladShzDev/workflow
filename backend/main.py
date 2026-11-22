@@ -44,7 +44,21 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Recover durable state and own the temporary Computer Use resource lifecycle."""
+    """Compose release-owned Runtime activation, recover durable state and own resources."""
+    composition_error = None
+    if getattr(_app.state, "runtime_activation_controller", None) is None:
+        try:
+            # This is a local-only operation: it requires the release trust config
+            # and an already-existing replay checkpoint, and never fetches a manifest.
+            target = _app.state.runtime_consent_candidate_provider.activation_target()
+            configure_release_runtime_activation(target=target)
+        except Exception as exc:
+            # Keep the rest of Backend available, but lifecycle APIs stay fail-closed.
+            composition_error = "release_composition_unavailable"
+            logger.warning(
+                "Managed runtime release composition unavailable (%s)",
+                type(exc).__name__,
+            )
     _app.state.runtime_activation_lifecycle_started = True
     container.start_computer_use_payload_resources()
     cleanup_task = None
@@ -60,6 +74,9 @@ async def lifespan(_app: FastAPI):
 
         # Recovery requires release-owned bounded probes; never infer CLI policy.
         await recover_runtime_activation_at_startup(_app)
+        if composition_error is not None:
+            _app.state.runtime_activation_recovery_error = composition_error
+            _app.state.runtime_activation_recovery_status = "failed"
 
         async def purge_expired_payloads() -> None:
             while True:
