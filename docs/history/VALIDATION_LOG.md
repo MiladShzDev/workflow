@@ -1501,3 +1501,16 @@ Developer-reported local macOS validation against the registry/installer/activat
 - `git diff --check` — **PASS**, no whitespace errors reported.
 
 The activation regression now accounts for four directory-fsync operations across backup publication, failed new-pointer publication, restoration of the previous pointer, and Registry synchronization. This is focused local validation on macOS; it does not establish Windows directory durability, complete package-tree/power-loss durability, arbitrary external-writer safety, packaged-runtime acceptance or full Batch 06 completion. Windows-native acceptance and other Batch 06 gaps remain open.
+
+## 2026-11-22 — Batch 06 nested Runtime Probe package-directory symlink rejection (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
+
+**Scope:** Validated the callback resolver's rejection of symlinked ancestors across nested `RuntimeRecord.package_directory` and entrypoint components, including the regression where `packages` redirects to `packages-real` while the final package directory itself is not a symlink.
+
+**Source commit:** `006a2f42fbb403e43408824feb829b795eb42551`. **Regression commit:** `0457e632ee53a258b14cc15838ad353b6f543761`.
+
+**Developer-reported local validation from `backend/` on macOS:**
+- `.venv/bin/pytest -q tests/test_runtime_probe_callbacks.py` — **PASS**, 14 passed, 2 subtests passed in 3.47s.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py` — **PASS**, command completed without reported errors.
+- `.venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py` — **PASS**, `All checks passed!`.
+
+**Evidence boundary:** This is focused callback-module validation on the developer's macOS host. It does not establish resistance to concurrent path-replacement races or external-writer interference, Windows-native acceptance, signed release probe/trust inputs, packaged Runtime acceptance, or real inference. **Batch 06 remains OPEN.**
