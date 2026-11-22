@@ -1,3 +1,14 @@
+## 2026-11-22 — Batch 06 Runtime Probe nested package-path symlink rejection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Probe callback resolution walks all components from the canonical Runtime Root through nested package_directory and entrypoint paths.
+- [x] Added regression for a symlinked ancestor of a nested package directory.
+- [ ] Run focused callback pytest, compileall and Ruff locally on macOS.
+- [ ] Validate Windows-native Job Object execution, release-owned signed probe/trust provisioning, packaged Runtime lifecycle and real inference.
+
+Source: 006a2f42fbb403e43408824feb829b795eb42551; test: 0457e632ee53a258b14cc15838ad353b6f543761. This static check does not eliminate concurrent path-replacement races or general external-writer interference. Batch 06 remains OPEN.
+
+---
+
 ## 2026-11-22 — Batch 06 reject symlinked intermediate Runtime path components (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** Runtime Activation path resolution and the independent probe-callback resolver now inspect every component between the managed Runtime Root and the entrypoint. Any symlinked package directory or intermediate entrypoint directory is rejected, even when its resolved destination remains inside the Runtime Root. This closes the gap where checking only the final file and final resolved containment could accept an internal directory symlink.
