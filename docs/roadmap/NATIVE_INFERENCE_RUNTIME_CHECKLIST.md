@@ -1,5 +1,15 @@
 ## 2026-11-22 — Signed Runtime Probe argument policy validation
 
+- [x] Callback tests after policy-boundary validation: **18 passed, 11 subtests passed in 3.36s** (developer-reported).
+- [x] Targeted compileall completed without reported errors.
+- [x] Fixed Ruff `I001` import formatting in `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`.
+- [ ] Rerun targeted Ruff to confirm formatting fix.
+- [ ] Windows-native and release/package/inference acceptance gates remain open.
+
+---
+
+## 2026-11-22 — Signed Runtime Probe argument policy validation
+
 - [x] Validate health/capability argument count, per-argument and aggregate UTF-8 byte bounds when constructing `RuntimeProbePolicy`.
 - [x] Reject NUL and invalid UTF-8 in policy argument vectors before they reach the runner.
 - [ ] Run focused callback pytest, compileall and Ruff after the implementation commits.
