@@ -2,6 +2,8 @@
 
 Batch 06 remains OPEN and will be accepted against the real developer Debug Backend, not a built Desktop Release bundle. The UMRMP contract is unchanged: Health Check, Capability Probe, Atomic Activation, Active Runtime Pointer, Rollback and Runtime Recovery. Required evidence: isolated Development Trust Domain; signed manifest, immutable real Runtime artifacts and signed probe policies; explicit sequence-zero replay checkpoint; real installed dependency-closure activation and exact rollback; fresh Backend process recovery; developer-local validation. Debug does not bypass signature, replay, hash, path, probe-policy or process-supervision checks. See [Native Inference Runtime Checklist](docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md) and ADR-106.
 
+A separate Debug harness is committed at `backend/scripts/runtime_batch06_debug_acceptance.py` with focused tests. It provisions only an explicitly confirmed sequence-zero checkpoint and uses the existing signed-catalog, activation and probe implementation; fresh-process verification enters the actual Backend lifespan. Local validation and real signed artifact execution are pending. Commands and constraints are documented in the [Native Inference Runtime Checklist](docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md).
+
 Production macOS hard memory isolation remains unsupported under ADR-104 and blocks Production security/release readiness, not Debug lifecycle acceptance. Windows-native Job Object acceptance remains a separate deferred platform task. ADR-066 inference readiness is separate from Batch 06; model/runtime integration and Text/Image/Video E2E remain Batch 08.
 
 ---
