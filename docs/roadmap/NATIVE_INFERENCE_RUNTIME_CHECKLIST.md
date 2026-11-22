@@ -1,3 +1,16 @@
+## 2026-11-22 — Runtime Probe callback focused re-validation
+
+- [x] Developer-reported macOS callback regression suite: **17 passed, 6 subtests passed in 2.64s**.
+- [x] Targeted compileall completed without reported errors.
+- [x] Targeted Ruff: **All checks passed!**
+- [ ] Windows-native Job Object acceptance.
+- [ ] Release-owned signed probe policy and production trust/replay provisioning.
+- [ ] Packaged Runtime lifecycle and real inference acceptance.
+
+This is a focused callback-suite validation only; it does not close Batch 06.
+
+---
+
 ## 2026-11-22 — Batch 06 Runtime Probe nested package-path symlink rejection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - [x] Probe callback resolution walks all components from the canonical Runtime Root through nested package_directory and entrypoint paths.
