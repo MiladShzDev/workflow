@@ -74,12 +74,12 @@ def exercise_activation_and_rollback(
             )
 
         rollback = controller.rollback()
-        activation_committed = False
         restored_status = controller.status()
         if restored_status.get("active_runtime") != previous:
             raise RuntimeBatch06AcceptanceError(
                 "runtime_acceptance_rollback_restore_mismatch"
             )
+        activation_committed = False
         return {
             "status": "runtime_activation_probe_rollback_verified",
             "runtime_id": runtime_id,
