@@ -942,3 +942,5 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Follow-up import-order cleanup: `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`. Local validation remains pending.
 
 - Tightened the preflight evidence boundary: reports only `release_policy_inputs_verified`, explicitly discloses that app-bundle code signature, artifact bytes and actual probe execution are not checked, and rejects symlinked `Contents` resources. Source: `c6a0c63c52d8b9887081b025770784038ffd7756`; regression: `1ce36a60580e2fa5b4f2dd87107d27628e9fd79c`. Validation remains pending.
+
+- Formatting follow-ups for preflight source/tests: `fdf9f1e90f20e814d4fb69f12fcb8ada5ecd56a6`, `c8a82f72ddf5828ef6c696fcd71d49aa2f39e367`. No validation PASS is claimed.
