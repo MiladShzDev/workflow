@@ -421,12 +421,14 @@ class RuntimeInstallOperationManager:
             with self._lock:
                 # Activation result wins if the updater crossed its atomic commit
                 # point before cancellation was observed.
-                if isinstance(result, dict) and result.get("status") == "installed_and_activated":
+                if isinstance(result, dict) and result.get("status") in {
+                    "installed", "installed_and_activated"
+                }:
                     operation.result = {
                         key: result[key] for key in (
                             "status", "runtime_id", "version", "candidate_fingerprint",
-                            "runtime_selected_for_inference", "download_started",
-                            "installation_enabled", "generation_enabled",
+                            "installed_packages", "runtime_selected_for_inference",
+                            "download_started", "installation_enabled", "generation_enabled",
                         ) if key in result
                     }
                     operation.status = "completed"
