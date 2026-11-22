@@ -156,3 +156,18 @@ The packaged acceptance entrypoint also provides a one-time, explicit provisioni
 This verifies the app-bundle code-signature integrity and parses the exact bundled trust config, then explicitly creates the private `runtime-security/runtime-manifest-replay.json` checkpoint at sequence zero for that config's trust domain. It does not fetch a manifest, accept a sequence, create a signing key, modify trust roots, or overwrite an existing checkpoint. A repeated invocation fails closed. The operation requires an existing app-state root and a non-empty valid release trust config; the checked-in `{}` resource is intentionally rejected. Code-signature integrity alone does not prove Team ID or notarization approval, which remain release-owner responsibilities.
 
 After this one-time operation, use the read-only preflight and the activation/rollback/recovery operations above. Record the exact signed app build, trust-domain identifier, provisioning output and operator approval in the release evidence. Never include private signing material in the app bundle or command line.
+## ADR-066 bundled llama.cpp real-model inference smoke
+
+To exercise the Native Inference engine independently from managed Runtime acquisition, run the packaged backend against an already-present GGUF model:
+
+```sh
+'/absolute/path/to/MyAgent.app/Contents/Resources/backend/myagent-backend' \
+  --batch06-acceptance \
+  --operation inference-smoke \
+  --app-bundle '/absolute/path/to/MyAgent.app' \
+  --model-path '/absolute/path/to/an-existing-compatible-model.gguf' \
+  --prompt 'Reply with the single word READY.' \
+  --max-tokens 16
+```
+
+This operation verifies the signed app bundle, then uses `BundledRuntimeVerifier` to require the exact bundled `llama-cli`, accepted bundle inventory/candidate metadata, executable SHA-256/size, nested and outer code signatures, and arm64 architecture. It then invokes the existing `GGUFInferenceService` with the supplied local model and requires a non-empty real response. The report contains response length and SHA-256, not the response text. It does not download a model, use a managed Runtime, modify inference routing, or prove Whisper, ONNX Runtime, MLC-LLM, Vision/mmproj, or all-engine readiness. A compatible local GGUF model and actual packaged engine artifacts are required; if the bundle inventory is absent or not accepted, the operation fails closed.
