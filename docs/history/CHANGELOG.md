@@ -884,3 +884,10 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Added regressions for NUL-containing arguments, invalid Unicode surrogate input and vector size/count constraints.
 - Source: `5f0e38150e28f34bd0f208f80eff468a0837af46`, `07f9b6179468d1ab364ae37a589203000b888d33`; tests: `702856bae6872bc4aaa80fe91360027a1e539a03`, `7a2386b0822ef7f4e3609f891070927ccbe7bf5a`, `42515a00cb8118d0528302b86b80ecb22dc184f8`; Ruff correction: `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`.
 - Developer-reported focused macOS validation: 18 passed, 11 subtests passed; targeted compileall passed; targeted Ruff passed. This does not close Windows-native, release provisioning, packaged Runtime or real inference acceptance. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-22 — Batch 06 RuntimeProbePolicy timeout validation hardening
+
+- Direct `RuntimeProbePolicy` construction now rejects NaN and infinite timeout values and maps unrepresentably large numeric values to `RuntimeProbePolicyError` rather than exposing a raw conversion exception.
+- Added a regression covering NaN, positive infinity, negative infinity and a very large integer timeout.
+- Source: `7a19fc8f66908e2a549cd101d7db1a61f11e0fca`; test: `dd4bb2ca8396379441247daabe9da8a7d2381930`.
+- Developer-reported focused macOS validation: 19 passed, 15 subtests passed; targeted compileall completed without reported errors; targeted Ruff passed. Windows-native, release provisioning, packaged Runtime and real inference acceptance remain open. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
