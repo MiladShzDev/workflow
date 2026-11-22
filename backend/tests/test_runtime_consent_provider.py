@@ -351,7 +351,15 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 resolver_type.return_value.resolve.return_value.candidates = (candidate,)
                 installer_type.return_value.install.return_value = installed
 
-                result = asyncio.run(provider.install_approved("a" * 32))
+                progress = lambda _event: None
+                cancellation = lambda: False
+                result = asyncio.run(
+                    provider.install_approved(
+                        "a" * 32,
+                        checkpoint=progress,
+                        cancelled=cancellation,
+                    )
+                )
 
             self.assertEqual(result, installed)
             store.consume_approval.assert_called_once_with(
@@ -367,6 +375,14 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             self.assertEqual(
                 installer_type.return_value.install.call_args.kwargs["trusted_manifest"],
                 manifest,
+            )
+            self.assertIs(
+                installer_type.return_value.install.call_args.kwargs["checkpoint"],
+                progress,
+            )
+            self.assertIs(
+                installer_type.return_value.install.call_args.kwargs["cancelled"],
+                cancellation,
             )
 
     def test_install_rejects_invalid_approval_id_before_loading_release_config(self):
