@@ -183,8 +183,9 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 202)
         body = response.json()
         self.assertEqual(body["status"], "installing")
-        self.assertTrue(body["download_started"])
-        self.assertTrue(body["install_started"])
+        self.assertTrue(body["operation_started"])
+        self.assertFalse(body["download_started"])
+        self.assertFalse(body["install_started"])
         self.assertFalse(body["activation_started"])
         operation_id = body["operation_id"]
         self.assertRegex(operation_id, r"^[0-9a-f-]{36}$")
