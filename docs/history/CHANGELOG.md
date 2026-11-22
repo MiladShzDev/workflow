@@ -1080,7 +1080,7 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 ## 2026-11-22 — UMRMP Batch 07/08 Integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Connected candidate-bound approval to a durable RuntimeInstallOperationManager API with operation ID, latest/by-ID status, progress and cancellation.
-- Added explicit model compatibility API and signed Manifest v2 model_compatibility profiles bound into candidate fingerprints.
+- Added explicit model compatibility API and signed Manifest v2 model_compatibility profiles bound into candidate fingerprints. Installable candidates also require signed health/capability probes across the full dependency closure; manifest draft tooling accepts explicit probe declarations.
 - Bound model-specific candidate review to managed model ID, explicit task and exact signed candidate identity.
 - Added Flutter model compatibility selection/gating and runtime install progress/recovery/cancellation UI.
 - Added focused Backend and Desktop regression tests. Local execution remains pending; no PASS is claimed.
