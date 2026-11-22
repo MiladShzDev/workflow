@@ -1002,7 +1002,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffTask = null;
           _runtimeCompatibility = null;
         });
-        await _checkRuntimeCompatibility();
       }
     } catch (exception) {
       if (mounted) setState(() => _localModelImportError = exception.toString());
@@ -1185,7 +1184,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         setState(() {
           _artifactMessage = 'Download completed and SHA-256 verified. Saved '
               '${completed['artifact_filename']} (${_humanBytes(completed['size_bytes'])}). '
-              'The file is available in managed storage; a compatible verified llama.cpp runtime is still required.';
+              'The file is available in managed storage; select its task in Runtime Management to resolve the exact signed Runtime requirement.';
           _runtimeGuidanceMessage = 'Downloaded GGUF artifact: ${completed['artifact_filename']}. MyAgent inspected the model and is checking its selected task against signed Runtime compatibility profiles. The bundled engine and UMRMP-managed Runtime are separate.';
           _runtimeHandoffModelId = completed['artifact_filename'] is String
               ? completed['artifact_filename'] as String
@@ -1195,7 +1194,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _selectedNavigationIndex = 5;
           _downloadConsent = false;
         });
-        await _checkRuntimeCompatibility();
       } else if (current['status'] == 'cancelled') {
         setState(() {
           _artifactMessage = 'Download cancelled. The incomplete file was not added to the model library; you can retry when ready.';
@@ -3408,11 +3406,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     DropdownMenuItem(value: 'embeddings', child: Text('Embeddings')),
                     DropdownMenuItem(value: 'vision', child: Text('Vision')),
                   ],
-                  onChanged: (value) => setState(() {
-                    _runtimeHandoffTask = value;
-                    _runtimeCompatibility = null;
-                    _runtimeConsentCandidates = const [];
-                  }),
+                  onChanged: (value) {
+                    setState(() {
+                      _runtimeHandoffTask = value;
+                      _runtimeCompatibility = null;
+                      _runtimeConsentCandidates = const [];
+                    });
+                    if (value != null && _runtimeHandoffModelId != null) {
+                      _checkRuntimeCompatibility();
+                    }
+                  },
                 ),
                 const SizedBox(height: 8),
                 if (_runtimeCompatibility != null) ...[
