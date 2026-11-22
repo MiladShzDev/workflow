@@ -429,3 +429,15 @@ Source commits and exact validation commands: `docs/history/CHANGELOG.md` and `d
 - [ ] بررسی و ثبت Windows package/state durability و lifecycle acceptance؛ تست‌های POSIX fsync نباید به‌عنوان Windows evidence محسوب شوند.
 
 **وضعیت:** DEFERRED، نه PASS. میزبان فعلی macOS است؛ تست‌های native در آن skip می‌شوند. اجرای بعدی باید روی Windows واقعی انجام شود. Batch 06 همچنان OPEN است.
+
+## 2026-11-22 — Batch 06 release-input preflight harness (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Add a read-only macOS packaged-app preflight that reads only the signed app-bundled acquisition config; rejects symlinked/non-regular/oversized/invalid resources.
+- [x] Require the already-provisioned trust-domain replay checkpoint; use `open_existing()` and `load()` only. No replay-state creation or mutation is performed.
+- [x] Verify the fetched signed manifest against the existing replay state, resolve the exact local host target and require complete review metadata plus signed probe policy for every compatible dependency-closure package.
+- [x] Report Darwin hard memory isolation as unsupported and preserve ADR-066 separation between managed Runtime Activation and bundled Native Inference readiness.
+- [ ] Run `tests/test_runtime_batch06_preflight.py`, targeted `compileall` and Ruff locally from `backend/`.
+- [ ] Run this preflight against an actual signed macOS app bundle, production trust root, existing replay checkpoint and release manifest.
+- [ ] Complete packaged install/health/capability/activation/restart/rollback acceptance and a real inference smoke test. The preflight itself does not close these gates.
+
+Source commits: `d291e809927b5fce345f628c6a9d68ee45bb3`, `2b68605c35e48cc5d2433b0c9ce66dd141913d88`. Test commit: `0f345eefd4c18ab1364332514c589b9eaf0d56bf`. Batch 06 remains OPEN.
