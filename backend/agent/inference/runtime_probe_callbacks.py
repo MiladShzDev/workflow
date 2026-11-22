@@ -71,7 +71,29 @@ class RuntimeProbePolicy:
         ):
             raise RuntimeProbePolicyError("runtime_probe_policy_invalid")
         for arguments in (self.health_arguments, self.capability_arguments):
-            if any(not isinstance(item, str) or not item for item in arguments):
+            if (
+                len(arguments) > RuntimeProbeRunner.MAX_ARGUMENTS
+                or any(
+                    not isinstance(item, str) or not item or "\\x00" in item
+                    for item in arguments
+                )
+            ):
+                raise RuntimeProbePolicyError("runtime_probe_policy_arguments_invalid")
+            try:
+                argument_sizes = tuple(
+                    len(item.encode("utf-8", errors="strict")) for item in arguments
+                )
+            except UnicodeEncodeError as exc:
+                raise RuntimeProbePolicyError(
+                    "runtime_probe_policy_arguments_invalid"
+                ) from exc
+            if (
+                any(
+                    size > RuntimeProbeRunner.MAX_ARGUMENT_BYTES
+                    for size in argument_sizes
+                )
+                or sum(argument_sizes) > RuntimeProbeRunner.MAX_TOTAL_ARGUMENT_BYTES
+            ):
                 raise RuntimeProbePolicyError("runtime_probe_policy_arguments_invalid")
         try:
             environment = dict(self.environment)
