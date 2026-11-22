@@ -10,7 +10,12 @@
 - `.venv/bin/python -m compileall -q agent/inference/runtime_activation.py agent/inference/runtime_probe_callbacks.py tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py`
 - `.venv/bin/ruff check agent/inference/runtime_activation.py agent/inference/runtime_probe_callbacks.py tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py`
 
-**Status: PENDING.** The assistant did not execute local tests, compileall or Ruff. This is path-component hardening only; it does not establish protection against concurrent path replacement races, external writers generally, signed release bootstrap, Windows-native acceptance, packaged Runtime acceptance or real inference. Batch 06 remains OPEN.
+**Developer-reported focused macOS validation: PASS** — **37 passed, 2 subtests passed in 3.04s**; targeted compileall and Ruff passed. Exact commands: `docs/history/VALIDATION_LOG.md`.
+
+- [x] Focused Activation and probe-callback symlink-component regressions passed on developer macOS.
+- [ ] Windows-native acceptance, signed release bootstrap, packaged Runtime lifecycle and real inference remain open.
+
+Static symlink-component rejection does not establish concurrent path-replacement race resistance or general external-writer protection. Batch 06 remains OPEN.
 
 ---
 
