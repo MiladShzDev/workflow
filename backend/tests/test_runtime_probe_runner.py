@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -43,6 +44,27 @@ class RuntimeProbeRunnerTests(unittest.TestCase):
         self.assertEqual(result.return_code, 0)
         self.assertEqual(result.stdout, b"unset")
         self.assertEqual(result.stderr, b"")
+
+    def test_posix_child_inherits_hard_cpu_and_address_space_limits(self) -> None:
+        executable = self.package_root / "limits-probe"
+        executable.write_text(
+            f"#!{sys.executable}\\n"
+            "import json, resource\\n"
+            "print(json.dumps({\\"cpu\\": resource.getrlimit(resource.RLIMIT_CPU), "
+            "\\"memory\\": resource.getrlimit(resource.RLIMIT_AS)}))\\n",
+            encoding="utf-8",
+        )
+        executable.chmod(0o700)
+        result = self._run(executable)
+        self.assertEqual(result.return_code, 0, result.stderr.decode(errors="replace"))
+        limits = __import__("json").loads(result.stdout)
+        self.assertEqual(limits["cpu"][0], limits["cpu"][1])
+        self.assertGreater(limits["cpu"][1], 0)
+        self.assertEqual(limits["memory"][0], limits["memory"][1])
+        self.assertLessEqual(
+            limits["memory"][1],
+            RuntimeProbeRunner.MAX_ADDRESS_SPACE_BYTES_PER_PROCESS,
+        )
 
     def test_nonzero_exit_is_returned_as_probe_evidence(self) -> None:
         executable = self._executable("probe", "exit 7\n")
@@ -191,6 +213,14 @@ class RuntimeProbeDispatchTests(unittest.TestCase):
 
         self.assertEqual(result.stdout, b"ok")
         self.assertEqual(windows_run.call_args.kwargs["arguments"], ("--health",))
+        self.assertEqual(
+            windows_run.call_args.kwargs["cpu_limit_seconds"],
+            1,
+        )
+        self.assertEqual(
+            windows_run.call_args.kwargs["max_memory_bytes"],
+            RuntimeProbeRunner.MAX_ADDRESS_SPACE_BYTES_PER_PROCESS,
+        )
         self.assertEqual(
             windows_run.call_args.kwargs["max_output_bytes_per_stream"],
             RuntimeProbeRunner.MAX_OUTPUT_BYTES_PER_STREAM,
