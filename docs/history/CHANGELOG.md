@@ -48,14 +48,14 @@
 
 ---
 
-## 2026-11-22 — Batch 06 per-process Runtime Probe resource ceilings (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — Batch 06 per-process Runtime Probe resource ceilings (FOCUSED LOCAL VALIDATION PASS — macOS; WINDOWS-NATIVE ACCEPTANCE PENDING)
 
 - Added a trusted POSIX bootstrap that applies RLIMIT_CPU and RLIMIT_AS before execve of the validated runtime entrypoint. The bootstrap respects lower inherited hard limits and does not use preexec_fn.
 - Added Windows Job Object per-process CPU-time and committed-memory limits before resuming the suspended child.
 - The code-owned ceilings are at most 30 CPU seconds (bounded by the signed probe timeout) and 512 MiB per process. POSIX virtual address-space and Windows committed-memory accounting are distinct platform metrics.
 - Added regressions for POSIX inherited limits, Windows Job Object limit configuration and Windows dispatch. No manifest schema, release policy input, activation semantics or ADR-066 boundary changed.
 - Source commits: 9d785302b4de59f1205eda513ac700a7f2dd2ac4, 47a897effedd4b8f2f3b70f1072181b775e54710, 2f8b0ff86e6734a63ec6ca9a3b6dc15b63b80f9b, 8ba81aa771edaeb5a1c903d43ec202650e7cc76b; test commits: 41b09a355c0de783ff8eb0025a3433555722594c, 6b509995187612f5cf44c4ffe22fd8e672af731d, 9cc7f072dbfa229f3f80510b2b7b4eca7a7b15c4, 941daaa8485f74ffcd9b7da1d5326f0baf6d8284, e5908ca46f87b0635ad83a8e6f3a96d8cb8c2f2d.
-- Focused local validation is pending. This does not claim an OS sandbox, aggregate process-tree quotas, Windows-native acceptance, packaged runtime acceptance or completion of Batch 06.
+- Developer-reported corrected macOS validation passed: **12 tests passed, 5 skipped**, targeted compileall completed without reported errors, and Ruff returned `All checks passed!`. The skipped Windows-native tests remain unvalidated on a Windows host. This does not claim an OS sandbox, aggregate process-tree quotas, packaged runtime acceptance or completion of Batch 06.
 
 ---
 
@@ -83,11 +83,11 @@
 - This closes the missing directory-entry durability step for pointer removal only. It does not claim general power-loss durability, Windows-native acceptance or completion of Batch 06.
 
 ---
-## 2026-11-21 — Batch 06: preclaim runtime staging ownership before directory creation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — Batch 06: preclaim runtime staging ownership before directory creation (FOCUSED LOCAL VALIDATION PASS)
 
 - Changed staging creation to allocate a cryptographically unique name, create and fsync its exact adjacent ownership sidecar, and only then create the private staging directory.
 - Explicit-install recovery now removes valid marker-only claims left by a crash before mkdir as well as marked abandoned directories; unknown/unmarked entries and symlinks remain preserved.
-- Added crash-window, handled-mkdir-failure, oversized-marker-preservation and recovery-capacity regressions; recovery enumeration is capped at 8,192 direct children and marker size is checked before reading. Focused local pytest, compileall and Ruff are pending; see `docs/history/VALIDATION_LOG.md`.
+- Added crash-window, handled-mkdir-failure, oversized-marker-preservation and recovery-capacity regressions; recovery enumeration is capped at 8,192 direct children and marker size is checked before reading. Developer-reported focused validation passed: **96 pytest tests + 15 subtests**, targeted compileall and Ruff; see `docs/history/VALIDATION_LOG.md`.
 - This closes only the previous staging ownership-claim process-crash interval. Power-loss durability, external writers, final-directory/registry reconciliation boundaries, managed inference routing and packaged production acceptance remain separate.
 
 ## 2026-11-21 — Batch 06: installer publication reconciliation validation (FOCUSED PASS)
@@ -98,13 +98,13 @@
 
 ---
 
-## 2026-11-21 — Batch 06: reconcile interrupted runtime package publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — Batch 06: reconcile interrupted runtime package publication (FOCUSED LOCAL VALIDATION PASS)
 
 - Added a private package-local ownership marker before each new staging directory is renamed to its immutable final directory.
 - On the next explicit install, under the installer lock followed by the shared runtime transaction lock, exact registry matches preserve committed packages and clear stale markers; owned directories with no registry identity/path reference are removed. Conflicting references fail closed; unknown or malformed markers and unrelated entries are preserved.
 - Marker cleanup after registry publication is recoverable if the process exits before cleanup.
 - Added crash-window regressions for interruption after directory rename but before registry publication, interruption after registry publication, activation after commit, and unknown-marker preservation.
-- Source commits: c10198d48c301e5859dea2c8f433179b6d98318d, 58726743426e232716521397b3b66feeee13b41f, c49039b4cbebdccadd2bd7282ab89906d68dd02c, 0ad5660cb25e1f4f7739472e12687c62b830352b, 0d81dcc2f286ab1bf1cfb5567560e8cf18ae1bd6, 31c1ae4890c8b10a26a26078e58cb37c1b0da66d; tests: 5a6304525a98508e4ffd3264cddc7878c6fc8de4, f50acf9fa2b38149598142df7c6c0f76d6f7a767, 2915cbdafe9febb12726231fd1b9236e032d117c, 9b6374ff2c2304f5a1a68a7e9e0a3744806ecab7. Focused local validation is pending; see docs/history/VALIDATION_LOG.md.
+- Source commits: c10198d48c301e5859dea2c8f433179b6d98318d, 58726743426e232716521397b3b66feeee13b41f, c49039b4cbebdccadd2bd7282ab89906d68dd02c, 0ad5660cb25e1f4f7739472e12687c62b830352b, 0d81dcc2f286ab1bf1cfb5567560e8cf18ae1bd6, 31c1ae4890c8b10a26a26078e58cb37c1b0da66d; tests: 5a6304525a98508e4ffd3264cddc7878c6fc8de4, f50acf9fa2b38149598142df7c6c0f76d6f7a767, 2915cbdafe9febb12726231fd1b9236e032d117c, 9b6374ff2c2304f5a1a68a7e9e0a3744806ecab7. Developer-reported focused validation for the related installer/registry/activation suite passed: 92 pytest tests + 15 subtests, targeted compileall and Ruff; see docs/history/VALIDATION_LOG.md.
 - The staging-directory/sidecar creation window, power-loss durability, external writers, managed inference routing and packaged acceptance remain outside this slice.
 
 ---
