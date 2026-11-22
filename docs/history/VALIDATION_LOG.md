@@ -1577,3 +1577,16 @@ Required from backend/: pytest -q tests/test_runtime_probe_callbacks.py; compile
 - `.venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py` — **PASS**, `All checks passed!` after the import-order-only correction.
 
 **Evidence boundary:** Focused callback-policy validation on macOS only. It does not establish Windows-native acceptance, release-owned signed probe/trust provisioning, packaged Runtime lifecycle, or real inference. Batch 06 remains OPEN.
+
+## 2026-11-22 — Batch 06 RuntimeProbePolicy timeout-boundary validation (FOCUSED LOCAL PASS — macOS; DEVELOPER-REPORTED)
+
+**Scope:** Direct construction of `RuntimeProbePolicy` now normalizes timeout values defensively, rejects NaN and positive/negative infinity, and converts unrepresentably large numeric values into the stable `RuntimeProbePolicyError` instead of leaking `OverflowError`/`ValueError`.
+
+**Source commit:** `7a19fc8f66908e2a549cd101d7db1a61f11e0fca`. **Regression test commit:** `dd4bb2ca8396379441247daabe9da8a7d2381930`.
+
+**Developer-reported local validation from `backend/` on macOS:**
+- `.venv/bin/pytest -q tests/test_runtime_probe_callbacks.py` — **PASS**, 19 passed, 15 subtests passed in 2.78s.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py` — **PASS**, completed without reported errors.
+- `.venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py` — **PASS**, `All checks passed!`.
+
+**Evidence boundary:** Focused callback-policy validation on macOS only. It does not establish Windows-native acceptance, release-owned signed probe/trust provisioning, packaged Runtime lifecycle or real inference. Batch 06 remains OPEN.
