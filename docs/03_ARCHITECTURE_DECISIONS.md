@@ -1,4 +1,4 @@
-## ADR-106 — Separate UMRP Batch 06 Debug Acceptance from Production Probe Isolation Readiness (2026-11-22; DECISION RECORDED; IMPLEMENTATION / ACCEPTANCE OPEN)
+## ADR-106 — Separate UMRMP Batch 06 Debug Acceptance from Production Probe Isolation Readiness (2026-11-22; DECISION RECORDED; IMPLEMENTATION / ACCEPTANCE OPEN)
 
 **Context:** UMRMP defines Batch 06 as Runtime Health Check, Capability Probe, Atomic Activation, Active Runtime Pointer, Rollback and Runtime Recovery. The current implementation deliberately keeps these lifecycle operations separate from model inference readiness (ADR-066). ADR-104 correctly records that Darwin does not provide a reliable hard per-process memory ceiling through the currently used POSIX resource-limit APIs. However, treating this production-hardening limitation as an intrinsic UMRMP Batch 06 output conflates runtime lifecycle acceptance with production security/release readiness. The developer workflow is currently source/debug execution and does not require building or signing the Desktop application.
 
