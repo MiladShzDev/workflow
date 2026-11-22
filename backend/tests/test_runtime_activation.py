@@ -399,9 +399,11 @@ manager.activate(
         ):
             self._activate(self.v2)
 
-        # The rollback also durably republishes the prior activation pointer
-        # and synchronizes the managed registry, each requiring a directory fsync.
-        self.assertEqual(directory_fsyncs, 4)
+        # Backup publication, the failed new-pointer publication, and the
+        # rollback pointer publication each attempt a directory fsync. Registry
+        # reconciliation is idempotent here (v1 is already active), so it does
+        # not rewrite the registry or require another directory fsync.
+        self.assertEqual(directory_fsyncs, 3)
         pointer = json.loads(self.manager.pointer_path.read_text())
         self.assertEqual(pointer["version"], "1.0.0")
         self.assertTrue(
