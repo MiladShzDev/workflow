@@ -113,7 +113,8 @@ Focused local validation is pending. Exact commands are recorded in `docs/histor
 After a real signed app bundle, production public trust config, existing replay checkpoint, signed manifest and actual Runtime dependency closure have been provisioned, invoke the opt-in mode through the backend executable inside the signed app bundle. The PyInstaller entrypoint includes the acceptance modules explicitly, so this runs the packaged backend code rather than a source-checkout substitute:
 
 ```sh
-python -m scripts.runtime_batch06_acceptance \
+'/absolute/path/to/MyAgent.app/Contents/Resources/backend/myagent-backend' \
+  --batch06-acceptance \
   --operation activate-rollback \
   --app-bundle '/absolute/path/to/MyAgent.app' \
   --app-state-root '/absolute/path/to/application-state' \
@@ -127,7 +128,8 @@ This operation first verifies signed release inputs, then uses the actual releas
 After closing and relaunching the packaged app (or after a controlled process-interruption test), run a separate fresh process for recovery verification:
 
 ```sh
-python -m scripts.runtime_batch06_acceptance \
+'/absolute/path/to/MyAgent.app/Contents/Resources/backend/myagent-backend' \
+  --batch06-acceptance \
   --operation recover \
   --app-bundle '/absolute/path/to/MyAgent.app' \
   --app-state-root '/absolute/path/to/application-state' \
