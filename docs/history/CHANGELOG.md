@@ -1,3 +1,11 @@
+## 2026-11-22 — Batch 06 signed Probe argument policy validation
+
+- Developer-reported callback suite: **18 passed, 11 subtests passed in 3.36s**; targeted compileall completed without reported errors.
+- Ruff initially found one `I001` import-formatting issue in the test module. Fixed in `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`; Ruff rerun remains pending.
+- Batch 06 remains OPEN.
+
+---
+
 ## 2026-11-22 — Batch 06 validate signed probe arguments at policy boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - `RuntimeProbePolicy` now independently rejects malformed or oversized health/capability argument vectors at construction: count, per-argument and aggregate UTF-8 limits, NUL and invalid UTF-8.
