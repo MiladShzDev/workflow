@@ -1,3 +1,18 @@
+## 2026-11-22 — UMRMP Batch 06 atomic activation-closure Registry synchronization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Implementation commits:** Registry API `384437456e0457f5484d5f3263c43438b2117f51`, deactivation-scope validation `0ea6700b326e18af7d1ec0f22dd932ad7cf7bcbd`, activation integration `446daa7906a0095b73239ec7a0018d9ddaefe942`, import cleanup `663215e9fa53fa4ca9c0be4c91383823eadc9c96`, registry tests `e88bd211de17d49f5fad5c6ca879a2deeb8bb4a3`, activation integration test `78eeeda56e2d3a14ca8e711c7b1185a2424e4d9d`, ambiguous full-deactivation guard `fcd43fb76a1fb6afaf19e25393628362fab750e5`.
+
+**Scope:** Added a single-publication Registry synchronization API for exact activation closures and routed activation/recovery through it. Added tests for dependency-closure synchronization in one write, exact-record/missing-record rejection without publication, full deactivation in one write, and activation integration using one Registry commit.
+
+**Required developer-local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_registry.py tests/test_runtime_activation.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation.py`
+- `.venv/bin/ruff check agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation.py`
+
+**Status: PENDING.** The assistant has not executed these commands. Do not treat the source as locally validated until the developer reports the actual output. This is a Registry publication improvement only; the active pointer and Registry remain separate files, and Batch 06 packaged release, real Runtime probe, Windows-native and inference gates remain open.
+
+---
+
 ## 2026-11-22 — UMRMP Batch 06 activation crash/restart regressions (FOCUSED LOCAL VALIDATION PASS — DEVELOPER-REPORTED)
 
 Validation was run by the developer on macOS from `backend/` against the committed activation crash/restart regressions in `tests/test_runtime_activation.py` (source/test commit: `02115cf78f91e108aa747114fa2193fb01ae71dc`, second crash boundary: `fd67142c73c73f0709a6fb1493223bf4889cbfeb`; documentation baseline: `186a438042e2a30c5a878a4619c79965d1dfac7a`).
