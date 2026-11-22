@@ -194,6 +194,16 @@ class RuntimeResourceRequirements:
 
 
 @dataclass(frozen=True, slots=True)
+class RuntimeModelCompatibility:
+    """Signed model-format/architecture/task capabilities supplied by a Runtime owner."""
+
+    formats: tuple[str, ...]
+    architectures: tuple[str, ...]
+    tasks: tuple[str, ...]
+    capabilities: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class RuntimeContractPackage:
     runtime_id: str
     version: str
@@ -214,6 +224,7 @@ class RuntimeContractPackage:
     source_revision: str | None = None
     provenance_url: str | None = None
     probe_policy: RuntimeProbePolicyContract | None = None
+    model_compatibility: RuntimeModelCompatibility | None = None
 
     @property
     def review_metadata_complete(self) -> bool:
@@ -299,7 +310,7 @@ class RuntimeManifestContract:
                 "runtime_id", "version", "release_id", "os", "architecture", "backend", "abi",
                 "minimum_app_version", "artifact_url", "archive", "entrypoint", "resources",
                 "dependencies", "required_capabilities", "license_id", "source_url",
-                "source_revision", "provenance_url", "probe_policy",
+                "source_revision", "provenance_url", "probe_policy", "model_compatibility",
             }, {
                 "runtime_id", "version", "release_id", "os", "architecture", "backend", "abi",
                 "minimum_app_version", "artifact_url", "archive", "entrypoint", "resources",
@@ -486,6 +497,66 @@ class RuntimeManifestContract:
                     environment=tuple(sorted(environment)),
                 )
 
+            model_compatibility = None
+            if "model_compatibility" in item:
+                compatibility_raw = _object(
+                    item["model_compatibility"],
+                    "model_compatibility",
+                    {"formats", "architectures", "tasks", "capabilities"},
+                    {"formats", "architectures", "tasks", "capabilities"},
+                )
+
+                def parse_model_values(value: Any, field: str, allowed: set[str] | None = None) -> tuple[str, ...]:
+                    if not isinstance(value, list) or not value or len(value) > MAX_CAPABILITIES:
+                        raise RuntimeManifestContractError(f"invalid_{field}")
+                    parsed: list[str] = []
+                    for raw_value in value:
+                        parsed_value = _string(raw_value, field, max_length=128)
+                        if (
+                            (allowed is not None and parsed_value not in allowed)
+                            or not _ID_RE.fullmatch(parsed_value)
+                            or parsed_value in parsed
+                        ):
+                            raise RuntimeManifestContractError(f"invalid_{field}")
+                        parsed.append(parsed_value)
+                    return tuple(parsed)
+
+                formats = parse_model_values(
+                    compatibility_raw["formats"],
+                    "model_compatibility_formats",
+                    {"gguf", "safetensors", "onnx"},
+                )
+                architectures_raw = compatibility_raw["architectures"]
+                if not isinstance(architectures_raw, list) or not architectures_raw or len(architectures_raw) > MAX_CAPABILITIES:
+                    raise RuntimeManifestContractError("invalid_model_compatibility_architectures")
+                architectures: list[str] = []
+                for architecture in architectures_raw:
+                    architecture = _string(architecture, "model_compatibility_architecture", max_length=128)
+                    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}", architecture) or architecture in architectures:
+                        raise RuntimeManifestContractError("invalid_model_compatibility_architectures")
+                    architectures.append(architecture)
+                tasks = parse_model_values(
+                    compatibility_raw["tasks"],
+                    "model_compatibility_tasks",
+                    {"text_generation", "image_generation", "speech_to_text", "embeddings", "vision"},
+                )
+                model_capabilities = parse_model_values(
+                    compatibility_raw["capabilities"],
+                    "model_compatibility_capabilities",
+                )
+                required_model_capabilities = {
+                    *(f"model.format.{value}" for value in formats),
+                    *(f"model.task.{value}" for value in tasks),
+                }
+                if not required_model_capabilities.issubset(set(model_capabilities)):
+                    raise RuntimeManifestContractError("model_compatibility_capabilities_incomplete")
+                model_compatibility = RuntimeModelCompatibility(
+                    formats=formats,
+                    architectures=tuple(architectures),
+                    tasks=tasks,
+                    capabilities=model_capabilities,
+                )
+
             package = RuntimeContractPackage(
                 runtime_id=runtime_id, version=version_text, release_id=release_id,
                 os_name=os_name, architecture=architecture, backend=backend, abi=abi,
@@ -496,6 +567,7 @@ class RuntimeManifestContract:
                 license_id=license_id, source_url=source_url,
                 source_revision=source_revision, provenance_url=provenance_url,
                 probe_policy=probe_policy,
+                model_compatibility=model_compatibility,
             )
             key = (runtime_id, version_text, package.target)
             if key in identity_to_package:
