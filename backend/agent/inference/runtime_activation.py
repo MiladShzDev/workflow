@@ -523,40 +523,11 @@ class RuntimeActivationManager:
         self._write_json_atomic(self.pointer_path, pointer)
 
     def _sync_registry(self, active_records: Sequence[RuntimeRecord], *, active: bool) -> None:
-        active_identities = {record.identity for record in active_records}
-        for record in active_records:
-            self.registry.set_active(
-                record.runtime_id, record.version, record.target, active
-            )
-        for existing in self.registry.list():
-            if (
-                existing.runtime_id in {record.runtime_id for record in active_records}
-                and existing.target == active_records[0].target
-                and existing.identity not in active_identities
-                and existing.active
-            ):
-                self.registry.set_active(
-                    existing.runtime_id, existing.version, existing.target, False
-                )
+        self.registry.synchronize_active(tuple(active_records), active=active)
 
     def _sync_registry_from_pointer(self, pointer: dict[str, Any] | None) -> None:
         if pointer is None:
-            active_records: tuple[RuntimeRecord, ...] = ()
-        else:
-            active_records = self._records_for_pointer(pointer)
-        selected = {record.identity for record in active_records}
-        runtime_targets = (
-            {(record.runtime_id, record.target) for record in active_records}
-            if active_records else None
-        )
-        for record in self.registry.list():
-            if record.active and (
-                runtime_targets is None
-                or (
-                    (record.runtime_id, record.target) in runtime_targets
-                    and record.identity not in selected
-                )
-            ):
-                self.registry.set_active(record.runtime_id, record.version, record.target, False)
-        for record in active_records:
-            self.registry.set_active(record.runtime_id, record.version, record.target, True)
+            self.registry.synchronize_active((), clear_all=True)
+            return
+        active_records = self._records_for_pointer(pointer)
+        self.registry.synchronize_active(active_records)
