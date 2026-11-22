@@ -6750,3 +6750,5 @@ A read-only macOS packaged-release preflight is now source-committed at `backend
 
 
 **Batch 06 preflight follow-up:** The second developer-reported macOS run had 3/4 tests pass and Ruff/compileall/diff-check without reported errors. The remaining failure was a stale invalid-config fixture in the missing-app-state test. The fixture now mocks successful config parsing to isolate the state-path behavior (test commit `f78931e750ddf7f723b63acf6fac3ab6f9d22367`). Corrected local rerun is pending; Batch 06 remains OPEN.
+
+**Batch 06 preflight validation update (2026-11-22):** Developer-reported macOS validation of the corrected preflight suite: **4 passed in 0.05s**; targeted compileall completed without reported errors; targeted Ruff returned **All checks passed!**; `git diff --check` reported no errors. This closes only the focused preflight test/lint/compile slice. Production trust/replay provisioning, actual signed Runtime probe/artifact acceptance, packaged lifecycle/crash-restart/rollback, Windows-native validation, Darwin hard memory isolation and real inference remain open. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
