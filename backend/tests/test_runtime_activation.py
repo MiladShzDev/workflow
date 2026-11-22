@@ -137,6 +137,74 @@ manager.activate(
             ).active
         )
 
+    def test_process_crash_after_backup_commit_keeps_previous_activation(self) -> None:
+        self._activate(self.v1)
+        child_script = """
+import os
+import sys
+from pathlib import Path
+
+from agent.inference.runtime_activation import RuntimeActivationManager
+
+state_root = Path(sys.argv[1])
+runtime_root = state_root / "runtimes"
+manager = RuntimeActivationManager(
+    app_state_root=state_root,
+    runtime_root=runtime_root,
+)
+record = next(
+    item for item in manager.registry.list()
+    if item.runtime_id == "llama.cpp-cli" and item.version == "2.0.0"
+)
+write_json_atomic = manager._write_json_atomic
+
+def stop_before_pointer_commit(path, payload):
+    if Path(path) == manager.pointer_path:
+        os._exit(74)
+    write_json_atomic(path, payload)
+
+manager._write_json_atomic = stop_before_pointer_commit
+manager.activate(
+    records=(record,),
+    required_capabilities={"llama.cpp-cli": ("gguf", "cpu")},
+    health_check=lambda executable: executable.is_file(),
+    capability_probe=lambda _executable: {"gguf", "cpu"},
+)
+"""
+        child = subprocess.run(
+            [sys.executable, "-c", child_script, str(self.state)],
+            capture_output=True,
+            check=False,
+            timeout=15,
+        )
+
+        self.assertEqual(child.returncode, 74, child.stderr.decode(errors="replace"))
+        pointer = json.loads(self.manager.pointer_path.read_text())
+        self.assertEqual(pointer["version"], "1.0.0")
+        backup = json.loads(self.manager.backup_path.read_text())
+        self.assertEqual(backup["previous"]["version"], "1.0.0")
+
+        restarted_manager = RuntimeActivationManager(
+            app_state_root=self.state,
+            runtime_root=self.runtime_root,
+        )
+        recovery_status = restarted_manager.recover(
+            health_check=self._health,
+            capability_probe=self._capabilities,
+        )
+
+        self.assertEqual(recovery_status, "active")
+        self.assertTrue(
+            restarted_manager.registry.get(
+                "llama.cpp-cli", "1.0.0", self.target
+            ).active
+        )
+        self.assertFalse(
+            restarted_manager.registry.get(
+                "llama.cpp-cli", "2.0.0", self.target
+            ).active
+        )
+
     def test_activation_publishes_pointer_and_registry_atomically(self) -> None:
         executable = self._activate(self.v1)
         self.assertEqual(executable, (self.runtime_root / "llama-1" / "bin" / "llama-cli").resolve())
