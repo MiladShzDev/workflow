@@ -2,7 +2,7 @@
 
 - [x] Probe callback resolution walks all components from the canonical Runtime Root through nested package_directory and entrypoint paths.
 - [x] Added regression for a symlinked ancestor of a nested package directory.
-- [ ] Run focused callback pytest, compileall and Ruff locally on macOS.
+- [x] Developer-reported macOS focused validation: 14 passed, 2 subtests passed; targeted compileall and Ruff passed.
 - [ ] Validate Windows-native Job Object execution, release-owned signed probe/trust provisioning, packaged Runtime lifecycle and real inference.
 
 Source: 006a2f42fbb403e43408824feb829b795eb42551; test: 0457e632ee53a258b14cc15838ad353b6f543761. This static check does not eliminate concurrent path-replacement races or general external-writer interference. Batch 06 remains OPEN.
@@ -336,3 +336,12 @@ Source commits and exact validation commands: `docs/history/CHANGELOG.md` and `d
 
 - [x] Developer-reported macOS focused validation for nested Runtime Probe package-directory symlink rejection: `tests/test_runtime_probe_callbacks.py` — 14 passed, 2 subtests passed; targeted `compileall` completed without reported errors; targeted Ruff — `All checks passed!`.
 - [ ] Windows-native acceptance, signed release probe/trust provisioning, packaged Runtime lifecycle and real inference acceptance remain outstanding. This focused result does not close Batch 06.
+
+
+## 2026-11-22 — RuntimeProbePolicy environment hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Enforce signed environment allowlist and runner-aligned per-value/aggregate byte limits.
+- [x] Reject NUL and values that cannot be encoded as strict UTF-8.
+- [x] Add regressions for disallowed keys, NUL/invalid UTF-8, oversized values and aggregate overflow.
+- [ ] Run focused callback pytest, compileall and Ruff locally on macOS.
+- [ ] Windows-native Job Object acceptance, release-owned signed probe/trust provisioning, packaged Runtime lifecycle and real inference remain open.
