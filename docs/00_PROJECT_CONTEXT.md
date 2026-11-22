@@ -1,3 +1,11 @@
+### Batch 06 — per-process Runtime Probe CPU and memory ceilings (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added per-process CPU-time and memory ceilings to the bounded Runtime Probe runner. CPU budget is min(30 seconds, ceil(signed probe timeout)); memory is 512 MiB per process.
+- POSIX applies RLIMIT_CPU and RLIMIT_AS in a trusted standard-library bootstrap before execve. Windows configures Job Object per-process CPU-time and committed-memory limits before resuming the suspended process.
+- POSIX virtual address-space and Windows committed-memory are different native accounting metrics. These are per-process limits, not aggregate process-tree quotas or an OS sandbox.
+- Added POSIX inherited-limit, Windows Job Object configuration and dispatch regressions. Source, ADR-101, contract and history are committed; focused local pytest, compileall and Ruff are pending. See docs/history/VALIDATION_LOG.md.
+- Batch 06 remains open; Windows-native acceptance, aggregate process-tree isolation, packaged runtime acceptance, release policy provisioning and real inference routing remain outstanding.
+
 ### Batch 06 — preclaimed runtime staging ownership recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Installer creates and fsyncs an exclusive ownership sidecar before creating each cryptographically unique private staging directory.
