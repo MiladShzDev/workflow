@@ -1,3 +1,19 @@
+## 2026-11-21 — Batch 06 signed probe-policy freshness enforcement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Removed the policy-object cache from TrustedRuntimeProbePolicyResolver. Each health/capability policy resolution now consults RuntimeConsentCandidateProvider.resolve_trusted_probe_policy; only the provider may reuse its bounded verified-manifest cache while it remains unexpired and its sequence/digest match the installed record. This prevents a derived policy object from bypassing provider expiry/fail-closed checks.
+
+**Source commit:** 876087e30380ca6931ba956e1fb234b034d4bfa4.
+**Regression test commit:** 5f2ac10da99aa6577924ecbb24a2beb7fa24ea3e.
+
+**Required developer-local validation from backend/:**
+- .venv/bin/pytest -q tests/test_runtime_probe_callbacks.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_composition.py
+- .venv/bin/python -m compileall -q agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py
+- .venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py
+
+**Status: SOURCE AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.** No test, compileall or Ruff result is claimed for this slice until the developer runs the commands above. This is a focused freshness-boundary correction, not full Batch 06 or packaged production acceptance.
+
+---
+
 ## 2026-11-21 — Batch 06 ambiguous active-pointer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** If the active-pointer atomic replacement reports a directory-fsync failure after the replace may already have occurred, RuntimeActivationManager.activate() now attempts to restore the pre-activation pointer and reconcile registry flags before returning the original error. If restoration/reconciliation fails, it best-effort clears active flags and raises runtime_activation_commit_recovery_failed. Added a POSIX regression that injects failure on the pointer publication directory fsync and verifies restoration of the prior active runtime.
