@@ -1,7 +1,7 @@
 ## 2026-11-22 — Batch 06 activation recovery across process restart
 
-- Added a real child-process crash regression at the active-pointer/Registry synchronization boundary.
-- The restarted parent constructs a fresh activation manager, runs recovery and verifies that the durable pointer and Registry active flags converge.
+- Added real child-process crash regressions before active-pointer commit (after backup publication) and after active-pointer commit (before Registry synchronization).
+- The restarted parent constructs a fresh activation manager, runs recovery and verifies that the previous or newly committed activation is retained as appropriate and Registry active flags converge.
 - Production behavior is unchanged. Focused local pytest, compileall and Ruff validation are pending; see `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-22 — Batch 06: POSIX package-tree durability focused validation passed
