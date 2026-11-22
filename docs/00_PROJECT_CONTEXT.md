@@ -2,6 +2,8 @@
 
 Batch 06 remains OPEN, but its acceptance target is now the actual developer Debug Backend rather than a built Desktop Release bundle. The six UMRMP outputs remain unchanged: Health Check, Capability Probe, Atomic Activation, Active Runtime Pointer, Rollback and Runtime Recovery. Closure requires a Development Trust Domain, signed real Runtime artifacts and probe policies, explicit sequence-zero replay provisioning, actual installed-closure activation/rollback, and fresh-Backend-process recovery with local validation evidence. No verifier or lifecycle safety check is bypassed. See ADR-106 and [Native Inference Runtime Checklist](roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md).
 
+A separate developer harness is now present at `backend/scripts/runtime_batch06_debug_acceptance.py`; it validates an external `myagent-debug-*` trust configuration, provisions replay only after explicit confirmation, composes the existing Runtime activation/probe path, verifies exact rollback, and checks recovery by entering the real Backend lifespan in a fresh Python process. Its source/tests are committed but local validation and real artifact execution are pending. Release preflight remains unchanged. Usage and required commands are in the [Native Inference Runtime Checklist](roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md).
+
 Production macOS hard per-process memory isolation remains unsupported under ADR-104 and is a separate Production release/security blocker; Debug acceptance does not imply a sandbox or Production readiness. Windows-native Job Object acceptance remains deferred. ADR-066 bundled-engine inference readiness is separate from UMRMP Batch 06; model-to-Runtime integration and Text/Image/Video E2E belong to Batch 08.
 
 ---
