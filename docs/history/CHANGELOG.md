@@ -981,3 +981,8 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 
 - Windows Job Objects now enforce both the existing 512 MiB per-process memory limit and a 512 MiB aggregate committed-memory limit across the supervised job/process tree.
 - Added structural regressions for both limit flags and values. Local validation and Windows-native acceptance are pending; Darwin memory isolation remains unresolved. Batch 06 remains OPEN. See ADR-105 and `docs/history/VALIDATION_LOG.md`.
+## 2026-11-22 — Explicit replay-checkpoint provisioning gate
+
+- Added an opt-in packaged-backend operation to provision the initial private sequence-zero replay checkpoint from the trust domain in the signed app-bundled public trust config.
+- Requires explicit confirmation, verifies app-bundle signature integrity, does not fetch manifests or modify trust roots, and refuses to overwrite existing state.
+- Tests and local validation are pending. The checked-in empty config remains fail-closed; no production trust values or checkpoint were fabricated. Batch 06 remains OPEN.
