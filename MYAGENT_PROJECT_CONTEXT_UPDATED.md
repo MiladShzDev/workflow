@@ -1,3 +1,13 @@
+## 2026-11-22 — UMRMP Batch 06 activation crash/restart tests: focused local validation PASS
+
+- Developer ran the focused validation locally on macOS from `backend/`:
+  - `.venv/bin/pytest -q tests/test_runtime_activation.py` — **22 passed in 0.30s**.
+  - `.venv/bin/python -m compileall -q tests/test_runtime_activation.py` — completed successfully.
+  - `.venv/bin/ruff check tests/test_runtime_activation.py` — **All checks passed!**.
+- This supersedes the PENDING status for these two process-crash/restart regressions only.
+- Scope remains limited to `tests/test_runtime_activation.py`; no claim is made for the full Backend suite, real Runtime binaries, power-loss durability, packaged Release Bootstrap, Windows-native acceptance, or model inference.
+- Batch 06 remains open. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-22 — UMRMP Batch 06: activation recovery across process restart (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added child-process regressions at two transaction boundaries: process exit after backup publication but before pointer replacement, and process exit after pointer publication but before Registry synchronization.
