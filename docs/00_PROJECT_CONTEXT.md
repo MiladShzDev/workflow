@@ -6745,3 +6745,5 @@ A read-only macOS packaged-release preflight is now source-committed at `backend
  
 
 **Preflight validation correction (2026-11-22):** Developer-local macOS validation exposed three failing tests and three Ruff findings. The preflight now parses release configuration before app-state validation and canonicalizes existing app bundle/state paths after rejecting symlink leaves, avoiding false rejection of macOS `/var` path aliases. Test lint findings and the unused shebang were corrected. Source/test commits: `7dbea02e075ba9d889180f41597023f41c738227`, `0404de306f01b067dcfd2988ec84831a487b9afd`, `629e99c39eaa86e3c79b38f93d91412693dcd7ed`, `6beb2554c41d9f73b5bfdf53d9a57e6b6489de89`. Corrected local pytest/Ruff rerun is pending; Batch 06 remains OPEN.
+
+ Follow-up test fixture assertion was updated for the canonicalized state-root path in `59942b4068661a7cb7804b2ab69a6379ac06566a`; corrected local validation remains pending.
