@@ -39,6 +39,17 @@ def exercise_activation_and_rollback(
     if not isinstance(version, str) or not version.strip():
         raise RuntimeBatch06AcceptanceError("runtime_acceptance_version_invalid")
 
+    try:
+        initial_recovery = controller.recover()
+    except Exception as exc:
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_initial_recovery_failed"
+        ) from exc
+    if initial_recovery not in {"active", "rolled_back", "deactivated"}:
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_initial_recovery_result_invalid"
+        )
+
     before = controller.status()
     previous = before.get("active_runtime")
     if (
@@ -84,6 +95,7 @@ def exercise_activation_and_rollback(
             "status": "runtime_activation_probe_rollback_verified",
             "runtime_id": runtime_id,
             "tested_version": version,
+            "initial_recovery_result": initial_recovery,
             "previous_active_runtime": previous,
             "activation": activation,
             "rollback": rollback,
