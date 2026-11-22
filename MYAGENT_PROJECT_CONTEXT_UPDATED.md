@@ -1104,7 +1104,7 @@ Implemented on main:
 - Flutter polls/restores operation status, displays progress, and offers cancellation. Inactive package installation remains distinct from health check/activation.
 - Managed GGUF compatibility is now resolved through a server-owned model inventory path and explicit user-selected task. Runtime profiles are read only from the signed Manifest v2 package model_compatibility declaration; the profile is included in the candidate fingerprint.
 - Model-scoped candidate review filters to exact signed compatible candidate identity. Desktop disables install review/approval unless a matching installable candidate exists.
-- The unsigned manifest draft CLI accepts explicit model format/architecture/task declarations. These claims require release-owner evidence and signing.
+- The unsigned manifest draft CLI accepts explicit model format/architecture/task declarations and signed health/capability probe arguments. A model profile without a complete probe policy is not installable. These claims require release-owner evidence and signing.
 
 **Not accepted yet:** no local Backend/Flutter validation was executed in this environment. The checked-in macOS runtime acquisition config remains {} and no real signed manifest/profile/artifact/replay checkpoint was supplied; actual Runtime download/install therefore remains fail-closed. The inspector remains GGUF-only; Safetensors/ONNX, Ollama/MLX lifecycle adapters, video runtime and inference dispatch remain open. Batch 07/08 is SOURCE IMPLEMENTED / VALIDATION PENDING, not accepted.
 
