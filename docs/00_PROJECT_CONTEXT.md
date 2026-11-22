@@ -1,3 +1,10 @@
+### Batch 06 — POSIX package-tree durability before publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Installer flushes extracted regular files and package directories bottom-up before publication on POSIX, then fsyncs both sides of the staging-to-final rename before registry publication.
+- Post-rename directory-fsync failure preserves the final package and ownership marker for next explicit-install reconciliation.
+- Source: `7d559b985166fe12a65114da5237715f16f7019c`; tests: `461a7bf8a6f823c9049fc91ee4bd6a9f3297177d`; ADR-103.
+- Local validation pending. Windows package-tree durability, power-loss acceptance, production release inputs and full Batch 06 remain open.
+
 ### Batch 06 — durable registry publication and ambiguous installer commit recovery (FOCUSED LOCAL VALIDATION PASS — macOS)
 
 - POSIX registry publication now fsyncs the application-state directory after atomic replacement.
