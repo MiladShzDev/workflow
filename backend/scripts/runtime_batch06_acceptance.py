@@ -172,6 +172,8 @@ def provision_replay_checkpoint(
         )
         store = owner.provision()
         state = store.load()
+    except RuntimeBatch06AcceptanceError:
+        raise
     except (
         OSError,
         RuntimeBatch06PreflightError,
@@ -241,7 +243,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--app-bundle", type=Path, required=True)
     parser.add_argument("--app-state-root", type=Path, required=True)
-    parser.add_argument("--app-version", required=True)
+    parser.add_argument("--app-version")
     parser.add_argument("--runtime-id", default="llama.cpp-cli")
     parser.add_argument("--version")
     parser.add_argument("--confirm-provision-replay", action="store_true")
@@ -258,6 +260,10 @@ def main(argv: list[str] | None = None) -> int:
                 app_state_root=args.app_state_root,
             )
         else:
+            if not isinstance(args.app_version, str) or not args.app_version.strip():
+                raise RuntimeBatch06AcceptanceError(
+                    "runtime_acceptance_app_version_required"
+                )
             if args.operation == "activate-rollback" and not args.version:
                 raise RuntimeBatch06AcceptanceError(
                     "runtime_acceptance_version_required"
