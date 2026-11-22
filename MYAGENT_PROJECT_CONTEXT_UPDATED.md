@@ -1,3 +1,21 @@
+## 2026-11-22 — Batch 06 Runtime Probe nested package-path symlink rejection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Gap:** Callback resolution previously checked whether the final package root was a symlink and then checked entrypoint components beneath it. Nested package_directory values are valid Registry paths, so this missed a symlink in an ancestor directory of the package root.
+
+**Change:** The resolver now walks every component from the canonical Runtime Root through the package-directory and entrypoint paths and rejects any symlink. A regression covers a symlinked parent of a nested package directory.
+
+**Source commit:** 006a2f42fbb403e43408824feb829b795eb42551.
+**Regression commit:** 0457e632ee53a258b14cc15838ad353b6f543761.
+
+**Required local validation from backend/:**
+- .venv/bin/pytest -q tests/test_runtime_probe_callbacks.py
+- .venv/bin/python -m compileall -q agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py
+- .venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py
+
+**Status: PENDING.** Static symlink-component checks do not eliminate concurrent path-replacement races or general external-writer interference. Windows-native acceptance, signed release policy/trust inputs, packaged Runtime lifecycle and real inference remain open. Batch 06 remains OPEN.
+
+---
+
 ## 2026-11-22 — Batch 06 reject symlinked intermediate Runtime path components (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** Runtime Activation path resolution and the independent probe-callback resolver now inspect every component between the managed Runtime Root and the entrypoint. Any symlinked package directory or intermediate entrypoint directory is rejected, even when its resolved destination remains inside the Runtime Root. This closes the gap where checking only the final file and final resolved containment could accept an internal directory symlink.
