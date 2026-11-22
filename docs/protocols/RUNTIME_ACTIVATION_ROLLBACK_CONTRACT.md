@@ -263,3 +263,8 @@ The probe callback resolver now checks every path component from the canonical m
 RuntimeProbePolicy independently enforces the environment allowlist defined by the signed Runtime Manifest Contract: HOME, LANG, LC_ALL, PATH and TMPDIR. It also enforces RuntimeProbeRunner per-value and aggregate byte limits, rejects NUL, and requires strict UTF-8 encodability. This keeps the typed policy boundary fail-closed even when constructed outside TrustedRuntimeProbePolicyResolver; the runner validates the environment again immediately before process creation.
 
 Regressions cover unsupported keys, NUL and invalid UTF-8 values, oversized individual values and aggregate overflow. Source commits: 62fa5aa1f6364773677489ad81a226ab191f435c and b4b9f10c25fbb56ee6cc677924f22ec9cd879aee; tests: aebd1bc90b378ed8eb6c4d351db93bc5f78ea6fb and e1f3153faa1253f9efea80f0143d53f4dcd262ed. Local validation is pending. See docs/history/VALIDATION_LOG.md.
+
+
+## Batch 06 — RuntimeProbePolicy argument-vector validation (2026-11-22)
+
+The typed RuntimeProbePolicy trust boundary independently validates directly constructed health/capability argument vectors: runner-aligned maximum argument count, non-empty arguments, NUL rejection, strict UTF-8 encodability, per-argument byte ceiling and aggregate byte ceiling. RuntimeProbeRunner repeats final validation immediately before process execution. Developer-reported focused macOS validation: 18 tests and 11 subtests passed; targeted compileall completed without reported errors; targeted Ruff passed. This does not configure release-owned probe policy or prove packaged Runtime/real inference acceptance. Windows-native and other Batch 06 gates remain open; see `docs/history/VALIDATION_LOG.md`.
