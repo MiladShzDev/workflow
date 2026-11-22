@@ -1,3 +1,9 @@
+## 2026-11-22 — Batch 06 Runtime Probe timeout normalization
+
+- Hardened direct `RuntimeProbeRunner.run()` timeout validation: non-finite values and float-conversion failures (including oversized integers) now raise the stable `RuntimeProbeExecutionError` instead of leaking conversion exceptions; the normalized finite timeout is used throughout execution.
+- Source: `a115ed678554d5f4db9c0b8931b23c2ac07152d6`; regression: `a018774f9f0519ad1c7ebc1e78f807a282201a13`; fixture correction: `e30227d81d4df6fd299c9cd66b068f3a8ed15ae0`.
+- Developer-reported focused macOS validation: 14 passed, 5 skipped, 4 subtests passed; targeted compileall and Ruff passed. Windows-native and full Batch 06 acceptance remain open. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-22 — Batch 06 signed Probe argument policy validation
 
 - Developer-reported callback suite: **18 passed, 11 subtests passed in 3.36s**; targeted compileall completed without reported errors.
