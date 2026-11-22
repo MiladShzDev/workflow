@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -90,6 +91,39 @@ def _read_bundled_config(app_bundle: Path) -> RuntimeAcquisitionConfig:
         raise RuntimeBatch06PreflightError("runtime_release_config_invalid") from exc
 
 
+def _verify_app_bundle_code_signature(app_bundle: Path) -> None:
+    """Verify the sealed app bundle with the platform codesign verifier."""
+    if sys.platform != "darwin":
+        raise RuntimeBatch06PreflightError(
+            "runtime_release_signature_verification_host_unsupported"
+        )
+    try:
+        result = subprocess.run(
+            [
+                "/usr/bin/codesign",
+                "--verify",
+                "--deep",
+                "--strict",
+                "--verbose=2",
+                str(app_bundle),
+            ],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=30,
+            check=False,
+            close_fds=True,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise RuntimeBatch06PreflightError(
+            "runtime_release_app_bundle_signature_unavailable"
+        ) from exc
+    if result.returncode != 0:
+        raise RuntimeBatch06PreflightError(
+            "runtime_release_app_bundle_signature_invalid"
+        )
+
+
 def verify_runtime_batch06_preflight(
     *,
     app_bundle: Path,
@@ -102,6 +136,13 @@ def verify_runtime_batch06_preflight(
         raise RuntimeBatch06PreflightError("runtime_release_app_version_unavailable")
     # Parse release-owned configuration before requiring local replay state so
     # malformed config is reported deterministically and no state path is touched.
+    try:
+        canonical_bundle = app_bundle.resolve(strict=True)
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise RuntimeBatch06PreflightError(
+            "runtime_release_app_bundle_invalid"
+        ) from exc
+    _verify_app_bundle_code_signature(canonical_bundle)
     config = _read_bundled_config(app_bundle)
 
     try:
@@ -208,7 +249,7 @@ def verify_runtime_batch06_preflight(
         },
         "compatible_candidate_count": len(resolution.candidates),
         "signed_probe_policy_package_count": policy_package_count,
-        "app_bundle_code_signature": "not_checked_by_this_preflight",
+        "app_bundle_code_signature": "verified_integrity_not_team_identity_or_notarization",
         "runtime_artifact_bytes": "not_checked_by_this_preflight",
         "runtime_probe_execution": "not_checked_by_this_preflight",
         "macos_hard_memory_isolation": memory_isolation,
