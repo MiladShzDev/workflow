@@ -1,3 +1,14 @@
+## 2026-11-22 — UMRMP Batch 06 Debug acceptance harness (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `backend/scripts/runtime_batch06_debug_acceptance.py` as a separate Debug-only harness; Release preflight and Release acceptance scripts remain unchanged.
+- The harness accepts only an external public-key trust configuration with a `myagent-debug-` trust-domain prefix, explicitly provisions a non-overwriting sequence-zero replay checkpoint, composes the existing Runtime Provider / Activation Controller / signed probe-policy path, verifies exact active-identity rollback, and validates recovery through a fresh Python process running the actual FastAPI Backend lifespan.
+- Added focused tests for trust-domain isolation, repository-external configuration, explicit/non-overwriting replay provisioning, exact rollback and fresh Backend lifespan invocation.
+- Source commits: `a4151f3c16408f75341d30dff1ca370e43b7bfa0`, `e04dc6c997c47eecc466077c17897084e1d69d84`, `771fd2839a5f821863b6c01ff019d87559bb7292`, `6d69e58ff195e9f4f6630e4ced3187d12d61e924`; test commits: `b287fbc9d8f8b488af6013f0d8c8e39003e420a2`, `c667b495004f8195cd7e76abd4178248aee30f66`, `3df979325dea0756373a215f08c68cf8569920ae`.
+- Local pytest, compileall, Ruff and diff validation have **not yet been run**. Real signed Development manifest/artifacts/probe policies and installed Runtime lifecycle acceptance are also pending. Do not infer a PASS from source commits or mocked unit tests.
+- Batch 06 remains OPEN. Usage and exact local commands: `docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md`.
+
+---
+
 ## 2026-11-22 — ADR-106: Batch 06 Debug acceptance separated from Production security readiness
 
 - Chose the existing developer Debug Backend as the Batch 06 acceptance target; no Desktop Release build, signed app bundle or notarization is required for this Debug lifecycle acceptance.
