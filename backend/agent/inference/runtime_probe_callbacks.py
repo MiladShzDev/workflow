@@ -6,6 +6,7 @@ invent runtime CLI arguments or capability semantics.
 from __future__ import annotations
 
 import json
+import math
 import re
 import threading
 from collections.abc import Callable, Mapping
@@ -66,8 +67,18 @@ class RuntimeProbePolicy:
             or not self.capability_arguments
             or not isinstance(self.timeout_seconds, (int, float))
             or isinstance(self.timeout_seconds, bool)
-            or not 0.1 <= float(self.timeout_seconds) <= RuntimeProbeRunner.MAX_TIMEOUT_SECONDS
             or not isinstance(self.environment, Mapping)
+        ):
+            raise RuntimeProbePolicyError("runtime_probe_policy_invalid")
+        try:
+            timeout_seconds = float(self.timeout_seconds)
+        except (OverflowError, ValueError) as exc:
+            raise RuntimeProbePolicyError("runtime_probe_policy_invalid") from exc
+        if (
+            not math.isfinite(timeout_seconds)
+            or not RuntimeProbeRunner.MIN_TIMEOUT_SECONDS
+            <= timeout_seconds
+            <= RuntimeProbeRunner.MAX_TIMEOUT_SECONDS
         ):
             raise RuntimeProbePolicyError("runtime_probe_policy_invalid")
         for arguments in (self.health_arguments, self.capability_arguments):
