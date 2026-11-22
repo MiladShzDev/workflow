@@ -41,6 +41,7 @@ _STAGING_OWNER_CONTENT = b"myagent-runtime-staging-v1\n"
 _PUBLICATION_OWNER_NAME = ".myagent-runtime-install-owner"
 _PUBLICATION_OWNER_PREFIX = b"myagent-runtime-publication-v1\n"
 _PUBLICATION_RECOVERY_MAX_ENTRIES = 8192
+_STAGING_RECOVERY_MAX_ENTRIES = 8192
 _PUBLICATION_MARKER_MAX_BYTES = 4096
 
 
@@ -526,11 +527,13 @@ class RuntimeManifestV2Installer:
         own one of these claims concurrently. Unknown entries are preserved.
         """
         try:
-            entries = tuple(staging_root.iterdir())
-            if len(entries) > _PUBLICATION_RECOVERY_MAX_ENTRIES:
-                raise RuntimeV2InstallError(
-                    "runtime_staging_recovery_capacity_exceeded"
-                )
+            entries: list[Path] = []
+            for index, entry in enumerate(staging_root.iterdir()):
+                if index >= _STAGING_RECOVERY_MAX_ENTRIES:
+                    raise RuntimeV2InstallError(
+                        "runtime_staging_recovery_capacity_exceeded"
+                    )
+                entries.append(entry)
         except RuntimeV2InstallError:
             raise
         except OSError as exc:
@@ -546,6 +549,7 @@ class RuntimeManifestV2Installer:
                 if (
                     not stat.S_ISREG(metadata.st_mode)
                     or metadata.st_nlink != 1
+                    or metadata.st_size != len(_STAGING_OWNER_CONTENT)
                     or marker.read_bytes() != _STAGING_OWNER_CONTENT
                 ):
                     continue
