@@ -1,3 +1,13 @@
+## 2026-11-22 — UMRMP Runtime Management UI focused Flutter validation (DEVELOPER-REPORTED; PARTIAL PASS)
+
+- Developer-reported local commands from `desktop/`:
+  - `dart format --set-exit-if-changed lib/screens/native_inference_screen.dart` — formatter changed the file (`Formatted 1 file (1 changed)`). A clean no-change formatter rerun has not yet been reported; the formatting change is not assumed committed.
+  - `flutter test test/native_inference_service_test.dart` — **89 tests passed**.
+  - `flutter analyze --no-fatal-infos lib/screens/native_inference_screen.dart` — completed with **14 info-level lints** and no reported errors/fatal infos. Findings include `prefer_final_fields`, `curly_braces_in_flow_control_structures` and `prefer_interpolation_to_compose_strings`.
+- Status: **PARTIAL PASS for the focused service test suite and analyzer execution only**. Formatter cleanliness after the reported rewrite and the resulting local source diff/commit remain unverified. This does not establish full Desktop regression, model-download navigation behavior, UMRMP managed Runtime installation/activation, or Batch 06/07/08 acceptance. Batch 06 remains OPEN; Batch 07 and Batch 08 remain open.
+
+---
+
 ## 2026-11-22 — Batch 06 Debug acceptance validated-config snapshot binding (LOCAL PASS — macOS; DEVELOPER-REPORTED)
 
 - The developer reran the focused suite from `backend/` after source/test commits `0a818003c260dd5e22c1ca5f56037bd860d72716` and `394666a27a201e426e0da9c5086ef78c01aaca2e`.
