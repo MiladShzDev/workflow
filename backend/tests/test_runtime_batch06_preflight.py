@@ -7,6 +7,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from agent.inference.runtime_packages import PlatformTarget
+_DEFAULT_PROBE_POLICY = object()
+
+
 from scripts.runtime_batch06_preflight import (
     RuntimeBatch06PreflightError,
     verify_runtime_batch06_preflight,
@@ -27,7 +30,7 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
         self.state_root.mkdir()
         self.target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
 
-    def _run_with_release_fixtures(self, *, probe_policy=object()):
+    def _run_with_release_fixtures(self, *, probe_policy=_DEFAULT_PROBE_POLICY):
         config = SimpleNamespace(
             trust_store=SimpleNamespace(
                 trust_domain="fixture-trust-domain",
@@ -135,19 +138,21 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
 
     def test_empty_bundled_config_is_rejected(self):
         self.config_path.write_text("{}", encoding="utf-8")
-        with patch(
-            "scripts.runtime_batch06_preflight.RuntimeAcquisitionConfig.from_mapping",
-            side_effect=ValueError("empty release config"),
-        ):
-            with self.assertRaisesRegex(
+        with (
+            patch(
+                "scripts.runtime_batch06_preflight.RuntimeAcquisitionConfig.from_mapping",
+                side_effect=ValueError("empty release config"),
+            ),
+            self.assertRaisesRegex(
                 RuntimeBatch06PreflightError,
                 "runtime_release_config_invalid",
-            ):
-                verify_runtime_batch06_preflight(
-                    app_bundle=self.bundle,
-                    app_state_root=self.state_root,
-                    app_version="1.0.0",
-                )
+            ),
+        ):
+            verify_runtime_batch06_preflight(
+                app_bundle=self.bundle,
+                app_state_root=self.state_root,
+                app_version="1.0.0",
+            )
 
     def test_missing_app_state_root_fails_before_replay_access(self):
         with self.assertRaisesRegex(
