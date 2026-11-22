@@ -131,6 +131,24 @@ class RuntimeActivationCompositionTests(unittest.TestCase):
             )
         self.assertIs(app.state.runtime_activation_controller, existing)
 
+    def test_activation_target_uses_local_host_profile_without_manifest_fetch(self):
+        profile = SimpleNamespace(os_name="Darwin", architecture="arm64")
+        with (
+            patch.object(self.provider, "_load_trusted_catalog") as fetch_catalog,
+            patch(
+                "agent.inference.runtime_consent_provider.SystemProfiler.profile_system",
+                return_value=profile,
+            ),
+            patch(
+                "agent.inference.runtime_consent_provider.SystemProfiler._metal_support",
+                return_value=True,
+            ),
+        ):
+            target = self.provider.activation_target()
+
+        fetch_catalog.assert_not_called()
+        self.assertEqual(target, PlatformTarget("darwin", "arm64", "metal", "macos-arm64"))
+
     def test_builder_uses_trusted_manifest_policy_lookup_without_fetching_during_composition(self):
         with patch.object(self.provider, "resolve_trusted_probe_policy") as lookup:
             controller = build_runtime_activation_controller(
