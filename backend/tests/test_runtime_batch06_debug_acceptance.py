@@ -4,6 +4,7 @@ import base64
 import json
 import tempfile
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -13,6 +14,7 @@ from scripts.runtime_batch06_debug_acceptance import (
     exercise_debug_activation_and_rollback,
     load_debug_acquisition_config,
     provision_debug_replay_checkpoint,
+    verify_fresh_process_recovery,
 )
 
 
@@ -176,6 +178,44 @@ class RuntimeBatch06DebugAcceptanceTests(unittest.TestCase):
             )
         self.assertEqual(controller.rollback_calls, 2)
 
+
+    def test_rejects_configuration_inside_repository(self):
+        with self.assertRaisesRegex(
+            RuntimeBatch06DebugAcceptanceError,
+            "runtime_debug_config_must_be_external",
+        ):
+            load_debug_acquisition_config(Path(__file__).resolve())
+
+    def test_fresh_process_check_runs_actual_backend_lifespan(self):
+        child_result = {
+            "recovery_status": "active",
+            "recovery_error": None,
+            "active_runtime": {"runtime_id": "llama.cpp-cli", "version": "1.0.0"},
+            "rollback_available": True,
+        }
+        with patch(
+            "scripts.runtime_batch06_debug_acceptance.subprocess.run",
+            return_value=SimpleNamespace(
+                returncode=0,
+                stdout=json.dumps(child_result),
+                stderr="",
+            ),
+        ) as run:
+            result = verify_fresh_process_recovery(
+                config_path=self.config_path,
+                app_state_root=self.state_root,
+                app_version="1.0.0",
+                runtime_id="llama.cpp-cli",
+            )
+
+        command = run.call_args.args[0]
+        self.assertEqual(command[1], "-c")
+        self.assertIn("app.router.lifespan_context(app)", command[2])
+        self.assertEqual(
+            result["status"],
+            "debug_backend_fresh_process_recovery_verified",
+        )
+        self.assertEqual(result["recovery_result"], "active")
 
 if __name__ == "__main__":
     unittest.main()
