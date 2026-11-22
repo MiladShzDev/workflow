@@ -51,6 +51,8 @@ mkdir -p "$DIST_ROOT" "$WORK_ROOT" "$SPEC_ROOT" "$RESOURCES_PATH"
   --collect-submodules agent \
   --collect-submodules api \
   --collect-submodules core \
+  --hidden-import scripts.runtime_batch06_preflight \
+  --hidden-import scripts.runtime_batch06_acceptance \
   --add-data "$REPO_ROOT/backend/data:backend/data" \
   --add-data "$REPO_ROOT/backend/agent/computer_use/macos_unicode_input.swift:agent/computer_use" \
   "$REPO_ROOT/backend/packaged_entrypoint.py"
