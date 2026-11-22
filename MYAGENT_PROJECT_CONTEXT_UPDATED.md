@@ -2,7 +2,7 @@
 
 - `RuntimeActivationManager` now fsyncs the runtime directory after deleting an existing active pointer during deactivation/recovery; atomic pointer writes use the same directory-fsync helper.
 - POSIX regressions cover successful fsync and fail-closed behavior on fsync failure. Contract and history are synchronized.
-- Source commit: `afe73b627ea43f05c3abd6a55c625b6beb8a52e1`; tests: `13474404dff4ddaec60a9ead6797e945f1a0c3a0`; contract: `22fb90ab783a81a33af708dec79e0393ba456447`.
+- Source commit: `afe73b627ea43f05c3abd6a55c625b6beb8a52e1`; tests: `c37d1ce26a2611c08c8c41aa8ca6edb9bac2d1ec`; contract: `22fb90ab783a81a33af708dec79e0393ba456447`.
 - Focused local pytest, compileall and Ruff remain pending developer execution. Exact commands: `docs/history/VALIDATION_LOG.md`.
 - This improves the durability of pointer removal only; whole-filesystem power-loss guarantees, external writers, Windows-native validation, packaged acceptance and full Batch 06 remain open.
 
