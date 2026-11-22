@@ -922,3 +922,10 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Targeted compileall completed without reported errors; targeted Ruff returned **All checks passed!**.
 - Startup exception handling was narrowed to expected release-composition failures, and lifespan tests now use flattened context managers. Commits: `d52a6f6ef30528c8170b7d3c4c188b15a83b3d7a`, `4dccb6892955c91fef1dd413c51d1ac3bbf6b8f7`.
 - This validates the focused macOS integration slice only. Production trust/replay provisioning, signed Runtime probe policy/artifacts, Windows-native acceptance, packaged lifecycle and real inference remain open; Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-22 — Batch 06 Windows-native acceptance registered for deferred execution
+
+- Registered the existing five-test Windows Job Object integration suite in `backend/tests/test_runtime_probe_windows.py` and complementary Windows dispatch/limit-structure checks in `backend/tests/test_runtime_probe_runner.py`.
+- Added exact Windows-host pytest, compileall and Ruff commands plus required OS/Python/test evidence fields to `docs/history/VALIDATION_LOG.md`.
+- No Windows host is currently available; tests remain explicitly DEFERRED. macOS skips are not Windows acceptance. Batch 06 remains OPEN.
