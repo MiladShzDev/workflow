@@ -140,6 +140,7 @@ Batch 06 owns the transition from a verified inactive ManagedRuntimeRegistry dep
 - Canonical active pointer remains `runtimes/active-runtime.json`, schema version 1, compatible with the existing inference-time RuntimeRegistry resolver.
 - Before pointer replacement, the manager atomically writes `runtimes/active-runtime.previous.json` with the complete previous pointer document (or `null` when no prior activation exists).
 - Both files are private, same-directory atomic JSON writes with file and directory fsync on POSIX. Deactivation also fsyncs the runtime directory after removing `active-runtime.json`, so the absence of the pointer is persisted before recovery reports a terminal deactivated state. A directory-fsync failure is surfaced as `runtime_activation_state_write_failed`; recovery then reconciles registry flags to inactive and fails closed.
+- If the active-pointer atomic replace succeeds but its following directory fsync fails, activation treats the result as an ambiguous commit: it attempts to restore the pre-activation pointer and reconcile registry flags to that pointer before returning the original write error. If that restoration/reconciliation also fails, it best-effort clears registry active flags and raises `runtime_activation_commit_recovery_failed`; startup recovery remains the final reconciliation authority.
 - Pointer replacement is the activation commit point. Registry active flags are reconciled immediately afterward. A registry-sync failure restores the previous pointer and attempts to restore registry flags.
 - Installed version directories are immutable and are never deleted by activation, rollback or recovery.
 
@@ -153,7 +154,7 @@ Batch 06 owns the transition from a verified inactive ManagedRuntimeRegistry dep
 
 ## Failure semantics
 
-Stable errors include `runtime_health_check_failed`, `runtime_capability_probe_failed`, `runtime_capability_mismatch`, `runtime_active_pointer_invalid`, `runtime_active_pointer_registry_mismatch`, `runtime_activation_state_write_failed`, `runtime_registry_activation_sync_failed`, and `runtime_rollback_snapshot_invalid`.
+Stable errors include `runtime_health_check_failed`, `runtime_capability_probe_failed`, `runtime_capability_mismatch`, `runtime_active_pointer_invalid`, `runtime_active_pointer_registry_mismatch`, `runtime_activation_state_write_failed`, `runtime_activation_commit_recovery_failed`, `runtime_registry_activation_sync_failed`, and `runtime_rollback_snapshot_invalid`.
 
 Any failure before pointer replacement leaves the active pointer unchanged. Recovery/rollback never removes installed package directories.
 
