@@ -2651,7 +2651,7 @@ Fresh local AX evidence:
               'speech_to_text',
               'embeddings',
               'vision',
-            }.contains(task)) {
+            }.contains(task))) {
       throw ArgumentError('A valid model ID and explicit task are required together.');
     }
     final ownsClient = client == null;
