@@ -418,3 +418,14 @@ Source commits and exact validation commands: `docs/history/CHANGELOG.md` and `d
 - [x] Add regression coverage for malformed and oversized argument vectors.
 - [x] Focused macOS callback tests: 18 passed, 11 subtests passed; targeted compileall completed without reported errors; targeted Ruff: `All checks passed!` (developer-reported).
 - [ ] Windows-native Job Object acceptance, release-owned signed probe/trust provisioning, packaged Runtime lifecycle and real inference acceptance remain outstanding. Batch 06 remains OPEN.
+
+
+## Batch 06 — Windows-native acceptance registered for later developer execution (2026-11-22)
+
+- [x] ثبت مجموعه تست Windows موجود در `backend/tests/test_runtime_probe_windows.py` (۵ تست native برای Job Object، اجرای suspended/assignment، timeout، output limit و پاک‌سازی descendantها).
+- [x] ثبت تست‌های dispatch/ساختار مکمل در `backend/tests/test_runtime_probe_runner.py`.
+- [x] ثبت دستورهای دقیق اجرای pytest، compileall و Ruff در `docs/history/VALIDATION_LOG.md`.
+- [ ] اجرای native روی Windows و ثبت Windows build، Python architecture/version و خروجی کامل تست‌ها توسط توسعه‌دهنده.
+- [ ] بررسی و ثبت Windows package/state durability و lifecycle acceptance؛ تست‌های POSIX fsync نباید به‌عنوان Windows evidence محسوب شوند.
+
+**وضعیت:** DEFERRED، نه PASS. میزبان فعلی macOS است؛ تست‌های native در آن skip می‌شوند. اجرای بعدی باید روی Windows واقعی انجام شود. Batch 06 همچنان OPEN است.
