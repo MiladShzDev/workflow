@@ -13,7 +13,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 
 from agent.inference.runtime_install_operations import runtime_install_operations
@@ -206,7 +206,11 @@ async def review_runtime_candidates(
 
 
 @router.post("/decisions")
-async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, request: Request):
+async def decide_runtime_candidate(
+    payload: RuntimeConsentDecisionPayload,
+    request: Request,
+    response: Response,
+):
     """Record one short-lived decision after server-side candidate re-resolution."""
     provider = _candidate_provider(request)
     session = _session_manager(request).take(payload.review_id)
@@ -303,6 +307,7 @@ async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, reque
             detail={"code": code.upper()},
         ) from exc
 
+    response.status_code = 202
     return {
         "decision_id": decision.decision_id,
         "status": "installing",
