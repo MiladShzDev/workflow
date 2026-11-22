@@ -1,4 +1,4 @@
-## 2026-11-21 — Batch 06 signed probe-policy freshness enforcement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — Batch 06 signed probe-policy freshness enforcement (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** Removed the policy-object cache from TrustedRuntimeProbePolicyResolver. Each health/capability policy resolution now consults RuntimeConsentCandidateProvider.resolve_trusted_probe_policy; only the provider may reuse its bounded verified-manifest cache while it remains unexpired and its sequence/digest match the installed record. This prevents a derived policy object from bypassing provider expiry/fail-closed checks.
 
@@ -10,7 +10,7 @@
 - .venv/bin/python -m compileall -q agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py
 - .venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py
 
-**Status: SOURCE AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.** No test, compileall or Ruff result is claimed for this slice until the developer runs the commands above. This is a focused freshness-boundary correction, not full Batch 06 or packaged production acceptance.
+**Developer-reported local validation (2026-11-22):** pytest **31 passed, 2 subtests passed in 2.73s**; targeted compileall completed without reported errors; targeted Ruff **`All checks passed!`**. The exact commands above were executed from `backend/` against the committed source and regression tests. **Status: FOCUSED LOCAL VALIDATION PASS.** This is a freshness-boundary correction only, not full Batch 06 or packaged production acceptance.
 
 ---
 
