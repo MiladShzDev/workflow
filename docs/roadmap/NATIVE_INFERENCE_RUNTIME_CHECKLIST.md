@@ -379,3 +379,12 @@ Source commits and exact validation commands: `docs/history/CHANGELOG.md` and `d
 - [x] Add regressions for disallowed keys, NUL/invalid UTF-8, oversized values and aggregate overflow.
 - [ ] Run focused callback pytest, compileall and Ruff locally on macOS.
 - [ ] Windows-native Job Object acceptance, release-owned signed probe/trust provisioning, packaged Runtime lifecycle and real inference remain open.
+
+
+## 2026-11-22 — Batch 06 RuntimeProbePolicy argument-vector hardening
+
+- [x] Validate direct RuntimeProbePolicy construction against runner argument-count and byte-size limits.
+- [x] Reject empty arguments, NUL and values that cannot be encoded as strict UTF-8.
+- [x] Add regression coverage for malformed and oversized argument vectors.
+- [x] Focused macOS callback tests: 18 passed, 11 subtests passed; targeted compileall completed without reported errors; targeted Ruff: `All checks passed!` (developer-reported).
+- [ ] Windows-native Job Object acceptance, release-owned signed probe/trust provisioning, packaged Runtime lifecycle and real inference acceptance remain outstanding. Batch 06 remains OPEN.
