@@ -929,3 +929,12 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Registered the existing five-test Windows Job Object integration suite in `backend/tests/test_runtime_probe_windows.py` and complementary Windows dispatch/limit-structure checks in `backend/tests/test_runtime_probe_runner.py`.
 - Added exact Windows-host pytest, compileall and Ruff commands plus required OS/Python/test evidence fields to `docs/history/VALIDATION_LOG.md`.
 - No Windows host is currently available; tests remain explicitly DEFERRED. macOS skips are not Windows acceptance. Batch 06 remains OPEN.
+
+## 2026-11-22 — Batch 06 packaged release-input preflight harness
+
+- Added a read-only preflight command for actual macOS app-bundle trust configuration, pre-existing replay checkpoint, signed manifest, exact host target, complete review metadata and candidate-bound signed probe policies.
+- Added regressions for successful release-input inspection, missing signed probe policy, empty release config and missing app-state root.
+- The preflight does not provision or mutate replay state, install or execute a Runtime, enable acquisition, or claim packaged inference readiness.
+- Explicitly reports macOS hard memory isolation as unsupported and preserves ADR-066 bundled-engine inference separation.
+- Source: `d291e809927b5fce345f628c6a9d68ee45bb3`; tests: `531384cdac231c3474e914bd8b360435579d3a06`; hardening/style follow-ups: `2b68605c35e48cc5d2433b0c9ce66dd141913d88`, `0f345eefd4c18ab1364332514c589b9eaf0d56bf`.
+- Local pytest, compileall, Ruff and diff validation are pending. This does not close Batch 06.
