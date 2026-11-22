@@ -36,6 +36,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _runtimeActivationBusy = false;
   String? _runtimeActivationError;
   String? _runtimeActivationMessage;
+  Map<String, dynamic>? _runtimeInstallOperation;
+  bool _runtimeInstallCancelling = false;
   final TextEditingController _repoController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
@@ -144,6 +146,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _refreshManagedLocalPackages();
     _refreshImageGenerationModels();
     _refreshRuntimeActivationStatus();
+    _restoreRuntimeInstallOperation();
     _refreshHuggingFaceCredentialStatus();
   }
 
@@ -354,7 +357,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentCandidates = candidates;
         _runtimeConsentMessage = candidates.isEmpty
             ? 'No trusted runtime candidates are currently available.'
-            : 'Review the exact signed candidate. Approve & Install starts verified download and installation; activation remains a separate step.';
+            : 'Review the exact signed candidate. Approval starts a tracked download/install operation; activation remains a separate step.';
       });
     } catch (exception) {
       if (!mounted) return;
@@ -370,6 +373,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   ) async {
     final reviewId = candidate['review_id'];
     if (reviewId is! String || _runtimeConsentPending.contains(reviewId)) return;
+    if (action == 'approve' && candidate['installable'] != true) return;
     final isUpdate = candidate['is_update'] == true;
     if (action == 'approve' && isUpdate) {
       final confirmed = await showDialog<bool>(
@@ -409,24 +413,21 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentCandidates = _runtimeConsentCandidates
             .where((item) => item['review_id'] != reviewId)
             .toList(growable: false);
-        if (result['status'] == 'installed') {
-          _installedRuntimeCandidates.removeWhere(
-            (item) => item['runtime_id'] == candidate['runtime_id'],
-          );
-          _installedRuntimeCandidates.add({
-            'runtime_id': candidate['runtime_id'],
-            'version': candidate['version'],
-          });
-        }
-        _runtimeConsentMessage = result['status'] == 'review_required'
-            ? 'Candidate changed or expired. Review the current candidate again.'
-            : switch (result['status']) {
-                'installed' => 'Runtime and required dependencies were downloaded, hash-verified, safely extracted and installed. The installed runtime remains inactive until the separate activation step.',
-                'decline' => 'Candidate declined. No download or installation was started.',
-                _ => 'Candidate deferred. No download or installation was started.',
-              };
+        _runtimeConsentMessage = result['status'] == 'installing'
+            ? 'Installation operation started. Progress and cancellation are available below.'
+            : result['status'] == 'review_required'
+                ? 'Candidate changed or expired. Review the current candidate again.'
+                : result['status'] == 'decline'
+                    ? 'Candidate declined. No download or installation was started.'
+                    : 'Candidate deferred. No download or installation was started.';
       });
-      if (result['status'] == 'installed') await _refreshRuntimeActivationStatus();
+      if (result['status'] == 'installing') {
+        final operationId = result['operation_id'];
+        if (operationId is! String) {
+          throw const FormatException('Runtime install response omitted its operation ID.');
+        }
+        await _followRuntimeInstallOperation(operationId);
+      }
     } catch (exception) {
       if (!mounted) return;
       setState(() => _runtimeConsentError = exception.toString());
@@ -434,6 +435,87 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) {
         setState(() => _runtimeConsentPending.remove(reviewId));
       }
+    }
+  }
+
+  Future<void> _restoreRuntimeInstallOperation() async {
+    try {
+      final operation = await NativeInferenceService.getLatestRuntimeInstallOperation();
+      if (!mounted || operation == null) return;
+      setState(() => _runtimeInstallOperation = operation);
+      if (const {'queued', 'running'}.contains(operation['status'])) {
+        final operationId = operation['operation_id'];
+        if (operationId is String) {
+          await _followRuntimeInstallOperation(operationId);
+        }
+      } else if (operation['status'] == 'completed') {
+        await _refreshRuntimeActivationStatus();
+      }
+    } catch (exception) {
+      if (mounted) {
+        setState(() => _runtimeConsentError = exception.toString());
+      }
+    }
+  }
+
+  Future<void> _followRuntimeInstallOperation(String operationId) async {
+    while (mounted) {
+      final operation = await NativeInferenceService.getRuntimeInstallOperation(
+        operationId: operationId,
+      );
+      if (!mounted) return;
+      setState(() => _runtimeInstallOperation = operation);
+      final state = operation['status'];
+      if (!const {'queued', 'running'}.contains(state)) {
+        if (state == 'completed' && operation['result'] is Map) {
+          final result = Map<String, dynamic>.from(operation['result'] as Map);
+          final packages = result['installed_packages'];
+          if (packages is List) {
+            setState(() {
+              for (final raw in packages.whereType<Map>()) {
+                final item = Map<String, dynamic>.from(raw);
+                _installedRuntimeCandidates.removeWhere(
+                  (installed) =>
+                      installed['runtime_id'] == item['runtime_id'] &&
+                      installed['version'] == item['version'],
+                );
+                _installedRuntimeCandidates.add(item);
+              }
+              _runtimeConsentMessage =
+                  'Runtime dependency closure installed and verified. It remains inactive until the separate Health Check and activation step.';
+            });
+          }
+          await _refreshRuntimeActivationStatus();
+        } else if (state == 'cancelled') {
+          if (mounted) {
+            setState(() => _runtimeConsentMessage =
+                'Runtime installation cancelled. Any incomplete staging was handled by the installer recovery rules.');
+          }
+        } else if (state == 'failed') {
+          if (mounted) {
+            setState(() => _runtimeConsentError =
+                'Runtime installation failed: ${operation['error_code'] ?? 'RUNTIME_INSTALL_FAILED'}');
+          }
+        }
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+  }
+
+  Future<void> _cancelRuntimeInstallOperation() async {
+    final operationId = _runtimeInstallOperation?['operation_id'];
+    if (operationId is! String || _runtimeInstallCancelling) return;
+    setState(() => _runtimeInstallCancelling = true);
+    try {
+      final operation = await NativeInferenceService.cancelRuntimeInstallOperation(
+        operationId: operationId,
+      );
+      if (mounted) setState(() => _runtimeInstallOperation = operation);
+    } catch (exception) {
+      if (mounted) setState(() => _runtimeConsentError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _runtimeInstallCancelling = false);
     }
   }
 
@@ -3167,7 +3249,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ),
                     FilledButton(
                       key: ValueKey('runtime-consent-approve-${candidate['review_id']}'),
-                      onPressed: _runtimeConsentPending.contains(candidate['review_id'])
+                      onPressed: _runtimeConsentPending.contains(candidate['review_id']) ||
+                              candidate['installable'] != true
                           ? null
                           : () => _decideRuntimeCandidate(candidate, 'approve'),
                       child: Text(candidate['is_update'] == true ? 'Approve & Install update' : 'Approve & Install'),
@@ -3244,6 +3327,60 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ),
           ),
         ),
+        if (_runtimeInstallOperation != null) ...[
+          const SizedBox(height: 12),
+          Card(
+            key: const ValueKey('runtime-install-operation'),
+            color: MyAgentTokens.surface,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Runtime installation', style: TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${_runtimeInstallOperation!['runtime_id']} · ${_runtimeInstallOperation!['version']}',
+                    style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Status: ${_runtimeInstallOperation!['status']} · Stage: ${_runtimeInstallOperation!['stage']}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  if (_runtimeInstallOperation!['total'] is int &&
+                      (_runtimeInstallOperation!['total'] as int) > 0) ...[
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(
+                      value: ((_runtimeInstallOperation!['completed'] as int? ?? 0) /
+                              (_runtimeInstallOperation!['total'] as int))
+                          .clamp(0.0, 1.0),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${_runtimeInstallOperation!['completed']} / ${_runtimeInstallOperation!['total']} packages',
+                      style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
+                    ),
+                  ] else if (const {'queued', 'running'}.contains(_runtimeInstallOperation!['status']))
+                    const LinearProgressIndicator(),
+                  if (const {'queued', 'running'}.contains(_runtimeInstallOperation!['status']))
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: OutlinedButton(
+                        onPressed: _runtimeInstallCancelling ? null : _cancelRuntimeInstallOperation,
+                        child: Text(_runtimeInstallCancelling ? 'Cancelling…' : 'Cancel installation'),
+                      ),
+                    ),
+                  if (_runtimeInstallOperation!['error_code'] is String)
+                    Text(
+                      'Error: ${_runtimeInstallOperation!['error_code']}',
+                      style: const TextStyle(color: MyAgentTokens.danger, fontSize: 12),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         _systemAndEnginesSection(
           runtime: runtime,
