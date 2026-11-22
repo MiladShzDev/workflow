@@ -1697,3 +1697,5 @@ Required from backend/: pytest -q tests/test_runtime_probe_callbacks.py; compile
 - Source/test correction commits: `7dbea02e075ba9d889180f41597023f41c738227`, `0404de306f01b067dcfd2988ec84831a487b9afd`, `629e99c39eaa86e3c79b38f93d91412693dcd7ed`, `6beb2554c41d9f73b5bfdf53d9a57e6b6489de89`.
 
 **Corrected validation:** PENDING developer rerun. The earlier FAIL remains recorded as the actual evidence; no corrected PASS is claimed. Batch 06 remains OPEN.
+
+The canonical-path fixture expectation was aligned with the now-canonicalized path in test commit `59942b4068661a7cb7804b2ab69a6379ac06566a`. Corrected local rerun remains PENDING.
