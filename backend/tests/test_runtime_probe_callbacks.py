@@ -28,7 +28,9 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
         self.runtime_root.mkdir(mode=0o700)
         self.registry = ManagedRuntimeRegistry(self.state_root)
         self.target = PlatformTarget("darwin", "arm64", "cpu", "generic")
-        self.package_root = self.runtime_root / "llama-cli"
+        self.package_parent = self.runtime_root / "packages"
+        self.package_parent.mkdir()
+        self.package_root = self.package_parent / "llama-cli"
         self.package_root.mkdir()
         self.executable = self.package_root / "bin" / "llama-cli"
         self.executable.parent.mkdir()
@@ -48,7 +50,7 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
             manifest_sequence=7,
             manifest_sha256="b" * 64,
             candidate_fingerprint="c" * 64,
-            package_directory="llama-cli",
+            package_directory="packages/llama-cli",
             entrypoint="bin/llama-cli",
             installed_at="2026-11-21T00:00:00+00:00",
             active=False,
@@ -176,6 +178,17 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
             "runtime_probe_policy_identity_mismatch",
         ):
             callbacks.health_check(self.executable)
+
+    def test_probe_rejects_symlinked_intermediate_package_directory(self) -> None:
+        real_parent = self.runtime_root / "packages-real"
+        self.package_parent.rename(real_parent)
+        self.package_parent.symlink_to(real_parent.name, target_is_directory=True)
+
+        with self.assertRaisesRegex(
+            RuntimeProbePolicyError,
+            "runtime_probe_executable_record_ambiguous",
+        ):
+            self._callbacks().health_check(self.executable)
 
     def test_probe_rejects_symlinked_intermediate_entrypoint_directory(self) -> None:
         original_bin = self.package_root / "bin"
