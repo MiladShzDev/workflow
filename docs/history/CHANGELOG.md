@@ -968,3 +968,11 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Developer-reported macOS run of `tests/test_runtime_batch06_preflight.py`: **4 passed in 0.05s**.
 - Targeted `compileall` completed without reported errors; targeted Ruff returned **All checks passed!**; `git diff --check` reported no errors.
 - This validates the focused preflight regression suite after the missing-state fixture correction. It does not close production trust/replay, signed Runtime probe/artifact, packaged lifecycle/crash-restart/rollback, Windows-native, Darwin hard memory isolation, or real inference gates. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-22 — Batch 06 packaged acceptance harness
+
+- Added fail-closed macOS app-bundle code-signature verification to the read-only release-input preflight. A valid code signature is not conflated with approved Team ID or notarization.
+- Added an opt-in real-package activation/rollback exercise using the exact signed candidate and health/capability probe policies. It requires a pre-existing LKG rollback target and verifies exact restoration.
+- Added a separate recovery command intended to run in a fresh process after packaged relaunch/process-interruption testing.
+- Added focused unit regressions for signature failure, activation/rollback safety preconditions, exact restoration and recovery results.
+- Local validation is pending. Production trust/replay inputs, actual Runtime artifacts, Windows-native/package durability, Darwin hard memory isolation and ADR-066 real inference remain open. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_RELEASE_SIGNING.md`.
