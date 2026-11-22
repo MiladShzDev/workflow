@@ -1871,3 +1871,15 @@ All new source and regression changes remain **LOCAL VALIDATION PENDING**. Do no
 **Result:** PENDING local validation and execution against a real signed macOS app, accepted bundled llama.cpp artifacts and a compatible local GGUF model. This is text-generation evidence for llama.cpp only; it does not prove Whisper, ONNX Runtime, MLC-LLM, Vision/mmproj or complete ADR-066 readiness. Batch 06 remains OPEN.
 **ADR-066 inference-smoke follow-up commits:** CLI operation implementation `d4ca0cf28238d7b3ee773bd369a98c3bc35b32a7`; state-independent CLI correction `a4b658d16603f74b50c8d7755bb8390e831f2851`; duplicate-branch correction `04e1ad64bd789f3fa8caac78cfc143a505a042b7`; formatting/exception/import corrections `099ddd58c2d44ded2f7ca3820e37b5c36771ead4`, `5d546c97c6cf172762c94e13dfd7441de01ced81`, `bea6aa8caef144ca6c0056e93edebb6ea8788488`; tests `e6beb80ce128fea599db573db680e110dde038f4`. Local validation remains PENDING.
 **Latest validation-scope follow-ups:** Windows native Job Object test now calls the actual `_configure_resource_limits()` implementation and asserts both process and job memory flags/values: `6515daff71a0fdd1a56267de23e8b7ac43f92f25`. Acceptance CLI import/format and exception-boundary cleanup: `099ddd58c2d44ded2f7ca3820e37b5c36771ead4`, `5d546c97c6cf172762c94e13dfd7441de01ced81`, `bea6aa8caef144ca6c0056e93edebb6ea8788488`. All remain pending developer-local validation.
+
+## 2026-11-22 — UMRMP Runtime Management navigation / model-download handoff (LOCAL VALIDATION PENDING)
+
+- Source change: `desktop/lib/screens/native_inference_screen.dart` adds a dedicated Runtime Management destination and routes completed GGUF artifact/package downloads and local model imports to it with contextual guidance.
+- Security boundary preserved: no runtime acquisition is enabled by this UI change; no trust roots, signed manifests, replay checkpoints, candidate identities or package URLs are introduced by Desktop.
+- Required developer-local validation from `desktop/`:
+  ```bash
+  dart format --set-exit-if-changed lib/screens/native_inference_screen.dart
+  flutter test test/native_inference_service_test.dart
+  flutter analyze --no-fatal-infos lib/screens/native_inference_screen.dart
+  ```
+- The assistant environment has no checked-out project workspace or local Flutter SDK, so these commands have **not** been executed here. No PASS is claimed. Model-specific Inspector → Resolver → trusted install → activation → inference integration remains open.
