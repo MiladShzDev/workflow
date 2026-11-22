@@ -253,18 +253,24 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             )
             storage = SimpleNamespace(model_root=root)
             provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
-            with patch.object(
-                provider,
-                "_load_trusted_catalog",
-                return_value=(
-                    object(),
-                    PlatformTarget(*target),
-                    SimpleNamespace(
-                        candidates=(candidate,),
-                        manifest_sequence=7,
-                        manifest_sha256="b" * 64,
+            with (
+                patch(
+                    "agent.inference.runtime_consent_provider.ManagedInferenceStorage.from_environment",
+                    return_value=storage,
+                ),
+                patch.object(
+                    provider,
+                    "_load_trusted_catalog",
+                    return_value=(
+                        object(),
+                        PlatformTarget(*target),
+                        SimpleNamespace(
+                            candidates=(candidate,),
+                            manifest_sequence=7,
+                            manifest_sha256="b" * 64,
+                        ),
+                        storage,
                     ),
-                    storage,
                 ),
             ):
                 result = asyncio.run(
