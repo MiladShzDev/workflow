@@ -12,8 +12,8 @@ import asyncio
 import hashlib
 import json
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 from typing import Any
 
 from agent.inference.bundled_runtime import BundledRuntimeVerifier, EXE
@@ -354,7 +354,11 @@ def main(argv: list[str] | None = None) -> int:
                 app_state_root=args.app_state_root,
             )
         elif args.operation == "inference-smoke":
-            if args.model_path is None or not isinstance(args.prompt, str) or not args.prompt.strip():
+            if (
+                args.model_path is None
+                or not isinstance(args.prompt, str)
+                or not args.prompt.strip()
+            ):
                 raise RuntimeBatch06AcceptanceError(
                     "runtime_acceptance_model_path_and_prompt_required"
                 )
