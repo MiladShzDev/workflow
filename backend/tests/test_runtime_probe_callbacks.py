@@ -241,6 +241,57 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
         self._write_probe("#!/bin/sh\nexit 3\n")
         self.assertFalse(self._callbacks().health_check(self.executable))
 
+    def test_policy_rejects_environment_keys_outside_signed_allowlist(self) -> None:
+        with self.assertRaisesRegex(
+            RuntimeProbePolicyError,
+            "runtime_probe_policy_environment_invalid",
+        ):
+            RuntimeProbePolicy(
+                record_identity=runtime_probe_record_identity(self.record),
+                health_arguments=("--health",),
+                capability_arguments=("--capabilities",),
+                timeout_seconds=2,
+                environment={"LD_PRELOAD": "/tmp/injected.dylib"},
+            )
+
+    def test_policy_rejects_environment_values_with_nul_or_invalid_utf8(self) -> None:
+        for value in ("bad\\x00value", "\\ud800"):
+            with self.subTest(value=repr(value)), self.assertRaisesRegex(
+                RuntimeProbePolicyError,
+                "runtime_probe_policy_environment_invalid",
+            ):
+                RuntimeProbePolicy(
+                    record_identity=runtime_probe_record_identity(self.record),
+                    health_arguments=("--health",),
+                    capability_arguments=("--capabilities",),
+                    timeout_seconds=2,
+                    environment={"LANG": value},
+                )
+
+    def test_policy_rejects_oversized_environment_values_and_total(self) -> None:
+        invalid_environments = (
+            {"LANG": "x" * 4097},
+            {
+                "HOME": "h" * 4096,
+                "LANG": "l" * 4096,
+                "LC_ALL": "c" * 4096,
+                "PATH": "p" * 4096,
+                "TMPDIR": "t" * 4096,
+            },
+        )
+        for environment in invalid_environments:
+            with self.subTest(size=sum(map(len, environment.values()))), self.assertRaisesRegex(
+                RuntimeProbePolicyError,
+                "runtime_probe_policy_environment_invalid",
+            ):
+                RuntimeProbePolicy(
+                    record_identity=runtime_probe_record_identity(self.record),
+                    health_arguments=("--health",),
+                    capability_arguments=("--capabilities",),
+                    timeout_seconds=2,
+                    environment=environment,
+                )
+
     def test_policy_rejects_unbounded_or_empty_probe_arguments(self) -> None:
         with self.assertRaisesRegex(
             RuntimeProbePolicyError,
