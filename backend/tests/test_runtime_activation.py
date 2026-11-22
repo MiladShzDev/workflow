@@ -205,6 +205,21 @@ manager.activate(
             ).active
         )
 
+    def test_activation_switch_publishes_registry_closure_with_one_write(self) -> None:
+        self._activate(self.v1)
+        save = self.manager.registry._save
+
+        with patch.object(self.manager.registry, "_save", wraps=save) as save_registry:
+            self._activate(self.v2)
+
+        save_registry.assert_called_once()
+        self.assertTrue(
+            self.registry.get("llama.cpp-cli", "2.0.0", self.target).active
+        )
+        self.assertFalse(
+            self.registry.get("llama.cpp-cli", "1.0.0", self.target).active
+        )
+
     def test_activation_publishes_pointer_and_registry_atomically(self) -> None:
         executable = self._activate(self.v1)
         self.assertEqual(executable, (self.runtime_root / "llama-1" / "bin" / "llama-cli").resolve())
