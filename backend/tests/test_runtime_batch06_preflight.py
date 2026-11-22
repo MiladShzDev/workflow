@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -103,7 +102,10 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
         self.assertEqual(result["signed_probe_policy_package_count"], 1)
         self.assertEqual(result["macos_hard_memory_isolation"], "not_provided_on_darwin")
         self.assertFalse(result["managed_runtime_inference_routing"])
-        self.assertEqual(result["batch06_acceptance"], "pending_packaged_install_probe_rollback_and_inference")
+        self.assertEqual(
+            result["batch06_acceptance"],
+            "pending_packaged_install_probe_rollback_and_inference",
+        )
 
     def test_missing_signed_probe_policy_fails_closed(self):
         with self.assertRaisesRegex(
