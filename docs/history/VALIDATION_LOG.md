@@ -1,4 +1,15 @@
-## 2026-11-22 — Batch 06 activation rollback fsync-count regression correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — Batch 06 Registry/Activation regression correction (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
+
+**Developer-reported rerun from `backend/` against main commit `fe0adbfbde0a332de45b2ba957f46013136c2306`:**
+- `.venv/bin/pytest -q tests/test_runtime_registry.py tests/test_runtime_activation.py` — **PASS**, 45 passed, 11 subtests passed in 0.35s.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation.py` — **PASS**, completed without reported errors.
+- `.venv/bin/ruff check agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation.py` — **PASS**, `All checks passed!`.
+
+This confirms the corrected fsync-count regression expectation and the combined Registry/Activation test scope on the developer's macOS environment. It does not validate the complete Backend suite, Windows-native behavior, real Runtime binaries, production Release Bootstrap, packaged lifecycle, or model inference. **Batch 06 remains OPEN.**
+
+---
+
+## 2026-11-22 — Batch 06 activation rollback fsync-count regression correction (SOURCE COMMITTED; LOCAL VALIDATION RECORDED)
 
 - Developer-reported combined Registry/Activation run: **44 passed, 1 failed, 11 subtests passed**. The failing test expected four runtime-directory fsync attempts after an injected pointer-directory fsync failure; actual count was three. The same run's targeted compileall completed and Ruff returned `All checks passed!`.
 - Inspection of the committed activation and Registry implementations shows the Registry reconciliation is idempotent in this scenario: the previous v1 Registry state is already active, and `synchronize_active` correctly skips an unnecessary disk write. The three runtime-directory fsync attempts are backup publication, failed v2 pointer publication, and restoration of the v1 pointer.
@@ -7,7 +18,7 @@
   - .venv/bin/pytest -q tests/test_runtime_registry.py tests/test_runtime_activation.py
   - .venv/bin/python -m compileall -q agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation.py
   - .venv/bin/ruff check agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation.py
-- Post-correction pytest status is **PENDING developer rerun**. The previous failure is not counted as a pass.
+- Post-correction developer rerun is recorded above: 45 tests passed, 11 subtests passed; targeted compileall and Ruff passed.
 
 ---
 
