@@ -6,9 +6,10 @@ import os
 import platform
 import stat
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, ConfigDict, StrictStr
 from fastapi.responses import JSONResponse
 
 from agent.inference.gguf_artifacts import is_auxiliary_gguf_artifact
@@ -383,6 +384,58 @@ async def list_managed_gguf_models():
         return {"source_kind": "managed_model_store", "models": models, "projectors": projectors, "generation_enabled": False}
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
+
+class ModelRuntimeCompatibilityPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    model_id: StrictStr
+    task: Literal[
+        "text_generation",
+        "image_generation",
+        "speech_to_text",
+        "embeddings",
+        "vision",
+    ]
+
+
+@router.post(
+    "/models/runtime-compatibility",
+    dependencies=[Depends(require_local_desktop_client)],
+)
+async def inspect_managed_model_runtime_compatibility(
+    payload: ModelRuntimeCompatibilityPayload,
+    request: Request,
+):
+    """Resolve only exact model requirements and profiles from the signed Runtime catalog."""
+    if not payload.model_id.strip() or len(payload.model_id) > 512:
+        raise HTTPException(status_code=422, detail={"code": "MODEL_ID_INVALID"})
+    inventory = await list_managed_gguf_models()
+    models = inventory.get("models") if isinstance(inventory, dict) else None
+    selected = next(
+        (
+            item for item in models
+            if isinstance(item, dict) and item.get("model_id") == payload.model_id
+        ),
+        None,
+    ) if isinstance(models, list) else None
+    if selected is None or not isinstance(selected.get("path"), str):
+        raise HTTPException(status_code=404, detail={"code": "MANAGED_MODEL_NOT_FOUND"})
+
+    provider = getattr(request.app.state, "runtime_consent_candidate_provider", None)
+    inspect = getattr(provider, "inspect_model_compatibility", None)
+    if not callable(inspect):
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_COMPATIBILITY_UNAVAILABLE"})
+    try:
+        result = await inspect(selected["path"], task=payload.task)
+    except Exception as exc:
+        code = str(exc)
+        status = 422 if code == "model_task_unsupported" else 503
+        raise HTTPException(
+            status_code=status,
+            detail={"code": code.upper() if code.isascii() else "RUNTIME_COMPATIBILITY_UNAVAILABLE"},
+        ) from exc
+    return {"model_id": payload.model_id, **result}
+
 
 @router.put("/models/import", status_code=201)
 async def import_local_gguf_model(request: Request, filename: str = Query(..., min_length=5, max_length=200)):
