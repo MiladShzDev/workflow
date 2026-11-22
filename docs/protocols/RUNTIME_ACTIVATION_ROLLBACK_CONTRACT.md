@@ -232,3 +232,7 @@ The activation controller's candidate lookup boundary now has a provider adapter
 ### Trusted candidate lookup bridge — focused validation
 
 The activation controller's candidate lookup boundary now has a provider adapter that resolves an exact runtime ID/version from the current trust-verified catalog, reusing the consent provider's shared manifest-verification and catalog-resolution path. Missing release configuration/replay checkpoint and absent or incomplete exact candidates fail closed. User-reported focused validation: 41 tests and 11 subtests passed; targeted compileall completed without errors; targeted Ruff passed. The adapter remains an injection point: this change does not configure the controller, define runtime health/capability probes, or alter inference routing.
+
+## Nested Runtime Probe package-directory symlink validation — 2026-11-22
+
+The probe callback resolver now checks every path component from the canonical managed Runtime Root through both the registry's nested `package_directory` and the package-relative `entrypoint`, rejecting symlinked ancestors before executable matching. Developer-reported focused macOS validation: `tests/test_runtime_probe_callbacks.py` — 14 passed, 2 subtests passed; targeted compileall completed without reported errors; targeted Ruff passed. This does not remove concurrent path-replacement race or external-writer concerns and does not satisfy Windows-native, release-owned probe/trust, packaged Runtime or real inference gates. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
