@@ -838,3 +838,8 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Focused macOS validation passed: **59 tests + 11 subtests** across Runtime Registry, Manifest v2 Installer and Activation; targeted compileall and Ruff passed; `git diff --check` was clean.
 - The activation fsync-failure regression expectation was corrected to include the durable Registry synchronization performed during pointer recovery. Test correction commit: `eb8a41a149b38982ec06f2718058fcc3f6c57bc2`.
 - This is a focused local validation result only. POSIX Registry directory-entry durability is improved, but Windows durability, whole-package power-loss guarantees, external writers, packaged acceptance and full Batch 06 remain open. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-22 — Batch 06 Runtime Probe nested package-path symlink hardening
+
+- Recorded developer-reported macOS focused validation for the callback resolver's nested package-directory symlink regression: 14 passed, 2 subtests passed; targeted compileall completed without reported errors; Ruff passed.
+- Evidence is limited to `tests/test_runtime_probe_callbacks.py` and its targeted compile/lint scope. Windows-native, release provisioning, packaged Runtime and real inference acceptance remain open; Batch 06 is not complete.
