@@ -15,6 +15,7 @@ from agent.inference.runtime_manifest_contract import (
     RuntimeDependency,
     RuntimeEntrypoint,
     RuntimeManifestContract,
+    RuntimeModelCompatibility,
     RuntimeProbePolicyContract,
     RuntimeResourceRequirements,
 )
@@ -205,6 +206,27 @@ class TrustedRuntimeCatalogResolverTests(unittest.TestCase):
         ).candidates[0]
         second = self.resolve(
             trusted_manifest(replace(package("engine"), probe_policy=second_policy))
+        ).candidates[0]
+        self.assertNotEqual(first.candidate_fingerprint, second.candidate_fingerprint)
+
+    def test_fingerprint_binds_signed_model_compatibility_profile(self):
+        first_profile = RuntimeModelCompatibility(
+            formats=("gguf",),
+            architectures=("llama",),
+            tasks=("text_generation",),
+            capabilities=("model.format.gguf", "model.task.text_generation"),
+        )
+        second_profile = RuntimeModelCompatibility(
+            formats=("gguf",),
+            architectures=("mistral",),
+            tasks=("text_generation",),
+            capabilities=("model.format.gguf", "model.task.text_generation"),
+        )
+        first = self.resolve(
+            trusted_manifest(replace(package("engine"), model_compatibility=first_profile))
+        ).candidates[0]
+        second = self.resolve(
+            trusted_manifest(replace(package("engine"), model_compatibility=second_profile))
         ).candidates[0]
         self.assertNotEqual(first.candidate_fingerprint, second.candidate_fingerprint)
 
