@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+import time
 from unittest.mock import patch
 
 from fastapi import FastAPI
@@ -12,6 +13,7 @@ from agent.inference.runtime_consent_workflow import (
     RuntimeConsentReview,
 )
 from api.local_client_auth import require_local_desktop_client
+from agent.inference.runtime_install_operations import RuntimeInstallOperationManager
 from api.runtime_consent import RuntimeConsentSessionManager, router
 
 
@@ -50,9 +52,11 @@ class FakeCandidateProvider:
     async def resolve_current(self, _identity):
         return self.current
 
-    async def install_approved(self, decision_id):
+    async def install_approved(self, decision_id, *, checkpoint=None, cancelled=None):
         from types import SimpleNamespace
         self.install_calls.append(decision_id)
+        if checkpoint is not None:
+            checkpoint({"stage": "downloading", "completed": 1, "total": 1})
         return (SimpleNamespace(runtime_id="runtime.test", version="1.2.3"),)
 
 
@@ -65,6 +69,7 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.app.dependency_overrides[require_local_desktop_client] = lambda: None
         self.provider = FakeCandidateProvider()
         self.app.state.runtime_consent_candidate_provider = self.provider
+        self.app.state.runtime_install_operations = RuntimeInstallOperationManager()
         self.client = TestClient(self.app)
         self.storage_patch = patch(
             "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
@@ -80,6 +85,7 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertFalse(body["download_started"])
         self.assertFalse(body["install_started"])
         self.assertEqual(len(body["candidates"]), 1)
+        self.assertTrue(body["candidates"][0]["installable"])
         return body["candidates"][0]["review_id"]
 
     def test_main_app_registers_consent_routes_without_legacy_install_routes(self):
@@ -90,6 +96,9 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertIn("/api/v1/native-inference/runtime-consent/decisions", paths)
         self.assertNotIn("/api/v1/native-inference/runtime-catalog/check", paths)
         self.assertNotIn("/api/v1/native-inference/runtime/install", paths)
+        self.assertIn("/api/v1/native-inference/runtime-consent/operations", paths)
+        self.assertIn("/api/v1/native-inference/runtime-consent/operations/{operation_id}", paths)
+        self.assertIn("/api/v1/native-inference/runtime-consent/operations/{operation_id}/cancel", paths)
 
     def test_review_session_expires_after_fifteen_minutes(self):
         manager = RuntimeConsentSessionManager()
@@ -102,23 +111,37 @@ class RuntimeConsentApiTests(unittest.TestCase):
         review_id = self.review_id()
         self.assertEqual(len(review_id), 32)
 
-    def test_approval_automatically_installs_only_after_candidate_revalidation(self):
+    def test_approval_starts_durable_operation_after_candidate_revalidation(self):
         review_id = self.review_id()
         response = self.client.post(
             "/api/v1/native-inference/runtime-consent/decisions",
             json={"review_id": review_id, "action": "approve"},
         )
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 202)
         body = response.json()
-        self.assertEqual(body["status"], "installed")
+        self.assertEqual(body["status"], "installing")
         self.assertTrue(body["download_started"])
         self.assertTrue(body["install_started"])
         self.assertFalse(body["activation_started"])
-        self.assertEqual(body["installed_packages"], [
+        operation_id = body["operation_id"]
+        self.assertRegex(operation_id, r"^[0-9a-f-]{36}$")
+        for _ in range(100):
+            operation = self.client.get(
+                f"/api/v1/native-inference/runtime-consent/operations/{operation_id}"
+            ).json()["operation"]
+            if operation["status"] in {"completed", "failed", "cancelled"}:
+                break
+            time.sleep(0.01)
+        self.assertEqual(operation["status"], "completed")
+        self.assertEqual(operation["result"]["status"], "installed")
+        self.assertEqual(operation["result"]["installed_packages"], [
             {"runtime_id": "runtime.test", "version": "1.2.3"}
         ])
         self.assertEqual(len(self.provider.install_calls), 1)
         self.assertTrue((Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").is_file())
+        latest = self.client.get("/api/v1/native-inference/runtime-consent/operations")
+        self.assertEqual(latest.status_code, 200)
+        self.assertEqual(latest.json()["operation"]["operation_id"], operation_id)
         replay = self.client.post(
             "/api/v1/native-inference/runtime-consent/decisions",
             json={"review_id": review_id, "action": "approve"},
