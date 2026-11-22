@@ -13,7 +13,7 @@
 **Status: FOCUSED LOCAL VALIDATION PASS (macOS; developer-reported).** Batch 06 remains OPEN pending the separately identified platform, release-input, crash/restart and packaged acceptance gates.
 
 ---
-## 2026-11-22 — UMRMP Batch 06: POSIX package-tree durability before publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — UMRMP Batch 06: POSIX package-tree durability before publication (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 **Scope:**
 - Before a newly extracted package is published, the installer re-walks its private staging tree without following links and requires regular single-link files and real directories.
@@ -30,11 +30,11 @@
 - `.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py`
 - `git diff --check`
 
-**Status: PENDING.** No local test, compileall, Ruff or diff-check PASS is claimed for this slice. Windows package-tree and directory durability are unchanged and unvalidated. This is not universal filesystem power-loss acceptance or full Batch 06 completion.
+**Developer-reported validation:** The combined local run recorded at the top of this log passed: 62 tests and 11 subtests across the installer, registry and activation modules, plus the targeted compileall, Ruff and diff-check commands. **Status: FOCUSED LOCAL VALIDATION PASS (macOS; developer-reported).** Windows package-tree and directory durability remain unvalidated. This is not universal filesystem power-loss acceptance or full Batch 06 completion.
 
 ---
 
-## 2026-11-22 — UMRMP Batch 06: durable registry publication and ambiguous installer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — UMRMP Batch 06: durable registry publication and ambiguous installer commit recovery (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 **Scope:**
 - `ManagedRuntimeRegistry._save()` now fsyncs the application-state root directory after POSIX atomic registry replacement.
