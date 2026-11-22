@@ -1185,7 +1185,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _artifactMessage = 'Download completed and SHA-256 verified. Saved '
               '${completed['artifact_filename']} (${_humanBytes(completed['size_bytes'])}). '
               'The file is available in managed storage; select its task in Runtime Management to resolve the exact signed Runtime requirement.';
-          _runtimeGuidanceMessage = 'Downloaded GGUF artifact: ${completed['artifact_filename']}. MyAgent inspected the model and is checking its selected task against signed Runtime compatibility profiles. The bundled engine and UMRMP-managed Runtime are separate.';
+          _runtimeGuidanceMessage = 'Downloaded GGUF artifact: ${completed['artifact_filename']}. Select its task to compare the inspected model against signed Runtime compatibility profiles. The bundled engine and UMRMP-managed Runtime are separate.';
           _runtimeHandoffModelId = completed['artifact_filename'] is String
               ? completed['artifact_filename'] as String
               : null;
