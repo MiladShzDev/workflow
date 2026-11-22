@@ -6663,3 +6663,7 @@ Backend now has an authenticated UMRMP v2 review/decision API and a lazy candida
 ### UMRMP Batch 06 — trusted candidate lookup bridge
 
 Implemented exact trusted-catalog candidate lookup in the consent provider for the activation-controller injection boundary. It reuses the same verified manifest/catalog path as consent review and fails closed without release-owned acquisition configuration or the existing replay checkpoint. User-reported focused validation: 41 tests, 11 subtests, targeted compileall and Ruff passed. Release composition, concrete health/capability probes, packaged acceptance and managed inference routing remain incomplete.
+
+### Batch 06 — latest focused validation evidence (2026-11-22)
+
+The nested Runtime Probe package-directory symlink hardening is locally validated on the developer's macOS host: 14 tests passed, 2 subtests passed, targeted compileall completed without reported errors, and targeted Ruff passed. See `docs/history/VALIDATION_LOG.md`. This is a focused module result only; Batch 06 remains OPEN pending Windows-native, release-owned trust/probe, packaged Runtime and real inference acceptance.
