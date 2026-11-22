@@ -1,3 +1,10 @@
+## 2026-11-22 — Batch 06 Runtime Probe callback regression re-validation
+
+- Developer-reported focused macOS run from `backend/`: callback suite **17 passed, 6 subtests passed in 2.64s**; targeted compileall completed without reported errors; targeted Ruff returned **All checks passed!**.
+- This supersedes the prior 14-test callback-suite result for the current checked-out source state. It does not establish Windows-native, release trust/probe provisioning, packaged Runtime, or real-inference acceptance. Batch 06 remains OPEN.
+
+---
+
 ## 2026-11-22 — Batch 06 Runtime Probe nested package-path symlink rejection
 
 - Closed a path-validation gap for nested RuntimeRecord.package_directory values: callback resolution now checks each component from the canonical Runtime Root across both the package-directory and entrypoint portions, not just the final package-root component and entrypoint descendants.
