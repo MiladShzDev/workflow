@@ -1,3 +1,15 @@
+## 2026-11-22 — Batch 06 Debug CLI import-path regression re-validation (LOCAL PASS — macOS; DEVELOPER-REPORTED)
+
+- After commits `f0d6f317b3abd91fcc137e4b8fa461b087e95448` (CLI Backend import bootstrap) and `594b52989628c7f762761267f872077d73d99fae` (direct-path subprocess regression), the developer reran from `backend/`:
+  ```sh
+  .venv/bin/pytest -q tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_batch06_preflight.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py
+  .venv/bin/python -m compileall -q scripts/runtime_batch06_debug_acceptance.py scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_preflight.py
+  .venv/bin/ruff check scripts/runtime_batch06_debug_acceptance.py scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_preflight.py
+  git diff --check
+  ```
+- Evidence reported: **35 passed in 0.75s**; compileall completed without reported errors; Ruff printed `All checks passed!`; `git diff --check` completed without reported errors.
+- Status: **PASS for the targeted source/test validation only**. The two real operational CLI commands (replay provisioning and activate/rollback) have not yet been rerun with actual external configuration, App State and candidate version. Therefore replay provisioning, signed artifact execution, actual activation/rollback and fresh-process recovery remain unverified. Batch 06 remains OPEN.
+
 ## 2026-11-22 — Batch 06 Debug CLI import-path validation (PARTIAL; CLI EXECUTION BLOCKED)
 
 - Developer-reported local command from `backend/`: `.venv/bin/pytest -q tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_batch06_preflight.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py` — **34 passed in 0.61s**.
