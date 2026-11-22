@@ -952,3 +952,5 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Corrected the three Ruff findings in the preflight script/test (unused shebang, dynamic default sentinel, nested context managers).
 - Source/test commits: `7dbea02e075ba9d889180f41597023f41c738227`, `0404de306f01b067dcfd2988ec84831a487b9afd`, `629e99c39eaa86e3c79b38f93d91412693dcd7ed`, `6beb2554c41d9f73b5bfdf53d9a57e6b6489de89`.
 - The first developer-reported run was 1 passed / 3 failed and Ruff reported 3 findings. Corrected local rerun is pending; no PASS is claimed. Batch 06 remains OPEN.
+
+- Follow-up test assertion now expects the canonicalized app-state path: `59942b4068661a7cb7804b2ab69a6379ac06566a`. Local rerun remains pending.
