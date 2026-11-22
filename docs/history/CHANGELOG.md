@@ -738,3 +738,10 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - macOS remains the primary implementation and acceptance platform. The committed Windows runtime-probe supervisor and tests are preserved; the macOS POSIX/dispatch slice is locally validated (10 passed, 4 Windows-native tests skipped; targeted compileall and Ruff passed).
 - Windows-native Job Object integration remains unvalidated because no Windows host is available. This does not block macOS implementation and does not establish full Windows compatibility.
 - A dedicated numbered Windows compatibility phase will be defined only after the complete macOS product scope and applicable acceptance gates are complete, following a fresh repository/architecture/contract audit. Until then this is a deferred roadmap candidate, not an active phase. See `docs/roadmap/ROADMAP.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-22 — UMRMP Batch 06: durable Registry publication and ambiguous installer recovery validated
+
+- Focused macOS validation passed: **59 tests + 11 subtests** across Runtime Registry, Manifest v2 Installer and Activation; targeted compileall and Ruff passed; `git diff --check` was clean.
+- The activation fsync-failure regression expectation was corrected to include the durable Registry synchronization performed during pointer recovery. Test correction commit: `eb8a41a149b38982ec06f2718058fcc3f6c57bc2`.
+- This is a focused local validation result only. POSIX Registry directory-entry durability is improved, but Windows durability, whole-package power-loss guarantees, external writers, packaged acceptance and full Batch 06 remain open. See `docs/history/VALIDATION_LOG.md`.
