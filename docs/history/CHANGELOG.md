@@ -1,3 +1,13 @@
+## 2026-11-22 — Batch 06: durable POSIX runtime package publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The installer now fsyncs every regular extracted package file and each directory bottom-up before publication on POSIX, rejecting unexpected symlinks, special files and multiply-linked files during the durability walk.
+- After staging-to-final rename, it fsyncs the staging parent and managed runtime root before publishing registry records.
+- If either post-rename directory fsync fails, it raises `runtime_package_publication_sync_failed` and preserves the final directory plus ownership marker for bounded reconciliation on the next explicit install.
+- Windows behavior is unchanged; no Windows package-tree durability claim is made.
+- Source: `7d559b985166fe12a65114da5237715f16f7019c`; regression tests: `461a7bf8a6f823c9049fc91ee4bd6a9f3297177d`. Local validation pending; exact commands: `docs/history/VALIDATION_LOG.md`. See ADR-103.
+
+---
+
 ## 2026-11-22 — Batch 06: harden durable runtime registry publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added POSIX application-state directory fsync after atomic managed-runtime registry replacement.
