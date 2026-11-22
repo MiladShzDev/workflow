@@ -1,4 +1,4 @@
-The Debug acceptance script now explicitly bootstraps the Backend package import path for direct path-based invocation, with a subprocess regression from an unrelated working directory. The correction is committed; post-fix local validation and real signed-artifact acceptance remain pending. Batch 06 remains OPEN.
+The Debug acceptance script now explicitly bootstraps the Backend package import path for direct path-based invocation, with a subprocess regression from an unrelated working directory. Post-fix local validation passed (35 targeted tests; compileall, Ruff and `git diff --check` clean). Real signed-artifact acceptance remains pending. Batch 06 remains OPEN.
 
 ## 2026-11-22 — UMRMP Batch 06 Debug acceptance scope (ADR-106)
 
