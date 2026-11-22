@@ -1772,3 +1772,10 @@ git diff --check
 ```
 
 The second pytest command will skip Windows-native integration tests on macOS. Those skips must not be counted as Windows PASS; run the exact Windows-host commands already listed earlier in this log. Also run the macOS Xcode/Runner tests and build the signed app bundle to verify the PyInstaller hidden imports and `--batch06-acceptance` mode in the actual package. No new validation PASS is claimed until the developer supplies local command output.
+## 2026-11-22 — Explicit release replay-checkpoint provisioning (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Implementation:** Added `provision_replay_checkpoint()` and packaged CLI operation `--operation provision-replay --confirm-provision-replay`. It verifies app-bundle code-signature integrity, parses the bounded bundled RuntimeAcquisitionConfig, requires an existing non-symlink app-state root, and invokes `RuntimeManifestReplayStateOwner.provision()` for the exact trust domain. The underlying owner creates the private sequence-zero checkpoint and refuses an existing checkpoint. No manifest fetch or trust-root/key mutation occurs.
+
+**Source/test commits:** provisioning implementation `825b4b752a6aea62b11da177e2bd8d5e9c1d5f1c`; parser/error-boundary correction `b13c5b63937a693a8d9b08e941cb203897df1228`; provisioning regressions `f8e0a56d4a2ca5f13cdb9155f773d04cbfe21a43`; docs `0997aae698143f4075c69db83dd6a1634a5ac160`.
+
+**Required validation:** Include the existing Batch 06 acceptance tests in the expanded matrix. Local pytest/compileall/Ruff/diff-check remain PENDING. The command must not be run against the repository's empty `{}` config; provisioning requires a reviewed, signed app bundle containing actual public trust values. A successful sequence-zero provision is not evidence of manifest acceptance or Runtime release acceptance.
