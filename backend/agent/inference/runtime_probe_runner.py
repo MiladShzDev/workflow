@@ -6,8 +6,10 @@ groups; Windows uses a suspended process assigned to a kill-on-close Job Object.
 """
 from __future__ import annotations
 
+import math
 import os
 import re
+import sys
 import selectors
 import signal
 import subprocess
@@ -43,6 +45,20 @@ class RuntimeProbeRunner:
     MAX_ENVIRONMENT_VALUE_BYTES = 4096
     MAX_TOTAL_ENVIRONMENT_BYTES = 16 * 1024
     MAX_CONCURRENT_PROBES = 2
+    MAX_CPU_SECONDS_PER_PROCESS = 30
+    MAX_ADDRESS_SPACE_BYTES_PER_PROCESS = 512 * 1024 * 1024
+    _POSIX_LIMIT_BOOTSTRAP = (\
+        "import os, resource, sys\\n"
+        "cpu_limit = int(sys.argv[1])\\n"
+        "memory_limit = int(sys.argv[2])\\n"
+        "for resource_id, requested in ((resource.RLIMIT_CPU, cpu_limit), "
+        "(resource.RLIMIT_AS, memory_limit)):\\n"
+        "    hard = resource.getrlimit(resource_id)[1]\\n"
+        "    effective = requested if hard == resource.RLIM_INFINITY else min(requested, hard)\\n"
+        "    resource.setrlimit(resource_id, (effective, effective))\\n"
+        "executable = sys.argv[3]\\n"
+        "os.execve(executable, [executable, *sys.argv[4:]], os.environ)\\n"
+    )
     _ENVIRONMENT_KEY = re.compile(r"^[A-Z_][A-Z0-9_]{0,63}$")
     _ALLOWED_ENVIRONMENT_KEYS = frozenset({"HOME", "LANG", "LC_ALL", "PATH", "TMPDIR"})
     _capacity = threading.BoundedSemaphore(MAX_CONCURRENT_PROBES)
@@ -83,6 +99,11 @@ class RuntimeProbeRunner:
                     working_directory=working_directory,
                     environment=normalized_environment,
                     timeout_seconds=float(timeout_seconds),
+                    cpu_limit_seconds=min(
+                        self.MAX_CPU_SECONDS_PER_PROCESS,
+                        max(1, math.ceil(float(timeout_seconds))),
+                    ),
+                    max_memory_bytes=self.MAX_ADDRESS_SPACE_BYTES_PER_PROCESS,
                     max_output_bytes_per_stream=self.MAX_OUTPUT_BYTES_PER_STREAM,
                 )
             except RuntimeProbeExecutionError:
@@ -102,8 +123,21 @@ class RuntimeProbeRunner:
         started = time.monotonic()
         try:
             try:
+                cpu_limit_seconds = min(
+                    self.MAX_CPU_SECONDS_PER_PROCESS,
+                    max(1, math.ceil(float(timeout_seconds))),
+                )
                 process = subprocess.Popen(
-                    [str(executable_path), *normalized_arguments],
+                    [
+                        sys.executable,
+                        "-I",
+                        "-c",
+                        self._POSIX_LIMIT_BOOTSTRAP,
+                        str(cpu_limit_seconds),
+                        str(self.MAX_ADDRESS_SPACE_BYTES_PER_PROCESS),
+                        str(executable_path),
+                        *normalized_arguments,
+                    ],
                     cwd=str(working_directory),
                     env=normalized_environment,
                     stdin=subprocess.DEVNULL,
