@@ -21,7 +21,7 @@ from agent.inference.runtime_consent_workflow import (
 from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
 from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
 from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2Loader
-from agent.inference.runtime_packages import PlatformCapabilityDetector
+from agent.inference.runtime_packages import PlatformCapabilityDetector, PlatformTarget
 from agent.inference.runtime_registry import ManagedRuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
 
@@ -186,7 +186,7 @@ class RuntimeConsentCandidateProvider:
             _config, storage, _replay_store = self._ensure_acquisition_context()
             return storage
 
-    def activation_target(self):
+    def activation_target(self) -> PlatformTarget:
         """Resolve the exact local host target without fetching a manifest.
 
         This is used only by the release startup composition. Host accelerator
