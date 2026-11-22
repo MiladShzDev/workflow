@@ -1,7 +1,7 @@
 ### Batch 06 — preclaimed runtime staging ownership recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Installer creates and fsyncs an exclusive ownership sidecar before creating each cryptographically unique private staging directory.
-- On the next explicit install, bounded recovery removes either an exact marked abandoned directory or a valid marker-only claim left by a crash before directory creation. Unknown/unmarked entries, malformed markers and symlinks are preserved.
+- On the next explicit install, recovery inspects at most 8,192 direct children and removes either an exact marked abandoned directory or a valid marker-only claim left by a crash before directory creation; marker size is checked before reading. Unknown/unmarked entries, malformed markers and symlinks are preserved.
 - Added simulated-crash and ordinary mkdir-failure regressions. Local pytest, targeted compileall and Ruff are pending developer execution; see `docs/history/VALIDATION_LOG.md`.
 - This closes the former staging-directory/adjacent-marker process-crash interval in source only. Power-loss durability, arbitrary external writers, real managed inference routing, release trust/probe provisioning and packaged production acceptance remain open. Batch 06 is not complete.
 
