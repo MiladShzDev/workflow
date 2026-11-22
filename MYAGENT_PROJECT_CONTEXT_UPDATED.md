@@ -3,7 +3,7 @@
 - Implemented one-publication Registry synchronization for an exact installed Runtime dependency closure; activation and recovery no longer update active flags through a sequence of per-record writes.
 - The API validates immutable installed-record metadata, rejects missing/drifted/duplicate identities, supports scoped activation/deactivation and full deactivation, and skips a disk write when state is already synchronized.
 - Added Registry tests for one-write dependency closure publication, missing/drifted record rejection, one-write full deactivation, and an activation integration regression.
-- Source/test commit series and required local commands are recorded in `docs/history/VALIDATION_LOG.md`. Developer-local pytest, compileall and Ruff validation are **PENDING**.
+- Source commits: `384437456e0457f5484d5f3263c43438b2117f51`, `0ea6700b326e18af7d1ec0f22dd932ad7cf7bcbd`, `446daa7906a0095b73239ec7a0018d9ddaefe942`, `663215e9fa53fa4ca9c0be4c91383823eadc9c96`, `fcd43fb76a1fb6afaf19e25393628362fab750e5`; test commits: `e88bd211de17d49f5fad5c6ca879a2deeb8bb4a3`, `78eeeda56e2d3a14ca8e711c7b1185a2424e4d9d`, `0d3631c9478429d30fa563d9e5a0bb93a7648ca2`, `e792853d18a09cb016173d856ab3f64d438a1927`. Exact required local commands and full commit record: `docs/history/VALIDATION_LOG.md`. Developer-local pytest, compileall and Ruff validation are **PENDING**.
 - Pointer and Registry remain separate durable files. Release Bootstrap, concrete signed trust/replay/probe inputs, actual Runtime binaries, Windows-native acceptance, and real inference remain open. Batch 06 is not complete.
 
 ## 2026-11-22 — UMRMP Batch 06 activation crash/restart tests: focused local validation PASS
