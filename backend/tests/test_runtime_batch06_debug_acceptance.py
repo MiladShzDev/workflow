@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import base64
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -82,6 +84,20 @@ class RuntimeBatch06DebugAcceptanceTests(unittest.TestCase):
             json.dumps(self._document(trust_domain)),
             encoding="utf-8",
         )
+
+    def test_cli_imports_backend_package_when_launched_by_script_path(self):
+        script = Path(__file__).resolve().parents[1] / "scripts" / "runtime_batch06_debug_acceptance.py"
+        with tempfile.TemporaryDirectory() as working_directory:
+            result = subprocess.run(
+                [sys.executable, str(script), "--help"],
+                cwd=working_directory,
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--operation", result.stdout)
 
     def test_loads_external_debug_trust_configuration(self):
         config = load_debug_acquisition_config(self.config_path)
