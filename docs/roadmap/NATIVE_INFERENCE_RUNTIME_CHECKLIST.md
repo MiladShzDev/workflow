@@ -500,3 +500,12 @@ git diff --check
 ```
 
 Windows-native tests skipped on macOS remain DEFERRED. In addition to this matrix, build and inspect a real signed macOS app and invoke the bundled executable's `--batch06-acceptance` mode. Full platform and inference acceptance remain OPEN.
+## 2026-11-22 — Explicit release replay-checkpoint provisioning (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Added a packaged-backend `provision-replay` operation requiring explicit `--confirm-provision-replay`.
+- [x] The operation verifies the signed app bundle, parses only the bundled release trust config, and provisions the private sequence-zero checkpoint for its exact trust domain.
+- [x] Provisioning never fetches a manifest, creates/exports signing keys, modifies trust roots, or overwrites an existing checkpoint; repeat invocation fails closed.
+- [ ] Validate the provisioning tests locally and run once only after release/security approval of a real non-empty trust config.
+- [ ] Current checked-in `{}` config remains intentionally invalid for provisioning; production trust values are still not supplied.
+
+Batch 06 remains OPEN.
