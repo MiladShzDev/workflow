@@ -1,3 +1,13 @@
+## 2026-11-22 — ADR-106: Batch 06 Debug acceptance separated from Production security readiness
+
+- Chose the existing developer Debug Backend as the Batch 06 acceptance target; no Desktop Release build, signed app bundle or notarization is required for this Debug lifecycle acceptance.
+- Preserved all six UMRMP Batch 06 outputs and their existing architectural boundaries. Closure still requires real signed Development Runtime artifacts/probe policies, explicit Development replay checkpoint provisioning, actual Health/Capability probes, activation, exact rollback and fresh-process recovery.
+- Debug is not a security bypass: signature, freshness/replay, candidate/dependency binding, hash, path, signed probe policy and bounded process-supervision checks remain mandatory. Development trust is isolated from Production trust.
+- ADR-104 remains a separate Production release/security blocker: macOS hard per-process memory isolation is unsupported and is not claimed. Windows-native validation remains deferred under ADR-105.
+- ADR-066 bundled-engine inference is separate from UMRMP Batch 06; Text/Image/Video model integration and E2E acceptance remain Batch 08.
+- This commit records an architecture/scope decision only. No implementation, Debug acceptance, Production readiness or Batch 06 closure is claimed. See ADR-106 and docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md.
+
+---
 ## 2026-11-22 — Batch 06 closure-scope decision
 
 - Windows-native Job Object acceptance is now tracked as a separate platform-specific follow-up; it is not a blocker for closing the macOS-scoped Batch 06 acceptance. No Windows-native PASS is claimed from macOS-skipped tests.
