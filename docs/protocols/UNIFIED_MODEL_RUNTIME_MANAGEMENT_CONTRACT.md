@@ -1,3 +1,21 @@
+## Batch 06 — per-process Runtime Probe resource ceilings (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The bounded Runtime Probe runner now enforces a hard per-process CPU-time budget and memory ceiling before the installed entrypoint executes:
+
+- CPU time: min(30 seconds, ceil(signed probe timeout)); at least one CPU second.
+- Memory: 512 MiB per process.
+- POSIX: a trusted Python standard-library bootstrap sets RLIMIT_CPU and RLIMIT_AS before execve of the validated entrypoint. A lower inherited hard limit is preserved. Failure to establish a limit prevents the target from starting. RLIMIT_AS is a virtual-address-space ceiling.
+- Windows: the suspended child is assigned to a kill-on-close Job Object configured with JOB_OBJECT_LIMIT_PROCESS_TIME and JOB_OBJECT_LIMIT_PROCESS_MEMORY before it is resumed. Windows' process memory ceiling applies to committed process memory.
+- The limits are code-owned, not supplied by Desktop/HTTP and do not change the signed manifest schema. The metrics are platform-native and are not identical accounting definitions.
+
+These are per-process resource ceilings, not aggregate process-tree quotas or an OS sandbox. Existing wall-clock timeout, bounded output, concurrency admission and process-tree cleanup remain separate controls. This slice does not change activation semantics or the ADR-066 inference trust boundary.
+
+Source commits: 47a897effedd4b8f2f3b70f1072181b775e54710 (POSIX bootstrap), 8ba81aa771edaeb5a1c903d43ec202650e7cc76b (Windows Job Object limits), e5908ca46f87b0635ad83a8e6f3a96d8cb8c2f2d (regression coverage), and 6bffb51518cd1e1659152eba30a282a5b9c67e7a (Windows-native tests). The source/test correction commits are also part of the current main history.
+
+**Validation: PENDING.** Run the focused pytest, compileall and Ruff commands listed in docs/history/VALIDATION_LOG.md. Windows-native Job Object behavior remains unvalidated until those tests run on Windows.
+
+---
+
 ## Batch 06 — interrupted installer publication reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Each newly extracted package directory receives a private package-local ownership marker containing the canonical inactive RuntimeRecord identity before its staging directory is renamed to the immutable final path. On the next explicit install, recovery runs under the installer lifecycle lock followed by the shared runtime transaction lock, scans at most 8,192 direct-child entries, and accepts only regular, single-link marker files up to 4 KiB. An exact registry identity and immutable-field match (ignoring a subsequently changed active flag and installed_at metadata) preserves the package and clears the marker. If no registry identity or path reference exists, the marked directory is an interrupted pre-publication orphan and is removed. Conflicting registry references fail closed without deleting the directory. Unknown/malformed markers, symlinks and unmarked entries are preserved.
