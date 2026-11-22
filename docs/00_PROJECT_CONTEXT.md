@@ -1,3 +1,9 @@
+## 2026-11-22 — Batch 06 Runtime Probe callback validation update (FOCUSED LOCAL PASS — macOS; DEVELOPER-REPORTED)
+
+The developer reran `tests/test_runtime_probe_callbacks.py` from `backend/`: **17 passed, 6 subtests passed in 2.64s**. Targeted `compileall` completed without reported errors and targeted Ruff returned `All checks passed!`. This supersedes the previous 14-test callback-suite result. Scope is limited to the callback resolver suite on macOS; Windows-native acceptance, signed release trust/probe provisioning, packaged Runtime lifecycle and actual inference remain open. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ### Batch 06 — Runtime Probe nested package-path symlink rejection (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 - Runtime Probe callback resolution now rejects symlinks in every component from the canonical managed Runtime Root through both nested package_directory and entrypoint paths. This closes the case where an intermediate parent of a nested package directory was symlinked while the final package directory itself was not.
