@@ -1,4 +1,4 @@
-## 2026-11-22 — Batch 06 release startup composition integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — Batch 06 release startup composition integration (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 **Gap addressed:** Runtime activation composition previously depended on an external release launcher calling configure_release_runtime_activation() before Backend lifespan. The ordinary lifespan path did not compose a controller, so startup recovery remained not_configured even when release-owned trust/replay inputs were present.
 
@@ -11,7 +11,9 @@
 - .venv/bin/python -m compileall -q main.py agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_composition.py agent/inference/runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py
 - .venv/bin/ruff check main.py agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_composition.py agent/inference/runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py
 
-**Status:** SOURCE COMMITTED; local pytest/compileall/Ruff validation pending. No signed release configuration, trust anchor, replay checkpoint, actual Runtime artifact, Windows host or packaged inference result is fabricated or claimed. Batch 06 remains OPEN pending those external acceptance gates.
+**Developer-reported local validation from `backend/`:** pytest **92 passed, 22 subtests passed in 3.57s**; targeted compileall completed without reported errors; targeted Ruff returned **All checks passed!**. Corrections after that run: `d52a6f6ef30528c8170b7d3c4c188b15a83b3d7a` and `4dccb6892955c91fef1dd413c51d1ac3bbf6b8f7`.
+
+**Status:** Focused macOS startup-composition integration validation PASS. This does not provision or validate production trust anchors, signed probe policy, replay checkpoint, Windows-native Job Objects, packaged restart/recovery, or actual inference. Batch 06 remains OPEN pending those external acceptance gates. Full commands and evidence: `docs/history/VALIDATION_LOG.md`.
 
 ---
 
