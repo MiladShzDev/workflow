@@ -65,7 +65,7 @@
 ---
 
 
-## ADR-097 addendum — reconcile ambiguous active-pointer commit failure (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-097 addendum — reconcile ambiguous active-pointer commit failure (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 **Context:** The active pointer is the activation commit point. Its atomic replacement can succeed before the following POSIX runtime-directory fsync reports an error. Without explicit handling, activation could return an error while leaving the new pointer visible and the registry still describing the previous activation.
 
@@ -79,12 +79,12 @@
 
 **Consequences:** RuntimeActivationManager.activate() now handles a post-replace directory-fsync failure by restoring the previous pointer and registry state. A POSIX regression injects failure on the pointer publication directory fsync after the backup snapshot has been persisted, then verifies that the prior runtime remains active. If restoration itself fails, registry deactivation is attempted and a distinct recovery error is surfaced.
 
-**Validation:** Source and regression test are committed on main; focused developer-local pytest, compileall and Ruff are pending. Exact commands and evidence are recorded in docs/history/VALIDATION_LOG.md.
+**Validation:** Developer-reported focused macOS validation passed: **46 pytest tests + 4 subtests**, targeted compileall and Ruff (`All checks passed!`). Exact commands and evidence are recorded in docs/history/VALIDATION_LOG.md.
 
-**Status:** Source committed; focused local validation pending. This does not establish whole-filesystem power-loss durability, external-writer safety, Windows-native behavior, packaged acceptance or completion of Batch 06.
+**Status:** Focused local validation PASS for the activation/controller/composition/API regression scope on macOS; not whole-filesystem power-loss durability or packaged acceptance.
 
 ---
-## ADR-097 addendum — preclaimed extraction staging ownership (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-097 addendum — preclaimed extraction staging ownership (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 **Context:** The first abandoned-staging recovery implementation created a staging directory and only afterward created its adjacent ownership sidecar. A process crash in that interval left an unmarked directory that could not be safely distinguished from external data.
 
@@ -98,13 +98,13 @@
 
 **Consequences:** `runtime_manifest_v2_installer.py` now creates preclaimed staging directories and recovers marker-only claims; installer tests cover simulated process interruption before directory creation and ordinary mkdir failure cleanup. This remains process-crash recovery only: it does not provide power-loss durability or protect against arbitrary external writers.
 
-**Validation:** Focused local pytest, targeted compileall and Ruff are pending developer execution. Exact scope and commands are recorded in `docs/history/VALIDATION_LOG.md`.
+**Validation:** Developer-reported focused macOS validation passed: **96 pytest tests + 15 subtests**, targeted compileall and Ruff (`All checks passed!`). Exact scope and commands are recorded in `docs/history/VALIDATION_LOG.md`.
 
-**Status:** Source committed; focused local validation pending. Not full Batch 06 or packaged production acceptance.
+**Status:** Focused local validation PASS for the installer staging-ownership recovery suite. This is not power-loss durability or packaged production acceptance.
 
 ---
 
-## ADR-097 addendum — interrupted installer final-directory publication reconciliation (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-097 addendum — interrupted installer final-directory publication reconciliation (2026-11-21; FOCUSED LOCAL VALIDATION PASS)
 
 **Context:** The installer previously removed newly renamed final package directories when a handled in-process failure occurred, but a process crash after the directory rename and before the atomic registry write could leave an unregistered immutable directory indefinitely.
 
@@ -120,9 +120,9 @@
 
 **Consequences:** Added process-crash recovery in runtime_manifest_v2_installer.py and regressions for interruption before and after registry publication, post-commit activation, registry path conflicts, and unknown-marker preservation. Follow-up hardening commits: 58726743426e232716521397b3b66feeee13b41f, c49039b4cbebdccadd2bd7282ab89906d68dd02c, 0ad5660cb25e1f4f7739472e12687c62b830352b, 0d81dcc2f286ab1bf1cfb5567560e8cf18ae1bd6, and 31c1ae4890c8b10a26a26078e58cb37c1b0da66d; test commits: 5a6304525a98508e4ffd3264cddc7878c6fc8de4, f50acf9fa2b38149598142df7c6c0f76d6f7a767, 2915cbdafe9febb12726231fd1b9236e032d117c, and 9b6374ff2c2304f5a1a68a7e9e0a3744806ecab7. Recovery runs only during explicit install and under the established lock order. At the time of this publication-reconciliation decision, the earlier staging-directory/adjacent-marker crash interval remained open; it is superseded by the preclaimed extraction staging addendum above. This decision does not guarantee power-loss durability or constrain external writers.
 
-**Validation:** Local pytest, targeted compileall and Ruff are pending developer execution. Exact commands and source commits: docs/history/VALIDATION_LOG.md.
+**Validation:** Developer-reported focused local validation passed: **92 pytest tests + 15 subtests**, targeted compileall and Ruff. Exact commands and source commits: docs/history/VALIDATION_LOG.md. This does not establish packaged production acceptance or general power-loss durability.
 
-**Status:** Source committed; focused local validation pending. Not full Batch 06 or packaged production acceptance.
+**Status:** Focused local validation PASS for the installer final-directory reconciliation regression suite; not full Batch 06 or packaged production acceptance.
 
 ---
 
