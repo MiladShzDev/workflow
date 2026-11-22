@@ -20,20 +20,20 @@
 - **Focused macOS local validation PASS:** 12 passed, 5 skipped in 2.56s; targeted compileall completed without reported errors; targeted Ruff returned `All checks passed!`. The five skips are not PASS evidence and Windows-native Job Object integration remains pending a Windows host.
 - **No hard per-process memory cap is implemented for macOS in this slice.** This remains an explicit platform gap. See ADR-101 and docs/history/VALIDATION_LOG.md.
 
-### Batch 06 — per-process Runtime Probe CPU and platform-qualified memory ceilings (FOCUSED LOCAL VALIDATION PASS — macOS)
+### Batch 06 — per-process Runtime Probe CPU and platform-qualified memory ceilings (FOCUSED LOCAL VALIDATION PASS — macOS; WINDOWS-NATIVE ACCEPTANCE PENDING)
 
-- Added per-process CPU-time and memory ceilings to the bounded Runtime Probe runner. CPU budget is min(30 seconds, ceil(signed probe timeout)); memory is 512 MiB per process.
-- POSIX applies RLIMIT_CPU and RLIMIT_AS in a trusted standard-library bootstrap before execve. Windows configures Job Object per-process CPU-time and committed-memory limits before resuming the suspended process.
+- Added per-process CPU-time and platform-qualified memory ceilings to the bounded Runtime Probe runner. CPU budget is min(30 seconds, ceil(signed probe timeout)); the 512 MiB memory limit applies on Windows and non-Darwin POSIX, not on macOS.
+- POSIX applies RLIMIT_CPU and (except on Darwin) RLIMIT_AS in a trusted standard-library bootstrap before execve. Windows configures Job Object per-process CPU-time and committed-memory limits before resuming the suspended process.
 - POSIX virtual address-space and Windows committed-memory are different native accounting metrics. These are per-process limits, not aggregate process-tree quotas or an OS sandbox.
-- Added POSIX inherited-limit, Windows Job Object configuration and dispatch regressions. Source, ADR-101, contract and history are committed; focused local pytest, compileall and Ruff are pending. See docs/history/VALIDATION_LOG.md.
-- Batch 06 remains open; Windows-native acceptance, aggregate process-tree isolation, packaged runtime acceptance, release policy provisioning and real inference routing remain outstanding.
+- Developer-reported corrected macOS validation: `tests/test_runtime_probe_runner.py` and `tests/test_runtime_probe_windows.py` — **12 passed, 5 skipped**; targeted compileall and Ruff passed. The five skips include Windows-native tests and are not PASS evidence. See `docs/history/VALIDATION_LOG.md`.
+- Windows-native Job Object acceptance, a hard macOS per-process memory cap, aggregate process-tree isolation, packaged runtime acceptance, release policy provisioning and real inference routing remain open.
 
-### Batch 06 — preclaimed runtime staging ownership recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+### Batch 06 — preclaimed runtime staging ownership recovery (FOCUSED LOCAL VALIDATION PASS)
 
 - Installer creates and fsyncs an exclusive ownership sidecar before creating each cryptographically unique private staging directory.
 - On the next explicit install, recovery inspects at most 8,192 direct children and removes either an exact marked abandoned directory or a valid marker-only claim left by a crash before directory creation; marker size is checked before reading. Unknown/unmarked entries, malformed markers and symlinks are preserved.
-- Added simulated-crash and ordinary mkdir-failure regressions. Local pytest, targeted compileall and Ruff are pending developer execution; see `docs/history/VALIDATION_LOG.md`.
-- This closes the former staging-directory/adjacent-marker process-crash interval in source only. Power-loss durability, arbitrary external writers, real managed inference routing, release trust/probe provisioning and packaged production acceptance remain open. Batch 06 is not complete.
+- Added simulated-crash and ordinary mkdir-failure regressions. Developer-reported focused validation passed: **96 tests + 15 subtests**, targeted compileall and Ruff passed; see `docs/history/VALIDATION_LOG.md`.
+- This closes the former staging-directory/adjacent-marker process-crash interval for the tested installer flow. Power-loss durability, arbitrary external writers, real managed inference routing, release trust/probe provisioning and packaged production acceptance remain open. Batch 06 is not complete.
 
 ### Batch 06 — interrupted installer publication reconciliation (FOCUSED LOCAL VALIDATION PASS)
 
