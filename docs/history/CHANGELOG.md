@@ -1,3 +1,12 @@
+## 2026-11-22 — Darwin Runtime Probe resource-limit correction validated
+
+- Developer-reported macOS focused validation passed for `tests/test_runtime_probe_runner.py` and `tests/test_runtime_probe_windows.py`: **12 passed, 5 skipped in 2.56s**.
+- Targeted `compileall` completed without reported errors; targeted Ruff returned **`All checks passed!`**.
+- The corrected bootstrap applies CPU-time limits on Darwin and does not attempt the unsupported RLIMIT_AS operation. Non-Darwin POSIX address-space enforcement remains. Windows-native Job Object integration is among the skipped/unexecuted coverage and still requires a Windows host.
+- macOS hard per-process memory isolation remains unsupported in this slice. This focused PASS does not establish packaged acceptance or complete UMRMP Batch 06. Exact commands/evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-22 — Correct Darwin Runtime Probe resource-limit handling (SOURCE COMMITTED; LOCAL RE-VALIDATION PENDING)
 
 - Developer-reported focused run exposed five pytest failures because macOS rejects the attempted RLIMIT_AS update in the bootstrap; the failed bootstrap prevented probes from reaching their entrypoints, cascading into exit-code, timeout and output-cap failures.
