@@ -441,3 +441,5 @@ Source commits and exact validation commands: `docs/history/CHANGELOG.md` and `d
 - [ ] Complete packaged install/health/capability/activation/restart/rollback acceptance and a real inference smoke test. The preflight itself does not close these gates.
 
 Source commits: `d291e809927b5fce345f628c6a9d68ee45bb3`, `2b68605c35e48cc5d2433b0c9ce66dd141913d88`. Test commit: `0f345eefd4c18ab1364332514c589b9eaf0d56bf`. Batch 06 remains OPEN.
+
+- Import-order cleanup for the preflight command is committed as `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`; local Ruff/test validation is still pending.
