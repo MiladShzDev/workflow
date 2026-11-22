@@ -52,7 +52,7 @@ async def lifespan(_app: FastAPI):
             # and an already-existing replay checkpoint, and never fetches a manifest.
             target = _app.state.runtime_consent_candidate_provider.activation_target()
             configure_release_runtime_activation(target=target)
-        except Exception as exc:
+        except (OSError, TypeError, ValueError, RuntimeError) as exc:
             # Keep the rest of Backend available, but lifecycle APIs stay fail-closed.
             composition_error = "release_composition_unavailable"
             logger.warning(
