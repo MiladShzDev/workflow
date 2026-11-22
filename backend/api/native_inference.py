@@ -385,6 +385,7 @@ async def list_managed_gguf_models():
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
 
+
 class ModelRuntimeCompatibilityPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
