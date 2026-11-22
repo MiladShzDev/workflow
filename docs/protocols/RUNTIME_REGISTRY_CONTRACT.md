@@ -69,6 +69,7 @@ No model ID, model revision, model path, absolute executable path, URL, or crede
 - A runtime record is written only after a later lifecycle owner has verified package integrity and completed its required installation/health-check gate. Batch 01 does not call that owner.
 - Multiple installed versions may coexist for the same runtime and target.
 - At most one record may be marked active for a given `(runtime_id, target)`.
+- Activation lifecycle owners synchronize all selected closure records and superseded versions in one atomic inventory publication; they do not publish active flags through a sequence of per-record writes.
 - `set_active` changes registry metadata only. It does not update `active-runtime.json`, launch a process, validate an executable, or establish inference readiness.
 - Registering the same identity and identical record is idempotent. Re-registering the same identity with changed metadata is rejected as a conflict; replacement/update policy belongs to a later lifecycle batch.
 - Deactivation retains the installed record. Uninstall/removal semantics are not part of Batch 01.
@@ -82,6 +83,7 @@ The initial internal Python surface is:
 - `ManagedRuntimeRegistry.get(runtime_id, version, target)`
 - `ManagedRuntimeRegistry.register(record)`
 - `ManagedRuntimeRegistry.set_active(runtime_id, version, target, active)`
+- `ManagedRuntimeRegistry.synchronize_active(active_records, *, active=True, clear_all=False)` — atomically reconcile active flags for a complete activation closure or clear the inventory's active flags.
 - `ManagedRuntimeRegistry.active(runtime_id, target)`
 
 This is not an HTTP API and is not wired into startup or inference dispatch in Batch 01.
