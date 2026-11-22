@@ -4545,3 +4545,23 @@ Activation candidate resolution reuses the consent provider's existing trust-ver
 **Validation:** Source and regression tests are committed; developer-local pytest, compileall and Ruff are pending. This ADR records the current guarantee boundary, not successful platform acceptance.
 
 **Status:** Decision recorded; macOS memory-isolation implementation and packaged acceptance remain OPEN.
+
+## ADR-105 — Aggregate Windows Runtime Probe Job Object memory ceiling (2026-11-22; SOURCE IMPLEMENTED; WINDOWS VALIDATION PENDING)
+
+**Context:** ADR-101 bounded Windows probe memory per process at 512 MiB, but a probe could create multiple descendants inside the supervised Job Object. A per-process ceiling alone did not bound their aggregate committed memory.
+
+**Decision:**
+1. Keep the existing 512 MiB `JOB_OBJECT_LIMIT_PROCESS_MEMORY` ceiling for each process.
+2. Also set `JOB_OBJECT_LIMIT_JOB_MEMORY` with `JobMemoryLimit = 512 MiB` on the same kill-on-close Job Object. This bounds aggregate committed memory charged to the supervised job, including descendants assigned before the primary process resumes.
+3. Keep the limits code-owned; do not accept memory values from Desktop, HTTP, or the signed manifest.
+4. Do not describe this as a complete OS sandbox or as aggregate CPU/disk/network isolation. Windows native-host validation is still required.
+5. This decision does not solve Darwin memory isolation. ADR-104 remains in force: macOS hard per-process memory isolation is unsupported until a separately reviewed native mechanism is implemented and tested.
+6. Preserve ADR-066; managed Runtime activation and probe acceptance do not establish bundled Native Inference readiness.
+
+**Rationale:** The Job Object already owns the complete supervised process tree. A job-wide committed-memory limit closes the gap where multiple child processes could each remain below the per-process limit while collectively consuming unbounded memory.
+
+**Consequences:** `WindowsJobProcessRunner` now configures both `ProcessMemoryLimit` and `JobMemoryLimit` to the code-owned 512 MiB ceiling and sets both corresponding Job Object limit flags before resuming the suspended process. Structural regressions assert both limits. Windows-native execution and resource-exhaustion behavior remain unverified until a Windows host run.
+
+**Validation:** Source and structural tests are committed; developer-local pytest/compileall/Ruff are pending. Existing macOS skipped Windows tests are not Windows acceptance.
+
+**Status:** SOURCE IMPLEMENTED; WINDOWS-NATIVE VALIDATION PENDING. Batch 06 remains OPEN.
