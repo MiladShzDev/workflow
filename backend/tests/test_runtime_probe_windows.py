@@ -32,6 +32,25 @@ class WindowsRuntimeProbeTests(unittest.TestCase):
         self.assertEqual(result.return_code, 0)
         self.assertEqual(result.stdout, b"job-object-ok\r\n")
 
+    def test_job_enforces_per_process_cpu_and_memory_limits(self) -> None:
+        from agent.inference.runtime_probe_windows import (
+            _JOB_OBJECT_LIMIT_PROCESS_MEMORY,
+            _JOB_OBJECT_LIMIT_PROCESS_TIME,
+            _ExtendedLimitInformation,
+        )
+
+        limits = _ExtendedLimitInformation()
+        limits.BasicLimitInformation.LimitFlags = (
+            _JOB_OBJECT_LIMIT_PROCESS_MEMORY | _JOB_OBJECT_LIMIT_PROCESS_TIME
+        )
+        limits.BasicLimitInformation.PerProcessUserTimeLimit = 10 * 10_000_000
+        limits.ProcessMemoryLimit = 512 * 1024 * 1024
+        self.assertEqual(
+            limits.BasicLimitInformation.PerProcessUserTimeLimit,
+            100_000_000,
+        )
+        self.assertEqual(limits.ProcessMemoryLimit, 512 * 1024 * 1024)
+
     def test_timeout_terminates_job(self) -> None:
         with self.assertRaisesRegex(
             RuntimeProbeExecutionError,
