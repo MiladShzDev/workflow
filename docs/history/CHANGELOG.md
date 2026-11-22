@@ -944,3 +944,11 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Tightened the preflight evidence boundary: reports only `release_policy_inputs_verified`, explicitly discloses that app-bundle code signature, artifact bytes and actual probe execution are not checked, and rejects symlinked `Contents` resources. Source: `c6a0c63c52d8b9887081b025770784038ffd7756`; regression: `1ce36a60580e2fa5b4f2dd87107d27628e9fd79c`. Validation remains pending.
 
 - Formatting follow-ups for preflight source/tests: `fdf9f1e90f20e814d4fb69f12fcb8ada5ecd56a6`, `c8a82f72ddf5828ef6c696fcd71d49aa2f39e367`. No validation PASS is claimed.
+
+
+### 2026-11-22 — Batch 06 preflight validation-driven correction
+
+- Corrected release-config/app-state validation order and macOS canonical-path handling after the developer's local run exposed three failing tests.
+- Corrected the three Ruff findings in the preflight script/test (unused shebang, dynamic default sentinel, nested context managers).
+- Source/test commits: `7dbea02e075ba9d889180f41597023f41c738227`, `0404de306f01b067dcfd2988ec84831a487b9afd`, `629e99c39eaa86e3c79b38f93d91412693dcd7ed`, `6beb2554c41d9f73b5bfdf53d9a57e6b6489de89`.
+- The first developer-reported run was 1 passed / 3 failed and Ruff reported 3 findings. Corrected local rerun is pending; no PASS is claimed. Batch 06 remains OPEN.
