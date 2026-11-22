@@ -1,8 +1,8 @@
-## 2026-11-21 — Batch 06: persist active-pointer deactivation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — Batch 06: persist active-pointer deactivation (FOCUSED LOCAL VALIDATION PASS)
 
 - Centralized POSIX runtime-directory fsync for atomic pointer writes and now also fsyncs the directory after removing an existing active pointer during deactivation/recovery.
 - A directory-fsync failure is surfaced as `runtime_activation_state_write_failed`; recovery reconciles registry flags to inactive and fails closed rather than reporting successful deactivation.
-- Added POSIX regressions for the successful fsync path and fsync failure handling. Focused local pytest, compileall and Ruff are pending; see `docs/history/VALIDATION_LOG.md`.
+- Added POSIX regressions for the successful fsync path and fsync failure handling. Developer-reported local validation: **45 pytest tests + 4 subtests passed in 0.81s**; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`. Exact commands: `docs/history/VALIDATION_LOG.md`.
 - This closes the missing directory-entry durability step for pointer removal only. It does not claim general power-loss durability, Windows-native acceptance or completion of Batch 06.
 
 ---
