@@ -1,3 +1,14 @@
+## 2026-11-22 — Signed Runtime Probe argument policy validation
+
+- [x] Validate health/capability argument count, per-argument and aggregate UTF-8 byte bounds when constructing `RuntimeProbePolicy`.
+- [x] Reject NUL and invalid UTF-8 in policy argument vectors before they reach the runner.
+- [ ] Run focused callback pytest, compileall and Ruff after the implementation commits.
+- [ ] Keep Windows-native and release/package/inference acceptance gates open.
+
+Implementation and regression tests are committed; local validation is pending. The prior callback PASS predates this slice.
+
+---
+
 ## 2026-11-22 — Runtime Probe callback focused re-validation
 
 - [x] Developer-reported macOS callback regression suite: **17 passed, 6 subtests passed in 2.64s**.
