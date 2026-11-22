@@ -80,9 +80,12 @@ class RuntimeProbePolicy:
 
 
 class TrustedRuntimeProbePolicyResolver:
-    """Resolve and cache policies from the verified manifest for exact artifacts."""
+    """Resolve each policy through the provider's freshness-checked trust path.
 
-    MAX_CACHED_POLICIES = 256
+    The provider owns the bounded cache of verified manifests and enforces its
+    expiry/replay rules. Caching resolved policies here would outlive that
+    freshness boundary and could reuse a policy after its manifest expires.
+    """
 
     def __init__(
         self,
@@ -92,37 +95,26 @@ class TrustedRuntimeProbePolicyResolver:
         if not callable(policy_lookup):
             raise TypeError("trusted_runtime_probe_policy_lookup_required")
         self._policy_lookup = policy_lookup
-        self._cache: dict[
-            tuple[str, str, PlatformTarget, str, int, str, str],
-            RuntimeProbePolicy | None,
-        ] = {}
         self._lock = threading.RLock()
 
     def __call__(self, record: RuntimeRecord) -> RuntimeProbePolicy | None:
         identity = runtime_probe_record_identity(record)
         with self._lock:
-            if identity in self._cache:
-                return self._cache[identity]
             try:
                 signed_policy = self._policy_lookup(record)
             except Exception as exc:
                 raise RuntimeProbePolicyError("runtime_probe_policy_unavailable") from exc
             if signed_policy is None:
-                policy = None
-            elif isinstance(signed_policy, RuntimeProbePolicyContract):
-                policy = RuntimeProbePolicy(
-                    record_identity=identity,
-                    health_arguments=signed_policy.health_arguments,
-                    capability_arguments=signed_policy.capability_arguments,
-                    timeout_seconds=signed_policy.timeout_seconds,
-                    environment=dict(signed_policy.environment),
-                )
-            else:
+                return None
+            if not isinstance(signed_policy, RuntimeProbePolicyContract):
                 raise RuntimeProbePolicyError("runtime_probe_signed_policy_invalid")
-            if len(self._cache) >= self.MAX_CACHED_POLICIES:
-                self._cache.pop(next(iter(self._cache)))
-            self._cache[identity] = policy
-            return policy
+            return RuntimeProbePolicy(
+                record_identity=identity,
+                health_arguments=signed_policy.health_arguments,
+                capability_arguments=signed_policy.capability_arguments,
+                timeout_seconds=signed_policy.timeout_seconds,
+                environment=dict(signed_policy.environment),
+            )
 
 
 class RuntimeProbeCallbacks:
