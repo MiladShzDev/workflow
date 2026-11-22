@@ -1,3 +1,11 @@
+## 2026-11-22 — UMRMP Batch 06: atomic activation-closure Registry synchronization (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Implemented one-publication Registry synchronization for an exact installed Runtime dependency closure; activation and recovery no longer update active flags through a sequence of per-record writes.
+- The API validates immutable installed-record metadata, rejects missing/drifted/duplicate identities, supports scoped activation/deactivation and full deactivation, and skips a disk write when state is already synchronized.
+- Added Registry tests for one-write dependency closure publication, missing/drifted record rejection, one-write full deactivation, and an activation integration regression.
+- Source/test commit series and required local commands are recorded in `docs/history/VALIDATION_LOG.md`. Developer-local pytest, compileall and Ruff validation are **PENDING**.
+- Pointer and Registry remain separate durable files. Release Bootstrap, concrete signed trust/replay/probe inputs, actual Runtime binaries, Windows-native acceptance, and real inference remain open. Batch 06 is not complete.
+
 ## 2026-11-22 — UMRMP Batch 06 activation crash/restart tests: focused local validation PASS
 
 - Developer ran the focused validation locally on macOS from `backend/`:
