@@ -12,7 +12,11 @@
 
 **Initial developer-local run against source commit `90f0f9efbe39c1ade8633806b54e4dd28d2fbdfa` (2026-11-21):** focused pytest **46 passed, 4 subtests passed in 0.82s**; targeted compileall completed without reported errors; Ruff reported **3 findings** (S110, BLE001, TRY201) in the new recovery exception path. The findings were corrected in source commit `a60ad280b6f62c8a2033361d97f4069b767bc085` by using explicit expected exception types, preserving exception chaining without a swallowed `pass`, and using bare re-raise for the original commit error.
 
-**Status: CORRECTED SOURCE COMMITTED; RE-RUN REQUIRED.** The pytest and compileall results above apply to the pre-correction source commit only. No passing Ruff result is claimed for the corrected source until the developer reruns the commands below. This narrows one ambiguous activation-commit failure window; it does not establish general power-loss durability, protect arbitrary external writers, validate Windows-native behavior, or complete Batch 06 / packaged production acceptance. This narrows one ambiguous activation-commit failure window; it does not establish general power-loss durability, protect arbitrary external writers, validate Windows-native behavior, or complete Batch 06 / packaged production acceptance.
+**Second developer-local run against source commit `a60ad280b6f62c8a2033361d97f4069b767bc085` (2026-11-21):** focused pytest **46 passed, 4 subtests passed in 0.69s**; targeted compileall completed without reported errors; Ruff reported one remaining **F841** finding because the caught `RuntimeActivationError` was bound to unused local `commit_error`.
+
+**Lint correction:** source commit `0ee94f2b152a935e28776f727cbe1bab5044a1d4` removes only the unused exception binding (`except RuntimeActivationError:`); the bare re-raise and recovery behavior are unchanged.
+
+**Status: SOURCE CORRECTION COMMITTED; FINAL RE-RUN REQUIRED.** The pytest and compileall results above were obtained immediately before the F841-only source correction. No passing Ruff result is claimed for the corrected source. Re-run the three commands above against commit `0ee94f2b152a935e28776f727cbe1bab5044a1d4`. This narrows one ambiguous activation-commit failure window only; it does not establish general power-loss durability, protect arbitrary external writers, validate Windows-native behavior, or complete Batch 06 / packaged production acceptance.
 
 ---
 ## 2026-11-21 — Batch 06 durable active-pointer deactivation (FOCUSED LOCAL VALIDATION PASS)
