@@ -478,3 +478,14 @@ Additional local validation required:
 - `.venv/bin/python -m compileall -q packaged_entrypoint.py scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py`
 - `.venv/bin/ruff check packaged_entrypoint.py scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py`
 - `git diff --check`
+## 2026-11-22 — Windows Runtime Probe aggregate memory cap (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Retain the 512 MiB per-process Windows Job Object memory ceiling.
+- [x] Add a 512 MiB aggregate committed-memory ceiling with `JOB_OBJECT_LIMIT_JOB_MEMORY` on the same kill-on-close Job Object.
+- [x] Configure the aggregate and per-process limits before resuming the suspended primary process.
+- [x] Extend structural regressions to assert both limit flags and values.
+- [ ] Run focused pytest, compileall and Ruff locally.
+- [ ] Run Windows-native integration on a supported Windows host; macOS skips are not acceptance.
+- [ ] Darwin hard memory isolation remains unresolved under ADR-104.
+
+Decision: ADR-105. Batch 06 remains OPEN.
