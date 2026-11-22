@@ -1,3 +1,11 @@
+## 2026-11-22 — UMRMP Batch 06: activation recovery across process restart (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a child-process regression that exits abruptly after active-pointer publication and before Registry synchronization.
+- A fresh manager in the parent process runs recovery and verifies that the healthy durable pointer remains active and Registry flags are reconciled.
+- Test: `backend/tests/test_runtime_activation.py::RuntimeActivationManagerTests::test_process_crash_after_pointer_commit_is_recovered_after_restart`.
+- Required local validation from `backend/`: `.venv/bin/pytest -q tests/test_runtime_activation.py`; `.venv/bin/python -m compileall -q tests/test_runtime_activation.py`; `.venv/bin/ruff check tests/test_runtime_activation.py`. Status is **PENDING**; the assistant did not run these commands.
+- This covers one process-crash boundary only. Power-loss guarantees, packaged Release Bootstrap, actual release trust/replay/probe inputs, Windows-native acceptance and real inference remain separate open gates. Batch 06 is not complete.
+
 ## 2026-11-22 — UMRMP Batch 06: POSIX package-tree durability (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 - Installer re-walks the extracted staging tree without following links, fsyncs regular files and directories bottom-up on POSIX, then fsyncs both sides of the staging-to-final rename before registry publication.
