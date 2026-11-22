@@ -243,14 +243,15 @@ class ManagedRuntimeRegistry:
             ensure_ascii=False,
             separators=(",", ":"),
             sort_keys=True,
-        )
+        ).encode("utf-8")
+        previous_payload = self._read_current_payload()
         descriptor, temporary_path = tempfile.mkstemp(
             prefix=".managed-runtimes-", dir=self._root
         )
         try:
             if os.name != "nt":
                 os.fchmod(descriptor, 0o600)
-            with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            with os.fdopen(descriptor, "wb") as stream:
                 stream.write(payload)
                 stream.flush()
                 os.fsync(stream.fileno())
@@ -258,12 +259,82 @@ class ManagedRuntimeRegistry:
                 raise ManagedRuntimeRegistryError("unsafe_runtime_registry")
             os.replace(temporary_path, self._path)
             if os.name != "nt":
-                os.chmod(self._path, 0o600)
+                try:
+                    self._fsync_root_directory()
+                except OSError as exc:
+                    try:
+                        self._restore_previous_payload(payload, previous_payload)
+                    except Exception as recovery_error:
+                        raise ManagedRuntimeRegistryError(
+                            "runtime_registry_commit_recovery_failed"
+                        ) from recovery_error
+                    raise ManagedRuntimeRegistryError(
+                        "runtime_registry_commit_failed"
+                    ) from exc
         finally:
             try:
                 os.unlink(temporary_path)
             except FileNotFoundError:
                 pass
+
+    def _read_current_payload(self) -> bytes | None:
+        if self._path.is_symlink():
+            raise ManagedRuntimeRegistryError("unsafe_runtime_registry")
+        if not self._path.exists():
+            return None
+        if not self._path.is_file() or self._path.stat().st_size > _MAX_REGISTRY_BYTES:
+            raise ManagedRuntimeRegistryError("unsafe_runtime_registry")
+        try:
+            return self._path.read_bytes()
+        except OSError as exc:
+            raise ManagedRuntimeRegistryError("runtime_registry_read_failed") from exc
+
+    def _restore_previous_payload(
+        self,
+        published_payload: bytes,
+        previous_payload: bytes | None,
+    ) -> None:
+        if self._path.is_symlink():
+            raise ManagedRuntimeRegistryError("unsafe_runtime_registry")
+        current_payload = self._read_current_payload()
+        if current_payload != published_payload:
+            raise ManagedRuntimeRegistryError("runtime_registry_commit_state_changed")
+
+        if previous_payload is None:
+            self._path.unlink()
+        else:
+            descriptor, temporary_path = tempfile.mkstemp(
+                prefix=".managed-runtimes-restore-", dir=self._root
+            )
+            try:
+                if os.name != "nt":
+                    os.fchmod(descriptor, 0o600)
+                with os.fdopen(descriptor, "wb") as stream:
+                    stream.write(previous_payload)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                if self._path.is_symlink() or self._read_current_payload() != published_payload:
+                    raise ManagedRuntimeRegistryError(
+                        "runtime_registry_commit_state_changed"
+                    )
+                os.replace(temporary_path, self._path)
+            finally:
+                try:
+                    os.unlink(temporary_path)
+                except FileNotFoundError:
+                    pass
+
+        self._fsync_root_directory()
+
+    def _fsync_root_directory(self) -> None:
+        descriptor = os.open(
+            self._root,
+            os.O_RDONLY | getattr(os, "O_DIRECTORY", 0),
+        )
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
 
     def get(
         self, runtime_id: str, version: str, target: PlatformTarget
