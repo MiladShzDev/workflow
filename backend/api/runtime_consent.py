@@ -217,8 +217,8 @@ async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, reque
             checkpoint=report_progress,
             cancelled=cancel_event.is_set,
         )
-        if cancel_event.is_set():
-            raise RuntimeError("runtime_install_cancelled")
+        # Returning from the installer means the inactive registry publication
+        # committed. A later cancellation request must not rewrite that success.
         return {
             "status": "installed",
             "runtime_id": decision.identity.runtime_id,
@@ -265,6 +265,18 @@ async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, reque
         "install_started": True,
         "activation_started": False,
     }
+
+
+@router.get("/operations")
+async def get_latest_runtime_install_operation(request: Request):
+    manager = getattr(request.app.state, "runtime_install_operations", None)
+    if manager is None:
+        manager = runtime_install_operations
+    try:
+        operation = manager.latest()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
+    return {"operation": operation}
 
 
 @router.get("/operations/{operation_id}")
