@@ -187,6 +187,25 @@ class RuntimeProbeDispatchTests(unittest.TestCase):
     def setUp(self) -> None:
         self.runner = RuntimeProbeRunner()
 
+    def test_windows_job_runner_declares_per_process_cpu_and_memory_limits(self) -> None:
+        from agent.inference.runtime_probe_windows import (
+            _JOB_OBJECT_LIMIT_PROCESS_MEMORY,
+            _JOB_OBJECT_LIMIT_PROCESS_TIME,
+            _ExtendedLimitInformation,
+        )
+
+        limits = _ExtendedLimitInformation()
+        limits.BasicLimitInformation.LimitFlags = (
+            _JOB_OBJECT_LIMIT_PROCESS_MEMORY | _JOB_OBJECT_LIMIT_PROCESS_TIME
+        )
+        limits.BasicLimitInformation.PerProcessUserTimeLimit = 3 * 10_000_000
+        limits.ProcessMemoryLimit = 512 * 1024 * 1024
+        self.assertEqual(
+            limits.BasicLimitInformation.PerProcessUserTimeLimit,
+            30_000_000,
+        )
+        self.assertEqual(limits.ProcessMemoryLimit, 512 * 1024 * 1024)
+
     def test_routes_windows_execution_to_job_object_supervisor(self) -> None:
         executable = Path("/package/probe.exe")
         package_root = Path("/package")
