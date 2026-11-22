@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read-only Batch 06 release-input preflight for a packaged macOS app.
 
 This command verifies the app-bundled trust configuration, the already-provisioned
