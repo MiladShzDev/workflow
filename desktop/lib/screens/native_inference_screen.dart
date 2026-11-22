@@ -977,8 +977,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           : const <String, dynamic>{};
       setState(() {
         _localModelImportMessage =
-            'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. Runtime compatibility and generation are not yet verified.';
-        _runtimeGuidanceMessage = 'Imported local model: ${package['display_name'] ?? archiveBaseName}. MyAgent has not yet resolved its exact Runtime requirements. Open Downloaded Models for inventory and Runtime Management to review installed Runtime status; no automatic Runtime installation has occurred.';
+            'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. Select its model task in Runtime Management to verify signed Runtime compatibility.';
+        _runtimeGuidanceMessage = 'Imported local model: ${package['display_name'] ?? archiveBaseName}. MyAgent will inspect its GGUF metadata and compare it only with signed Runtime compatibility profiles. No Runtime is installed without your approval.';
         _selectedNavigationIndex = 5;
       });
       await _refreshManagedModels();
@@ -994,6 +994,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffTask = 'text_generation';
           _runtimeCompatibility = null;
         });
+        await _checkRuntimeCompatibility();
       }
     } catch (exception) {
       if (mounted) setState(() => _localModelImportError = exception.toString());
@@ -1177,7 +1178,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _artifactMessage = 'Download completed and SHA-256 verified. Saved '
               '${completed['artifact_filename']} (${_humanBytes(completed['size_bytes'])}). '
               'The file is available in managed storage; a compatible verified llama.cpp runtime is still required.';
-          _runtimeGuidanceMessage = 'Downloaded GGUF artifact: ${completed['artifact_filename']}. Select its task and verify the exact signed Runtime compatibility profile before installation. The bundled engine and UMRMP-managed Runtime are separate.';
+          _runtimeGuidanceMessage = 'Downloaded GGUF artifact: ${completed['artifact_filename']}. MyAgent inspected the model and is checking its selected task against signed Runtime compatibility profiles. The bundled engine and UMRMP-managed Runtime are separate.';
           _runtimeHandoffModelId = completed['artifact_filename'] is String
               ? completed['artifact_filename'] as String
               : null;
@@ -1186,6 +1187,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _selectedNavigationIndex = 5;
           _downloadConsent = false;
         });
+        await _checkRuntimeCompatibility();
       } else if (current['status'] == 'cancelled') {
         setState(() {
           _artifactMessage = 'Download cancelled. The incomplete file was not added to the model library; you can retry when ready.';
