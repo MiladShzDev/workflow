@@ -9,6 +9,7 @@ from unittest.mock import patch
 from agent.inference.runtime_packages import PlatformTarget
 from scripts.runtime_batch06_preflight import (
     RuntimeBatch06PreflightError,
+    _read_bundled_config,
     verify_runtime_batch06_preflight,
 )
 
@@ -187,6 +188,22 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
                 app_version="1.0.0",
             )
 
+
+    def test_release_config_rejects_development_trust_domain(self):
+        config = SimpleNamespace(
+            trust_store=SimpleNamespace(trust_domain="myagent-debug-local-test")
+        )
+        with (
+            patch(
+                "scripts.runtime_batch06_preflight.RuntimeAcquisitionConfig.from_mapping",
+                return_value=config,
+            ),
+            self.assertRaisesRegex(
+                RuntimeBatch06PreflightError,
+                "runtime_release_development_trust_domain_forbidden",
+            ),
+        ):
+            _read_bundled_config(self.bundle)
 
 if __name__ == "__main__":
     unittest.main()
