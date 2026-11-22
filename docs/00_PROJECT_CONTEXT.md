@@ -1,3 +1,9 @@
+## 2026-11-22 — Batch 06 signed probe argument validation hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+`RuntimeProbePolicy` now enforces argument count, per-argument and aggregate UTF-8 byte limits, and rejects NUL/invalid UTF-8 at construction. This duplicates the runner's final pre-execution checks intentionally, so malformed signed policy cannot exist as a valid typed policy object. Source: `5f0e38150e28f34bd0f208f80eff468a0837af46`, `07f9b6179468d1ab364ae37a589203000b888d33`; regressions: `702856bae6872bc4aaa80fe91360027a1e539a03`, `7a2386b0822ef7f4e3609f891070927ccbe7bf5a`, `42515a00cb8118d0528302b86b80ecb22dc184f8`. Local validation is pending; the previous 17-test callback run predates this change. See `docs/history/VALIDATION_LOG.md`. Batch 06 remains OPEN.
+
+---
+
 ## 2026-11-22 — Batch 06 Runtime Probe callback validation update (FOCUSED LOCAL PASS — macOS; DEVELOPER-REPORTED)
 
 The developer reran `tests/test_runtime_probe_callbacks.py` from `backend/`: **17 passed, 6 subtests passed in 2.64s**. Targeted `compileall` completed without reported errors and targeted Ruff returned `All checks passed!`. This supersedes the previous 14-test callback-suite result. Scope is limited to the callback resolver suite on macOS; Windows-native acceptance, signed release trust/probe provisioning, packaged Runtime lifecycle and actual inference remain open. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
