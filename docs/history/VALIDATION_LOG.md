@@ -1896,7 +1896,7 @@ All new source and regression changes remain **LOCAL VALIDATION PENDING**. Do no
 
 ## 2026-11-22 — UMRMP Batch 07/08 Integration (SOURCE COMMITTED; VALIDATION NOT RUN)
 
-Source changes and focused regression tests were committed directly to main. This environment did not execute local Backend or Flutter validation; no PASS is claimed.
+Source changes and focused regression tests were committed directly to main. This environment did not execute local Backend or Flutter validation; no PASS is claimed. Candidate installability also requires signed probe policies for every dependency package.
 
 Required Backend commands (run from backend/):
 
