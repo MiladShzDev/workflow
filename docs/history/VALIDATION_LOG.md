@@ -1,3 +1,18 @@
+## 2026-11-22 — UMRMP Batch 06: POSIX package-tree, registry and activation focused validation (DEVELOPER-REPORTED PASS — macOS)
+
+**Scope:** Runtime Manifest v2 installer publication/durability, managed runtime registry publication/recovery, and runtime activation regression suite. This is the developer's local run; it was not executed independently by the assistant.
+
+**Commands (executed from `backend/`):**
+- `.venv/bin/pytest -q tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py` — **PASS**, 62 passed, 11 subtests passed in 0.52s.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py` — **PASS**, completed without reported errors.
+- `.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation.py` — **PASS**, `All checks passed!`.
+- `git diff --check` — **PASS**, clean.
+
+**Evidence interpretation:** This is focused local macOS validation for the three named test modules and the listed compile/lint scope. It supersedes the earlier 59-test report for this same installer/registry/activation slice and validates the POSIX package-tree durability regression tests included in the installer module. It does not establish Windows package-tree durability, Windows-native Job Object execution, power-loss acceptance on arbitrary filesystems, non-cooperating-writer safety, production release trust/probe provisioning, packaged lifecycle acceptance, or full Batch 06 completion.
+
+**Status: FOCUSED LOCAL VALIDATION PASS (macOS; developer-reported).** Batch 06 remains OPEN pending the separately identified platform, release-input, crash/restart and packaged acceptance gates.
+
+---
 ## 2026-11-22 — UMRMP Batch 06: POSIX package-tree durability before publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:**
