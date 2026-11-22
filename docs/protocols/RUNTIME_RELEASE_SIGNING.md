@@ -82,3 +82,21 @@ Focused tests: `python -m unittest tests.test_runtime_release tests.test_verify_
 ## Local-only product mode decision — 2026-10-27
 
 The selected product behavior is **catalog download with installation on the user's own device**. The catalog and signed artifact may be served by a trusted HTTPS endpoint; no separate application server is required as the installation destination. Missing trust configuration keeps acquisition disabled (fail-closed). See [Runtime Catalog Download and Local Installation](LOCAL_RUNTIME_SETUP.md).
+
+
+## Batch 06 packaged release-input preflight
+
+`backend/scripts/runtime_batch06_preflight.py` is a read-only acceptance aid for a built macOS app bundle. Run it from `backend/` after release-owned inputs and the existing replay checkpoint have been provisioned:
+
+```sh
+python -m scripts.runtime_batch06_preflight \
+  --app-bundle '/absolute/path/to/MyAgent.app' \
+  --app-state-root '/absolute/path/to/application-state' \
+  --app-version '<exact bundled app version>'
+```
+
+The command reads only `Contents/Resources/runtime-acquisition-config.json` from the supplied app bundle, opens (but never creates or updates) the existing trust-domain replay checkpoint, fetches and verifies the current signed manifest against that checkpoint, resolves the exact local host target, and requires signed probe policy plus complete review metadata for every compatible candidate dependency closure. It rejects missing/empty config, missing or unsafe replay state, invalid signatures/freshness/replay, no compatible candidates, incomplete review metadata, or missing probe policy.
+
+The output is **release-input verification only**. It does not download/install packages, execute probes, activate/rollback a runtime, verify the packaged inference executable, run model inference, provision replay state, or enable acquisition. On Darwin it explicitly reports that hard memory isolation is not provided. The ADR-066 bundled-engine inference gate remains separate. A successful preflight must never be recorded as Batch 06 acceptance.
+
+Focused local validation is pending. Exact commands are recorded in `docs/history/VALIDATION_LOG.md`.
