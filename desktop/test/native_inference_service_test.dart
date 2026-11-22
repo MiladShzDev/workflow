@@ -75,7 +75,7 @@ void main() {
       'is_update': false,
       'expires_at': '2026-11-21T12:15:00+00:00',
       'review_metadata_complete': true,
-      'installable': false,
+      'installable': true,
       'download_started': false,
       'activation_started': false,
     };
@@ -102,13 +102,13 @@ void main() {
       expect(result.single['candidate_fingerprint'], 'c' * 64);
     });
 
-    test('rejects a review response that claims installability', () async {
+    test('rejects a review response without an installable signed candidate', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((_) async => http.Response(jsonEncode({
         'consent_required': true,
         'download_started': false,
         'install_started': false,
-        'candidates': [{...candidate, 'installable': true}],
+        'candidates': [{...candidate, 'installable': false}],
       }), 200));
 
       await expectLater(
@@ -117,7 +117,7 @@ void main() {
       );
     });
 
-    test('submits explicit decision and validates automatic installation', () async {
+    test('submits explicit decision and receives an operation identity', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
         expect(request.method, 'POST');
@@ -128,14 +128,12 @@ void main() {
           'explicit_update_approval': true,
         });
         return http.Response(jsonEncode({
-          'status': 'installed',
-          'installed_packages': [
-            {'runtime_id': 'runtime.test', 'version': '1.2.3'},
-          ],
+          'status': 'installing',
+          'operation_id': '12345678-1234-1234-1234-123456789abc',
           'download_started': true,
           'install_started': true,
           'activation_started': false,
-        }), 200);
+        }), 202);
       });
 
       final result = await NativeInferenceService.decideRuntimeCandidate(
@@ -144,10 +142,86 @@ void main() {
         explicitUpdateApproval: true,
         client: client,
       );
-      expect(result['status'], 'installed');
+      expect(result['status'], 'installing');
+      expect(result['operation_id'], '12345678-1234-1234-1234-123456789abc');
       expect(result['download_started'], isTrue);
       expect(result['install_started'], isTrue);
       expect(result['activation_started'], isFalse);
+    });
+
+    test('checks model compatibility using an explicit task', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/native-inference/models/runtime-compatibility');
+        expect(jsonDecode(request.body), {
+          'model_id': 'model.gguf',
+          'task': 'text_generation',
+        });
+        return http.Response(jsonEncode({
+          'model_id': 'model.gguf',
+          'model': {
+            'format': 'gguf',
+            'architecture': 'llama',
+            'task': 'text_generation',
+            'reason_code': 'MODEL_REQUIREMENTS_RESOLVED',
+            'requirements_complete': true,
+          },
+          'compatibility': 'compatible',
+          'reason_code': 'COMPATIBLE_RUNTIME_CANDIDATES_FOUND',
+          'candidates': [
+            {'runtime_id': 'runtime.test', 'version': '1.2.3', 'installable': true},
+          ],
+          'installable': true,
+        }), 200);
+      });
+      final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
+        modelId: 'model.gguf',
+        task: 'text_generation',
+        client: client,
+      );
+      expect(result['installable'], isTrue);
+      expect((result['model'] as Map)['architecture'], 'llama');
+    });
+
+    test('runtime operation status and cancellation use exact operation identity', () async {
+      await _initializeLocalBackendAuthForTest();
+      final operationId = '12345678-1234-1234-1234-123456789abc';
+      final client = MockClient((request) async {
+        expect(request.url.path, contains(operationId));
+        if (request.method == 'GET') {
+          return http.Response(jsonEncode({
+            'operation': {
+              'operation_id': operationId,
+              'status': 'running',
+              'stage': 'downloading',
+              'completed': 1,
+              'total': 2,
+            },
+          }), 200);
+        }
+        expect(request.method, 'POST');
+        return http.Response(jsonEncode({
+          'operation': {
+            'operation_id': operationId,
+            'status': 'running',
+            'stage': 'downloading',
+            'completed': 1,
+            'total': 2,
+            'cancellation_requested': true,
+          },
+        }), 200);
+      });
+      final status = await NativeInferenceService.getRuntimeInstallOperation(
+        operationId: operationId,
+        client: client,
+      );
+      expect(status['stage'], 'downloading');
+      final cancelled = await NativeInferenceService.cancelRuntimeInstallOperation(
+        operationId: operationId,
+        client: client,
+      );
+      expect(cancelled['cancellation_requested'], isTrue);
     });
 
     test('rejects an approval response that did not install the candidate', () async {
