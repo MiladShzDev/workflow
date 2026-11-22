@@ -13,7 +13,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 
 from agent.inference.runtime_install_operations import runtime_install_operations
@@ -137,13 +137,56 @@ def _decision_store() -> RuntimeConsentDecisionStore:
 
 
 @router.post("/review")
-async def review_runtime_candidates(request: Request):
-    """Return current trusted candidates for explicit user review only."""
+async def review_runtime_candidates(
+    request: Request,
+    model_id: str | None = Query(default=None, min_length=1, max_length=512),
+    task: str | None = Query(default=None, min_length=1, max_length=64),
+):
+    """Return trusted candidates, optionally narrowed to one inspected managed model."""
     provider = _candidate_provider(request)
+    if (model_id is None) != (task is None):
+        raise HTTPException(status_code=422, detail={"code": "MODEL_ID_AND_TASK_REQUIRED_TOGETHER"})
+    compatibility = None
     try:
         reviews = await provider.list_reviews()
         if not isinstance(reviews, tuple):
             raise RuntimeConsentWorkflowError("trusted_runtime_review_list_required")
+        if model_id is not None and task is not None:
+            from api.native_inference import list_managed_gguf_models
+
+            inventory = await list_managed_gguf_models()
+            models = inventory.get("models") if isinstance(inventory, dict) else None
+            selected = next(
+                (
+                    item for item in models
+                    if isinstance(item, dict) and item.get("model_id") == model_id
+                ),
+                None,
+            ) if isinstance(models, list) else None
+            if selected is None or not isinstance(selected.get("path"), str):
+                raise HTTPException(status_code=404, detail={"code": "MANAGED_MODEL_NOT_FOUND"})
+            compatibility = await provider.inspect_model_compatibility(
+                selected["path"],
+                task=task,
+            )
+            compatible_identities = {
+                (
+                    item["runtime_id"],
+                    item["version"],
+                    tuple(item["target"]),
+                    item["candidate_fingerprint"],
+                )
+                for item in compatibility["candidates"]
+            }
+            reviews = tuple(
+                review for review in reviews
+                if (
+                    review.identity.runtime_id,
+                    review.identity.version,
+                    review.identity.target,
+                    review.identity.candidate_fingerprint,
+                ) in compatible_identities
+            )
         candidates = _session_manager(request).create(reviews)
     except HTTPException:
         raise
@@ -151,6 +194,7 @@ async def review_runtime_candidates(request: Request):
         raise HTTPException(status_code=503, detail={"code": "RUNTIME_CANDIDATE_REVIEW_UNAVAILABLE"}) from exc
     return {
         "candidates": candidates,
+        "model_compatibility": compatibility,
         "consent_required": True,
         "download_started": False,
         "install_started": False,
