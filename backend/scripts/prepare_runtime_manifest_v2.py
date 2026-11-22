@@ -65,12 +65,34 @@ def build_manifest_draft(args: argparse.Namespace) -> bytes:
             "provenance_url": args.provenance_url,
         }],
     }
+    health_arguments = tuple(getattr(args, "health_argument", ()) or ())
+    capability_arguments = tuple(getattr(args, "capability_argument", ()) or ())
+    if health_arguments or capability_arguments:
+        if not health_arguments or not capability_arguments:
+            raise ValueError("probe_policy_requires_health_and_capability_arguments")
+        environment = {}
+        for item in tuple(getattr(args, "probe_environment", ()) or ()):
+            if not isinstance(item, str) or "=" not in item:
+                raise ValueError("invalid_probe_environment")
+            key, value = item.split("=", 1)
+            if not key or key in environment:
+                raise ValueError("invalid_probe_environment")
+            environment[key] = value
+        manifest["packages"][0]["probe_policy"] = {
+            "health_arguments": list(health_arguments),
+            "capability_arguments": list(capability_arguments),
+            "timeout_seconds": getattr(args, "probe_timeout_seconds", 10.0),
+            "environment": environment,
+        }
+
     model_formats = tuple(getattr(args, "model_format", ()) or ())
     model_architectures = tuple(getattr(args, "model_architecture", ()) or ())
     model_tasks = tuple(getattr(args, "model_task", ()) or ())
     if any((model_formats, model_architectures, model_tasks)):
         if not all((model_formats, model_architectures, model_tasks)):
             raise ValueError("model_compatibility_profile_requires_format_architecture_and_task")
+        if not health_arguments or not capability_arguments:
+            raise ValueError("model_compatibility_profile_requires_probe_policy")
         model_capabilities = sorted({
             *(f"model.format.{value}" for value in model_formats),
             *(f"model.task.{value}" for value in model_tasks),
@@ -107,6 +129,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--minimum-ram-bytes", type=int, required=True)
     parser.add_argument("--rollback-reserve-bytes", type=int, default=0)
     parser.add_argument("--required-capability", action="append", default=[])
+    parser.add_argument("--health-argument", action="append", default=[])
+    parser.add_argument("--capability-argument", action="append", default=[])
+    parser.add_argument("--probe-timeout-seconds", type=float, default=10.0)
+    parser.add_argument("--probe-environment", action="append", default=[])
     parser.add_argument("--model-format", action="append", choices=("gguf", "safetensors", "onnx"), default=[])
     parser.add_argument("--model-architecture", action="append", default=[])
     parser.add_argument(
