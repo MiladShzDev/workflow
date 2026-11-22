@@ -1,3 +1,9 @@
+## 2026-11-22 — UMRMP Runtime Management UI handoff (SOURCE COMMITTED; VALIDATION PENDING)
+
+Local AI Setup now exposes a dedicated Runtime Management destination. Verified GGUF artifact/package downloads and local model imports navigate there with contextual guidance; MLX image packages identify the MLX-Gen 0.38.0 prerequisite and disclose its incomplete UMRMP lifecycle integration. The page reuses existing UMRMP consent/activation controls and preserves fail-closed trust behavior. This is a UI discoverability and handoff improvement only: automatic model-specific compatibility resolution, signed v2 installability, release trust/replay provisioning, persistent Batch 07 operation recovery and Batch 08 inference wiring remain open. Desktop validation is pending; see `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 The Debug acceptance script bootstraps the Backend package import path for direct path-based invocation. The validated-config snapshot correction has developer-reported local validation PASS: 35 focused tests passed (0.76s), compileall completed without reported errors, Ruff passed and `git diff --check` was clean. Source/test commits `0a818003c260dd5e22c1ca5f56037bd860d72716` and `394666a27a201e426e0da9c5086ef78c01aaca2e`. Real signed-artifact lifecycle acceptance remains pending. Batch 06 remains OPEN.
 
 ## 2026-11-22 — UMRMP Batch 06 Debug acceptance scope (ADR-106)
