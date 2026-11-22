@@ -975,6 +975,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           '${boundedDiagnostic.isEmpty ? 'No diagnostic output was reported.' : boundedDiagnostic}',
         );
       }
+      final existingModelIds = _managedModels
+          .map((model) => model['model_id'])
+          .whereType<String>()
+          .toSet();
       final result = await NativeInferenceService.importLocalModelPackage(
         archivePath: archivePath,
         archiveName: archiveName,
@@ -991,10 +995,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       });
       await _refreshManagedModels();
       await _refreshManagedLocalPackages();
-      final importedPackageId = package['package_id'];
       final importedModels = _managedModels.where(
-        (model) => model['package_id'] == importedPackageId &&
-            model['model_id'] is String,
+        (model) => model['model_id'] is String &&
+            !existingModelIds.contains(model['model_id']),
       ).toList(growable: false);
       if (mounted && importedModels.length == 1) {
         setState(() {
