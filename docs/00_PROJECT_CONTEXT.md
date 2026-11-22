@@ -8,7 +8,7 @@
 
 - Runtime activation and recovery now reconcile all active flags for a selected dependency closure through one atomic Registry publication instead of multiple per-record writes.
 - The Registry validates exact installed-record metadata, rejects missing/drifted identities, and supports scoped activation/deactivation plus one-write full deactivation.
-- Focused Registry and activation integration regressions were added. Local pytest, compileall and Ruff validation remain pending; exact commands are recorded in `docs/history/VALIDATION_LOG.md`.
+- Focused Registry and activation integration regressions were added. Developer-reported focused macOS validation is recorded: 45 passed, 11 subtests passed; targeted compileall and Ruff passed. This evidence covers only the Registry/Activation slice; exact commands are in `docs/history/VALIDATION_LOG.md`.
 - This does not combine active-pointer and Registry files into one atomic transaction. Release Bootstrap, concrete signed release inputs, actual Runtime binaries, Windows-native acceptance and real inference remain open; Batch 06 is not complete.
 
 ### Batch 06 — POSIX package-tree durability before publication (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
