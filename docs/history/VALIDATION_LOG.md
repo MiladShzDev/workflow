@@ -1,3 +1,14 @@
+## 2026-11-22 — Batch 06 signed Probe argument policy local validation (PARTIAL PASS; Ruff rerun pending)
+
+Developer-reported run from `backend/` after the policy-boundary argument validation change:
+- `.venv/bin/pytest -q tests/test_runtime_probe_callbacks.py` — **18 passed, 11 subtests passed in 3.36s**.
+- Targeted `compileall` — completed without reported errors.
+- Targeted Ruff — initially reported one `I001` import-formatting issue in `tests/test_runtime_probe_callbacks.py`.
+
+The import block was reformatted in commit `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`. The test and compile results are recorded as developer-reported evidence for the implementation; Ruff is **not yet PASS** until rerun against the formatting commit. Batch 06 remains OPEN.
+
+---
+
 ## 2026-11-22 — Batch 06 validate signed probe arguments at policy boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Gap:** `RuntimeProbePolicy` is a typed trust-boundary object and can be constructed outside the manifest parser. It previously relied on the process runner to reject malformed or oversized argument vectors, allowing an invalid policy object to exist before execution.
