@@ -146,6 +146,10 @@ async def review_runtime_candidates(
     provider = _candidate_provider(request)
     if (model_id is None) != (task is None):
         raise HTTPException(status_code=422, detail={"code": "MODEL_ID_AND_TASK_REQUIRED_TOGETHER"})
+    if task is not None and task not in {
+        "text_generation", "image_generation", "speech_to_text", "embeddings", "vision"
+    }:
+        raise HTTPException(status_code=422, detail={"code": "MODEL_TASK_UNSUPPORTED"})
     compatibility = None
     try:
         reviews = await provider.list_reviews()
@@ -252,7 +256,7 @@ async def decide_runtime_candidate(payload: RuntimeConsentDecisionPayload, reque
     manager = getattr(request.app.state, "runtime_install_operations", None)
     if manager is None:
         manager = runtime_install_operations
-    async def runner(operation_id, cancel_event, report_progress):
+    async def runner(_operation_id, cancel_event, report_progress):
         if cancel_event.is_set():
             raise RuntimeError("runtime_install_cancelled")
         report_progress({"stage": "validating", "completed": 0, "total": 1})
