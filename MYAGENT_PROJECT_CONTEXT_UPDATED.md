@@ -1,3 +1,9 @@
+## 2026-11-22 — Batch 06 activation rollback fsync regression correction (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Updated test_pointer_directory_fsync_failure_restores_previous_activation: the correct expected runtime-directory fsync count is three (backup, failed new pointer, restored previous pointer). Registry reconciliation is already synchronized to the previous activation and deliberately skips a redundant Registry write.
+- Developer-reported pre-fix run: 44 passed, 1 failed, 11 subtests; compileall completed and Ruff passed. Post-fix pytest/compileall/Ruff rerun is pending. Details: docs/history/VALIDATION_LOG.md.
+- No production behavior changed. Batch 06 remains open.
+
 ## 2026-11-22 — Batch 06 Registry test syntax correction (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Fixed backend/tests/test_runtime_registry.py test fixture at line 201: literal \\n sequences were replaced with actual newlines after developer-reported SyntaxError during collection.
