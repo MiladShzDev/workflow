@@ -1,3 +1,13 @@
+## 2026-11-22 — Batch 06 POSIX Runtime Probe descendant cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- POSIX process-group supervision now kills descendants immediately after the primary probe exits, including when a child retains inherited stdout/stderr handles; the successful primary exit is no longer held open until timeout.
+- Added regression `test_primary_exit_terminates_descendants_holding_pipe_handles`.
+- Source commit: `ec4f61d64e76df7577bba3df64711f06b01109e1`; test commit: `7280ef1418a60d8f41ca56380016c670c60af37f`.
+- Windows Job Object process-tree supervision already exists in source; Windows-native acceptance remains pending. No aggregate process-tree quotas or OS sandbox are claimed.
+- Targeted pytest, compileall and Ruff rerun are pending; Batch 06 remains open. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-22 — Batch 06 Registry/Activation focused validation recorded
 
 - Developer-reported macOS validation against main commit `fe0adbfbde0a332de45b2ba957f46013136c2306`: combined Registry/Activation pytest **45 passed, 11 subtests passed in 0.35s**; targeted compileall completed without reported errors; targeted Ruff returned `All checks passed!`.
