@@ -3,7 +3,7 @@
 - Closed a path-validation gap for nested RuntimeRecord.package_directory values: callback resolution now checks each component from the canonical Runtime Root across both the package-directory and entrypoint portions, not just the final package-root component and entrypoint descendants.
 - Added a regression for a symlinked parent directory that redirects a nested package path while the final package directory itself is not a symlink.
 - Source: 006a2f42fbb403e43408824feb829b795eb42551; regression: 0457e632ee53a258b14cc15838ad353b6f543761.
-- Local pytest/compileall/Ruff validation is pending. This does not eliminate concurrent path-replacement races or close Windows-native, signed release-policy, packaged Runtime or real-inference gates.
+- Developer-reported focused macOS validation: 14 passed, 2 subtests passed; targeted compileall and Ruff passed. Concurrent path-replacement races and Windows-native, signed release-policy, packaged Runtime and real-inference gates remain open.
 
 ---
 
@@ -843,3 +843,11 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 
 - Recorded developer-reported macOS focused validation for the callback resolver's nested package-directory symlink regression: 14 passed, 2 subtests passed; targeted compileall completed without reported errors; Ruff passed.
 - Evidence is limited to `tests/test_runtime_probe_callbacks.py` and its targeted compile/lint scope. Windows-native, release provisioning, packaged Runtime and real inference acceptance remain open; Batch 06 is not complete.
+
+
+## 2026-11-22 — Batch 06 RuntimeProbePolicy environment validation
+
+- RuntimeProbePolicy now independently enforces the signed environment allowlist and runner-aligned value/aggregate byte limits, strict UTF-8 encodability and NUL rejection.
+- Added regressions for unsupported keys, NUL/invalid UTF-8 values, oversized individual values and aggregate overflow.
+- Source: 62fa5aa1f6364773677489ad81a226ab191f435c, b4b9f10c25fbb56ee6cc677924f22ec9cd879aee; tests: aebd1bc90b378ed8eb6c4d351db93bc5f78ea6fb, e1f3153faa1253f9efea80f0143d53f4dcd262ed.
+- Local validation is pending; Batch 06 remains open.
