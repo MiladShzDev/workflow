@@ -1,3 +1,26 @@
+## ADR-101 — Per-process CPU and memory ceilings for managed Runtime Probes (2026-11-22; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** ADR-098 bounded wall-clock duration, output and concurrent probe count, and later added Windows process-tree cleanup. It did not constrain CPU time or memory consumption. A probe could therefore exhaust host resources before its wall-clock timeout. The primary implementation platform is macOS; Windows-specific source is retained but does not imply Windows acceptance.
+
+**Decision:**
+1. Apply a hard per-process CPU-time ceiling to every probe. The effective CPU budget is the lesser of 30 seconds and the ceiling of the signed probe timeout (minimum one CPU second).
+2. Apply a 512 MiB per-process memory ceiling.
+3. On POSIX, start a trusted Python standard-library bootstrap, set RLIMIT_CPU and RLIMIT_AS before execve of the already validated package entrypoint, and preserve the explicit environment, argument vector, package working directory and process group. Respect a lower inherited hard limit; any failure to establish the limits prevents the target executable from starting.
+4. On Windows, configure the suspended child’s Job Object with JOB_OBJECT_LIMIT_PROCESS_TIME and JOB_OBJECT_LIMIT_PROCESS_MEMORY in addition to kill-on-close, before resuming the child. The CPU limit is expressed in 100-nanosecond units.
+5. Keep the ceilings code-owned and bounded; do not accept CPU or memory values from Desktop/HTTP or extend the signed manifest schema in this slice.
+6. Describe the memory metrics accurately: POSIX RLIMIT_AS limits virtual address space, while Windows ProcessMemoryLimit limits committed process memory. These are platform-native per-process limits, not identical accounting metrics.
+7. These controls are not an OS sandbox and are not aggregate job/process-tree quotas. Existing timeout, output caps, concurrency admission, process-group/Job Object termination, package containment and signed-policy freshness remain in force.
+
+**Rationale:** Per-process hard limits provide a portable, fail-closed baseline without introducing an unsafe preexec_fn into the multithreaded Backend. Applying POSIX limits in a short-lived trusted bootstrap avoids running Python setup code in the parent’s post-fork child hook. Windows limits are installed while the child is suspended, before untrusted runtime code executes.
+
+**Consequences:** runtime_probe_runner.py now launches POSIX probes through the resource-limit bootstrap. runtime_probe_windows.py configures per-process CPU-time and committed-memory ceilings before ResumeThread. Regression coverage checks inherited POSIX limits, Windows Job Object limit configuration and Windows dispatch arguments. No inference-routing, activation semantics, manifest schema or ADR-066 trust boundary changes.
+
+**Validation:** Source and regression tests are committed on main. Developer-local pytest, compileall and Ruff are pending. Required commands are recorded in docs/history/VALIDATION_LOG.md. Windows-native enforcement still requires execution on a Windows host.
+
+**Status:** Source committed; local validation pending. This does not establish Windows-native acceptance, an OS sandbox, aggregate process-tree quotas, packaged runtime acceptance or completion of Batch 06.
+
+---
+
 ## ADR-097 addendum — reconcile ambiguous active-pointer commit failure (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Context:** The active pointer is the activation commit point. Its atomic replacement can succeed before the following POSIX runtime-directory fsync reports an error. Without explicit handling, activation could return an error while leaving the new pointer visible and the registry still describing the previous activation.
