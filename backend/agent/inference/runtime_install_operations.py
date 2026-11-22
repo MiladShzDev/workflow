@@ -419,8 +419,8 @@ class RuntimeInstallOperationManager:
         try:
             result = await runner(operation.operation_id, operation.cancel_event, report_progress)
             with self._lock:
-                # Activation result wins if the updater crossed its atomic commit
-                # point before cancellation was observed.
+                # A committed inactive install or activation result wins if the
+                # updater crossed its atomic publication point before cancellation.
                 if isinstance(result, dict) and result.get("status") in {
                     "installed", "installed_and_activated"
                 }:
