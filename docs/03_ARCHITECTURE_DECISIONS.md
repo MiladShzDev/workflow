@@ -5,7 +5,7 @@
 **Decision:**
 1. Allocate a cryptographically random, bounded staging basename and create its adjacent `.owner` sidecar exclusively before creating the directory.
 2. Write the exact private ownership marker, flush it and fsync the marker file, then create the staging directory with private permissions.
-3. On the next explicit install under the installer lifecycle lock, inspect a bounded set of direct children. A valid marker paired with a real directory authorizes removal of that directory; a valid marker without a directory authorizes removal of the stale claim. Symlinks, non-regular or multiply-linked markers, malformed/unknown markers, unmarked directories and unrelated entries are preserved.
+3. On the next explicit install under the installer lifecycle lock, inspect at most 8,192 direct children and check the marker's exact byte length before reading it. A valid marker paired with a real directory authorizes removal of that directory; a valid marker without a directory authorizes removal of the stale claim. Symlinks, non-regular or multiply-linked markers, malformed/unknown markers, unmarked directories and unrelated entries are preserved.
 4. On a handled directory-creation failure, remove only the exact regular single-link marker created by the current attempt. A process interruption intentionally leaves the marker for the next explicit install.
 
 **Rationale:** The ownership claim now precedes the resource it authorizes cleanup for. This removes the former process-crash interval without broad directory-name cleanup or startup filesystem sweeps.
