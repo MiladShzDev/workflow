@@ -197,14 +197,13 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
         self.assertEqual(len(self.registry.list()), 1)
 
     def test_synchronize_active_publishes_dependency_closure_in_one_inventory_write(self):
-        previous_root = self._record(active=True)
+        previous_root = self._record()
         selected_root = self._record(version="1.3.0", package_sha256="d" * 64)
         previous_dependency = self._record(
             runtime_id="runtime.dependency",
             version="1.0.0",
             package_directory="runtime.dependency/1.0.0",
             package_sha256="e" * 64,
-            active=True,
         )
         selected_dependency = self._record(
             runtime_id="runtime.dependency",
@@ -218,6 +217,10 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             previous_dependency,
             selected_dependency,
         ])
+        self.registry.set_active("llama.cpp-cli", previous_root.version, self.target, True)
+        self.registry.set_active(
+            "runtime.dependency", previous_dependency.version, self.target, True
+        )
 
         save = self.registry._save
         with patch.object(self.registry, "_save", wraps=save) as save_registry:
@@ -266,7 +269,8 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             package_sha256="d" * 64,
             active=True,
         )
-        self.registry.register_many([first, second])
+        self.registry.register(first)
+        self.registry.register(second)
 
         save = self.registry._save
         with patch.object(self.registry, "_save", wraps=save) as save_registry:
