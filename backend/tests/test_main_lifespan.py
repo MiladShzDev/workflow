@@ -2,9 +2,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from agent.inference.runtime_packages import PlatformTarget
-
 from fastapi.testclient import TestClient
+
+from agent.inference.runtime_packages import PlatformTarget
 
 
 class ApplicationLifespanTests(unittest.TestCase):
@@ -50,6 +50,42 @@ class ApplicationLifespanTests(unittest.TestCase):
         app.state.runtime_activation_controller = None
         app.state.runtime_activation_recovery_status = "not_configured"
         app.state.runtime_activation_recovery_error = None
+        app.state.runtime_activation_lifecycle_started = False
+
+    def test_missing_release_inputs_keep_activation_apis_fail_closed(self):
+        from main import app
+
+        app.state.runtime_activation_controller = None
+        app.state.runtime_activation_recovery_error = None
+        app.state.runtime_activation_recovery_status = "not_configured"
+        app.state.runtime_activation_lifecycle_started = False
+
+        with (
+            patch.object(
+                app.state.runtime_consent_candidate_provider,
+                "activation_target",
+                side_effect=RuntimeError("release inputs unavailable"),
+            ),
+            patch("main.reconcile_terminal_conversation_turns"),
+            patch("main.approval_store.recover_interrupted_executions", return_value=0),
+            patch("main.approval_store.recover_interrupted_operations", return_value=0),
+            patch("main.container.computer_use_session_store.recover_interrupted"),
+            patch("main.container.request_manager.recover_interrupted_requests"),
+            patch("main.container.computer_use_disclosure_store.recover_interrupted_releases"),
+            patch("main.container.cleanup_expired_computer_use_payloads"),
+            patch("main.container.start_computer_use_payload_resources"),
+            patch("main.container.close"),
+        ):
+            with TestClient(app):
+                self.assertIsNone(app.state.runtime_activation_controller)
+                self.assertEqual(
+                    app.state.runtime_activation_recovery_error,
+                    "release_composition_unavailable",
+                )
+                self.assertEqual(app.state.runtime_activation_recovery_status, "failed")
+
+        app.state.runtime_activation_recovery_error = None
+        app.state.runtime_activation_recovery_status = "not_configured"
         app.state.runtime_activation_lifecycle_started = False
 
     def test_startup_reconciles_recovered_task_conversations(self):
