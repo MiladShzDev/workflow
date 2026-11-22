@@ -175,7 +175,11 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
         with (
             patch(
                 "scripts.runtime_batch06_preflight.RuntimeAcquisitionConfig.from_mapping",
-                return_value=SimpleNamespace(),
+                return_value=SimpleNamespace(
+                    trust_store=SimpleNamespace(
+                        trust_domain="fixture-release-trust-domain"
+                    )
+                ),
             ),
             self.assertRaisesRegex(
                 RuntimeBatch06PreflightError,
