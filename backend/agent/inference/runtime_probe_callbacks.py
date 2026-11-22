@@ -27,6 +27,7 @@ class RuntimeProbePolicyError(RuntimeError):
 
 
 _CAPABILITY_ID = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$")
+_ALLOWED_PROBE_ENVIRONMENT = frozenset({"HOME", "LANG", "LC_ALL", "PATH", "TMPDIR"})
 MAX_CAPABILITIES = 64
 
 
@@ -76,6 +77,26 @@ class RuntimeProbePolicy:
             environment = dict(self.environment)
         except (TypeError, ValueError) as exc:
             raise RuntimeProbePolicyError("runtime_probe_policy_environment_invalid") from exc
+        if (
+            len(environment) > len(_ALLOWED_PROBE_ENVIRONMENT)
+            or set(environment) - _ALLOWED_PROBE_ENVIRONMENT
+        ):
+            raise RuntimeProbePolicyError("runtime_probe_policy_environment_invalid")
+        environment_bytes = 0
+        for key, value in environment.items():
+            if not isinstance(value, str) or "\\x00" in value:
+                raise RuntimeProbePolicyError("runtime_probe_policy_environment_invalid")
+            try:
+                value_bytes = len(value.encode("utf-8", errors="strict"))
+            except UnicodeEncodeError as exc:
+                raise RuntimeProbePolicyError(
+                    "runtime_probe_policy_environment_invalid"
+                ) from exc
+            if value_bytes > RuntimeProbeRunner.MAX_ENVIRONMENT_VALUE_BYTES:
+                raise RuntimeProbePolicyError("runtime_probe_policy_environment_invalid")
+            environment_bytes += len(key) + value_bytes
+            if environment_bytes > RuntimeProbeRunner.MAX_TOTAL_ENVIRONMENT_BYTES:
+                raise RuntimeProbePolicyError("runtime_probe_policy_environment_invalid")
         object.__setattr__(self, "environment", MappingProxyType(environment))
 
 
