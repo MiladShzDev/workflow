@@ -447,3 +447,27 @@ Source commits: `d291e809927b5fce345f628c6a9d68ee45bb3`, `2b68605c35e48cc5d2433b
 - Preflight output is intentionally `release_policy_inputs_verified` only; app-bundle code signature, downloaded artifact bytes and real probe execution are explicitly outside its evidence. Source `c6a0c63c52d8b9887081b025770784038ffd7756`, regression `1ce36a60580e2fa5b4f2dd87107d27628e9fd79c`. Local validation remains pending.
 
 - Final source/test formatting follow-ups committed: `fdf9f1e90f20e814d4fb69f12fcb8ada5ecd56a6`, `c8a82f72ddf5828ef6c696fcd71d49aa2f39e367`. Focused local validation remains pending.
+
+## 2026-11-22 — Batch 06 packaged acceptance harness (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Preflight invokes macOS `codesign --verify --deep --strict --verbose=2` against the canonical app bundle and fails closed on unsupported hosts, verifier errors or invalid signatures.
+- [x] Added an opt-in packaged acceptance command that verifies signed release inputs, then uses the actual release-owned candidate/probe-policy resolver to activate an already-installed exact Runtime candidate and roll back to a pre-existing Last-Known-Good activation.
+- [x] The activation exercise refuses mutation unless a distinct candidate and valid rollback snapshot exist; after activation it verifies the active pointer, performs rollback, and verifies restoration of the exact previous identity.
+- [x] Added a separate recovery operation intended to run in a fresh process and invoke the same recovery manager used by Backend startup. It does not simulate a crash or power loss itself.
+- [x] The harness never downloads/installs packages and never changes ADR-066 Native Inference routing.
+- [ ] Run expanded preflight and acceptance unit tests, compileall and Ruff locally.
+- [ ] Execute both harness operations against a signed packaged app, production trust/replay inputs and actual installed Runtime binaries; capture process-restart evidence.
+- [ ] Windows-native Job Object and package durability acceptance remains pending on Windows.
+- [ ] Darwin hard memory isolation remains unsupported; no substitute limit is claimed.
+- [ ] Actual signed app-bundled inference-engine artifacts and real model inference acceptance remain separate ADR-066 gates.
+
+**Required local validation from `backend/`:**
+
+```sh
+.venv/bin/pytest -q tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py
+.venv/bin/python -m compileall -q scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py
+.venv/bin/ruff check scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py
+git diff --check
+```
+
+Batch 06 remains OPEN. The harness is source implementation, not evidence that production release inputs or target-device acceptance have been supplied.
