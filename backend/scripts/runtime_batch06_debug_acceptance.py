@@ -15,6 +15,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
+# Direct execution sets sys.path[0] to backend/scripts, not backend. Add the
+# backend package root explicitly so the documented `python scripts/...` entry
+# point works independently of the caller's working-directory import behavior.
+_BACKEND_ROOT = Path(__file__).resolve().parents[1]
+if str(_BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_ROOT))
+
 from agent.inference.runtime_activation_composition import (
     build_runtime_activation_controller,
 )
