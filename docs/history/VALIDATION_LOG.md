@@ -1,3 +1,14 @@
+## 2026-11-22 — Batch 06: activation recovery after abrupt process termination (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Added `test_process_crash_after_pointer_commit_is_recovered_after_restart` in `backend/tests/test_runtime_activation.py`. The test activates v1, starts a child process that commits the v2 active pointer, and terminates the child with `os._exit(73)` before Registry synchronization. The parent verifies the intentionally stale Registry state, creates a new `RuntimeActivationManager`, runs recovery and asserts that the healthy v2 pointer remains authoritative and Registry flags are reconciled.
+
+**Required developer-local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_activation.py`
+- `.venv/bin/python -m compileall -q tests/test_runtime_activation.py`
+- `.venv/bin/ruff check tests/test_runtime_activation.py`
+
+**Status: PENDING.** These commands have not been executed by the assistant. This regression covers the pointer-committed/Registry-not-yet-synchronized process-crash boundary only; it does not establish power-loss durability, crash-at-every-transaction-boundary coverage, packaged release acceptance or full Batch 06 completion.
+
 ## 2026-11-22 — UMRMP Batch 06: POSIX package-tree, registry and activation focused validation (DEVELOPER-REPORTED PASS — macOS)
 
 **Scope:** Runtime Manifest v2 installer publication/durability, managed runtime registry publication/recovery, and runtime activation regression suite. This is the developer's local run; it was not executed independently by the assistant.
