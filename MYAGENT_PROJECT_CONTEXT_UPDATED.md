@@ -1,3 +1,12 @@
+## 2026-11-21 — UMRMP Batch 06: signed probe-policy freshness enforcement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Removed the indefinite converted-policy cache from TrustedRuntimeProbePolicyResolver. Every health/capability policy lookup now consults the provider; the provider remains the sole owner of the bounded cache for unexpired, sequence/digest-matching verified manifests.
+- Added regressions for repeated lookup, provider rejection after a previous successful lookup, and re-evaluation of a missing policy.
+- Source commit: 876087e30380ca6931ba956e1fb234b034d4bfa4; tests: 5f2ac10da99aa6577924ecbb24a2beb7fa24ea3e. Local pytest/compileall/Ruff rerun pending; exact commands are in docs/history/VALIDATION_LOG.md.
+- This is a freshness-boundary correction only. Windows-native acceptance, OS resource isolation, packaged trust/replay, concrete release policy values and real inference routing remain open; Batch 06 is not complete.
+
+---
+
 ## 2026-11-21 — UMRMP Batch 06: ambiguous active-pointer commit recovery (FOCUSED LOCAL VALIDATION PASS)
 
 - Activation attempts to restore the previous active pointer and reconcile registry flags when pointer publication raises after a possible atomic replace; failed recovery clears active flags best-effort and raises `runtime_activation_commit_recovery_failed`.
