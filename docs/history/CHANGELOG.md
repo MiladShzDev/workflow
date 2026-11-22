@@ -1,3 +1,11 @@
+## 2026-11-21 — Batch 06: persist active-pointer deactivation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Centralized POSIX runtime-directory fsync for atomic pointer writes and now also fsyncs the directory after removing an existing active pointer during deactivation/recovery.
+- A directory-fsync failure is surfaced as `runtime_activation_state_write_failed`; recovery reconciles registry flags to inactive and fails closed rather than reporting successful deactivation.
+- Added POSIX regressions for the successful fsync path and fsync failure handling. Focused local pytest, compileall and Ruff are pending; see `docs/history/VALIDATION_LOG.md`.
+- This closes the missing directory-entry durability step for pointer removal only. It does not claim general power-loss durability, Windows-native acceptance or completion of Batch 06.
+
+---
 ## 2026-11-21 — Batch 06: preclaim runtime staging ownership before directory creation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Changed staging creation to allocate a cryptographically unique name, create and fsync its exact adjacent ownership sidecar, and only then create the private staging directory.
