@@ -96,7 +96,7 @@
 
 **Status:** Focused validation PASS only. Not full Batch 06 or production acceptance.
 
-### ADR-100 Amendment A — Probe-policy freshness enforcement (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+### ADR-100 Amendment A — Probe-policy freshness enforcement (2026-11-22; FOCUSED LOCAL VALIDATION PASS)
 
 **Context:** The original resolver cached converted policy objects by artifact identity without carrying the verified manifest expiry. That cache could return a previously accepted policy without consulting the provider again, bypassing the provider's freshness/fail-closed decision after manifest expiry or trust-resolution failure.
 
@@ -106,7 +106,7 @@
 
 **Consequences:** Removed the resolver's policy cache and added regressions for repeated provider lookup, stale-policy rejection after provider failure, and re-evaluation of missing policy. No manifest schema, candidate fingerprint, probe command, or runtime activation semantics changed.
 
-**Status:** Source and regression tests committed; developer-local pytest/compileall/Ruff rerun pending. See docs/history/VALIDATION_LOG.md.
+**Validation:** Developer-reported local macOS validation passed on 2026-11-22: 31 pytest tests + 2 subtests in 2.73s; targeted compileall completed without reported errors; targeted Ruff returned `All checks passed!`. This is focused validation only, not full Batch 06 or packaged production acceptance. See docs/history/VALIDATION_LOG.md.
 
 ---
 
