@@ -326,6 +326,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 manifest_sha256="b" * 64,
                 candidate_fingerprint="c" * 64,
                 review_metadata_complete=True,
+                dependency_closure=(SimpleNamespace(probe_policy=object()),),
             )
             manifest = object()
             config = SimpleNamespace(
