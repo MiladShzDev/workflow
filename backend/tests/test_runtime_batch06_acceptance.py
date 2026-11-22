@@ -6,7 +6,7 @@ import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
 from scripts.runtime_batch06_acceptance import (
@@ -14,6 +14,7 @@ from scripts.runtime_batch06_acceptance import (
     exercise_activation_and_rollback,
     main,
     provision_replay_checkpoint,
+    run_bundled_inference_smoke,
     verify_fresh_process_recovery,
 )
 
@@ -67,6 +68,97 @@ class RuntimeBatch06AcceptanceTests(unittest.TestCase):
         return SimpleNamespace(
             trust_store=SimpleNamespace(trust_domain="reviewed-release-domain")
         )
+
+    def _bundled_executable(self):
+        executable = (
+            self.bundle
+            / "Contents"
+            / "Frameworks"
+            / "InferenceEngines"
+            / "llama-cli"
+        )
+        executable.parent.mkdir(parents=True)
+        executable.write_text("fixture executable", encoding="utf-8")
+        executable.chmod(0o700)
+        return executable
+
+    def test_inference_smoke_requires_verified_bundle_and_real_response(self):
+        executable = self._bundled_executable()
+        service = SimpleNamespace(
+            generate=AsyncMock(
+                return_value={
+                    "status": "completed",
+                    "runtime_id": "llama.cpp-cli",
+                    "model_id": "reviewed-model.gguf",
+                    "model_size_bytes": 123456,
+                    "response": "READY",
+                }
+            )
+        )
+        verification = SimpleNamespace(
+            verified=True,
+            signature_verified=True,
+            artifact_digest_verified=True,
+            architecture_verified=True,
+            executable_is_bundled=True,
+        )
+        with (
+            patch(
+                "scripts.runtime_batch06_acceptance._verify_app_bundle_code_signature"
+            ),
+            patch(
+                "scripts.runtime_batch06_acceptance.BundledRuntimeVerifier"
+            ) as verifier_factory,
+            patch(
+                "scripts.runtime_batch06_acceptance.GGUFInferenceService",
+                return_value=service,
+            ) as service_factory,
+        ):
+            verifier_factory.return_value.verify.return_value = verification
+            result = run_bundled_inference_smoke(
+                app_bundle=self.bundle,
+                model_path=self.root / "reviewed-model.gguf",
+                prompt="Reply with READY.",
+            )
+
+        self.assertEqual(result["status"], "adr_066_real_model_inference_verified")
+        self.assertEqual(result["response_characters"], 5)
+        self.assertEqual(len(result["response_sha256"]), 64)
+        self.assertTrue(result["artifact_digest_verified"])
+        service_factory.assert_called_once()
+        service.generate.assert_awaited_once()
+
+    def test_inference_smoke_fails_closed_when_bundled_runtime_is_unverified(self):
+        self._bundled_executable()
+        with (
+            patch(
+                "scripts.runtime_batch06_acceptance._verify_app_bundle_code_signature"
+            ),
+            patch(
+                "scripts.runtime_batch06_acceptance.BundledRuntimeVerifier"
+            ) as verifier_factory,
+            patch(
+                "scripts.runtime_batch06_acceptance.GGUFInferenceService"
+            ) as service_factory,
+            self.assertRaisesRegex(
+                RuntimeBatch06AcceptanceError,
+                "runtime_acceptance_bundled_inference_runtime_unverified",
+            ),
+        ):
+            verifier_factory.return_value.verify.return_value = SimpleNamespace(
+                verified=False,
+                signature_verified=False,
+                artifact_digest_verified=False,
+                architecture_verified=False,
+                executable_is_bundled=False,
+            )
+            run_bundled_inference_smoke(
+                app_bundle=self.bundle,
+                model_path=self.root / "reviewed-model.gguf",
+                prompt="Reply with READY.",
+            )
+
+        service_factory.assert_not_called()
 
     def test_explicit_replay_provision_creates_only_sequence_zero(self):
         with (
