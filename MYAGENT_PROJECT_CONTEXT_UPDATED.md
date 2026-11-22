@@ -1015,3 +1015,6 @@ Source and regression tests for a read-only macOS packaged release-input preflig
 
 
 **Latest Batch 06 implementation commit:** `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`. The release-input preflight and regression tests are source-committed; local validation is still pending. No production trust, replay checkpoint, signed manifest, Runtime artifact or inference acceptance is claimed. Batch 06 remains OPEN.
+
+
+Preflight evidence is deliberately narrow: `release_policy_inputs_verified` does not mean packaged release acceptance. App-bundle code signature, Runtime artifact bytes, real probe execution, install/activation/rollback, macOS memory isolation and actual inference remain independent gates. Local validation is pending.
