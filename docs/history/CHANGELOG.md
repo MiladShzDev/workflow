@@ -1,3 +1,14 @@
+## 2026-11-22 — Batch 06 Registry/Activation regression correction (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
+
+**Developer-reported rerun from `backend/` against main commit `fe0adbfbde0a332de45b2ba957f46013136c2306`:**
+- `.venv/bin/pytest -q tests/test_runtime_registry.py tests/test_runtime_activation.py` — **PASS**, 45 passed, 11 subtests passed in 0.35s.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation.py` — **PASS**, completed without reported errors.
+- `.venv/bin/ruff check agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation.py` — **PASS**, `All checks passed!`.
+
+This confirms the corrected fsync-count regression expectation and the combined Registry/Activation test scope on the developer's macOS environment. It does not validate the complete Backend suite, Windows-native behavior, real Runtime binaries, production Release Bootstrap, packaged lifecycle, or model inference. **Batch 06 remains OPEN.**
+
+---
+
 ## 2026-11-22 — Correct activation rollback fsync regression expectation
 
 - Updated the pointer-directory fsync failure regression to expect three runtime-directory fsync attempts. Registry reconciliation is idempotent when the previous activation is already synchronized, so it correctly avoids a fourth registry write/fsync.
