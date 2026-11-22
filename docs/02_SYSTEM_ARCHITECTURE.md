@@ -1,6 +1,6 @@
 ### Batch 06 — process-restart activation recovery regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The activation regression suite now launches a child Python process, terminates it abruptly immediately after the active pointer is committed and before Registry synchronization, then reconstructs the activation manager in the parent process. Startup recovery must retain the healthy committed pointer and reconcile Registry active flags to that pointer. This validates the process-crash boundary across separate process lifetimes, not power-loss durability or packaged release startup. No production lifecycle behavior or ADR-066 inference routing changed. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+The activation regression suite now launches child Python processes at two commit boundaries: after publishing the previous-pointer backup but before replacing the active pointer, and after committing the new active pointer but before Registry synchronization. A fresh manager in the parent process runs recovery and verifies that the prior activation is retained in the first case and the healthy new activation is retained in the second. This validates process-crash behavior across separate process lifetimes, not power-loss durability or packaged release startup. No production lifecycle behavior or ADR-066 inference routing changed. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
 
 ### Batch 06 — managed runtime startup recovery gate (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
