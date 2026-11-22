@@ -255,7 +255,7 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
             )
 
     def test_policy_rejects_environment_values_with_nul_or_invalid_utf8(self) -> None:
-        for value in ("bad\\x00value", "\\ud800"):
+        for value in ("bad\x00value", "\ud800"):
             with self.subTest(value=repr(value)), self.assertRaisesRegex(
                 RuntimeProbePolicyError,
                 "runtime_probe_policy_environment_invalid",
