@@ -5,7 +5,8 @@
 - If recovery is ambiguous, the installer preserves newly published package directories and ownership markers for the next explicit bounded reconciliation instead of deleting potentially referenced package data.
 - Added registry and installer regressions for successful restoration, failed restoration, and preservation/reconciliation of owned package directories.
 - Source commits: `f2b82cf5a144b505cc2ee42e14de586a1a50f6ad`, `a4886e40875a0e5bf81d4880542e33caa28c9d74`; tests: `919a71760242460eaadb9f94d53fb36560fc82cd`, `a9369f33c17711d78a31d063e9583168a95d6c66`; import-order correction: `3837673333c791f8c934366dd93dfbfdf859b323`; exception-classification correction: `ab29cc14791c073617476d9deff8ee6ff9a9652b`.
-- Focused local validation is pending. This is not a claim of universal power-loss durability, package-tree durability, Windows acceptance or full Batch 06 completion. See ADR-102 and `docs/history/VALIDATION_LOG.md`.
+- Developer-reported focused local macOS validation: **59 pytest tests + 11 subtests passed in 0.49s**, targeted compileall completed without errors, Ruff returned `All checks passed!`, and `git diff --check` was clean. Exact commands/evidence: `docs/history/VALIDATION_LOG.md`.
+- This is focused POSIX registry/installer/activation validation only. It does not establish package-tree power-loss durability, arbitrary external-writer safety, Windows directory durability or full Batch 06 completion. See ADR-102.
 
 ---
 
