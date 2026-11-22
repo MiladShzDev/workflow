@@ -1,4 +1,4 @@
-The Debug acceptance CLI now bootstraps the `backend/` import root when launched directly by script path; a regression exercises this from an unrelated working directory. This correction is committed, but post-fix local validation and execution against real Development trust/replay inputs and installed Runtime artifacts are still pending. Batch 06 remains OPEN.
+The Debug acceptance CLI now bootstraps the `backend/` import root when launched directly by script path; a regression exercises this from an unrelated working directory. Post-fix local validation passed (35 targeted tests; compileall, Ruff and `git diff --check` clean). Execution against real Development trust/replay inputs and installed Runtime artifacts remains pending; Batch 06 remains OPEN.
 
 ## 2026-11-22 — UMRMP Batch 06 Debug acceptance scope (ADR-106)
 
