@@ -1,3 +1,12 @@
+## 2026-11-21 — UMRMP Batch 06: ambiguous active-pointer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Activation now attempts to restore the previous active pointer and reconcile registry flags when pointer publication raises after a possible atomic replace (for example, a directory-fsync failure).
+- If restoration/reconciliation fails, it best-effort clears registry active flags and raises runtime_activation_commit_recovery_failed.
+- Source commit: 90f0f9efbe39c1ade8633806b54e4dd28d2fbdfa; regression test: 234947432f1814dc8f9c4de8c24fa6aa16433b64; contract and ADR-097 addendum updated.
+- Focused local pytest, compileall and Ruff are pending developer execution. Exact commands: docs/history/VALIDATION_LOG.md.
+- This addresses one ambiguous pointer-commit failure window only. General power-loss durability, external writers, Windows-native acceptance, packaged acceptance and full Batch 06 remain open.
+
+---
 ## 2026-11-21 — UMRMP Batch 06: durable active-pointer deactivation (FOCUSED LOCAL VALIDATION PASS)
 
 - `RuntimeActivationManager` now fsyncs the runtime directory after deleting an existing active pointer during deactivation/recovery; atomic pointer writes use the same directory-fsync helper.
