@@ -6724,3 +6724,8 @@ RuntimeProbePolicy now independently validates health/capability argument vector
 ## 2026-11-22 — Batch 06 RuntimeProbePolicy timeout boundary (FOCUSED macOS PASS)
 
 `RuntimeProbePolicy` now rejects non-finite timeout values and normalizes numeric conversion failures, including extremely large integers, to `RuntimeProbePolicyError`. Regression coverage includes NaN, ±infinity and an unrepresentably large integer. Developer-reported local validation on macOS: 19 tests passed, 15 subtests passed; targeted compileall completed without reported errors; targeted Ruff passed. Source: `7a19fc8f66908e2a549cd101d7db1a61f11e0fca`; test: `dd4bb2ca8396379441247daabe9da8a7d2381930`. This is focused module evidence only. Batch 06 remains OPEN pending Windows-native, release-owned trust/probe, packaged Runtime and real inference acceptance. See `docs/history/VALIDATION_LOG.md`.
+
+
+### Batch 06 — Windows-native validation registered for deferred execution (2026-11-22)
+
+The existing Windows-native Job Object suite is registered for later execution by the developer on a Windows host: `backend/tests/test_runtime_probe_windows.py` (five native tests), with complementary dispatch/limit-structure tests in `backend/tests/test_runtime_probe_runner.py`. Exact pytest, compileall and Ruff commands plus evidence requirements are in `docs/history/VALIDATION_LOG.md`. Current macOS skips are not Windows acceptance. Windows package/state durability and packaged lifecycle remain pending; Batch 06 remains OPEN.
