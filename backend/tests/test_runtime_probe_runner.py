@@ -12,7 +12,13 @@ from agent.inference.runtime_probe_runner import (
     RuntimeProbeResult,
     RuntimeProbeRunner,
 )
-from agent.inference.runtime_probe_windows import WindowsJobProcessRunner
+from agent.inference.runtime_probe_windows import (
+    _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+    _JOB_OBJECT_LIMIT_PROCESS_MEMORY,
+    _JOB_OBJECT_LIMIT_PROCESS_TIME,
+    WindowsJobProcessRunner,
+    _ExtendedLimitInformation,
+)
 
 
 @unittest.skipUnless(os.name == "posix", "POSIX process runner tests")
@@ -194,13 +200,6 @@ class RuntimeProbeDispatchTests(unittest.TestCase):
         self.runner = RuntimeProbeRunner()
 
     def test_windows_job_runner_declares_per_process_cpu_and_memory_limits(self) -> None:
-        from agent.inference.runtime_probe_windows import (
-            _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
-            _JOB_OBJECT_LIMIT_PROCESS_MEMORY,
-            _JOB_OBJECT_LIMIT_PROCESS_TIME,
-            _ExtendedLimitInformation,
-        )
-
         limits = _ExtendedLimitInformation()
         WindowsJobProcessRunner._configure_resource_limits(
             limits,
