@@ -1,3 +1,8 @@
+## 2026-11-22 — Batch 06 closure-scope clarification
+
+Windows-native Job Object acceptance is a separate platform follow-up, not a blocker for macOS-scoped Batch 06 closure. Batch 06 remains OPEN because production signed release inputs and probe policies, replay-checkpoint provisioning, actual signed macOS app-bundle preflight, packaged Runtime activation/rollback/fresh-process recovery, and real bundled-engine inference acceptance are still outstanding. The release-signing contract confirms the production trust root, approved endpoint, immutable Runtime build and target archives have not been supplied. See [Native Inference Runtime Checklist](docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md) and [Runtime Release Signing](docs/protocols/RUNTIME_RELEASE_SIGNING.md).
+
+---
 ## 2026-11-22 — Batch 06 packaged entrypoint / preflight / acceptance compileall re-validation (LOCAL PASS — macOS; DEVELOPER-REPORTED)
 
 - After the three Ruff-driven corrections recorded immediately below, the developer reran the targeted compile check from `backend/`:
