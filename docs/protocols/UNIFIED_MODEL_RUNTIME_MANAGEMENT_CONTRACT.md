@@ -278,6 +278,7 @@ This is an aggregate memory ceiling for the Windows Job Object only. It does not
 ### Acceptance boundary and remaining gates
 
 - This source slice does not provision release-owned trust roots, signed manifest endpoint, allowlisted artifact hosts, sequence-zero replay checkpoint, or real Runtime artifacts. The checked-in macOS acquisition config remains {}; live candidate review/download therefore remains fail-closed until release inputs are supplied.
+- The consent provider additionally requires complete review provenance and a signed probe_policy for every package in the dependency closure. A compatibility declaration alone does not make a candidate installable.
 - The current model inspector is GGUF-only. Safetensors/ONNX inspection, Ollama/MLX-Gen lifecycle adapters, video runtime support and inference-router reassignment are not claimed.
 - installed means inactive package closure published; health check, activation, rollback and generation readiness remain separate.
 - Backend restart recovery records an interrupted operation; it does not automatically resume download/install.
