@@ -1,8 +1,8 @@
 ## 2026-11-21 — Batch 06 preclaimed runtime staging ownership recovery (LOCAL VALIDATION PENDING)
 
-**Scope:** The installer now creates and fsyncs an exclusive adjacent ownership sidecar before creating each unique private staging directory. On the next explicit install, bounded recovery removes either a valid marked directory or a valid marker-only claim left by interruption before directory creation. Unknown, malformed, symlinked, multiply-linked and unmarked entries remain preserved. Added regressions for simulated interruption before mkdir and ordinary mkdir failure cleanup.
+**Scope:** The installer now creates and fsyncs an exclusive adjacent ownership sidecar before creating each unique private staging directory. On the next explicit install, recovery enumerates at most 8,192 direct children and removes either a valid marked directory or a valid marker-only claim left by interruption before directory creation; ownership markers are size-checked before reading. Unknown, malformed, symlinked, multiply-linked and unmarked entries remain preserved. Added regressions for simulated interruption before mkdir and ordinary mkdir failure cleanup.
 
-**Source commits:** installer `edace0563a3da18e56b4e6fb27e9b8b30bc4400e`; tests `0e46cb98439512c8e485aec98ff96ae139e71fdb`, newline assertion correction `f390d3a756bf43a77c5bb13a44897405ee980cce`.
+**Source commits:** installer `edace0563a3da18e56b4e6fb27e9b8b30bc4400e`, bounded enumeration/marker-read hardening `a27d396534195e2295f787fa6e59886c8bd3d763`; tests `0e46cb98439512c8e485aec98ff96ae139e71fdb`, newline assertion correction `f390d3a756bf43a77c5bb13a44897405ee980cce`, oversized-marker regression `7009e054c658df30b247fb4cfacf01b0e9833c07`, fixture correction `5bf906a59b88b8e5740ab2338fec4e3b7a9fe156`.
 
 **Required developer-local validation from `backend/`:**
 - `.venv/bin/pytest -q tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py`
