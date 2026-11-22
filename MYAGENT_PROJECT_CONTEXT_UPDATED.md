@@ -967,3 +967,8 @@ The nested Runtime Probe package-directory symlink hardening is developer-report
 RuntimeProbePolicy independently enforces the signed environment allowlist (HOME, LANG, LC_ALL, PATH, TMPDIR), runner-aligned per-value and aggregate byte ceilings, strict UTF-8 encodability and NUL rejection. Regression coverage includes unsupported keys, NUL/invalid UTF-8, oversized values and aggregate overflow.
 
 Source commits: 62fa5aa1f6364773677489ad81a226ab191f435c and b4b9f10c25fbb56ee6cc677924f22ec9cd879aee. Regression commits: aebd1bc90b378ed8eb6c4d351db93bc5f78ea6fb and e1f3153faa1253f9efea80f0143d53f4dcd262ed. Local validation is pending. Batch 06 remains OPEN.
+
+
+## 2026-11-22 — Batch 06 RuntimeProbePolicy argument-vector validation (FOCUSED macOS PASS)
+
+RuntimeProbePolicy now validates directly constructed health/capability argument vectors against runner limits: argument count, empty/NUL values, strict UTF-8 encodability, per-argument bytes and aggregate bytes. Runner-side final validation remains in place. Developer-reported local validation: 18 passed, 11 subtests passed; targeted compileall completed without reported errors; targeted Ruff reported `All checks passed!`. Source: `5f0e38150e28f34bd0f208f80eff468a0837af46`, `07f9b6179468d1ab364ae37a589203000b888d33`; tests: `702856bae6872bc4aaa80fe91360027a1e539a03`, `7a2386b0822ef7f4e3609f891070927ccbe7bf5a`, `42515a00cb8118d0528302b86b80ecb22dc184f8`; import-order correction: `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`. This does not establish Windows-native or packaged production acceptance. Batch 06 remains OPEN.
