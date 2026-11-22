@@ -1,3 +1,14 @@
+## 2026-11-22 — Batch 06 Runtime Probe callback regression re-validation (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
+
+**Developer-reported commands executed from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_probe_callbacks.py` — **17 passed, 6 subtests passed in 2.64s**.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py` — completed without reported errors.
+- `.venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py` — **All checks passed!**.
+
+This is focused local evidence for the Runtime Probe callback resolver and its current regression suite on macOS. It supersedes the earlier 14-test callback-suite result for the current checked-out source state. It does not validate the separate RuntimeProbePolicy environment hardening, Windows-native execution, signed production trust/probe provisioning, packaged Runtime lifecycle, concurrent path-replacement races, or real inference. **Batch 06 remains OPEN.**
+
+---
+
 ## 2026-11-22 — Batch 06 reject symlinked ancestors in Runtime Probe package paths (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 **Gap:** The prior callback hardening rejected symlinks in the entrypoint path relative to package_root, but only checked the final package_root itself for a symlink. Since Registry validation permits nested package_directory values, an ancestor such as runtimes/packages could be a symlink while runtimes/packages/llama-cli was not; resolution could then accept the redirected executable.
