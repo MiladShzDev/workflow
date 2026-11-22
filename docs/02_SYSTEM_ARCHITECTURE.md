@@ -1,3 +1,7 @@
+### Batch 06 — process-restart activation recovery regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The activation regression suite now launches a child Python process, terminates it abruptly immediately after the active pointer is committed and before Registry synchronization, then reconstructs the activation manager in the parent process. Startup recovery must retain the healthy committed pointer and reconcile Registry active flags to that pointer. This validates the process-crash boundary across separate process lifetimes, not power-loss durability or packaged release startup. No production lifecycle behavior or ADR-066 inference routing changed. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
 ### Batch 06 — managed runtime startup recovery gate (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The FastAPI lifespan delegates runtime recovery to `runtime_activation_startup.py`. Configured synchronous controller recovery runs in a worker thread, and its result is accepted only when it is one of `active`, `rolled_back` or `deactivated`. The app records the result independently from the recovery error. Missing recovery capability, exceptions and unexpected result values set a fail-closed error consumed by the existing activation API gate (503). Normal startup without a release-configured controller is explicitly marked `not_configured`; it does not imply runtime readiness or enable managed-runtime operations.
