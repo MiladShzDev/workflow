@@ -1699,3 +1699,12 @@ Required from backend/: pytest -q tests/test_runtime_probe_callbacks.py; compile
 **Corrected validation:** PENDING developer rerun. The earlier FAIL remains recorded as the actual evidence; no corrected PASS is claimed. Batch 06 remains OPEN.
 
 The canonical-path fixture expectation was aligned with the now-canonicalized path in test commit `59942b4068661a7cb7804b2ab69a6379ac06566a`. Corrected local rerun remains PENDING.
+
+
+**Second developer-reported macOS rerun (before latest fixture correction):**
+- `.venv/bin/pytest -q tests/test_runtime_batch06_preflight.py` — **3 passed, 1 failed**. The remaining failure was isolated to `test_missing_app_state_root_fails_before_replay_access`: its fixture still wrote an invalid config document, so the new config-first validation correctly rejected it before reaching the missing-state assertion.
+- `.venv/bin/python -m compileall -q scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_preflight.py` — no errors reported.
+- `.venv/bin/ruff check scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_preflight.py` — **All checks passed**.
+- `git diff --check` — no errors reported.
+
+**Fixture correction:** Test now mocks a valid parsed release config for the missing-state case, isolating the app-state failure boundary without fabricating real trust/replay inputs. Test commit: `f78931e750ddf7f723b63acf6fac3ab6f9d22367`. Rerun is PENDING; no PASS is claimed for the corrected revision.
