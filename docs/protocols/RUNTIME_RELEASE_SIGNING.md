@@ -110,7 +110,7 @@ Focused local validation is pending. Exact commands are recorded in `docs/histor
 
 ## Batch 06 packaged activation / rollback / recovery exercise
 
-After a real signed app bundle, production public trust config, existing replay checkpoint, signed manifest and actual Runtime dependency closure have been provisioned, run the opt-in exercise from `backend/`:
+After a real signed app bundle, production public trust config, existing replay checkpoint, signed manifest and actual Runtime dependency closure have been provisioned, invoke the opt-in mode through the backend executable inside the signed app bundle. The PyInstaller entrypoint includes the acceptance modules explicitly, so this runs the packaged backend code rather than a source-checkout substitute:
 
 ```sh
 python -m scripts.runtime_batch06_acceptance \
@@ -135,6 +135,6 @@ python -m scripts.runtime_batch06_acceptance \
   --runtime-id 'llama.cpp-cli'
 ```
 
-The second command invokes the same durable recovery manager used by Backend startup. A fresh process is required for process-restart evidence; this command does not itself simulate power loss or forcibly terminate the packaged app. Record package build, OS version, commands, outputs, active identities and process lifecycle in the Validation Log. These commands require real release inputs and installed signed binaries; mocked unit tests are not packaged acceptance.
+The second command invokes the same durable recovery manager used by Backend startup, from the packaged backend executable. A fresh process is required for process-restart evidence; this command does not itself simulate power loss or forcibly terminate the packaged app. Record package build, OS version, commands, outputs, active identities and process lifecycle in the Validation Log. These commands require real release inputs and installed signed binaries; mocked unit tests are not packaged acceptance.
 
 The harness does not prove Windows-native behavior, Darwin hard memory isolation, filesystem power-loss durability, notarization/Team ID policy, or real model inference. ADR-066 bundled-engine readiness remains independent. Batch 06 remains OPEN until each target-specific gate has actual evidence.
