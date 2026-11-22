@@ -6,7 +6,7 @@
 - Windows-native behavior, general filesystem power-loss guarantees, production release inputs and packaged Batch 06 acceptance remain open. Exact evidence: `docs/history/VALIDATION_LOG.md`; decision: ADR-103.
 
 ---
-## 2026-11-22 — Batch 06: durable POSIX runtime package publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — Batch 06: durable POSIX runtime package publication (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 - The installer now fsyncs every regular extracted package file and each directory bottom-up before publication on POSIX, rejecting unexpected symlinks, special files and multiply-linked files during the durability walk.
 - After staging-to-final rename, it fsyncs the staging parent and managed runtime root before publishing registry records.
@@ -16,7 +16,7 @@
 
 ---
 
-## 2026-11-22 — Batch 06: harden durable runtime registry publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — Batch 06: harden durable runtime registry publication (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 - Added POSIX application-state directory fsync after atomic managed-runtime registry replacement.
 - If that fsync fails after replacement, the registry verifies the visible payload and attempts to restore the exact previous registry bytes (or remove a newly created file), followed by another directory fsync.
