@@ -39,7 +39,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Map<String, dynamic>? _runtimeInstallOperation;
   bool _runtimeInstallCancelling = false;
   String? _runtimeHandoffModelId;
-  String _runtimeHandoffTask = 'text_generation';
+  String? _runtimeHandoffTask;
   Map<String, dynamic>? _runtimeCompatibility;
   bool _checkingRuntimeCompatibility = false;
   final TextEditingController _repoController = TextEditingController();
@@ -348,7 +348,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _checkRuntimeCompatibility() async {
     final modelId = _runtimeHandoffModelId;
-    if (modelId == null || modelId.trim().isEmpty || _checkingRuntimeCompatibility) return;
+    final task = _runtimeHandoffTask;
+    if (modelId == null || modelId.trim().isEmpty || task == null ||
+        _checkingRuntimeCompatibility) {
+      if (mounted && task == null) {
+        setState(() => _runtimeConsentError = 'Select the model task before checking Runtime compatibility.');
+      }
+      return;
+    }
     setState(() {
       _checkingRuntimeCompatibility = true;
       _runtimeCompatibility = null;
@@ -358,7 +365,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     try {
       final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
         modelId: modelId,
-        task: _runtimeHandoffTask,
+        task: task,
       );
       if (!mounted) return;
       setState(() {
@@ -378,7 +385,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Future<void> _reviewRuntimeCandidates() async {
     if (_reviewingRuntimeCandidates) return;
     final modelId = _runtimeHandoffModelId;
-    if (modelId == null) {
+    final task = _runtimeHandoffTask;
+    if (modelId == null || task == null) {
       setState(() => _runtimeConsentError = 'Select a downloaded GGUF model and its task before reviewing installable Runtime candidates.');
       return;
     }
@@ -395,7 +403,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     try {
       final candidates = await NativeInferenceService.reviewRuntimeCandidates(
         modelId: modelId,
-        task: _runtimeHandoffTask,
+        task: task,
       );
       if (!mounted) return;
       setState(() {
@@ -991,7 +999,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted && importedModels.length == 1) {
         setState(() {
           _runtimeHandoffModelId = importedModels.single['model_id'] as String;
-          _runtimeHandoffTask = 'text_generation';
+          _runtimeHandoffTask = null;
           _runtimeCompatibility = null;
         });
         await _checkRuntimeCompatibility();
@@ -1182,7 +1190,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffModelId = completed['artifact_filename'] is String
               ? completed['artifact_filename'] as String
               : null;
-          _runtimeHandoffTask = 'text_generation';
+          _runtimeHandoffTask = null;
           _runtimeCompatibility = null;
           _selectedNavigationIndex = 5;
           _downloadConsent = false;
@@ -3401,7 +3409,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     DropdownMenuItem(value: 'vision', child: Text('Vision')),
                   ],
                   onChanged: (value) => setState(() {
-                    if (value == null) return;
                     _runtimeHandoffTask = value;
                     _runtimeCompatibility = null;
                     _runtimeConsentCandidates = const [];
@@ -3410,7 +3417,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 const SizedBox(height: 8),
                 if (_runtimeCompatibility != null) ...[
                   Text(
-                    'Model architecture: ${(_runtimeCompatibility!['model'] as Map?)?['architecture'] ?? 'Unknown'} · Task: ${(_runtimeCompatibility!['model'] as Map?)?['task'] ?? _runtimeHandoffTask}',
+                    'Model architecture: ${(_runtimeCompatibility!['model'] as Map?)?['architecture'] ?? 'Unknown'} · Task: ${(_runtimeCompatibility!['model'] as Map?)?['task'] ?? 'Unknown'}',
                     style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
                   ),
                   Text(
@@ -3425,7 +3432,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ],
                 OutlinedButton.icon(
                   key: const ValueKey('runtime-management-check-compatibility'),
-                  onPressed: _runtimeHandoffModelId == null || _checkingRuntimeCompatibility
+                  onPressed: _runtimeHandoffModelId == null ||
+                          _runtimeHandoffTask == null ||
+                          _checkingRuntimeCompatibility
                       ? null
                       : _checkRuntimeCompatibility,
                   icon: _checkingRuntimeCompatibility
@@ -3442,6 +3451,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       key: const ValueKey('runtime-management-review-candidates'),
                       onPressed: _reviewingRuntimeCandidates ||
                               _runtimeHandoffModelId == null ||
+                              _runtimeHandoffTask == null ||
                               _runtimeCompatibility?['installable'] != true
                           ? null
                           : _reviewRuntimeCandidates,
