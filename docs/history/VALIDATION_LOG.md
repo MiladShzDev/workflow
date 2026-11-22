@@ -1,3 +1,15 @@
+## 2026-11-22 — Batch 06 Debug acceptance validated-config snapshot binding (LOCAL PASS — macOS; DEVELOPER-REPORTED)
+
+- The developer reran the focused suite from `backend/` after source/test commits `0a818003c260dd5e22c1ca5f56037bd860d72716` and `394666a27a201e426e0da9c5086ef78c01aaca2e`.
+- `.venv/bin/pytest -q tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_batch06_preflight.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py` — **35 passed in 0.76s**.
+- Targeted `compileall` over the Debug acceptance/preflight scripts and tests completed without reported errors.
+- Targeted Ruff — **All checks passed!**
+- `git diff --check` completed without reported errors.
+- **Result: PASS** for the focused source/test validation of the validated-config snapshot correction.
+- **Evidence boundary:** No operational Debug acceptance is claimed. The external Development Trust Domain, sequence-zero replay provisioning, signed manifest/artifact installation, real Health/Capability probes, activation, exact rollback and fresh-process recovery still require execution against actual developer-local inputs. Batch 06 remains OPEN.
+
+---
+
 ## 2026-11-22 — Batch 06 Debug acceptance config snapshot binding (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source commit: `0a818003c260dd5e22c1ca5f56037bd860d72716`; regression commit: `394666a27a201e426e0da9c5086ef78c01aaca2e`.
