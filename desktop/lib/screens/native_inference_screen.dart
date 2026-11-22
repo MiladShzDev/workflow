@@ -361,6 +361,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     setState(() {
       _checkingRuntimeCompatibility = true;
       _runtimeCompatibility = null;
+      _runtimeConsentReviewModelId = null;
+      _runtimeConsentReviewTask = null;
+      _runtimeConsentCandidates = const [];
       _runtimeConsentError = null;
       _runtimeConsentMessage = null;
     });
@@ -1025,8 +1028,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeCompatibility = null;
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
-          _runtimeConsentReviewModelId = null;
-          _runtimeConsentReviewTask = null;
         });
       }
     } catch (exception) {
@@ -1217,6 +1218,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               : null;
           _runtimeHandoffTask = null;
           _runtimeCompatibility = null;
+          _runtimeConsentReviewModelId = null;
+          _runtimeConsentReviewTask = null;
+          _runtimeConsentCandidates = const [];
           _selectedNavigationIndex = 5;
           _downloadConsent = false;
         });
