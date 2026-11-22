@@ -1,3 +1,11 @@
+## 2026-11-21 — Batch 06: recover ambiguous active-pointer commit failures (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Activation now treats an error during active-pointer publication as potentially post-replace: it restores the pre-activation pointer and reconciles registry flags before returning the original error.
+- If restoration/reconciliation also fails, it best-effort clears active flags and reports runtime_activation_commit_recovery_failed.
+- Added a POSIX regression for a directory-fsync failure after the pointer replace. Focused local pytest, compileall and Ruff are pending; see docs/history/VALIDATION_LOG.md.
+- This closes one ambiguous commit/error-reporting window only. It does not claim general power-loss durability, external-writer safety, Windows-native acceptance or completion of Batch 06.
+
+---
 ## 2026-11-21 — Batch 06: persist active-pointer deactivation (FOCUSED LOCAL VALIDATION PASS)
 
 - Centralized POSIX runtime-directory fsync for atomic pointer writes and now also fsyncs the directory after removing an existing active pointer during deactivation/recovery.
