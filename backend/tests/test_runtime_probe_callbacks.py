@@ -177,6 +177,18 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
         ):
             callbacks.health_check(self.executable)
 
+    def test_probe_rejects_symlinked_intermediate_entrypoint_directory(self) -> None:
+        original_bin = self.package_root / "bin"
+        real_bin = self.package_root / "bin-real"
+        original_bin.rename(real_bin)
+        original_bin.symlink_to(real_bin.name, target_is_directory=True)
+
+        with self.assertRaisesRegex(
+            RuntimeProbePolicyError,
+            "runtime_probe_executable_record_ambiguous",
+        ):
+            self._callbacks().health_check(self.executable)
+
     def test_executable_outside_registry_inventory_fails_closed(self) -> None:
         outside = self.state_root / "outside"
         outside.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
