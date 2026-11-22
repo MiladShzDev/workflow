@@ -233,7 +233,7 @@ class RuntimeProbeDispatchTests(unittest.TestCase):
     def setUp(self) -> None:
         self.runner = RuntimeProbeRunner()
 
-    def test_windows_job_runner_declares_per_process_cpu_and_memory_limits(self) -> None:
+    def test_windows_job_runner_declares_per_process_and_aggregate_memory_limits(self) -> None:
         limits = _ExtendedLimitInformation()
         WindowsJobProcessRunner._configure_resource_limits(
             limits,
