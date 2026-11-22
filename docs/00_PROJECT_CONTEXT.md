@@ -6742,3 +6742,6 @@ A read-only macOS packaged-release preflight is now source-committed at `backend
 **Evidence boundary:** Preflight reports `release_policy_inputs_verified` only. It does not verify the app bundle code signature or Runtime artifact bytes, execute probes, install/activate/rollback, or perform inference. Those remain separate acceptance gates. Local validation is pending.
 
 **Latest preflight source/test commits:** `fdf9f1e90f20e814d4fb69f12fcb8ada5ecd56a6` and `c8a82f72ddf5828ef6c696fcd71d49aa2f39e367`. Formatting review found no lines over 88 columns; this is not a substitute for local Ruff or test execution. Validation remains pending.
+ 
+
+**Preflight validation correction (2026-11-22):** Developer-local macOS validation exposed three failing tests and three Ruff findings. The preflight now parses release configuration before app-state validation and canonicalizes existing app bundle/state paths after rejecting symlink leaves, avoiding false rejection of macOS `/var` path aliases. Test lint findings and the unused shebang were corrected. Source/test commits: `7dbea02e075ba9d889180f41597023f41c738227`, `0404de306f01b067dcfd2988ec84831a487b9afd`, `629e99c39eaa86e3c79b38f93d91412693dcd7ed`, `6beb2554c41d9f73b5bfdf53d9a57e6b6489de89`. Corrected local pytest/Ruff rerun is pending; Batch 06 remains OPEN.
