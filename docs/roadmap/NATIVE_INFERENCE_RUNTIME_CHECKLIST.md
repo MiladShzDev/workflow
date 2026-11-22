@@ -3,14 +3,14 @@
 - [x] Add parent-directory fsync after atomic managed-runtime registry replacement on POSIX.
 - [x] On post-replace directory-fsync failure, compare the visible payload and attempt to restore the exact previous registry state; report `runtime_registry_commit_recovery_failed` if recovery cannot be confirmed.
 - [x] Preserve installer-owned package directories and publication markers when registry commit recovery is ambiguous; defer reconciliation to the next explicit install.
-- [ ] Run the focused registry, installer and activation pytest suites, targeted compileall and Ruff on local macOS.
-- [ ] Validate directory-fsync behavior on the supported macOS filesystem; this does not establish package-tree power-loss durability or Windows acceptance.
+- [x] Developer-reported local macOS validation: **59 pytest tests + 11 subtests passed in 0.49s**; targeted compileall completed without errors; Ruff `All checks passed!`; `git diff --check` clean. Exact commands/evidence: `docs/history/VALIDATION_LOG.md`.
+- [x] POSIX directory-fsync behavior passed the focused developer-local macOS regression suite. Package-tree power-loss durability and Windows directory durability remain separate, unvalidated concerns.
 
 Source commits: `f2b82cf5a144b505cc2ee42e14de586a1a50f6ad`, `a4886e40875a0e5bf81d4880542e33caa28c9d74`, `ab29cc14791c073617476d9deff8ee6ff9a9652b`; exact validation commands: `docs/history/VALIDATION_LOG.md`; decision: ADR-102.
 
 ---
 
-## 2026-11-21 — Batch 06 artifact-bound runtime probe callbacks (VALIDATION PENDING)
+## 2026-11-21 — Batch 06 artifact-bound runtime probe callbacks (SOURCE IMPLEMENTED; PRODUCTION RELEASE GATES OPEN)
 
 - [x] Added `RuntimeProbePolicy` with separate health/capability argument vectors, timeout and explicit environment, bound to runtime/version/target, package digest, manifest sequence/digest and candidate fingerprint.
 - [x] Added callbacks that resolve executable paths to exactly one installed registry record, require an exact matching release-owned policy, and use the bounded POSIX runner.
