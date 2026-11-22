@@ -1563,3 +1563,17 @@ RuntimeProbePolicy now independently enforces the signed environment allowlist (
 Source: 62fa5aa1f6364773677489ad81a226ab191f435c, b4b9f10c25fbb56ee6cc677924f22ec9cd879aee. Tests: aebd1bc90b378ed8eb6c4d351db93bc5f78ea6fb, e1f3153faa1253f9efea80f0143d53f4dcd262ed.
 
 Required from backend/: pytest -q tests/test_runtime_probe_callbacks.py; compileall for agent/inference/runtime_probe_callbacks.py and tests/test_runtime_probe_callbacks.py; Ruff on those same files. Status: PENDING. Batch 06 remains OPEN.
+
+
+## 2026-11-22 — Batch 06 RuntimeProbePolicy direct argument-vector validation (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
+
+**Scope:** The typed `RuntimeProbePolicy` boundary now validates directly constructed health/capability argument vectors, not only policies parsed by the trusted manifest resolver. It enforces the runner's maximum argument count, rejects empty strings and NUL, requires strict UTF-8 encodability, and applies per-argument and aggregate byte ceilings. The runner retains its final validation immediately before process execution.
+
+**Source commits:** `5f0e38150e28f34bd0f208f80eff468a0837af46`, `07f9b6179468d1ab364ae37a589203000b888d33`. **Regression commits:** `702856bae6872bc4aaa80fe91360027a1e539a03`, `7a2386b0822ef7f4e3609f891070927ccbe7bf5a`, `42515a00cb8118d0528302b86b80ecb22dc184f8`. **Ruff import-order correction:** `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`.
+
+**Developer-reported local validation from `backend/` on macOS:**
+- `.venv/bin/pytest -q tests/test_runtime_probe_callbacks.py` — **PASS**, 18 passed, 11 subtests passed in 3.36s.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py` — **PASS**, completed without reported errors.
+- `.venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py` — **PASS**, `All checks passed!` after the import-order-only correction.
+
+**Evidence boundary:** Focused callback-policy validation on macOS only. It does not establish Windows-native acceptance, release-owned signed probe/trust provisioning, packaged Runtime lifecycle, or real inference. Batch 06 remains OPEN.
