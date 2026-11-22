@@ -348,7 +348,7 @@ class RuntimeManifestV2Installer:
                         with suppress(Exception):
                             self._remove_publication_marker(final_dir)
 
-                except ManagedRuntimeRegistryError:
+                except ManagedRuntimeRegistryError as exc:
                     if str(exc) == "runtime_registry_commit_recovery_failed":
                         # The registry may durably reference these directories
                         # after a crash. Keep the ownership markers so the next
