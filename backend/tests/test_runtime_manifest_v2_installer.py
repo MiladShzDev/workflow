@@ -242,6 +242,17 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.assertFalse(abandoned.exists())
         self.assertFalse(marker.exists())
 
+    def test_staging_recovery_rejects_excessive_entry_count(self):
+        entries = (Path(f"runtime-v2-{index}") for index in range(8193))
+        with (
+            patch.object(Path, "iterdir", return_value=entries),
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "runtime_staging_recovery_capacity_exceeded",
+            ),
+        ):
+            RuntimeManifestV2Installer._recover_abandoned_staging(Path("staging"))
+
     def test_staging_recovery_preserves_oversized_ownership_marker(self):
         self.runtime_root.mkdir(mode=0o700)
         staging_root = self.runtime_root / ".staging"
