@@ -1674,3 +1674,6 @@ Required from backend/: pytest -q tests/test_runtime_probe_callbacks.py; compile
 
 
 **Follow-up:** Ruff import-order cleanup for `scripts/runtime_batch06_preflight.py` was committed as `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`. This is a source-formatting correction only; local Ruff and test execution remain PENDING.
+
+
+**Preflight evidence-boundary follow-up:** The result status is now `release_policy_inputs_verified` (not general release acceptance). The report explicitly states that app-bundle code signature, downloaded Runtime artifact bytes and actual probe execution are not checked by this command. `Contents` and `Resources` symlink checks were added. Source commit: `c6a0c63c52d8b9887081b025770784038ffd7756`; regression commit: `1ce36a60580e2fa5b4f2dd87107d27628e9fd79c`. Local validation remains PENDING.
