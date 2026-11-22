@@ -1,3 +1,16 @@
+## 2026-11-22 — Batch 06 POSIX package-tree durability before publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Re-walk newly extracted private package trees without following links; require real directories and regular single-link files.
+- [x] On POSIX, fsync package files and then directories bottom-up before rename.
+- [x] After staging-to-final rename, fsync the staging parent and managed runtime root before registry publication.
+- [x] Preserve final package directories and ownership markers when post-rename directory fsync is ambiguous; reconcile on the next explicit install.
+- [ ] Run the focused installer, registry and activation pytest suites, targeted compileall and Ruff on local macOS.
+- [ ] Validate on the supported macOS filesystem. Windows package-tree/directory durability remains unimplemented and unvalidated.
+
+Source: `7d559b985166fe12a65114da5237715f16f7019c`; regressions: `461a7bf8a6f823c9049fc91ee4bd6a9f3297177d`; commands: `docs/history/VALIDATION_LOG.md`; decision: ADR-103.
+
+---
+
 ## 2026-11-22 — Batch 06 POSIX registry durability and ambiguous installer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - [x] Add parent-directory fsync after atomic managed-runtime registry replacement on POSIX.
