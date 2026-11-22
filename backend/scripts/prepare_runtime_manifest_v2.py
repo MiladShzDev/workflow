@@ -131,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--required-capability", action="append", default=[])
     parser.add_argument("--health-argument", action="append", default=[])
     parser.add_argument("--capability-argument", action="append", default=[])
-    parser.add_argument("--probe-timeout-seconds", type=float, default=10.0)
+    parser.add_argument("--probe-timeout-seconds", type=int, default=10)
     parser.add_argument("--probe-environment", action="append", default=[])
     parser.add_argument("--model-format", action="append", choices=("gguf", "safetensors", "onnx"), default=[])
     parser.add_argument("--model-architecture", action="append", default=[])
