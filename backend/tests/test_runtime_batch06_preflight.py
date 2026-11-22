@@ -28,6 +28,12 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
         self.state_root = self.root / "app-state"
         self.state_root.mkdir()
         self.target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        signature_patch = patch(
+            "scripts.runtime_batch06_preflight.subprocess.run",
+            return_value=SimpleNamespace(returncode=0),
+        )
+        self.signature_run = signature_patch.start()
+        self.addCleanup(signature_patch.stop)
 
     def _run_with_release_fixtures(self, *, probe_policy=_DEFAULT_PROBE_POLICY):
         config = SimpleNamespace(
@@ -108,7 +114,7 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
         self.assertEqual(result["signed_probe_policy_package_count"], 1)
         self.assertEqual(
             result["app_bundle_code_signature"],
-            "not_checked_by_this_preflight",
+            "verified_integrity_not_team_identity_or_notarization",
         )
         self.assertEqual(
             result["runtime_artifact_bytes"],
@@ -127,6 +133,14 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
             result["batch06_acceptance"],
             "pending_packaged_install_probe_rollback_and_inference",
         )
+
+    def test_invalid_app_bundle_code_signature_fails_closed(self):
+        self.signature_run.return_value = SimpleNamespace(returncode=1)
+        with self.assertRaisesRegex(
+            RuntimeBatch06PreflightError,
+            "runtime_release_app_bundle_signature_invalid",
+        ):
+            self._run_with_release_fixtures()
 
     def test_missing_signed_probe_policy_fails_closed(self):
         with self.assertRaisesRegex(
