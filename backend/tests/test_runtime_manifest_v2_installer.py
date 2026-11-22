@@ -185,6 +185,43 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             {"runtime.dep", "llama.cpp-cli"},
         )
 
+    def test_staging_claim_created_before_directory_is_recovered_after_crash(self):
+        class SimulatedProcessCrash(BaseException):
+            pass
+
+        self.runtime_root.mkdir(mode=0o700)
+        staging_root = self.runtime_root / ".staging"
+        staging_root.mkdir(mode=0o700)
+
+        with (
+            patch.object(Path, "mkdir", side_effect=SimulatedProcessCrash),
+            self.assertRaises(SimulatedProcessCrash),
+        ):
+            RuntimeManifestV2Installer._create_owned_staging(staging_root)
+
+        markers = list(staging_root.glob("runtime-v2-*.owner"))
+        self.assertEqual(len(markers), 1)
+        stage = markers[0].with_name(markers[0].name.removesuffix(".owner"))
+        self.assertFalse(stage.exists())
+        self.assertEqual(markers[0].read_bytes(), b"myagent-runtime-staging-v1\\n")
+
+        RuntimeManifestV2Installer._recover_abandoned_staging(staging_root)
+
+        self.assertFalse(markers[0].exists())
+
+    def test_staging_claim_is_removed_when_directory_creation_fails_normally(self):
+        self.runtime_root.mkdir(mode=0o700)
+        staging_root = self.runtime_root / ".staging"
+        staging_root.mkdir(mode=0o700)
+
+        with (
+            patch.object(Path, "mkdir", side_effect=OSError("mkdir failed")),
+            self.assertRaises(OSError),
+        ):
+            RuntimeManifestV2Installer._create_owned_staging(staging_root)
+
+        self.assertEqual(list(staging_root.iterdir()), [])
+
     def test_abandoned_owned_staging_directories_are_recovered(self):
         self.runtime_root.mkdir(mode=0o700)
         staging_root = self.runtime_root / ".staging"
