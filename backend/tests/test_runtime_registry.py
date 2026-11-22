@@ -198,7 +198,7 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
 
     def test_synchronize_active_publishes_dependency_closure_in_one_inventory_write(self):
         previous_root = self._record()
-        selected_root = self._record(version="1.3.0", package_sha256="d" * 64)
+        selected_root = self._record(\n            version="1.3.0",\n            package_directory="llama.cpp-cli/1.3.0",\n            package_sha256="d" * 64,\n        )
         previous_dependency = self._record(
             runtime_id="runtime.dependency",
             version="1.0.0",
