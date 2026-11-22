@@ -1,5 +1,6 @@
 import hashlib
 import io
+import os
 import json
 import shutil
 import tempfile
@@ -337,6 +338,45 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             )
 
         self.assertFalse(orphan.exists())
+
+    @unittest.skipIf(os.name == "nt", "directory fsync is POSIX-specific")
+    def test_ambiguous_registry_commit_preserves_owned_package_for_recovery(self):
+        with (
+            patch.object(
+                ManagedRuntimeRegistry,
+                "_fsync_root_directory",
+                side_effect=[
+                    OSError("registry publish fsync failed"),
+                    OSError("registry restore fsync failed"),
+                ],
+            ),
+            self.assertRaisesRegex(RuntimeV2InstallError, "runtime_install_failed"),
+        ):
+            self.installer.install(
+                candidate=self.candidate,
+                trusted_manifest=self.manifest,
+                downloader=_Downloader(self.payload),
+            )
+
+        owned = [
+            path for path in self.runtime_root.iterdir()
+            if path.is_dir()
+            and (path / ".myagent-runtime-install-owner").is_file()
+        ]
+        self.assertEqual(len(owned), 1)
+        package_dir = owned[0]
+        self.assertTrue((package_dir / "bin" / "runtime").is_file())
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+
+        # The next explicit install reconciles the marker against whichever
+        # registry state survived the crash; with the visible old state it is
+        # safe to remove this now-unreferenced package directory.
+        with managed_runtime_file_lock(self.state_root):
+            RuntimeManifestV2Installer._recover_abandoned_publications(
+                self.runtime_root,
+                ManagedRuntimeRegistry(self.state_root),
+            )
+        self.assertFalse(package_dir.exists())
 
     def test_crash_after_registry_commit_preserves_package_and_clears_marker(self):
         class SimulatedProcessCrash(BaseException):
