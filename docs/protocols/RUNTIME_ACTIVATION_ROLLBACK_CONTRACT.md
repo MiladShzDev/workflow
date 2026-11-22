@@ -1,8 +1,8 @@
-## Batch 06 — Runtime Probe nested package-path symlink rejection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Batch 06 — Runtime Probe nested package-path symlink rejection (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 The independent Runtime Probe callback resolver now validates the complete relative executable path from the canonical managed Runtime Root. It checks every component in both RuntimeRecord.package_directory and RuntimeRecord.entrypoint; a symlinked ancestor of a nested package directory is rejected even when the final package-root path itself is not a symlink. This complements the Activation manager's component-wise managed-path validation and prevents the callback boundary from accepting a redirected package path.
 
-Source commit: 006a2f42fbb403e43408824feb829b795eb42551; regression: 0457e632ee53a258b14cc15838ad353b6f543761. Focused local validation is pending; see docs/history/VALIDATION_LOG.md.
+Source commit: 006a2f42fbb403e43408824feb829b795eb42551; regression: 0457e632ee53a258b14cc15838ad353b6f543761. Developer-reported focused macOS validation: 14 passed, 2 subtests passed; targeted compileall and Ruff passed. See docs/history/VALIDATION_LOG.md.
 
 This rejects static symlink components only; concurrent path-replacement races and general external-writer interference remain outside the guarantee.
 
@@ -236,3 +236,10 @@ The activation controller's candidate lookup boundary now has a provider adapter
 ## Nested Runtime Probe package-directory symlink validation — 2026-11-22
 
 The probe callback resolver now checks every path component from the canonical managed Runtime Root through both the registry's nested `package_directory` and the package-relative `entrypoint`, rejecting symlinked ancestors before executable matching. Developer-reported focused macOS validation: `tests/test_runtime_probe_callbacks.py` — 14 passed, 2 subtests passed; targeted compileall completed without reported errors; targeted Ruff passed. This does not remove concurrent path-replacement race or external-writer concerns and does not satisfy Windows-native, release-owned probe/trust, packaged Runtime or real inference gates. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+
+## Batch 06 — RuntimeProbePolicy signed environment constraints (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+RuntimeProbePolicy independently enforces the environment allowlist defined by the signed Runtime Manifest Contract: HOME, LANG, LC_ALL, PATH and TMPDIR. It also enforces RuntimeProbeRunner per-value and aggregate byte limits, rejects NUL, and requires strict UTF-8 encodability. This keeps the typed policy boundary fail-closed even when constructed outside TrustedRuntimeProbePolicyResolver; the runner validates the environment again immediately before process creation.
+
+Regressions cover unsupported keys, NUL and invalid UTF-8 values, oversized individual values and aggregate overflow. Source commits: 62fa5aa1f6364773677489ad81a226ab191f435c and b4b9f10c25fbb56ee6cc677924f22ec9cd879aee; tests: aebd1bc90b378ed8eb6c4d351db93bc5f78ea6fb and e1f3153faa1253f9efea80f0143d53f4dcd262ed. Local validation is pending. See docs/history/VALIDATION_LOG.md.
