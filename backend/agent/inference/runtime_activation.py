@@ -88,7 +88,7 @@ class RuntimeActivationManager:
             })
             try:
                 self._write_json_atomic(self.pointer_path, document)
-            except RuntimeActivationError as commit_error:
+            except RuntimeActivationError:
                 # os.replace() may have published the new pointer before the
                 # following directory fsync failed. Reconcile that ambiguous
                 # commit back to the previous durable pointer before returning
