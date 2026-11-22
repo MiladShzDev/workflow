@@ -1,4 +1,4 @@
-## 2026-11-22 — Batch 06 Runtime Probe nested package-path symlink rejection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — Batch 06 Runtime Probe nested package-path symlink rejection (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 **Gap:** Callback resolution previously checked whether the final package root was a symlink and then checked entrypoint components beneath it. Nested package_directory values are valid Registry paths, so this missed a symlink in an ancestor directory of the package root.
 
@@ -12,7 +12,7 @@
 - .venv/bin/python -m compileall -q agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py
 - .venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py
 
-**Status: PENDING.** Static symlink-component checks do not eliminate concurrent path-replacement races or general external-writer interference. Windows-native acceptance, signed release policy/trust inputs, packaged Runtime lifecycle and real inference remain open. Batch 06 remains OPEN.
+**Developer-reported focused macOS validation:** 14 passed, 2 subtests passed; targeted compileall and Ruff passed. Static symlink-component checks do not eliminate concurrent path-replacement races or general external-writer interference. Windows-native acceptance, signed release policy/trust inputs, packaged Runtime lifecycle and real inference remain open. Batch 06 remains OPEN.
 
 ---
 
@@ -942,3 +942,10 @@ The user-reported Timeline Widget suite passed 24/24. Scoped Flutter analysis re
 ### Batch 06 — latest focused validation evidence (2026-11-22)
 
 The nested Runtime Probe package-directory symlink hardening is developer-reported focused PASS on macOS: 14 tests passed, 2 subtests passed, targeted compileall completed without reported errors, and targeted Ruff passed. The evidence is recorded in `docs/history/VALIDATION_LOG.md`; it does not establish Windows-native acceptance, production release trust/probe provisioning, packaged Runtime acceptance or real inference. Batch 06 remains OPEN.
+
+
+## 2026-11-22 — Batch 06 RuntimeProbePolicy environment validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+RuntimeProbePolicy independently enforces the signed environment allowlist (HOME, LANG, LC_ALL, PATH, TMPDIR), runner-aligned per-value and aggregate byte ceilings, strict UTF-8 encodability and NUL rejection. Regression coverage includes unsupported keys, NUL/invalid UTF-8, oversized values and aggregate overflow.
+
+Source commits: 62fa5aa1f6364773677489ad81a226ab191f435c and b4b9f10c25fbb56ee6cc677924f22ec9cd879aee. Regression commits: aebd1bc90b378ed8eb6c4d351db93bc5f78ea6fb and e1f3153faa1253f9efea80f0143d53f4dcd262ed. Local validation is pending. Batch 06 remains OPEN.
