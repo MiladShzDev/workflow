@@ -18,7 +18,25 @@
 - **Windows-native Job Object acceptance (ADR-105): DEFERRED.** Run on a Windows host; macOS skips are not Windows evidence.
 - **ADR-066 bundled-engine inference readiness: SEPARATE.** Its packaged llama.cpp smoke is not a UMRMP Batch 06 output. Model/runtime integration and real Text/Image/Video E2E acceptance remain in Batch 08.
 
-The existing runtime_batch06_preflight.py remains a read-only Release app-bundle preflight and must not be weakened or repurposed. A Debug acceptance path, if needed, must be a separate explicit mode and preserve the cryptographic and lifecycle invariants above. This is a scope decision only; no Debug acceptance is yet claimed.
+The existing `runtime_batch06_preflight.py` and `runtime_batch06_acceptance.py` remain Release-only and must not be weakened or repurposed. The separate `scripts/runtime_batch06_debug_acceptance.py` harness is now committed for developer-local execution. It accepts only an external configuration whose trust-domain begins with `myagent-debug-`, explicitly provisions sequence-zero replay state, uses the existing Runtime Provider / Activation Controller / signed probe-policy path, verifies exact rollback, and starts a separate Python process that enters the real FastAPI Backend lifespan for startup recovery. It does not download or install Runtime packages; Batch 05 must have installed the actual candidate and a distinct active last-known-good Runtime first.
+
+**Debug harness commands (run from `backend/`; use canonical absolute paths):**
+```sh
+.venv/bin/python scripts/runtime_batch06_debug_acceptance.py --operation provision-replay --config /absolute/path/outside/repository/debug-runtime-acquisition-config.json --app-state-root /absolute/path/to/app-state --confirm-provision-replay
+
+.venv/bin/python scripts/runtime_batch06_debug_acceptance.py --operation activate-rollback --config /absolute/path/outside/repository/debug-runtime-acquisition-config.json --app-state-root /absolute/path/to/app-state --app-version 0.1.0 --runtime-id llama.cpp-cli --version CANDIDATE_VERSION
+```
+The second command also starts a fresh Backend process and verifies its lifespan recovery. The separate `recover` operation can be run independently with the same config/state/version arguments. The config contains public trust roots only; keep the Development signing private key outside the repository and app bundle. The harness is limited to the currently composed primary Runtime ID `llama.cpp-cli`.
+
+**Required local source validation (from `backend/`):**
+```sh
+.venv/bin/pytest -q tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_batch06_preflight.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py
+.venv/bin/python -m compileall -q scripts/runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_debug_acceptance.py
+.venv/bin/ruff check scripts/runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_debug_acceptance.py
+git diff --check
+```
+
+Source and regression tests are committed, but developer-local validation is still pending. The harness does not establish real signed Development artifacts, actual installed Runtime closure, live probe success, rollback or fresh Backend recovery until run against those inputs. Batch 06 remains OPEN.
 
 **Status:** Batch 06 remains OPEN until every Debug acceptance gate above has real developer-local evidence. Production readiness remains blocked by ADR-104 and any other outstanding Release gates.
 
