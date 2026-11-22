@@ -445,3 +445,5 @@ Source commits: `d291e809927b5fce345f628c6a9d68ee45bb3`, `2b68605c35e48cc5d2433b
 - Import-order cleanup for the preflight command is committed as `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`; local Ruff/test validation is still pending.
 
 - Preflight output is intentionally `release_policy_inputs_verified` only; app-bundle code signature, downloaded artifact bytes and real probe execution are explicitly outside its evidence. Source `c6a0c63c52d8b9887081b025770784038ffd7756`, regression `1ce36a60580e2fa5b4f2dd87107d27628e9fd79c`. Local validation remains pending.
+
+- Final source/test formatting follow-ups committed: `fdf9f1e90f20e814d4fb69f12fcb8ada5ecd56a6`, `c8a82f72ddf5828ef6c696fcd71d49aa2f39e367`. Focused local validation remains pending.
