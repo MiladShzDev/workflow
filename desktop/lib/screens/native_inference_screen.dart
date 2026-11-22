@@ -4155,18 +4155,41 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (!mounted) return;
     setState(() => _packageTasksByModel[repo] = task);
     if (task['status'] == 'completed') {
+      final previousModelIds = _managedModels
+          .map((model) => model['model_id'])
+          .whereType<String>()
+          .toSet();
       if (detail['package_type'] == 'mlx_image') {
         await _refreshImageGenerationModels();
       } else {
         await _refreshManagedModels();
       }
       if (mounted) {
+        final downloadedModels = detail['package_type'] == 'mlx_image'
+            ? const <Map<String, dynamic>>[]
+            : _managedModels.where(
+                (model) => model['model_id'] is String &&
+                    !previousModelIds.contains(model['model_id']),
+              ).toList(growable: false);
+        final requestedModelId = detail['model_id'];
+        final handoffModelId = requestedModelId is String &&
+                _managedModels.any((model) => model['model_id'] == requestedModelId)
+            ? requestedModelId
+            : downloadedModels.length == 1
+                ? downloadedModels.single['model_id'] as String
+                : null;
         setState(() {
           _runtimeGuidanceMessage = detail['package_type'] == 'mlx_image'
-              ? 'Downloaded image model package: ${detail['model_id']}. This image-generation path requires MLX-Gen 0.38.0 on supported Apple Silicon. Its current image adapter is not yet fully managed by the UMRMP catalog/install/activation lifecycle; no Runtime was installed by this model download.'
-              : 'Downloaded GGUF model package: ${detail['model_id']}. A compatible llama.cpp CLI Runtime is required. Model-to-Runtime compatibility resolution and automatic managed acquisition are not yet connected end-to-end.';
+              ? 'Downloaded image model package: ${detail['model_id']}. This image-generation path uses its separate MLX-Gen adapter and is not yet part of the managed UMRMP Runtime catalog; no Runtime was installed by this model download.'
+              : 'Downloaded GGUF model package: ${detail['model_id']}. Select its model task to inspect metadata and compare it with signed Runtime compatibility profiles. Installation remains disabled unless a complete signed candidate and health probe are available.';
+          _runtimeHandoffModelId = handoffModelId;
+          _runtimeHandoffTask = null;
+          _runtimeCompatibility = null;
+          _runtimeConsentReviewModelId = null;
+          _runtimeConsentReviewTask = null;
+          _runtimeConsentCandidates = const [];
           _selectedNavigationIndex = 5;
-          _catalogError = 'Package downloaded and source digest verified. Review Runtime Management for the required Runtime and current acquisition availability.';
+          _catalogError = 'Package downloaded and source digest verified. Select the model task in Runtime Management to review only compatible signed Runtime candidates.';
         });
       }
     } else if (task['status'] == 'cancelled') {
