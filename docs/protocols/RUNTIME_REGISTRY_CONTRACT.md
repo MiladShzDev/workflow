@@ -1,3 +1,7 @@
+## Batch 06 — atomic activation-closure synchronization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The registry exposes `synchronize_active(active_records, *, active=True, clear_all=False)` for activation lifecycle owners. It validates that each selected immutable installation record exactly matches an installed record, scopes changes to the selected `(runtime_id, target)` pairs, and publishes all active-flag changes in one atomic registry replacement. `clear_all=True` with an empty selection deactivates the complete inventory in one publication. Ambiguous combinations, duplicate identities, missing records and metadata drift fail closed. This avoids a partially synchronized dependency closure caused by multiple per-record writes during activation/recovery.
+
 # Runtime Registry & Data Model Contract
 
 **Batch:** UMRMP Batch 01  
