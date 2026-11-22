@@ -1,3 +1,10 @@
+## 2026-11-22 — Batch 06 Debug acceptance CLI import bootstrap (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Fixed direct execution of `backend/scripts/runtime_batch06_debug_acceptance.py`: the script now explicitly adds the canonical `backend/` directory to `sys.path` before importing `agent.*`, so its documented path-based CLI invocation does not depend on the launcher's incidental import path.
+- Added a regression that launches the script by absolute path from an unrelated working directory and verifies `--help` exits successfully, exercising imports in the same execution mode used by the documented commands.
+- Source commit: `f0d6f317b3abd91fcc137e4b8fa461b087e95448`; regression commit: `594b52989628c7f762761267f872077d73d99fae`.
+- Developer-reported pre-fix focused suite: 34 passed; compileall, Ruff and `git diff --check` passed. Both real CLI operations failed before execution with `ModuleNotFoundError: No module named 'agent'`. The new regression and correction have not yet been locally validated; do not treat the prior 34-test run as post-fix evidence. Batch 06 remains OPEN.
+
 ## 2026-11-22 — UMRMP Batch 06 Debug acceptance harness (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `backend/scripts/runtime_batch06_debug_acceptance.py` as a separate Debug-only harness; Release preflight and Release acceptance scripts remain unchanged.
