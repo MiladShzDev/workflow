@@ -78,7 +78,12 @@ def _read_bundled_config(app_bundle: Path) -> RuntimeAcquisitionConfig:
         )
         if not isinstance(document, dict):
             raise RuntimeBatch06PreflightError("runtime_release_config_must_be_object")
-        return RuntimeAcquisitionConfig.from_mapping(document)
+        config = RuntimeAcquisitionConfig.from_mapping(document)
+        if config.trust_store.trust_domain.startswith("myagent-debug-"):
+            raise RuntimeBatch06PreflightError(
+                "runtime_release_development_trust_domain_forbidden"
+            )
+        return config
     except RuntimeBatch06PreflightError:
         raise
     except (
