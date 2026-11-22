@@ -12,7 +12,7 @@
 - Unknown/malformed markers, symlinks and unmarked entries are preserved. No startup sweep or active-state change is introduced.
 - Crash-window regression tests cover interruption before registry publication, after registry publication, post-commit activation, and unknown markers.
 - User-reported focused local validation: **92 pytest tests + 15 subtests passed in 1.90s**, targeted compileall completed without errors, and Ruff returned **All checks passed!**. Final test-only Ruff correction: e0364bebad5917fddfccadc8ce0011773cda5eb4. Exact commands: docs/history/VALIDATION_LOG.md.
-- The staging directory/adjacent-marker creation interval, power-loss durability, external writers, real inference routing and packaged production acceptance remain open. Batch 06 is not complete.
+- The former staging directory/adjacent-marker creation interval is addressed by the newer preclaimed-staging source slice at the top of this context; its local validation is pending. Power-loss durability, external writers, real inference routing and packaged production acceptance remain open. Batch 06 is not complete.
 
 ### Batch 06 — ownership-marked abandoned staging recovery (FOCUSED LOCAL VALIDATION PASS)
 
