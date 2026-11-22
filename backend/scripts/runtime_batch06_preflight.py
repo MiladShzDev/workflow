@@ -47,10 +47,13 @@ def _read_bundled_config(app_bundle: Path) -> RuntimeAcquisitionConfig:
             raise RuntimeBatch06PreflightError("runtime_release_app_bundle_invalid")
     except (OSError, RuntimeError, ValueError) as exc:
         raise RuntimeBatch06PreflightError("runtime_release_app_bundle_invalid") from exc
-    resources = app_bundle / "Contents" / "Resources"
+    contents = app_bundle / "Contents"
+    resources = contents / "Resources"
     config_path = resources / "runtime-acquisition-config.json"
     if (
-        resources.is_symlink()
+        contents.is_symlink()
+        or not contents.is_dir()
+        or resources.is_symlink()
         or not resources.is_dir()
         or config_path.is_symlink()
         or not config_path.is_file()
@@ -166,7 +169,7 @@ def verify_runtime_batch06_preflight(
     else:
         memory_isolation = "unsupported_host_for_packaged_runtime_acceptance"
     return {
-        "status": "release_inputs_verified",
+        "status": "release_policy_inputs_verified",
         "runtime_acquisition_enabled": False,
         "state_mutated": False,
         "trust_domain": config.trust_store.trust_domain,
@@ -180,6 +183,9 @@ def verify_runtime_batch06_preflight(
         },
         "compatible_candidate_count": len(resolution.candidates),
         "signed_probe_policy_package_count": policy_package_count,
+        "app_bundle_code_signature": "not_checked_by_this_preflight",
+        "runtime_artifact_bytes": "not_checked_by_this_preflight",
+        "runtime_probe_execution": "not_checked_by_this_preflight",
         "macos_hard_memory_isolation": memory_isolation,
         "managed_runtime_inference_routing": False,
         "inference_readiness": "separate_adr_066_bundled_engine_gate",
