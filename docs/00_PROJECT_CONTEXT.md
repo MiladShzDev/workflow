@@ -1,10 +1,18 @@
-### Batch 06 — Darwin Runtime Probe resource-limit correction (SOURCE COMMITTED; LOCAL RE-VALIDATION PENDING)
+### Batch 06 — durable registry publication and ambiguous installer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- POSIX registry publication now fsyncs the application-state directory after atomic replacement.
+- A post-replace fsync failure triggers exact-payload comparison and an attempt to restore the previous registry bytes (or remove the newly created registry); failed recovery raises a stable ambiguous-commit error.
+- Installer preserves package directories and ownership markers when registry recovery is ambiguous, allowing the next explicit install to reconcile them against surviving registry state.
+- Source: `f2b82cf5a144b505cc2ee42e14de586a1a50f6ad`, `a4886e40875a0e5bf81d4880542e33caa28c9d74`; tests: `919a71760242460eaadb9f94d53fb36560fc82cd`, `a9369f33c17711d78a31d063e9583168a95d6c66`.
+- Local pytest, compileall, Ruff and diff-check are pending. This does not establish package-tree power-loss durability or Windows behavior. See ADR-102 and `docs/history/VALIDATION_LOG.md`.
+
+### Batch 06 — Darwin Runtime Probe resource-limit correction (FOCUSED LOCAL VALIDATION PASS — macOS)
 
 - Developer-reported focused tests exposed that macOS rejects the bootstrap's RLIMIT_AS update, preventing probe startup. The correction applies CPU-time limits on Darwin and address-space limits only on non-Darwin POSIX; inherited lower limits are preserved. Windows Job Object enforcement is unchanged.
 - **Focused macOS local validation PASS:** 12 passed, 5 skipped in 2.56s; targeted compileall completed without reported errors; targeted Ruff returned `All checks passed!`. The five skips are not PASS evidence and Windows-native Job Object integration remains pending a Windows host.
 - **No hard per-process memory cap is implemented for macOS in this slice.** This remains an explicit platform gap. See ADR-101 and docs/history/VALIDATION_LOG.md.
 
-### Batch 06 — per-process Runtime Probe CPU and memory ceilings (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+### Batch 06 — per-process Runtime Probe CPU and platform-qualified memory ceilings (FOCUSED LOCAL VALIDATION PASS — macOS)
 
 - Added per-process CPU-time and memory ceilings to the bounded Runtime Probe runner. CPU budget is min(30 seconds, ceil(signed probe timeout)); memory is 512 MiB per process.
 - POSIX applies RLIMIT_CPU and RLIMIT_AS in a trusted standard-library bootstrap before execve. Windows configures Job Object per-process CPU-time and committed-memory limits before resuming the suspended process.
