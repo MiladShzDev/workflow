@@ -304,7 +304,7 @@ class RuntimeConsentCandidateProvider:
                 )
                 inspected = model_inspector.inspect(model_path, task=requested_task)
                 profiles = []
-                candidates_by_identity = {}
+                candidate_by_profile = {}
                 for candidate in resolution.candidates:
                     declared = candidate.package.model_compatibility
                     if declared is None:
@@ -322,9 +322,7 @@ class RuntimeConsentCandidateProvider:
                         capabilities=frozenset(declared.capabilities),
                     )
                     profiles.append(profile)
-                    candidates_by_identity[
-                        (candidate.runtime_id, candidate.version, candidate.target)
-                    ] = candidate
+                    candidate_by_profile[id(profile)] = candidate
 
                 compatibility = RuntimeCompatibilityResolver().resolve(
                     inspected,
@@ -333,17 +331,10 @@ class RuntimeConsentCandidateProvider:
                 )
                 compatible_candidates = []
                 for profile in compatibility.compatible_profiles:
-                    for identity, candidate in candidates_by_identity.items():
-                        if identity[0] != profile.runtime_id or identity[2] != (
-                            target.os_name,
-                            target.architecture,
-                            target.backend,
-                            target.abi,
-                        ):
-                            continue
-                        if not candidate.review_metadata_complete:
-                            continue
-                        compatible_candidates.append({
+                    candidate = candidate_by_profile.get(id(profile))
+                    if candidate is None or not candidate.review_metadata_complete:
+                        continue
+                    compatible_candidates.append({
                             "runtime_id": candidate.runtime_id,
                             "version": candidate.version,
                             "target": list(candidate.target),
