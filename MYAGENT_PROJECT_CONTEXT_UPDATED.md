@@ -1,3 +1,9 @@
+## 2026-11-22 — UMRMP Runtime Management UI focused Flutter validation (PARTIAL PASS)
+
+Developer-reported validation from `desktop/`: the focused native inference service suite passed (**89 tests**); targeted Flutter analysis completed with 14 info-level lints and no reported errors/fatal infos. Dart formatter changed `lib/screens/native_inference_screen.dart`; clean formatter rerun and local formatting diff commit status remain unverified. This is not full Desktop or UMRMP end-to-end acceptance. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`. Batch 06 remains OPEN; Batch 07/08 remain open.
+
+---
+
 ## 2026-11-22 — UMRMP Runtime Management UI handoff (SOURCE COMMITTED; VALIDATION PENDING)
 
 Local AI Setup now exposes a dedicated Runtime Management destination. Verified GGUF artifact/package downloads and local model imports navigate there with contextual guidance; MLX image packages identify the MLX-Gen 0.38.0 prerequisite and disclose its incomplete UMRMP lifecycle integration. The page reuses existing UMRMP consent/activation controls and preserves fail-closed trust behavior. This is a UI discoverability and handoff improvement only: automatic model-specific compatibility resolution, signed v2 installability, release trust/replay provisioning, persistent Batch 07 operation recovery and Batch 08 inference wiring remain open. Desktop validation is pending; see `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`. Runtime inventory and the source-grounded lifecycle/UI gap matrix are documented in [UMRMP Runtime Integration Audit](docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md).
