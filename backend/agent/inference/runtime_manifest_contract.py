@@ -544,6 +544,11 @@ class RuntimeManifestContract:
                     compatibility_raw["capabilities"],
                     "model_compatibility_capabilities",
                 )
+                if any(
+                    not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", value)
+                    for value in model_capabilities
+                ):
+                    raise RuntimeManifestContractError("invalid_model_compatibility_capabilities")
                 required_model_capabilities = {
                     *(f"model.format.{value}" for value in formats),
                     *(f"model.task.{value}" for value in tasks),
