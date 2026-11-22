@@ -22,7 +22,14 @@
 - `.venv/bin/ruff check agent/inference/runtime_registry.py agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_manifest_v2_installer.py`
 - `git diff --check`
 
-**Status: PENDING.** No local pytest, compileall, Ruff or diff-check PASS is claimed for this slice. POSIX directory-fsync behavior must be validated on the developer's macOS filesystem. Windows behavior is unchanged and not validated here. This does not prove package-tree power-loss durability, arbitrary external-writer safety, or full Batch 06 acceptance.
+**Developer-local validation (macOS; 2026-11-22):**
+- Command: `.venv/bin/pytest -q tests/test_runtime_registry.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_activation.py` — **PASS**, 59 passed, 11 subtests passed in 0.49s.
+- Command: `.venv/bin/python -m compileall -q agent/inference/runtime_registry.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_activation.py` — **PASS**, completed without reported errors.
+- Command: `.venv/bin/ruff check agent/inference/runtime_registry.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_activation.py` — **PASS**, `All checks passed!`.
+- Command: `git diff --check` — **PASS**, clean.
+- Evidence was reported by the developer from the local macOS backend environment; the assistant did not execute these commands.
+
+**Status: FOCUSED LOCAL VALIDATION PASS (macOS).** This validates the registry/installer/activation regression scope on the reported macOS environment. It does not prove package-tree power-loss durability, arbitrary external-writer safety, Windows directory durability or full Batch 06 acceptance.
 
 ---
 
