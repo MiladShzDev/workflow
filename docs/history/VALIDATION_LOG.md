@@ -1,3 +1,11 @@
+## 2026-11-22 — Batch 06 Debug CLI import-path validation (PARTIAL; CLI EXECUTION BLOCKED)
+
+- Developer-reported local command from `backend/`: `.venv/bin/pytest -q tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_batch06_preflight.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py` — **34 passed in 0.61s**.
+- Developer-reported `.venv/bin/python -m compileall -q scripts/runtime_batch06_debug_acceptance.py scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_preflight.py` completed without reported errors; targeted Ruff returned `All checks passed!`; `git diff --check` completed without reported errors.
+- Both documented direct CLI operations (`provision-replay` and `activate-rollback`) then failed before argument/config processing with `ModuleNotFoundError: No module named 'agent'`. This is an entrypoint import-path defect; neither replay provisioning nor Runtime activation/rollback/recovery was executed. The supplied `/absolute/path/...` and `CANDIDATE_VERSION` values are placeholders and must be replaced with real values for a subsequent operational run.
+- Corrective source and regression commits: `f0d6f317b3abd91fcc137e4b8fa461b087e95448` adds the Backend root to `sys.path` for direct script execution; `594b52989628c7f762761267f872077d73d99fae` adds a subprocess regression that launches the script by absolute path from an unrelated working directory and checks `--help`.
+- **Status: PARTIAL / CLI rerun pending.** The 34-test result predates the new import-path regression test. Re-run the focused suite, compileall, Ruff and `git diff --check` after the corrective commits, then retry the operational commands with real external config/state paths and an actual candidate version. Batch 06 remains OPEN.
+
 ## 2026-11-22 — Batch 06 packaged entrypoint / preflight / acceptance compileall re-validation (LOCAL PASS — macOS; DEVELOPER-REPORTED)
 
 - After the three Ruff-driven corrections recorded immediately below, the developer reran the targeted compile check from `backend/`:
