@@ -10,7 +10,12 @@
 - `.venv/bin/python -m compileall -q agent/inference/runtime_activation.py agent/inference/runtime_probe_callbacks.py tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py`
 - `.venv/bin/ruff check agent/inference/runtime_activation.py agent/inference/runtime_probe_callbacks.py tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py`
 
-**Status: PENDING.** The assistant did not execute local tests, compileall or Ruff. This is path-component hardening only; it does not establish protection against concurrent path replacement races, external writers generally, signed release bootstrap, Windows-native acceptance, packaged Runtime acceptance or real inference. Batch 06 remains OPEN.
+**Developer-reported local validation from `backend/` on macOS — FOCUSED PASS:**
+- `.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py` — **37 passed, 2 subtests passed in 3.04s**.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_activation.py agent/inference/runtime_probe_callbacks.py tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py` — **PASS**, completed without reported errors.
+- `.venv/bin/ruff check agent/inference/runtime_activation.py agent/inference/runtime_probe_callbacks.py tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py` — **PASS**, `All checks passed!`.
+
+**Evidence boundary:** This confirms the two focused modules and their targeted compile/lint scope on the developer's macOS environment. It does not establish concurrent path-replacement race resistance, general external-writer protection, signed release bootstrap, Windows-native acceptance, packaged Runtime acceptance or real inference. **Batch 06 remains OPEN.**
 
 ---
 
