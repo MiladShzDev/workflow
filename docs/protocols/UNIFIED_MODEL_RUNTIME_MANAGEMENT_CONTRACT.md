@@ -2,7 +2,7 @@
 
 The managed-runtime registry now fsyncs its application-state root directory after POSIX atomic replacement. If that post-replace directory fsync fails, it compares the visible registry with the exact payload it published and attempts to restore the prior registry bytes atomically (or remove the file when no prior registry existed), then fsyncs the directory again. A failed or state-mismatched restoration raises `runtime_registry_commit_recovery_failed`.
 
-The installer preserves newly published package directories and their ownership markers when it receives that ambiguous-recovery error. A later explicit install reconciles the marker against the registry state that survived. The Windows path is unchanged. This does not establish universal power-loss durability, non-cooperating-writer safety, or durability of package-tree contents/renames. Focused local validation is pending; see `docs/history/VALIDATION_LOG.md` and ADR-102.
+The installer preserves newly published package directories and their ownership markers when it receives that ambiguous-recovery error. A later explicit install reconciles the marker against the registry state that survived. The Windows path is unchanged. Final installer exception classification is in commit `ab29cc14791c073617476d9deff8ee6ff9a9652b`. This does not establish universal power-loss durability, non-cooperating-writer safety, or durability of package-tree contents/renames. Focused local validation is pending; see `docs/history/VALIDATION_LOG.md` and ADR-102.
 
 ---
 
