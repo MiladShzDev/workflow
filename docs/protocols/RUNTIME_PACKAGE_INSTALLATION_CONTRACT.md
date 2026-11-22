@@ -1,3 +1,13 @@
+## Batch 06 — POSIX package-tree durability before registry publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+For a newly extracted package, the installer now re-walks the private staging tree without following links. On POSIX it requires regular single-link files and real directories, fsyncs every regular file, and fsyncs directories from leaves to root before publication. After the staging-to-final atomic rename, it fsyncs both the staging parent and managed runtime root before writing the registry.
+
+If either parent-directory fsync fails after rename, the installer raises `runtime_package_publication_sync_failed` and preserves the final package directory plus its ownership marker. It does not eagerly remove a directory whose rename may already be durable; the next explicit install uses the existing bounded marker-to-registry reconciliation. A staging-tree flush failure occurs before publication and follows normal owned-staging cleanup.
+
+Windows behavior is unchanged; this slice makes no Windows package-tree or directory-durability claim. The change also does not establish universal power-loss guarantees or protect against non-cooperating external writers. Source: `7d559b985166fe12a65114da5237715f16f7019c`; regressions: `461a7bf8a6f823c9049fc91ee4bd6a9f3297177d`. Focused local validation is pending; exact commands are in `docs/history/VALIDATION_LOG.md`. Decision: ADR-103.
+
+---
+
 ## Batch 06 — POSIX registry directory durability and ambiguous commit handling (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Registry publication writes and fsyncs a private temporary file, atomically replaces `managed-runtimes.json`, then fsyncs the application-state root directory on POSIX before returning success. If the directory fsync fails after replacement, the registry attempts to restore the exact previous bytes (or remove a newly created registry) and sync the directory again. It refuses to overwrite a registry whose visible bytes no longer match the payload it just published. If restoration cannot be confirmed, it raises `runtime_registry_commit_recovery_failed`.
