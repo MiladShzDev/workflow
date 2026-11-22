@@ -335,14 +335,14 @@ class RuntimeConsentCandidateProvider:
                     if candidate is None or not candidate.review_metadata_complete:
                         continue
                     compatible_candidates.append({
-                            "runtime_id": candidate.runtime_id,
-                            "version": candidate.version,
-                            "target": list(candidate.target),
-                            "manifest_sequence": candidate.manifest_sequence,
-                            "manifest_sha256": candidate.manifest_sha256,
-                            "candidate_fingerprint": candidate.candidate_fingerprint,
-                            "installable": True,
-                        })
+                        "runtime_id": candidate.runtime_id,
+                        "version": candidate.version,
+                        "target": list(candidate.target),
+                        "manifest_sequence": candidate.manifest_sequence,
+                        "manifest_sha256": candidate.manifest_sha256,
+                        "candidate_fingerprint": candidate.candidate_fingerprint,
+                        "installable": True,
+                    })
                 return {
                     "model": {
                         "format": inspected.inspection.format.value,
