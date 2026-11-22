@@ -30,6 +30,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   List<Map<String, dynamic>> _runtimeConsentCandidates = const [];
   String? _runtimeConsentError;
   String? _runtimeConsentMessage;
+  String? _runtimeGuidanceMessage;
   final List<Map<String, dynamic>> _installedRuntimeCandidates = [];
   Map<String, dynamic>? _runtimeActivationStatus;
   bool _runtimeActivationBusy = false;
@@ -850,6 +851,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() {
         _localModelImportMessage =
             'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. Runtime compatibility and generation are not yet verified.';
+        _runtimeGuidanceMessage = 'Imported local model: ${package['display_name'] ?? archiveBaseName}. MyAgent has not yet resolved its exact Runtime requirements. Open Downloaded Models for inventory and Runtime Management to review installed Runtime status; no automatic Runtime installation has occurred.';
+        _selectedNavigationIndex = 5;
       });
       await _refreshManagedModels();
       await _refreshManagedLocalPackages();
@@ -1035,6 +1038,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _artifactMessage = 'Download completed and SHA-256 verified. Saved '
               '${completed['artifact_filename']} (${_humanBytes(completed['size_bytes'])}). '
               'The file is available in managed storage; a compatible verified llama.cpp runtime is still required.';
+          _runtimeGuidanceMessage = 'Downloaded GGUF artifact: ${completed['artifact_filename']}. This model path requires a compatible llama.cpp CLI runtime. Runtime compatibility is not yet resolved automatically for this artifact. The bundled engine and UMRMP-managed Runtime are separate; managed acquisition remains unavailable until release trust configuration and replay state are provisioned.';
+          _selectedNavigationIndex = 5;
           _downloadConsent = false;
         });
       } else if (current['status'] == 'cancelled') {
@@ -3184,6 +3189,73 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String _hardwareTarget = 'cpu';
   String _responseProfile = 'balanced';
 
+  Widget _runtimeManagementPage({
+    required Map<String, dynamic> runtime,
+    required Map<String, dynamic> system,
+    required bool runtimeVerified,
+    required bool runtimeReady,
+    required bool acquisitionEnabled,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          key: const ValueKey('runtime-management-guidance'),
+          color: MyAgentTokens.surface,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Runtime Management', style: TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Text(
+                  _runtimeGuidanceMessage ??
+                      'Review the Runtime currently available to MyAgent, inspect trusted catalog candidates, and manage activation or rollback. Model downloads do not silently install or activate a Runtime.',
+                  style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      key: const ValueKey('runtime-management-review-candidates'),
+                      onPressed: _reviewingRuntimeCandidates ? null : _reviewRuntimeCandidates,
+                      icon: _reviewingRuntimeCandidates
+                          ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.verified_user_outlined, size: 17),
+                      label: const Text('Review trusted Runtime candidates'),
+                    ),
+                    OutlinedButton.icon(
+                      key: const ValueKey('runtime-management-downloaded-models'),
+                      onPressed: () => setState(() => _selectedNavigationIndex = 3),
+                      icon: const Icon(Icons.download_for_offline_outlined, size: 17),
+                      label: const Text('Downloaded Models'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Candidate review is fail-closed. If release-owned trust configuration, the signed manifest, or the replay checkpoint is unavailable, MyAgent will show the unavailable reason instead of offering an unsafe download. A reviewed candidate is not proof of compatibility with a particular model.',
+                  style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        _systemAndEnginesSection(
+          runtime: runtime,
+          system: system,
+          runtimeVerified: runtimeVerified,
+          runtimeReady: runtimeReady,
+          acquisitionEnabled: acquisitionEnabled,
+        ),
+      ],
+    );
+  }
+
   Widget _navigationRail() {
     const labels = <String>[
       'System & Inference Engines',
@@ -3191,6 +3263,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       'Discovery Models',
       'Downloaded Models',
       'Hardware & Model Tuning',
+      'Runtime Management',
     ];
     const icons = <IconData>[
       Icons.memory_rounded,
@@ -3198,6 +3271,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       Icons.search_rounded,
       Icons.download_for_offline_rounded,
       Icons.tune_rounded,
+      Icons.extension_rounded,
     ];
 
     return Container(
@@ -3297,6 +3371,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _downloadedModelsSection(),
         ]);
+      case 5:
+        return _runtimeManagementPage(
+          runtime: runtime,
+          system: system,
+          runtimeVerified: runtimeVerified,
+          runtimeReady: runtimeReady,
+          acquisitionEnabled: acquisitionEnabled,
+        );
       default:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _hardwareTuningSection(system: system),
@@ -3743,7 +3825,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       } else {
         await _refreshManagedModels();
       }
-      if (mounted) setState(() => _catalogError = 'Package downloaded and source digest verified. Runtime activation and successful generation are separate lifecycle steps.');
+      if (mounted) {
+        setState(() {
+          _runtimeGuidanceMessage = detail['package_type'] == 'mlx_image'
+              ? 'Downloaded image model package: ${detail['model_id']}. This image-generation path requires MLX-Gen 0.38.0 on supported Apple Silicon. Its current image adapter is not yet fully managed by the UMRMP catalog/install/activation lifecycle; no Runtime was installed by this model download.'
+              : 'Downloaded GGUF model package: ${detail['model_id']}. A compatible llama.cpp CLI Runtime is required. Model-to-Runtime compatibility resolution and automatic managed acquisition are not yet connected end-to-end.';
+          _selectedNavigationIndex = 5;
+          _catalogError = 'Package downloaded and source digest verified. Review Runtime Management for the required Runtime and current acquisition availability.';
+        });
+      }
     } else if (task['status'] == 'cancelled') {
       setState(() => _catalogError = 'Download stopped. Partial data was retained; use Download / Resume to continue.');
     } else if (task['status'] == 'failed') {
