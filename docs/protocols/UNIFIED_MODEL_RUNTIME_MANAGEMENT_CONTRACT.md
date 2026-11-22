@@ -1,3 +1,8 @@
+## Batch 06 — abrupt process termination at activation commit boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+A process-level regression now exercises the persistent activation state across an actual child-process termination. The child first starts from a valid active runtime, publishes the next runtime's active pointer, and terminates with `os._exit()` at the registry synchronization boundary. The parent process verifies that the pointer publication survived while registry flags remain stale, constructs a fresh `RuntimeActivationManager`, runs startup recovery, and verifies that the registry is reconciled to the durable pointer.
+
+This covers one concrete crash boundary (pointer committed, registry publication not completed) using the test process and filesystem state shared by parent and child. It does not simulate power loss, kernel/filesystem failure, crash during pointer/backup atomic replacement, release bootstrap, packaged binaries or inference. It adds no production behavior and does not close Batch 06. Local validation is pending; exact commands are in `docs/history/VALIDATION_LOG.md`.
 ## Batch 06 — durable registry publication and ambiguous installer commit recovery (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 The managed-runtime registry now fsyncs its application-state root directory after POSIX atomic replacement. If that post-replace directory fsync fails, it compares the visible registry with the exact payload it published and attempts to restore the prior registry bytes atomically (or remove the file when no prior registry existed), then fsyncs the directory again. A failed or state-mismatched restoration raises `runtime_registry_commit_recovery_failed`.
