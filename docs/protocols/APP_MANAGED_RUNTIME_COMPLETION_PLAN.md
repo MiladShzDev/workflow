@@ -373,3 +373,19 @@ These are developer-reported local results, not independently executed by the as
 - **Not complete:** automatic acquisition is still fail-closed. The packaged `desktop/macos/Runner/runtime-acquisition-config.json` is `{}`; no release endpoint, allowlisted artifact host, production Ed25519 public key/key ID, trust domain, signed package manifest, or reviewed binary artifacts are provisioned. The v2 updater is a lifecycle primitive, not yet wired to a consent/install API. Do not replace these inputs with guessed URLs, test keys, or unsigned GitHub release metadata.
 - **Validation:** assistant did not run local tests; no PASS is claimed. Run from `backend/`: `python -m unittest tests.test_runtime_packages tests.test_runtime_catalog_check_api tests.test_native_inference_api`, then `python -m compileall agent api tests` and `git diff --check`.
 - **Status:** target unification implemented in source; automatic official-release resolution and managed installation remain BLOCKED on release-owned trust/artifact inputs and install orchestration.
+
+## 2026-11-22 — Runtime acquisition operations and model compatibility handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Approval returns HTTP 202 and an opaque operation ID; status/latest/cancel API routes are registered.
+- [x] SQLite-backed operation state is wired to the v2 installer progress and cooperative cancellation callbacks; installing is an accepted public progress stage.
+- [x] Inactive installed dependency-closure publication is treated as a successful terminal operation, without claiming activation.
+- [x] Managed-model compatibility API uses server-owned inventory paths and explicit task input.
+- [x] Signed Runtime Manifest v2 compatibility profiles are validated and included in candidate fingerprints; manifest draft CLI accepts explicit profile declarations.
+- [x] Model-scoped review filters to the exact signed candidate identity; Desktop candidate CTA requires installable=true.
+- [x] Flutter polls/reconnects to operation state, displays progress and cancellation, and offers a fresh review as the retry boundary.
+- [ ] Run focused Backend pytest, compileall, Ruff and git diff --check locally.
+- [ ] Run focused Flutter test, Dart format verification and analyzer locally.
+- [ ] Supply a release-owned non-empty trust config, signed manifest with reviewed model compatibility profile, existing replay checkpoint and real immutable Runtime artifact.
+- [ ] Exercise a real model download/import → explicit task selection → signed candidate review → approval → operation progress/cancel → inactive install → health check/activation → real inference path.
+
+**Status:** SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING. Current {} acquisition config intentionally keeps live review/acquisition fail-closed. Restart recovery records interrupted operations but does not resume them.
