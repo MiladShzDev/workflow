@@ -1,3 +1,10 @@
+## 2026-11-21 — Batch 06: preclaim runtime staging ownership before directory creation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Changed staging creation to allocate a cryptographically unique name, create and fsync its exact adjacent ownership sidecar, and only then create the private staging directory.
+- Explicit-install recovery now removes valid marker-only claims left by a crash before mkdir as well as marked abandoned directories; unknown/unmarked entries and symlinks remain preserved.
+- Added crash-window and handled-mkdir-failure regressions. Focused local pytest, compileall and Ruff are pending; see `docs/history/VALIDATION_LOG.md`.
+- This closes only the previous staging ownership-claim process-crash interval. Power-loss durability, external writers, final-directory/registry reconciliation boundaries, managed inference routing and packaged production acceptance remain separate.
+
 ## 2026-11-21 — Batch 06: installer publication reconciliation validation (FOCUSED PASS)
 
 - Final test-only Ruff correction for two nested context-manager pairs: `e0364bebad5917fddfccadc8ce0011773cda5eb4`.
