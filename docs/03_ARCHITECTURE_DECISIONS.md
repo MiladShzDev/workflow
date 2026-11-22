@@ -1,3 +1,25 @@
+## ADR-102 — Durable managed-runtime registry publication and ambiguous commit recovery (2026-11-22; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** The managed-runtime registry writes and fsyncs a temporary JSON file, then atomically replaces `managed-runtimes.json`. It did not fsync the application-state directory after replacement. A successful file fsync therefore did not establish persistence of the directory entry across a crash. More importantly, if a new directory-fsync step failed after replacement, the installer could treat registration as failed and delete package directories even though the visible registry might already reference them.
+
+**Decision:**
+1. On POSIX, after atomically replacing the registry file, fsync the application-state root directory before reporting publication success.
+2. Capture the exact prior registry bytes before publication. If the post-replace directory fsync fails, restore the prior registry bytes through a separately fsynced temporary file and atomic replacement; if the registry did not previously exist, remove the newly published file. Fsync the directory after restoration/removal.
+3. Before restoring, require the current registry bytes to still equal the payload this operation published. If the observed state changed or restoration cannot be completed and synced, fail with the stable `runtime_registry_commit_recovery_failed` error rather than overwrite an unexpected state.
+4. When the installer receives this ambiguous-recovery error, preserve the newly renamed package directories and their ownership markers. The next explicit install reconciles each marker against whichever registry state survived; it must not eagerly delete possibly referenced package data.
+5. Keep the Windows path unchanged in this slice. No POSIX directory-fsync guarantee is claimed for Windows.
+6. Do not claim universal power-loss durability, arbitrary non-cooperating-writer safety, or durable package-tree contents/renames from this registry-entry change alone.
+
+**Rationale:** The registry is the durable inventory authority for installed package records. Atomic replacement without parent-directory synchronization leaves a publication durability gap. An explicit rollback attempt plus retained ownership markers makes post-replace fsync failure recoverable without risking deletion of a package that may be referenced by a durable registry.
+
+**Consequences:** `ManagedRuntimeRegistry._save()` now performs POSIX parent-directory fsync and attempts to restore the exact prior registry state on a post-replace fsync failure. If that recovery cannot be confirmed, the installer preserves committed directories and markers for later bounded reconciliation. Registry schema, record identity, activation pointer semantics, release policy, and ADR-066 inference precedence are unchanged.
+
+**Validation:** Source and regression tests are committed on `main`. Developer-local pytest, compileall and Ruff for registry, installer and activation regression suites are pending. Exact commands and evidence will be recorded in `docs/history/VALIDATION_LOG.md`. Windows-native and filesystem-specific power-loss acceptance are not established.
+
+**Status:** Source committed; focused local validation pending. This is a POSIX registry-publication hardening slice, not full filesystem power-loss durability or Batch 06 acceptance.
+
+---
+
 ## ADR-101 — Per-process CPU ceilings and platform-qualified memory limits for managed Runtime Probes (2026-11-22; FOCUSED LOCAL VALIDATION PASS)
 
 **Context:** ADR-098 bounded wall-clock duration, output and concurrent probe count, and later added Windows process-tree cleanup. It did not constrain CPU time or memory consumption. A probe could therefore exhaust host resources before its wall-clock timeout. The first implementation attempted to apply RLIMIT_AS on all POSIX systems, but developer-reported macOS execution showed that Darwin rejects this operation before the probe starts.
