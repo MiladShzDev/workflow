@@ -1,3 +1,15 @@
+## 2026-11-22 — UMRMP Batch 06 activation crash/restart regressions (FOCUSED LOCAL VALIDATION PASS — DEVELOPER-REPORTED)
+
+Validation was run by the developer on macOS from `backend/` against the committed activation crash/restart regressions in `tests/test_runtime_activation.py` (source/test commit: `02115cf78f91e108aa747114fa2193fb01ae71dc`, second crash boundary: `fd67142c73c73f0709a6fb1493223bf4889cbfeb`; documentation baseline: `186a438042e2a30c5a878a4619c79965d1dfac7a`).
+
+- `.venv/bin/pytest -q tests/test_runtime_activation.py` — **PASS**, `22 passed in 0.30s`.
+- `.venv/bin/python -m compileall -q tests/test_runtime_activation.py` — **PASS**, command completed and shell proceeded to the next command without error.
+- `.venv/bin/ruff check tests/test_runtime_activation.py` — **PASS**, `All checks passed!`.
+
+This validates the focused activation test module, its Python compilation, and its Ruff checks on the developer's macOS environment. It does not validate the complete Backend suite, real Runtime binaries, power-loss behavior, packaged Release Bootstrap, Windows-native integration, or model inference. Batch 06 remains open.
+
+---
+
 ## 2026-11-22 — Batch 06: activation recovery after abrupt process termination (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** Added two process-level crash regressions in `backend/tests/test_runtime_activation.py`. `test_process_crash_after_backup_commit_keeps_previous_activation` terminates a child with `os._exit(74)` after the previous-pointer backup is published but before the new active pointer is written; a fresh manager must retain v1. `test_process_crash_after_pointer_commit_is_recovered_after_restart` terminates a child with `os._exit(73)` after v2 pointer publication but before Registry synchronization; a fresh manager must retain v2 and reconcile Registry flags.
