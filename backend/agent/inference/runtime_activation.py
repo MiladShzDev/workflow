@@ -455,12 +455,7 @@ class RuntimeActivationManager:
             os.replace(temporary, path)
             if os.name != "nt":
                 os.chmod(path, 0o600)
-            if os.name != "nt":
-                descriptor = os.open(self.runtime_root, os.O_RDONLY)
-                try:
-                    os.fsync(descriptor)
-                finally:
-                    os.close(descriptor)
+            self._fsync_runtime_directory()
         except RuntimeActivationError:
             raise
         except (OSError, ValueError) as exc:
@@ -469,11 +464,30 @@ class RuntimeActivationManager:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
 
+    def _fsync_runtime_directory(self) -> None:
+        if os.name == "nt":
+            return
+        try:
+            descriptor = os.open(self.runtime_root, os.O_RDONLY)
+            try:
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+        except OSError as exc:
+            raise RuntimeActivationError(
+                "runtime_activation_state_write_failed"
+            ) from exc
+
     def _restore_pointer(self, pointer: dict[str, Any] | None) -> None:
         if pointer is None:
             if self.pointer_path.is_symlink():
                 raise RuntimeActivationError("runtime_activation_state_symlink_rejected")
+            existed = self.pointer_path.exists()
             self.pointer_path.unlink(missing_ok=True)
+            if existed:
+                # A durable deactivation requires persisting the directory-entry
+                # removal, not merely unlinking the pointer in process memory.
+                self._fsync_runtime_directory()
             return
         self._write_json_atomic(self.pointer_path, pointer)
 
