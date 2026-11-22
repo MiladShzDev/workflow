@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -10,6 +12,7 @@ from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwn
 from scripts.runtime_batch06_acceptance import (
     RuntimeBatch06AcceptanceError,
     exercise_activation_and_rollback,
+    main,
     provision_replay_checkpoint,
     verify_fresh_process_recovery,
 )
@@ -90,6 +93,25 @@ class RuntimeBatch06AcceptanceTests(unittest.TestCase):
         state = owner.open_existing().load()
         self.assertEqual(state.highest_sequence, 0)
         self.assertIsNone(state.last_payload_sha256)
+
+    def test_replay_provision_cli_requires_explicit_confirmation(self):
+        error_output = io.StringIO()
+        with redirect_stderr(error_output):
+            result = main([
+                "--operation",
+                "provision-replay",
+                "--app-bundle",
+                str(self.bundle),
+                "--app-state-root",
+                str(self.state_root),
+            ])
+
+        self.assertEqual(result, 2)
+        self.assertIn(
+            "runtime_acceptance_explicit_replay_confirmation_required",
+            error_output.getvalue(),
+        )
+        self.assertFalse((self.state_root / "runtime-security").exists())
 
     def test_replay_provision_refuses_to_overwrite_existing_checkpoint(self):
         owner = RuntimeManifestReplayStateOwner(
