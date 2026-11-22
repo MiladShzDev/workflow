@@ -2823,8 +2823,9 @@ Fresh local AX evidence:
           RegExp(
             r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
           ).hasMatch(operationId) &&
-          decoded['download_started'] == true &&
-          decoded['install_started'] == true &&
+          decoded['operation_started'] == true &&
+          decoded['download_started'] == false &&
+          decoded['install_started'] == false &&
           decoded['activation_started'] == false;
       final nonInstallingResultValid = decoded is Map<String, dynamic> &&
           response.statusCode == 200 &&
