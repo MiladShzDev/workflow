@@ -1671,3 +1671,6 @@ Required from backend/: pytest -q tests/test_runtime_probe_callbacks.py; compile
 - `git diff --check`
 
 **Result:** PENDING. No local tests were executed by the assistant. No PASS is claimed. The preflight does not install/execute Runtime binaries, provision trust or replay state, prove macOS memory isolation, validate the signed app-bundled inference engine, or run actual inference. Batch 06 remains OPEN.
+
+
+**Follow-up:** Ruff import-order cleanup for `scripts/runtime_batch06_preflight.py` was committed as `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`. This is a source-formatting correction only; local Ruff and test execution remain PENDING.
