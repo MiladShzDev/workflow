@@ -6735,3 +6735,6 @@ The existing Windows-native Job Object suite is registered for later execution b
 A read-only macOS packaged-release preflight is now source-committed at `backend/scripts/runtime_batch06_preflight.py` with focused regressions. It checks the signed app-bundled acquisition config, existing trust-domain replay checkpoint, signed manifest freshness/signature/replay, exact host target, complete review metadata and signed probe policy for each compatible dependency closure. It does not provision state, install/activate a Runtime, execute probes, or change inference routing. Darwin hard memory isolation is explicitly reported as unavailable; ADR-066 bundled-engine inference readiness remains a separate gate.
 
 **Validation:** local pytest/compileall/Ruff are pending; no PASS is claimed. Production trust/replay/probe inputs, actual Runtime installation and probes, packaged lifecycle/restart/rollback, macOS memory isolation and real inference remain open. Batch 06 remains OPEN. Details: `docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+**Latest Batch 06 preflight source commit:** `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`. The source and regression suite are committed; local pytest, compileall and Ruff evidence remains pending. Batch 06 remains OPEN.
