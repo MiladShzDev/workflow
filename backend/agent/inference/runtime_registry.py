@@ -455,6 +455,7 @@ class ManagedRuntimeRegistry:
         active_records: list[RuntimeRecord] | tuple[RuntimeRecord, ...],
         *,
         clear_all: bool = False,
+        active: bool = True,
     ) -> list[RuntimeRecord]:
         """Atomically reconcile active flags for one activation closure.
 
@@ -466,6 +467,7 @@ class ManagedRuntimeRegistry:
         if (
             not isinstance(active_records, (list, tuple))
             or type(clear_all) is not bool
+            or type(active) is not bool
             or (not active_records and not clear_all)
             or any(not isinstance(record, RuntimeRecord) for record in active_records)
         ):
@@ -493,7 +495,7 @@ class ManagedRuntimeRegistry:
                 in_scope = clear_all or (
                     (existing.runtime_id, existing.target) in scoped_targets
                 )
-                should_be_active = in_scope and existing.identity in selected
+                should_be_active = in_scope and active and existing.identity in selected
                 if existing.active == should_be_active:
                     updated.append(existing)
                     continue
