@@ -1,3 +1,12 @@
+## 2026-11-21 — UMRMP Batch 06: durable active-pointer deactivation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- `RuntimeActivationManager` now fsyncs the runtime directory after deleting an existing active pointer during deactivation/recovery; atomic pointer writes use the same directory-fsync helper.
+- POSIX regressions cover successful fsync and fail-closed behavior on fsync failure. Contract and history are synchronized.
+- Source commit: `afe73b627ea43f05c3abd6a55c625b6beb8a52e1`; tests: `13474404dff4ddaec60a9ead6797e945f1a0c3a0`; contract: `22fb90ab783a81a33af708dec79e0393ba456447`.
+- Focused local pytest, compileall and Ruff remain pending developer execution. Exact commands: `docs/history/VALIDATION_LOG.md`.
+- This improves the durability of pointer removal only; whole-filesystem power-loss guarantees, external writers, Windows-native validation, packaged acceptance and full Batch 06 remain open.
+
+---
 ## 2026-11-21 — UMRMP Batch 06: preclaimed runtime staging ownership recovery (SOURCE COMMITTED; FOCUSED LOCAL VALIDATION PASS)
 
 - Installer now writes and fsyncs an exclusive ownership sidecar before creating each cryptographically unique private staging directory. Explicit-install recovery is capped at 8,192 direct children, checks exact marker size before reading, and handles both marked abandoned directories and marker-only claims left by interruption before directory creation.
