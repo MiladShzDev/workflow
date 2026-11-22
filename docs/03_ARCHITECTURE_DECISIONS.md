@@ -56,11 +56,11 @@
 
 **Rationale:** A platform-specific unsupported primitive must not be treated as an enforced security boundary. The runner remains operational on macOS with CPU and existing process controls, while the memory-isolation gap remains explicit for a later native mechanism decision.
 
-**Consequences:** The POSIX bootstrap always applies RLIMIT_CPU but adds RLIMIT_AS only when sys.platform is not darwin. Regression coverage verifies CPU inheritance on Darwin and address-space inheritance only where supported. Windows Job Object enforcement is unchanged. No inference-routing, activation semantics, manifest schema or ADR-066 trust boundary changes.
+**Consequences:** The POSIX bootstrap always applies RLIMIT_CPU but adds RLIMIT_AS only when sys.platform is not darwin. Regression coverage verifies CPU inheritance on Darwin and address-space inheritance only where supported. Windows Job Object enforcement at the time of this ADR was per-process; its aggregate memory limit is added separately by ADR-105. No inference-routing, activation semantics, manifest schema or ADR-066 trust boundary changes.
 
 **Validation:** Developer-reported corrected macOS local validation: `.venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **12 passed, 5 skipped in 2.56s**; targeted `compileall` completed without reported errors; targeted Ruff returned **`All checks passed!`**. The five skipped tests are not accepted as PASS and include Windows-native integration coverage, which still requires a Windows host.
 
-**Status:** Focused local validation PASS on macOS for the corrected POSIX runner and cross-platform regression scope. Hard per-process memory isolation remains incomplete on macOS. This does not establish Windows-native acceptance, an OS sandbox, aggregate process-tree quotas, packaged runtime acceptance or completion of Batch 06.
+**Status:** Focused local validation PASS on macOS for the corrected POSIX runner and cross-platform regression scope. Hard per-process memory isolation remains incomplete on macOS. Windows aggregate committed-memory configuration is now recorded in ADR-105 but still needs Windows-host acceptance. This does not establish an OS sandbox, aggregate CPU/disk/network quotas, packaged runtime acceptance or completion of Batch 06.
 
 ---
 
