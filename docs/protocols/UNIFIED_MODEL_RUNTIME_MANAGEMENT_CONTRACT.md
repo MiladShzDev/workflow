@@ -1,4 +1,4 @@
-## Batch 06 — Runtime Probe CPU ceilings and platform-qualified memory limits (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Batch 06 — Runtime Probe CPU ceilings and platform-qualified memory limits (FOCUSED LOCAL VALIDATION PASS — macOS)
 
 The bounded Runtime Probe runner enforces a hard per-process CPU-time budget before the installed entrypoint executes:
 
@@ -10,6 +10,8 @@ The bounded Runtime Probe runner enforces a hard per-process CPU-time budget bef
 - The limits are code-owned and do not change the signed manifest schema. POSIX virtual address-space and Windows committed-memory are different native accounting metrics.
 
 These controls are per-process, not aggregate process-tree quotas or an OS sandbox. This slice does not change activation semantics or the ADR-066 inference trust boundary. macOS memory isolation remains an explicit platform gap and must not be represented as accepted.
+
+Developer-reported macOS focused validation: **12 passed, 5 skipped in 2.56s** for `tests/test_runtime_probe_runner.py` and `tests/test_runtime_probe_windows.py`; targeted `compileall` completed without reported errors and targeted Ruff returned `All checks passed!`. The five skipped tests are not PASS evidence; Windows-native Job Object behavior still requires Windows-host execution. Exact commands and evidence: `docs/history/VALIDATION_LOG.md`.
 
 ---
 
