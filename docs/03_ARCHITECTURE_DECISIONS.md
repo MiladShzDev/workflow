@@ -1,3 +1,22 @@
+## ADR-097 addendum — reconcile ambiguous active-pointer commit failure (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** The active pointer is the activation commit point. Its atomic replacement can succeed before the following POSIX runtime-directory fsync reports an error. Without explicit handling, activation could return an error while leaving the new pointer visible and the registry still describing the previous activation.
+
+**Decision:**
+1. Treat any RuntimeActivationError raised while publishing the active pointer as a potentially ambiguous commit, because the failure may occur after os.replace().
+2. Before returning the original activation error, attempt to restore the exact pre-activation pointer (including removing the pointer when the previous state was inactive) and reconcile registry active flags from that restored pointer.
+3. If restoration or registry reconciliation fails, best-effort clear all registry active flags and raise the stable runtime_activation_commit_recovery_failed error. Startup recovery remains responsible for reconciling the durable pointer and registry before lifecycle APIs are enabled.
+4. Do not change the pointer-as-commit-point model, installer behavior, release policy, or ADR-066 inference routing.
+
+**Rationale:** An activation failure must not silently leave a different runtime selected than the caller was told. Reconciliation is deterministic because the previous pointer is captured before the attempted commit and registry state is derived from the pointer.
+
+**Consequences:** RuntimeActivationManager.activate() now handles a post-replace directory-fsync failure by restoring the previous pointer and registry state. A POSIX regression injects failure on the pointer publication directory fsync after the backup snapshot has been persisted, then verifies that the prior runtime remains active. If restoration itself fails, registry deactivation is attempted and a distinct recovery error is surfaced.
+
+**Validation:** Source and regression test are committed on main; focused developer-local pytest, compileall and Ruff are pending. Exact commands and evidence are recorded in docs/history/VALIDATION_LOG.md.
+
+**Status:** Source committed; focused local validation pending. This does not establish whole-filesystem power-loss durability, external-writer safety, Windows-native behavior, packaged acceptance or completion of Batch 06.
+
+---
 ## ADR-097 addendum — preclaimed extraction staging ownership (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Context:** The first abandoned-staging recovery implementation created a staging directory and only afterward created its adjacent ownership sidecar. A process crash in that interval left an unmarked directory that could not be safely distinguished from external data.
