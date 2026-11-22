@@ -1,3 +1,10 @@
+## 2026-11-22 — Batch 06 Registry/Activation focused validation recorded
+
+- Developer-reported macOS validation against main commit `fe0adbfbde0a332de45b2ba957f46013136c2306`: combined Registry/Activation pytest **45 passed, 11 subtests passed in 0.35s**; targeted compileall completed without reported errors; targeted Ruff returned `All checks passed!`.
+- The corrected rollback fsync-count regression is now locally validated in this focused scope. This is not full Backend validation or Batch 06 acceptance. Windows-native tests, actual signed Runtime probe policy and binaries, release-owned trust/replay provisioning, packaged lifecycle and real inference gates remain open.
+
+---
+
 ## 2026-11-22 — Batch 06 activation rollback fsync regression correction (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Updated test_pointer_directory_fsync_failure_restores_previous_activation: the correct expected runtime-directory fsync count is three (backup, failed new pointer, restored previous pointer). Registry reconciliation is already synchronized to the previous activation and deliberately skips a redundant Registry write.
