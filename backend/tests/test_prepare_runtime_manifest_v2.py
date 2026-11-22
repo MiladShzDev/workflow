@@ -62,6 +62,29 @@ class PrepareRuntimeManifestV2Tests(unittest.TestCase):
         self.assertEqual(package["entrypoint"]["path"], "bin/llama-cli")
         self.assertFalse("signature" in manifest)
 
+    def test_builds_optional_signed_model_compatibility_profile(self):
+        payload = build_manifest_draft(self._args(
+            model_format=["gguf"],
+            model_architecture=["llama", "mistral"],
+            model_task=["text_generation"],
+        ))
+        manifest = json.loads(payload)
+        profile = manifest["packages"][0]["model_compatibility"]
+        self.assertEqual(profile["formats"], ["gguf"])
+        self.assertEqual(profile["architectures"], ["llama", "mistral"])
+        self.assertEqual(profile["tasks"], ["text_generation"])
+        self.assertEqual(
+            set(profile["capabilities"]),
+            {"model.format.gguf", "model.task.text_generation"},
+        )
+
+    def test_rejects_partial_model_compatibility_profile(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            "model_compatibility_profile_requires_format_architecture_and_task",
+        ):
+            build_manifest_draft(self._args(model_format=["gguf"]))
+
     def test_rejects_artifact_host_not_in_allowlist(self):
         args = self._args(allowed_host=["different.example.test"])
         with self.assertRaisesRegex(ValueError, "artifact_host_not_allowed"):
