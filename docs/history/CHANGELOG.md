@@ -1,8 +1,7 @@
-## 2026-11-21 — Batch 06: recover ambiguous active-pointer commit failures (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — Batch 06: recover ambiguous active-pointer commit failures (FINAL RE-RUN REQUIRED)
 
-- Activation now treats an error during active-pointer publication as potentially post-replace: it restores the pre-activation pointer and reconciles registry flags before returning the original error.
-- If restoration/reconciliation also fails, it best-effort clears active flags and reports runtime_activation_commit_recovery_failed.
-- Added a POSIX regression for a directory-fsync failure after the pointer replace. Initial developer run: 46 passed + 4 subtests; compileall passed; Ruff identified three exception-handling findings. Source correction committed as `a60ad280b6f62c8a2033361d97f4069b767bc085`; rerun is pending. See `docs/history/VALIDATION_LOG.md`.
+- Activation restores the pre-activation pointer and reconciles registry flags when pointer publication reports an error after a possible atomic replace; failed recovery clears active flags best-effort and reports `runtime_activation_commit_recovery_failed`.
+- Developer rerun against source commit `a60ad280b6f62c8a2033361d97f4069b767bc085`: focused pytest **46 passed + 4 subtests**; targeted compileall completed; Ruff found one F841 unused exception binding. Source-only lint correction committed as `0ee94f2b152a935e28776f727cbe1bab5044a1d4`. Re-run all three commands against that latest source is required; no final lint PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
 - This closes one ambiguous commit/error-reporting window only. It does not claim general power-loss durability, external-writer safety, Windows-native acceptance or completion of Batch 06.
 
 ---
