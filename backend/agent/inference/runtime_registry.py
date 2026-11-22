@@ -468,6 +468,7 @@ class ManagedRuntimeRegistry:
             or type(clear_all) is not bool
             or type(active) is not bool
             or (not active_records and not clear_all)
+            or (clear_all and bool(active_records))
             or any(not isinstance(record, RuntimeRecord) for record in active_records)
         ):
             raise ManagedRuntimeRegistryError("invalid_runtime_activation_sync")
