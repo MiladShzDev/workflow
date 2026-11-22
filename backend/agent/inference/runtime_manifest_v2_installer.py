@@ -4,9 +4,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import secrets
 import shutil
 import stat
-import tempfile
 from collections.abc import Callable
 from contextlib import suppress
 from datetime import UTC, datetime
@@ -266,11 +266,9 @@ class RuntimeManifestV2Installer:
                 final_dir = self.runtime_root / helper._version_dir(package)
                 if final_dir.is_symlink():
                     raise RuntimeV2InstallError("existing_runtime_version_symlink_rejected")
-                stage = Path(tempfile.mkdtemp(prefix="runtime-v2-", dir=staging_root))
                 try:
-                    self._mark_staging_owned(stage)
+                    stage = self._create_owned_staging(staging_root)
                 except OSError as exc:
-                    shutil.rmtree(stage, ignore_errors=True)
                     raise RuntimeV2InstallError(
                         "runtime_staging_ownership_marker_failed"
                     ) from exc
@@ -367,16 +365,33 @@ class RuntimeManifestV2Installer:
                 self._cleanup_owned_staging(stage_path)
 
     @staticmethod
-    def _mark_staging_owned(stage: Path) -> None:
-        marker = stage.with_name(f"{stage.name}{_STAGING_OWNER_SUFFIX}")
-        descriptor = os.open(marker, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-        try:
-            with os.fdopen(descriptor, "wb", closefd=False) as stream:
-                stream.write(_STAGING_OWNER_CONTENT)
-                stream.flush()
-                os.fsync(stream.fileno())
-        finally:
-            os.close(descriptor)
+    def _create_owned_staging(staging_root: Path) -> Path:
+        """Claim a unique staging name durably before creating its directory."""
+        for _attempt in range(10):
+            stage = staging_root / f"runtime-v2-{secrets.token_hex(16)}"
+            marker = stage.with_name(f"{stage.name}{_STAGING_OWNER_SUFFIX}")
+            try:
+                descriptor = os.open(
+                    marker, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600
+                )
+            except FileExistsError:
+                continue
+            try:
+                with os.fdopen(descriptor, "wb", closefd=False) as stream:
+                    stream.write(_STAGING_OWNER_CONTENT)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                stage.mkdir(mode=0o700)
+                return stage
+            except OSError:
+                with suppress(OSError):
+                    metadata = marker.stat(follow_symlinks=False)
+                    if stat.S_ISREG(metadata.st_mode) and metadata.st_nlink == 1:
+                        marker.unlink()
+                raise
+            finally:
+                os.close(descriptor)
+        raise FileExistsError("unable to allocate a unique runtime staging name")
 
     @staticmethod
     def _publication_marker_payload(record: RuntimeRecord) -> bytes:
@@ -505,36 +520,42 @@ class RuntimeManifestV2Installer:
 
     @staticmethod
     def _recover_abandoned_staging(staging_root: Path) -> None:
-        """Remove only staging directories carrying MYAGENT's exact ownership marker.
+        """Reconcile exact ownership sidecars, including claims created before mkdir.
 
         The installer lock is held by the caller, so no cooperating installer can
-        own one of these directories concurrently. Unknown entries are preserved.
+        own one of these claims concurrently. Unknown entries are preserved.
         """
         try:
-            stages = tuple(staging_root.iterdir())
+            entries = tuple(staging_root.iterdir())
+            if len(entries) > _PUBLICATION_RECOVERY_MAX_ENTRIES:
+                raise RuntimeV2InstallError(
+                    "runtime_staging_recovery_capacity_exceeded"
+                )
+        except RuntimeV2InstallError:
+            raise
         except OSError as exc:
             raise RuntimeV2InstallError("runtime_staging_recovery_failed") from exc
-        for stage in stages:
-            if (
-                not stage.name.startswith("runtime-v2-")
-                or stage.is_symlink()
-                or not stage.is_dir()
+        for marker in entries:
+            if not marker.name.startswith("runtime-v2-") or not marker.name.endswith(
+                _STAGING_OWNER_SUFFIX
             ):
                 continue
-            marker = stage.with_name(f"{stage.name}{_STAGING_OWNER_SUFFIX}")
-            if marker.is_symlink() or not marker.is_file():
-                continue
+            stage = marker.with_name(marker.name[:-len(_STAGING_OWNER_SUFFIX)])
             try:
-                metadata = marker.stat()
+                metadata = marker.stat(follow_symlinks=False)
                 if (
-                    metadata.st_nlink != 1
+                    not stat.S_ISREG(metadata.st_mode)
+                    or metadata.st_nlink != 1
                     or marker.read_bytes() != _STAGING_OWNER_CONTENT
                 ):
                     continue
-            except OSError:
-                continue
-            try:
-                shutil.rmtree(stage)
+                if stage.is_symlink():
+                    continue
+                if stage.exists():
+                    stage_metadata = stage.stat(follow_symlinks=False)
+                    if not stat.S_ISDIR(stage_metadata.st_mode):
+                        continue
+                    shutil.rmtree(stage)
                 marker.unlink()
             except OSError as exc:
                 raise RuntimeV2InstallError("runtime_staging_recovery_failed") from exc
