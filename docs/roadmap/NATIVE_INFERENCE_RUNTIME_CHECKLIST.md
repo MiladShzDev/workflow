@@ -331,3 +331,8 @@ Source commits and exact validation commands: `docs/history/CHANGELOG.md` and `d
 - [ ] اجرای واقعی build و تولید artifact macOS arm64/Metal با commit/toolchain تأییدشده.
 - [ ] تأمین host انتشار، کلید خصوصی release در secret storage، public key/key ID/trust domain مورد تأیید و انتشار manifest واقعی.
 - **حد شواهد:** runbook و دستورهای نمونه اضافه شده‌اند؛ build، امضا، upload و نصب واقعی در این تغییر اجرا نشده‌اند. Config بسته‌بندی‌شده همچنان خالی و acquisition باید fail-closed بماند.
+
+### Batch 06 validation update — 2026-11-22
+
+- [x] Developer-reported macOS focused validation for nested Runtime Probe package-directory symlink rejection: `tests/test_runtime_probe_callbacks.py` — 14 passed, 2 subtests passed; targeted `compileall` completed without reported errors; targeted Ruff — `All checks passed!`.
+- [ ] Windows-native acceptance, signed release probe/trust provisioning, packaged Runtime lifecycle and real inference acceptance remain outstanding. This focused result does not close Batch 06.
