@@ -1,3 +1,18 @@
+## 2026-11-22 — Batch 06 closure-scope decision
+
+**Decision:** Windows-native Job Object execution is a platform-specific follow-up and is **not a blocker for closing the macOS-scoped Batch 06 acceptance**. The five tests skipped on macOS remain unvalidated on Windows; this decision does not relabel them as passed or claim Windows acceptance.
+
+**Batch 06 remains OPEN for independent, non-Windows release acceptance gates:**
+- [ ] Reviewed production release inputs: non-empty public trust configuration embedded in the signed app bundle, approved manifest/artifact endpoint and immutable signed Runtime artifacts, complete artifact-specific signed health/capability probe policies, and release/security approval.
+- [ ] Explicitly provision the sequence-zero replay checkpoint for the approved trust domain, then run the read-only packaged preflight against the actual signed macOS app bundle and current signed manifest.
+- [ ] Exercise the actual installed signed Runtime candidate through packaged health/capability probes, activation, exact rollback restoration, and recovery from a separate fresh packaged process.
+- [ ] Run the packaged ADR-066 bundled-engine smoke test with an existing compatible GGUF model and capture a non-empty real inference result.
+
+The repository currently documents release signing as a tooling scaffold: it does not contain the production trust root, approved endpoint, approved immutable Runtime build, or real target-specific archives. The acceptance harness is implemented but requires those real release inputs and an installed candidate; unit tests and source-level checks do not replace these operations. See `docs/protocols/RUNTIME_RELEASE_SIGNING.md` and `docs/history/VALIDATION_LOG.md`.
+
+**Windows follow-up (separate from Batch 06 macOS closure):** run the Windows-native Job Object suite and record its result when a Windows host is available. No Windows PASS is claimed.
+
+---
 ## 2026-11-22 — Batch 06 release startup composition integration (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 **Gap addressed:** Runtime activation composition previously depended on an external release launcher calling configure_release_runtime_activation() before Backend lifespan. The ordinary lifespan path did not compose a controller, so startup recovery remained not_configured even when release-owned trust/replay inputs were present.
