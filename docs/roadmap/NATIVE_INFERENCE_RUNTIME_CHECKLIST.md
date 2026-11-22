@@ -1,3 +1,19 @@
+## 2026-11-22 — Batch 06 reject symlinked intermediate Runtime path components (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Runtime Activation path resolution and the independent probe-callback resolver now inspect every component between the managed Runtime Root and the entrypoint. Any symlinked package directory or intermediate entrypoint directory is rejected, even when its resolved destination remains inside the Runtime Root. This closes the gap where checking only the final file and final resolved containment could accept an internal directory symlink.
+
+**Source commits:** Activation `e18aff2a1035bdc84905c8734e5bed7581e86cea`; probe callbacks `2c7256fa966f3af14e50e6a32c4b74f1f8790262`.
+**Regression commits:** Activation `c848e683f0160e451ba9551598eeee743ce33b87`; probe callbacks `f705aabd66c9de7278005dd0d2e6b340bd2c5865`.
+
+**Required developer-local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_activation.py agent/inference/runtime_probe_callbacks.py tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py`
+- `.venv/bin/ruff check agent/inference/runtime_activation.py agent/inference/runtime_probe_callbacks.py tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py`
+
+**Status: PENDING.** The assistant did not execute local tests, compileall or Ruff. This is path-component hardening only; it does not establish protection against concurrent path replacement races, external writers generally, signed release bootstrap, Windows-native acceptance, packaged Runtime acceptance or real inference. Batch 06 remains OPEN.
+
+---
+
 ## 2026-11-22 — Batch 06 POSIX Runtime Probe descendant cleanup (FOCUSED LOCAL VALIDATION PASS — macOS; WINDOWS-NATIVE ACCEPTANCE PENDING)
 
 - [x] POSIX supervisor terminates the complete process group after primary-process exit, even if a descendant retains inherited stdout/stderr handles.
