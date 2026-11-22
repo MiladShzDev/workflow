@@ -295,6 +295,21 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
                     environment=environment,
                 )
 
+    def test_policy_rejects_non_finite_and_unrepresentable_timeouts(self) -> None:
+        invalid_timeouts = (float("nan"), float("inf"), float("-inf"), 10**10000)
+        for timeout in invalid_timeouts:
+            with self.subTest(timeout_type=type(timeout).__name__), self.assertRaisesRegex(
+                RuntimeProbePolicyError,
+                "runtime_probe_policy_invalid",
+            ):
+                RuntimeProbePolicy(
+                    record_identity=runtime_probe_record_identity(self.record),
+                    health_arguments=("--health",),
+                    capability_arguments=("--capabilities",),
+                    timeout_seconds=timeout,
+                    environment={},
+                )
+
     def test_policy_rejects_unbounded_or_empty_probe_arguments(self) -> None:
         with self.assertRaisesRegex(
             RuntimeProbePolicyError,
