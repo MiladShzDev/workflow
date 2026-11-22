@@ -231,3 +231,22 @@ Normative API details: `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`;
 ### Batch 06 — trusted activation candidate lookup validation
 
 The consent provider now exposes exact current trusted-catalog candidate resolution for the activation-controller boundary, sharing manifest verification and catalog resolution with consent review. It requires release-owned configuration and the existing replay checkpoint, and fails closed if either is unavailable. Focused user-reported local validation: 41 tests, 11 subtests, compileall and Ruff passed. Production release composition, bounded non-shell health/capability probes, packaged acceptance and inference integration remain open.
+
+
+## 2026-11-22 — Batch 06 release startup composition integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Gap addressed:** Runtime activation composition previously depended on an external release launcher calling configure_release_runtime_activation() before Backend lifespan. The ordinary lifespan path did not compose a controller, so startup recovery remained not_configured even when release-owned trust/replay inputs were present.
+
+**Implementation:** RuntimeConsentCandidateProvider.activation_target() now resolves the exact local host target using the same SystemProfiler/Metal capability logic as signed catalog resolution. It first requires the validated app-state storage, release acquisition configuration and an already-existing replay checkpoint; it does not fetch a manifest, create trust/replay state or provision directories. Backend lifespan now attempts release composition before setting the lifecycle-started guard, then runs the existing fail-closed startup recovery before serving requests. Missing/invalid release inputs leave the controller unset, mark activation recovery failed and keep lifecycle APIs unavailable without preventing unrelated Backend startup. A controller injected by a release launcher remains supported.
+
+**Source/test commits on main:** bc960d11834b94e1df109ee4bf0bdc649a28cae9; 549952ed007fee15ede0deefe4620bb91f3bd5bb; ccc0ddc0a8972822a90637cd78b4c436b7c44cb0; 53186e71acf0d1507fd2d8b0bf09e3e359318b69; 5a5835a15e8d37912a156311f6084fdb997d5eb1; 13e411fb7575d892118d91ac74a315f86ce63f8d; 2fc20b0a66b7de4f6ff29b00490e277e3a9894f0.
+
+**Required developer-local validation from backend/:**
+- .venv/bin/pytest -q tests/test_runtime_activation*.py tests/test_runtime_probe_callbacks.py tests/test_runtime_consent_provider.py tests/test_main_lifespan.py
+- .venv/bin/python -m compileall -q main.py agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_composition.py agent/inference/runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py
+- .venv/bin/ruff check main.py agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_composition.py agent/inference/runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py
+
+**Status:** SOURCE COMMITTED; local pytest/compileall/Ruff validation pending. No signed release configuration, trust anchor, replay checkpoint, actual Runtime artifact, Windows host or packaged inference result is fabricated or claimed. Batch 06 remains OPEN pending those external acceptance gates.
+
+---
+
