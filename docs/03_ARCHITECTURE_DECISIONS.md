@@ -1,3 +1,23 @@
+## ADR-097 addendum — preclaimed extraction staging ownership (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** The first abandoned-staging recovery implementation created a staging directory and only afterward created its adjacent ownership sidecar. A process crash in that interval left an unmarked directory that could not be safely distinguished from external data.
+
+**Decision:**
+1. Allocate a cryptographically random, bounded staging basename and create its adjacent `.owner` sidecar exclusively before creating the directory.
+2. Write the exact private ownership marker, flush it and fsync the marker file, then create the staging directory with private permissions.
+3. On the next explicit install under the installer lifecycle lock, inspect a bounded set of direct children. A valid marker paired with a real directory authorizes removal of that directory; a valid marker without a directory authorizes removal of the stale claim. Symlinks, non-regular or multiply-linked markers, malformed/unknown markers, unmarked directories and unrelated entries are preserved.
+4. On a handled directory-creation failure, remove only the exact regular single-link marker created by the current attempt. A process interruption intentionally leaves the marker for the next explicit install.
+
+**Rationale:** The ownership claim now precedes the resource it authorizes cleanup for. This removes the former process-crash interval without broad directory-name cleanup or startup filesystem sweeps.
+
+**Consequences:** `runtime_manifest_v2_installer.py` now creates preclaimed staging directories and recovers marker-only claims; installer tests cover simulated process interruption before directory creation and ordinary mkdir failure cleanup. This remains process-crash recovery only: it does not provide power-loss durability or protect against arbitrary external writers.
+
+**Validation:** Focused local pytest, targeted compileall and Ruff are pending developer execution. Exact scope and commands are recorded in `docs/history/VALIDATION_LOG.md`.
+
+**Status:** Source committed; focused local validation pending. Not full Batch 06 or packaged production acceptance.
+
+---
+
 ## ADR-097 addendum — interrupted installer final-directory publication reconciliation (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Context:** The installer previously removed newly renamed final package directories when a handled in-process failure occurred, but a process crash after the directory rename and before the atomic registry write could leave an unregistered immutable directory indefinitely.
