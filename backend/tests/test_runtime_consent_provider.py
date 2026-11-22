@@ -1,4 +1,5 @@
 import asyncio
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -218,6 +219,72 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             self.assertRaises(RuntimeConsentCandidateProviderError),
         ):
             provider.resolve_trusted_candidate("llama.cpp-cli", "1.0.0")
+
+    def test_model_compatibility_uses_only_signed_exact_candidate_profiles(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            model_path = root / "model.gguf"
+            architecture = b"llama"
+            key = b"general.architecture"
+            metadata = (
+                struct.pack("<Q", len(key)) + key
+                + struct.pack("<I", 8)
+                + struct.pack("<Q", len(architecture)) + architecture
+            )
+            model_path.write_bytes(b"GGUF" + struct.pack("<IQQ", 3, 0, 1) + metadata)
+            target = ("darwin", "arm64", "metal", "macos-arm64")
+            compatibility = SimpleNamespace(
+                formats=("gguf",),
+                architectures=("llama",),
+                tasks=("text_generation",),
+                capabilities=("model.format.gguf", "model.task.text_generation"),
+            )
+            package = SimpleNamespace(model_compatibility=compatibility)
+            candidate = RuntimeCatalogCandidate(
+                runtime_id="runtime.test",
+                version="1.2.3",
+                target=target,
+                manifest_sequence=7,
+                manifest_sha256="b" * 64,
+                candidate_fingerprint="c" * 64,
+                package=package,
+                dependency_closure=(package,),
+                review_metadata_complete=True,
+            )
+            storage = SimpleNamespace(model_root=root)
+            provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+            with patch.object(
+                provider,
+                "_load_trusted_catalog",
+                return_value=(
+                    object(),
+                    PlatformTarget(*target),
+                    SimpleNamespace(
+                        candidates=(candidate,),
+                        manifest_sequence=7,
+                        manifest_sha256="b" * 64,
+                    ),
+                    storage,
+                ),
+            ):
+                result = asyncio.run(
+                    provider.inspect_model_compatibility(
+                        str(model_path),
+                        task="text_generation",
+                    )
+                )
+
+            self.assertEqual(result["compatibility"], "compatible")
+            self.assertTrue(result["installable"])
+            self.assertEqual(result["candidates"], [{
+                "runtime_id": "runtime.test",
+                "version": "1.2.3",
+                "target": list(target),
+                "manifest_sequence": 7,
+                "manifest_sha256": "b" * 64,
+                "candidate_fingerprint": "c" * 64,
+                "installable": True,
+            }])
 
     def test_install_consumes_fresh_exact_approval_before_invoking_installer(self):
         with tempfile.TemporaryDirectory() as temporary:
