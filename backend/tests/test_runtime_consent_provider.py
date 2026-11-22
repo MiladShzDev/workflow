@@ -239,7 +239,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 tasks=("text_generation",),
                 capabilities=("model.format.gguf", "model.task.text_generation"),
             )
-            package = SimpleNamespace(model_compatibility=compatibility)
+            package = SimpleNamespace(model_compatibility=compatibility, probe_policy=object())
             candidate = RuntimeCatalogCandidate(
                 runtime_id="runtime.test",
                 version="1.2.3",
@@ -285,6 +285,18 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 "candidate_fingerprint": "c" * 64,
                 "installable": True,
             }])
+
+    def test_candidate_is_not_installable_without_probe_policy_for_entire_closure(self):
+        candidate = SimpleNamespace(
+            review_metadata_complete=True,
+            dependency_closure=(SimpleNamespace(probe_policy=None),),
+        )
+        self.assertFalse(RuntimeConsentCandidateProvider._candidate_installable(candidate))
+        candidate_with_policy = SimpleNamespace(
+            review_metadata_complete=True,
+            dependency_closure=(SimpleNamespace(probe_policy=object()),),
+        )
+        self.assertTrue(RuntimeConsentCandidateProvider._candidate_installable(candidate_with_policy))
 
     def test_install_consumes_fresh_exact_approval_before_invoking_installer(self):
         with tempfile.TemporaryDirectory() as temporary:
