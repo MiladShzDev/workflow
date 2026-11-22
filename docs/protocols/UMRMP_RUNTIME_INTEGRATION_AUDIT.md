@@ -92,7 +92,7 @@ The integration gaps in sections 2–3 have now been addressed at source level f
 
 **Remaining facts, not implied by the source change:**
 
-- The checked-in macOS acquisition configuration is still {} and there is no release-supplied signed manifest/profile/artifact in this source baseline. Candidate discovery and acquisition therefore remain fail-closed in the current checkout; no actual download/install has been demonstrated.
+- The checked-in macOS acquisition configuration is still {} and there is no release-supplied signed manifest/profile/artifact in this source baseline. The consent provider additionally requires complete review metadata and a signed probe policy for every dependency package before it marks a candidate installable. Candidate discovery and acquisition therefore remain fail-closed in the current checkout; no actual download/install has been demonstrated.
 - Current metadata inspection remains GGUF-only and the UI requires an explicit model task. Safetensors/ONNX, Ollama/MLX lifecycle unification, video runtime, and inference dispatch to an exact active managed runtime remain open.
 - Backend restart recovery marks non-terminal operations interrupted; it does not resume them.
 - Local Backend/Flutter validation and packaged model-to-generation acceptance are pending. This source correction is not Batch 07/08 acceptance.
