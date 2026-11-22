@@ -1,8 +1,9 @@
-"""Opt-in packaged Batch 06 Runtime activation, probe, rollback and recovery gate.
+"""Opt-in packaged Batch 06 release bootstrap and Runtime acceptance operations.
 
-This command requires a real signed app bundle, provisioned trust/replay inputs,
-and an already-installed signed Runtime candidate. It never installs or downloads
-packages and never changes Native Inference routing (ADR-066).
+Replay provisioning requires a signed app bundle with reviewed public trust
+configuration. Other operations also require an existing replay checkpoint and
+an already-installed signed Runtime candidate. No operation downloads/installs
+packages or changes Native Inference routing (ADR-066).
 """
 from __future__ import annotations
 
