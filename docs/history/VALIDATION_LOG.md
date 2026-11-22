@@ -1,4 +1,4 @@
-## 2026-11-22 — Batch 06 reject symlinked ancestors in Runtime Probe package paths (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — Batch 06 reject symlinked ancestors in Runtime Probe package paths (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 **Gap:** The prior callback hardening rejected symlinks in the entrypoint path relative to package_root, but only checked the final package_root itself for a symlink. Since Registry validation permits nested package_directory values, an ancestor such as runtimes/packages could be a symlink while runtimes/packages/llama-cli was not; resolution could then accept the redirected executable.
 
@@ -12,7 +12,7 @@
 - .venv/bin/python -m compileall -q agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py
 - .venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py
 
-**Status: PENDING.** The assistant did not execute local tests, compileall or Ruff. Static component checks do not eliminate concurrent path-replacement races or general external-writer interference. Windows-native acceptance, release-owned signed probe/trust inputs, packaged Runtime acceptance and real inference remain open. **Batch 06 remains OPEN.**
+**Developer-reported local validation from backend/ on macOS:** pytest: 14 passed, 2 subtests passed in 3.47s; targeted compileall completed without reported errors; targeted Ruff returned All checks passed. Static component checks do not eliminate concurrent path-replacement races or general external-writer interference. Windows-native acceptance, release-owned signed probe/trust inputs, packaged Runtime acceptance and real inference remain open. **Batch 06 remains OPEN.**
 
 ---
 
@@ -1514,3 +1514,12 @@ The activation regression now accounts for four directory-fsync operations acros
 - `.venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py` — **PASS**, `All checks passed!`.
 
 **Evidence boundary:** This is focused callback-module validation on the developer's macOS host. It does not establish resistance to concurrent path-replacement races or external-writer interference, Windows-native acceptance, signed release probe/trust inputs, packaged Runtime acceptance, or real inference. **Batch 06 remains OPEN.**
+
+
+## 2026-11-22 — Batch 06 RuntimeProbePolicy environment constraints (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+RuntimeProbePolicy now independently enforces the signed environment allowlist (HOME, LANG, LC_ALL, PATH, TMPDIR), runner-aligned per-value and aggregate byte limits, strict UTF-8 encodability and NUL rejection. Regressions cover unsupported keys, NUL/invalid UTF-8, oversized values and aggregate overflow.
+
+Source: 62fa5aa1f6364773677489ad81a226ab191f435c, b4b9f10c25fbb56ee6cc677924f22ec9cd879aee. Tests: aebd1bc90b378ed8eb6c4d351db93bc5f78ea6fb, e1f3153faa1253f9efea80f0143d53f4dcd262ed.
+
+Required from backend/: pytest -q tests/test_runtime_probe_callbacks.py; compileall for agent/inference/runtime_probe_callbacks.py and tests/test_runtime_probe_callbacks.py; Ruff on those same files. Status: PENDING. Batch 06 remains OPEN.
