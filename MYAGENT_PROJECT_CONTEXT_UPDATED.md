@@ -1,4 +1,13 @@
-## 2026-11-22 — UMRMP Batch 06: Darwin Runtime Probe resource-limit correction (SOURCE COMMITTED; LOCAL RE-VALIDATION PENDING)
+## 2026-11-22 — UMRMP Batch 06: durable registry publication and ambiguous installer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- POSIX registry replacement now includes parent-directory fsync. If the post-replace sync fails, the registry attempts exact previous-state restoration and reports a stable recovery error if that cannot be confirmed.
+- Installer retains renamed package directories and ownership markers after ambiguous registry recovery so the next explicit install can reconcile safely.
+- Source: `f2b82cf5a144b505cc2ee42e14de586a1a50f6ad`, `a4886e40875a0e5bf81d4880542e33caa28c9d74`; regressions: `919a71760242460eaadb9f94d53fb36560fc82cd`, `a9369f33c17711d78a31d063e9583168a95d6c66`.
+- Focused local pytest, compileall, Ruff and diff-check pending. This is not full filesystem power-loss durability or Batch 06 acceptance.
+
+---
+
+## 2026-11-22 — UMRMP Batch 06: Darwin Runtime Probe resource-limit correction (FOCUSED LOCAL VALIDATION PASS — macOS)
 
 - Developer-reported macOS focused re-validation passed: pytest **12 passed, 5 skipped in 2.56s**, targeted compileall completed without reported errors, and targeted Ruff returned **`All checks passed!`**.
 - Darwin applies the per-process CPU limit but does not attempt RLIMIT_AS; non-Darwin POSIX retains the address-space limit. Lower inherited limits are preserved. The five skipped tests are not PASS evidence; Windows-native Job Object integration still requires a Windows host.
