@@ -1,8 +1,8 @@
-## Batch 06 — durable registry publication and ambiguous installer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Batch 06 — durable registry publication and ambiguous installer commit recovery (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 The managed-runtime registry now fsyncs its application-state root directory after POSIX atomic replacement. If that post-replace directory fsync fails, it compares the visible registry with the exact payload it published and attempts to restore the prior registry bytes atomically (or remove the file when no prior registry existed), then fsyncs the directory again. A failed or state-mismatched restoration raises `runtime_registry_commit_recovery_failed`.
 
-The installer preserves newly published package directories and their ownership markers when it receives that ambiguous-recovery error. A later explicit install reconciles the marker against the registry state that survived. The Windows path is unchanged. Final installer exception classification is in commit `ab29cc14791c073617476d9deff8ee6ff9a9652b`. This does not establish universal power-loss durability, non-cooperating-writer safety, or durability of package-tree contents/renames. Focused local validation is pending; see `docs/history/VALIDATION_LOG.md` and ADR-102.
+The installer preserves newly published package directories and their ownership markers when it receives that ambiguous-recovery error. A later explicit install reconciles the marker against the registry state that survived. The Windows path is unchanged. Final installer exception classification is in commit `ab29cc14791c073617476d9deff8ee6ff9a9652b`. This does not establish universal power-loss durability, non-cooperating-writer safety, or durability of package-tree contents/renames. Developer-reported focused local macOS validation passed: **62 pytest tests + 11 subtests** across installer, registry and activation, with targeted compileall, Ruff and `git diff --check` also passing. This does not establish Windows durability, universal filesystem power-loss guarantees or arbitrary external-writer safety. Exact evidence: `docs/history/VALIDATION_LOG.md`; see ADR-102.
 
 ---
 
@@ -24,19 +24,19 @@ Developer-reported macOS focused validation: **12 passed, 5 skipped in 2.56s** f
 ---
 
 
-## Batch 06 — interrupted installer publication reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Batch 06 — interrupted installer publication reconciliation (FOCUSED LOCAL VALIDATION PASS)
 
 Each newly extracted package directory receives a private package-local ownership marker containing the canonical inactive RuntimeRecord identity before its staging directory is renamed to the immutable final path. On the next explicit install, recovery runs under the installer lifecycle lock followed by the shared runtime transaction lock, scans at most 8,192 direct-child entries, and accepts only regular, single-link marker files up to 4 KiB. An exact registry identity and immutable-field match (ignoring a subsequently changed active flag and installed_at metadata) preserves the package and clears the marker. If no registry identity or path reference exists, the marked directory is an interrupted pre-publication orphan and is removed. Conflicting registry references fail closed without deleting the directory. Unknown/malformed markers, symlinks and unmarked entries are preserved.
 
-Marker cleanup after successful atomic registry publication is best-effort and can be completed by a later explicit install. This is process-crash reconciliation, not a startup sweep or power-loss durability guarantee. It does not protect external writers and does not close the earlier staging-directory/adjacent-marker creation window. Focused local validation is pending; exact commands and source commits are in docs/history/VALIDATION_LOG.md.
+Marker cleanup after successful atomic registry publication is best-effort and can be completed by a later explicit install. This is process-crash reconciliation on the next explicit install, not a startup sweep or power-loss durability guarantee. It does not protect external writers. Developer-reported focused installer/registry/activation validation passed: **92 pytest tests + 15 subtests**, targeted compileall and Ruff; exact commands and source commits are in docs/history/VALIDATION_LOG.md. The separate staging ownership-claim interval is closed by the preclaimed staging recovery described below.
 
 ---
 
-## Batch 06 — ownership-marked abandoned runtime staging recovery (FOCUSED LOCAL VALIDATION PASS)
+## Batch 06 — preclaimed abandoned runtime staging recovery (FOCUSED LOCAL VALIDATION PASS)
 
-The Runtime Manifest v2 installer now writes a private adjacent ownership sidecar immediately after creating each extraction staging directory. At the beginning of a subsequent explicit install, while the non-reentrant installer lifecycle lock is held, it removes only direct-child staging directories with the exact MYAGENT marker in a regular, single-link sidecar. Unmarked directories, malformed/unknown markers, symlinks and unrelated entries are preserved. Normal completion and handled failures remove the operation's staging directory and marker.
+The Runtime Manifest v2 installer allocates a cryptographically unique staging name and creates/fsyncs its exclusive adjacent `.owner` sidecar before creating the staging directory. On the next explicit install, recovery inspects at most 8,192 direct children and removes only an exact marked staging directory or valid marker-only claim. Marker files must be regular, single-link and the exact expected size/content; unknown/unmarked entries, malformed markers, symlinks and unrelated data are preserved. Normal completion and handled failures remove the operation's owned staging directory and marker.
 
-This is deliberately bounded recovery, not a general staging-root cleanup. A crash between temporary-directory creation and sidecar creation leaves an unmarked directory that is preserved. A crash after immutable final-directory rename but before the atomic registry publication is not reconciled by this slice. No startup sweep, active-pointer change, release trust provisioning or inference-routing change is introduced. Developer-reported local validation passed: 87 pytest tests + 15 subtests, targeted compileall and Ruff. Exact commands and source commits are recorded in docs/history/VALIDATION_LOG.md.
+This is deliberately bounded process-crash recovery, not a general staging-root cleanup or power-loss guarantee. Final-directory/registry commit recovery is handled by the separate section above. No startup sweep, active-pointer change, release trust provisioning or inference-routing change is introduced. Developer-reported focused local validation for the preclaimed-staging revision passed: **96 pytest tests + 15 subtests**, targeted compileall and Ruff. Exact commands and source commits are recorded in docs/history/VALIDATION_LOG.md.
 
 ---
 ## Batch 06 — fail-closed runtime recovery snapshot handling (FOCUSED LOCAL VALIDATION PASS)
