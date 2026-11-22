@@ -96,17 +96,28 @@ class RuntimeActivationManager:
                 try:
                     self._restore_pointer(current)
                     self._sync_registry_from_pointer(current)
-                except Exception as rollback_error:
+                except (
+                    RuntimeActivationError,
+                    ManagedRuntimeRegistryError,
+                    OSError,
+                    KeyError,
+                ) as rollback_error:
                     # If pointer restoration cannot be confirmed, do not leave
                     # registry flags advertising a possibly uncommitted runtime.
                     try:
                         self._sync_registry_from_pointer(None)
-                    except Exception:
-                        pass
+                    except (
+                        ManagedRuntimeRegistryError,
+                        OSError,
+                        KeyError,
+                    ) as cleanup_error:
+                        raise RuntimeActivationError(
+                            "runtime_activation_commit_recovery_failed"
+                        ) from cleanup_error
                     raise RuntimeActivationError(
                         "runtime_activation_commit_recovery_failed"
                     ) from rollback_error
-                raise commit_error
+                raise
             try:
                 self._sync_registry(normalized, active=True)
             except Exception as exc:
