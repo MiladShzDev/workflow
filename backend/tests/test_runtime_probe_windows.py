@@ -35,20 +35,26 @@ class WindowsRuntimeProbeTests(unittest.TestCase):
     def test_job_configures_per_process_and_aggregate_memory_limits(self) -> None:
         from agent.inference.runtime_probe_windows import (
             _JOB_OBJECT_LIMIT_JOB_MEMORY,
+            _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
             _JOB_OBJECT_LIMIT_PROCESS_MEMORY,
             _JOB_OBJECT_LIMIT_PROCESS_TIME,
+            WindowsJobProcessRunner,
             _ExtendedLimitInformation,
         )
 
         limits = _ExtendedLimitInformation()
-        limits.BasicLimitInformation.LimitFlags = (
-            _JOB_OBJECT_LIMIT_JOB_MEMORY
-            | _JOB_OBJECT_LIMIT_PROCESS_MEMORY
-            | _JOB_OBJECT_LIMIT_PROCESS_TIME
+        WindowsJobProcessRunner._configure_resource_limits(
+            limits,
+            cpu_limit_seconds=10,
+            max_memory_bytes=512 * 1024 * 1024,
         )
-        limits.BasicLimitInformation.PerProcessUserTimeLimit = 10 * 10_000_000
-        limits.ProcessMemoryLimit = 512 * 1024 * 1024
-        limits.JobMemoryLimit = 512 * 1024 * 1024
+        self.assertEqual(
+            limits.BasicLimitInformation.LimitFlags,
+            _JOB_OBJECT_LIMIT_JOB_MEMORY
+            | _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            | _JOB_OBJECT_LIMIT_PROCESS_MEMORY
+            | _JOB_OBJECT_LIMIT_PROCESS_TIME,
+        )
         self.assertEqual(
             limits.BasicLimitInformation.PerProcessUserTimeLimit,
             100_000_000,
