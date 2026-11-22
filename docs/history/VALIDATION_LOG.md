@@ -1,3 +1,23 @@
+## 2026-11-22 — Batch 06 Runtime Probe per-process CPU and memory ceilings (SOURCE COMMITTED; VALIDATION PENDING)
+
+**Scope:** Add hard per-process CPU-time and memory ceilings to the existing bounded Runtime Probe process runner. POSIX uses RLIMIT_CPU and RLIMIT_AS applied by a trusted bootstrap before execve; Windows uses Job Object per-process CPU-time and committed-memory limits configured before child resume.
+
+**Source commits:**
+- Initial POSIX runner update: 9d785302b4de59f1205eda513ac700a7f2dd2ac4.
+- POSIX bootstrap escaping correction: 47a897effedd4b8f2f3b70f1072181b775e54710.
+- Windows Job Object limits: 2f8b0ff86e6734a63ec6ca9a3b6dc15b63b80f9b.
+- Centralized Windows limit setup: 8ba81aa771edaeb5a1c903d43ec202650e7cc76b.
+- Test commits: 41b09a355c0de783ff8eb0025a3433555722594c, 6b509995187612f5cf44c4ffe22fd8e672af731d, 9cc7f072dbfa229f3f80510b2b7b4eca7a7b15c4, 941daaa8485f74ffcd9b7da1d5326f0baf6d8284, e5908ca46f87b0635ad83a8e6f3a96d8cb8c2f2d.
+
+**Required developer-local validation from backend/:**
+- .venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+- .venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+- .venv/bin/ruff check agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+
+**Status: PENDING.** No pytest, compileall or Ruff PASS is claimed. On macOS, Windows-native integration tests are expected to be skipped and still require a Windows host. The limits are per-process, not aggregate process-tree quotas or an OS sandbox. POSIX RLIMIT_AS and Windows committed-memory limits are not identical metrics. This slice does not close Batch 06 or establish packaged production acceptance.
+
+---
+
 ## 2026-11-22 — Batch 06 signed probe-policy freshness enforcement (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** Removed the policy-object cache from TrustedRuntimeProbePolicyResolver. Each health/capability policy resolution now consults RuntimeConsentCandidateProvider.resolve_trusted_probe_policy; only the provider may reuse its bounded verified-manifest cache while it remains unexpired and its sequence/digest match the installed record. This prevents a derived policy object from bypassing provider expiry/fail-closed checks.
