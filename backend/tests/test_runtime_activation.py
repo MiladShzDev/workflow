@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -219,6 +220,34 @@ class RuntimeActivationManagerTests(unittest.TestCase):
         self.assertEqual(status, "deactivated")
         self.assertFalse((self.runtime_root / "active-runtime.json").exists())
         self.assertFalse(self.registry.get("llama.cpp-cli", "1.0.0", self.target).active)
+
+    @unittest.skipIf(os.name == "nt", "directory fsync is POSIX-specific")
+    def test_deactivation_fsyncs_directory_after_removing_active_pointer(self) -> None:
+        self._activate(self.v1)
+
+        with patch("agent.inference.runtime_activation.os.fsync") as fsync:
+            self.manager._restore_pointer(None)
+
+        fsync.assert_called_once()
+        self.assertFalse(self.manager.pointer_path.exists())
+
+    @unittest.skipIf(os.name == "nt", "directory fsync is POSIX-specific")
+    def test_deactivation_reports_directory_fsync_failure(self) -> None:
+        self._activate(self.v1)
+
+        with (
+            patch(
+                "agent.inference.runtime_activation.os.fsync",
+                side_effect=OSError("simulated directory fsync failure"),
+            ),
+            self.assertRaisesRegex(
+                RuntimeActivationError,
+                "runtime_activation_state_write_failed",
+            ),
+        ):
+            self.manager._restore_pointer(None)
+
+        self.assertFalse(self.manager.pointer_path.exists())
 
     def test_recovery_deactivates_when_backup_json_is_corrupt(self) -> None:
         self._activate(self.v1)
