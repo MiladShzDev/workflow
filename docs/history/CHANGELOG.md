@@ -977,3 +977,7 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Added focused unit regressions for signature failure, activation/rollback safety preconditions, exact restoration and recovery results.
 - Local validation is pending. Production trust/replay inputs, actual Runtime artifacts, Windows-native/package durability, Darwin hard memory isolation and ADR-066 real inference remain open. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_RELEASE_SIGNING.md`.
 - Follow-up: the acceptance command is dispatched by the frozen `packaged_entrypoint.py` and explicitly included in the PyInstaller backend. Release instructions now invoke the app-bundled backend executable with `--batch06-acceptance`, rather than using source-checkout Python. Entry-point tests and local validation are pending.
+## 2026-11-22 — Windows Runtime Probe aggregate memory cap
+
+- Windows Job Objects now enforce both the existing 512 MiB per-process memory limit and a 512 MiB aggregate committed-memory limit across the supervised job/process tree.
+- Added structural regressions for both limit flags and values. Local validation and Windows-native acceptance are pending; Darwin memory isolation remains unresolved. Batch 06 remains OPEN. See ADR-105 and `docs/history/VALIDATION_LOG.md`.
