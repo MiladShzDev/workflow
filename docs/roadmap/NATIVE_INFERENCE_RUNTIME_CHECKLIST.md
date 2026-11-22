@@ -1,3 +1,14 @@
+### Batch 06 progress — Runtime Probe timeout boundary (2026-11-22)
+
+- [x] Normalize direct runner timeout values defensively; reject NaN/infinity and float-conversion overflow/value failures with `RuntimeProbeExecutionError`.
+- [x] Developer-reported focused macOS pytest: 14 passed, 5 skipped, 4 subtests passed; targeted compileall and Ruff passed.
+- [ ] Windows-native Job Object acceptance remains pending; skipped tests are not acceptance evidence.
+- [ ] Signed release probe policy/trust provisioning, real Runtime binaries, packaged lifecycle and actual inference acceptance remain open.
+
+Exact commands and evidence: `docs/history/VALIDATION_LOG.md`. Batch 06 remains OPEN.
+
+---
+
 ## 2026-11-22 — Signed Runtime Probe argument policy validation
 
 - [x] Callback tests after policy-boundary validation: **18 passed, 11 subtests passed in 3.36s** (developer-reported).
