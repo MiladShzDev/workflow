@@ -39,12 +39,12 @@ Source commits and exact validation commands: `docs/history/CHANGELOG.md` and `d
 
 ## 2026-11-21 — Batch 06 bounded probe runner implementation (FOCUSED LOCAL VALIDATION PASS)
 
-- [x] Added a POSIX-only shell-free process runner for future release-owned runtime probe callbacks. It enforces package-root executable containment, explicit environment allowlisting, bounded arguments, a 30-second timeout ceiling, 64 KiB per-stream output caps while streaming, and at most two concurrent probes; timeout/output overflow triggers process-group termination.
-- [x] Added focused regression tests for successful execution, nonzero exit evidence, timeout, output overflow, path/symlink rejection, invalid argument/environment policy, timeout bounds and concurrency exhaustion.
-- [x] Focused local validation reported 2026-11-21: pytest 9 passed in 1.75s; targeted compileall completed; targeted Ruff All checks passed. This marks only the runner slice validated.
+- [x] Added shell-free bounded POSIX probe execution with package-root executable containment, explicit environment allowlisting, bounded arguments, 30-second timeout ceiling, 64 KiB per-stream output caps, and at most two concurrent probes.
+- [x] POSIX runner terminates the process group on timeout/output overflow and now also when the primary probe exits, preventing descendants holding inherited pipe handles from converting a successful exit into a timeout.
+- [x] Added Windows Job Object process-tree supervision: create suspended, assign before resume, kill-on-close, bounded output/timeout, and cleanup of descendants after primary exit. CPU and memory limits are per-process, not aggregate Job quotas.
+- [x] Focused POSIX primary-exit regression added; local rerun pending. Windows-native Job Object integration tests still require a Windows host.
 - [ ] Integrate reviewed, artifact-specific health/capability command policies with activation without inventing llama.cpp flags or capability mappings.
-- [ ] Implement equivalent Windows process-tree supervision before enabling this runner for Windows targets.
-- [ ] Preserve the distinction between process supervision and sandboxing; OS-level CPU/memory isolation remains a separate security requirement.
+- [ ] Assess and specify any required aggregate process-tree quotas or OS sandbox separately; process supervision alone is not a sandbox.
 
 Source commits and exact validation commands: `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
 
