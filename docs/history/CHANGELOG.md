@@ -954,3 +954,10 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - The first developer-reported run was 1 passed / 3 failed and Ruff reported 3 findings. Corrected local rerun is pending; no PASS is claimed. Batch 06 remains OPEN.
 
 - Follow-up test assertion now expects the canonicalized app-state path: `59942b4068661a7cb7804b2ab69a6379ac06566a`. Local rerun remains pending.
+
+
+### 2026-11-22 — Batch 06 missing-state fixture isolation
+
+- Developer's second local run: preflight tests 3 passed / 1 failed; compileall and diff-check had no reported errors; Ruff reported all checks passed.
+- Remaining failure was a stale invalid-config fixture in the missing-app-state test. Updated it to mock successful config parsing so the test exercises only the missing-state boundary.
+- Test commit: `f78931e750ddf7f723b63acf6fac3ab6f9d22367`. Corrected local rerun remains pending; no PASS is claimed.
