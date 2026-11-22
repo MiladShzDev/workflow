@@ -1,3 +1,18 @@
+## 2026-11-21 — Batch 06 preclaimed runtime staging ownership recovery (LOCAL VALIDATION PENDING)
+
+**Scope:** The installer now creates and fsyncs an exclusive adjacent ownership sidecar before creating each unique private staging directory. On the next explicit install, bounded recovery removes either a valid marked directory or a valid marker-only claim left by interruption before directory creation. Unknown, malformed, symlinked, multiply-linked and unmarked entries remain preserved. Added regressions for simulated interruption before mkdir and ordinary mkdir failure cleanup.
+
+**Source commits:** installer `edace0563a3da18e56b4e6fb27e9b8b30bc4400e`; tests `0e46cb98439512c8e485aec98ff96ae139e71fdb`, newline assertion correction `f390d3a756bf43a77c5bb13a44897405ee980cce`.
+
+**Required developer-local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_manifest_v2_installer.py tests/test_runtime_file_lock.py tests/test_runtime_registry.py tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_consent_provider.py tests/test_runtime_activation_api.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py`
+- `.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py`
+
+**Status: PENDING developer-local execution.** No PASS is claimed for this new revision. This closes only the prior staging-directory/sidecar process-crash interval in source; Batch 06 and packaged production acceptance remain incomplete.
+
+---
+
 ## 2026-11-21 — Batch 06 installer publication reconciliation (FOCUSED LOCAL VALIDATION PASS)
 
 Developer-reported local validation against the corrected source, including test-only Ruff correction commit `e0364bebad5917fddfccadc8ce0011773cda5eb4`:
