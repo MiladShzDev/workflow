@@ -258,13 +258,7 @@ def provision_replay_checkpoint(
         state = store.load()
     except RuntimeBatch06AcceptanceError:
         raise
-    except (
-        OSError,
-        RuntimeBatch06PreflightError,
-        RuntimeError,
-        TypeError,
-        ValueError,
-    ) as exc:
+    except (OSError, RuntimeError, TypeError, ValueError) as exc:
         raise RuntimeBatch06AcceptanceError(
             "runtime_acceptance_replay_checkpoint_provision_failed"
         ) from exc
@@ -399,14 +393,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 result = verify_fresh_process_recovery(controller)
             result["release_policy_preflight"] = preflight["status"]
-    except (
-        OSError,
-        RuntimeBatch06AcceptanceError,
-        RuntimeBatch06PreflightError,
-        TypeError,
-        ValueError,
-        RuntimeError,
-    ) as exc:
+    except (OSError, RuntimeError, TypeError, ValueError) as exc:
         print(f"runtime Batch 06 acceptance rejected: {exc}", file=sys.stderr)
         return 2
 
