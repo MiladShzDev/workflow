@@ -103,3 +103,38 @@ Focused local validation is pending. Exact commands are recorded in `docs/histor
 
 
 **Evidence boundary clarification:** `release_policy_inputs_verified` means only that the packaged config parses, the existing replay state loads, the currently fetched manifest verifies against that state, compatible candidates resolve for the detected host, and their dependency-closure probe policies/review metadata are present. This command does **not** verify the app bundle's code signature, download or hash the Runtime archive bytes, execute the signed probes, install/activate/rollback a package, or test inference. Those remain independent release acceptance steps. `Contents` and `Resources` symlinks are rejected. Local tests for this command are still pending.
+
+## Batch 06 packaged app-signature verification
+
+`scripts.runtime_batch06_preflight` now invokes `/usr/bin/codesign --verify --deep --strict --verbose=2` against the canonical macOS app bundle before reading release configuration. A successful result proves sealed-code signature integrity only; it does not establish an approved Team ID or notarization.
+
+## Batch 06 packaged activation / rollback / recovery exercise
+
+After a real signed app bundle, production public trust config, existing replay checkpoint, signed manifest and actual Runtime dependency closure have been provisioned, run the opt-in exercise from `backend/`:
+
+```sh
+python -m scripts.runtime_batch06_acceptance \
+  --operation activate-rollback \
+  --app-bundle '/absolute/path/to/MyAgent.app' \
+  --app-state-root '/absolute/path/to/application-state' \
+  --app-version '<exact bundled app version>' \
+  --runtime-id 'llama.cpp-cli' \
+  --version '<different installed signed candidate version>'
+```
+
+This operation first verifies signed release inputs, then uses the actual release-owned candidate and signed probe-policy path to activate the exact already-installed candidate. The activation transaction executes health and capability probes for the complete dependency closure. It requires a distinct current Last-Known-Good runtime and valid rollback snapshot before mutation, then rolls back and verifies restoration of the exact prior active identity. It never downloads or installs packages and never changes ADR-066 Native Inference routing. It refuses to run when there is no prior rollback target.
+
+After closing and relaunching the packaged app (or after a controlled process-interruption test), run a separate fresh process for recovery verification:
+
+```sh
+python -m scripts.runtime_batch06_acceptance \
+  --operation recover \
+  --app-bundle '/absolute/path/to/MyAgent.app' \
+  --app-state-root '/absolute/path/to/application-state' \
+  --app-version '<exact bundled app version>' \
+  --runtime-id 'llama.cpp-cli'
+```
+
+The second command invokes the same durable recovery manager used by Backend startup. A fresh process is required for process-restart evidence; this command does not itself simulate power loss or forcibly terminate the packaged app. Record package build, OS version, commands, outputs, active identities and process lifecycle in the Validation Log. These commands require real release inputs and installed signed binaries; mocked unit tests are not packaged acceptance.
+
+The harness does not prove Windows-native behavior, Darwin hard memory isolation, filesystem power-loss durability, notarization/Team ID policy, or real model inference. ADR-066 bundled-engine readiness remains independent. Batch 06 remains OPEN until each target-specific gate has actual evidence.
