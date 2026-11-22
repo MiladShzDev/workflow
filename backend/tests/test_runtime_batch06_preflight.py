@@ -154,9 +154,18 @@ class RuntimeBatch06PreflightTests(unittest.TestCase):
             )
 
     def test_missing_app_state_root_fails_before_replay_access(self):
-        with self.assertRaisesRegex(
-            RuntimeBatch06PreflightError,
-            "runtime_release_app_state_root_unavailable",
+        # Supply a syntactically valid release config so this regression reaches
+        # the app-state boundary instead of failing at config parsing.
+        self.config_path.write_text("{}", encoding="utf-8")
+        with (
+            patch(
+                "scripts.runtime_batch06_preflight.RuntimeAcquisitionConfig.from_mapping",
+                return_value=SimpleNamespace(),
+            ),
+            self.assertRaisesRegex(
+                RuntimeBatch06PreflightError,
+                "runtime_release_app_state_root_unavailable",
+            ),
         ):
             verify_runtime_batch06_preflight(
                 app_bundle=self.bundle,
