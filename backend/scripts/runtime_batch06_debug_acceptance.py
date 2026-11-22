@@ -385,7 +385,7 @@ def recover_in_fresh_process(
             "runtime_debug_recovery_result_invalid"
         )
     return {
-        "status": "debug_runtime_fresh_process_recovery_verified",
+        "status": "debug_runtime_controller_recovery_verified",
         "trust_domain": config.trust_store.trust_domain,
         "recovery_result": result,
         "active_runtime": status.get("active_runtime"),
@@ -444,12 +444,19 @@ def main(argv: list[str] | None = None) -> int:
                     version=args.version,
                 )
                 result["trust_domain"] = config.trust_store.trust_domain
-                result["fresh_process_recovery"] = verify_fresh_process_recovery(
+                fresh_recovery = verify_fresh_process_recovery(
                     config_path=args.config,
                     app_state_root=args.app_state_root,
                     app_version=args.app_version,
                     runtime_id=args.runtime_id,
                 )
+                if fresh_recovery.get("active_runtime") != result.get(
+                    "restored_active_runtime"
+                ):
+                    raise RuntimeBatch06DebugAcceptanceError(
+                        "runtime_debug_fresh_backend_active_identity_mismatch"
+                    )
+                result["fresh_process_recovery"] = fresh_recovery
     except (OSError, RuntimeError, TypeError, ValueError) as exc:
         print(f"runtime Batch 06 Debug acceptance rejected: {exc}", file=sys.stderr)
         return 2
