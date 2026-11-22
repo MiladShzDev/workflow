@@ -1,3 +1,9 @@
+## Batch 06 progress — Runtime Probe timeout validation (2026-11-22)
+
+The runner's direct timeout boundary now rejects non-finite and unrepresentable timeout values using its stable execution error, and uses the normalized finite value consistently for platform dispatch and timeout calculations. Developer-reported focused macOS validation passed: 14 tests, 5 skipped, 4 subtests; targeted compileall and Ruff passed. This is not Windows-native acceptance or production Runtime acceptance. Batch 06 remains OPEN. Exact commands and evidence: [Validation Log](history/VALIDATION_LOG.md).
+
+---
+
 ## 2026-11-22 — Batch 06 signed Probe argument policy validation (PARTIAL PASS; Ruff rerun pending)
 
 Developer-reported callback tests passed (**18 passed, 11 subtests passed in 3.36s**) and targeted compileall completed without reported errors. Ruff found one test import-order issue, fixed in commit `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`; final Ruff confirmation is pending. This is focused macOS evidence only. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
