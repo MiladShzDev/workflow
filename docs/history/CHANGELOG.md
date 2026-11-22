@@ -1,3 +1,8 @@
+## 2026-11-22 — Fix malformed Registry synchronization regression fixture
+
+- Replaced accidentally committed literal newline escapes in the Registry dependency-closure test with actual Python source newlines.
+- No production code changed. Combined Registry/Activation pytest, compileall and Ruff validation are pending developer rerun; see docs/history/VALIDATION_LOG.md.
+
 ## 2026-11-22 — Batch 06: atomic activation-closure Registry synchronization (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added `ManagedRuntimeRegistry.synchronize_active` to validate exact installed records and publish all affected active flags with one atomic inventory replacement.
