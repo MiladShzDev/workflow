@@ -1,8 +1,8 @@
-## 2026-11-21 — Batch 06: recover ambiguous active-pointer commit failures (FINAL RE-RUN REQUIRED)
+## 2026-11-21 — Batch 06: recover ambiguous active-pointer commit failures (FOCUSED LOCAL VALIDATION PASS)
 
 - Activation restores the pre-activation pointer and reconciles registry flags when pointer publication reports an error after a possible atomic replace; failed recovery clears active flags best-effort and reports `runtime_activation_commit_recovery_failed`.
-- Developer rerun against source commit `a60ad280b6f62c8a2033361d97f4069b767bc085`: focused pytest **46 passed + 4 subtests**; targeted compileall completed; Ruff found one F841 unused exception binding. Source-only lint correction committed as `0ee94f2b152a935e28776f727cbe1bab5044a1d4`. Re-run all three commands against that latest source is required; no final lint PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
-- This closes one ambiguous commit/error-reporting window only. It does not claim general power-loss durability, external-writer safety, Windows-native acceptance or completion of Batch 06.
+- Final developer-local rerun against source commit `0ee94f2b152a935e28776f727cbe1bab5044a1d4`: focused pytest **46 passed, 4 subtests passed in 0.67s**; targeted compileall completed without reported errors; targeted Ruff **`All checks passed!`**. Exact commands and evidence: `docs/history/VALIDATION_LOG.md`.
+- This is a focused macOS automated-validation PASS only. It does not claim general power-loss durability, external-writer safety, Windows-native acceptance, packaged production acceptance or completion of Batch 06.
 
 ---
 ## 2026-11-21 — Batch 06: persist active-pointer deactivation (FOCUSED LOCAL VALIDATION PASS)
