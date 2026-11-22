@@ -1,0 +1,81 @@
+# UMRMP Runtime Inventory & Product Integration Audit
+
+**Audit baseline:** `main` at `114159f33042710e9966abd746713985dc973403`  
+**UI handoff source commit:** `784647b2324ccc4cb100edc8685a6cb41d51385f`  
+**Status:** Inventory and gap analysis recorded; end-to-end model/runtime integration remains OPEN.
+
+This document records the runtime and engine paths that exist in source. A source catalog entry, bundled-engine manifest row, model inventory entry, or adapter identifier is not evidence that a runtime package is installed, trusted, healthy, or usable for every model.
+
+## 1. Runtime / engine inventory
+
+| Runtime or engine path | Stable identity / source | Current ownership and evidence | UMRMP lifecycle status |
+|---|---|---|---|
+| Managed llama.cpp CLI | `llama.cpp-cli` | The official runtime source catalog contains only this managed candidate. The signed v2 consent provider resolves host-targeted candidates; the v2 downloader/installer and activation controller exist. | The only current primary managed-runtime vertical. Acquisition still depends on externally provisioned signed release configuration and existing replay state. |
+| Bundled llama.cpp | Bundled engine ID `llama.cpp`; managed adapter ID `llama.cpp-cli` | The app-bundle verifier and GGUF inference path use the bundled executable. This is a distinct trust/activation boundary from the managed active-runtime pointer. | Not automatically interchangeable with managed Runtime activation. Existing GGUF inference remains on the bundled-engine path. |
+| Ollama | Local loopback Ollama daemon | MyAgent discovers models, pulls models through the already-running daemon, and sends inference requests to it. The daemon itself is not installed or updated by UMRMP. | External runtime/service integration only; no UMRMP download, registry, activation, health-probe or rollback lifecycle. |
+| MLX-Gen | Adapter ID `mlxgen_mlx`; pinned `0.38.0` | Dedicated Apple-Silicon image-generation adapter resolves `<runtime_root>/mlx-gen/bin/mlxgen`, checks version/model capability and executes the public CLI. Image Provider registration is separately typed. | Not registered in the UMRMP trusted runtime catalog or Managed Runtime Registry; install/provisioning and activation remain a separate image-runtime path. |
+| whisper.cpp | Bundled engine manifest ID `whisper.cpp` | Present in the bundled-engine manifest and macOS engine build candidate documentation. The current manifest records `not_packaged`, with signature/digest/smoke evidence false. | Not a packaged/verified runtime and not connected to UMRMP acquisition/activation. |
+| ONNX Runtime | Bundled engine manifest ID `ONNX Runtime` | Manifest row exists, but records `not_packaged`; current build-candidate script does not build it. | Not packaged/verified and not connected to UMRMP. |
+| MLC LLM | Bundled engine manifest ID `MLC LLM` | Manifest row exists, but records `not_packaged`; current build-candidate script does not build it. | Not packaged/verified and not connected to UMRMP. |
+| Video generation | No accepted runtime identity found in current integration paths | Video task labels/catalog metadata exist, but the chat capability contract identifies video adapters as unsupported/not implemented. | No current runtime to install or activate. |
+
+### Important identity distinction
+
+`llama.cpp` bundled in the signed application, `llama.cpp-cli` in the managed Runtime Registry, the external Ollama daemon, and `mlxgen_mlx` are separate runtime ownership/inference paths. They must not be merged by renaming IDs or by pointing one lifecycle at another's executable. UMRMP should manage each compatible runtime through adapter-owned lifecycle hooks while preserving its trust boundary.
+
+## 2. Model inspection and compatibility boundary
+
+Current source facts:
+
+- `ModelRuntimeInspector` uses the approved-root `ModelInspector` and bounded GGUF metadata parser.
+- GGUF architecture is read from `general.architecture`; the task is an explicit caller input and is not inferred from filename/model name.
+- Safetensors and ONNX metadata are not currently parsed by this inspector. They return unsupported-format rather than a compatibility claim.
+- `RuntimeCompatibilityResolver` performs exact host target (OS/CPU/backend/ABI), format, architecture, task and capability comparisons against injected `RuntimeCapabilityProfile` values.
+- Runtime profiles are declarative input from a trusted owner; the resolver itself does not source profiles from the signed Runtime Catalog, inspect installation state, select versions, or prove executable health.
+- The inspector/resolver are not currently wired into a model-download completion API, Downloaded Models UI, runtime candidate review, or Provider routing.
+
+Consequently, the current product cannot truthfully claim automatic model-specific Runtime selection after arbitrary model download. GGUF has a bounded inspection primitive, but the complete model → profile → signed candidate chain is missing. MLX image packages use their own capability probe; this is not yet a general UMRMP model-inspection adapter.
+
+## 3. Lifecycle gap matrix
+
+| Lifecycle stage | Current source state | Remaining integration work |
+|---|---|---|
+| Runtime inventory | Several independent inventories exist: managed registry, bundled-engine manifest, Ollama daemon discovery, MLX image runtime/provider inventory. | Define one read-only aggregated view that preserves each ownership/trust domain and does not mark discovery as installed/ready. |
+| Model detection | GGUF inspector exists; MLX-Gen has a model capability probe; other formats are incomplete. | Add bounded format-specific inspectors for Safetensors/Diffusers, ONNX and any other actually supported model package. Require explicit task or trusted task metadata. |
+| Compatibility resolution | Exact resolver exists but consumes injected profiles and is not wired to downloaded-model lifecycle. | Provide adapter-owned profiles from trusted catalog metadata and live host capability evidence; return structured compatible/unsupported states. |
+| Trusted catalog | Signed v2 catalog/provider exists; official source discovery catalog contains only `llama.cpp-cli`. | Add signed package definitions for every runtime that is actually distributable and supported. Official release discovery alone must remain non-installable. |
+| Consent | Authenticated review/decision API and candidate-bound Desktop consent UI exist. Approval revalidates candidate and enters the provider install path. | Bind the user-facing review to the model compatibility decision as well as exact signed runtime candidate; keep update approval separate. |
+| Download/install | V2 downloader/installer implements bounded resumable download, digest checks, dependency closure and inactive registry publication. | Complete release-owned trust configuration, replay provisioning, real artifacts, dependency packages and per-runtime installer/entrypoint contracts. |
+| Registry | Managed Runtime Registry supports immutable installed records and dependency closures. Other runtime families are outside it. | Add adapter-owned registration mappings without coercing bundled/Ollama/image runtimes into false managed records. |
+| Activation/health/rollback | Managed activation controller, pointer, probes and rollback exist; current composition/debug primary is `llama.cpp-cli`. | Add reviewed probe policies and exact lifecycle adapters for every managed runtime. Preserve bundled-engine precedence and separate Ollama daemon semantics. |
+| Inference wiring | GGUF bundled engine, Ollama and MLX-Gen use separate inference paths. | Resolve model assignment to the exact active adapter/runtime identity; never infer that one runtime can execute another model family. |
+| UI flow | Local AI Setup now has a dedicated Runtime Management destination and post-download handoff guidance. | Replace guidance-only handoff with a model-specific compatibility result, install CTA for an exact trusted candidate, operation progress/cancel/retry, and return-to-model-ready state. |
+| Operation lifecycle/recovery | Install operation status exists, but the current contract describes in-process operation state rather than durable cross-restart journal recovery. | Complete Batch 07 persistent journal, cancellation, duplicate prevention, restart recovery and owned staging cleanup. |
+| End-to-end acceptance | Real standalone MLX-Gen generation and bundled GGUF inference have separate evidence; they do not prove UMRMP lifecycle integration. | Batch 08 text/image/video (only where supported), shared-runtime, update, recovery and real inference acceptance. |
+
+## 4. Current release gates (must not be bypassed)
+
+- The checked-in macOS `runtime-acquisition-config.json` is intentionally `{}`. It does not provide production trust roots, an approved manifest endpoint or an allowlisted artifact host.
+- The consent provider requires the signed application version, a valid release-owned trust configuration and an already-existing canonical replay checkpoint. It must not provision replay state during ordinary startup or review.
+- Candidate discovery and installation must fail closed when these inputs are unavailable.
+- A source-discovery result or upstream release asset digest is not a signed MyAgent runtime package.
+- Batch 06 remains OPEN pending real signed artifacts, probes, activation, exact rollback and fresh-process recovery.
+- Batch 07 persistent operation recovery and Batch 08 model/inference integration remain OPEN.
+- ADR-104 macOS hard per-process memory isolation remains a Production security/release blocker; ADR-105 Windows-native Job Object acceptance remains separate.
+
+## 5. Desktop change in this commit series
+
+Local AI Setup exposes **Runtime Management** as a first-class navigation destination. After a verified standalone GGUF artifact download, completed GGUF/MLX image package download, or local model import, Desktop opens that destination with family-specific guidance. The screen reuses the existing UMRMP consent, installed-runtime, activation and rollback controls.
+
+This improves discoverability and handoff only. It does not claim that model-specific compatibility has been resolved, and it does not enable an unsafe or unsigned install. Candidate review is not proof that a candidate can execute the just-downloaded model.
+
+## 6. Recommended implementation order
+
+1. Complete release-owned trust/replay/artifact provisioning and real Batch 05/06 acceptance for the existing managed `llama.cpp-cli` vertical.
+2. Add the model-inspection API and trusted adapter-profile provider; first close the existing GGUF → llama.cpp path without changing bundled-engine inference.
+3. Add typed UMRMP lifecycle adapters for the existing Ollama and MLX-Gen paths while preserving their distinct external/bundled trust boundaries.
+4. Expand signed catalog, dependency closure and health/capability policies for whisper.cpp, ONNX Runtime and MLC LLM only after their actual distributable artifacts and smoke tests exist.
+5. Complete Batch 07 durable operations and Batch 08 Provider/inference/UI end-to-end acceptance.
+6. Add Safetensors/ONNX/Diffusers inspectors and video runtime integration only when their format/task/runtime contracts and real artifacts are available.
+
+No runtime is considered managed-ready solely because it appears in this inventory.
