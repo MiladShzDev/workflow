@@ -218,7 +218,8 @@ class RuntimeConsentApiTests(unittest.TestCase):
                 "explicit_update_approval": True,
             },
         )
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(response.json()["status"], "installing")
         self.assertTrue(response.json()["explicit_update_approval"])
         self.assertEqual(response.json()["installed_version"], "1.2.3")
 
