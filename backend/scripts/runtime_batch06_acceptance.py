@@ -8,12 +8,17 @@ packages or changes Native Inference routing (ADR-066).
 from __future__ import annotations
 
 import argparse
+import asyncio
+import hashlib
 import json
 import os
 from pathlib import Path
 import sys
 from typing import Any
 
+from agent.inference.bundled_runtime import BundledRuntimeVerifier, EXE
+from agent.inference.gguf_inference import GGUFInferenceService
+from agent.inference.runtime import RuntimeRegistry
 from agent.inference.runtime_activation_composition import (
     build_runtime_activation_controller,
 )
@@ -148,6 +153,84 @@ def verify_fresh_process_recovery(controller: Any) -> dict[str, object]:
     }
 
 
+def run_bundled_inference_smoke(
+    *,
+    app_bundle: Path,
+    model_path: Path,
+    prompt: str,
+    max_tokens: int = 16,
+    threads: int = 4,
+    gpu_layers: int = 0,
+    context_size: int = 4096,
+) -> dict[str, object]:
+    """Verify the ADR-066 bundled engine and require a real non-empty GGUF response."""
+    try:
+        canonical_bundle = app_bundle.resolve(strict=True)
+        _verify_app_bundle_code_signature(canonical_bundle)
+        executable = canonical_bundle / EXE
+        registry = RuntimeRegistry(executable)
+        verification = BundledRuntimeVerifier(
+            canonical_bundle,
+            registry.executable_path,
+        ).verify()
+    except (OSError, RuntimeError, TypeError, ValueError) as exc:
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_bundled_inference_verification_failed"
+        ) from exc
+    if (
+        not verification.verified
+        or not verification.signature_verified
+        or not verification.artifact_digest_verified
+        or not verification.architecture_verified
+        or not verification.executable_is_bundled
+        or registry.executable_path is None
+    ):
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_bundled_inference_runtime_unverified"
+        )
+
+    try:
+        generation = asyncio.run(
+            GGUFInferenceService(registry).generate(
+                model_path=str(model_path),
+                prompt=prompt,
+                max_tokens=max_tokens,
+                threads=threads,
+                gpu_layers=gpu_layers,
+                context_size=context_size,
+            )
+        )
+    except Exception as exc:
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_real_model_inference_failed"
+        ) from exc
+    response = generation.get("response") if isinstance(generation, dict) else None
+    if (
+        not isinstance(generation, dict)
+        or generation.get("status") != "completed"
+        or not isinstance(response, str)
+        or not response.strip()
+    ):
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_real_model_response_empty"
+        )
+    encoded_response = response.encode("utf-8", errors="strict")
+    return {
+        "status": "adr_066_real_model_inference_verified",
+        "runtime_id": generation.get("runtime_id"),
+        "model_id": generation.get("model_id"),
+        "model_size_bytes": generation.get("model_size_bytes"),
+        "response_characters": len(response),
+        "response_sha256": hashlib.sha256(encoded_response).hexdigest(),
+        "bundle_signature_verified": verification.signature_verified,
+        "artifact_digest_verified": verification.artifact_digest_verified,
+        "architecture_verified": verification.architecture_verified,
+        "executable_is_bundled": verification.executable_is_bundled,
+        "runtime_acquisition_enabled": False,
+        "native_inference_routing_changed": False,
+    }
+
+
 def provision_replay_checkpoint(
     *,
     app_bundle: Path,
@@ -239,7 +322,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--operation",
-        choices=("provision-replay", "activate-rollback", "recover"),
+        choices=("provision-replay", "activate-rollback", "recover", "inference-smoke"),
         required=True,
     )
     parser.add_argument("--app-bundle", type=Path, required=True)
@@ -247,6 +330,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--app-version")
     parser.add_argument("--runtime-id", default="llama.cpp-cli")
     parser.add_argument("--version")
+    parser.add_argument("--model-path", type=Path)
+    parser.add_argument("--prompt")
+    parser.add_argument("--max-tokens", type=int, default=16)
+    parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--gpu-layers", type=int, default=0)
+    parser.add_argument("--context-size", type=int, default=4096)
     parser.add_argument("--confirm-provision-replay", action="store_true")
     args = parser.parse_args(argv)
 
@@ -259,6 +348,20 @@ def main(argv: list[str] | None = None) -> int:
             result = provision_replay_checkpoint(
                 app_bundle=args.app_bundle,
                 app_state_root=args.app_state_root,
+            )
+        elif args.operation == "inference-smoke":
+            if args.model_path is None or not isinstance(args.prompt, str) or not args.prompt.strip():
+                raise RuntimeBatch06AcceptanceError(
+                    "runtime_acceptance_model_path_and_prompt_required"
+                )
+            result = run_bundled_inference_smoke(
+                app_bundle=args.app_bundle,
+                model_path=args.model_path,
+                prompt=args.prompt,
+                max_tokens=args.max_tokens,
+                threads=args.threads,
+                gpu_layers=args.gpu_layers,
+                context_size=args.context_size,
             )
         else:
             if not isinstance(args.app_version, str) or not args.app_version.strip():
