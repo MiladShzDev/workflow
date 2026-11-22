@@ -1893,3 +1893,22 @@ All new source and regression changes remain **LOCAL VALIDATION PENDING**. Do no
   flutter analyze --no-fatal-infos lib/screens/native_inference_screen.dart
   ```
 - The assistant environment has no checked-out project workspace or local Flutter SDK, so these commands have **not** been executed here. No PASS is claimed. Model-specific Inspector → Resolver → trusted install → activation → inference integration remains open.
+
+## 2026-11-22 — UMRMP Batch 07/08 Integration (SOURCE COMMITTED; VALIDATION NOT RUN)
+
+Source changes and focused regression tests were committed directly to main. This environment did not execute local Backend or Flutter validation; no PASS is claimed.
+
+Required Backend commands (run from backend/):
+
+    .venv/bin/pytest -q tests/test_runtime_install_operations.py tests/test_runtime_consent_api.py tests/test_runtime_consent_provider.py tests/test_native_inference_api.py tests/test_runtime_manifest_contract.py tests/test_runtime_catalog.py tests/test_prepare_runtime_manifest_v2.py
+    .venv/bin/python -m compileall -q api/runtime_consent.py api/native_inference.py agent/inference/runtime_install_operations.py agent/inference/runtime_consent_provider.py agent/inference/runtime_manifest_contract.py agent/inference/runtime_catalog.py scripts/prepare_runtime_manifest_v2.py tests/test_runtime_install_operations.py tests/test_runtime_consent_api.py tests/test_runtime_consent_provider.py tests/test_native_inference_api.py tests/test_runtime_manifest_contract.py tests/test_runtime_catalog.py tests/test_prepare_runtime_manifest_v2.py
+    .venv/bin/ruff check api/runtime_consent.py api/native_inference.py agent/inference/runtime_install_operations.py agent/inference/runtime_consent_provider.py agent/inference/runtime_manifest_contract.py agent/inference/runtime_catalog.py scripts/prepare_runtime_manifest_v2.py tests/test_runtime_install_operations.py tests/test_runtime_consent_api.py tests/test_runtime_consent_provider.py tests/test_native_inference_api.py tests/test_runtime_manifest_contract.py tests/test_runtime_catalog.py tests/test_prepare_runtime_manifest_v2.py
+    git diff --check
+
+Required Desktop commands (run from desktop/):
+
+    flutter test test/native_inference_service_test.dart
+    dart format --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
+    flutter analyze --no-fatal-infos lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart
+
+After execution, record exact outputs and update this entry. Packaged signed-artifact install, activation/rollback and real inference remain separate acceptance gates.
