@@ -31,6 +31,7 @@ _PROC_THREAD_ATTRIBUTE_HANDLE_LIST = 0x00020002
 _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
 _JOB_OBJECT_LIMIT_PROCESS_TIME = 0x00000002
 _JOB_OBJECT_LIMIT_PROCESS_MEMORY = 0x00000100
+_JOB_OBJECT_LIMIT_JOB_MEMORY = 0x00000200
 _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
 _GENERIC_READ = 0x80000000
 _FILE_SHARE_READ = 0x00000001
@@ -439,8 +440,10 @@ class WindowsJobProcessRunner:
             _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
             | _JOB_OBJECT_LIMIT_PROCESS_TIME
             | _JOB_OBJECT_LIMIT_PROCESS_MEMORY
+            | _JOB_OBJECT_LIMIT_JOB_MEMORY
         )
         limits.ProcessMemoryLimit = max_memory_bytes
+        limits.JobMemoryLimit = max_memory_bytes
 
     @staticmethod
     def _configure_api(kernel32: Any) -> None:
