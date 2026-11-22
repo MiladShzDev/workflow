@@ -1,3 +1,14 @@
+## 2026-11-22 — Correct Darwin Runtime Probe resource-limit handling (SOURCE COMMITTED; LOCAL RE-VALIDATION PENDING)
+
+- Developer-reported focused run exposed five pytest failures because macOS rejects the attempted RLIMIT_AS update in the bootstrap; the failed bootstrap prevented probes from reaching their entrypoints, cascading into exit-code, timeout and output-cap failures.
+- Updated the POSIX bootstrap to apply the CPU limit on Darwin but apply RLIMIT_AS only on non-Darwin POSIX platforms. Lower inherited soft/hard limits are preserved.
+- Updated the POSIX regression to assert CPU inheritance on all POSIX systems and address-space inheritance only where that mechanism is supported. Removed the Ruff-reported redundant local import.
+- This correction does **not** provide a hard per-process memory cap on macOS. Darwin memory isolation remains open; Windows Job Object memory enforcement is unchanged.
+- Source commit: 46fa1a2c3b0655af06de68779993eafcd4b6b2f0; regression commit: 42a1f2e6afd03d3bc28a4df2474938a86472a877.
+- Re-run focused pytest, compileall and Ruff is pending developer execution. No PASS is claimed.
+
+---
+
 ## 2026-11-22 — Batch 06 per-process Runtime Probe resource ceilings (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a trusted POSIX bootstrap that applies RLIMIT_CPU and RLIMIT_AS before execve of the validated runtime entrypoint. The bootstrap respects lower inherited hard limits and does not use preexec_fn.
