@@ -292,6 +292,33 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 "installable": True,
             }])
 
+            with (
+                patch(
+                    "agent.inference.runtime_consent_provider.ManagedInferenceStorage.from_environment",
+                    return_value=storage,
+                ),
+                patch.object(
+                    provider,
+                    "_load_trusted_catalog",
+                    side_effect=RuntimeConsentCandidateProviderError(
+                        "runtime_acquisition_configuration_unavailable"
+                    ),
+                ),
+            ):
+                unavailable = asyncio.run(
+                    provider.inspect_model_compatibility(
+                        str(model_path),
+                        task="text_generation",
+                    )
+                )
+            self.assertEqual(unavailable["compatibility"], "catalog_unavailable")
+            self.assertEqual(
+                unavailable["reason_code"],
+                "RUNTIME_ACQUISITION_CONFIGURATION_UNAVAILABLE",
+            )
+            self.assertEqual(unavailable["model"]["architecture"], "llama")
+            self.assertFalse(unavailable["installable"])
+
     def test_candidate_is_not_installable_without_probe_policy_for_entire_closure(self):
         candidate = SimpleNamespace(
             review_metadata_complete=True,
