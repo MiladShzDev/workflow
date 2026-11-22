@@ -1,9 +1,10 @@
-## 2026-11-22 — UMRMP Batch 06: POSIX package-tree durability before publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — UMRMP Batch 06: POSIX package-tree durability (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
-- Installer now flushes extracted regular files and package directories bottom-up before publication on POSIX, then fsyncs both sides of the staging-to-final rename before registry publication.
+- Installer re-walks the extracted staging tree without following links, fsyncs regular files and directories bottom-up on POSIX, then fsyncs both sides of the staging-to-final rename before registry publication.
 - Post-rename directory-fsync failure preserves the final package and ownership marker for next explicit-install reconciliation.
 - Source: `7d559b985166fe12a65114da5237715f16f7019c`; regression tests: `461a7bf8a6f823c9049fc91ee4bd6a9f3297177d`; ADR-103; contract: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`.
-- Focused local validation is pending. Windows package-tree durability, power-loss acceptance, release-owned production trust/probe inputs and full Batch 06 acceptance remain open.
+- Developer-reported local macOS validation: **62 tests + 11 subtests passed** across installer, registry and activation; targeted compileall, Ruff and `git diff --check` passed. The assistant did not execute these commands; exact evidence is in `docs/history/VALIDATION_LOG.md`.
+- Windows package-tree durability, universal power-loss acceptance, release-owned production trust/probe inputs and full Batch 06 acceptance remain open.
 
 ---
 
