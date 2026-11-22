@@ -9,6 +9,7 @@ import json
 import os
 import re
 import tempfile
+from dataclasses import replace
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path, PurePosixPath
@@ -448,6 +449,59 @@ class ManagedRuntimeRegistry:
                 )
             self._save(records)
             return records[selected_index]
+
+    def synchronize_active(
+        self,
+        active_records: list[RuntimeRecord] | tuple[RuntimeRecord, ...],
+        *,
+        clear_all: bool = False,
+    ) -> list[RuntimeRecord]:
+        """Atomically reconcile active flags for one activation closure.
+
+        Every selected record must already exist with identical immutable
+        installation metadata. The complete set of active-flag changes is
+        published with one registry replacement, so a process crash cannot
+        expose a partially synchronized dependency closure.
+        """
+        if (
+            not isinstance(active_records, (list, tuple))
+            or type(clear_all) is not bool
+            or (not active_records and not clear_all)
+            or any(not isinstance(record, RuntimeRecord) for record in active_records)
+        ):
+            raise ManagedRuntimeRegistryError("invalid_runtime_activation_sync")
+        identities = [record.identity for record in active_records]
+        if len(identities) != len(set(identities)):
+            raise ManagedRuntimeRegistryError("duplicate_runtime_activation_identity")
+        selected = set(identities)
+        scoped_targets = {
+            (record.runtime_id, record.target) for record in active_records
+        }
+
+        with managed_runtime_file_lock(self._root), self._lock:
+            records = self.list()
+            by_identity = {record.identity: record for record in records}
+            for requested in active_records:
+                installed = by_identity.get(requested.identity)
+                if installed is None:
+                    raise KeyError("runtime_not_registered")
+                if replace(requested, active=installed.active) != installed:
+                    raise ManagedRuntimeRegistryError("runtime_record_conflict")
+
+            updated: list[RuntimeRecord] = []
+            for existing in records:
+                in_scope = clear_all or (
+                    (existing.runtime_id, existing.target) in scoped_targets
+                )
+                should_be_active = in_scope and existing.identity in selected
+                if existing.active == should_be_active:
+                    updated.append(existing)
+                    continue
+                updated.append(replace(existing, active=should_be_active))
+
+            if updated != records:
+                self._save(updated)
+            return updated
 
     def active(self, runtime_id: str, target: PlatformTarget) -> RuntimeRecord | None:
         if not isinstance(target, PlatformTarget):
