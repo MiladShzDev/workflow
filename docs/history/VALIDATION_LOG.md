@@ -1,3 +1,18 @@
+## 2026-11-22 — Batch 06 Runtime Probe runner timeout validation (FOCUSED LOCAL PASS — macOS; DEVELOPER-REPORTED)
+
+**Change under test:** `RuntimeProbeRunner.run()` now normalizes timeout values defensively, rejects NaN/infinity and converts float-conversion overflow/value errors (including extremely large integers) into `RuntimeProbeExecutionError("runtime_probe_timeout_invalid")`. The normalized finite timeout is used consistently by platform dispatch and process/CPU timeout calculations.
+
+**Developer-reported commands executed from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **14 passed, 5 skipped, 4 subtests passed in 2.99s**.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py tests/test_runtime_probe_runner.py` — completed without reported errors.
+- `.venv/bin/ruff check agent/inference/runtime_probe_runner.py tests/test_runtime_probe_runner.py` — **All checks passed!**.
+
+**Implementation commits:** runner `a115ed678554d5f4db9c0b8931b23c2ac07152d6`; regression `a018774f9f0519ad1c7ebc1e78f807a282201a13`; test fixture correction `e30227d81d4df6fd299c9cd66b068f3a8ed15ae0`.
+
+**Evidence boundary:** Focused local macOS validation only. Five skipped tests do not establish Windows-native Job Object acceptance. This does not validate actual Runtime binaries, signed release probe policy/trust provisioning, packaged lifecycle, aggregate process-tree quotas, OS sandboxing or actual inference. **Batch 06 remains OPEN.**
+
+---
+
 ## 2026-11-22 — Batch 06 signed Probe argument policy local validation (PARTIAL PASS; Ruff rerun pending)
 
 Developer-reported run from `backend/` after the policy-boundary argument validation change:
