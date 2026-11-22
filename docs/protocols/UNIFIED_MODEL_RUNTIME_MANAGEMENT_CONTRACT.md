@@ -1,3 +1,11 @@
+## Batch 06 — atomic Registry publication for activation closures (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Activation and pointer recovery now reconcile the complete selected dependency closure through one Managed Runtime Registry publication. The Registry validates exact immutable installed-record metadata and updates all affected active flags in one atomic replacement; it no longer performs a sequence of per-record writes for the activation closure. Recovery with no trusted pointer clears all active flags in one publication. The active pointer remains the durable activation commit point: if the process stops after pointer publication but before Registry publication, startup recovery derives the Registry state from that pointer.
+
+This narrows the process-crash interval during Registry synchronization and reduces repeated file writes/fsyncs. It does not make the pointer and Registry a single cross-file atomic transaction, and does not establish power-loss guarantees beyond the existing file/directory durability mechanisms. Focused local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Batch 06 — abrupt process termination at activation commit boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 A process-level regression suite exercises two persistent activation transaction boundaries with an actual child-process termination. First, the child exits after the previous-pointer backup is durably published but before the new active pointer is committed; a fresh manager must retain and reconcile the prior activation. Second, the child exits after the new active pointer is committed but before Registry synchronization; a fresh manager must retain the healthy committed pointer and reconcile Registry flags to it.
