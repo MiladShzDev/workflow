@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from agent.inference.bundled_runtime import BundledRuntimeVerifier, EXE
+from agent.inference.bundled_runtime import EXE, BundledRuntimeVerifier
 from agent.inference.gguf_inference import GGUFInferenceService
 from agent.inference.runtime import RuntimeRegistry
 from agent.inference.runtime_activation_composition import (
