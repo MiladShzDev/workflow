@@ -25,16 +25,16 @@ This validates the focused activation test module, its Python compilation, and i
 
 ---
 
-## 2026-11-22 — Batch 06: activation recovery after abrupt process termination (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — Batch 06: activation recovery after abrupt process termination (FOCUSED LOCAL VALIDATION PASS — DEVELOPER-REPORTED)
 
 **Scope:** Added two process-level crash regressions in `backend/tests/test_runtime_activation.py`. `test_process_crash_after_backup_commit_keeps_previous_activation` terminates a child with `os._exit(74)` after the previous-pointer backup is published but before the new active pointer is written; a fresh manager must retain v1. `test_process_crash_after_pointer_commit_is_recovered_after_restart` terminates a child with `os._exit(73)` after v2 pointer publication but before Registry synchronization; a fresh manager must retain v2 and reconcile Registry flags.
 
-**Required developer-local validation from `backend/`:**
-- `.venv/bin/pytest -q tests/test_runtime_activation.py`
-- `.venv/bin/python -m compileall -q tests/test_runtime_activation.py`
-- `.venv/bin/ruff check tests/test_runtime_activation.py`
+**Developer-reported local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_activation.py` — **PASS**, 22 passed in 0.30s.
+- `.venv/bin/python -m compileall -q tests/test_runtime_activation.py` — **PASS**, completed successfully.
+- `.venv/bin/ruff check tests/test_runtime_activation.py` — **PASS**, `All checks passed!`.
 
-**Status: PENDING.** These commands have not been executed by the assistant. This regression covers the pointer-committed/Registry-not-yet-synchronized process-crash boundary only; it does not establish power-loss durability, crash-at-every-transaction-boundary coverage, packaged release acceptance or full Batch 06 completion.
+This is focused process-crash regression validation only; it does not establish power-loss durability, crash-at-every-transaction-boundary coverage, packaged release acceptance or full Batch 06 completion.
 
 ## 2026-11-22 — UMRMP Batch 06: POSIX package-tree, registry and activation focused validation (DEVELOPER-REPORTED PASS — macOS)
 
