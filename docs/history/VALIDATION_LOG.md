@@ -1708,3 +1708,14 @@ The canonical-path fixture expectation was aligned with the now-canonicalized pa
 - `git diff --check` — no errors reported.
 
 **Fixture correction:** Test now mocks a valid parsed release config for the missing-state case, isolating the app-state failure boundary without fabricating real trust/replay inputs. Test commit: `f78931e750ddf7f723b63acf6fac3ab6f9d22367`. Rerun is PENDING; no PASS is claimed for the corrected revision.
+
+
+## 2026-11-22 — Batch 06 packaged preflight local validation (MACOS PASS)
+
+**Developer-reported commands and results:**
+- `.venv/bin/pytest -q tests/test_runtime_batch06_preflight.py` — **4 passed in 0.05s**.
+- `.venv/bin/python -m compileall -q scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_preflight.py` — completed with no reported errors.
+- `.venv/bin/ruff check scripts/runtime_batch06_preflight.py tests/test_runtime_batch06_preflight.py` — **All checks passed!**
+- `git diff --check` — completed with no reported errors.
+
+This closes the corrected focused macOS preflight test/lint/compile validation only. It does not establish production trust/replay provisioning, signed probe policy acceptance against actual Runtime binaries, app-bundle signature or artifact-byte verification, installation/activation/rollback, packaged process crash/restart durability, Windows-native acceptance, Darwin hard memory isolation, or real inference acceptance. Batch 06 remains OPEN. Evidence is developer-reported; no independent local execution by the assistant is claimed.
