@@ -2,7 +2,7 @@
 
 **Scope:** `RuntimeActivationManager` now fsyncs the runtime directory after removing an existing `active-runtime.json` pointer during deactivation/recovery. The same directory-fsync helper is used after atomic pointer writes. POSIX regression tests cover successful directory fsync and fail-closed handling when directory fsync raises. Windows directory-fsync semantics are unchanged and are not claimed by this slice.
 
-**Source commits:** implementation `afe73b627ea43f05c3abd6a55c625b6beb8a52e1`; regression tests `13474404dff4ddaec60a9ead6797e945f1a0c3a0`; contract `22fb90ab783a81a33af708dec79e0393ba456447`.
+**Source commits:** implementation `afe73b627ea43f05c3abd6a55c625b6beb8a52e1`; regression tests `c37d1ce26a2611c08c8c41aa8ca6edb9bac2d1ec`; contract `22fb90ab783a81a33af708dec79e0393ba456447`.
 
 **Required developer-local validation from `backend/`:**
 - `.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_api.py`
