@@ -186,6 +186,23 @@ class RuntimeConsentCandidateProvider:
             _config, storage, _replay_store = self._ensure_acquisition_context()
             return storage
 
+    def activation_target(self):
+        """Resolve the exact local host target without fetching a manifest.
+
+        This is used only by the release startup composition. Host accelerator
+        selection follows the same explicit Metal capability check as catalog
+        resolution; no backend or ABI is inferred from GPU identity alone.
+        """
+        with self._lock:
+            _config, storage, _replay_store = self._ensure_acquisition_context()
+            profile = SystemProfiler().profile_system(
+                storage_path=storage.app_state_root.parent
+            )
+            return PlatformCapabilityDetector.detect_profile(
+                profile,
+                metal_supported=SystemProfiler._metal_support(),
+            )
+
     def _ensure_acquisition_context(self):
         if self._config is None:
             if not isinstance(self._app_version, str) or not self._app_version.strip():
