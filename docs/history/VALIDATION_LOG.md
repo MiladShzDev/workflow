@@ -1622,3 +1622,15 @@ Required from backend/: pytest -q tests/test_runtime_probe_callbacks.py; compile
 - `.venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py` — **PASS**, `All checks passed!`.
 
 **Evidence boundary:** Focused callback-policy validation on macOS only. It does not establish Windows-native acceptance, release-owned signed probe/trust provisioning, packaged Runtime lifecycle or real inference. Batch 06 remains OPEN.
+
+
+## 2026-11-22 — Batch 06 release startup composition integration (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
+
+**Scope:** Validated the ordinary Backend lifespan release-composition bridge, fail-closed behavior when release inputs are unavailable, and the related Runtime activation/probe/consent regression suites after the Ruff corrections.
+
+**Developer-reported commands from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_activation*.py tests/test_runtime_probe_callbacks.py tests/test_runtime_consent_provider.py tests/test_main_lifespan.py` — **PASS**, 92 passed, 22 subtests passed in 3.57s.
+- `.venv/bin/python -m compileall -q main.py agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_composition.py agent/inference/runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py` — **PASS**, completed without reported errors.
+- `.venv/bin/ruff check main.py agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_composition.py agent/inference/runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py` — **PASS**, `All checks passed!`.
+
+**Relevant correction commits:** `d52a6f6ef30528c8170b7d3c4c188b15a83b3d7a` narrows startup composition exception handling; `4dccb6892955c91fef1dd413c51d1ac3bbf6b8f7` flattens lifespan test context managers. This is developer-reported focused macOS validation, not packaged Runtime acceptance. It does not provision or validate production trust anchors, signed probe policy, replay checkpoint, Windows-native Job Objects, packaged restart/recovery, or actual inference. **Batch 06 remains OPEN.**
