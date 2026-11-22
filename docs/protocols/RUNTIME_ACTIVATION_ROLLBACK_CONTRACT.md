@@ -2,7 +2,7 @@
 
 Runtime Activation's managed-path resolver and Runtime Probe callback resolution now inspect each path component between the managed Runtime Root and the package entrypoint. A symlinked package directory or intermediate directory is rejected even if the final resolved path remains inside the Runtime Root. Regressions cover an internal symlinked `bin` directory at both boundaries.
 
-Source commits: Activation `e18aff2a1035bdc84905c8734e5bed7581e86cea`; probe callbacks `2c7256fa966f3af14e50e6a32c4b74f1f8790262`. Test commits: `c848e683f0160e451ba9551598eeee743ce33b87`; `f705aabd66c9de7278005dd0d2e6b340bd2c5865`. Focused local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+Source commits: Activation `e18aff2a1035bdc84905c8734e5bed7581e86cea`; probe callbacks `2c7256fa966f3af14e50e6a32c4b74f1f8790262`. Test commits: `c848e683f0160e451ba9551598eeee743ce33b87`; `f705aabd66c9de7278005dd0d2e6b340bd2c5865`. Developer-reported focused macOS validation: **37 passed, 2 subtests passed in 3.04s**, targeted compileall completed without reported errors and targeted Ruff returned `All checks passed!`; see `docs/history/VALIDATION_LOG.md`.
 
 This rejects static symlinked components but does not eliminate concurrent path-replacement races or provide general protection against external writers. Windows-native, packaged Runtime and real inference acceptance remain separate open gates.
 
