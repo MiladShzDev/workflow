@@ -40,8 +40,8 @@ class ApplicationLifespanTests(unittest.TestCase):
             patch("main.container.cleanup_expired_computer_use_payloads"),
             patch("main.container.start_computer_use_payload_resources"),
             patch("main.container.close"),
+            TestClient(app),
         ):
-            with TestClient(app):
             self.assertIs(app.state.runtime_activation_controller, controller)
             self.assertEqual(app.state.runtime_activation_recovery_status, "active")
             self.assertIsNone(app.state.runtime_activation_recovery_error)
@@ -75,8 +75,8 @@ class ApplicationLifespanTests(unittest.TestCase):
             patch("main.container.cleanup_expired_computer_use_payloads"),
             patch("main.container.start_computer_use_payload_resources"),
             patch("main.container.close"),
+            TestClient(app),
         ):
-            with TestClient(app):
             self.assertIsNone(app.state.runtime_activation_controller)
             self.assertEqual(
                 app.state.runtime_activation_recovery_error,
@@ -91,11 +91,14 @@ class ApplicationLifespanTests(unittest.TestCase):
     def test_startup_reconciles_recovered_task_conversations(self):
         from main import app
 
-        with patch("main.reconcile_terminal_conversation_turns") as reconcile, patch(
-            "main.approval_store.recover_interrupted_executions", return_value=0
-        ) as recover:
-            with TestClient(app):
-                pass
+        with (
+            patch("main.reconcile_terminal_conversation_turns") as reconcile,
+            patch(
+                "main.approval_store.recover_interrupted_executions", return_value=0
+            ) as recover,
+            TestClient(app),
+        ):
+            pass
 
         recover.assert_called_once_with()
         reconcile.assert_called_once_with()
