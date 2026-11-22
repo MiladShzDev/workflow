@@ -112,7 +112,7 @@
 - .venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
 - .venv/bin/ruff check agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
 
-**Status: PENDING.** No pytest, compileall or Ruff PASS is claimed. On macOS, Windows-native integration tests are expected to be skipped and still require a Windows host. The limits are per-process, not aggregate process-tree quotas or an OS sandbox. POSIX RLIMIT_AS and Windows committed-memory limits are not identical metrics. This slice does not close Batch 06 or establish packaged production acceptance.
+**Corrected developer-reported macOS validation:** The platform-qualified follow-up for the same runner/test modules passed **12 tests, with 5 skipped**, targeted compileall and targeted Ruff (`All checks passed!`). The skipped tests include Windows-native integration and are not PASS evidence. **Status: FOCUSED LOCAL VALIDATION PASS (macOS; Windows-native acceptance pending).** The limits are per-process, not aggregate process-tree quotas or an OS sandbox. POSIX RLIMIT_AS and Windows committed-memory limits are not identical metrics; Darwin has no hard per-process memory cap in this slice. This does not close Batch 06 or establish packaged production acceptance.
 
 ---
 
@@ -1367,7 +1367,7 @@ This supersedes the preceding PENDING entries for the macOS POSIX runner and cro
 ## 2026-11-22 — UMRMP Batch 06: durable registry publication and ambiguous installer commit recovery (FOCUSED LOCAL VALIDATION PASS)
 
 Developer-reported local macOS validation against the registry/installer/activation source and test commits, including activation-test correction commit `eb8a41a149b38982ec06f2718058fcc3f6c57bc2`:
-- `.venv/bin/pytest -q tests/test_runtime_registry.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_activation.py` — **PASS**, 59 passed, 11 subtests passed in 0.49s.
+- Earlier developer-reported run: `.venv/bin/pytest -q tests/test_runtime_registry.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_activation.py` — **59 passed, 11 subtests passed in 0.49s**. Superseded by the 62-test combined run at the top of this log.
 - Targeted `python -m compileall -q` for `runtime_registry.py`, `runtime_manifest_v2_installer.py`, `runtime_activation.py` and their three focused test modules — **PASS**, completed without errors.
 - Targeted `ruff check` for the same six files — **PASS**, `All checks passed!`.
 - `git diff --check` — **PASS**, no whitespace errors reported.
