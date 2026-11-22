@@ -1,3 +1,11 @@
+## 2026-11-22 — Batch 06: POSIX package-tree durability focused validation passed
+
+- Developer-reported macOS validation: **62 tests + 11 subtests passed in 0.52s** across Runtime Manifest v2 Installer, Runtime Registry and Runtime Activation.
+- Targeted `compileall` completed without reported errors, targeted Ruff returned `All checks passed!`, and `git diff --check` was clean.
+- This supersedes the earlier 59-test report for the same combined scope and includes the package-tree durability regressions. The assistant did not execute the local commands.
+- Windows-native behavior, general filesystem power-loss guarantees, production release inputs and packaged Batch 06 acceptance remain open. Exact evidence: `docs/history/VALIDATION_LOG.md`; decision: ADR-103.
+
+---
 ## 2026-11-22 — Batch 06: durable POSIX runtime package publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - The installer now fsyncs every regular extracted package file and each directory bottom-up before publication on POSIX, rejecting unexpected symlinks, special files and multiply-linked files during the durability walk.
