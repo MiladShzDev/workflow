@@ -31,7 +31,7 @@
 - Normal success/failure cleanup removes the staging directory and its ownership marker.
 - Added regressions for removal of abandoned marked staging and preservation of unmarked/unknown entries.
 - Post-correction developer-reported local validation passed: 87 pytest tests + 15 subtests; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`. Exact commands and evidence: docs/history/VALIDATION_LOG.md.
-- This does not recover the marker-creation crash window or a crash after immutable final-directory rename but before registry publication. It does not enable startup cleanup, production trust/replay, activation or inference routing.
+- At the time of this earlier slice, it did not recover the marker-creation crash window or a crash after immutable final-directory rename but before registry publication. The marker-creation gap is superseded by the later preclaimed-staging entry above. It does not enable startup cleanup, production trust/replay, activation or inference routing.
 
 ---
 ## 2026-11-21 — Batch 06 runtime lifecycle recovery prerequisite
