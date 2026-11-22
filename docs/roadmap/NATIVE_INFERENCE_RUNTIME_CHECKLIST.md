@@ -563,3 +563,37 @@ Batch 06 remains OPEN.
 - [ ] This operation proves only llama.cpp text generation; it does not prove Whisper, ONNX Runtime, MLC-LLM, Vision/mmproj, or complete Native Inference release readiness.
 
 ADR-066 remains a separate gate; Batch 06 remains OPEN until actual artifacts and target-device evidence are supplied.
+
+## 2026-11-22 — Batch 07/08 Runtime Acquisition Operations & Model Compatibility Handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+### Source implementation
+
+- [x] approve starts an asynchronous runtime-install operation and returns HTTP 202 with an opaque operation ID.
+- [x] Add latest/by-ID operation status and cooperative cancellation routes.
+- [x] Persist operation state/counters/result/cancellation in SQLite; mark in-flight operations interrupted after Backend restart rather than replaying unsafe side effects.
+- [x] Pass progress/cancellation callbacks from operation runner through the consent provider into the Runtime Manifest v2 installer.
+- [x] Treat inactive registry publication as installed success; do not conflate it with Batch 06 activation.
+- [x] Add managed-model compatibility API with server-resolved path and explicit task.
+- [x] Add optional signed model compatibility profile to Manifest v2, candidate fingerprint and unsigned manifest draft CLI.
+- [x] Filter model-scoped review to exact compatible candidate identity; disable Desktop install CTA without an installable signed candidate.
+- [x] Flutter operation polling, latest-operation restoration, progress and cancellation UI.
+- [ ] Focused local Backend/Flutter validation and git diff --check.
+- [ ] Provide release-owned trust config, signed manifest/profile, replay checkpoint and immutable Runtime artifacts.
+- [ ] Execute packaged real-model download/import → candidate review → install → activation/rollback → inference acceptance.
+
+### Required local validation
+
+From backend/:
+
+    .venv/bin/pytest -q tests/test_runtime_install_operations.py tests/test_runtime_consent_api.py tests/test_runtime_consent_provider.py tests/test_native_inference_api.py tests/test_runtime_manifest_contract.py tests/test_runtime_catalog.py tests/test_prepare_runtime_manifest_v2.py
+    .venv/bin/python -m compileall -q api/runtime_consent.py api/native_inference.py agent/inference/runtime_install_operations.py agent/inference/runtime_consent_provider.py agent/inference/runtime_manifest_contract.py agent/inference/runtime_catalog.py scripts/prepare_runtime_manifest_v2.py tests/test_runtime_install_operations.py tests/test_runtime_consent_api.py tests/test_runtime_consent_provider.py tests/test_native_inference_api.py tests/test_runtime_manifest_contract.py tests/test_runtime_catalog.py tests/test_prepare_runtime_manifest_v2.py
+    .venv/bin/ruff check api/runtime_consent.py api/native_inference.py agent/inference/runtime_install_operations.py agent/inference/runtime_consent_provider.py agent/inference/runtime_manifest_contract.py agent/inference/runtime_catalog.py scripts/prepare_runtime_manifest_v2.py tests/test_runtime_install_operations.py tests/test_runtime_consent_api.py tests/test_runtime_consent_provider.py tests/test_native_inference_api.py tests/test_runtime_manifest_contract.py tests/test_runtime_catalog.py tests/test_prepare_runtime_manifest_v2.py
+    git diff --check
+
+From desktop/:
+
+    flutter test test/native_inference_service_test.dart
+    dart format --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
+    flutter analyze --no-fatal-infos lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart
+
+Do not mark Batch 07/08 accepted from source inspection alone. The current macOS acquisition config remains {}; the signed release profile/artifact/replay inputs are not supplied.
