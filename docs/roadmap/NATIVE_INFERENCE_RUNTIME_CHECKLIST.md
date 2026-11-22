@@ -1,3 +1,15 @@
+## 2026-11-22 — Batch 06 POSIX registry durability and ambiguous installer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Add parent-directory fsync after atomic managed-runtime registry replacement on POSIX.
+- [x] On post-replace directory-fsync failure, compare the visible payload and attempt to restore the exact previous registry state; report `runtime_registry_commit_recovery_failed` if recovery cannot be confirmed.
+- [x] Preserve installer-owned package directories and publication markers when registry commit recovery is ambiguous; defer reconciliation to the next explicit install.
+- [ ] Run the focused registry, installer and activation pytest suites, targeted compileall and Ruff on local macOS.
+- [ ] Validate directory-fsync behavior on the supported macOS filesystem; this does not establish package-tree power-loss durability or Windows acceptance.
+
+Source commits and exact validation commands: `docs/history/VALIDATION_LOG.md`; decision: ADR-102.
+
+---
+
 ## 2026-11-21 — Batch 06 artifact-bound runtime probe callbacks (VALIDATION PENDING)
 
 - [x] Added `RuntimeProbePolicy` with separate health/capability argument vectors, timeout and explicit environment, bound to runtime/version/target, package digest, manifest sequence/digest and candidate fingerprint.
