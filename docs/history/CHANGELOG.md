@@ -1,9 +1,9 @@
-## 2026-11-21 — Batch 06: enforce signed probe-policy freshness (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-22 — Batch 06: enforce signed probe-policy freshness (FOCUSED LOCAL VALIDATION PASS)
 
 - Removed the unbounded-lifetime policy-object cache from TrustedRuntimeProbePolicyResolver; each health/capability resolution now consults the trusted provider.
 - The provider remains the sole owner of the bounded verified-manifest cache and enforces expiry plus installed-record sequence/digest matching. Provider failure or missing policy remains fail-closed.
 - Added regressions for repeated lookup, provider rejection after an earlier successful lookup, and re-evaluation of missing policy. No manifest schema or candidate identity changed.
-- Source commit: 876087e30380ca6931ba956e1fb234b034d4bfa4; tests: 5f2ac10da99aa6577924ecbb24a2beb7fa24ea3e. Local validation pending; see docs/history/VALIDATION_LOG.md.
+- Source commit: 876087e30380ca6931ba956e1fb234b034d4bfa4; tests: 5f2ac10da99aa6577924ecbb24a2beb7fa24ea3e. Developer-reported local validation: **31 passed, 2 subtests passed in 2.73s**, targeted compileall clean, Ruff **`All checks passed!`**; see docs/history/VALIDATION_LOG.md.
 
 ---
 
