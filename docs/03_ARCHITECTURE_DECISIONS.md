@@ -1,25 +1,26 @@
-## ADR-101 — Per-process CPU and memory ceilings for managed Runtime Probes (2026-11-22; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-101 — Per-process CPU ceilings and platform-qualified memory limits for managed Runtime Probes (2026-11-22; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-**Context:** ADR-098 bounded wall-clock duration, output and concurrent probe count, and later added Windows process-tree cleanup. It did not constrain CPU time or memory consumption. A probe could therefore exhaust host resources before its wall-clock timeout. The primary implementation platform is macOS; Windows-specific source is retained but does not imply Windows acceptance.
+**Context:** ADR-098 bounded wall-clock duration, output and concurrent probe count, and later added Windows process-tree cleanup. It did not constrain CPU time or memory consumption. A probe could therefore exhaust host resources before its wall-clock timeout. The first implementation attempted to apply RLIMIT_AS on all POSIX systems, but developer-reported macOS execution showed that Darwin rejects this operation before the probe starts.
 
 **Decision:**
-1. Apply a hard per-process CPU-time ceiling to every probe. The effective CPU budget is the lesser of 30 seconds and the ceiling of the signed probe timeout (minimum one CPU second).
-2. Apply a 512 MiB per-process memory ceiling.
-3. On POSIX, start a trusted Python standard-library bootstrap, set RLIMIT_CPU and RLIMIT_AS before execve of the already validated package entrypoint, and preserve the explicit environment, argument vector, package working directory and process group. Respect a lower inherited hard limit; any failure to establish the limits prevents the target executable from starting.
-4. On Windows, configure the suspended child’s Job Object with JOB_OBJECT_LIMIT_PROCESS_TIME and JOB_OBJECT_LIMIT_PROCESS_MEMORY in addition to kill-on-close, before resuming the child. The CPU limit is expressed in 100-nanosecond units.
-5. Keep the ceilings code-owned and bounded; do not accept CPU or memory values from Desktop/HTTP or extend the signed manifest schema in this slice.
-6. Describe the memory metrics accurately: POSIX RLIMIT_AS limits virtual address space, while Windows ProcessMemoryLimit limits committed process memory. These are platform-native per-process limits, not identical accounting metrics.
-7. These controls are not an OS sandbox and are not aggregate job/process-tree quotas. Existing timeout, output caps, concurrency admission, process-group/Job Object termination, package containment and signed-policy freshness remain in force.
+1. Apply a hard per-process CPU-time ceiling to every managed probe. The effective CPU budget is the lesser of 30 seconds and the ceiling of the signed probe timeout (minimum one CPU second), while preserving any lower inherited soft/hard limit.
+2. Apply the 512 MiB per-process memory ceiling on Windows using JOB_OBJECT_LIMIT_PROCESS_MEMORY, and on POSIX systems other than Darwin using RLIMIT_AS.
+3. On Darwin, do not attempt RLIMIT_AS. Darwin defines RLIMIT_AS as an alias of RLIMIT_RSS, and setrlimit is not a reliable hard address-space/memory enforcement mechanism there. Continue enforcing the CPU limit and existing wall-clock/output/concurrency/process-group controls, but explicitly treat a hard per-process memory cap as unsupported on macOS in this slice.
+4. On supported POSIX systems, apply RLIMIT_CPU and RLIMIT_AS in a trusted Python standard-library bootstrap before execve of the already validated package entrypoint. Respect lower inherited limits; any failure to establish a supported limit prevents the target executable from starting.
+5. On Windows, configure the suspended child’s Job Object with JOB_OBJECT_LIMIT_PROCESS_TIME and JOB_OBJECT_LIMIT_PROCESS_MEMORY in addition to kill-on-close, before resuming the child. The CPU limit is expressed in 100-nanosecond units.
+6. Keep limits code-owned and bounded; do not accept CPU or memory values from Desktop/HTTP or extend the signed manifest schema in this slice.
+7. These controls are not an OS sandbox and are not aggregate job/process-tree quotas. POSIX RLIMIT_AS and Windows ProcessMemoryLimit use different native accounting metrics. No macOS hard memory cap is claimed.
 
-**Rationale:** Per-process hard limits provide a portable, fail-closed baseline without introducing an unsafe preexec_fn into the multithreaded Backend. Applying POSIX limits in a short-lived trusted bootstrap avoids running Python setup code in the parent’s post-fork child hook. Windows limits are installed while the child is suspended, before untrusted runtime code executes.
+**Rationale:** A platform-specific unsupported primitive must not be treated as an enforced security boundary. The runner remains operational on macOS with CPU and existing process controls, while the memory-isolation gap remains explicit for a later native mechanism decision.
 
-**Consequences:** runtime_probe_runner.py now launches POSIX probes through the resource-limit bootstrap. runtime_probe_windows.py configures per-process CPU-time and committed-memory ceilings before ResumeThread. Regression coverage checks inherited POSIX limits, Windows Job Object limit configuration and Windows dispatch arguments. No inference-routing, activation semantics, manifest schema or ADR-066 trust boundary changes.
+**Consequences:** The POSIX bootstrap always applies RLIMIT_CPU but adds RLIMIT_AS only when sys.platform is not darwin. Regression coverage verifies CPU inheritance on Darwin and address-space inheritance only where supported. Windows Job Object enforcement is unchanged. No inference-routing, activation semantics, manifest schema or ADR-066 trust boundary changes.
 
-**Validation:** Source and regression tests are committed on main. Developer-local pytest, compileall and Ruff are pending. Required commands are recorded in docs/history/VALIDATION_LOG.md. Windows-native enforcement still requires execution on a Windows host.
+**Validation:** Developer-reported focused pytest exposed five failures, all downstream of the Darwin RLIMIT_AS bootstrap failure, plus one Ruff import-order finding. Source and regression corrections are committed on main; rerun focused pytest, compileall and Ruff is pending. Windows-native enforcement still requires execution on a Windows host.
 
-**Status:** Source committed; local validation pending. This does not establish Windows-native acceptance, an OS sandbox, aggregate process-tree quotas, packaged runtime acceptance or completion of Batch 06.
+**Status:** Source correction committed; local re-validation pending. Hard per-process memory isolation remains incomplete on macOS. This does not establish Windows-native acceptance, an OS sandbox, aggregate process-tree quotas, packaged runtime acceptance or completion of Batch 06.
 
 ---
+
 
 ## ADR-097 addendum — reconcile ambiguous active-pointer commit failure (2026-11-21; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
