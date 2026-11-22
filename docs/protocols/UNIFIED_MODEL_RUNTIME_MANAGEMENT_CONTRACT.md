@@ -1,20 +1,18 @@
-## Batch 06 — per-process Runtime Probe resource ceilings (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Batch 06 — Runtime Probe CPU ceilings and platform-qualified memory limits (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The bounded Runtime Probe runner now enforces a hard per-process CPU-time budget and memory ceiling before the installed entrypoint executes:
+The bounded Runtime Probe runner enforces a hard per-process CPU-time budget before the installed entrypoint executes:
 
-- CPU time: min(30 seconds, ceil(signed probe timeout)); at least one CPU second.
-- Memory: 512 MiB per process.
-- POSIX: a trusted Python standard-library bootstrap sets RLIMIT_CPU and RLIMIT_AS before execve of the validated entrypoint. A lower inherited hard limit is preserved. Failure to establish a limit prevents the target from starting. RLIMIT_AS is a virtual-address-space ceiling.
-- Windows: the suspended child is assigned to a kill-on-close Job Object configured with JOB_OBJECT_LIMIT_PROCESS_TIME and JOB_OBJECT_LIMIT_PROCESS_MEMORY before it is resumed. Windows' process memory ceiling applies to committed process memory.
-- The limits are code-owned, not supplied by Desktop/HTTP and do not change the signed manifest schema. The metrics are platform-native and are not identical accounting definitions.
+- CPU time: min(30 seconds, ceil(signed probe timeout)); at least one CPU second, while preserving a lower inherited limit.
+- Windows memory: 512 MiB per process using JOB_OBJECT_LIMIT_PROCESS_MEMORY.
+- Non-Darwin POSIX memory: 512 MiB per process using RLIMIT_AS (virtual address space).
+- Darwin/macOS: RLIMIT_AS is not applied. Darwin aliases RLIMIT_AS to RLIMIT_RSS, and the reported local failure confirms that this is not a usable hard address-space cap for the Python bootstrap. macOS therefore has CPU-time, wall-clock, output, concurrency and process-group controls, but **no hard per-process memory cap in this slice**.
+- Supported POSIX platforms use a trusted Python standard-library bootstrap to set limits before execve of the validated entrypoint. Windows configures its Job Object before resuming the suspended child.
+- The limits are code-owned and do not change the signed manifest schema. POSIX virtual address-space and Windows committed-memory are different native accounting metrics.
 
-These are per-process resource ceilings, not aggregate process-tree quotas or an OS sandbox. Existing wall-clock timeout, bounded output, concurrency admission and process-tree cleanup remain separate controls. This slice does not change activation semantics or the ADR-066 inference trust boundary.
-
-Source commits: 47a897effedd4b8f2f3b70f1072181b775e54710 (POSIX bootstrap), 8ba81aa771edaeb5a1c903d43ec202650e7cc76b (Windows Job Object limits), e5908ca46f87b0635ad83a8e6f3a96d8cb8c2f2d (regression coverage), and 6bffb51518cd1e1659152eba30a282a5b9c67e7a (Windows-native tests). The source/test correction commits are also part of the current main history.
-
-**Validation: PENDING.** Run the focused pytest, compileall and Ruff commands listed in docs/history/VALIDATION_LOG.md. Windows-native Job Object behavior remains unvalidated until those tests run on Windows.
+These controls are per-process, not aggregate process-tree quotas or an OS sandbox. This slice does not change activation semantics or the ADR-066 inference trust boundary. macOS memory isolation remains an explicit platform gap and must not be represented as accepted.
 
 ---
+
 
 ## Batch 06 — interrupted installer publication reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
