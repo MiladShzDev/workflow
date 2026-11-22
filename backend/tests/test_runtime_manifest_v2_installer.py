@@ -203,7 +203,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.assertEqual(len(markers), 1)
         stage = markers[0].with_name(markers[0].name.removesuffix(".owner"))
         self.assertFalse(stage.exists())
-        self.assertEqual(markers[0].read_bytes(), b"myagent-runtime-staging-v1\\n")
+        self.assertEqual(markers[0].read_bytes(), b"myagent-runtime-staging-v1\n")
 
         RuntimeManifestV2Installer._recover_abandoned_staging(staging_root)
 
