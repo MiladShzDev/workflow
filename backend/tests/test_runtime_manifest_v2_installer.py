@@ -250,7 +250,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         stage.mkdir(mode=0o700)
         (stage / "keep.txt").write_text("keep")
         marker = staging_root / "runtime-v2-oversized.owner"
-        marker.write_bytes(b"myagent-runtime-staging-v1\\n" + b"x")
+        marker.write_bytes(b"myagent-runtime-staging-v1\n" + b"x")
 
         RuntimeManifestV2Installer._recover_abandoned_staging(staging_root)
 
