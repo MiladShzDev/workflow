@@ -1,9 +1,8 @@
-## 2026-11-21 — UMRMP Batch 06: ambiguous active-pointer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-21 — UMRMP Batch 06: ambiguous active-pointer commit recovery (FINAL RE-RUN REQUIRED)
 
-- Activation now attempts to restore the previous active pointer and reconcile registry flags when pointer publication raises after a possible atomic replace (for example, a directory-fsync failure).
-- If restoration/reconciliation fails, it best-effort clears registry active flags and raises runtime_activation_commit_recovery_failed.
-- Source commit: 90f0f9efbe39c1ade8633806b54e4dd28d2fbdfa; regression test: 234947432f1814dc8f9c4de8c24fa6aa16433b64; contract and ADR-097 addendum updated.
-- Initial developer run on source commit `90f0f9efbe39c1ade8633806b54e4dd28d2fbdfa`: 46 tests + 4 subtests passed; compileall passed; Ruff reported three exception-handling findings. Corrected source commit: `a60ad280b6f62c8a2033361d97f4069b767bc085`; rerun of pytest, compileall and Ruff is pending. Exact commands: `docs/history/VALIDATION_LOG.md`.
+- Activation attempts to restore the previous active pointer and reconcile registry flags when pointer publication raises after a possible atomic replace; failed recovery clears active flags best-effort and raises `runtime_activation_commit_recovery_failed`.
+- Initial local run: 46 tests + 4 subtests; compileall completed; Ruff reported three findings. Correction commit: `a60ad280b6f62c8a2033361d97f4069b767bc085`.
+- Second local run against that correction: 46 tests + 4 subtests passed; compileall completed; Ruff reported one F841 unused exception binding. Latest source-only correction: `0ee94f2b152a935e28776f727cbe1bab5044a1d4`. Final pytest/compileall/Ruff rerun against this exact source commit remains pending; see `docs/history/VALIDATION_LOG.md`.
 - This addresses one ambiguous pointer-commit failure window only. General power-loss durability, external writers, Windows-native acceptance, packaged acceptance and full Batch 06 remain open.
 
 ---
