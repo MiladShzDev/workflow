@@ -875,3 +875,12 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Added regressions for unsupported keys, NUL/invalid UTF-8 values, oversized individual values and aggregate overflow.
 - Source: 62fa5aa1f6364773677489ad81a226ab191f435c, b4b9f10c25fbb56ee6cc677924f22ec9cd879aee; tests: aebd1bc90b378ed8eb6c4d351db93bc5f78ea6fb, e1f3153faa1253f9efea80f0143d53f4dcd262ed.
 - Local validation is pending; Batch 06 remains open.
+
+
+## 2026-11-22 — Batch 06 RuntimeProbePolicy direct argument-vector hardening
+
+- RuntimeProbePolicy now validates direct construction of health/capability argument vectors against the RuntimeProbeRunner contract: maximum argument count, non-empty strings, NUL rejection, strict UTF-8 encodability, per-argument byte limit and aggregate byte limit.
+- The runner retains independent final validation immediately before process execution.
+- Added regressions for NUL-containing arguments, invalid Unicode surrogate input and vector size/count constraints.
+- Source: `5f0e38150e28f34bd0f208f80eff468a0837af46`, `07f9b6179468d1ab364ae37a589203000b888d33`; tests: `702856bae6872bc4aaa80fe91360027a1e539a03`, `7a2386b0822ef7f4e3609f891070927ccbe7bf5a`, `42515a00cb8118d0528302b86b80ecb22dc184f8`; Ruff correction: `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`.
+- Developer-reported focused macOS validation: 18 passed, 11 subtests passed; targeted compileall passed; targeted Ruff passed. This does not close Windows-native, release provisioning, packaged Runtime or real inference acceptance. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
