@@ -100,3 +100,6 @@ The command reads only `Contents/Resources/runtime-acquisition-config.json` from
 The output is **release-input verification only**. It does not download/install packages, execute probes, activate/rollback a runtime, verify the packaged inference executable, run model inference, provision replay state, or enable acquisition. On Darwin it explicitly reports that hard memory isolation is not provided. The ADR-066 bundled-engine inference gate remains separate. A successful preflight must never be recorded as Batch 06 acceptance.
 
 Focused local validation is pending. Exact commands are recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+**Evidence boundary clarification:** `release_policy_inputs_verified` means only that the packaged config parses, the existing replay state loads, the currently fetched manifest verifies against that state, compatible candidates resolve for the detected host, and their dependency-closure probe policies/review metadata are present. This command does **not** verify the app bundle's code signature, download or hash the Runtime archive bytes, execute the signed probes, install/activate/rollback a package, or test inference. Those remain independent release acceptance steps. `Contents` and `Resources` symlinks are rejected. Local tests for this command are still pending.
