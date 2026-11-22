@@ -1028,3 +1028,8 @@ Latest preflight source/test commits: `fdf9f1e90f20e814d4fb69f12fcb8ada5ecd56a6`
 The developer's first local run reported 1 passed / 3 failed, with the app-state path check masking config/policy diagnostics and rejecting macOS temporary-directory aliases. Ruff reported EXE001, B008 and SIM117. Corrected the validation order, canonicalized existing app bundle/state paths after rejecting symlink leaves, removed the unused shebang and corrected test style. Source/test commits: `7dbea02e075ba9d889180f41597023f41c738227`, `0404de306f01b067dcfd2988ec84831a487b9afd`, `629e99c39eaa86e3c79b38f93d91412693dcd7ed`, `6beb2554c41d9f73b5bfdf53d9a57e6b6489de89`. Corrected local validation is pending; the earlier FAIL is retained as evidence, no PASS is claimed, and Batch 06 remains OPEN.
 
  Follow-up test fixture assertion now expects the canonicalized state-root path (commit `59942b4068661a7cb7804b2ab69a6379ac06566a`). Corrected local validation remains pending.
+
+
+## 2026-11-22 — Batch 06 missing-state fixture correction
+
+Second local macOS run: 3 passed / 1 failed; Ruff, compileall and diff-check had no reported errors. The sole failure came from a stale invalid-config fixture in the missing-app-state test, which now mocks valid config parsing so it reaches the intended state-path assertion. Test commit `f78931e750ddf7f723b63acf6fac3ab6f9d22367`. Corrected local rerun is pending; Batch 06 remains OPEN.
