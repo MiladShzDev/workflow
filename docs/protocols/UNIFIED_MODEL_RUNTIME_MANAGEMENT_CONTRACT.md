@@ -263,3 +263,22 @@ The startup boundary catches only the expected input/configuration error classes
 Windows managed probes now receive both a 512 MiB per-process memory ceiling (`JOB_OBJECT_LIMIT_PROCESS_MEMORY`) and a 512 MiB aggregate committed-memory ceiling for the complete supervised Job Object (`JOB_OBJECT_LIMIT_JOB_MEMORY`). Both are configured before the suspended primary process is resumed, so descendants inherit the same Job Object accounting boundary. The values remain code-owned and are not caller-configurable.
 
 This is an aggregate memory ceiling for the Windows Job Object only. It does not provide aggregate CPU/disk/network quotas or a complete OS sandbox. Windows-host execution and resource-exhaustion acceptance remain required. Darwin hard memory isolation remains unsupported under ADR-104; ADR-066 inference readiness remains separate.
+
+## 2026-11-22 — Batch 07/08 Runtime Acquisition Operations & Model Compatibility Handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+### Implemented source slice
+
+1. **Operation API:** candidate-bound approve now starts a RuntimeInstallOperationManager operation and returns HTTP 202 plus operation_id. The manager stores state in SQLite, enforces one active install, exposes latest/by-ID status and cancellation, and marks non-terminal records interrupted after Backend restart rather than replaying side effects.
+2. **Installer progress:** provider callbacks reach the v2 installer. Progress stages include validating, downloading, staging, installing, and complete. The operation manager treats the v2 installer's inactive registry publication (status=installed) as success; activation remains a distinct Batch 06 operation.
+3. **Flutter operation consumer:** Desktop polls by operation ID, recovers the latest operation after navigation/relaunch, displays progress, and offers cooperative cancellation. Retrying requires fresh review and consent.
+4. **Model compatibility API:** managed model IDs resolve to server-owned paths. GGUF inspection requires an explicit task and uses profiles sourced only from the fresh signed Runtime Manifest v2 catalog.
+5. **Candidate gating:** model-scoped review filters by runtime ID, version, target and candidate fingerprint from the compatibility result. Flutter disables the install/review CTA unless the response contains an exact installable signed candidate.
+6. **Signed profile schema:** optional model_compatibility metadata is validated by the manifest parser and included in candidate fingerprint canonicalization. The unsigned manifest draft tool supports explicit profile declarations.
+
+### Acceptance boundary and remaining gates
+
+- This source slice does not provision release-owned trust roots, signed manifest endpoint, allowlisted artifact hosts, sequence-zero replay checkpoint, or real Runtime artifacts. The checked-in macOS acquisition config remains {}; live candidate review/download therefore remains fail-closed until release inputs are supplied.
+- The current model inspector is GGUF-only. Safetensors/ONNX inspection, Ollama/MLX-Gen lifecycle adapters, video runtime support and inference-router reassignment are not claimed.
+- installed means inactive package closure published; health check, activation, rollback and generation readiness remain separate.
+- Backend restart recovery records an interrupted operation; it does not automatically resume download/install.
+- Local Backend/Flutter validation is pending. Batch 07/08 remains OPEN until focused local suites and real signed-artifact model-to-generation acceptance are recorded.
