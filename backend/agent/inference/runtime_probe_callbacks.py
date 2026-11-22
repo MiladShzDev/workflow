@@ -84,7 +84,7 @@ class RuntimeProbePolicy:
             raise RuntimeProbePolicyError("runtime_probe_policy_environment_invalid")
         environment_bytes = 0
         for key, value in environment.items():
-            if not isinstance(value, str) or "\\x00" in value:
+            if not isinstance(value, str) or "\x00" in value:
                 raise RuntimeProbePolicyError("runtime_probe_policy_environment_invalid")
             try:
                 value_bytes = len(value.encode("utf-8", errors="strict"))
