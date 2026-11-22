@@ -6,11 +6,11 @@ This narrows the process-crash interval during Registry synchronization and redu
 
 ---
 
-## Batch 06 — abrupt process termination at activation commit boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Batch 06 — abrupt process termination at activation commit boundary (FOCUSED LOCAL VALIDATION PASS — DEVELOPER-REPORTED)
 
 A process-level regression suite exercises two persistent activation transaction boundaries with an actual child-process termination. First, the child exits after the previous-pointer backup is durably published but before the new active pointer is committed; a fresh manager must retain and reconcile the prior activation. Second, the child exits after the new active pointer is committed but before Registry synchronization; a fresh manager must retain the healthy committed pointer and reconcile Registry flags to it.
 
-These tests use parent/child processes sharing the same filesystem state and exercise process termination, not power loss, kernel/filesystem failure or every instruction-level interruption. They do not cover crash during atomic replacement internals, release bootstrap, packaged binaries or inference. They add no production behavior and do not close Batch 06. Local validation is pending; exact commands are in `docs/history/VALIDATION_LOG.md`.
+Developer-reported local macOS validation for `backend/tests/test_runtime_activation.py`: **22 passed in 0.30s**; targeted `compileall` completed successfully and Ruff returned **`All checks passed!`**. This covers that test module only, not the full Backend suite, power-loss behavior, packaged binaries or inference. Batch 06 remains open. Exact evidence: `docs/history/VALIDATION_LOG.md`.
 ## Batch 06 — durable registry publication and ambiguous installer commit recovery (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 The managed-runtime registry now fsyncs its application-state root directory after POSIX atomic replacement. If that post-replace directory fsync fails, it compares the visible registry with the exact payload it published and attempts to restore the prior registry bytes atomically (or remove the file when no prior registry existed), then fsyncs the directory again. A failed or state-mismatched restoration raises `runtime_registry_commit_recovery_failed`.
