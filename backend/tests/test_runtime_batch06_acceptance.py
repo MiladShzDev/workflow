@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+import tempfile
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
+from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
 from scripts.runtime_batch06_acceptance import (
     RuntimeBatch06AcceptanceError,
     exercise_activation_and_rollback,
+    provision_replay_checkpoint,
     verify_fresh_process_recovery,
 )
 
@@ -45,6 +51,74 @@ class _Controller:
 
 
 class RuntimeBatch06AcceptanceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.bundle = self.root / "MyAgent.app"
+        self.bundle.mkdir()
+        self.state_root = self.root / "app-state"
+        self.state_root.mkdir()
+
+    def _release_config(self):
+        return SimpleNamespace(
+            trust_store=SimpleNamespace(trust_domain="reviewed-release-domain")
+        )
+
+    def test_explicit_replay_provision_creates_only_sequence_zero(self):
+        with (
+            patch(
+                "scripts.runtime_batch06_acceptance._verify_app_bundle_code_signature"
+            ) as verify_signature,
+            patch(
+                "scripts.runtime_batch06_acceptance._read_bundled_config",
+                return_value=self._release_config(),
+            ),
+        ):
+            result = provision_replay_checkpoint(
+                app_bundle=self.bundle,
+                app_state_root=self.state_root,
+            )
+
+        verify_signature.assert_called_once_with(self.bundle.resolve(strict=True))
+        self.assertEqual(result["status"], "replay_checkpoint_provisioned")
+        self.assertTrue(result["state_mutated"])
+        owner = RuntimeManifestReplayStateOwner(
+            self.state_root,
+            trust_domain="reviewed-release-domain",
+        )
+        state = owner.open_existing().load()
+        self.assertEqual(state.highest_sequence, 0)
+        self.assertIsNone(state.last_payload_sha256)
+
+    def test_replay_provision_refuses_to_overwrite_existing_checkpoint(self):
+        owner = RuntimeManifestReplayStateOwner(
+            self.state_root,
+            trust_domain="reviewed-release-domain",
+        )
+        store = owner.provision()
+        checkpoint_bytes = store.path.read_bytes()
+
+        with (
+            patch(
+                "scripts.runtime_batch06_acceptance._verify_app_bundle_code_signature"
+            ),
+            patch(
+                "scripts.runtime_batch06_acceptance._read_bundled_config",
+                return_value=self._release_config(),
+            ),
+            self.assertRaisesRegex(
+                RuntimeBatch06AcceptanceError,
+                "runtime_acceptance_replay_checkpoint_provision_failed",
+            ),
+        ):
+            provision_replay_checkpoint(
+                app_bundle=self.bundle,
+                app_state_root=self.state_root,
+            )
+
+        self.assertEqual(store.path.read_bytes(), checkpoint_bytes)
+
     def test_activation_runs_then_restores_previous_known_good_runtime(self):
         controller = _Controller()
 
