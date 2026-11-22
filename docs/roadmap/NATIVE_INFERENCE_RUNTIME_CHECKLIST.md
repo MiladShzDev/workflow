@@ -1,18 +1,29 @@
-## 2026-11-22 — Batch 06 closure-scope decision
+## 2026-11-22 — Batch 06 Debug acceptance scope decision (ADR-106)
 
-**Decision:** Windows-native Job Object execution is a platform-specific follow-up and is **not a blocker for closing the macOS-scoped Batch 06 acceptance**. The five tests skipped on macOS remain unvalidated on Windows; this decision does not relabel them as passed or claim Windows acceptance.
+**Decision:** Batch 06 is accepted against the existing UMRMP lifecycle contract in the developer's Debug Backend environment. A Desktop Release build, signed app bundle and notarization are not prerequisites for this Debug acceptance. This does **not** waive Production security requirements or claim Production readiness.
 
-**Batch 06 remains OPEN for independent, non-Windows release acceptance gates:**
-- [ ] Reviewed production release inputs: non-empty public trust configuration embedded in the signed app bundle, approved manifest/artifact endpoint and immutable signed Runtime artifacts, complete artifact-specific signed health/capability probe policies, and release/security approval.
-- [ ] Explicitly provision the sequence-zero replay checkpoint for the approved trust domain, then run the read-only packaged preflight against the actual signed macOS app bundle and current signed manifest.
-- [ ] Exercise the actual installed signed Runtime candidate through packaged health/capability probes, activation, exact rollback restoration, and recovery from a separate fresh packaged process.
-- [ ] Run the packaged ADR-066 bundled-engine smoke test with an existing compatible GGUF model and capture a non-empty real inference result.
+**Batch 06 Debug acceptance gates (all required):**
+- [ ] Establish an isolated Development Trust Domain with a public trust configuration and locally controlled signing key. Keep the private key outside the repository and application bundle.
+- [ ] Publish a signed Development manifest and actual immutable Runtime artifacts; verify exact artifact hashes, candidate fingerprint, dependency closure, provenance/license metadata and artifact-specific signed Health/Capability Probe policies.
+- [ ] Explicitly provision the sequence-zero replay checkpoint for the Development Trust Domain. Provisioning must be deliberate, one-time and non-overwriting.
+- [ ] Exercise the existing Batch 05 install path and verify the exact installed Runtime dependency closure; do not substitute mocked package records for the real artifact acceptance.
+- [ ] From the running Debug Backend, execute the actual Health and Capability Probes, atomically activate the exact candidate, verify the active pointer and Registry reconciliation, roll back and verify exact restoration of the previous active identity.
+- [ ] Restart the Backend as a fresh process and verify the existing startup recovery path reconciles the durable pointer and Registry before lifecycle APIs become available.
+- [ ] Record the exact local commands, host/OS, Runtime artifact and manifest digests, trust-domain identifier, operation outputs, active identities and developer-local pytest/compileall/Ruff evidence in the Validation Log.
 
-The repository currently documents release signing as a tooling scaffold: it does not contain the production trust root, approved endpoint, approved immutable Runtime build, or real target-specific archives. The acceptance harness is implemented but requires those real release inputs and an installed candidate; unit tests and source-level checks do not replace these operations. See `docs/protocols/RUNTIME_RELEASE_SIGNING.md` and `docs/history/VALIDATION_LOG.md`.
+**Security constraints:** Debug is not a verifier bypass. Signature/freshness/replay checks, exact candidate and dependency-closure binding, archive hashes, safe extraction/path containment, signed probe policies, bounded arguments/environment, time/output/concurrency limits and process supervision remain mandatory. Missing or invalid Development Trust / replay / probe inputs must fail closed. Development trust must never be promoted to Production trust implicitly.
 
-**Windows follow-up (separate from Batch 06 macOS closure):** run the Windows-native Job Object suite and record its result when a Windows host is available. No Windows PASS is claimed.
+**Separate gates — not UMRMP Batch 06 closure criteria:**
+- **Production macOS memory isolation (ADR-104): OPEN.** No hard per-process memory cap is claimed. This remains a Production release/security blocker until a reviewed native mechanism is implemented and validated. Debug acceptance is limited to locally controlled Development-signed Runtime artifacts; it is not a sandbox guarantee.
+- **Windows-native Job Object acceptance (ADR-105): DEFERRED.** Run on a Windows host; macOS skips are not Windows evidence.
+- **ADR-066 bundled-engine inference readiness: SEPARATE.** Its packaged llama.cpp smoke is not a UMRMP Batch 06 output. Model/runtime integration and real Text/Image/Video E2E acceptance remain in Batch 08.
+
+The existing runtime_batch06_preflight.py remains a read-only Release app-bundle preflight and must not be weakened or repurposed. A Debug acceptance path, if needed, must be a separate explicit mode and preserve the cryptographic and lifecycle invariants above. This is a scope decision only; no Debug acceptance is yet claimed.
+
+**Status:** Batch 06 remains OPEN until every Debug acceptance gate above has real developer-local evidence. Production readiness remains blocked by ADR-104 and any other outstanding Release gates.
 
 ---
+
 ## 2026-11-22 — Batch 06 release startup composition integration (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 **Gap addressed:** Runtime activation composition previously depended on an external release launcher calling configure_release_runtime_activation() before Backend lifespan. The ordinary lifespan path did not compose a controller, so startup recovery remained not_configured even when release-owned trust/replay inputs were present.
