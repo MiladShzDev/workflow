@@ -1,3 +1,18 @@
+## 2026-11-21 — Batch 06 ambiguous active-pointer commit recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** If the active-pointer atomic replacement reports a directory-fsync failure after the replace may already have occurred, RuntimeActivationManager.activate() now attempts to restore the pre-activation pointer and reconcile registry flags before returning the original error. If restoration/reconciliation fails, it best-effort clears active flags and raises runtime_activation_commit_recovery_failed. Added a POSIX regression that injects failure on the pointer publication directory fsync and verifies restoration of the prior active runtime.
+
+**Source commit:** 90f0f9efbe39c1ade8633806b54e4dd28d2fbdfa.
+**Regression test commit:** 234947432f1814dc8f9c4de8c24fa6aa16433b64.
+
+**Required developer-local validation from backend/:**
+- .venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_api.py
+- .venv/bin/python -m compileall -q agent/inference/runtime_activation.py tests/test_runtime_activation.py
+- .venv/bin/ruff check agent/inference/runtime_activation.py tests/test_runtime_activation.py
+
+**Status: PENDING developer-local execution.** No test, compileall or Ruff result is claimed for this source revision. This narrows one ambiguous activation-commit failure window; it does not establish general power-loss durability, protect arbitrary external writers, validate Windows-native behavior, or complete Batch 06 / packaged production acceptance.
+
+---
 ## 2026-11-21 — Batch 06 durable active-pointer deactivation (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** `RuntimeActivationManager` now fsyncs the runtime directory after removing an existing `active-runtime.json` pointer during deactivation/recovery. The same directory-fsync helper is used after atomic pointer writes. POSIX regression tests cover successful directory fsync and fail-closed handling when directory fsync raises. Windows directory-fsync semantics are unchanged and are not claimed by this slice.
