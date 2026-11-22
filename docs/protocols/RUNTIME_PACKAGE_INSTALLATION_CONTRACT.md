@@ -73,21 +73,21 @@ The v2 extraction implementation is shared with `RuntimeManifestV2UpdateCoordina
 - The installer acquires `.managed-runtime.lock` only for final immutable version-directory publication and the matching `ManagedRuntimeRegistry.register_many` transaction. Activation, rollback, recovery and other registry mutations use this same transaction lock; they are not blocked by the install's network/download phase. User-supplied progress/checkpoint callbacks are not invoked while this transaction lock is held.
 - Lock ordering is install lock, then runtime transaction lock. The transaction lock is held through rollback cleanup if final publication fails, preventing a cooperating registry writer from registering a path while the installer removes it.
 - Both locks are advisory and serialize only cooperating MYAGENT processes. They do not protect against external writers or establish crash recovery for in-flight staging/commit.
-### Abandoned extraction staging recovery (SOURCE COMMITTED; NEW FOLLOW-UP VALIDATION PENDING)
+### Abandoned extraction staging recovery (FOCUSED LOCAL VALIDATION PASS)
 
 - While holding `.managed-runtime-install.lock`, the installer first creates and fsyncs an exclusive adjacent `.owner` sidecar for a cryptographically unique staging name, then creates the staging directory. This closes the process-crash interval between directory creation and ownership marking: a crash before directory creation leaves a recoverable marker-only claim; a crash afterward leaves a marked directory.
 - Recovery scans only direct children of the private `.staging` root (bounded to 8,192 entries). It removes a marked directory only when its sidecar is a regular, single-link file with the exact marker byte length and content; a valid marker with no corresponding directory is removed as an abandoned pre-creation claim. Unmarked directories, malformed/unknown markers, symlinks and unrelated entries are preserved. Normal completion and handled failures remove the operation's owned staging directory and marker.
 - This recovers abandoned marked extraction trees on the next explicit install. It does not yet reconcile a crash after a staged directory has been renamed to its immutable final path but before the registry transaction commits; that commit-recovery boundary remains open.
-- Developer-reported focused local validation passed: 87 pytest tests + 15 subtests; targeted compileall completed without errors; targeted Ruff returned All checks passed!. Exact commands: docs/history/VALIDATION_LOG.md.
+- Developer-reported focused local validation passed for the subsequent preclaimed-staging recovery revision: **96 pytest tests + 15 subtests**, targeted compileall completed without errors and targeted Ruff returned `All checks passed!`. Exact commands: docs/history/VALIDATION_LOG.md.
 
-### Interrupted final-directory publication reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+### Interrupted final-directory publication reconciliation (FOCUSED LOCAL VALIDATION PASS)
 
 - Before a newly extracted package directory is renamed from staging to its immutable final path, the installer writes a private package-local ownership marker containing the canonical inactive RuntimeRecord identity.
 - On the next explicit install, after acquiring .managed-runtime-install.lock and then .managed-runtime.lock, recovery inspects at most 8,192 direct-child entries under the managed runtime root and accepts only regular, single-link marker files no larger than 4 KiB with the exact supported prefix and canonical record payload.
 - If the registry contains the exact identity and all immutable record fields match (the active flag and installed_at metadata may have changed after publication), the directory is retained and the stale marker is removed. If neither the identity nor the package path is referenced by the registry, the owned directory is removed as an interrupted pre-publication orphan.
 - A registry identity/path conflict fails closed and preserves the directory. Unknown/malformed markers, symlinks, and unmarked entries are preserved. Marker removal after registry publication is best-effort; the next explicit install can finish it.
 - This is explicit-install process-crash reconciliation only. It does not add a startup sweep, protect external writers, or establish power-loss durability. The separate staging ownership claim is created before its directory to avoid an unmarked directory-creation crash interval.
-- Focused local pytest, compileall and Ruff are pending; exact commands are in docs/history/VALIDATION_LOG.md.
+- Developer-reported focused installer/registry/activation validation passed: **92 pytest tests + 15 subtests**, targeted compileall and Ruff. This validates the listed regression suite only; it does not establish packaged acceptance or general power-loss durability. Exact commands: docs/history/VALIDATION_LOG.md.
 
 ## Managed installation and dependencies
 
