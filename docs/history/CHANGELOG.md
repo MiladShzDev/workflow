@@ -2,7 +2,7 @@
 
 - Activation now treats an error during active-pointer publication as potentially post-replace: it restores the pre-activation pointer and reconciles registry flags before returning the original error.
 - If restoration/reconciliation also fails, it best-effort clears active flags and reports runtime_activation_commit_recovery_failed.
-- Added a POSIX regression for a directory-fsync failure after the pointer replace. Focused local pytest, compileall and Ruff are pending; see docs/history/VALIDATION_LOG.md.
+- Added a POSIX regression for a directory-fsync failure after the pointer replace. Initial developer run: 46 passed + 4 subtests; compileall passed; Ruff identified three exception-handling findings. Source correction committed as `a60ad280b6f62c8a2033361d97f4069b767bc085`; rerun is pending. See `docs/history/VALIDATION_LOG.md`.
 - This closes one ambiguous commit/error-reporting window only. It does not claim general power-loss durability, external-writer safety, Windows-native acceptance or completion of Batch 06.
 
 ---
