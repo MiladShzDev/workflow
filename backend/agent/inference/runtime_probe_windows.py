@@ -206,15 +206,11 @@ class WindowsJobProcessRunner:
             if not handles["job"]:
                 self._raise_last_error("runtime_probe_job_create_failed")
             limits = _ExtendedLimitInformation()
-            limits.BasicLimitInformation.PerProcessUserTimeLimit = (
-                int(cpu_limit_seconds) * 10_000_000
+            self._configure_resource_limits(
+                limits,
+                cpu_limit_seconds=cpu_limit_seconds,
+                max_memory_bytes=max_memory_bytes,
             )
-            limits.BasicLimitInformation.LimitFlags = (
-                _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-                | _JOB_OBJECT_LIMIT_PROCESS_TIME
-                | _JOB_OBJECT_LIMIT_PROCESS_MEMORY
-            )
-            limits.ProcessMemoryLimit = int(max_memory_bytes)
             if not kernel32.SetInformationJobObject(
                 handles["job"],
                 _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
@@ -419,6 +415,32 @@ class WindowsJobProcessRunner:
                 self._close_handle(kernel32, handles[name])
             if attribute_list_initialized and handles["attribute_list"]:
                 kernel32.DeleteProcThreadAttributeList(handles["attribute_list"])
+
+    @staticmethod
+    def _configure_resource_limits(
+        limits: _ExtendedLimitInformation,
+        *,
+        cpu_limit_seconds: int,
+        max_memory_bytes: int,
+    ) -> None:
+        if (
+            isinstance(cpu_limit_seconds, bool)
+            or not isinstance(cpu_limit_seconds, int)
+            or cpu_limit_seconds <= 0
+            or isinstance(max_memory_bytes, bool)
+            or not isinstance(max_memory_bytes, int)
+            or max_memory_bytes <= 0
+        ):
+            raise RuntimeProbeExecutionError("runtime_probe_resource_limits_invalid")
+        limits.BasicLimitInformation.PerProcessUserTimeLimit = (
+            cpu_limit_seconds * 10_000_000
+        )
+        limits.BasicLimitInformation.LimitFlags = (
+            _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            | _JOB_OBJECT_LIMIT_PROCESS_TIME
+            | _JOB_OBJECT_LIMIT_PROCESS_MEMORY
+        )
+        limits.ProcessMemoryLimit = max_memory_bytes
 
     @staticmethod
     def _configure_api(kernel32: Any) -> None:
