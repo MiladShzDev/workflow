@@ -192,14 +192,21 @@ class RuntimeProbeDispatchTests(unittest.TestCase):
             _JOB_OBJECT_LIMIT_PROCESS_MEMORY,
             _JOB_OBJECT_LIMIT_PROCESS_TIME,
             _ExtendedLimitInformation,
+            WindowsJobProcessRunner,
         )
 
         limits = _ExtendedLimitInformation()
-        limits.BasicLimitInformation.LimitFlags = (
-            _JOB_OBJECT_LIMIT_PROCESS_MEMORY | _JOB_OBJECT_LIMIT_PROCESS_TIME
+        WindowsJobProcessRunner._configure_resource_limits(
+            limits,
+            cpu_limit_seconds=3,
+            max_memory_bytes=512 * 1024 * 1024,
         )
-        limits.BasicLimitInformation.PerProcessUserTimeLimit = 3 * 10_000_000
-        limits.ProcessMemoryLimit = 512 * 1024 * 1024
+        self.assertEqual(
+            limits.BasicLimitInformation.LimitFlags,
+            _JOB_OBJECT_LIMIT_PROCESS_MEMORY
+            | _JOB_OBJECT_LIMIT_PROCESS_TIME
+            | 0x00002000,
+        )
         self.assertEqual(
             limits.BasicLimitInformation.PerProcessUserTimeLimit,
             30_000_000,
