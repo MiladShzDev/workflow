@@ -1,3 +1,12 @@
+## 2026-11-22 — Batch 06 Runtime Probe nested package-path symlink rejection
+
+- Closed a path-validation gap for nested RuntimeRecord.package_directory values: callback resolution now checks each component from the canonical Runtime Root across both the package-directory and entrypoint portions, not just the final package-root component and entrypoint descendants.
+- Added a regression for a symlinked parent directory that redirects a nested package path while the final package directory itself is not a symlink.
+- Source: 006a2f42fbb403e43408824feb829b795eb42551; regression: 0457e632ee53a258b14cc15838ad353b6f543761.
+- Local pytest/compileall/Ruff validation is pending. This does not eliminate concurrent path-replacement races or close Windows-native, signed release-policy, packaged Runtime or real-inference gates.
+
+---
+
 ## 2026-11-22 — Batch 06 reject symlinked intermediate Runtime path components (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** Runtime Activation path resolution and the independent probe-callback resolver now inspect every component between the managed Runtime Root and the entrypoint. Any symlinked package directory or intermediate entrypoint directory is rejected, even when its resolved destination remains inside the Runtime Root. This closes the gap where checking only the final file and final resolved containment could accept an internal directory symlink.
