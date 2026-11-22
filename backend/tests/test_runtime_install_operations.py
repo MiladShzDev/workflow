@@ -117,6 +117,27 @@ class RuntimeInstallOperationManagerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(final["error_code"], "RUNTIME_INSTALL_FAILED")
         self.assertNotIn("secret-path", str(final))
 
+    async def test_installed_inactive_result_is_a_successful_terminal_operation(self):
+        async def runner(_operation_id, _cancel_event, report_progress):
+            report_progress({"stage": "downloading", "completed": 1, "total": 2})
+            report_progress({"stage": "staging", "completed": 2, "total": 2})
+            return {
+                "status": "installed",
+                **self.identity,
+                "installed_packages": [{"runtime_id": self.identity["runtime_id"], "version": self.identity["version"]}],
+                "download_started": True,
+                "installation_enabled": True,
+                "generation_enabled": False,
+            }
+
+        created = self.manager.start(**self.identity, runner=runner)
+        await self._task(created["operation_id"])
+        final = self.manager.get(created["operation_id"])
+        self.assertEqual(final["status"], "completed")
+        self.assertEqual(final["stage"], "complete")
+        self.assertEqual(final["result"]["status"], "installed")
+        self.assertFalse(final["result"]["generation_enabled"])
+
     async def test_terminal_operation_survives_manager_recreation(self):
         with tempfile.TemporaryDirectory() as directory:
             state_path = Path(directory) / "operations.sqlite3"
