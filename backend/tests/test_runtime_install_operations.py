@@ -121,6 +121,7 @@ class RuntimeInstallOperationManagerTests(unittest.IsolatedAsyncioTestCase):
         async def runner(_operation_id, _cancel_event, report_progress):
             report_progress({"stage": "downloading", "completed": 1, "total": 2})
             report_progress({"stage": "staging", "completed": 2, "total": 2})
+            report_progress({"stage": "installing", "completed": 2, "total": 2})
             return {
                 "status": "installed",
                 **self.identity,
