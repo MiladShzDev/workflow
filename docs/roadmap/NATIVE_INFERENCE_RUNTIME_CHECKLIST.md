@@ -6,7 +6,7 @@
 - [ ] Run the focused registry, installer and activation pytest suites, targeted compileall and Ruff on local macOS.
 - [ ] Validate directory-fsync behavior on the supported macOS filesystem; this does not establish package-tree power-loss durability or Windows acceptance.
 
-Source commits and exact validation commands: `docs/history/VALIDATION_LOG.md`; decision: ADR-102.
+Source commits: `f2b82cf5a144b505cc2ee42e14de586a1a50f6ad`, `a4886e40875a0e5bf81d4880542e33caa28c9d74`, `ab29cc14791c073617476d9deff8ee6ff9a9652b`; exact validation commands: `docs/history/VALIDATION_LOG.md`; decision: ADR-102.
 
 ---
 
