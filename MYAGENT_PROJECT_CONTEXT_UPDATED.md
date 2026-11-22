@@ -1,8 +1,11 @@
-## 2026-11-22 — Batch 06 closure-scope clarification
+## 2026-11-22 — UMRMP Batch 06 Debug acceptance scope (ADR-106)
 
-Windows-native Job Object acceptance is a separate platform follow-up, not a blocker for macOS-scoped Batch 06 closure. Batch 06 remains OPEN because production signed release inputs and probe policies, replay-checkpoint provisioning, actual signed macOS app-bundle preflight, packaged Runtime activation/rollback/fresh-process recovery, and real bundled-engine inference acceptance are still outstanding. The release-signing contract confirms the production trust root, approved endpoint, immutable Runtime build and target archives have not been supplied. See [Native Inference Runtime Checklist](docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md) and [Runtime Release Signing](docs/protocols/RUNTIME_RELEASE_SIGNING.md).
+Batch 06 remains OPEN and will be accepted against the real developer Debug Backend, not a built Desktop Release bundle. The UMRMP contract is unchanged: Health Check, Capability Probe, Atomic Activation, Active Runtime Pointer, Rollback and Runtime Recovery. Required evidence: isolated Development Trust Domain; signed manifest, immutable real Runtime artifacts and signed probe policies; explicit sequence-zero replay checkpoint; real installed dependency-closure activation and exact rollback; fresh Backend process recovery; developer-local validation. Debug does not bypass signature, replay, hash, path, probe-policy or process-supervision checks. See [Native Inference Runtime Checklist](docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md) and ADR-106.
+
+Production macOS hard memory isolation remains unsupported under ADR-104 and blocks Production security/release readiness, not Debug lifecycle acceptance. Windows-native Job Object acceptance remains a separate deferred platform task. ADR-066 inference readiness is separate from Batch 06; model/runtime integration and Text/Image/Video E2E remain Batch 08.
 
 ---
+
 ## 2026-11-22 — Batch 06 packaged entrypoint / preflight / acceptance compileall re-validation (LOCAL PASS — macOS; DEVELOPER-REPORTED)
 
 - After the three Ruff-driven corrections recorded immediately below, the developer reran the targeted compile check from `backend/`:
