@@ -1319,3 +1319,14 @@ Developer-reported local validation against source commit `0525dd1f7d82c4ef2fcb3
 - `.venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **PASS**, completed without errors.
 
 This supersedes the preceding PENDING entries for the macOS POSIX runner and cross-platform dispatch validation. The four skipped tests are Windows-native integration tests; Windows Job Object behavior has **not** been validated on a Windows host and remains PENDING. No OS sandbox, CPU quota or memory quota is claimed. Batch 06 and packaged production acceptance remain open.
+
+
+## 2026-11-22 — UMRMP Batch 06: durable registry publication and ambiguous installer commit recovery (FOCUSED LOCAL VALIDATION PASS)
+
+Developer-reported local macOS validation against the registry/installer/activation source and test commits, including activation-test correction commit `eb8a41a149b38982ec06f2718058fcc3f6c57bc2`:
+- `.venv/bin/pytest -q tests/test_runtime_registry.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_activation.py` — **PASS**, 59 passed, 11 subtests passed in 0.49s.
+- Targeted `python -m compileall -q` for `runtime_registry.py`, `runtime_manifest_v2_installer.py`, `runtime_activation.py` and their three focused test modules — **PASS**, completed without errors.
+- Targeted `ruff check` for the same six files — **PASS**, `All checks passed!`.
+- `git diff --check` — **PASS**, no whitespace errors reported.
+
+The activation regression now accounts for four directory-fsync operations across backup publication, failed new-pointer publication, restoration of the previous pointer, and Registry synchronization. This is focused local validation on macOS; it does not establish Windows directory durability, complete package-tree/power-loss durability, arbitrary external-writer safety, packaged-runtime acceptance or full Batch 06 completion. Windows-native acceptance and other Batch 06 gaps remain open.
