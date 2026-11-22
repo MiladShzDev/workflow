@@ -160,7 +160,19 @@ class RuntimeProbeRunner:
                 selector.register(stream, selectors.EVENT_READ, target)
 
             deadline = started + float(timeout_seconds)
-            while selector.get_map() or process.poll() is None:
+            process_group_terminated = False
+            while True:
+                return_code = process.poll()
+                if return_code is not None and not process_group_terminated:
+                    # The probe's primary process may exit while descendants keep
+                    # inherited stdout/stderr handles open. Reap the complete
+                    # process group at that boundary instead of waiting until the
+                    # probe deadline and misreporting a successful exit as timeout.
+                    self._terminate_process_group(process)
+                    process_group_terminated = True
+                if return_code is not None and not selector.get_map():
+                    break
+
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     terminate_group = True
