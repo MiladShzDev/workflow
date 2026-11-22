@@ -39,12 +39,11 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def _read_bundled_config(app_bundle: Path) -> RuntimeAcquisitionConfig:
     try:
-        if (
-            app_bundle.is_symlink()
-            or not app_bundle.is_dir()
-            or app_bundle.resolve(strict=True) != app_bundle
-        ):
+        if app_bundle.is_symlink() or not app_bundle.is_dir():
             raise RuntimeBatch06PreflightError("runtime_release_app_bundle_invalid")
+        # Resolve platform aliases such as macOS /var -> /private/var while
+        # still rejecting a symlink at the bundle path itself.
+        app_bundle = app_bundle.resolve(strict=True)
     except (OSError, RuntimeError, ValueError) as exc:
         raise RuntimeBatch06PreflightError(
             "runtime_release_app_bundle_invalid"
@@ -102,22 +101,27 @@ def verify_runtime_batch06_preflight(
     """Verify actual release inputs without provisioning or mutating replay state."""
     if not isinstance(app_version, str) or not app_version.strip():
         raise RuntimeBatch06PreflightError("runtime_release_app_version_unavailable")
+    # Parse release-owned configuration before requiring local replay state so
+    # malformed config is reported deterministically and no state path is touched.
+    config = _read_bundled_config(app_bundle)
+
     try:
         if (
             not app_state_root.is_absolute()
             or app_state_root.is_symlink()
             or not app_state_root.is_dir()
-            or app_state_root.resolve(strict=True) != app_state_root
         ):
             raise RuntimeBatch06PreflightError(
                 "runtime_release_app_state_root_unavailable"
             )
+        # macOS commonly exposes temporary paths through /var, a symlink to
+        # /private/var. Canonicalize ancestors rather than rejecting that alias.
+        app_state_root = app_state_root.resolve(strict=True)
     except (OSError, RuntimeError, ValueError) as exc:
         raise RuntimeBatch06PreflightError(
             "runtime_release_app_state_root_unavailable"
         ) from exc
 
-    config = _read_bundled_config(app_bundle)
     replay_owner = RuntimeManifestReplayStateOwner(
         app_state_root,
         trust_domain=config.trust_store.trust_domain,
