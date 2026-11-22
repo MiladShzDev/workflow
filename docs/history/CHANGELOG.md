@@ -1062,3 +1062,10 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Added a packaged acceptance operation that verifies the bundled llama.cpp binary's signature, digest, size, architecture and release inventory, then performs actual GGUF text generation with an explicitly supplied local model.
 - The report records response length and digest without logging model output. The operation is independent of UMRMP trust/replay provisioning and does not change routing.
 - Local validation and real package/model execution are pending. This proves only llama.cpp text generation, not the complete four-engine/vision inference gate. Batch 06 remains OPEN.
+
+## 2026-11-22 — UMRMP Runtime Management entry point and model-download handoff (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added a dedicated Runtime Management navigation destination in Local AI Setup; it reuses the existing consent, installed inventory, activation and rollback controls.
+- Completed GGUF artifact/package downloads and local model imports now hand off to Runtime Management with contextual guidance. MLX image packages disclose the MLX-Gen 0.38.0 dependency and current UMRMP integration gap.
+- No trust configuration, replay state, runtime catalog or installer policy was fabricated or weakened. Model-specific compatibility resolution and automatic managed Runtime installation remain open.
+- Desktop local formatting, focused Flutter tests and analyzer validation are pending. No validation PASS is claimed.
