@@ -298,9 +298,10 @@ class RuntimeManifestV2Installer:
                     else:
                         try:
                             self._mark_publication_owned(stage, expected)
+                            self._fsync_package_tree(stage)
                         except OSError as exc:
                             raise RuntimeV2InstallError(
-                                "runtime_publication_ownership_marker_failed"
+                                "runtime_package_staging_sync_failed"
                             ) from exc
                         staged.append((package, stage, entrypoint, expected))
                 except Exception:
@@ -317,8 +318,21 @@ class RuntimeManifestV2Installer:
                         if source_dir != final_dir:
                             if final_dir.exists() or final_dir.is_symlink():
                                 raise RuntimeV2InstallError("runtime_install_destination_conflict")
+                            # The package tree is flushed before rename. Flush both
+                            # sides of the rename so a successful publication has a
+                            # durable final name on POSIX filesystems.
                             os.replace(source_dir, final_dir)
                             committed.append(final_dir)
+                            try:
+                                self._fsync_directory(staging_root)
+                                self._fsync_directory(self.runtime_root)
+                            except OSError as exc:
+                                # The rename may already be durable. Keep the ownership
+                                # marker and directory for explicit-install reconciliation.
+                                committed.clear()
+                                raise RuntimeV2InstallError(
+                                    "runtime_package_publication_sync_failed"
+                                ) from exc
 
                     to_register: list[RuntimeRecord] = []
                     published_records: list[RuntimeRecord] = []
@@ -425,6 +439,81 @@ class RuntimeManifestV2Installer:
                 os.fsync(stream.fileno())
         finally:
             os.close(descriptor)
+
+    @staticmethod
+    def _fsync_regular_file(path: Path) -> None:
+        """Flush one extracted regular file without following a final symlink."""
+        descriptor = os.open(
+            path,
+            os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0),
+        )
+        try:
+            metadata = os.fstat(descriptor)
+            if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
+                raise OSError("runtime_package_file_type_or_link_count_invalid")
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+
+    @staticmethod
+    def _fsync_directory(path: Path) -> None:
+        """Flush one directory entry set on POSIX; Windows is not claimed here."""
+        if os.name == "nt":
+            return
+        descriptor = os.open(
+            path,
+            os.O_RDONLY
+            | getattr(os, "O_DIRECTORY", 0)
+            | getattr(os, "O_NOFOLLOW", 0),
+        )
+        try:
+            metadata = os.fstat(descriptor)
+            if not stat.S_ISDIR(metadata.st_mode):
+                raise OSError("runtime_package_directory_type_invalid")
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+
+    @classmethod
+    def _fsync_package_tree(cls, package_root: Path) -> None:
+        """Flush extracted regular files, then directories from leaves to root.
+
+        The extraction contract rejects links and special files. Re-checking the
+        tree here ensures publication never treats an unexpected filesystem node
+        as durable package content. Windows directory durability is not asserted.
+        """
+        if os.name == "nt":
+            return
+        if package_root.is_symlink() or not package_root.is_dir():
+            raise OSError("runtime_package_root_invalid")
+        directories: list[Path] = []
+
+        def raise_walk_error(error: OSError) -> None:
+            raise error
+
+        for current, directory_names, file_names in os.walk(
+            package_root,
+            topdown=True,
+            onerror=raise_walk_error,
+            followlinks=False,
+        ):
+            current_path = Path(current)
+            if current_path.is_symlink():
+                raise OSError("runtime_package_directory_symlink_rejected")
+            directories.append(current_path)
+            for name in directory_names:
+                child = current_path / name
+                metadata = child.lstat()
+                if not stat.S_ISDIR(metadata.st_mode):
+                    raise OSError("runtime_package_directory_type_invalid")
+            for name in file_names:
+                child = current_path / name
+                metadata = child.lstat()
+                if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
+                    raise OSError("runtime_package_file_type_or_link_count_invalid")
+                cls._fsync_regular_file(child)
+        for directory in reversed(directories):
+            cls._fsync_directory(directory)
 
     @classmethod
     def _recover_abandoned_publications(
