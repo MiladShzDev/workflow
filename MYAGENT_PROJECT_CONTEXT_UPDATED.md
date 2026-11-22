@@ -1021,3 +1021,8 @@ Preflight evidence is deliberately narrow: `release_policy_inputs_verified` does
 
 
 Latest preflight source/test commits: `fdf9f1e90f20e814d4fb69f12fcb8ada5ecd56a6` and `c8a82f72ddf5828ef6c696fcd71d49aa2f39e367`. Source review is complete; developer-local pytest, compileall and Ruff remain pending. The five release/acceptance areas are not all closed; Batch 06 remains OPEN.
+
+
+## 2026-11-22 — Batch 06 preflight validation-driven correction
+
+The developer's first local run reported 1 passed / 3 failed, with the app-state path check masking config/policy diagnostics and rejecting macOS temporary-directory aliases. Ruff reported EXE001, B008 and SIM117. Corrected the validation order, canonicalized existing app bundle/state paths after rejecting symlink leaves, removed the unused shebang and corrected test style. Source/test commits: `7dbea02e075ba9d889180f41597023f41c738227`, `0404de306f01b067dcfd2988ec84831a487b9afd`, `629e99c39eaa86e3c79b38f93d91412693dcd7ed`, `6beb2554c41d9f73b5bfdf53d9a57e6b6489de89`. Corrected local validation is pending; the earlier FAIL is retained as evidence, no PASS is claimed, and Batch 06 remains OPEN.
