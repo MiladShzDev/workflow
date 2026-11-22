@@ -1,3 +1,5 @@
+The Debug acceptance CLI now bootstraps the `backend/` import root when launched directly by script path; a regression exercises this from an unrelated working directory. This correction is committed, but post-fix local validation and execution against real Development trust/replay inputs and installed Runtime artifacts are still pending. Batch 06 remains OPEN.
+
 ## 2026-11-22 — UMRMP Batch 06 Debug acceptance scope (ADR-106)
 
 Batch 06 remains OPEN, but its acceptance target is now the actual developer Debug Backend rather than a built Desktop Release bundle. The six UMRMP outputs remain unchanged: Health Check, Capability Probe, Atomic Activation, Active Runtime Pointer, Rollback and Runtime Recovery. Closure requires a Development Trust Domain, signed real Runtime artifacts and probe policies, explicit sequence-zero replay provisioning, actual installed-closure activation/rollback, and fresh-Backend-process recovery with local validation evidence. No verifier or lifecycle safety check is bypassed. See ADR-106 and [Native Inference Runtime Checklist](roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md).
