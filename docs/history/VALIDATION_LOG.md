@@ -7,7 +7,7 @@
 
 **Correction committed to main:**
 - Source: 46fa1a2c3b0655af06de68779993eafcd4b6b2f0.
-- Regression test and Ruff import correction: 42a1f2e6afd03d3bc28a4df2474938a86472a877.
+- Regression test: 42a1f2e6afd03d3bc28a4df2474938a86472a877; consolidated Windows test imports: ea1c7b25b8129a122d36a3f964abbb228e36919d.
 - Darwin now receives the per-process CPU ceiling but does not attempt RLIMIT_AS. Non-Darwin POSIX retains the address-space ceiling. Regression assertions are platform-qualified.
 
 **Required developer-local re-validation from backend/:**
