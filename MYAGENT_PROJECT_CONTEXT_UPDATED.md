@@ -1,3 +1,5 @@
+The Debug acceptance script now explicitly bootstraps the Backend package import path for direct path-based invocation, with a subprocess regression from an unrelated working directory. The correction is committed; post-fix local validation and real signed-artifact acceptance remain pending. Batch 06 remains OPEN.
+
 ## 2026-11-22 — UMRMP Batch 06 Debug acceptance scope (ADR-106)
 
 Batch 06 remains OPEN and will be accepted against the real developer Debug Backend, not a built Desktop Release bundle. The UMRMP contract is unchanged: Health Check, Capability Probe, Atomic Activation, Active Runtime Pointer, Rollback and Runtime Recovery. Required evidence: isolated Development Trust Domain; signed manifest, immutable real Runtime artifacts and signed probe policies; explicit sequence-zero replay checkpoint; real installed dependency-closure activation and exact rollback; fresh Backend process recovery; developer-local validation. Debug does not bypass signature, replay, hash, path, probe-policy or process-supervision checks. See [Native Inference Runtime Checklist](docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md) and ADR-106.
