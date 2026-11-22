@@ -79,3 +79,20 @@ This improves discoverability and handoff only. It does not claim that model-spe
 6. Add Safetensors/ONNX/Diffusers inspectors and video runtime integration only when their format/task/runtime contracts and real artifacts are available.
 
 No runtime is considered managed-ready solely because it appears in this inventory.
+
+## 7. 2026-11-22 implementation correction — Batch 07/08 source integration
+
+The integration gaps in sections 2–3 have now been addressed at source level for the **managed GGUF → signed Runtime candidate → consent/install operation** vertical:
+
+- Model compatibility is exposed through POST /api/v1/native-inference/models/runtime-compatibility; it resolves only a model ID from the managed inventory and requires an explicit task. No client-supplied filesystem path is accepted.
+- Runtime Manifest v2 has an optional signed model_compatibility declaration. The provider derives profiles only from the freshly verified catalog, and the profile is included in the candidate fingerprint. The manifest draft generator accepts explicit format/architecture/task declarations.
+- Model-scoped candidate review filters by the exact runtime ID/version/target/fingerprint. Flutter requires an installable candidate from this filtered review before enabling Approve.
+- Approval now starts a durable SQLite-backed RuntimeInstallOperationManager operation and returns 202. The operation reports installer progress and cancellation; Flutter polls, restores the latest operation and displays the status.
+- A successful installed result is an inactive registry publication. Activation and generation readiness are still separate.
+
+**Remaining facts, not implied by the source change:**
+
+- The checked-in macOS acquisition configuration is still {} and there is no release-supplied signed manifest/profile/artifact in this source baseline. Candidate discovery and acquisition therefore remain fail-closed in the current checkout; no actual download/install has been demonstrated.
+- Current metadata inspection remains GGUF-only and the UI requires an explicit model task. Safetensors/ONNX, Ollama/MLX lifecycle unification, video runtime, and inference dispatch to an exact active managed runtime remain open.
+- Backend restart recovery marks non-terminal operations interrupted; it does not resume them.
+- Local Backend/Flutter validation and packaged model-to-generation acceptance are pending. This source correction is not Batch 07/08 acceptance.
