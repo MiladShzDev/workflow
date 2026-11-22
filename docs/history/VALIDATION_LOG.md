@@ -1,3 +1,21 @@
+## 2026-11-22 — Batch 06 validate signed probe arguments at policy boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Gap:** `RuntimeProbePolicy` is a typed trust-boundary object and can be constructed outside the manifest parser. It previously relied on the process runner to reject malformed or oversized argument vectors, allowing an invalid policy object to exist before execution.
+
+**Change:** Direct policy construction now enforces the runner's argument-count, per-argument and aggregate UTF-8 byte limits, and rejects empty values, NUL and invalid UTF-8 before the policy is accepted. The runner retains its independent validation immediately before process creation.
+
+**Source commits:** `5f0e38150e28f34bd0f208f80eff468a0837af46`, `07f9b6179468d1ab364ae37a589203000b888d33`.
+**Regression commits:** `702856bae6872bc4aaa80fe91360027a1e539a03`, `7a2386b0822ef7f4e3609f891070927ccbe7bf5a`, `42515a00cb8118d0528302b86b80ecb22dc184f8`.
+
+**Required developer-local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_probe_callbacks.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py`
+- `.venv/bin/ruff check agent/inference/runtime_probe_callbacks.py tests/test_runtime_probe_callbacks.py`
+
+**Status: PENDING.** The earlier 17-test callback PASS predates these source/test commits and does not validate this change. Do not treat it as evidence for this slice. Batch 06 remains OPEN.
+
+---
+
 ## 2026-11-22 — Batch 06 Runtime Probe callback regression re-validation (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 **Developer-reported commands executed from `backend/`:**
