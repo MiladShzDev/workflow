@@ -575,6 +575,7 @@ ADR-066 remains a separate gate; Batch 06 remains OPEN until actual artifacts an
 - [x] Treat inactive registry publication as installed success; do not conflate it with Batch 06 activation.
 - [x] Add managed-model compatibility API with server-resolved path and explicit task.
 - [x] Add optional signed model compatibility profile to Manifest v2, candidate fingerprint and unsigned manifest draft CLI.
+- [x] Require signed health/capability probe policy for every dependency package before a candidate is marked installable; manifest draft CLI supports explicit probe arguments.
 - [x] Filter model-scoped review to exact compatible candidate identity; disable Desktop install CTA without an installable signed candidate.
 - [x] Flutter operation polling, latest-operation restoration, progress and cancellation UI.
 - [ ] Focused local Backend/Flutter validation and git diff --check.
