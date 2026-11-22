@@ -938,3 +938,7 @@ The user-reported Timeline Widget suite passed 24/24. Scoped Flutter analysis re
 - Focused macOS validation against source commit `0525dd1f7d82c4ef2fcb37af193172e691f1a0fa` passed: Ruff `All checks passed!`, pytest `10 passed, 4 skipped in 1.14s`, and targeted compileall completed without errors.
 - This validates the POSIX runner and cross-platform dispatch tests on macOS. Four Windows-native integration tests were skipped and remain pending execution on a Windows host; do not infer Windows Job Object acceptance from this result.
 - OS sandboxing and CPU/memory quotas are not implemented or claimed. Batch 06 and packaged production acceptance remain open. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+### Batch 06 — latest focused validation evidence (2026-11-22)
+
+The nested Runtime Probe package-directory symlink hardening is developer-reported focused PASS on macOS: 14 tests passed, 2 subtests passed, targeted compileall completed without reported errors, and targeted Ruff passed. The evidence is recorded in `docs/history/VALIDATION_LOG.md`; it does not establish Windows-native acceptance, production release trust/probe provisioning, packaged Runtime acceptance or real inference. Batch 06 remains OPEN.
