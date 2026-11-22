@@ -1,3 +1,9 @@
+## 2026-11-22 — Batch 06 Registry test syntax correction (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Fixed backend/tests/test_runtime_registry.py test fixture at line 201: literal \\n sequences were replaced with actual newlines after developer-reported SyntaxError during collection.
+- Production code is unchanged. The combined Registry/Activation pytest, compileall and Ruff commands must be rerun locally; current post-fix status is PENDING. The preceding failed run is recorded in docs/history/VALIDATION_LOG.md.
+- Batch 06 remains open; no new acceptance gate is claimed closed.
+
 ## 2026-11-22 — UMRMP Batch 06: atomic activation-closure Registry synchronization (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Implemented one-publication Registry synchronization for an exact installed Runtime dependency closure; activation and recovery no longer update active flags through a sequence of per-record writes.
