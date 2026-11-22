@@ -1,3 +1,24 @@
+## 2026-11-22 — Darwin Runtime Probe resource-limit correction (LOCAL RE-VALIDATION PENDING)
+
+**Developer-reported initial validation against the previous source:**
+- Focused pytest: **5 failed, 7 passed, 5 skipped**. The POSIX failures occurred because the bootstrap attempted to set Darwin RLIMIT_AS; the reported exception was ValueError: current limit exceeds maximum limit. The bootstrap exited before executing the probe, which caused the nonzero-exit, environment, output-limit and timeout regressions to fail as downstream symptoms.
+- Targeted compileall completed without reported errors.
+- Ruff reported one I001 import-order finding in tests/test_runtime_probe_runner.py.
+
+**Correction committed to main:**
+- Source: 46fa1a2c3b0655af06de68779993eafcd4b6b2f0.
+- Regression test and Ruff import correction: 42a1f2e6afd03d3bc28a4df2474938a86472a877.
+- Darwin now receives the per-process CPU ceiling but does not attempt RLIMIT_AS. Non-Darwin POSIX retains the address-space ceiling. Regression assertions are platform-qualified.
+
+**Required developer-local re-validation from backend/:**
+- .venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+- .venv/bin/python -m compileall -q agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+- .venv/bin/ruff check agent/inference/runtime_probe_runner.py agent/inference/runtime_probe_windows.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+
+**Status: PENDING.** The previous test result is not a PASS. No corrected test, compileall or Ruff PASS is claimed. Darwin hard per-process memory isolation remains unsupported in this slice; Windows-native enforcement still requires a Windows host. The correction does not close Batch 06 or establish packaged production acceptance.
+
+---
+
 ## 2026-11-22 — Batch 06 Runtime Probe per-process CPU and memory ceilings (SOURCE COMMITTED; VALIDATION PENDING)
 
 **Scope:** Add hard per-process CPU-time and memory ceilings to the existing bounded Runtime Probe process runner. POSIX uses RLIMIT_CPU and RLIMIT_AS applied by a trusted bootstrap before execve; Windows uses Job Object per-process CPU-time and committed-memory limits configured before child resume.
