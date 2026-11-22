@@ -46,7 +46,9 @@ def _read_bundled_config(app_bundle: Path) -> RuntimeAcquisitionConfig:
         ):
             raise RuntimeBatch06PreflightError("runtime_release_app_bundle_invalid")
     except (OSError, RuntimeError, ValueError) as exc:
-        raise RuntimeBatch06PreflightError("runtime_release_app_bundle_invalid") from exc
+        raise RuntimeBatch06PreflightError(
+            "runtime_release_app_bundle_invalid"
+        ) from exc
     contents = app_bundle / "Contents"
     resources = contents / "Resources"
     config_path = resources / "runtime-acquisition-config.json"
@@ -58,7 +60,9 @@ def _read_bundled_config(app_bundle: Path) -> RuntimeAcquisitionConfig:
         or config_path.is_symlink()
         or not config_path.is_file()
     ):
-        raise RuntimeBatch06PreflightError("runtime_release_config_resource_unavailable")
+        raise RuntimeBatch06PreflightError(
+            "runtime_release_config_resource_unavailable"
+        )
     try:
         raw = config_path.read_bytes()
     except OSError as exc:
@@ -78,7 +82,13 @@ def _read_bundled_config(app_bundle: Path) -> RuntimeAcquisitionConfig:
         return RuntimeAcquisitionConfig.from_mapping(document)
     except RuntimeBatch06PreflightError:
         raise
-    except (UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError, RecursionError) as exc:
+    except (
+        UnicodeDecodeError,
+        json.JSONDecodeError,
+        TypeError,
+        ValueError,
+        RecursionError,
+    ) as exc:
         raise RuntimeBatch06PreflightError("runtime_release_config_invalid") from exc
 
 
@@ -99,9 +109,13 @@ def verify_runtime_batch06_preflight(
             or not app_state_root.is_dir()
             or app_state_root.resolve(strict=True) != app_state_root
         ):
-            raise RuntimeBatch06PreflightError("runtime_release_app_state_root_unavailable")
+            raise RuntimeBatch06PreflightError(
+                "runtime_release_app_state_root_unavailable"
+            )
     except (OSError, RuntimeError, ValueError) as exc:
-        raise RuntimeBatch06PreflightError("runtime_release_app_state_root_unavailable") from exc
+        raise RuntimeBatch06PreflightError(
+            "runtime_release_app_state_root_unavailable"
+        ) from exc
 
     config = _read_bundled_config(app_bundle)
     replay_owner = RuntimeManifestReplayStateOwner(
@@ -112,7 +126,9 @@ def verify_runtime_batch06_preflight(
         replay_store = replay_owner.open_existing()
         replay_state = replay_store.load()
     except Exception as exc:
-        raise RuntimeBatch06PreflightError("runtime_release_replay_checkpoint_unavailable") from exc
+        raise RuntimeBatch06PreflightError(
+            "runtime_release_replay_checkpoint_unavailable"
+        ) from exc
 
     try:
         fetched = config.fetch_manifest()
@@ -126,7 +142,9 @@ def verify_runtime_batch06_preflight(
             allowed_hosts=config.allowed_hosts,
         )
     except Exception as exc:
-        raise RuntimeBatch06PreflightError("runtime_release_signed_manifest_rejected") from exc
+        raise RuntimeBatch06PreflightError(
+            "runtime_release_signed_manifest_rejected"
+        ) from exc
 
     profile = SystemProfiler().profile_system(
         storage_path=app_state_root.parent
@@ -156,10 +174,14 @@ def verify_runtime_batch06_preflight(
     policy_package_count = 0
     for candidate in resolution.candidates:
         if not candidate.review_metadata_complete:
-            raise RuntimeBatch06PreflightError("runtime_release_review_metadata_incomplete")
+            raise RuntimeBatch06PreflightError(
+                "runtime_release_review_metadata_incomplete"
+            )
         for package in candidate.dependency_closure:
             if package.probe_policy is None:
-                raise RuntimeBatch06PreflightError("runtime_release_signed_probe_policy_missing")
+                raise RuntimeBatch06PreflightError(
+                    "runtime_release_signed_probe_policy_missing"
+                )
             policy_package_count += 1
 
     if sys.platform == "darwin":
@@ -202,7 +224,10 @@ def main(argv: list[str] | None = None) -> int:
         "--capability",
         action="append",
         dest="capabilities",
-        help="Required capability; repeat for multiple capabilities (default: gguf-inference).",
+        help=(
+            "Required capability; repeat for multiple capabilities "
+            "(default: gguf-inference)."
+        ),
     )
     args = parser.parse_args(argv)
     try:
