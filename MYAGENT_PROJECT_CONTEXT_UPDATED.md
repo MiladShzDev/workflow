@@ -1033,3 +1033,7 @@ The developer's first local run reported 1 passed / 3 failed, with the app-state
 ## 2026-11-22 — Batch 06 missing-state fixture correction
 
 Second local macOS run: 3 passed / 1 failed; Ruff, compileall and diff-check had no reported errors. The sole failure came from a stale invalid-config fixture in the missing-app-state test, which now mocks valid config parsing so it reaches the intended state-path assertion. Test commit `f78931e750ddf7f723b63acf6fac3ab6f9d22367`. Corrected local rerun is pending; Batch 06 remains OPEN.
+
+## 2026-11-22 — Batch 06 preflight corrected validation (MACOS PASS)
+
+Developer-reported local commands from `backend/`: focused pytest **4 passed in 0.05s**; targeted compileall completed without reported errors; targeted Ruff **All checks passed!**; `git diff --check` completed without reported errors. This closes the focused preflight test/lint/compile validation only. It does not prove production trust/replay provisioning, signed probe policy acceptance against actual Runtime binaries, packaged lifecycle/crash-restart/rollback, Windows-native acceptance, Darwin hard memory isolation, or real inference. Batch 06 remains OPEN. Full evidence: `docs/history/VALIDATION_LOG.md`.
