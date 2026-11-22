@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, ConfigDict, StrictStr
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, StrictStr
 
 from agent.inference.gguf_artifacts import is_auxiliary_gguf_artifact
 from agent.inference.models import ModelFormat, ModelInspection
