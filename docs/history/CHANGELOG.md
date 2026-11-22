@@ -1,3 +1,10 @@
+## 2026-11-22 — Batch 06 Debug acceptance validated-config snapshot binding (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Removed a config-path reopen after validation in the Debug acceptance harness. The exact bytes parsed and checked for the isolated Development Trust Domain are now reused by the current-process provider and the fresh Backend child process.
+- Added a regression asserting that fresh-process recovery receives the same validated config snapshot.
+- Source/test commits: `0a818003c260dd5e22c1ca5f56037bd860d72716`, `394666a27a201e426e0da9c5086ef78c01aaca2e`.
+- Focused developer-local validation is pending. This does not establish real trust/replay provisioning or Runtime lifecycle acceptance; Batch 06 remains OPEN.
+
 ## 2026-11-22 — Batch 06 Debug acceptance CLI import bootstrap (SOURCE + REGRESSION COMMITTED; TARGETED LOCAL VALIDATION PASS)
 
 - Fixed direct execution of `backend/scripts/runtime_batch06_debug_acceptance.py`: the script now explicitly adds the canonical `backend/` directory to `sys.path` before importing `agent.*`, so its documented path-based CLI invocation does not depend on the launcher's incidental import path.
