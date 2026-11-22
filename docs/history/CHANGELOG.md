@@ -961,3 +961,10 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Developer's second local run: preflight tests 3 passed / 1 failed; compileall and diff-check had no reported errors; Ruff reported all checks passed.
 - Remaining failure was a stale invalid-config fixture in the missing-app-state test. Updated it to mock successful config parsing so the test exercises only the missing-state boundary.
 - Test commit: `f78931e750ddf7f723b63acf6fac3ab6f9d22367`. Corrected local rerun remains pending; no PASS is claimed.
+
+
+## 2026-11-22 — Batch 06 packaged preflight local validation
+
+- Developer-reported macOS run of `tests/test_runtime_batch06_preflight.py`: **4 passed in 0.05s**.
+- Targeted `compileall` completed without reported errors; targeted Ruff returned **All checks passed!**; `git diff --check` reported no errors.
+- This validates the focused preflight regression suite after the missing-state fixture correction. It does not close production trust/replay, signed Runtime probe/artifact, packaged lifecycle/crash-restart/rollback, Windows-native, Darwin hard memory isolation, or real inference gates. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
