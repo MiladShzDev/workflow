@@ -84,7 +84,17 @@ class RuntimeProbeRunner:
         if (
             isinstance(timeout_seconds, bool)
             or not isinstance(timeout_seconds, (int, float))
-            or not self.MIN_TIMEOUT_SECONDS <= float(timeout_seconds) <= self.MAX_TIMEOUT_SECONDS
+        ):
+            raise RuntimeProbeExecutionError("runtime_probe_timeout_invalid")
+        try:
+            normalized_timeout = float(timeout_seconds)
+        except (OverflowError, ValueError) as exc:
+            raise RuntimeProbeExecutionError("runtime_probe_timeout_invalid") from exc
+        if (
+            not math.isfinite(normalized_timeout)
+            or not self.MIN_TIMEOUT_SECONDS
+            <= normalized_timeout
+            <= self.MAX_TIMEOUT_SECONDS
         ):
             raise RuntimeProbeExecutionError("runtime_probe_timeout_invalid")
         if not self._capacity.acquire(blocking=False):
@@ -101,10 +111,10 @@ class RuntimeProbeRunner:
                     arguments=normalized_arguments,
                     working_directory=working_directory,
                     environment=normalized_environment,
-                    timeout_seconds=float(timeout_seconds),
+                    timeout_seconds=normalized_timeout,
                     cpu_limit_seconds=min(
                         self.MAX_CPU_SECONDS_PER_PROCESS,
-                        max(1, math.ceil(float(timeout_seconds))),
+                        max(1, math.ceil(normalized_timeout)),
                     ),
                     max_memory_bytes=self.MAX_ADDRESS_SPACE_BYTES_PER_PROCESS,
                     max_output_bytes_per_stream=self.MAX_OUTPUT_BYTES_PER_STREAM,
@@ -128,7 +138,7 @@ class RuntimeProbeRunner:
             try:
                 cpu_limit_seconds = min(
                     self.MAX_CPU_SECONDS_PER_PROCESS,
-                    max(1, math.ceil(float(timeout_seconds))),
+                    max(1, math.ceil(normalized_timeout)),
                 )
                 process = subprocess.Popen(
                     [
