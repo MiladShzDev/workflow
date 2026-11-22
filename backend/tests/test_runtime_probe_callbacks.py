@@ -73,7 +73,7 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
             policy_lookup=policy_lookup or (lambda _record: self.policy),
         )
 
-    def test_trusted_policy_resolver_maps_signed_contract_and_caches_exact_identity(self) -> None:
+    def test_trusted_policy_resolver_rechecks_provider_for_exact_identity(self) -> None:
         signed = RuntimeProbePolicyContract(
             health_arguments=("--health",),
             capability_arguments=("--capabilities",),
@@ -88,22 +88,55 @@ class RuntimeProbeCallbacksTests(unittest.TestCase):
         first = resolver(self.record)
         second = resolver(self.record)
 
-        self.assertIs(first, second)
+        self.assertIsNot(first, second)
         self.assertEqual(first.record_identity, runtime_probe_record_identity(self.record))
         self.assertEqual(first.health_arguments, ("--health",))
         self.assertEqual(first.capability_arguments, ("--capabilities",))
         self.assertEqual(first.timeout_seconds, 3.5)
         self.assertEqual(dict(first.environment), {"LANG": "C"})
-        self.assertEqual(calls, [self.record])
+        self.assertEqual(calls, [self.record, self.record])
 
-    def test_trusted_policy_resolver_caches_missing_policy_fail_closed(self) -> None:
-        calls = []
-        resolver = TrustedRuntimeProbePolicyResolver(
-            policy_lookup=lambda record: calls.append(record) or None,
+    def test_trusted_policy_resolver_does_not_reuse_policy_after_provider_rejects(self) -> None:
+        signed = RuntimeProbePolicyContract(
+            health_arguments=("--health",),
+            capability_arguments=("--capabilities",),
+            timeout_seconds=3.5,
+            environment=(),
         )
+        calls = []
+
+        def lookup(record):
+            calls.append(record)
+            if len(calls) == 1:
+                return signed
+            raise RuntimeError("verified_manifest_expired")
+
+        resolver = TrustedRuntimeProbePolicyResolver(policy_lookup=lookup)
+        self.assertIsNotNone(resolver(self.record))
+        with self.assertRaisesRegex(
+            RuntimeProbePolicyError,
+            "runtime_probe_policy_unavailable",
+        ):
+            resolver(self.record)
+        self.assertEqual(calls, [self.record, self.record])
+
+    def test_trusted_policy_resolver_rechecks_missing_policy(self) -> None:
+        signed = RuntimeProbePolicyContract(
+            health_arguments=("--health",),
+            capability_arguments=("--capabilities",),
+            timeout_seconds=3.5,
+            environment=(),
+        )
+        calls = []
+
+        def lookup(record):
+            calls.append(record)
+            return None if len(calls) == 1 else signed
+
+        resolver = TrustedRuntimeProbePolicyResolver(policy_lookup=lookup)
         self.assertIsNone(resolver(self.record))
-        self.assertIsNone(resolver(self.record))
-        self.assertEqual(calls, [self.record])
+        self.assertIsNotNone(resolver(self.record))
+        self.assertEqual(calls, [self.record, self.record])
 
     def test_health_and_capability_callbacks_use_exact_release_policy(self) -> None:
         callbacks = self._callbacks()
