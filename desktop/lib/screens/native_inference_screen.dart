@@ -41,6 +41,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _runtimeHandoffModelId;
   String? _runtimeHandoffTask;
   Map<String, dynamic>? _runtimeCompatibility;
+  String? _runtimeConsentReviewModelId;
+  String? _runtimeConsentReviewTask;
   bool _checkingRuntimeCompatibility = false;
   final TextEditingController _repoController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
@@ -367,7 +369,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         modelId: modelId,
         task: task,
       );
-      if (!mounted) return;
+      if (!mounted ||
+          _runtimeHandoffModelId != modelId ||
+          _runtimeHandoffTask != task) {
+        return;
+      }
       setState(() {
         _runtimeCompatibility = result;
         _runtimeConsentMessage = result['installable'] == true
@@ -405,8 +411,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         modelId: modelId,
         task: task,
       );
-      if (!mounted) return;
+      if (!mounted ||
+          _runtimeHandoffModelId != modelId ||
+          _runtimeHandoffTask != task ||
+          _runtimeCompatibility?['installable'] != true) {
+        return;
+      }
       setState(() {
+        _runtimeConsentReviewModelId = modelId;
+        _runtimeConsentReviewTask = task;
         _runtimeConsentCandidates = candidates;
         _runtimeConsentMessage = candidates.isEmpty
             ? 'No trusted runtime candidates are currently available.'
@@ -426,7 +439,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   ) async {
     final reviewId = candidate['review_id'];
     if (reviewId is! String || _runtimeConsentPending.contains(reviewId)) return;
-    if (action == 'approve' && candidate['installable'] != true) return;
+    if (action == 'approve' &&
+        (candidate['installable'] != true ||
+            _runtimeConsentReviewModelId != _runtimeHandoffModelId ||
+            _runtimeConsentReviewTask != _runtimeHandoffTask ||
+            _runtimeCompatibility?['installable'] != true)) {
+      return;
+    }
     final isUpdate = candidate['is_update'] == true;
     if (action == 'approve' && isUpdate) {
       final confirmed = await showDialog<bool>(
@@ -1004,6 +1023,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffModelId = importedModels.single['model_id'] as String;
           _runtimeHandoffTask = null;
           _runtimeCompatibility = null;
+          _runtimeConsentReviewModelId = null;
+          _runtimeConsentReviewTask = null;
+          _runtimeConsentReviewModelId = null;
+          _runtimeConsentReviewTask = null;
         });
       }
     } catch (exception) {
@@ -3393,6 +3416,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     _runtimeHandoffModelId = value;
                     _runtimeHandoffTask = null;
                     _runtimeCompatibility = null;
+                    _runtimeConsentReviewModelId = null;
+                    _runtimeConsentReviewTask = null;
                     _runtimeConsentCandidates = const [];
                   }),
                 ),
@@ -3414,6 +3439,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     setState(() {
                       _runtimeHandoffTask = value;
                       _runtimeCompatibility = null;
+                      _runtimeConsentReviewModelId = null;
+                      _runtimeConsentReviewTask = null;
                       _runtimeConsentCandidates = const [];
                     });
                     if (value != null && _runtimeHandoffModelId != null) {
