@@ -1,0 +1,216 @@
+"""Opt-in packaged Batch 06 Runtime activation, probe, rollback and recovery gate.
+
+This command requires a real signed app bundle, provisioned trust/replay inputs,
+and an already-installed signed Runtime candidate. It never installs or downloads
+packages and never changes Native Inference routing (ADR-066).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+from typing import Any
+
+from agent.inference.runtime_activation_composition import (
+    build_runtime_activation_controller,
+)
+from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
+from scripts.runtime_batch06_preflight import (
+    RuntimeBatch06PreflightError,
+    verify_runtime_batch06_preflight,
+)
+
+
+class RuntimeBatch06AcceptanceError(RuntimeError):
+    """A real packaged Runtime acceptance operation did not meet its gate."""
+
+
+def exercise_activation_and_rollback(
+    controller: Any,
+    *,
+    runtime_id: str,
+    version: str,
+) -> dict[str, object]:
+    """Run signed health/capability probes, activate, then restore the prior LKG."""
+    if not isinstance(runtime_id, str) or not runtime_id.strip():
+        raise RuntimeBatch06AcceptanceError("runtime_acceptance_identity_invalid")
+    if not isinstance(version, str) or not version.strip():
+        raise RuntimeBatch06AcceptanceError("runtime_acceptance_version_invalid")
+
+    before = controller.status()
+    previous = before.get("active_runtime")
+    if (
+        not isinstance(previous, dict)
+        or not isinstance(previous.get("runtime_id"), str)
+        or not isinstance(previous.get("version"), str)
+        or previous["runtime_id"] != runtime_id
+        or previous["version"] == version
+        or before.get("rollback_available") is not True
+    ):
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_requires_distinct_candidate_and_healthy_lkg_backup"
+        )
+
+    activation_committed = False
+    try:
+        activation = controller.activate(runtime_id=runtime_id, version=version)
+        activation_committed = True
+        if (
+            not isinstance(activation, dict)
+            or activation.get("status") != "active"
+            or activation.get("runtime_id") != runtime_id
+            or activation.get("version") != version
+        ):
+            raise RuntimeBatch06AcceptanceError(
+                "runtime_acceptance_activation_result_invalid"
+            )
+        active_status = controller.status()
+        active = active_status.get("active_runtime")
+        if active != {"runtime_id": runtime_id, "version": version}:
+            raise RuntimeBatch06AcceptanceError(
+                "runtime_acceptance_active_pointer_mismatch"
+            )
+
+        rollback = controller.rollback()
+        activation_committed = False
+        restored_status = controller.status()
+        if restored_status.get("active_runtime") != previous:
+            raise RuntimeBatch06AcceptanceError(
+                "runtime_acceptance_rollback_restore_mismatch"
+            )
+        return {
+            "status": "runtime_activation_probe_rollback_verified",
+            "runtime_id": runtime_id,
+            "tested_version": version,
+            "previous_active_runtime": previous,
+            "activation": activation,
+            "rollback": rollback,
+            "restored_active_runtime": restored_status["active_runtime"],
+            "health_and_capability_probes": "passed_by_activation_transaction",
+            "native_inference_routing_changed": False,
+        }
+    except Exception as exc:
+        if activation_committed:
+            try:
+                controller.rollback()
+            except Exception as rollback_exc:
+                raise RuntimeBatch06AcceptanceError(
+                    "runtime_acceptance_failed_and_safety_rollback_failed"
+                ) from rollback_exc
+        if isinstance(exc, RuntimeBatch06AcceptanceError):
+            raise
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_activation_or_rollback_failed"
+        ) from exc
+
+
+def verify_fresh_process_recovery(controller: Any) -> dict[str, object]:
+    """Run recovery in this process; invoke the command after a packaged relaunch."""
+    try:
+        result = controller.recover()
+        status = controller.status()
+    except Exception as exc:
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_recovery_failed"
+        ) from exc
+    if result not in {"active", "rolled_back", "deactivated"}:
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_recovery_result_invalid"
+        )
+    if status.get("recovery_status") != result:
+        raise RuntimeBatch06AcceptanceError(
+            "runtime_acceptance_recovery_status_mismatch"
+        )
+    return {
+        "status": "runtime_fresh_process_recovery_verified",
+        "recovery_result": result,
+        "active_runtime": status.get("active_runtime"),
+        "rollback_available": status.get("rollback_available") is True,
+        "native_inference_routing_changed": False,
+    }
+
+
+def _build_release_controller(
+    *,
+    app_bundle: Path,
+    app_state_root: Path,
+    app_version: str,
+    runtime_id: str,
+):
+    """Verify release inputs, then compose only the existing signed release path."""
+    preflight = verify_runtime_batch06_preflight(
+        app_bundle=app_bundle,
+        app_state_root=app_state_root,
+        app_version=app_version,
+    )
+    canonical_bundle = app_bundle.resolve(strict=True)
+    config_path = (
+        canonical_bundle
+        / "Contents"
+        / "Resources"
+        / "runtime-acquisition-config.json"
+    )
+    # This process uses the exact bounded resource from the already signature-
+    # verified app bundle. No caller-inherited trust config is consulted.
+    raw_config = config_path.read_text(encoding="utf-8")
+    os.environ["MYAGENT_RUNTIME_ACQUISITION_CONFIG"] = raw_config
+    os.environ["MYAGENT_APP_STATE_ROOT"] = str(app_state_root.resolve(strict=True))
+    provider = RuntimeConsentCandidateProvider(app_version=app_version)
+    target = provider.activation_target()
+    controller = build_runtime_activation_controller(
+        candidate_provider=provider,
+        target=target,
+        primary_runtime_id=runtime_id,
+    )
+    return preflight, controller
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--operation", choices=("activate-rollback", "recover"), required=True)
+    parser.add_argument("--app-bundle", type=Path, required=True)
+    parser.add_argument("--app-state-root", type=Path, required=True)
+    parser.add_argument("--app-version", required=True)
+    parser.add_argument("--runtime-id", default="llama.cpp-cli")
+    parser.add_argument("--version")
+    args = parser.parse_args(argv)
+
+    try:
+        if args.operation == "activate-rollback" and not args.version:
+            raise RuntimeBatch06AcceptanceError(
+                "runtime_acceptance_version_required"
+            )
+        preflight, controller = _build_release_controller(
+            app_bundle=args.app_bundle,
+            app_state_root=args.app_state_root,
+            app_version=args.app_version,
+            runtime_id=args.runtime_id,
+        )
+        if args.operation == "activate-rollback":
+            result = exercise_activation_and_rollback(
+                controller,
+                runtime_id=args.runtime_id,
+                version=args.version,
+            )
+        else:
+            result = verify_fresh_process_recovery(controller)
+        result["release_policy_preflight"] = preflight["status"]
+    except (
+        OSError,
+        RuntimeBatch06AcceptanceError,
+        RuntimeBatch06PreflightError,
+        TypeError,
+        ValueError,
+        RuntimeError,
+    ) as exc:
+        print(f"runtime Batch 06 acceptance rejected: {exc}", file=sys.stderr)
+        return 2
+
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
