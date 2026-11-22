@@ -3,7 +3,7 @@
 - Developer-reported focused tests exposed that macOS rejects the bootstrap's RLIMIT_AS update, so the probe never reached its entrypoint. The cascading failures affected exit status, environment, output cap and timeout tests; Ruff also found one local import-order issue. compileall completed without reported errors.
 - POSIX bootstrap now applies CPU-time limits on Darwin and address-space limits only on non-Darwin POSIX. Regression assertions reflect this platform distinction. Windows Job Object enforcement is unchanged.
 - **No hard per-process memory cap is implemented for macOS in this slice.** This is a remaining platform gap, not an accepted resource-isolation guarantee. See ADR-101 and docs/history/VALIDATION_LOG.md.
-- Source: 46fa1a2c3b0655af06de68779993eafcd4b6b2f0; regression: 42a1f2e6afd03d3bc28a4df2474938a86472a877. Local re-validation is pending.
+- Source: 46fa1a2c3b0655af06de68779993eafcd4b6b2f0; regressions: 42a1f2e6afd03d3bc28a4df2474938a86472a877 and ea1c7b25b8129a122d36a3f964abbb228e36919d. Local re-validation is pending.
 
 ### Batch 06 — per-process Runtime Probe CPU and memory ceilings (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
