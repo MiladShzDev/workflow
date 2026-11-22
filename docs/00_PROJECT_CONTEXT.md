@@ -3,7 +3,7 @@
 - POSIX registry publication now fsyncs the application-state directory after atomic replacement.
 - A post-replace fsync failure triggers exact-payload comparison and an attempt to restore the previous registry bytes (or remove the newly created registry); failed recovery raises a stable ambiguous-commit error.
 - Installer preserves package directories and ownership markers when registry recovery is ambiguous, allowing the next explicit install to reconcile them against surviving registry state.
-- Source: `f2b82cf5a144b505cc2ee42e14de586a1a50f6ad`, `a4886e40875a0e5bf81d4880542e33caa28c9d74`; tests: `919a71760242460eaadb9f94d53fb36560fc82cd`, `a9369f33c17711d78a31d063e9583168a95d6c66`.
+- Source: `f2b82cf5a144b505cc2ee42e14de586a1a50f6ad`, `a4886e40875a0e5bf81d4880542e33caa28c9d74`, `ab29cc14791c073617476d9deff8ee6ff9a9652b`; tests: `919a71760242460eaadb9f94d53fb36560fc82cd`, `a9369f33c17711d78a31d063e9583168a95d6c66`.
 - Local pytest, compileall, Ruff and diff-check are pending. This does not establish package-tree power-loss durability or Windows behavior. See ADR-102 and `docs/history/VALIDATION_LOG.md`.
 
 ### Batch 06 — Darwin Runtime Probe resource-limit correction (FOCUSED LOCAL VALIDATION PASS — macOS)
