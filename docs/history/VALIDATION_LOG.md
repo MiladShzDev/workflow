@@ -1719,3 +1719,21 @@ The canonical-path fixture expectation was aligned with the now-canonicalized pa
 - `git diff --check` — completed with no reported errors.
 
 This closes the corrected focused macOS preflight test/lint/compile validation only. It does not establish production trust/replay provisioning, signed probe policy acceptance against actual Runtime binaries, app-bundle signature or artifact-byte verification, installation/activation/rollback, packaged process crash/restart durability, Windows-native acceptance, Darwin hard memory isolation, or real inference acceptance. Batch 06 remains OPEN. Evidence is developer-reported; no independent local execution by the assistant is claimed.
+
+## 2026-11-22 — Batch 06 signed bundle and packaged activation acceptance harness (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Implementation:**
+- `scripts/runtime_batch06_preflight.py` now verifies the canonical macOS app bundle with `/usr/bin/codesign --verify --deep --strict --verbose=2` before reading release configuration. It fails closed on unsupported hosts, command errors and invalid signatures. The report distinguishes signature integrity from Team ID/notarization identity.
+- Added `scripts/runtime_batch06_acceptance.py` with two explicit operations. `activate-rollback` verifies signed release inputs, requires a distinct installed signed candidate plus an existing LKG rollback snapshot, invokes the production controller (therefore signed health/capability probes for the dependency closure), activates the candidate, rolls back, and verifies the exact previous active identity. `recover` runs the same recovery manager used by Backend startup in the invoking process.
+- The harness does not download/install, provision trust/replay state, simulate a crash/power loss, enable Runtime inference routing, or change ADR-066 Native Inference precedence.
+- Added regression tests for signature rejection, activation/rollback sequencing, LKG precondition, safety rollback and recovery result validation.
+
+**Source/test commits:** preflight signature `d427f3c6cfb6d2ede6b2422f0edab8beadb9e25d`; preflight regressions `c94b1b7c5b9a63588bace9767f5cc52ef0c10897`; acceptance harness `b8772c8bf9d7f174e5406b59617cad21dd580f27`; acceptance tests `af4d662d813fd5aa3c2bfb6e1153d40dd48888a6`; rollback-guard correction `32820fd7e6d74c45a2f204bd4ff989c91288bc3b`.
+
+**Required developer-local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py`
+- `.venv/bin/python -m compileall -q scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py`
+- `.venv/bin/ruff check scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py`
+- `git diff --check`
+
+**Result:** PENDING developer-local execution. No PASS is claimed for these new changes. Actual signed app/release inputs, installed Runtime binaries, fresh packaged-process recovery, Windows-native acceptance, Darwin hard memory isolation and ADR-066 real inference remain open. Batch 06 remains OPEN.
