@@ -1,3 +1,10 @@
+### Batch 06 — atomic activation-closure Registry synchronization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Runtime activation and recovery now reconcile all active flags for a selected dependency closure through one atomic Registry publication instead of multiple per-record writes.
+- The Registry validates exact installed-record metadata, rejects missing/drifted identities, and supports scoped activation/deactivation plus one-write full deactivation.
+- Focused Registry and activation integration regressions were added. Local pytest, compileall and Ruff validation remain pending; exact commands are recorded in `docs/history/VALIDATION_LOG.md`.
+- This does not combine active-pointer and Registry files into one atomic transaction. Release Bootstrap, concrete signed release inputs, actual Runtime binaries, Windows-native acceptance and real inference remain open; Batch 06 is not complete.
+
 ### Batch 06 — POSIX package-tree durability before publication (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 - Installer re-walks the extracted staging tree without following links, fsyncs regular files and directories bottom-up on POSIX, then fsyncs both sides of the staging-to-final rename before registry publication.
