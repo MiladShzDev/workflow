@@ -1,3 +1,11 @@
+## Batch 06 — Signed Runtime Probe argument validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The `RuntimeProbePolicy` constructor now enforces the bounded runner's argument contract before accepting a release-owned policy: at most `MAX_ARGUMENTS`, non-empty strings, no NUL, strict UTF-8 encoding, per-argument byte bounds and aggregate byte bounds. This makes the typed policy boundary independently fail-closed rather than relying only on the runner's final pre-process validation. Environment validation remains independently enforced at the policy boundary and by the runner.
+
+Source commits: `5f0e38150e28f34bd0f208f80eff468a0837af46`, `07f9b6179468d1ab364ae37a589203000b888d33`; regression commits: `702856bae6872bc4aaa80fe91360027a1e539a03`, `7a2386b0822ef7f4e3609f891070927ccbe7bf5a`, `42515a00cb8118d0528302b86b80ecb22dc184f8`. Focused local pytest, compileall and Ruff validation are pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Batch 06 — Runtime Probe callback focused re-validation (macOS; DEVELOPER-REPORTED)
 
 The current Runtime Probe callback regression suite was rerun locally from `backend/`: **17 passed, 6 subtests passed in 2.64s**. Targeted compileall completed without reported errors and targeted Ruff returned `All checks passed!`. This supersedes the earlier 14-test callback-suite result. The evidence is limited to callback resolution on macOS; it does not establish Windows-native execution, signed production trust/probe configuration, packaged Runtime acceptance, concurrent path-replacement race resistance, or real inference. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
