@@ -112,6 +112,18 @@ def _package_identity(package: RuntimeContractPackage) -> dict[str, object]:
         "source_revision": package.source_revision,
         "provenance_url": package.provenance_url,
         "review_metadata_complete": package.review_metadata_complete,
+        **(
+            {
+                "model_compatibility": {
+                    "formats": list(package.model_compatibility.formats),
+                    "architectures": list(package.model_compatibility.architectures),
+                    "tasks": list(package.model_compatibility.tasks),
+                    "capabilities": list(package.model_compatibility.capabilities),
+                }
+            }
+            if package.model_compatibility is not None
+            else {}
+        ),
     }
 
 
