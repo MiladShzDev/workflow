@@ -1,3 +1,11 @@
+## Batch 06 — POSIX registry directory durability and ambiguous commit handling (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Registry publication writes and fsyncs a private temporary file, atomically replaces `managed-runtimes.json`, then fsyncs the application-state root directory on POSIX before returning success. If the directory fsync fails after replacement, the registry attempts to restore the exact previous bytes (or remove a newly created registry) and sync the directory again. It refuses to overwrite a registry whose visible bytes no longer match the payload it just published. If restoration cannot be confirmed, it raises `runtime_registry_commit_recovery_failed`.
+
+The installer must preserve renamed package directories and their private publication markers on that recovery error. The next explicit install performs the existing bounded marker-to-registry reconciliation. This closes the unsafe eager-cleanup path for an ambiguous registry publication, but does not prove package-tree power-loss durability, arbitrary external-writer safety, Windows durability, or universal filesystem behavior. Focused local validation is pending; exact commands are in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Focused validation update — installer transaction serialization (2026-11-21)
 
 The installer/activation publication lock implementation has passed its focused local validation: **73 tests and 11 subtests**, targeted Python compileall, and targeted Ruff (All checks passed!). The abandoned-staging recovery implementation and regressions have focused local validation PASS. Final-directory/registry crash reconciliation is source-committed and its local validation is pending. See docs/history/VALIDATION_LOG.md.
