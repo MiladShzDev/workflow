@@ -961,6 +961,36 @@ Return only the text actually captured by the trusted local observation mechanis
   );
 
   test(
+    'updates independent Runtime storage without moving existing files',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/native-inference/storage/location');
+        expect(jsonDecode(request.body), {
+          'runtime_root': '/Volumes/RuntimeDrive/MYAGENT',
+        });
+        return http.Response(
+          jsonEncode({
+            'status': 'storage_location_updated',
+            'storage_kind': 'runtime_root',
+            'runtime_root': '/Volumes/RuntimeDrive/MYAGENT',
+            'files_moved': false,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final result = await NativeInferenceService.updateManagedStorageLocation(
+        storageKind: 'runtime_root',
+        path: '/Volumes/RuntimeDrive/MYAGENT',
+        client: client,
+      );
+      expect(result['runtime_root'], '/Volumes/RuntimeDrive/MYAGENT');
+      expect(result['files_moved'], isFalse);
+    },
+  );
+
+  test(
     'rejects relative managed storage paths before network access',
     () async {
       final client = MockClient((_) async {
