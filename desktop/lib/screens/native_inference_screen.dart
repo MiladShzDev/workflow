@@ -1011,7 +1011,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           : const <String, dynamic>{};
       setState(() {
         _localModelImportMessage =
-            'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. Select its model task in Runtime Management to verify signed Runtime compatibility.';
+            'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. The Runtime discovery page will open for this model; compatibility is checked only when reliable task metadata is available.';
         _selectedNavigationIndex = 0;
       });
       await _refreshManagedModels();
@@ -1032,6 +1032,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
         });
+      }
+      if (mounted && importedModels.length == 1 && _runtimeHandoffTask != null) {
+        await _checkRuntimeCompatibility();
       }
     } catch (exception) {
       if (mounted) setState(() => _localModelImportError = exception.toString());
@@ -1957,7 +1960,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _openModelRuntimeManagement(Map<String, dynamic> model) async {
+  Future<void> _openModelRuntimeDiscovery(Map<String, dynamic> model) async {
     final modelId = model['model_id'];
     final metadata = model['model_metadata'];
     final task = model['task'] ??
@@ -2138,7 +2141,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ),
                     onPressed: modelId.isEmpty
                         ? null
-                        : () => _openModelRuntimeManagement(model),
+                        : () => _openModelRuntimeDiscovery(model),
                     icon: const Icon(Icons.download_rounded, size: 14),
                     label: const Text('Install inference engine'),
                   ),
