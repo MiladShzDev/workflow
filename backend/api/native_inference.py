@@ -4,6 +4,7 @@ import base64
 import binascii
 import os
 import platform
+import re
 import stat
 from pathlib import Path
 from typing import Any, Literal
@@ -1423,7 +1424,7 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
         or not isinstance(payload.get("prompt"), str)
         or not payload["prompt"].strip()
         or len(payload["prompt"]) > 100_000
-        or "\\x00" in payload["prompt"]
+        or "\x00" in payload["prompt"]
         or (
             payload.get("task") is not None
             and (
