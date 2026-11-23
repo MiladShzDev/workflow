@@ -1,3 +1,11 @@
+## 2026-11-23 — UMRMP Batches 09–13 implementation source update
+
+- Expanded managed model inventory discovery for Safetensors and known unsupported ONNX artifacts; normalized schema-v2 inspection/discovery states.
+- Kept compatible runtime profiles visible when installation prerequisites are absent, with candidate-level installability reason codes.
+- Exposed explicit inference adapter descriptors and preserved the sole evidenced managed vertical (llama.cpp-cli / GGUF / text_generation).
+- Connected Desktop inventory and Discovery Runtime candidate-specific installability, adapter availability and lifecycle status.
+- Added Batch 09–13 acceptance matrix and local validation runbook. Real managed runtime install/activation E2E remains open until a signed host-targeted artifact is configured and validated.
+
 ## 2026-11-23 — Remove duplicate comma blocking Dart parsing (SOURCE FIX COMMITTED; REVALIDATION PENDING)
 
 Developer-local validation on the preceding UI commit reported 107 focused Flutter tests passing, but Dart formatting and targeted analysis both failed to parse `desktop/lib/screens/native_inference_screen.dart` at line 2125 due to an accidental duplicate comma (`},,`).

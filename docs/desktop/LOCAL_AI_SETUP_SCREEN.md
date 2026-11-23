@@ -1,3 +1,12 @@
+
+
+## 2026-11-23 — Generic model inventory and candidate-specific runtime states (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Downloaded Models now consumes the generic versioned `/models` inventory through `listManagedModelInventory` (legacy method names remain as compatibility aliases). Inventory records preserve format and explicit inspection/discovery outcomes. Safetensors header/config inspection is metadata-only; ONNX is visible but explicitly unsupported without a registered inspector. This does not grant inference readiness.
+
+Discovery Runtime now renders all compatible signed-catalog candidates, including candidates that are not installable. The Install action is enabled only when that exact candidate is installable and a matching app-owned inference adapter is registered. Candidate cards show the precise installability reason when disabled. Installed and Active are derived from the activation controller's exact installed inventory/active identity; Ready remains separate.
+
+The registered managed inference adapter remains only `llama.cpp-cli` for GGUF `text_generation`. No other engine has been added. See [the Batch 09–13 acceptance matrix](../roadmap/UMRMP_BATCH_09_13_ACCEPTANCE_MATRIX.md) for validation commands and current operational blockers.
 ## 2026-11-23 — Remove duplicate comma blocking Dart parsing (SOURCE FIX COMMITTED; REVALIDATION PENDING)
 
 Developer-local validation on the preceding UI commit reported 107 focused Flutter tests passing, but Dart formatting and targeted analysis both failed to parse `desktop/lib/screens/native_inference_screen.dart` at line 2125 due to an accidental duplicate comma (`},,`).

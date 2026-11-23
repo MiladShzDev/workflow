@@ -1,3 +1,35 @@
+## 2026-11-23 — UMRMP Batches 09–13 source implementation update
+
+UI Preview approval was explicitly provided by the developer. The source implementation slices for Batches 09–12 and the Batch 13 acceptance matrix are now committed on `main`. Developer-local validation has **not** yet been run against this revision.
+
+Implemented source changes:
+- Batch 09: the managed model inventory now uses a versioned schema envelope and normalizes identity, discovery and inspection status. Top-level Safetensors artifacts receive bounded header/config architecture inspection. ONNX artifacts are visible with an explicit `FORMAT_INSPECTOR_NOT_REGISTERED` outcome; verified package manifests preserve ONNX as unsupported rather than selecting it as a runnable primary artifact. Arbitrary files and symlinks are not promoted to model entries.
+- Batch 10: signed-catalog candidates that satisfy model/host capability matching remain visible even when signed review metadata, dependency closure or probe policy is missing. Installability is a separate per-candidate fact with reason codes.
+- Batch 11: the app-owned adapter registry exposes typed descriptors for the actual dispatch capabilities. The only registered managed inference vertical remains `llama.cpp-cli` / GGUF / `text_generation`; no new runtime adapter or artifact was fabricated.
+- Batch 12: Desktop consumes the generic model inventory API contract, renders compatible-but-not-installable candidates, and gates Install per candidate on its own installability and adapter facts. Installed, Active and Ready are populated from exact lifecycle identity evidence rather than inferred from compatibility.
+- Batch 13: a source-level acceptance matrix and real-host validation runbook were added. Existing opt-in real-model and lifecycle suites remain the evidence path for actual execution and managed installation.
+
+Source commits:
+- `8f46904387eb560b755cc816cee0511a3554059e` — generic Safetensors/ONNX inventory discovery.
+- `bd65a053069a47ada90bcbf953fb84c84d8bc628` — retain compatible non-installable candidates.
+- `6029363df7a19e2e333e336dd017dddd3f5ae763` — candidate-specific installability and Desktop status rendering.
+- `8c6cc8a3b2e734d3e9e4df6fd8df2ac9a3d6a659` — typed adapter capability descriptors.
+- `2dbf88dcdad254c49911710262539a4ed82d0f20` — generic Desktop inventory service and candidate workflow.
+- `6051db67ff7cffdb5e8ec0f009eebfa318d9cc55`, `69f0514c911fb4a935e0a6da92df8cd073b53ec6`, `a19d7c7a5d5447a9dccde8dd65d2b1c2eaf15645` — inventory and compatibility regression tests.
+- `04ea8bf80e300c39b464aa5baef95061b9366585`, `194c3582c3269337e0d488c4d4b2ad69aee01f70` — normalized inspection states and precise package blockers.
+- `35cc2848c7106b302876454f04e80a9662e78248`, `779cba01fd9eba0706814cf9b8cbb56946598ce3` — acceptance matrix and exact managed lifecycle-state reporting.
+
+Operational limitations remain explicit:
+- `desktop/macos/Runner/runtime-acquisition-config.json` is `{}`.
+- The official llama.cpp source catalog is discovery-only and does not authorize installation.
+- No signed immutable, host-targeted install candidate with verified dependency closure and probe policy is currently configured.
+- Safetensors has metadata inspection but no managed inference adapter; ONNX has no registered graph inspector or adapter.
+- The existing real-model smoke test exercises download and generation with a separately configured llama.cpp executable; it does not prove the managed signed install → activation → model-specific readiness chain.
+
+**Validation:** pending developer-local execution. No tests, formatter, analyzer, real install, activation or model inference result is claimed for this implementation revision. Batch 13 remains open until the managed-runtime acceptance path is exercised with a real signed package on the target host.
+ 
+---
+
 ## 2026-11-23 — Remove duplicate comma blocking Dart parsing (SOURCE FIX COMMITTED; REVALIDATION PENDING)
 
 Developer-local validation on the preceding UI commit reported 107 focused Flutter tests passing, but Dart formatting and targeted analysis both failed to parse `desktop/lib/screens/native_inference_screen.dart` at line 2125 due to an accidental duplicate comma (`},,`).

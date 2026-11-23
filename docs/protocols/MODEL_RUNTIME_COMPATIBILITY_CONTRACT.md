@@ -19,10 +19,10 @@ This layer does not select an installed runtime, choose a package, establish tru
 ## 3. Inspection rules
 
 1. Model paths must pass the existing approved-root and symlink checks before a parser receives the resolved path.
-2. The initial metadata parser is GGUF only. It reads bounded metadata and never reads tensor payloads or imports a runtime.
+2. GGUF metadata and Safetensors header/config architecture are inspected through bounded parsers; neither parser loads weights or imports a runtime.
 3. GGUF architecture is taken only from `general.architecture`. Missing architecture yields `ARCHITECTURE_UNDECLARED`.
 4. Task is an explicit caller-supplied `ModelTask`; it is never guessed from filename, model name, or architecture. A missing task produces `REQUIREMENTS_INCOMPLETE`, not an unsupported-model verdict.
-5. Safetensors and ONNX may be recognized by the existing suffix inspection, but this batch does not parse their metadata. They return `UNSUPPORTED_FORMAT`, not a compatibility claim.
+5. Safetensors header/config metadata is inspected by the registered bounded format inspector, but its task must still be explicit. ONNX is recognized as a known inventory format but has no registered graph inspector and remains unsupported.
 6. Malformed or truncated GGUF metadata returns `INVALID_METADATA`. Rejected paths preserve the existing inspector reason code.
 7. Inspection does not deserialize tensor weights, invoke a runtime, modify artifacts, or access network resources.
 
@@ -70,7 +70,7 @@ An empty profile list returns `NO_RUNTIME_CANDIDATES`. Unknown metadata remains 
 
 ## 7. Explicitly out of scope
 
-- Safetensors config/shard inspection and ONNX graph inspection.
+- Safetensors shard/index/package-layout inspection and ONNX graph inspection.
 - Model task auto-classification.
 - Runtime catalog/profile production and trust provenance.
 - Dependency closure, package selection/version policy, consent, download/install, activation, health checks, rollback and recovery.
@@ -108,3 +108,14 @@ The Batch 02 resolver now has a trusted profile producer for the managed Runtime
 The initial inspector remains GGUF-only. Safetensors, ONNX, image/video adapter discovery and inference dispatch are not silently treated as supported by this change. Compatibility is a candidate-selection result, not proof of installed health or generation readiness.
 
 The new signed profile schema and integration tests are SOURCE COMMITTED; local pytest, compileall, Ruff, Dart format/test/analyze and git diff --check remain pending.
+
+
+## 2026-11-23 — Generic inventory and candidate lifecycle integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The managed model inventory response now carries schema version 2 and normalizes each entry with model identity, `discovery_status`, an `inspection` object and explicit non-ready defaults. Top-level Safetensors artifacts are inspected with the bounded Safetensors header validator and adjacent `config.json` architecture reader. A discovered architecture does not infer task or execution support. ONNX is retained as a known inventory format with `FORMAT_INSPECTOR_NOT_REGISTERED`; it is not selected as a runnable primary artifact. Verified package manifests with mixed or unsupported artifacts remain ambiguous/unsupported.
+
+The signed-catalog compatibility provider now returns every model/host-compatible profile, even when it cannot be installed. Candidate-level `installable` and `installability_reason_codes` report missing signed review metadata, dependency closure, or signed probe policy. Desktop additionally requires the candidate's registered inference adapter before enabling Install. The API reports Installed, Active and Ready separately using exact runtime identity from the activation controller.
+
+The adapter registry now exposes immutable descriptors for explicitly declared supported formats, tasks and capabilities. The only registered managed inference adapter remains `llama.cpp-cli` for GGUF `text_generation`. Safetensors inspection does not imply inference support.
+
+The current acquisition configuration remains empty (`{}`) and upstream llama.cpp release discovery is not a signed install authorization. Therefore no managed runtime installation is claimed. Batch 13's source-level acceptance matrix is added at [UMRMP Batches 09–13 Acceptance Matrix](../roadmap/UMRMP_BATCH_09_13_ACCEPTANCE_MATRIX.md); real managed install/activation/inference acceptance remains pending a real signed immutable artifact and developer-local host evidence.

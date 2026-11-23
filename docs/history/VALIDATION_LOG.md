@@ -1,3 +1,25 @@
+## 2026-11-23 — UMRMP Batches 09–13 source implementation (LOCAL VALIDATION PENDING)
+
+Source commits were made on `main` for generic model inventory, compatible non-installable candidate visibility, adapter capability descriptors, candidate-specific Desktop lifecycle state, and the acceptance matrix.
+
+Changed source/test areas include:
+- `backend/api/native_inference.py`
+- `backend/agent/inference/runtime_consent_provider.py`
+- `backend/agent/inference/runtime_inference_adapters.py`
+- `backend/tests/test_native_inference_api.py`
+- `backend/tests/test_runtime_consent_provider.py`
+- `backend/tests/test_runtime_inference_adapters.py`
+- `backend/tests/test_native_inference_batch09_13_acceptance.py`
+- `desktop/lib/services/native_inference_service.dart`
+- `desktop/lib/screens/native_inference_screen.dart`
+- `desktop/lib/screens/discovery_runtime_section.dart`
+- `desktop/test/discovery_runtime_section_test.dart`
+
+**Commands:** not yet run locally for this revision.  
+**Results:** no PASS/FAIL evidence received.  
+**Status:** PENDING developer-local Backend and Desktop suites.  
+**Operational E2E:** pending; current runtime acquisition config is empty and no signed immutable managed runtime candidate is configured. Do not treat source-level acceptance tests or the existing external-executable smoke test as managed install/activation proof.
+
 ## 2026-11-23 — Remove duplicate comma blocking Dart parsing (SOURCE FIX COMMITTED; REVALIDATION PENDING)
 
 Developer-local validation on the preceding UI commit reported 107 focused Flutter tests passing, but Dart formatting and targeted analysis both failed to parse `desktop/lib/screens/native_inference_screen.dart` at line 2125 due to an accidental duplicate comma (`},,`).
