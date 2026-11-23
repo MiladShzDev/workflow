@@ -31,9 +31,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   List<Map<String, dynamic>> _runtimeConsentCandidates = const [];
   String? _runtimeConsentError;
   String? _runtimeConsentMessage;
-  bool _managedInferenceBusy = false;
-  String? _managedInferenceResult;
-  String? _managedInferenceError;
   String? _runtimeGuidanceMessage;
   final List<Map<String, dynamic>> _installedRuntimeCandidates = [];
   Map<String, dynamic>? _runtimeActivationStatus;
@@ -126,7 +123,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _checkingLocalOllama = false;
   List<Map<String, dynamic>> _localOllamaModels = const [];
   String? _localOllamaError;
-  final TextEditingController _promptController = TextEditingController();
   final NativeInferenceTuningSettingsStore _tuningStore =
       NativeInferenceTuningSettingsStore();
   NativeInferenceTuningSettings _savedTuning =
@@ -396,37 +392,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _runManagedModelInference() async {
-    final modelId = _runtimeHandoffModelId;
-    final task = _runtimeHandoffTask;
-    final prompt = _promptController.text.trim();
-    if (_managedInferenceBusy) return;
-    if (modelId == null || task == null || prompt.isEmpty) {
-      setState(() => _managedInferenceError =
-          'Select a downloaded model, verify its task identifier and enter a prompt.');
-      return;
-    }
-    setState(() {
-      _managedInferenceBusy = true;
-      _managedInferenceError = null;
-      _managedInferenceResult = null;
-    });
-    try {
-      final result = await NativeInferenceService.generateManagedModel(
-        modelId: modelId,
-        task: task,
-        prompt: prompt,
-      );
-      if (!mounted || _runtimeHandoffModelId != modelId) return;
-      setState(() => _managedInferenceResult = result['response'] as String);
-      await _refreshRuntimeActivationStatus();
-    } catch (exception) {
-      if (mounted) setState(() => _managedInferenceError = exception.toString());
-    } finally {
-      if (mounted) setState(() => _managedInferenceBusy = false);
-    }
-  }
-
   Future<void> _reviewRuntimeCandidates() async {
     if (_reviewingRuntimeCandidates) return;
     final modelId = _runtimeHandoffModelId;
@@ -668,7 +633,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _filenameController.dispose();
     _catalogQueryController.dispose();
     _ollamaPullController.dispose();
-    _promptController.dispose();
     super.dispose();
   }
 
