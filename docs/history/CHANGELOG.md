@@ -1134,3 +1134,11 @@ Implementation commit range (directly on main): `75d871ba66b7866e482bc4dd965dd0f
 - No local tests, compileall, Ruff, Dart format or Flutter analysis have been executed for this batch. Batch 08 remains OPEN.
 
 - Follow-up hardening: malformed pinned task metadata now fails closed in compatibility, runtime review and inference. Source commits: e808e2f4e086332511331c426e3186f203fea163, 1fc782e9e7db1b369fc3fc3354a215160ad30131. Validation remains pending.
+
+
+## 2026-11-23 — ADR-107 generic model flow focused validation
+
+- Developer-reported local Backend validation: **227/227 focused unittest tests passed**, targeted compileall over 23 files completed without errors, and Ruff passed on 15 files.
+- Developer-reported local Desktop validation: model presentation tests **15/15 PASS**, native inference service tests **95/95 PASS**, Dart formatter check **4 files / 0 changed** after formatting, and Flutter analysis **69 infos / 0 warnings / 0 errors**.
+- The validation applies to the focused source/regression scope at `425ade9e4e5aedf37f23aaf51e3cdc5172294862`. Formatter-only local changes were not committed; unrelated local Backend data was excluded.
+- This is focused validation, not operational acceptance. Production signed trust/replay inputs, real Runtime artifacts and lifecycle, platform isolation acceptance, non-GGUF inference adapters and packaged end-to-end inference remain open. ADR-107 source regression validation is PASS; Batch 08 remains OPEN.
