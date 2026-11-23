@@ -3462,7 +3462,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String _hardwareTarget = 'cpu';
   String _responseProfile = 'balanced';
 
-  Widget _runtimeManagementPage() {
+  Widget _runtimeManagementPage({
+    required Map<String, dynamic> runtime,
+    required bool runtimeVerified,
+    required bool runtimeReady,
+    required bool acquisitionEnabled,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -3714,7 +3719,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Widget _pageContent({required Map<String, dynamic> runtime, required Map<String, dynamic> system, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
     switch (_selectedNavigationIndex) {
       case 0:
-        return _runtimeManagementPage();
+        return _runtimeManagementPage(
+          runtime: runtime,
+          runtimeVerified: runtimeVerified,
+          runtimeReady: runtimeReady,
+          acquisitionEnabled: acquisitionEnabled,
+        );
       case 1:
         return _hardwareAndModelTuningPage(system: system);
       case 2:
