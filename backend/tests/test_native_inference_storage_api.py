@@ -23,7 +23,11 @@ class ManagedInferenceStorageApiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "app-state"
             root.mkdir(mode=0o700)
-            with patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}):
+            home = Path(temporary) / "home"
+            home.mkdir()
+            env = {"MYAGENT_APP_STATE_ROOT": str(root), "HOME": str(home),
+                   "XDG_CONFIG_HOME": str(home / ".config")}
+            with patch.dict(os.environ, env, clear=True):
                 response = self._client().get("/api/v1/native-inference/storage/status")
             self.assertEqual(response.status_code, 200)
             self.assertTrue(response.json()["setup_required"])
@@ -34,7 +38,11 @@ class ManagedInferenceStorageApiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "app-state"
             root.mkdir(mode=0o700)
-            with patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}):
+            home = Path(temporary) / "home"
+            home.mkdir()
+            env = {"MYAGENT_APP_STATE_ROOT": str(root), "HOME": str(home),
+                   "XDG_CONFIG_HOME": str(home / ".config")}
+            with patch.dict(os.environ, env, clear=True):
                 response = self._client().post("/api/v1/native-inference/storage/setup")
             self.assertEqual(response.status_code, 200)
             body = response.json()

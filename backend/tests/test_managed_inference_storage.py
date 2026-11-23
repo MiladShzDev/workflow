@@ -58,6 +58,23 @@ class ManagedInferenceStorageTests(unittest.TestCase):
             self.assertTrue(result["runtime_root_ready"])
             self.assertTrue((state / "runtime-security").parent.is_dir())
 
+    def test_runtime_root_environment_override_blocks_persisted_change(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            home = base / "home"
+            home.mkdir()
+            runtime = base / "runtime"
+            runtime.mkdir(mode=0o700)
+            with self.assertRaisesRegex(
+                ManagedInferenceStorageError,
+                "storage_path_environment_override",
+            ):
+                ManagedInferenceStorage.configure_storage_root(
+                    "runtime_root",
+                    str(runtime),
+                    {"HOME": str(home), "MYAGENT_MANAGED_RUNTIME_ROOT": str(runtime)},
+                )
+
     def test_legacy_app_state_root_configuration_remains_supported(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)

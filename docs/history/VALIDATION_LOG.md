@@ -8,7 +8,7 @@ Source commits:
 Commands: not run by assistant; developer-local validation is required.
 Required Backend commands (from `backend/`):
 ```bash
-.venv/bin/python -m unittest tests.test_managed_inference_storage tests.test_native_inference_storage_api tests.test_runtime_manifest_v2_installer -v
+.venv/bin/python -m unittest tests.test_managed_inference_storage tests.test_native_inference_storage_api tests.test_runtime_manifest_v2_installer tests.test_runtime_bootstrap -v
 .venv/bin/ruff check agent/inference/managed_storage.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_bootstrap.py api/native_inference.py tests/test_managed_inference_storage.py tests/test_native_inference_storage_api.py tests/test_runtime_manifest_v2_installer.py
 ```
 Required Desktop commands (from `desktop/`):
