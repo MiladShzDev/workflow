@@ -23,10 +23,8 @@ from agent.inference.runtime_inference_adapters import (
 )
 from agent.inference.runtime_packages import PlatformTarget
 from api.chat_assets import router as chat_assets_router
-from api.computer_use_approvals import (
-    approval_store,
-    router as computer_use_approvals_router,
-)
+from api.computer_use_approvals import approval_store
+from api.computer_use_approvals import router as computer_use_approvals_router
 from api.computer_use_diagnostics import router as computer_use_diagnostics_router
 from api.computer_use_disclosures import router as computer_use_disclosures_router
 from api.conversations import router as conversations_router
