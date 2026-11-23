@@ -1085,3 +1085,10 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Added Flutter model compatibility selection/gating and runtime install progress/recovery/cancellation UI.
 - Added focused Backend and Desktop regression tests. Local execution remains pending; no PASS is claimed.
 - Live acquisition remains fail-closed while release-owned trust config is {}, and real signed manifest/profile/artifact/replay inputs are absent.
+
+
+## 2026-11-23 — UMRMP focused Ruff validation
+
+- Recorded developer-reported local Ruff validation for the 14-file Batch 07/08 Backend scope: `All checks passed!`.
+- The result is lint-only; Python tests/compileall and Desktop validation remain pending. No Batch 06/07/08 operational acceptance is implied.
+- Detailed command scope and evidence boundary: `docs/history/VALIDATION_LOG.md`.
