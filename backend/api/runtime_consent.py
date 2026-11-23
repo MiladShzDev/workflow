@@ -140,16 +140,14 @@ def _decision_store() -> RuntimeConsentDecisionStore:
 async def review_runtime_candidates(
     request: Request,
     model_id: str | None = Query(default=None, min_length=1, max_length=512),
-    task: str | None = Query(default=None, min_length=1, max_length=64),
+    task: str | None = Query(default=None, min_length=1, max_length=128),
 ):
     """Return trusted candidates, optionally narrowed to one inspected managed model."""
     provider = _candidate_provider(request)
     if (model_id is None) != (task is None):
         raise HTTPException(status_code=422, detail={"code": "MODEL_ID_AND_TASK_REQUIRED_TOGETHER"})
-    if task is not None and task not in {
-        "text_generation", "image_generation", "speech_to_text", "embeddings", "vision"
-    }:
-        raise HTTPException(status_code=422, detail={"code": "MODEL_TASK_UNSUPPORTED"})
+    if task is not None and not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", task):
+        raise HTTPException(status_code=422, detail={"code": "MODEL_TASK_INVALID"})
     compatibility = None
     try:
         reviews = await provider.list_reviews()
@@ -173,15 +171,34 @@ async def review_runtime_candidates(
                 selected["path"],
                 task=task,
             )
-            compatible_identities = {
-                (
-                    item["runtime_id"],
-                    item["version"],
-                    tuple(item["target"]),
-                    item["candidate_fingerprint"],
+            model_compatibility = compatibility.get("model", {})
+            model_format = (
+                model_compatibility.get("format")
+                if isinstance(model_compatibility, dict)
+                else selected.get("format")
+            )
+            adapters = getattr(request.app.state, "managed_runtime_inference_adapters", None)
+            compatible_identities = set()
+            for item in compatibility.get("candidates", []):
+                if not isinstance(item, dict) or not isinstance(model_format, str):
+                    continue
+                adapter = (
+                    adapters.resolve(
+                        item.get("runtime_id"),
+                        model_format=model_format,
+                        task=task,
+                    )
+                    if callable(getattr(adapters, "resolve", None))
+                    and isinstance(item.get("runtime_id"), str)
+                    else None
                 )
-                for item in compatibility["candidates"]
-            }
+                if adapter is not None:
+                    compatible_identities.add((
+                        item["runtime_id"],
+                        item["version"],
+                        tuple(item["target"]),
+                        item["candidate_fingerprint"],
+                    ))
             reviews = tuple(
                 review for review in reviews
                 if (
