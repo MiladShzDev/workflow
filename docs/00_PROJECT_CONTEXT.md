@@ -6848,7 +6848,7 @@ The previous open-world architecture has been connected through the registered a
 
 **Important limits:** Safetensors inspection is implemented but no Safetensors inference adapter/runtime is registered. ONNX, PyTorch pickle/bin, Diffusers, video and other formats/tasks still need concrete inspectors, signed Runtime package definitions and trusted execution adapters. Arbitrary bytes are not self-describing. Real signed release inputs, ADR-104/105 isolation and local validation remain outstanding. This latest batch has not been locally validated; earlier developer-reported PASS evidence does not cover these commits. Batch 08 remains OPEN.
 
-## 2026-11-23 — UMRMP artifact/task boundary hardening (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-23 — UMRMP artifact/task boundary hardening (SOURCE COMMITTED; VALIDATION PENDING; main 981e097922b98c9fea3ac85910c7a434204ced1f)
 
 The generic managed package path now selects only supported GGUF/Safetensors primary artifacts and does not use largest-file heuristics. Unsupported/ambiguous packages remain visible but cannot be reviewed for installation or inference. Pinned pipeline task metadata is authoritative and hyphenated identifiers are preserved end-to-end; conflicting client task overrides fail closed. See [UMRMP Runtime Integration Audit](protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md), [UMRMP Contract](protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md) and [Validation Log](history/VALIDATION_LOG.md).
 
