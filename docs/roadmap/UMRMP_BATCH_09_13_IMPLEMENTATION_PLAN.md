@@ -1,6 +1,6 @@
 # UMRMP Batches 09–13 — Implementation Contract & UI-First Approval Gate
 
-**Status:** UI PREVIEW SOURCE IMPLEMENTED — LOCAL VALIDATION AND DEVELOPER APPROVAL PENDING; BATCHES 09–13 BLOCKED  
+**Status:** UI PREVIEW SOURCE IMPLEMENTED — FIRST LOCAL VALIDATION FAILED; CORRECTIVE FIX COMMITTED; RERUN AND DEVELOPER APPROVAL PENDING; BATCHES 09–13 BLOCKED  
 **Planning baseline:** `main` at `83f88c1265c4934cc55dfc2e32401d95cb3e6f82` (2026-11-23)  
 **Execution rule:** Build and present the Desktop UI preview first. Do not begin Batch 09–13 backend/operational implementation until the developer has reviewed and explicitly approved the UI flow.
 
