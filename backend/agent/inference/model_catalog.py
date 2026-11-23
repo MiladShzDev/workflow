@@ -27,33 +27,15 @@ _TRUSTED_HF_PUBLISHERS = {
     "jinaai", "sentence-transformers", "salesforce",
 }
 _TRUSTED_OLLAMA_MODELS = {"llama2", "llama3", "llama3.1", "llama3.2", "llama3.3", "llama4", "gemma", "gemma2", "gemma3", "qwen", "qwen2", "qwen2.5", "qwen3", "deepseek-r1", "deepseek-v3", "phi", "phi3", "phi4", "mistral", "mixtral", "command-r", "granite", "nemotron", "starcoder", "starcoder2", "llava", "bge-m3", "nomic-embed-text", "codestral", "devstral", "minimax", "glm4", "glm-4", "kimi"}
-_TASK_LABELS = {"text-generation": "Text generation", "text2text-generation": "Text generation", "conversational": "Text generation", "text-to-image": "Image generation", "image-generation": "Image generation", "image-to-text": "Image understanding", "image-text-to-text": "Vision & text", "text-to-video": "Video generation", "text-embedding": "Embeddings", "feature-extraction": "Embeddings", "automatic-speech-recognition": "Speech recognition", "text-to-speech": "Speech generation", "fill-mask": "Text completion", "text-classification": "Text classification", "object-detection": "Object detection", "image-classification": "Image classification"}
-
 
 def _infer_task_label(pipeline_tag, tags, model_id, description=None):
-    normalized_pipeline = pipeline_tag.strip().lower().replace("_", "-") if isinstance(pipeline_tag, str) else None
-    pipeline_label = _TASK_LABELS.get(normalized_pipeline) if normalized_pipeline else None
-    if pipeline_label and normalized_pipeline not in {"text-generation", "text2text-generation", "conversational"}:
-        return pipeline_label
-    tag_values = {str(tag).lower() for tag in tags} if isinstance(tags, (list, tuple, set)) else set()
-    text = (str(model_id) + " " + (description if isinstance(description, str) else "")).lower()
-    if tag_values.intersection({"text-to-image", "image-generation", "stable-diffusion"}) or any(value in text for value in ("stable diffusion", "stable-diffusion", "image generation", "text-to-image", "flux")):
-        return "Image generation"
-    if tag_values.intersection({"text-embedding", "embedding", "embeddings"}) or any(value in text for value in ("embedding", "embedder")):
-        return "Embeddings"
-    if tag_values.intersection({"automatic-speech-recognition", "speech"}) or any(value in text for value in ("speech recognition", "transcription", "whisper")):
-        return "Speech recognition"
-    if tag_values.intersection({"text-to-speech", "tts"}) or any(value in text for value in ("text-to-speech", "speech synthesis", "tts")):
-        return "Speech generation"
-    if tag_values.intersection({"vision", "image-text-to-text"}) or any(value in text for value in ("vision", "multimodal", "image understanding")):
-        return "Vision & text"
-    if tag_values.intersection({"code", "coding"}) or any(value in text for value in ("code", "coding", "programming", "coder")):
-        return "Code generation"
-    if pipeline_label:
-        return pipeline_label
-    if any(value in text for value in ("language model", "large language model", "llm", "chat", "assistant", "instruct")):
-        return "Text generation"
-    return "Task unspecified"
+    """Display the source-declared task; never guess from names or tags."""
+    if not isinstance(pipeline_tag, str):
+        return "Task unspecified"
+    normalized = pipeline_tag.strip().replace("_", "-")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", normalized):
+        return "Task unspecified"
+    return " ".join(part.capitalize() for part in normalized.split("-") if part)
 
 
 def _is_gated(value: object) -> bool:
