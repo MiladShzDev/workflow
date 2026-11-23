@@ -356,7 +356,7 @@ class HuggingFaceModelCatalog:
         task: str = "gguf",
     ) -> tuple[list[dict[str, object]], str | None]:
         limit = _limit(limit)
-        if task not in {"gguf", "image_generation"}:
+        if task not in {"gguf", "image_generation", "all"}:
             raise ValueError("unsupported_model_catalog_task")
         query = _text(query, 120)
         if query is None or len(query) < 2:
@@ -372,7 +372,7 @@ class HuggingFaceModelCatalog:
         }
         if task == "gguf":
             params["filter"] = "gguf"
-        else:
+        elif task == "image_generation":
             params["pipeline_tag"] = "text-to-image"
         if cursor is not None:
             params["cursor"] = cursor
@@ -410,7 +410,7 @@ class HuggingFaceModelCatalog:
                 "provenance_url": f"{_HF_WEB}/{repo}/commit/{pinned_revision}" if pinned_revision else None,
                 "trust_tier": _publisher_trust(repo, _TRUSTED_HF_PUBLISHERS)[0],
                 "publisher_label": _publisher_trust(repo, _TRUSTED_HF_PUBLISHERS)[1],
-                "package_type": "mlx_image" if task == "image_generation" else "gguf",
+                "package_type": "mlx_image" if task == "image_generation" else "model_package" if task == "all" else "gguf",
                 "download_started": False, "generation_enabled": False,
             })
         # Prefer explicit thumbnail metadata, then the first image embedded in
@@ -527,10 +527,26 @@ class HuggingFaceModelCatalog:
         )
         files = []
         image_files = []
+        model_files = []
         for item in siblings:
             if not isinstance(item, dict):
                 continue
             name = item.get("rfilename")
+            if (
+                isinstance(name, str)
+                and len(name) <= 512
+                and not name.startswith("/")
+                and "\\" not in name
+                and not name.startswith(".")
+                and all(part not in {"", ".", ".."} for part in name.split("/"))
+                and not any(ord(char) < 32 for char in name)
+            ):
+                size, digest, git_sha1 = _size(item), _sha256(item), _git_sha1(item)
+                model_files.append({
+                    "filename": name, "size_bytes": size, "sha256": digest,
+                    "git_sha1": git_sha1,
+                    "downloadable": size is not None and (digest is not None or git_sha1 is not None),
+                })
             if isinstance(name, str) and _GGUF.fullmatch(name):
                 size, digest = _size(item), _sha256(item)
                 files.append({"filename": name, "size_bytes": size, "sha256": digest, "downloadable": size is not None and digest is not None})
@@ -553,9 +569,12 @@ class HuggingFaceModelCatalog:
             })
         files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
         image_files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
+        model_files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
         return {
             "model_id": repo_id, "revision": revision.lower(),
-            "package_type": "mlx_image" if image_generation_model else "gguf",
+            "package_type": "mlx_image" if image_generation_model else "gguf" if files else "model_package",
+            "model_files": model_files[:257],
+            "model_files_truncated": len(model_files) > 256,
             "image_files": image_files[:257],
             "image_files_truncated": len(image_files) > 256,
             "license_id": _text(card.get("license"), 128),
