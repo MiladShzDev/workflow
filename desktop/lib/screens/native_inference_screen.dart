@@ -1062,7 +1062,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted && importedModels.length == 1) {
         setState(() {
           _runtimeHandoffModelId = importedModels.single['model_id'] as String;
-          final modelMetadata = review['model_metadata'];
+          final modelMetadata = package['model_metadata'];
           final pipelineTag = modelMetadata is Map ? modelMetadata['pipeline_tag'] : null;
           _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
               ? pipelineTag.trim().toLowerCase()
