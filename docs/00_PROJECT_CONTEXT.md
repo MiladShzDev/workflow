@@ -6821,3 +6821,14 @@ The developer reran the exact 14-file UMRMP Batch 07/08 Ruff command from `backe
 Developer-reported local validation now covers the focused Backend and Desktop regression scope: targeted 14-file Ruff **PASS**; seven Python unittest modules **151/151 PASS**; focused Flutter test **92/92 PASS**; Dart format check **3 files, 0 changed**; targeted Flutter analyze completed with **64 info-level diagnostics** and no reported warning/error diagnostics. One SQLite unclosed-connection `ResourceWarning` occurred inside a passing Backend test and remains a cleanup item.
 
 These results do not close Batch 06/07/08 operational acceptance. Signed release trust/replay inputs, actual packaged Runtime acquisition and lifecycle, rollback/recovery under real package conditions, and real model inference remain separate gates. Full evidence and exact commands: `docs/history/VALIDATION_LOG.md`.
+
+## UMRMP — Open-world model discovery status (2026-11-23)
+
+UMRMP must not constrain users to a fixed list of model specialties, tasks, formats or inference engines. The intended flow is: model download → trusted metadata/format inspection → requirement resolution → exact signed Runtime candidate matching → Runtime Management handoff when missing → consented install/activation → readiness re-evaluation and inference routing.
+
+ADR-107 and the UMRMP contract amendment record this architecture. Source implementation currently provides open format/task identifiers, an application-owned pluggable format-inspector boundary, and signed catalog compatibility declarations with open identifiers. The Backend API and Desktop service no longer impose the previous fixed task allowlist.
+
+**Status: PARTIAL / VALIDATION PENDING.** The generic downloaded-model inventory, concrete non-GGUF inspectors, automatic download-completion discovery and UI return/readiness flow, runtime-specific lifecycle adapters and end-to-end inference dispatch are not complete. Do not claim arbitrary-model support or Batch 08 acceptance. See:
+- [ADR-107](03_ARCHITECTURE_DECISIONS.md)
+- [Unified Model Runtime Management Contract](protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md)
+- [UMRMP Runtime Integration Audit](protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md)
