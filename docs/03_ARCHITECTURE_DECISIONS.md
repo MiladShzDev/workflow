@@ -4619,3 +4619,8 @@ The first implementation slice now connects generic Hugging Face model packages 
 This is a connected source implementation for the registered adapter set, not universal model support. Safetensors discovery does not itself provide a Safetensors inference engine. Other formats/tasks/engines need their own signed runtime packages and trusted adapters. Release-owned trust/replay/artifact inputs, ADR-104/105 OS isolation and local validation remain open.
 
 **Updated status:** Decision implemented partially on `main`; local validation pending; Batch 08 remains OPEN.
+
+
+### ADR-107 — 2026-11-23 focused validation status update
+
+Developer-reported local validation for source baseline `425ade9e4e5aedf37f23aaf51e3cdc5172294862` passed the focused regression matrix: Backend **227 tests**, compileall over 23 files, Ruff over 15 files; Desktop model-presentation tests **15/15**, native-inference-service tests **95/95**, formatter check **4 files / 0 changed** after formatting, and Flutter analysis **69 infos / 0 warnings / 0 errors**. This updates the local regression-validation status only. It does not change ADR-107’s implementation boundary or claim arbitrary model execution, production Runtime acquisition, platform security acceptance or end-to-end operational readiness. Batch 08 remains OPEN.
