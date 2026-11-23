@@ -304,6 +304,47 @@ async def list_managed_gguf_models():
                     "downloaded_digest_verified_and_gguf_validated",
                 } or not isinstance(manifest.get("files"), list):
                     continue
+                if manifest.get("package_type") == "model_package":
+                    model_metadata = manifest.get("model_metadata")
+                    if not isinstance(model_metadata, dict):
+                        model_metadata = {}
+                    candidates = []
+                    for entry in manifest["files"]:
+                        if not isinstance(entry, dict) or not isinstance(entry.get("filename"), str):
+                            continue
+                        relative = Path(entry["filename"])
+                        if relative.is_absolute() or not relative.parts or ".." in relative.parts:
+                            continue
+                        artifact = package_root.joinpath(*relative.parts)
+                        try:
+                            if artifact.is_symlink() or not artifact.is_file():
+                                continue
+                            resolved = artifact.resolve(strict=True)
+                            if package_root not in resolved.parents or resolved.stat().st_size != entry.get("size_bytes"):
+                                continue
+                            candidates.append((resolved.stat().st_size, relative.as_posix(), resolved))
+                        except (OSError, RuntimeError, ValueError):
+                            continue
+                    if candidates:
+                        _size, relative_name, primary = max(candidates, key=lambda item: (item[0], item[1]))
+                        repo_id, revision = manifest.get("repo_id"), manifest.get("revision")
+                        if isinstance(repo_id, str) and isinstance(revision, str):
+                            models.append({
+                                "model_id": f"{repo_id}@{revision}",
+                                "path": str(primary),
+                                "size_bytes": primary.stat().st_size,
+                                "source_kind": "managed_model_package",
+                                "package_id": package_root.name,
+                                "package_status": manifest.get("status"),
+                                "format": primary.suffix.lower().lstrip(".") or "unknown",
+                                "primary_artifact": relative_name,
+                                "model_metadata": model_metadata,
+                                "task": model_metadata.get("pipeline_tag"),
+                                "ready": False,
+                                "model_loaded": False,
+                                "generation_enabled": False,
+                            })
+                    continue
                 metadata_by_name = {
                     item.get("filename"): item
                     for item in manifest.get("gguf_metadata", [])
@@ -390,7 +431,7 @@ class ModelRuntimeCompatibilityPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     model_id: StrictStr
-    task: StrictStr
+    task: StrictStr | None = None
 
 
 @router.post(
@@ -420,8 +461,28 @@ async def inspect_managed_model_runtime_compatibility(
     inspect = getattr(provider, "inspect_model_compatibility", None)
     if not callable(inspect):
         raise HTTPException(status_code=503, detail={"code": "RUNTIME_COMPATIBILITY_UNAVAILABLE"})
+    selected_metadata = selected.get("model_metadata")
+    selected_task = payload.task
+    if selected_task is None and isinstance(selected_metadata, dict):
+        candidate_task = selected_metadata.get("pipeline_tag")
+        selected_task = candidate_task if isinstance(candidate_task, str) else None
+    if selected_task is None:
+        return {
+            "model_id": payload.model_id,
+            "model": {
+                "format": selected.get("format", "unknown"),
+                "architecture": None,
+                "task": None,
+                "reason_code": "MODEL_TASK_METADATA_UNAVAILABLE",
+                "requirements_complete": False,
+            },
+            "compatibility": "requirements_incomplete",
+            "reason_code": "MODEL_TASK_METADATA_UNAVAILABLE",
+            "candidates": [],
+            "installable": False,
+        }
     try:
-        result = await inspect(selected["path"], task=payload.task)
+        result = await inspect(selected["path"], task=selected_task)
     except Exception as exc:
         code = str(exc)
         status = 422 if code == "model_task_unsupported" else 503
