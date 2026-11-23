@@ -228,6 +228,21 @@ class RuntimeActivationController:
             )
             return {"status": "active", "runtime_id": runtime_id, "version": version}
 
+    def active_runtime(self) -> tuple[RuntimeRecord, Path] | None:
+        """Resolve the active executable from the exact trusted installed closure."""
+        with self._lock:
+            active = self._registry.active(self._primary_runtime_id, self._target)
+            if active is None:
+                return None
+            resolved = self._closure_resolver.resolve(
+                active.runtime_id,
+                active.version,
+            )
+            root = resolved.records[-1]
+            if root.identity != active.identity or not active.active:
+                raise RuntimeActivationError("runtime_active_record_mismatch")
+            return root, self._manager._entrypoint_path(root)
+
     def rollback(self) -> dict[str, object]:
         with self._lock:
             self._manager.rollback(
