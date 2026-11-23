@@ -69,7 +69,9 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.app.dependency_overrides[require_local_desktop_client] = lambda: None
         self.provider = FakeCandidateProvider()
         self.app.state.runtime_consent_candidate_provider = self.provider
-        from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
+        from agent.inference.runtime_inference_adapters import (
+            ManagedRuntimeInferenceAdapterRegistry,
+        )
 
         class TestAdapter:
             runtime_id = "runtime.test"
