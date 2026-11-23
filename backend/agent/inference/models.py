@@ -18,8 +18,7 @@ class ModelFormat(str, Enum):
             isinstance(value, str)
             and value == value.strip()
             and 1 <= len(value) <= 128
-            and value[0].isalnum()
-            and all(char.isalnum() or char in "._+-" for char in value)
+            and __import__("re").fullmatch(r"[a-z0-9][a-z0-9._+-]{0,127}", value) is not None
         ):
             member = str.__new__(cls, value)
             member._name_ = f"CUSTOM_{value.upper().replace('-', '_').replace('.', '_')}"
