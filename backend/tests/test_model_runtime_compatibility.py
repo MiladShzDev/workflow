@@ -120,6 +120,43 @@ class ModelRuntimeCompatibilityTests(unittest.TestCase):
         self.assertEqual(result.requirements.model_format.value, "custommodel")
         self.assertEqual(result.requirements.task.value, "video_generation")
 
+    def test_safetensors_adapter_resolves_open_task_from_validated_metadata(self):
+        import json
+        import struct
+        from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
+
+        model_path = self.root / "model.safetensors"
+        header = json.dumps({
+            "weight": {"dtype": "F32", "shape": [1], "data_offsets": [0, 4]}
+        }, separators=(",", ":")).encode("utf-8")
+        model_path.write_bytes(struct.pack("<Q", len(header)) + header + b"1234")
+        (self.root / "config.json").write_text(
+            json.dumps({"architectures": ["VideoTransformerV2"]}),
+            encoding="utf-8",
+        )
+        inspector = ModelRuntimeInspector(
+            ModelInspector([self.root]),
+            format_inspectors=(SafeTensorsModelFormatInspector(),),
+        )
+        result = inspector.inspect(str(model_path), task="video_generation")
+        self.assertTrue(result.requirements_complete)
+        self.assertEqual(result.requirements.model_format, ModelFormat.SAFETENSORS)
+        self.assertEqual(result.requirements.architecture, "VideoTransformerV2")
+        self.assertEqual(result.requirements.task.value, "video_generation")
+
+    def test_safetensors_adapter_rejects_malformed_header(self):
+        from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
+
+        model_path = self.root / "broken.safetensors"
+        model_path.write_bytes(b"not-a-safetensors-file")
+        inspector = ModelRuntimeInspector(
+            ModelInspector([self.root]),
+            format_inspectors=(SafeTensorsModelFormatInspector(),),
+        )
+        result = inspector.inspect(str(model_path), task="video_generation")
+        self.assertFalse(result.requirements_complete)
+        self.assertEqual(result.reason_code, "SAFETENSORS_HEADER_INVALID")
+
     def test_task_is_never_guessed_from_model_architecture(self):
         result = self._model(task=None)
         self.assertIsNone(result.requirements)
