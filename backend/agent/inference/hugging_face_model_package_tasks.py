@@ -17,6 +17,7 @@ from agent.inference.model_package_downloader import (
     HuggingFaceModelPackageDownloader,
     ModelPackageDownloadError,
     _validate_file,
+    _validate_model_metadata,
 )
 from agent.inference.model_sources import (
     validate_hugging_face_repo_id,
@@ -39,6 +40,7 @@ class _Task:
     files: list[dict[str, Any]]
     root: str
     package_type: str = "gguf"
+    model_metadata: dict[str, Any] = field(default_factory=dict)
     status: str = "queued"
     bytes_received: int = 0
     total_bytes: int | None = None
@@ -84,6 +86,7 @@ class HuggingFaceModelPackageTaskManager:
             "task_id": record.task_id, "repo_id": record.repo_id,
             "revision": record.revision, "files": record.files, "root": record.root,
             "package_type": record.package_type,
+            "model_metadata": record.model_metadata,
             "status": record.status, "bytes_received": record.bytes_received,
             "total_bytes": record.total_bytes, "current_file": record.current_file,
             "result": record.result, "error_code": record.error_code,
@@ -150,11 +153,13 @@ class HuggingFaceModelPackageTaskManager:
                     if total is not None and (isinstance(total, bool) or not isinstance(total, int) or total < 0):
                         continue
                     package_type = data.get("package_type", "gguf")
-                    if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image"}:
+                    if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image", "model_package"}:
                         continue
+                    model_metadata = _validate_model_metadata(data.get("model_metadata", {}))
                     record = _Task(
                         task_id=task_id, repo_id=repo_id, revision=revision,
                         files=files, root=root_key, package_type=package_type,
+                        model_metadata=model_metadata,
                         status=status if status in _TERMINAL else "failed",
                         bytes_received=received, total_bytes=total,
                         current_file=data.get("current_file") if isinstance(data.get("current_file"), str) else None,
@@ -168,9 +173,13 @@ class HuggingFaceModelPackageTaskManager:
                     continue
             self._prune()
 
-    async def start(self, *, repo_id: str, revision: str, files: list[dict[str, Any]], model_store_root: str, hf_token: str | None = None, package_type: str = "gguf") -> dict[str, Any]:
-        if package_type not in {"gguf", "mlx_image"}:
+    async def start(self, *, repo_id: str, revision: str, files: list[dict[str, Any]], model_store_root: str, hf_token: str | None = None, package_type: str = "gguf", model_metadata: dict[str, Any] | None = None) -> dict[str, Any]:
+        if package_type not in {"gguf", "mlx_image", "model_package"}:
             raise ValueError("unsupported_model_package_type")
+        try:
+            model_metadata = _validate_model_metadata(model_metadata or {})
+        except ModelPackageDownloadError as exc:
+            raise ValueError(str(exc)) from exc
         await self.recover(model_store_root)
         fingerprint = (package_type, repo_id, revision, tuple((x["filename"], x.get("sha256"), x.get("git_sha1")) for x in files))
         async with self._lock:
@@ -180,7 +189,10 @@ class HuggingFaceModelPackageTaskManager:
                     raise ValueError("model_download_already_active")
             if sum(x.status in _ACTIVE for x in self._tasks.values()) >= _MAX_ACTIVE:
                 raise ValueError("model_download_concurrency_limit")
-            record = _Task(uuid4().hex, repo_id, revision, files, model_store_root, package_type=package_type, hf_token=hf_token)
+            record = _Task(
+                uuid4().hex, repo_id, revision, files, model_store_root,
+                package_type=package_type, model_metadata=model_metadata, hf_token=hf_token,
+            )
             self._tasks[record.task_id] = record
             self._persist(record)
             record.task = asyncio.create_task(self._run(record))
@@ -204,6 +216,7 @@ class HuggingFaceModelPackageTaskManager:
                 repo_id=record.repo_id, revision=record.revision, files=record.files,
                 model_store_root=record.root, consent_granted=True, hf_token=record.hf_token,
                 progress_callback=progress, package_type=record.package_type,
+                model_metadata=record.model_metadata,
             )
             record.status = "completed"
         except asyncio.CancelledError:
