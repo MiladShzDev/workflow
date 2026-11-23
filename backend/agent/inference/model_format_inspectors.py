@@ -72,7 +72,7 @@ class SafeTensorsModelFormatInspector:
                 header = json.loads(stream.read(header_length).decode("utf-8"))
         except (OSError, UnicodeDecodeError, ValueError, struct.error):
             return False
-        if not isinstance(header, dict) or len(header) < 2 or len(header) > cls._MAX_TENSORS + 1:
+        if not isinstance(header, dict) or len(header) == 0 or len(header) > cls._MAX_TENSORS + 1:
             return False
         data_size = size - 8 - header_length
         intervals = []
