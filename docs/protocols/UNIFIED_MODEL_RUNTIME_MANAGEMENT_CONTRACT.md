@@ -371,3 +371,7 @@ The following source flow is now implemented for model formats with a registered
 - An unsupported/incomplete package may appear in Downloaded Models and Runtime Management, but cannot be reviewed for installation or sent to inference until a trusted inspector resolves a primary artifact and requirements.
 
 Implementation status: Source and regression tests committed on main; local validation pending. The registered managed inference adapter remains GGUF text_generation through llama.cpp-cli; no additional inference support is implied.
+
+### Pinned task metadata integrity
+
+A present source task field is authoritative only when it is a valid normalized open task identifier. Malformed non-null source task metadata MUST fail closed; it cannot be bypassed by submitting a different client task. A client task can be used only when the pinned source task is absent. A conflicting client task returns MODEL_TASK_SOURCE_MISMATCH.
