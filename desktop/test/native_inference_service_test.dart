@@ -208,6 +208,37 @@ void main() {
       expect((result['model'] as Map)['architecture'], 'llama');
     });
 
+    test('preserves hyphenated source task identifiers in compatibility requests', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(jsonDecode(request.body), {
+          'model_id': 'org/image-model@revision',
+          'task': 'text-to-image',
+        });
+        return http.Response(jsonEncode({
+          'model_id': 'org/image-model@revision',
+          'model': {
+            'format': 'safetensors',
+            'architecture': 'ImageTransformer',
+            'task': 'text-to-image',
+          },
+          'compatibility': 'no_compatible_runtime',
+          'reason_code': 'NO_COMPATIBLE_RUNTIME',
+          'candidates': <dynamic>[],
+          'installable': false,
+          'inference_adapter_available': false,
+          'model_ready': false,
+          'readiness': 'no_compatible_runtime',
+        }), 200);
+      });
+      final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
+        modelId: 'org/image-model@revision',
+        task: 'text-to-image',
+        client: client,
+      );
+      expect((result['model'] as Map)['task'], 'text-to-image');
+    });
+
     test('discovers Runtime compatibility from pinned metadata without client task', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
