@@ -207,7 +207,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             return_value={"revision": "a" * 40, "gguf_files": []},
         ):
             results = await service.search("image", limit=8)
-        self.assertEqual(results[0]["task_label"], "Image generation")
+        self.assertEqual(results[0]["task_label"], "Text To Image")
         self.assertEqual(results[0]["downloads"], 1200)
         self.assertEqual(results[0]["likes"], 35)
         self.assertTrue(results[0]["gated"])
