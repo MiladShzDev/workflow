@@ -154,10 +154,57 @@ class HuggingFaceMetadataReviewService:
             provenance_url=provenance_url,
             expected_git_sha1=git_sha1,
         )
+        config = payload.get("config") if isinstance(payload.get("config"), dict) else {}
+        raw_pipeline = payload.get("pipeline_tag")
+        pipeline_tag = (
+            raw_pipeline.strip().lower().replace("_", "-")
+            if isinstance(raw_pipeline, str)
+            and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", raw_pipeline.strip())
+            else None
+        )
+        raw_architectures = config.get("architectures")
+        architectures = (
+            [
+                item.strip()
+                for item in raw_architectures[:16]
+                if isinstance(item, str)
+                and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}", item.strip())
+            ]
+            if isinstance(raw_architectures, list)
+            else []
+        )
+        raw_model_type = config.get("model_type")
+        model_type = (
+            raw_model_type.strip()
+            if isinstance(raw_model_type, str)
+            and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}", raw_model_type.strip())
+            else None
+        )
+        raw_library = payload.get("library_name")
+        library_name = (
+            raw_library.strip().lower()
+            if isinstance(raw_library, str)
+            and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}", raw_library.strip())
+            else None
+        )
+        raw_tags = payload.get("tags")
+        tags = [
+            item[:100] for item in raw_tags[:64]
+            if isinstance(item, str) and item.strip()
+            and all(ord(char) >= 32 for char in item)
+        ] if isinstance(raw_tags, list) else []
         return {
             "model_id": reference.model_id,
             "revision": reference.revision,
             "artifact_filename": reference.artifact_filename,
+            "model_metadata": {
+                "pipeline_tag": pipeline_tag,
+                "architectures": architectures,
+                "model_type": model_type,
+                "library_name": library_name,
+                "tags": tags,
+                "metadata_source": "hugging_face_pinned_revision",
+            },
             "source_kind": reference.source_kind.value,
             "trust_tier": reference.trust_tier.value,
             "expected_sha256": reference.expected_sha256,
