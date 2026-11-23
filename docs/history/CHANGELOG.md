@@ -1109,3 +1109,16 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Validation has not been executed by the assistant. Developer-local focused tests, compileall, Ruff, Flutter analysis and diff checks remain pending. This source slice does not complete generic downloaded-model inventory, default non-GGUF adapters, automatic post-download readiness handoff or end-to-end model-to-inference routing. Batch 08 remains OPEN.
 
 Implementation commit range (directly on main): `75d871ba66b7866e482bc4dd965dd0fa0e0f669a` through `3d67353a8a2223323449a86271b0017d4e5643e4`. No branch was created. The source changes are committed, but no local test/analysis/format command was executed as part of this work.
+
+## 2026-11-23 — UMRMP generic download-to-inference flow (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Expanded Hugging Face Discovery to unfiltered model search; removed heuristic task inference from model names/tags and made specialty labels source-metadata driven.
+- Added revision-pinned generic model package file manifests for non-GGUF models, server-side metadata review, bounded pipeline/architecture metadata persistence in durable download tasks and atomic completion markers.
+- Extended managed model inventory and model-scoped compatibility to generic package identities; task metadata is resolved automatically from the pinned source revision when available.
+- Added bounded Safetensors header/config inspection alongside the existing GGUF parser.
+- Removed the remaining fixed task allowlist from Runtime consent review. Runtime acquisition capabilities now derive from trusted registered inference adapters.
+- Added adapter-aware candidate filtering, explicit model readiness state, generic managed inference dispatch, and a Desktop inference action gated on the exact active Runtime.
+- Desktop now routes completed generic packages to Runtime Management, checks compatibility automatically when task metadata is present, and rechecks after Runtime activation/rollback.
+- Added/updated Backend and Desktop regression source for generic package metadata, inventory, dynamic tasks, Safetensors inspection, adapter capability registration, consent review and managed inference dispatch.
+- Current concrete baseline remains GGUF + Safetensors inspection and GGUF text generation via `llama.cpp-cli`; Safetensors has no inference adapter. Other formats/tasks/engines require their own trusted inspectors and signed Runtime adapter support. This is not universal arbitrary-model execution.
+- No tests, compileall, Ruff, Dart format or Flutter analysis were executed by the assistant for this latest batch. Prior developer-reported PASS results apply to the earlier commit range only. Batch 08 remains OPEN.
