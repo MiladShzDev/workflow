@@ -1,3 +1,13 @@
+## 2026-11-23 — Consolidate Runtime installation entry point
+
+- Made Discovery Runtime the single entry point for model-scoped engine discovery and installation.
+- Reduced the Runtime Management card to model/task context; removed duplicate compatibility and candidate-review actions.
+- Removed the separate External Runtime Review & Consent heading and duplicate Review candidates button. Exact signed-candidate approval now appears as a follow-up to the Discovery Runtime Install action.
+- Preserved separate installed-runtime activation/rollback and bundled-engine status; no Backend lifecycle or trust semantics changed.
+- Source commits: `dbccccdee78e9a353982dc0ee9d0b5d1bfca84ca`, `24a0912372dcb12bc6b9efd833c117753ca310e9`. Local validation pending.
+
+---
+
 ## 2026-11-23 — Align Discovery Runtime widget test with production scrolling
 
 - The second local test run passed Dart formatting but exposed a root-column overflow because the test fixture constrained the widget to the finite Scaffold body height.
