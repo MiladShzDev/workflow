@@ -1,3 +1,13 @@
+## 2026-11-23 — Consolidated Runtime installation UX (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Developer feedback identified three competing-looking Runtime areas on System & Inference Engines. Discovery Runtime was selected as the single installation entry point.
+- The model-selection card now provides model/task context only. Duplicate compatibility/review controls were removed. Candidate Install in Discovery Runtime is the sole entry point to signed-candidate review; the follow-up is labeled Review & approve installation and appears only when candidates exist.
+- Removed the External Runtime Review & Consent heading and duplicate Review candidates action. Installed-runtime activation/rollback and bundled-engine inventory remain status/lifecycle areas.
+- Source commits: `dbccccdee78e9a353982dc0ee9d0b5d1bfca84ca`, `24a0912372dcb12bc6b9efd833c117753ca310e9`.
+- No local formatter, Flutter test, analyzer or visual validation has been run for these UI changes. Earlier 105-test PASS predates these commits and is not evidence for this revision. Run focused local validation and inspect the page before UI approval; Batches 09–13 remain blocked.
+
+---
+
 ## 2026-11-23 — Discovery Runtime second local validation (FORMAT PASS; WIDGET TESTS FAIL; TEST-HARNESS FIX COMMITTED; RERUN PENDING)
 
 - Developer-reported formatter write pass: all four targeted Dart files were formatted. A subsequent `dart format --output=none --set-exit-if-changed` reported **0 changed files**.
