@@ -59,7 +59,7 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
 
     def test_store_and_read_are_durable_across_store_recreation(self):
         record = self.store_record()
-        TaskCompletionEvidenceStore(self.root)
+        reopened = TaskCompletionEvidenceStore(self.root)
         metadata, content = reopened.read_observation(
             evidence_id=record["evidence_id"],
             request_id=self.binding["request_id"],

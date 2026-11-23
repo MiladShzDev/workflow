@@ -1,7 +1,7 @@
 import unittest
 
+from agent.domain.diagnosis import DiagnosisEngine, DiagnosisExecutionStatus
 from agent.domain.models import Task
-from agent.domain.diagnosis import DiagnosisExecutionStatus, DiagnosisEngine
 from agent.domain.recovery import (
     RecoveryBudgetConsumption,
     RecoveryManager,
