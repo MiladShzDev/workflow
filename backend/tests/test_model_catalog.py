@@ -2,16 +2,16 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from agent.inference.model_catalog import (
+    _OLLAMA_SEARCH,
+    _TRUSTED_HF_PUBLISHERS,
     HuggingFaceModelCatalog,
     OllamaPublicCatalog,
-    _OLLAMA_SEARCH,
-    _OllamaModelImage,
-    _OllamaModelLinks,
-    _TRUSTED_HF_PUBLISHERS,
-    _human_size_bytes,
     _hugging_face_gguf_size_summary,
+    _human_size_bytes,
     _is_gated,
     _model_card_description,
+    _OllamaModelImage,
+    _OllamaModelLinks,
     _publisher_trust,
     _sha256,
     _size,
