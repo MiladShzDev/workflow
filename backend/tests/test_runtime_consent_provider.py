@@ -63,6 +63,13 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 capabilities=("Invalid Capability",),
             )
 
+    def test_model_format_inspectors_must_be_a_tuple(self):
+        with self.assertRaises(TypeError):
+            RuntimeConsentCandidateProvider(
+                app_version="0.1.0",
+                model_format_inspectors=[],
+            )
+
     def test_activation_lookup_returns_only_exact_current_trusted_candidate(self):
         target = ("darwin", "arm64", "metal", "macos-arm64")
         package = SimpleNamespace(
