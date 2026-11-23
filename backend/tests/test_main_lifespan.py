@@ -76,6 +76,7 @@ class ApplicationLifespanTests(unittest.TestCase):
             patch("main.container.cleanup_expired_computer_use_payloads"),
             patch("main.container.start_computer_use_payload_resources"),
             patch("main.container.close"),
+            patch("main.recover_runtime_installations_at_startup", new_callable=AsyncMock),
             TestClient(app),
         ):
             self.assertIsNone(app.state.runtime_activation_controller)
@@ -97,6 +98,7 @@ class ApplicationLifespanTests(unittest.TestCase):
             patch(
                 "main.approval_store.recover_interrupted_executions", return_value=0
             ) as recover,
+            patch("main.recover_runtime_installations_at_startup", new_callable=AsyncMock),
             TestClient(app),
         ):
             pass
