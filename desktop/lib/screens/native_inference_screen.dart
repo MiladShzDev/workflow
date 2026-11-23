@@ -31,7 +31,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   List<Map<String, dynamic>> _runtimeConsentCandidates = const [];
   String? _runtimeConsentError;
   String? _runtimeConsentMessage;
-  String? _runtimeGuidanceMessage;
   final List<Map<String, dynamic>> _installedRuntimeCandidates = [];
   Map<String, dynamic>? _runtimeActivationStatus;
   bool _runtimeActivationBusy = false;
@@ -46,7 +45,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _runtimeConsentReviewTask;
   bool _checkingRuntimeCompatibility = false;
   final TextEditingController _repoController = TextEditingController();
-  final TextEditingController _runtimeTaskController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
   bool _connectingHuggingFace = false;
@@ -628,7 +626,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   @override
   void dispose() {
     _repoController.dispose();
-    _runtimeTaskController.dispose();
     _revisionController.dispose();
     _filenameController.dispose();
     _catalogQueryController.dispose();
@@ -1015,7 +1012,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() {
         _localModelImportMessage =
             'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. Select its model task in Runtime Management to verify signed Runtime compatibility.';
-        _runtimeGuidanceMessage = 'Imported local model: ${package['display_name'] ?? archiveBaseName}. MyAgent will inspect its GGUF metadata and compare it only with signed Runtime compatibility profiles. No Runtime is installed without your approval.';
         _selectedNavigationIndex = 0;
       });
       await _refreshManagedModels();
@@ -1032,7 +1028,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
               ? pipelineTag.trim().toLowerCase()
               : null;
-          _runtimeTaskController.text = _runtimeHandoffTask ?? '';
           _runtimeCompatibility = null;
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
@@ -1219,8 +1214,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         setState(() {
           _artifactMessage = 'Download completed and SHA-256 verified. Saved '
               '${completed['artifact_filename']} (${_humanBytes(completed['size_bytes'])}). '
-              'The file is available in managed storage; select its task in Runtime Management to resolve the exact signed Runtime requirement.';
-          _runtimeGuidanceMessage = 'Downloaded GGUF artifact: ${completed['artifact_filename']}. Select its task to compare the inspected model against signed Runtime compatibility profiles. The bundled engine and UMRMP-managed Runtime are separate.';
+              'The file is available in managed storage; runtime discovery requires a reliable task identifier in the model metadata.';
           _runtimeHandoffModelId = completed['artifact_filename'] is String
               ? completed['artifact_filename'] as String
               : null;
@@ -1909,17 +1903,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }).toList(growable: false);
   }
 
-  List<Map<String, dynamic>> get _runtimeSelectableModels {
-    final seen = <String>{};
-    return _downloadedModelCards.where((model) {
-      final modelId = model['model_id'];
-      return model['artifact_type'] != 'mmproj' &&
-          modelId is String &&
-          modelId.trim().isNotEmpty &&
-          seen.add(modelId);
-    }).toList(growable: false);
-  }
-
   Future<void> _addDownloadedModelToChat(Map<String, dynamic> model) async {
     final path = model['path'];
     final modelId = model['model_id'];
@@ -1985,7 +1968,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeHandoffTask = task is String && task.trim().isNotEmpty
           ? task.trim().toLowerCase()
           : null;
-      _runtimeTaskController.text = _runtimeHandoffTask ?? '';
       _runtimeCompatibility = null;
       _runtimeConsentReviewModelId = null;
       _runtimeConsentReviewTask = null;
@@ -3201,16 +3183,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         message: _runtimeConsentMessage,
         onCheckCompatibility: _checkRuntimeCompatibility,
         onInstall: _reviewRuntimeCandidates,
-      ),
-      BundledInferenceEnginesSection(
-        installedRuntimes: List<Map<String, dynamic>>.unmodifiable(
-          _installedRuntimeCandidates,
-        ),
-        activeRuntime: _runtimeActivationStatus?['active_runtime'] is Map
-            ? Map<String, dynamic>.from(
-                _runtimeActivationStatus!['active_runtime'] as Map,
-              )
-            : null,
+        onBrowseDownloadedModels: () => setState(() => _selectedNavigationIndex = 4),
       ),
       const Divider(height: 28),
       if (_runtimeConsentCandidates.isNotEmpty)
@@ -3224,82 +3197,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           'Review the exact signed package and approve it here. Approval starts the verified download and installation; activation is a separate step after installation.',
           style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
         ),
-       if (_runtimeActivationStatus != null) ...[
-        const SizedBox(height: 14),
-        Card(
-          key: const ValueKey('runtime-activation-panel'),
-          color: MyAgentTokens.surface,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Managed Runtime Activation',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  (_runtimeActivationStatus!['active_runtime'] is Map)
-                      ? 'Active: ${(_runtimeActivationStatus!['active_runtime'] as Map)['runtime_id']} · ${(_runtimeActivationStatus!['active_runtime'] as Map)['version']}'
-                      : 'No managed runtime is active.',
-                  style: const TextStyle(
-                    color: MyAgentTokens.textSecondary,
-                    fontSize: 12,
-                  ),
-                ),
-                if (_runtimeActivationError != null)
-                  Text(
-                    _runtimeActivationError!,
-                    style: const TextStyle(
-                      color: MyAgentTokens.danger,
-                      fontSize: 12,
-                    ),
-                  ),
-                if (_runtimeActivationMessage != null)
-                  Text(
-                    _runtimeActivationMessage!,
-                    style: const TextStyle(
-                      color: MyAgentTokens.textSecondary,
-                      fontSize: 12,
-                    ),
-                  ),
-                for (final installed in _installedRuntimeCandidates)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${installed['runtime_id']} · ${installed['version']}',
-                          ),
-                        ),
-                        OutlinedButton(
-                          onPressed: _runtimeActivationBusy
-                              ? null
-                              : () => _activateInstalledRuntime(installed),
-                          child: const Text('Activate'),
-                        ),
-                      ],
-                    ),
-                  ),
-                if (_runtimeActivationStatus!['rollback_available'] == true)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: OutlinedButton(
-                      onPressed: _runtimeActivationBusy
-                          ? null
-                          : _rollbackManagedRuntime,
-                      child: const Text('Roll back'),
-                    ),
-                  ),
-                if (_runtimeActivationBusy)
-                  const LinearProgressIndicator(),
-              ],
-            ),
-          ),
-        ),
-      ],
       for (final candidate in _runtimeConsentCandidates) ...[
         const SizedBox(height: 10),
         Card(
@@ -3416,6 +3313,92 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           ),
         ),
       ],
+             if (_runtimeActivationStatus != null) ...[
+        const SizedBox(height: 14),
+        Card(
+          key: const ValueKey('runtime-activation-panel'),
+          color: MyAgentTokens.surface,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Managed Runtime Activation',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  (_runtimeActivationStatus!['active_runtime'] is Map)
+                      ? 'Active: ${(_runtimeActivationStatus!['active_runtime'] as Map)['runtime_id']} · ${(_runtimeActivationStatus!['active_runtime'] as Map)['version']}'
+                      : 'No managed runtime is active.',
+                  style: const TextStyle(
+                    color: MyAgentTokens.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+                if (_runtimeActivationError != null)
+                  Text(
+                    _runtimeActivationError!,
+                    style: const TextStyle(
+                      color: MyAgentTokens.danger,
+                      fontSize: 12,
+                    ),
+                  ),
+                if (_runtimeActivationMessage != null)
+                  Text(
+                    _runtimeActivationMessage!,
+                    style: const TextStyle(
+                      color: MyAgentTokens.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                for (final installed in _installedRuntimeCandidates)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${installed['runtime_id']} · ${installed['version']}',
+                          ),
+                        ),
+                        OutlinedButton(
+                          onPressed: _runtimeActivationBusy
+                              ? null
+                              : () => _activateInstalledRuntime(installed),
+                          child: const Text('Activate'),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (_runtimeActivationStatus!['rollback_available'] == true)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: OutlinedButton(
+                      onPressed: _runtimeActivationBusy
+                          ? null
+                          : _rollbackManagedRuntime,
+                      child: const Text('Roll back'),
+                    ),
+                  ),
+                if (_runtimeActivationBusy)
+                  const LinearProgressIndicator(),
+              ],
+            ),
+          ),
+        ),
+      ],
+            BundledInferenceEnginesSection(
+        installedRuntimes: List<Map<String, dynamic>>.unmodifiable(
+          _installedRuntimeCandidates,
+        ),
+        activeRuntime: _runtimeActivationStatus?['active_runtime'] is Map
+            ? Map<String, dynamic>.from(
+                _runtimeActivationStatus!['active_runtime'] as Map,
+              )
+            : null,
+      ),
     ], showTitle: false);
   }
 
@@ -3426,7 +3409,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String _hardwareTarget = 'cpu';
   String _responseProfile = 'balanced';
 
-  Widget _runtimeManagementPage({
+  Widget _systemAndInferenceEnginesPage({
     required Map<String, dynamic> runtime,
     required bool runtimeVerified,
     required bool runtimeReady,
@@ -3435,95 +3418,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          key: const ValueKey('runtime-management-guidance'),
-          color: MyAgentTokens.surface,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Select a model', style: TextStyle(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                const Text(
-                  'Choose the downloaded model and its task. Discovery Runtime below is the only place to find and install its inference engine.',
-                  style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _runtimeGuidanceMessage ??
-                    'Choose the downloaded model that needs an inference engine.',
-                  style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  value: _runtimeSelectableModels.any(
-                    (model) => model['model_id'] == _runtimeHandoffModelId,
-                  ) ? _runtimeHandoffModelId : null,
-                  decoration: const InputDecoration(
-                    labelText: 'Downloaded model',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: _runtimeSelectableModels
-                      .map((model) => DropdownMenuItem<String>(
-                            value: model['model_id'] as String,
-                            child: Text(
-                              (model['display_name'] ?? model['model_id']).toString(),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ))
-                      .toList(growable: false),
-                  onChanged: (value) => setState(() {
-                    _runtimeHandoffModelId = value;
-                    final matches = _runtimeSelectableModels.where(
-                      (model) => model['model_id'] == value,
-                    );
-                    final selected = matches.isEmpty ? null : matches.first;
-                    final metadata = selected?['model_metadata'];
-                    final task = selected?['task'] ??
-                        (metadata is Map ? metadata['pipeline_tag'] : null);
-                    _runtimeHandoffTask = task is String && task.trim().isNotEmpty
-                        ? task.trim().toLowerCase()
-                        : null;
-                    _runtimeTaskController.text = _runtimeHandoffTask ?? '';
-                    _runtimeCompatibility = null;
-                    _runtimeConsentReviewModelId = null;
-                    _runtimeConsentReviewTask = null;
-                    _runtimeConsentCandidates = const [];
-                  }),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _runtimeTaskController,
-                  decoration: const InputDecoration(
-                    labelText: 'Model task identifier',
-                    helperText: 'Auto-filled from pinned source metadata. Enter manually only when verified from the model documentation.',
-                    border: OutlineInputBorder(),
-                  ),
-                  onChanged: (value) {
-                    final normalized = value.trim().toLowerCase();
-                    setState(() {
-                      _runtimeHandoffTask = RegExp(r'^[a-z][a-z0-9._-]{0,127}$')
-                              .hasMatch(normalized)
-                          ? normalized
-                          : null;
-                      _runtimeCompatibility = null;
-                      _runtimeConsentReviewModelId = null;
-                      _runtimeConsentReviewTask = null;
-                      _runtimeConsentCandidates = const [];
-                    });
-                  },
-                ),
-                const SizedBox(height: 8),
-                const SizedBox(height: 8),
-                const Text(
-                  'After selecting the model, use the Install action on a compatible candidate in Discovery Runtime. MYAGENT will then show the exact signed package for your approval.',
-                  style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-        ),
         if (_runtimeInstallOperation != null) ...[
           const SizedBox(height: 12),
           Card(
@@ -4186,17 +4080,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ? downloadedModels.single['model_id'] as String
                 : null;
         setState(() {
-          _runtimeGuidanceMessage = detail['package_type'] == 'mlx_image'
-              ? 'Downloaded image model package: ${detail['model_id']}. Its source metadata is retained; UMRMP compatibility is evaluated separately from the MLX-Gen lifecycle.'
-              : detail['package_type'] == 'model_package'
-                  ? 'Downloaded model package: ${detail['model_id']}. Pinned task and architecture metadata will be inspected against signed Runtime capabilities. Unsupported or incomplete metadata remains fail-closed.'
-                  : 'Downloaded GGUF model package: ${detail['model_id']}. Pinned task metadata will be checked against signed Runtime compatibility profiles.';
           _runtimeHandoffModelId = handoffModelId;
           final pipelineTag = detail['pipeline_tag'];
           _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
               ? pipelineTag.trim().toLowerCase()
               : null;
-          _runtimeTaskController.text = _runtimeHandoffTask ?? '';
           _runtimeCompatibility = null;
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
@@ -4208,7 +4096,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           await _checkRuntimeCompatibility();
         } else if (mounted) {
           setState(() => _runtimeConsentError =
-              'The source did not publish a reliable task identifier. Runtime selection is withheld; provide an explicit task only after reviewing the model metadata.');
+              'The source did not publish a reliable task identifier. Runtime selection is withheld; compatibility discovery remains unavailable until reliable task metadata is available.');
         }
       }
     } else if (task['status'] == 'cancelled') {
