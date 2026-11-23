@@ -1,3 +1,14 @@
+## 2026-11-23 — Discovery Runtime UI Preview source implementation
+
+- Added model-scoped Discovery Runtime candidate cards and a search field that filters the current model compatibility response. Global upstream runtime catalog search remains unconnected and is explicitly disclosed.
+- Downloaded Models cards now show known engine identity/status and route missing-engine models through **Install inference engine** to System & Inference Engines with model context.
+- Runtime selector now covers unique non-projector Downloaded Models entries. Install uses existing exact signed-candidate review and explicit consent; operation progress remains backend-sourced.
+- Installed managed-runtime cards are reconciled from the actual installed inventory under Bundled Inference Engines; Installed and Active are distinguished. Bundled manifest trust/readiness values were not changed.
+- Added focused Discovery Runtime widget tests. No local formatting, Flutter test or analyzer result is claimed; developer-local validation and explicit UI approval remain pending. Batch 09–13 remain blocked.
+- Source commits: `23e7a05ad457ee765985939841a71118a266c6fb`, `f28e3a16b54213a99e959aae35850fba60f2f68b`, `bf8efb14d799dd19bdd623062546b7e0a916fc3e`, `fb7956e74f251cac70da5acd72f3403d46a96481`, `a678c36f09d5d7fd8ce67da37879433084115acd`, `031ad2b7b01bfea463ed51b856065fa2520632fd`.
+
+---
+
 ## 2026-11-23 — Specify Discovery Runtime model-to-engine UI
 
 - Each Downloaded Models card must identify its inference engine and offer **Install inference engine** when no matching engine is discovered.
