@@ -54,7 +54,10 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
 
     def test_activation_lookup_returns_only_exact_current_trusted_candidate(self):
         target = ("darwin", "arm64", "metal", "macos-arm64")
-        package = SimpleNamespace(required_capabilities=("gguf-inference",))
+        package = SimpleNamespace(
+            required_capabilities=("gguf-inference",),
+            probe_policy=object(),
+        )
         candidate = RuntimeCatalogCandidate(
             runtime_id="llama.cpp-cli",
             version="2.0.0",
