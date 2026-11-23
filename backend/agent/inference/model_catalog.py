@@ -432,13 +432,15 @@ class HuggingFaceModelCatalog:
                         )
                     if not item.get("description") and detail is not None:
                         item["description"] = detail.get("description")
-                    if task == "image_generation":
+                    if task in {"image_generation", "all"}:
                         if detail is None:
                             detail = await self.detail(
                                 str(item["model_id"]),
                                 revision=revision if isinstance(revision, str) and _SHA.fullmatch(revision) else None,
                             )
-                        package_files = detail.get("image_files")
+                        package_files = detail.get(
+                            "image_files" if task == "image_generation" else "model_files"
+                        )
                         sizes = [
                             file.get("size_bytes") for file in package_files
                             if isinstance(file, dict)
@@ -447,7 +449,7 @@ class HuggingFaceModelCatalog:
                             and file["size_bytes"] > 0
                         ] if isinstance(package_files, list) else []
                         item["size_bytes"] = sum(sizes) if sizes else None
-                        item["image_file_count"] = len(sizes)
+                        item["image_file_count" if task == "image_generation" else "model_file_count"] = len(sizes)
                         item["size_label"] = "Model package size"
                     else:
                         tree_size, file_count = (None, 0)
