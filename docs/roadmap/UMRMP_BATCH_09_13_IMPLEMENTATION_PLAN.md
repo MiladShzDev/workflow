@@ -1,6 +1,21 @@
+## 2026-11-23 — Remove redundant Runtime model selector; use Downloaded Models handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The redundant **Select a model** card, downloaded-model dropdown and manually editable task field have been removed from **System & Inference Engines**. Model context now enters this page only through the model-specific **Install inference engine** action in **Downloaded Models**; that handoff preserves the model ID and trusted task metadata and immediately checks compatibility when the task is known. Discovery Runtime no longer offers a second model-selection workflow. If the page is opened without a model context, it shows a concise empty state and an **Open Downloaded Models** action. If task metadata is missing, discovery remains unavailable with an explicit reason; the UI does not ask the user to invent or manually type a task.
+
+The page flow is now ordered: **Discovery Runtime → Review & approve installation** (only after exact candidates are returned) → installed-runtime activation/status and **Bundled Inference Engines**. Installation progress remains operation-backed. No Backend API, trust, consent, install, activation, rollback or inference semantics changed.
+
+Source commits:
+- `2898fe7d4862d981493f83692f6374d6d133f1c6` — remove model/task selector and retain Downloaded Models handoff.
+- `89a512a4a11d07d79ddcb5bb63de9733961e1ceb` — add Discovery Runtime empty state and navigation action.
+- `1cddfc8d6885eaad55ea2fab9f1227cd8e6ae755` — add empty-state widget regression.
+
+**Validation:** no local Dart formatting, Flutter tests, analyzer or manual UI verification has been run for these commits. Previous local test results predate this revision and do not validate it. Developer-local validation and visual review are pending; Batches 09–13 remain blocked pending explicit UI approval.
+
+---
+
 # UMRMP Batches 09–13 — Implementation Contract & UI-First Approval Gate
 
-**Status:** UI PREVIEW SOURCE IMPLEMENTED — FIRST LOCAL VALIDATION FAILED; CORRECTIVE FIX COMMITTED; RERUN AND DEVELOPER APPROVAL PENDING; BATCHES 09–13 BLOCKED  
+**Status:** UI PREVIEW SOURCE IMPLEMENTED — MODEL SELECTOR REMOVED; LOCAL VALIDATION AND DEVELOPER APPROVAL PENDING; BATCHES 09–13 BLOCKED  
 **Planning baseline:** `main` at `83f88c1265c4934cc55dfc2e32401d95cb3e6f82` (2026-11-23)  
 **Execution rule:** Build and present the Desktop UI preview first. Do not begin Batch 09–13 backend/operational implementation until the developer has reviewed and explicitly approved the UI flow.
 
@@ -181,6 +196,22 @@ Required work:
 - Installed is not Active; Active is not Ready; Compatible is not Installable.
 - A format inspector is not an inference adapter. A catalog row is not a trusted installable package. A discovered daemon is not a UMRMP-managed installation.
 - Every implementation claim must identify source evidence and validation status. Unknown means unknown, not supported.
+
+
+## 12. UI Preview refinement — remove the redundant model selector (2026-11-23)
+
+The developer requested removal of the standalone **Select a model** card from System & Inference Engines. This is the accepted navigation contract for the UI Preview Gate:
+
+- Model selection occurs only in **Downloaded Models**, through the exact model card's **Install inference engine** action. That action carries model identity and available trusted task metadata to System & Inference Engines.
+- System & Inference Engines must not duplicate this action with a model dropdown or manually editable task field.
+- Discovery Runtime is the first workflow section. When no model context is present, show an empty state and an **Open Downloaded Models** action; do not show a second selector.
+- When task metadata is absent or ambiguous, keep compatibility discovery disabled and explain that reliable task evidence is missing. Do not ask the user to invent a task identifier.
+- Keep the sequence visually ordered: Discovery Runtime → exact candidate **Review & approve installation** (only after Install returns candidates) → installed-runtime lifecycle/status and Bundled Inference Engines.
+- Installation progress and all install/activation state remain backed by existing operation and inventory data; no optimistic success or trust bypass is allowed.
+
+Source commits: `2898fe7d4862d981493f83692f6374d6d133f1c6`, `89a512a4a11d07d79ddcb5bb63de9733961e1ceb`, `1cddfc8d6885eaad55ea2fab9f1227cd8e6ae755`.
+
+**Gate remains open:** local formatter, focused Flutter tests, targeted analyzer and manual UI review are pending. Do not start Batch 09–13 until the developer explicitly approves the revised UI.
 
 
 ## 10. Developer UI requirements — Downloaded Models → Discovery Runtime
