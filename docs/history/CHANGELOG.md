@@ -1107,3 +1107,5 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Removed fixed task restrictions from the model compatibility API and Desktop service, and removed the former built-in format/task allowlists from signed Runtime Manifest v2 model_compatibility parsing.
 - Added regression source for custom task IDs, an injected custom-format inspector and signed diffusers/video_generation compatibility declarations.
 - Validation has not been executed by the assistant. Developer-local focused tests, compileall, Ruff, Flutter analysis and diff checks remain pending. This source slice does not complete generic downloaded-model inventory, default non-GGUF adapters, automatic post-download readiness handoff or end-to-end model-to-inference routing. Batch 08 remains OPEN.
+
+Implementation commit range (directly on main): `75d871ba66b7866e482bc4dd965dd0fa0e0f669a` through `3d67353a8a2223323449a86271b0017d4e5643e4`. No branch was created. The source changes are committed, but no local test/analysis/format command was executed as part of this work.
