@@ -151,3 +151,16 @@ Source changes now connect the Hugging Face download and Runtime discovery path:
 - The local validation suite has not been run for these latest source changes. Prior developer-reported focused validation applies only to the earlier commit range and does not validate this implementation batch.
 
 **Status:** Source flow is connected for the currently registered adapter set; arbitrary-model support and production acceptance are not claimed. Batch 08 remains OPEN pending local validation and additional signed Runtime/adapter coverage.
+
+## 2026-11-23 — Generic artifact selection and task provenance hardening (SOURCE COMMITTED; VALIDATION PENDING)
+
+The managed model-package inventory and model-scoped APIs now enforce these additional boundaries:
+
+- A generic package no longer chooses its largest file as the model artifact. Inventory selects only a verified-size .gguf or .safetensors candidate, and only when the package contains one unambiguous weight format. Within a single format, selection is deterministic by relative path. Configs, tokenizers, README files and other package contents cannot win merely because they are larger.
+- A completed package with no supported/unambiguous primary weight artifact remains visible in inventory with discovery_status=unsupported_or_ambiguous_artifact, but has no runnable path. Compatibility returns a structured incomplete readiness state; review and inference reject unresolved artifacts.
+- The pinned source pipeline_tag is authoritative when present. Desktop preserves the original hyphenated identifier (for example, text-to-image) rather than rewriting it to underscores. Compatibility, candidate review and managed inference reject a client task that conflicts with the pinned task metadata.
+- Regression source covers a config larger than the Safetensors weight, unsupported metadata-only packages, incomplete compatibility, hyphenated task preservation and conflicting task overrides.
+
+Current execution baseline remains unchanged: GGUF and Safetensors inspection are registered; only llama.cpp-cli GGUF text_generation has a managed inference adapter. Safetensors discovery is not inference support. Other model formats/tasks still require real inspectors, signed Runtime declarations and concrete inference adapters.
+
+Validation: Tests were added/updated but have not been executed for these commits. No PASS is claimed. Production signed trust/replay/probe inputs and real managed Runtime artifacts remain external release gates. Batch 08 remains OPEN.
