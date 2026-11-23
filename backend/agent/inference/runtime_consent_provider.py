@@ -71,6 +71,24 @@ class RuntimeConsentCandidateProvider:
         self._replay_store = None
         self._last_trusted_catalog = None
 
+    def register_model_format_inspector(self, inspector: object) -> None:
+        """Register one trusted application-owned format adapter.
+
+        Registration is an application-composition operation, never an HTTP or
+        model-metadata operation. Duplicate format identifiers are rejected.
+        """
+        with self._lock:
+            from agent.inference.inspector import ModelInspector
+            from agent.inference.model_runtime_compatibility import ModelRuntimeInspector
+            from agent.inference.managed_storage import ManagedInferenceStorage
+
+            storage = ManagedInferenceStorage.from_environment()
+            ModelRuntimeInspector(
+                ModelInspector([storage.model_root]),
+                format_inspectors=(*self._model_format_inspectors, inspector),
+            )
+            self._model_format_inspectors = (*self._model_format_inspectors, inspector)
+
     async def list_reviews(self) -> tuple[RuntimeConsentReview, ...]:
         return await asyncio.to_thread(self._resolve_reviews)
 
