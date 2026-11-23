@@ -344,7 +344,22 @@ async def list_managed_gguf_models():
                                 "package_status": manifest.get("status"),
                                 "format": primary.suffix.lower().lstrip(".") or "unknown",
                                 "primary_artifact": relative_name,
+                                "display_name": repo_id.rsplit("/", 1)[-1],
+                                "description": (
+                                    "Downloaded model package. Task and architecture are resolved "
+                                    "from pinned source metadata and bounded format inspection."
+                                ),
                                 "model_metadata": model_metadata,
+                                "pipeline_tag": model_metadata.get("pipeline_tag"),
+                                "task_label": (
+                                    " ".join(
+                                        part.capitalize()
+                                        for part in model_metadata["pipeline_tag"].replace("_", "-").split("-")
+                                        if part
+                                    )
+                                    if isinstance(model_metadata.get("pipeline_tag"), str)
+                                    else "Task unspecified"
+                                ),
                                 "task": model_metadata.get("pipeline_tag"),
                                 "ready": False,
                                 "model_loaded": False,
