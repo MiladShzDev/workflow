@@ -1,3 +1,9 @@
+## 2026-11-23 — Discovery Runtime test fixture correction (LOCAL RERUN PENDING)
+
+Second developer-local run: Dart formatting was applied to all four targeted files and the formatter check then reported 0 changes. The three Discovery Runtime widget tests still failed with a 40 px root-column overflow because their test harness constrained the widget to a finite Scaffold body height, unlike the production page's SingleChildScrollView. Test commit `b601bf4cf222972f05e75f69b25205139a60db14` updates the fixture to match production scrolling. Targeted analyzer: 0 errors, 0 warnings, 14 info-level lints (including style infos and one deprecated DropdownButtonFormField.value). Focused tests must be rerun before UI review; Batches 09–13 remain blocked. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-23 — Discovery Runtime preview overflow correction (FIX COMMITTED; LOCAL RERUN PENDING)
 
 Developer-local focused Flutter tests exposed vertical RenderFlex overflow in three Discovery Runtime candidate-card widget tests (21 px and 7 px). The initial combined test command failed; 101 tests passed but three new widget tests failed. Targeted analyzer completed with 0 errors, 0 warnings and 4 info-level lints. Formatter dry-run reported four Dart files needing formatting; no files were rewritten by the `--output=none` command. Corrective source commit `e111068354c4cc1aed2681e6bcfae5bd7f883fe2` increases candidate-card grid extent to 260 logical pixels. Re-run formatting, focused tests and analyzer locally before visual review. UI approval and Batches 09–13 remain blocked. See `docs/history/VALIDATION_LOG.md`.
