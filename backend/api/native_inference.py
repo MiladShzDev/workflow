@@ -503,6 +503,68 @@ async def inspect_managed_model_runtime_compatibility(
             status_code=status,
             detail={"code": code.upper() if code.isascii() else "RUNTIME_COMPATIBILITY_UNAVAILABLE"},
         ) from exc
+    model_result = result.get("model") if isinstance(result, dict) else None
+    model_format = model_result.get("format") if isinstance(model_result, dict) else selected.get("format")
+    if not isinstance(model_format, str) or not model_format:
+        model_format = Path(selected["path"]).suffix.lower().lstrip(".")
+    adapters = getattr(request.app.state, "managed_runtime_inference_adapters", None)
+    candidates = result.get("candidates") if isinstance(result, dict) else None
+    adapter_available = False
+    if isinstance(candidates, list):
+        for candidate in candidates:
+            if not isinstance(candidate, dict):
+                continue
+            runtime_id = candidate.get("runtime_id")
+            available = (
+                callable(getattr(adapters, "resolve", None))
+                and isinstance(runtime_id, str)
+                and adapters.resolve(
+                    runtime_id, model_format=model_format, task=selected_task
+                ) is not None
+            )
+            candidate["inference_adapter_available"] = bool(available)
+            adapter_available = adapter_available or bool(available)
+
+    source_installable = result.get("installable") is True
+    result["inference_adapter_available"] = adapter_available
+    result["installable"] = source_installable and adapter_available
+    model_ready = False
+    if adapter_available and getattr(request.app.state, "runtime_activation_recovery_status", None) in {
+        "active", "rolled_back", "deactivated"
+    }:
+        controller = getattr(request.app.state, "runtime_activation_controller", None)
+        if callable(getattr(controller, "active_runtime", None)):
+            try:
+                active = await asyncio.to_thread(controller.active_runtime)
+            except Exception:
+                active = None
+            if active is not None:
+                active_record, _executable = active
+                model_ready = any(
+                    isinstance(candidate, dict)
+                    and candidate.get("inference_adapter_available") is True
+                    and candidate.get("runtime_id") == active_record.runtime_id
+                    and candidate.get("version") == active_record.version
+                    and candidate.get("target") == [
+                        active_record.target.os_name,
+                        active_record.target.architecture,
+                        active_record.target.backend,
+                        active_record.target.abi,
+                    ]
+                    and candidate.get("candidate_fingerprint") == active_record.candidate_fingerprint
+                    for candidate in (candidates if isinstance(candidates, list) else [])
+                )
+    result["model_ready"] = model_ready
+    if model_ready:
+        result["readiness"] = "ready"
+    elif adapter_available and source_installable:
+        result["readiness"] = "runtime_installation_or_activation_required"
+    elif isinstance(candidates, list) and candidates:
+        result["readiness"] = "runtime_inference_adapter_unavailable"
+        result["compatibility"] = "runtime_inference_adapter_unavailable"
+        result["reason_code"] = "RUNTIME_INFERENCE_ADAPTER_UNAVAILABLE"
+    else:
+        result["readiness"] = result.get("compatibility", "requirements_incomplete")
     return {"model_id": payload.model_id, **result}
 
 
