@@ -390,13 +390,7 @@ class ModelRuntimeCompatibilityPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     model_id: StrictStr
-    task: Literal[
-        "text_generation",
-        "image_generation",
-        "speech_to_text",
-        "embeddings",
-        "vision",
-    ]
+    task: StrictStr
 
 
 @router.post(
