@@ -1,3 +1,9 @@
+## 2026-11-23 — Local package and loose-folder inventory
+
+- Normalized imported local package and loose-folder discovery states under schema version 2.
+- Added bounded depth/file-count/aggregate-size traversal for loose model folders.
+- Added API regression coverage; local validation pending.
+
 ## 2026-11-23 — UMRMP Batches 09–13 implementation source update
 
 - Expanded managed model inventory discovery for Safetensors and known unsupported ONNX artifacts; normalized schema-v2 inspection/discovery states.

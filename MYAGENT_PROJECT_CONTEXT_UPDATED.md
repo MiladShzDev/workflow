@@ -1,3 +1,8 @@
+## 2026-11-23 — Normalize imported package and loose-folder inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The separate `GET /models/local-packages` inventory now uses schema version 2. Verified imported package entries and discovered loose model folders expose stable discovery and inspection state without claiming format compatibility or inference readiness. Loose-folder traversal now enforces a maximum depth of 32, a 20,000-file bound and a 2 TiB aggregate-size bound; symlink directories are excluded and existing package marker/file digest-size/path checks remain in force. The API remains read-only and does not mutate user model files.
+
+Regression coverage was added for a digest-verified imported package and an unverified loose folder. This source change is part of Batch 09; local Backend validation remains pending.
 ## 2026-11-23 — UMRMP Batches 09–13 source implementation update
 
 UI Preview approval was explicitly provided by the developer. The source implementation slices for Batches 09–12 and the Batch 13 acceptance matrix are now committed on `main`. Developer-local validation has **not** yet been run against this revision.

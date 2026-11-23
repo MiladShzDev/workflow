@@ -1,5 +1,8 @@
 
 
+Imported local packages and loose model folders are returned by the separate schema-v2 `/models/local-packages` inventory. Each entry carries an explicit discovery and inspection state; loose-folder traversal is bounded by depth, file count and aggregate size. Discovery remains read-only and does not register Providers or assert runtime readiness.
+
+
 ## 2026-11-23 — Generic model inventory and candidate-specific runtime states (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Downloaded Models now consumes the generic versioned `/models` inventory through `listManagedModelInventory` (legacy method names remain as compatibility aliases). Inventory records preserve format and explicit inspection/discovery outcomes. Safetensors header/config inspection is metadata-only; ONNX is visible but explicitly unsupported without a registered inspector. This does not grant inference readiness.

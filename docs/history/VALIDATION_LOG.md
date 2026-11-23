@@ -1,3 +1,10 @@
+## 2026-11-23 — Local package/folder inventory extension (LOCAL VALIDATION PENDING)
+
+- Added schema-v2 discovery/inspection fields to imported local package and loose-folder inventory.
+- Added traversal bounds: depth 32, at most 20,000 files and at most 2 TiB aggregate file size; symlink directories remain excluded.
+- Added API regression coverage for a verified package marker and an unverified loose folder.
+
+Command: not run locally. Result: pending. Status: PENDING developer-local validation.
 ## 2026-11-23 — UMRMP Batches 09–13 source implementation (LOCAL VALIDATION PENDING)
 
 Source commits were made on `main` for generic model inventory, compatible non-installable candidate visibility, adapter capability descriptors, candidate-specific Desktop lifecycle state, and the acceptance matrix.
