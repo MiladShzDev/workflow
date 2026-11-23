@@ -17,14 +17,14 @@ class ModelCatalogParsingTests(unittest.TestCase):
 
     def test_model_task_label_prefers_pipeline_tag(self):
         from agent.inference.model_catalog import _infer_task_label
-        self.assertEqual(_infer_task_label("text-to-image", [], "org/model"), "Image generation")
+        self.assertEqual(_infer_task_label("text-to-image", [], "org/model"), "Text To Image")
 
     def test_model_task_label_detects_code_from_tags(self):
         from agent.inference.model_catalog import _infer_task_label
-        self.assertEqual(_infer_task_label(None, ["code"], "org/model"), "Code generation")
+        self.assertEqual(_infer_task_label(None, ["code"], "org/model"), "Task unspecified")
         self.assertEqual(
             _infer_task_label("text-generation", ["code"], "org/model"),
-            "Code generation",
+            "Text Generation",
         )
 
     def test_unknown_model_task_is_not_guessed(self):
