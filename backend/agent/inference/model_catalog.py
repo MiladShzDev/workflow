@@ -572,7 +572,7 @@ class HuggingFaceModelCatalog:
         model_files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
         return {
             "model_id": repo_id, "revision": revision.lower(),
-            "package_type": "mlx_image" if image_generation_model else "gguf" if files else "model_package",
+            "package_type": "gguf" if files else "model_package",
             "model_files": model_files[:257],
             "model_files_truncated": len(model_files) > 256,
             "image_files": image_files[:257],
