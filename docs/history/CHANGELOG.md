@@ -1,3 +1,13 @@
+## 2026-11-23 — UMRMP Batches 09–13 implementation plan and UI-first approval gate
+
+- Recorded the detailed five-batch implementation contract in `docs/roadmap/UMRMP_BATCH_09_13_IMPLEMENTATION_PLAN.md`, including source areas to re-audit, ordered scope, security invariants, per-batch exit criteria and a durable progress ledger.
+- Added a mandatory UI Preview Gate before Batch 09: present the full model-scoped compatibility and engine download/install/activation/health/rollback flow, including honest non-installable and failure states, and wait for the developer's explicit approval before implementing backend/runtime logic.
+- Updated both project context files so future sessions resume from this exact sequence and do not restart the audit or silently skip the approval gate.
+- Documentation commits: `5af85de7dd2054295dc8122a7a13c303171465a6`, `8b7a487197e271a3e874e90fe34c1e3d97eb63a8`, `9f2a7889b3b585e8dc82f4462e066b1789afa792`.
+- **No UI or runtime implementation is included in these commits.** UI Preview Gate and Batches 09–13 remain NOT STARTED; developer approval is required before Batch 09. No local tests are claimed.
+
+---
+
 ## 2026-11-23 — Separate Local AI Setup hardware tuning and Runtime management destinations
 
 - Split Local AI Setup into a dedicated **Hardware & Model Tuning** page and a **System & Inference Engines** page.
