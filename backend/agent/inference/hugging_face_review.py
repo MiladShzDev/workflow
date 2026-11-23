@@ -157,7 +157,7 @@ class HuggingFaceMetadataReviewService:
         config = payload.get("config") if isinstance(payload.get("config"), dict) else {}
         raw_pipeline = payload.get("pipeline_tag")
         pipeline_tag = (
-            raw_pipeline.strip().lower().replace("_", "-")
+            raw_pipeline.strip().lower().replace("-", "_")
             if isinstance(raw_pipeline, str)
             and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", raw_pipeline.strip())
             else None
