@@ -72,12 +72,11 @@ async def recover_runtime_installations_at_startup(app: Any) -> str:
     state.runtime_install_recovery_status = "not_configured"
     try:
         storage = ManagedInferenceStorage.from_environment()
-        if (
-            storage.app_state_root.is_symlink()
-            or not storage.app_state_root.is_dir()
-            or storage.runtime_root.is_symlink()
-        ):
+        if not storage.app_state_root.is_dir():
             return "not_configured"
+        if storage.runtime_root.is_symlink():
+            state.runtime_install_recovery_status = "failed"
+            return "failed"
         await asyncio.to_thread(
             RuntimeManifestV2Installer.recover_abandoned_installations,
             app_state_root=storage.app_state_root,
