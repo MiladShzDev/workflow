@@ -1919,3 +1919,20 @@ After execution, record exact outputs and update this entry. Packaged signed-art
 - Developer-reported local validation from `backend/`: the exact 14-file Ruff command covering Runtime consent, native inference, install operations, consent provider, Manifest v2 contract, runtime catalog, manifest preparation script and their focused tests returned **`All checks passed!`**.
 - This records Ruff lint validation only. It does not claim the focused Python test suite, compileall, Desktop formatting/analyzer/tests, packaged signed-artifact installation, activation/rollback, fresh-process recovery or real inference have passed.
 - Batch 07/08 remains source-implemented with broader local validation pending; Batch 06 and operational acceptance gates remain OPEN.
+
+## 2026-11-23 — UMRMP Batch 07/08 focused Backend + Desktop validation (DEVELOPER-REPORTED PASS)
+
+Validation was executed locally by the developer on macOS after the focused Ruff correction.
+
+**Backend (`backend/`):**
+- Command: the exact 14-file `.venv/bin/ruff check` scope documented above; result: `All checks passed!`.
+- Command: `.venv/bin/python -m unittest tests.test_runtime_install_operations tests.test_runtime_consent_api tests.test_runtime_consent_provider tests.test_native_inference_api tests.test_runtime_manifest_contract tests.test_runtime_catalog tests.test_prepare_runtime_manifest_v2 -v`.
+- Result: **151 tests passed** in 1.521s; unittest summary: `OK`.
+- One `ResourceWarning` reported an unclosed SQLite database connection during `test_approval_starts_durable_operation_after_candidate_revalidation`; the test and suite still passed. This warning remains a cleanup item, not a test failure.
+
+**Desktop (`desktop/`):**
+- Command: `flutter test test/native_inference_service_test.dart`; result: **92 tests passed**.
+- Command: `dart format --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart`; result: **3 files formatted, 0 changed**.
+- Command: `flutter analyze --no-fatal-infos lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart`; result: completed with **64 info-level diagnostics** and no reported warning/error diagnostics. The command explicitly permits info-level diagnostics; this is not a zero-lint result.
+
+**Evidence boundary:** These are developer-reported local results; they were not executed in the assistant environment. They validate the focused 14-file Backend lint scope, seven Python unittest modules, and the named Desktop test/format/analyzer scope only. No compileall or `git diff --check` result was supplied. This does not prove packaged signed-artifact acquisition, activation/health/rollback, fresh-process operational recovery, real model inference, or complete Batch 06/07/08 acceptance. Batch 06 remains OPEN; Batch 07/08 remains operationally OPEN pending release-input and end-to-end acceptance.
