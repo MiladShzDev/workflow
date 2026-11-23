@@ -1936,3 +1936,24 @@ Validation was executed locally by the developer on macOS after the focused Ruff
 - Command: `flutter analyze --no-fatal-infos lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart`; result: completed with **64 info-level diagnostics** and no reported warning/error diagnostics. The command explicitly permits info-level diagnostics; this is not a zero-lint result.
 
 **Evidence boundary:** These are developer-reported local results; they were not executed in the assistant environment. They validate the focused 14-file Backend lint scope, seven Python unittest modules, and the named Desktop test/format/analyzer scope only. No compileall or `git diff --check` result was supplied. This does not prove packaged signed-artifact acquisition, activation/health/rollback, fresh-process operational recovery, real model inference, or complete Batch 06/07/08 acceptance. Batch 06 remains OPEN; Batch 07/08 remains operationally OPEN pending release-input and end-to-end acceptance.
+
+## 2026-11-23 — UMRMP generic package artifact/task hardening (SOURCE COMMITTED; VALIDATION NOT RUN)
+
+**Source commits on main:** d3c7983f22bcf1cf14da6e3e88f78e7f446f2b6c, 15f157b38c46049259a88f58194b90f9be58790e, 2a2193ccf78f744d17f6c7b0b311b77577045b8b, 6ba6b9451d508a9fa79257c44956460261a10476, 4fe0616706fcaf3ab4bd191b1a1c39a85d65c198, 85e64c0f9b5ad5c6fb22c2f9768dadf33cd5c7b9, 92731e170ba4850acd97ab754847ac137629d482, 9ffbd8c385fbf685c3663c69dd2b4c274b973491.
+
+**Changes:** deterministic supported-weight selection for generic packages; unsupported packages remain visible but non-runnable; pinned task metadata cannot be overridden; source hyphenated task identifiers are preserved; Backend/Desktop regression source added.
+
+**Required developer-local validation (not executed by the assistant):**
+
+From backend/:
+- .venv/bin/python -m unittest tests.test_native_inference_api tests.test_runtime_consent_api tests.test_runtime_consent_provider tests.test_model_runtime_compatibility tests.test_runtime_inference_adapters tests.test_hugging_face_model_package_download -v
+- .venv/bin/python -m compileall -q api/native_inference.py api/runtime_consent.py agent/inference/runtime_consent_provider.py agent/inference/model_runtime_compatibility.py tests/test_native_inference_api.py tests/test_runtime_consent_api.py tests/test_runtime_consent_provider.py tests/test_model_runtime_compatibility.py tests/test_runtime_inference_adapters.py tests/test_hugging_face_model_package_download.py
+- .venv/bin/ruff check api/native_inference.py api/runtime_consent.py agent/inference/runtime_consent_provider.py agent/inference/model_runtime_compatibility.py tests/test_native_inference_api.py tests/test_runtime_consent_api.py tests/test_runtime_consent_provider.py tests/test_model_runtime_compatibility.py tests/test_runtime_inference_adapters.py tests/test_hugging_face_model_package_download.py
+- git diff --check
+
+From desktop/:
+- flutter test test/native_inference_service_test.dart
+- dart format --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
+- flutter analyze --no-fatal-infos lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart
+
+**Result:** NOT RUN. No PASS/FAIL evidence exists for this batch. This does not establish real signed Runtime acquisition, activation, Model Ready or inference. Batch 08 remains OPEN.
