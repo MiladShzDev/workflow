@@ -3536,7 +3536,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     key: const ValueKey('runtime-management-run-model'),
                     onPressed: _managedInferenceBusy ||
                             _runtimeActivationStatus?['active_runtime'] is! Map ||
-                            _runtimeCompatibility?['compatibility'] != 'compatible'
+                            _runtimeCompatibility?['model_ready'] != true
                         ? null
                         : _runManagedModelInference,
                     icon: _managedInferenceBusy
