@@ -3580,7 +3580,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Widget _pageContent({required Map<String, dynamic> runtime, required Map<String, dynamic> system, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
     switch (_selectedNavigationIndex) {
       case 0:
-        return _runtimeManagementPage(
+        return _systemAndInferenceEnginesPage(
           runtime: runtime,
           runtimeVerified: runtimeVerified,
           runtimeReady: runtimeReady,
