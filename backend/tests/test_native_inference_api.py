@@ -137,6 +137,13 @@ class NativeInferenceStatusTests(unittest.TestCase):
         app.state.runtime_activation_controller = SimpleNamespace(
             active_runtime=lambda: (record, executable),
         )
+        from agent.inference.runtime_inference_adapters import (
+            GGUFManagedRuntimeInferenceAdapter,
+            ManagedRuntimeInferenceAdapterRegistry,
+        )
+        adapters = ManagedRuntimeInferenceAdapterRegistry()
+        adapters.register(GGUFManagedRuntimeInferenceAdapter())
+        app.state.managed_runtime_inference_adapters = adapters
         app.state.runtime_consent_candidate_provider = SimpleNamespace(
             inspect_model_compatibility=AsyncMock(return_value={
                 "candidates": [{
@@ -161,6 +168,8 @@ class NativeInferenceStatusTests(unittest.TestCase):
                 return_value={"models": [{
                     "model_id": "model.gguf",
                     "path": "/managed/models/model.gguf",
+                    "format": "gguf",
+                    "task": "text_generation",
                 }]},
             ),
             patch(
@@ -197,6 +206,13 @@ class NativeInferenceStatusTests(unittest.TestCase):
         app.state.runtime_activation_controller = SimpleNamespace(
             active_runtime=lambda: (record, Path("/managed/llama-cli")),
         )
+        from agent.inference.runtime_inference_adapters import (
+            GGUFManagedRuntimeInferenceAdapter,
+            ManagedRuntimeInferenceAdapterRegistry,
+        )
+        adapters = ManagedRuntimeInferenceAdapterRegistry()
+        adapters.register(GGUFManagedRuntimeInferenceAdapter())
+        app.state.managed_runtime_inference_adapters = adapters
         app.state.runtime_consent_candidate_provider = SimpleNamespace(
             inspect_model_compatibility=AsyncMock(return_value={"candidates": []}),
         )
@@ -206,6 +222,8 @@ class NativeInferenceStatusTests(unittest.TestCase):
             return_value={"models": [{
                 "model_id": "model.gguf",
                 "path": "/managed/models/model.gguf",
+                "format": "gguf",
+                "task": "text_generation",
             }]},
         ):
             response = TestClient(app).post(
