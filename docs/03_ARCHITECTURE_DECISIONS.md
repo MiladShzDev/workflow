@@ -4604,3 +4604,18 @@ Activation candidate resolution reuses the consent provider's existing trust-ver
 **Consequences:** The compatibility API, domain identifiers and signed model compatibility parser are being made extensible. The current implementation remains partial: generic package inventory, concrete non-GGUF inspectors, automatic download-completion handoff, per-runtime lifecycle/inference adapters and end-to-end UI routing remain required. No claim is made that arbitrary model bytes are self-describing or universally executable.
 
 **Status:** Decision recorded. Source implementation partial on main; local validation pending; Batch 08 remains OPEN.
+
+### 2026-11-23 implementation addendum — application adapter registration
+
+The first implementation slice now connects generic Hugging Face model packages to model-scoped Runtime discovery:
+
+- Discovery uses source-pinned pipeline metadata and bounded package file manifests; task labels are no longer inferred from model names or tags.
+- Generic package identities are exposed through the managed inventory. GGUF and Safetensors have concrete bounded inspectors; additional formats require trusted application-owned inspectors.
+- Runtime acquisition capabilities are contributed by registered runtime inference adapters rather than a fixed engine list.
+- Candidate review is restricted to signed compatible candidates for which a trusted inference adapter is registered.
+- Desktop automatically checks a completed package, rechecks the same model after Runtime activation/rollback, and offers inference only when the exact active Runtime and adapter are ready.
+- Generic managed inference dispatch is adapter-based. The only concrete execution adapter currently registered is GGUF text generation through `llama.cpp-cli`.
+
+This is a connected source implementation for the registered adapter set, not universal model support. Safetensors discovery does not itself provide a Safetensors inference engine. Other formats/tasks/engines need their own signed runtime packages and trusted adapters. Release-owned trust/replay/artifact inputs, ADR-104/105 OS isolation and local validation remain open.
+
+**Updated status:** Decision implemented partially on `main`; local validation pending; Batch 08 remains OPEN.
