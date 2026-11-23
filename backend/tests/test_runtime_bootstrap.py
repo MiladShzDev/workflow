@@ -63,9 +63,9 @@ class RuntimeBootstrapTests(unittest.TestCase):
             managed_root = root / "managed-runtimes"
             executable = managed_root / "runtime-1" / "bin" / "llama-cli"
             executable.parent.mkdir(parents=True)
-            executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             executable.chmod(0o700)
-            (managed_root / "active-runtime.txt").write_text("runtime-1\\n", encoding="utf-8")
+            (managed_root / "active-runtime.txt").write_text("runtime-1\n", encoding="utf-8")
             registry = build_runtime_registry({
                 APP_BUNDLE_ENV: str(app),
                 MANAGED_ROOT_ENV: str(managed_root),

@@ -185,11 +185,13 @@ class ManagedInferenceStorage:
         return {storage_kind: str(resolved)}
 
     @classmethod
-    def from_environment(cls, environ: dict[str, str] | None = None) -> "ManagedInferenceStorage":
+    def from_environment(cls, environ: dict[str, str] | None = None) -> ManagedInferenceStorage:
         env = os.environ if environ is None else environ
         config = cls._load_config(env)
         raw_state = env.get("MYAGENT_APP_STATE_ROOT", "").strip() or config.get("app_state_root")
         if raw_state:
+            if Path(raw_state).expanduser().is_symlink():
+                raise ManagedInferenceStorageError("unsafe_application_state_root")
             state_root = cls._resolve_root(raw_state, allow_missing=True)
         else:
             state_root = cls._resolve_root(str(cls._default_app_state_root(env)), allow_missing=True)

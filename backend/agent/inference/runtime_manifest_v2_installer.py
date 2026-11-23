@@ -63,19 +63,32 @@ class RuntimeManifestV2Installer:
         max_total_download_bytes: int = 16 * 1024**3,
         max_total_unpacked_bytes: int = 16 * 1024**3,
     ) -> None:
-        self.app_state_root = Path(app_state_root).expanduser()
-        self.runtime_root = Path(runtime_root).expanduser()
+        requested_state_root = Path(app_state_root).expanduser()
+        requested_runtime_root = Path(runtime_root).expanduser()
         if (
-            not self.app_state_root.is_absolute()
-            or self.app_state_root.is_symlink()
-            or not self.app_state_root.is_dir()
-            or not self.runtime_root.is_absolute()
-            or self.runtime_root.is_symlink()
-            or not self.runtime_root.parent.is_dir()
-            or self.runtime_root.parent.resolve(strict=True) != self.runtime_root.parent
-            or (self.runtime_root.exists() and not self.runtime_root.is_dir())
+            not requested_state_root.is_absolute()
+            or requested_state_root.is_symlink()
+            or not requested_state_root.is_dir()
+            or not requested_runtime_root.is_absolute()
+            or requested_runtime_root.is_symlink()
+            or not requested_runtime_root.parent.is_dir()
         ):
             raise ValueError("unsafe_runtime_storage_roots")
+        try:
+            # Canonicalize existing ancestors instead of requiring their input
+            # spelling to be canonical (macOS commonly exposes /var via /private/var).
+            self.app_state_root = requested_state_root.resolve(strict=True)
+            canonical_runtime_parent = requested_runtime_root.parent.resolve(strict=True)
+            if requested_runtime_root.exists():
+                if not requested_runtime_root.is_dir():
+                    raise ValueError("unsafe_runtime_storage_roots")
+                self.runtime_root = requested_runtime_root.resolve(strict=True)
+                if self.runtime_root.parent != canonical_runtime_parent:
+                    raise ValueError("unsafe_runtime_storage_roots")
+            else:
+                self.runtime_root = canonical_runtime_parent / requested_runtime_root.name
+        except (OSError, RuntimeError) as exc:
+            raise ValueError("unsafe_runtime_storage_roots") from exc
         if not isinstance(app_version, str) or not app_version.strip():
             raise ValueError("runtime_app_version_required")
         if (

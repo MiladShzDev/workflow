@@ -489,7 +489,9 @@ async def list_managed_gguf_models():
                 architecture = None
                 inspection_status = "unsupported"
                 if model_format is ModelFormat.SAFETENSORS:
-                    from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
+                    from agent.inference.model_format_inspectors import (
+                        SafeTensorsModelFormatInspector,
+                    )
                     from agent.inference.models import ModelInspection
 
                     base_inspection = ModelInspection(
@@ -776,35 +778,37 @@ async def inspect_managed_model_runtime_compatibility(
                     active_identity.get("version"),
                 )
             )
-    if adapter_available and getattr(request.app.state, "runtime_activation_recovery_status", None) in {
-        "active", "rolled_back", "deactivated"
-    }:
-        if callable(getattr(controller, "active_runtime", None)):
-            try:
-                active = await asyncio.to_thread(controller.active_runtime)
-            except (OSError, RuntimeError, TypeError, ValueError):
-                active = None
-            if active is not None:
-                active_record, _executable = active
-                for candidate in (candidates if isinstance(candidates, list) else []):
-                    if not isinstance(candidate, dict):
-                        continue
-                    is_active = (
-                        candidate.get("inference_adapter_available") is True
-                        and candidate.get("runtime_id") == active_record.runtime_id
-                        and candidate.get("version") == active_record.version
-                        and candidate.get("target") == [
-                            active_record.target.os_name,
-                            active_record.target.architecture,
-                            active_record.target.backend,
-                            active_record.target.abi,
-                        ]
-                        and candidate.get("candidate_fingerprint") == active_record.candidate_fingerprint
-                    )
-                    candidate["active"] = is_active
-                    candidate["installed"] = is_active
-                    candidate["ready"] = is_active
-                    model_ready = model_ready or is_active
+    if (
+        adapter_available
+        and getattr(request.app.state, "runtime_activation_recovery_status", None)
+        in {"active", "rolled_back", "deactivated"}
+        and callable(getattr(controller, "active_runtime", None))
+    ):
+        try:
+            active = await asyncio.to_thread(controller.active_runtime)
+        except (OSError, RuntimeError, TypeError, ValueError):
+            active = None
+        if active is not None:
+            active_record, _executable = active
+            for candidate in (candidates if isinstance(candidates, list) else []):
+                if not isinstance(candidate, dict):
+                    continue
+                is_active = (
+                    candidate.get("inference_adapter_available") is True
+                    and candidate.get("runtime_id") == active_record.runtime_id
+                    and candidate.get("version") == active_record.version
+                    and candidate.get("target") == [
+                        active_record.target.os_name,
+                        active_record.target.architecture,
+                        active_record.target.backend,
+                        active_record.target.abi,
+                    ]
+                    and candidate.get("candidate_fingerprint") == active_record.candidate_fingerprint
+                )
+                candidate["active"] = is_active
+                candidate["installed"] = is_active
+                candidate["ready"] = is_active
+                model_ready = model_ready or is_active
     result["model_ready"] = model_ready
     if model_ready:
         result["readiness"] = "ready"

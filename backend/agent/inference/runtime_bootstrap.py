@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 
+from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
 from agent.inference.runtime import RuntimeRegistry
 
 EXECUTABLE_ENV = "MYAGENT_LLAMA_CPP_EXECUTABLE"
@@ -30,9 +31,8 @@ def build_runtime_registry(
         # Storage configuration owns the independent Runtime root. Resolution is
         # read-only and does not create directories or touch the network.
         try:
-            from agent.inference.managed_storage import ManagedInferenceStorage
             managed_root = str(ManagedInferenceStorage.from_environment(values).runtime_root)
-        except Exception:
+        except ManagedInferenceStorageError:
             managed_root = None
 
     app_bundle = values.get(APP_BUNDLE_ENV, "").strip()
@@ -43,11 +43,13 @@ def build_runtime_registry(
         bundle = Path(app_bundle).expanduser()
         candidate = bundle / "Contents" / "Frameworks" / "InferenceEngines" / "llama-cli"
         if (
-            executable is None
-            and bundle.is_absolute()
+            bundle.is_absolute()
             and not bundle.is_symlink()
             and candidate.is_file()
+            and not candidate.is_symlink()
         ):
+            # A valid app-bundled engine has precedence over both explicit and
+            # managed executables; managed Runtime remains the fallback if absent.
             executable = str(candidate)
     return RuntimeRegistry(
         llama_cpp_executable=executable,

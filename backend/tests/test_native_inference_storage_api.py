@@ -1,8 +1,8 @@
 import os
 import tempfile
 import unittest
-from types import SimpleNamespace
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from fastapi import FastAPI
@@ -148,9 +148,11 @@ class LocalGGUFImportApiTests(unittest.TestCase):
             (root / "models").mkdir()
             payload = b"test-gguf-stream"
             metadata = SimpleNamespace(version=3, tensor_count=10, metadata_kv_count=12, architecture="llama", model_name="Test model", context_length=4096, block_count=8, embedding_length=128)
-            with patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}, clear=True):
-                with patch("agent.inference.local_model_importer.GGUFMetadataParser.parse", return_value=metadata) as parse:
-                    response = self._client().put("/api/v1/native-inference/models/import?filename=test-model.gguf", content=payload, headers={"content-type": "application/octet-stream"})
+            with (
+                patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}, clear=True),
+                patch("agent.inference.local_model_importer.GGUFMetadataParser.parse", return_value=metadata) as parse,
+            ):
+                response = self._client().put("/api/v1/native-inference/models/import?filename=test-model.gguf", content=payload, headers={"content-type": "application/octet-stream"})
             self.assertEqual(response.status_code, 201, response.text)
             self.assertTrue(str(parse.call_args.args[0]).endswith(".partial.gguf"))
             result = response.json()
