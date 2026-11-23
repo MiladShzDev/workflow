@@ -271,7 +271,7 @@ This is an aggregate memory ceiling for the Windows Job Object only. It does not
 1. **Operation API:** candidate-bound approve now starts a RuntimeInstallOperationManager operation and returns HTTP 202 plus operation_id. The manager stores state in SQLite, enforces one active install, exposes latest/by-ID status and cancellation, and marks non-terminal records interrupted after Backend restart rather than replaying side effects.
 2. **Installer progress:** provider callbacks reach the v2 installer. Progress stages include validating, downloading, staging, installing, and complete. The operation manager treats the v2 installer's inactive registry publication (status=installed) as success; activation remains a distinct Batch 06 operation.
 3. **Flutter operation consumer:** Desktop polls by operation ID, recovers the latest operation after navigation/relaunch, displays progress, and offers cooperative cancellation. Retrying requires fresh review and consent.
-4. **Model compatibility API:** managed model IDs resolve to server-owned paths. GGUF inspection requires an explicit task and uses profiles sourced only from the fresh signed Runtime Manifest v2 catalog.
+4. **Model compatibility API:** managed model IDs resolve to server-owned paths. The built-in GGUF inspector requires an explicit task; other formats require trusted registered inspectors. All runtime profiles are sourced only from the fresh signed Runtime Manifest v2 catalog.
 5. **Candidate gating:** model-scoped review filters by runtime ID, version, target and candidate fingerprint from the compatibility result. Flutter disables the install/review CTA unless the response contains an exact installable signed candidate.
 6. **Signed profile schema:** optional model_compatibility metadata is validated by the manifest parser and included in candidate fingerprint canonicalization. The unsigned manifest draft tool supports explicit profile declarations.
 
@@ -279,7 +279,7 @@ This is an aggregate memory ceiling for the Windows Job Object only. It does not
 
 - This source slice does not provision release-owned trust roots, signed manifest endpoint, allowlisted artifact hosts, sequence-zero replay checkpoint, or real Runtime artifacts. The checked-in macOS acquisition config remains {}; live candidate review/download therefore remains fail-closed until release inputs are supplied.
 - The consent provider additionally requires complete review provenance and a signed probe_policy for every package in the dependency closure. A compatibility declaration alone does not make a candidate installable.
-- The current model inspector is GGUF-only. Safetensors/ONNX inspection, Ollama/MLX-Gen lifecycle adapters, video runtime support and inference-router reassignment are not claimed.
+- The built-in metadata parser is GGUF-only. Other formats require registered trusted inspectors; no concrete Safetensors/ONNX/Diffusers/video inspector is claimed by that implementation slice. Ollama/MLX-Gen lifecycle adapters and inference-router reassignment remain separate open work.
 - installed means inactive package closure published; health check, activation, rollback and generation readiness remain separate.
 - Backend restart recovery records an interrupted operation; it does not automatically resume download/install.
 - Local Backend/Flutter validation is pending. Batch 07/08 remains OPEN until focused local suites and real signed-artifact model-to-generation acceptance are recorded.
