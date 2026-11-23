@@ -1,8 +1,8 @@
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -267,9 +267,8 @@ class NativeInferenceStatusTests(unittest.TestCase):
         with patch(
             "api.native_inference._hugging_face_secret_store",
             side_effect=NativeSecretStoreError("Keychain unavailable"),
-        ):
-            with self.assertRaises(NativeSecretStoreError):
-                _get_hugging_face_download_token()
+        ), self.assertRaises(NativeSecretStoreError):
+            _get_hugging_face_download_token()
 
 
     def test_hugging_face_review_requires_query_parameters(self):
@@ -317,14 +316,16 @@ class NativeInferenceStatusReasonCodeTests(unittest.TestCase):
 class LocalComputerUseRequestRegistrationTests(unittest.TestCase):
     def test_registration_requires_exact_conversation_ownership(self):
         from unittest.mock import Mock
+
         from api import native_inference
 
         manager = Mock()
-        with patch("api.conversations.store.find_request_conversation", return_value="b" * 32), patch(
-            "core.agent_container.container.request_manager", manager
+        with (
+            patch("api.conversations.store.find_request_conversation", return_value="b" * 32),
+            patch("core.agent_container.container.request_manager", manager),
+            self.assertRaises(Exception) as raised,
         ):
-            with self.assertRaises(Exception) as raised:
-                native_inference._register_local_computer_use_request({
+            native_inference._register_local_computer_use_request({
                     "request_id": "local-request-1",
                     "conversation_id": "a" * 32,
                     "provider_id": "provider-local",
@@ -359,8 +360,9 @@ class LocalComputerUseMultiStepLifecycleTests(unittest.TestCase):
     def test_successful_local_computer_use_inference_returns_to_awaiting_state(self):
         import asyncio
         from unittest.mock import Mock, call
-        from api import native_inference
+
         from agent.inference.request_cancellation import local_inference_cancellations
+        from api import native_inference
 
         manager = Mock()
         manager.get.side_effect = [
@@ -501,7 +503,8 @@ class NativeInferenceGGUFVisionApiTests(unittest.TestCase):
 
     def test_maps_missing_mmproj_to_conflict(self):
         from agent.inference.gguf_vision_inference import (
-            GGUFVisionInferenceError, GGUFVisionInferenceService,
+            GGUFVisionInferenceError,
+            GGUFVisionInferenceService,
         )
 
         with patch(
@@ -525,7 +528,10 @@ class OllamaModelPullApiTests(unittest.TestCase):
         return TestClient(app)
 
     def test_pull_maps_local_ollama_unavailable_to_503(self):
-        from agent.inference.ollama_model_pull import OllamaModelPullError, OllamaModelPullService
+        from agent.inference.ollama_model_pull import (
+            OllamaModelPullError,
+            OllamaModelPullService,
+        )
 
         client = self._client()
         with patch.object(
@@ -606,6 +612,7 @@ class LocalGGUFInferenceApiTests(unittest.TestCase):
 
     def test_generate_gguf_calls_service_only_after_bundle_verification(self):
         from types import SimpleNamespace
+
         from agent.inference.gguf_inference import GGUFInferenceService
 
         app = FastAPI()
@@ -1134,7 +1141,7 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         approval_id = "2" * 32
         operation_digest = "a" * 64
         decision_digest = "b" * 64
-        created_at = datetime.now(timezone.utc)
+        created_at = datetime.now(UTC)
         if expired:
             created_at -= timedelta(seconds=180)
         return {
@@ -1236,7 +1243,6 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         operation_id = "1" * 32
         approval_id = "2" * 32
         operation_digest = "a" * 64
-        decision_digest = "b" * 64
         evidence_ref = "one-operation-visual-reference"
         operation = self._vision_operation()
         result = {
@@ -1761,8 +1767,9 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         generate.assert_not_awaited()
 
     def test_hugging_face_credential_endpoints_use_secret_store_and_never_return_token(self):
-        from agent.providers.secrets import InMemorySecretStore
         import api.local_client_auth as local_auth
+
+        from agent.providers.secrets import InMemorySecretStore
 
         app = FastAPI()
         app.include_router(router)
