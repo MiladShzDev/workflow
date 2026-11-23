@@ -7,16 +7,17 @@ failed with a stable public error code rather than being replayed.
 from __future__ import annotations
 
 import asyncio
-from contextlib import contextmanager
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path
 import sqlite3
 import stat
 import threading
-from typing import Any, Awaitable, Callable
+from collections.abc import Awaitable, Callable
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 
@@ -47,7 +48,7 @@ CREATE TABLE IF NOT EXISTS runtime_install_operations (
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 class _PersistedCancellationSignal:
@@ -65,7 +66,7 @@ class _PersistedCancellationSignal:
             return True
         try:
             requested = self._persisted_check()
-        except Exception:
+        except Exception:  # noqa: BLE001 - inability to read durable cancellation must fail closed.
             # If durable cancellation state cannot be checked, stop acquisition
             # rather than silently continuing without a reliable cancellation gate.
             requested = True
@@ -454,7 +455,7 @@ class RuntimeInstallOperationManager:
                 operation.updated_at = _utc_now()
                 self._write_operation(operation)
             raise
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - normalize unexpected installer failures into a stable operation result.
             with self._lock:
                 if operation.status in _TERMINAL:
                     return
