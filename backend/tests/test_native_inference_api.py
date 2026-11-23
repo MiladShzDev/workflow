@@ -1207,7 +1207,7 @@ class PublicModelCatalogApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["models"], expected)
         self.assertEqual(response.json()["next_cursor"], "next-cursor")
-        search_page.assert_awaited_once_with("small model", 10, cursor=None)
+        search_page.assert_awaited_once_with("small model", 10, cursor=None, task="all")
         self.assertFalse(response.json()["download_started"])
         self.assertFalse(response.json()["generation_enabled"])
         self.assertFalse(response.json()["models"][0]["gated"])
@@ -1225,7 +1225,7 @@ class PublicModelCatalogApiTests(unittest.TestCase):
                 params={"q": "small model", "limit": 9, "cursor": "opaque-cursor"},
             )
         self.assertEqual(response.status_code, 200)
-        search_page.assert_awaited_once_with("small model", 9, cursor="opaque-cursor")
+        search_page.assert_awaited_once_with("small model", 9, cursor="opaque-cursor", task="all")
         self.assertEqual(response.json()["models"], expected)
         self.assertIsNone(response.json()["next_cursor"])
 
