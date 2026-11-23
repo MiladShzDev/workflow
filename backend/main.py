@@ -17,6 +17,10 @@ from agent.inference.runtime_activation_startup import (
 from agent.inference.runtime_bootstrap import build_runtime_registry
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
 from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
+from agent.inference.runtime_inference_adapters import (
+    GGUFManagedRuntimeInferenceAdapter,
+    ManagedRuntimeInferenceAdapterRegistry,
+)
 from agent.inference.runtime_packages import PlatformTarget
 from api.chat_assets import router as chat_assets_router
 from api.computer_use_approvals import approval_store
@@ -136,6 +140,10 @@ app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
 # Runtime support is still decided exclusively by the verified signed catalog.
 app.state.runtime_consent_candidate_provider.register_model_format_inspector(
     SafeTensorsModelFormatInspector()
+)
+app.state.managed_runtime_inference_adapters = ManagedRuntimeInferenceAdapterRegistry()
+app.state.managed_runtime_inference_adapters.register(
+    GGUFManagedRuntimeInferenceAdapter()
 )
 
 
