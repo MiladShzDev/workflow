@@ -1051,7 +1051,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _localModelImportMessage =
             'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. Select its model task in Runtime Management to verify signed Runtime compatibility.';
         _runtimeGuidanceMessage = 'Imported local model: ${package['display_name'] ?? archiveBaseName}. MyAgent will inspect its GGUF metadata and compare it only with signed Runtime compatibility profiles. No Runtime is installed without your approval.';
-        _selectedNavigationIndex = 4;
+        _selectedNavigationIndex = 0;
       });
       await _refreshManagedModels();
       await _refreshManagedLocalPackages();
@@ -3119,7 +3119,30 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
       );
 
-  Widget _systemAndEnginesSection({required Map<String, dynamic> runtime, required Map<String, dynamic> system, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
+  Widget _hardwareAndModelTuningPage({required Map<String, dynamic> system}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _section('Hardware specifications', [
+          _statusGrid([
+            _statusRow('Operating system', '${system['os_name'] ?? 'Unknown'}'),
+            _statusRow('Architecture', '${system['architecture'] ?? 'Unknown'}'),
+            _statusRow('Processor', '${system['processor'] ?? 'Unknown'}'),
+            _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
+            _statusRow('Installed RAM', _humanBytes(system['total_ram_bytes'])),
+            _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
+            _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
+            _statusRow('Reported accelerator memory (total)', _humanBytes(system['accelerator_memory_bytes'])),
+            _statusRow('Available accelerator memory', _humanBytes(system['available_device_memory_bytes'])),
+          ]),
+        ]),
+        const SizedBox(height: 14),
+        _hardwareTuningSection(system: system),
+      ],
+    );
+  }
+
+  Widget _systemAndEnginesSection({required Map<String, dynamic> runtime, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
     return _section('System & Inference Engines', [
       if (error != null) ...[
         Text(error!, style: const TextStyle(color: MyAgentTokens.danger)),
@@ -3182,32 +3205,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _localOllamaModels.map((model) => model['model_id']).join(', '),
         ),
       ]),
-      const Divider(height: 28),
-      const Text('Device specifications', style: TextStyle(fontWeight: FontWeight.w700)),
-      const SizedBox(height: 8),
-      _statusGrid([
-        _statusRow('Operating system', '${system['os_name'] ?? 'Unknown'}'),
-        _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
-        _statusRow('Architecture', '${system['architecture'] ?? 'Unknown'}'),
-        _statusRow('Processor / Accelerator', '${system['processor'] ?? system['accelerator'] ?? 'Unknown'}'),
-        _statusRow('Installed RAM', _humanBytes(system['total_ram_bytes'])),
-        _statusRow('Bundled engine', runtimeVerified
-            ? 'GGUF / llama.cpp'
-            : _checkingLocalOllama
-                ? 'Checking local Ollama…'
-                : _localOllamaError == null
-                    ? 'Ollama reachable'
-                    : 'No verified bundled runtime; Ollama not reachable',
-            color: runtimeVerified || (!_checkingLocalOllama && _localOllamaError == null)
-                ? MyAgentTokens.success
-                : MyAgentTokens.warning),
-        _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
-        _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
-        _statusRow('Reported accelerator memory (total)', _humanBytes(system['accelerator_memory_bytes'])),
-        _statusRow('Available accelerator memory', _humanBytes(system['available_device_memory_bytes'])),
-      ]),
-      const SizedBox(height: 14),
-      _hardwareTuningSection(system: system),
       const SizedBox(height: 14),
       const BundledInferenceEnginesSection(),
       const Divider(height: 28),
@@ -3447,7 +3444,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     ], showTitle: false);
   }
 
-  int _selectedNavigationIndex = 2;
+  int _selectedNavigationIndex = 3;
   int _hardwareBudgetPercent = 70;
   int _gpuLayers = 32;
   int _contextSize = 4096;
@@ -3456,7 +3453,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Widget _runtimeManagementPage({
     required Map<String, dynamic> runtime,
-    required Map<String, dynamic> system,
     required bool runtimeVerified,
     required bool runtimeReady,
     required bool acquisitionEnabled,
@@ -3616,7 +3612,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ),
                     OutlinedButton.icon(
                       key: const ValueKey('runtime-management-downloaded-models'),
-                      onPressed: () => setState(() => _selectedNavigationIndex = 3),
+                      onPressed: () => setState(() => _selectedNavigationIndex = 4),
                       icon: const Icon(Icons.download_for_offline_outlined, size: 17),
                       label: const Text('Downloaded Models'),
                     ),
@@ -3696,7 +3692,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const SizedBox(height: 14),
         _systemAndEnginesSection(
           runtime: runtime,
-          system: system,
           runtimeVerified: runtimeVerified,
           runtimeReady: runtimeReady,
           acquisitionEnabled: acquisitionEnabled,
@@ -3708,17 +3703,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Widget _navigationRail() {
     const labels = <String>[
       'System & Inference Engines',
+      'Hardware & Model Tuning',
       'Model Storage',
       'Discovery Models',
       'Downloaded Models',
-      'Runtime Management',
     ];
     const icons = <IconData>[
+      Icons.extension_rounded,
       Icons.memory_rounded,
       Icons.storage_rounded,
       Icons.search_rounded,
       Icons.download_for_offline_rounded,
-      Icons.extension_rounded,
     ];
 
     return Container(
@@ -3752,7 +3747,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     child: IconButton(
                       key: ValueKey<String>('local-ai-navigation-$index'),
                       onPressed: () => setState(() => _selectedNavigationIndex = index),
-                      icon: index == 2
+                      icon: index == 3
                           ? Stack(
                               clipBehavior: Clip.none,
                               children: [
@@ -3791,14 +3786,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Widget _pageContent({required Map<String, dynamic> runtime, required Map<String, dynamic> system, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
     switch (_selectedNavigationIndex) {
       case 0:
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _systemAndEnginesSection(runtime: runtime, system: system, runtimeVerified: runtimeVerified, runtimeReady: runtimeReady, acquisitionEnabled: acquisitionEnabled),
-        ]);
+        return _runtimeManagementPage(
+          runtime: runtime,
+          runtimeVerified: runtimeVerified,
+          runtimeReady: runtimeReady,
+          acquisitionEnabled: acquisitionEnabled,
+        );
       case 1:
+        return _hardwareAndModelTuningPage(system: system);
+      case 2:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _managedStorageSection(),
         ]);
-      case 2:
+      case 3:
         if (_searchingOnlineModels || _loadingRecommendations) {
           return SizedBox(
             height: 560,
@@ -3814,18 +3814,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           if (_catalogSource == 'hugging_face' && _repoController.text.trim().isNotEmpty)
             _huggingFaceDownloadSection(),
         ]);
-      case 3:
+      case 4:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _downloadedModelsSection(),
         ]);
-      case 4:
-        return _runtimeManagementPage(
-          runtime: runtime,
-          system: system,
-          runtimeVerified: runtimeVerified,
-          runtimeReady: runtimeReady,
-          acquisitionEnabled: acquisitionEnabled,
-        );
       default:
         return const SizedBox.shrink();
     }
@@ -3975,12 +3967,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                               _selectedNavigationIndex == 0
                                                   ? 'System & Inference Engines'
                                                   : _selectedNavigationIndex == 1
-                                                      ? 'Model Storage'
+                                                      ? 'Hardware & Model Tuning'
                                                       : _selectedNavigationIndex == 2
-                                                          ? 'Discovery models'
+                                                          ? 'Model Storage'
                                                           : _selectedNavigationIndex == 3
-                                                              ? 'Downloaded models'
-                                                              : 'Runtime Management',
+                                                              ? 'Discovery models'
+                                                              : 'Downloaded models',
                                               style: const TextStyle(
                                                 color: MyAgentTokens.textPrimary,
                                                 fontSize: 27,
@@ -3989,7 +3981,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                               ),
                                             ),
                                           ),
-                                          if (_selectedNavigationIndex == 2) ...[
+                                          if (_selectedNavigationIndex == 3) ...[
                                             _providerSelector(),
                                             if (_catalogSource == 'hugging_face') ...[
                                               const SizedBox(width: 10),
