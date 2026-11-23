@@ -1133,6 +1133,7 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
                 response = TestClient(app).get('/api/v1/native-inference/models')
             self.assertEqual(response.status_code, 200)
             payload = response.json()
+            self.assertEqual(payload['schema_version'], 2)
             entries = {item['model_id']: item for item in payload['models']}
             self.assertEqual(
                 set(entries),
@@ -1150,6 +1151,8 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
                 'FORMAT_INSPECTOR_NOT_REGISTERED',
             )
             self.assertEqual(entries['downloaded.gguf']['size_bytes'], 4)
+            self.assertEqual(entries['downloaded.gguf']['discovery_status'], 'detected')
+            self.assertIn('inspection', entries['downloaded.gguf'])
             self.assertEqual([item['filename'] for item in payload['projectors']], ['mmproj-sidecar.gguf'])
             self.assertFalse(payload['generation_enabled'])
 
