@@ -9,16 +9,18 @@ void main() {
   }) {
     return MaterialApp(
       home: Scaffold(
-        body: SizedBox(
-          width: 900,
-          child: DiscoveryRuntimeSection(
+        body: SingleChildScrollView(
+          child: SizedBox(
+            width: 900,
+            child: DiscoveryRuntimeSection(
             modelId: 'org/example-model',
             task: 'text_generation',
             compatibility: compatibility,
             checkingCompatibility: false,
             reviewingCandidates: false,
             onCheckCompatibility: () {},
-            onInstall: onInstall,
+              onInstall: onInstall,
+            ),
           ),
         ),
       ),
