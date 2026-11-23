@@ -1334,6 +1334,118 @@ async def generate_with_local_gguf(
     return await _run_registered_local_inference(request_id, run_inference)
 
 
+@router.post(
+    "/gguf/generate-managed",
+    dependencies=[Depends(require_local_desktop_client)],
+)
+async def generate_with_active_managed_gguf(
+    payload: dict,
+    request: Request,
+):
+    """Generate only when the active managed Runtime exactly matches signed model compatibility."""
+    allowed = {
+        "model_id", "prompt", "max_tokens", "threads", "gpu_layers",
+        "context_size", "request_id",
+    }
+    if (
+        not isinstance(payload, dict)
+        or set(payload) - allowed
+        or not {"model_id", "prompt"}.issubset(payload)
+        or not isinstance(payload.get("model_id"), str)
+        or not payload["model_id"].strip()
+        or len(payload["model_id"]) > 512
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_MANAGED_GGUF_REQUEST"})
+
+    recovery = getattr(request.app.state, "runtime_activation_recovery_status", None)
+    if recovery not in {"active", "rolled_back", "deactivated"}:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE"})
+
+    inventory = await list_managed_gguf_models()
+    models = inventory.get("models") if isinstance(inventory, dict) else None
+    selected = next(
+        (
+            item for item in models
+            if isinstance(item, dict) and item.get("model_id") == payload["model_id"]
+        ),
+        None,
+    ) if isinstance(models, list) else None
+    if selected is None or not isinstance(selected.get("path"), str):
+        raise HTTPException(status_code=404, detail={"code": "MANAGED_MODEL_NOT_FOUND"})
+
+    controller = getattr(request.app.state, "runtime_activation_controller", None)
+    if controller is None or not callable(getattr(controller, "active_runtime", None)):
+        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_UNAVAILABLE"})
+    try:
+        active = await asyncio.to_thread(controller.active_runtime)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_TRUST_REVALIDATION_FAILED"}) from exc
+    if active is None:
+        raise HTTPException(status_code=409, detail={"code": "NO_ACTIVE_MANAGED_RUNTIME"})
+    active_record, executable = active
+
+    provider = getattr(request.app.state, "runtime_consent_candidate_provider", None)
+    inspect = getattr(provider, "inspect_model_compatibility", None)
+    if not callable(inspect):
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_COMPATIBILITY_UNAVAILABLE"})
+    try:
+        compatibility = await inspect(selected["path"], task="text_generation")
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_COMPATIBILITY_UNAVAILABLE"}) from exc
+
+    candidates = compatibility.get("candidates") if isinstance(compatibility, dict) else None
+    exact_match = any(
+        isinstance(candidate, dict)
+        and candidate.get("runtime_id") == active_record.runtime_id
+        and candidate.get("version") == active_record.version
+        and candidate.get("target") == [
+            active_record.target.os_name,
+            active_record.target.architecture,
+            active_record.target.backend,
+            active_record.target.abi,
+        ]
+        and candidate.get("candidate_fingerprint") == active_record.candidate_fingerprint
+        for candidate in (candidates if isinstance(candidates, list) else [])
+    )
+    if not exact_match:
+        raise HTTPException(status_code=409, detail={"code": "ACTIVE_RUNTIME_MODEL_INCOMPATIBLE"})
+
+    metadata = _local_cu_metadata({
+        "model_path": selected["path"],
+        "computer_use_enabled": False,
+    })
+    request_id = _register_local_inference_request(
+        metadata,
+        payload["prompt"] if isinstance(payload["prompt"], str) else "",
+        provider="managed-local-gguf",
+        computer_use_enabled=False,
+        provider_model_id=payload["model_id"],
+    )
+    from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
+
+    async def run_inference():
+        try:
+            result = await GGUFInferenceService(RuntimeRegistry(executable)).generate(
+                model_path=selected["path"],
+                prompt=payload["prompt"],
+                max_tokens=payload.get("max_tokens", 512),
+                threads=payload.get("threads", 4),
+                gpu_layers=payload.get("gpu_layers", 0),
+                context_size=payload.get("context_size", 4096),
+            )
+        except GGUFInferenceError as exc:
+            code = str(exc)
+            status_code = 422 if code.startswith("invalid_") else 504 if code == "inference_timeout" else 503
+            raise HTTPException(status_code=status_code, detail={"code": code.upper()}) from exc
+        result["runtime_id"] = active_record.runtime_id
+        result["runtime_version"] = active_record.version
+        result["candidate_fingerprint"] = active_record.candidate_fingerprint
+        result["runtime_source"] = "managed"
+        return result
+
+    return await _run_registered_local_inference(request_id, run_inference)
+
+
 @router.post("/gguf/vision-generate")
 async def generate_with_local_gguf_vision(
     payload: dict,
