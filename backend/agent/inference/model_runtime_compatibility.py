@@ -18,11 +18,28 @@ from agent.inference.runtime_packages import PlatformTarget
 
 
 class ModelTask(str, Enum):
+    """Open task identifier namespace; built-ins are not a product allowlist."""
+
     TEXT_GENERATION = "text_generation"
     IMAGE_GENERATION = "image_generation"
     SPEECH_TO_TEXT = "speech_to_text"
     EMBEDDINGS = "embeddings"
     VISION = "vision"
+
+    @classmethod
+    def _missing_(cls, value):
+        if (
+            isinstance(value, str)
+            and value == value.strip()
+            and 1 <= len(value) <= 128
+            and value[0].islower()
+            and all(char.islower() or char.isdigit() or char in "._-" for char in value)
+        ):
+            member = str.__new__(cls, value)
+            member._name_ = f"CUSTOM_{value.upper().replace('-', '_').replace('.', '_')}"
+            member._value_ = value
+            return member
+        return None
 
 
 class UnsupportedModelState(str, Enum):
@@ -69,7 +86,10 @@ class ModelCapabilityRequirements:
 
     def __post_init__(self) -> None:
         if not isinstance(self.model_format, ModelFormat):
-            raise ModelRuntimeCompatibilityError("invalid_model_format")
+            try:
+                object.__setattr__(self, "model_format", ModelFormat(self.model_format))
+            except (TypeError, ValueError) as exc:
+                raise ModelRuntimeCompatibilityError("invalid_model_format") from exc
         if (
             not isinstance(self.architecture, str)
             or not _ARCHITECTURE_ID.fullmatch(self.architecture)
