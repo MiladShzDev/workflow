@@ -1,3 +1,9 @@
+## 2026-11-23 — Consolidate Runtime installation entry point (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Updated `System & Inference Engines` to use **Discovery Runtime** as the single primary installation path. The top card now only selects model/task context; duplicate compatibility and candidate-review controls were removed. The separate **External Runtime Review & Consent** heading/button was removed; exact signed candidate approval appears only after Install returns candidates. Installed-runtime activation/rollback and bundled-engine inventory remain separate lifecycle/status information. No Backend trust or lifecycle semantics changed. Source commits: `dbccccdee78e9a353982dc0ee9d0b5d1bfca84ca`, `24a0912372dcb12bc6b9efd833c117753ca310e9`. Focused local validation and manual visual review are pending; UI approval and Batches 09–13 remain blocked. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`.
+
+---
+
 ## 2026-11-23 — Discovery Runtime test fixture correction (LOCAL RERUN PENDING)
 
 Second developer-local run: Dart formatting was applied to all four targeted files and the formatter check then reported 0 changes. The three Discovery Runtime widget tests still failed with a 40 px root-column overflow because their test harness constrained the widget to a finite Scaffold body height, unlike the production page's SingleChildScrollView. Test commit `b601bf4cf222972f05e75f69b25205139a60db14` updates the fixture to match production scrolling. Targeted analyzer: 0 errors, 0 warnings, 14 info-level lints (including style infos and one deprecated DropdownButtonFormField.value). Focused tests must be rerun before UI review; Batches 09–13 remain blocked. See `docs/history/VALIDATION_LOG.md`.
