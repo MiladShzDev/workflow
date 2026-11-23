@@ -1365,3 +1365,12 @@ Implementation commit range (directly on main): `75d871ba66b7866e482bc4dd965dd0f
 - Developer-reported focused Backend suite passed **52/52 tests** after the runtime recovery path-alias correction.
 - Ruff then reported a single I001 import-format issue in runtime_bootstrap.py; the import was reformatted without behavioral changes.
 - Ruff recheck and Desktop validation remain pending. Full Runtime acquisition/activation/model inference acceptance remains separate and OPEN.
+
+
+## 2026-11-23 — Independent Model/Runtime Storage Desktop partial validation (FORMAT GATE PENDING)
+
+- Developer-reported Backend Ruff recheck passed.
+- Developer-reported Desktop service test passed: 96 tests.
+- Dart format check reported that all three target files would change. Since output was suppressed with `--output=none`, no source files were rewritten; formatting remains pending.
+- Flutter analyze printed 56 info-level diagnostics and no warning/error diagnostics in the supplied output; the process exit status was not separately captured.
+- Do not mark Desktop validation fully PASS until formatting is applied and rechecked. Full Runtime E2E remains separate and OPEN.

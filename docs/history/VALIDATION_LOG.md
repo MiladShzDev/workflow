@@ -2207,3 +2207,14 @@ Two additional Backend guards were committed after the pending-validation entry 
 **Correction committed:** Wrapped the long managed-storage import into Ruff's expected multiline format. This is formatting-only and does not change runtime behavior.
 
 **Status:** Focused Backend tests **PASS** based on developer-provided output. Ruff remains pending re-execution after the import correction. Desktop validation has not yet been run. This does not establish packaged Runtime installation or full managed inference E2E acceptance.
+
+
+## 2026-11-23 — Independent Model/Runtime Storage Desktop validation (DEVELOPER-REPORTED PARTIAL PASS; FORMAT GATE PENDING)
+
+**Developer-reported local evidence (from desktop/):**
+- Backend Ruff recheck: **PASS** (`All checks passed!`).
+- `flutter test test/native_inference_service_test.dart`: **PASS**, 96 tests.
+- `flutter analyze lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart`: 56 informational diagnostics were printed; no warning/error severity diagnostics appeared in the supplied output. The shell exit status was not explicitly captured.
+- `dart format --output=none --set-exit-if-changed ...`: reported all three target Dart files as changed, so the formatting gate is **not yet PASS**. Because `--output=none` was used, this command did not write formatting changes.
+
+**Status:** Backend focused tests (52/52) and Ruff are PASS based on developer-provided outputs. Desktop service tests (96/96) are PASS. Desktop formatting remains pending; analyzer output contains info-level suggestions only, with exit status not explicitly recorded. Full managed Runtime installation/activation/model inference E2E remains OPEN.

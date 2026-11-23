@@ -1370,3 +1370,8 @@ Focused developer-local validation reported 52 tests: 49 passed, 2 errors and 1 
 ### Independent Model/Runtime Storage — focused Backend tests PASS (2026-11-23)
 
 Developer-reported focused Backend validation passed **52/52 tests** after the recovery alias correction. Ruff identified one I001 import-format issue in runtime_bootstrap.py; that import has been reformatted. Ruff recheck is pending, and Desktop validation remains outstanding. This is not full managed Runtime installation or end-to-end inference acceptance.
+
+
+### Independent Model/Runtime Storage — Desktop partial validation (2026-11-23)
+
+Developer-reported Backend Ruff passed and Desktop service tests passed 96/96. Flutter analyze printed 56 info-level suggestions with no warning/error severity shown; exit status was not explicitly captured. The Dart format check identified all three target files as needing formatting, and `--output=none` meant no changes were written. Desktop formatting is still pending; full managed Runtime E2E is not established.
