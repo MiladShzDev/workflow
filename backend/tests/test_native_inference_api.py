@@ -42,6 +42,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
 
         class TestRuntimeAdapter:
             runtime_id = "runtime.test"
+            runtime_capabilities = ("test-inference",)
 
             def supports(self, *, model_format, task):
                 return model_format == "gguf" and task == "text_generation"
