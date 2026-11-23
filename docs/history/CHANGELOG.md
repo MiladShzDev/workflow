@@ -1,3 +1,10 @@
+## 2026-11-23 — Discovery Runtime preview task-label rendering
+
+- Simplified task-label interpolation in the Discovery Runtime widget to keep the selected task / unknown-task presentation explicit.
+- Source commit: `e2b2b34e471a698bd74f889a3a6868f808dd7e8b`. Local validation remains pending.
+
+---
+
 ## 2026-11-23 — Guard installed runtime ACTIVE badge by exact identity
 
 - Installed managed-runtime cards now display ACTIVE only when both runtime ID and version exactly match the active-runtime pointer. Missing identity fields remain Installed/unknown rather than being incorrectly marked Active.
