@@ -67,22 +67,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _showDeviceMatchOnly = false;
   String _discoverySort = 'default';
   String? _selectedTaskSpecialty;
-  static const List<String> _discoveryTaskSpecialties = [
-    'Text generation',
-    'Image generation',
-    'Code generation',
-    'Vision & text',
-    'Image understanding',
-    'Embeddings',
-    'Speech recognition',
-    'Speech generation',
-    'Video generation',
-    'Text completion',
-    'Text classification',
-    'Image classification',
-    'Object detection',
-    'Task unspecified',
-  ];
+  List<String> get _discoveryTaskSpecialties => _onlineModels
+      .map(ModelCatalogPresentation.taskLabel)
+      .where((label) => label.isNotEmpty && label != 'Task unspecified')
+      .toSet()
+      .toList()
+    ..sort((left, right) => left.toLowerCase().compareTo(right.toLowerCase()));
   List<Map<String, dynamic>> _onlineModels = const [];
   List<Map<String, dynamic>> _recommendedModels = const [];
   Map<String, dynamic>? _onlineModelDetail;
@@ -1355,10 +1345,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           query: query,
           limit: 9,
           cursor: _huggingFaceDiscoveryCursors[page],
-          task: _selectedTaskSpecialty == 'Image generation'
-              ? 'image_generation'
-              : 'gguf',
-        );
+          task: 'all',        );
         results = (response['models'] as List).cast<Map<String, dynamic>>();
         nextCursor = response['next_cursor'] as String?;
       }
@@ -2177,8 +2164,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       taskLabel: _selectedTaskSpecialty,
       sortBy: _discoverySort,
     );
-    final packageType = detail?['package_type'] == 'mlx_image' ? 'mlx_image' : 'gguf';
-    final filesKey = packageType == 'mlx_image' ? 'image_files' : 'gguf_files';
+    final packageType = detail?['package_type'] == 'mlx_image'
+        ? 'mlx_image'
+        : detail?['package_type'] == 'gguf'
+            ? 'gguf'
+            : 'model_package';
+    final filesKey = switch (packageType) {
+      'mlx_image' => 'image_files',
+      'gguf' => 'gguf_files',
+      _ => 'model_files',
+    };
     final files = detail?[filesKey] is List
         ? (detail![filesKey] as List).whereType<Map>().map((raw) => Map<String, dynamic>.from(raw)).toList()
         : const <Map<String, dynamic>>[];
@@ -2478,10 +2473,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(detail['description'] as String)),
         if (files.isEmpty) Text(packageType == 'mlx_image'
             ? 'No supported MLX image model files were listed for this revision.'
-            : 'No GGUF files were listed for this revision.'),
+            : packageType == 'gguf'
+                ? 'No GGUF files were listed for this revision.'
+                : 'No downloadable model package files with verified source digests were listed for this revision.'),
         if (packageType == 'mlx_image' && files.any((file) => file['downloadable'] != true))
           const Text('Some supported files lack a verified digest or size. The complete package cannot be downloaded safely.', style: TextStyle(color: MyAgentTokens.warning)),
-        if (detail['image_files_truncated'] == true)
+        if ((packageType == 'mlx_image' && detail['image_files_truncated'] == true) ||
+            (packageType == 'model_package' && detail['model_files_truncated'] == true))
           const Text('This repository has more than 256 supported files. It cannot be downloaded as one package.', style: TextStyle(color: MyAgentTokens.warning)),
         Builder(builder: (context) {
           final repo = detail['model_id']?.toString() ?? '';
@@ -2491,7 +2489,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           final received = task?['bytes_received'] is int ? task!['bytes_received'] as int : 0;
           final total = task?['total_bytes'] is int ? task!['total_bytes'] as int : null;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('${files.where((f) => f['downloadable'] == true).length} ${packageType == 'mlx_image' ? 'MLX model files' : 'GGUF files'} · one click downloads the complete pinned set',
+            Text('\${files.where((f) => f['downloadable'] == true).length} \${packageType == 'mlx_image' ? 'MLX model files' : packageType == 'gguf' ? 'GGUF files' : 'model package files'} · one click downloads the complete pinned set',
               style: const TextStyle(fontWeight: FontWeight.w600)),
             ...files.map((file) => ListTile(
               contentPadding: EdgeInsets.zero,
@@ -2519,7 +2517,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   Text(progress == null ? 'Downloading · ${_humanBytes(received)}' : 'Downloading ${progress.toStringAsFixed(0)}% · ${_humanBytes(received)} / ${_humanBytes(total)}'),
                 ])
               : FilledButton.icon(
-                  onPressed: repo.isEmpty || _packageStartingModels.contains(repo) || _managedStorage?['model_root_ready'] != true || files.isEmpty || files.length > 256 || detail['image_files_truncated'] == true || (packageType == 'mlx_image' && files.any((file) => file['downloadable'] != true))
+                  onPressed: repo.isEmpty || _packageStartingModels.contains(repo) || _managedStorage?['model_root_ready'] != true || files.isEmpty || files.length > 256 || detail['image_files_truncated'] == true || detail['model_files_truncated'] == true || files.any((file) => file['downloadable'] != true)
                     ? null : () => _startHuggingFaceModelPackage(detail),
                   icon: _packageStartingModels.contains(repo) ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_outlined),
                   label: Text(
