@@ -173,11 +173,17 @@ async def review_runtime_candidates(
             source_task = selected.get("task")
             if source_task is None and isinstance(metadata, dict):
                 source_task = metadata.get("pipeline_tag")
-            if isinstance(source_task, str) and source_task and task != source_task:
-                raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_SOURCE_MISMATCH"})
+            if source_task is not None:
+                if not isinstance(source_task, str) or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", source_task):
+                    raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_METADATA_INVALID"})
+                if task != source_task:
+                    raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_SOURCE_MISMATCH"})
+                selected_task = source_task
+            else:
+                selected_task = task
             compatibility = await provider.inspect_model_compatibility(
                 selected["path"],
-                task=source_task if isinstance(source_task, str) and source_task else task,
+                task=selected_task,
             )
             model_compatibility = compatibility.get("model", {})
             model_format = (
