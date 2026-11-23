@@ -1961,3 +1961,24 @@ From desktop/:
 ### Follow-up source commits
 
 Two additional Backend guards were committed after the pending-validation entry above: e808e2f4e086332511331c426e3186f203fea163 and 1fc782e9e7db1b369fc3fc3354a215160ad30131. They reject malformed pinned task metadata in model compatibility, consent review and managed inference. No tests or static checks were run after these follow-up commits; the validation status remains NOT RUN.
+
+
+## 2026-11-23 — ADR-107 generic download-to-inference focused validation (DEVELOPER-REPORTED LOCAL PASS)
+
+**Validated source baseline:** `main` at `425ade9e4e5aedf37f23aaf51e3cdc5172294862`.
+
+**Backend (backend/):**
+- Focused regression suite: **227 tests passed** (Ran 227 tests in 1.676s, OK) across the nine targeted modules covering Hugging Face package download/review, model catalog, runtime compatibility, native inference API, runtime consent API/provider, inference adapters and Manifest v2 contract.
+- Targeted compileall over 23 source/test files completed without errors.
+- Targeted Ruff over 15 Backend files returned **`All checks passed!`**.
+- `git diff --check 6f8941e...HEAD` completed without reported errors for the checked Backend/source range.
+
+**Desktop (desktop/):**
+- `flutter test test/models/model_catalog_presentation_test.dart`: **15/15 passed**.
+- `flutter test test/native_inference_service_test.dart`: **95/95 passed**.
+- Dart formatting was applied to the four targeted files; the subsequent formatter check reported **4 files, 0 changed**.
+- Targeted `flutter analyze --no-fatal-infos` completed with **69 info-level diagnostics, 0 warnings and 0 errors**. Info-level lints remain; this is not a zero-diagnostic result.
+
+**Evidence boundary:** Commands were executed locally by the developer; they were not executed by the assistant. The Desktop tests/analyzer ran after local formatting. The formatter-only local working-tree changes were not included in the GitHub source commit and are not required for this validation record; no claim is made that those local formatting diffs were committed. The user’s unrelated `backend/data/` and `data/` working-tree changes were excluded. This validates focused source/regression behavior only. It does not prove production signed trust/replay provisioning, real managed Runtime installation/activation/rollback/recovery, Darwin hard memory isolation, Windows-native Job Object behavior, Safetensors inference, additional runtime adapters, or packaged end-to-end model inference.
+
+**Status:** Focused ADR-107 source regression validation **PASS**. UMRPM Batch 08 and production/operational acceptance remain **OPEN**. See `docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md` and `docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md`.
