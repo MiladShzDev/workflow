@@ -6815,3 +6815,9 @@ Contracts and runbook: docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.
 ## 2026-11-23 — Latest focused Backend lint evidence
 
 The developer reran the exact 14-file UMRMP Batch 07/08 Ruff command from `backend/` after the import/spacing correction. Reported output: **`All checks passed!`**. This is a focused Ruff-only result; it does not establish pytest, compileall, Desktop validation, signed Runtime acquisition, activation/rollback, restart recovery or inference acceptance. Batch 06 remains OPEN and Batch 07/08 remains source-implemented pending its broader validation matrix. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-23 — UMRMP focused Backend + Desktop validation
+
+Developer-reported local validation now covers the focused Backend and Desktop regression scope: targeted 14-file Ruff **PASS**; seven Python unittest modules **151/151 PASS**; focused Flutter test **92/92 PASS**; Dart format check **3 files, 0 changed**; targeted Flutter analyze completed with **64 info-level diagnostics** and no reported warning/error diagnostics. One SQLite unclosed-connection `ResourceWarning` occurred inside a passing Backend test and remains a cleanup item.
+
+These results do not close Batch 06/07/08 operational acceptance. Signed release trust/replay inputs, actual packaged Runtime acquisition and lifecycle, rollback/recovery under real package conditions, and real model inference remain separate gates. Full evidence and exact commands: `docs/history/VALIDATION_LOG.md`.
