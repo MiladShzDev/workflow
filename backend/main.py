@@ -134,7 +134,7 @@ app.state.runtime_activation_lifecycle_started = False
 # Candidate discovery is lazy: no manifest request or replay-state provisioning at startup.
 app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
     app_version=os.environ.get("MYAGENT_APP_VERSION"),
-    capabilities=("gguf-inference",),
+    capabilities=(),
 )
 # Format inspectors are trusted application code and inspect inert metadata only.
 # Runtime support is still decided exclusively by the verified signed catalog.
@@ -144,6 +144,9 @@ app.state.runtime_consent_candidate_provider.register_model_format_inspector(
 app.state.managed_runtime_inference_adapters = ManagedRuntimeInferenceAdapterRegistry()
 app.state.managed_runtime_inference_adapters.register(
     GGUFManagedRuntimeInferenceAdapter()
+)
+app.state.runtime_consent_candidate_provider.register_runtime_capabilities(
+    app.state.managed_runtime_inference_adapters.runtime_capabilities
 )
 
 
