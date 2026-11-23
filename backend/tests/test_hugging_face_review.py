@@ -58,6 +58,26 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
             headers={"Accept": "application/json"},
         )
 
+    async def test_returns_dynamic_task_and_architecture_from_pinned_hub_metadata(self):
+        _, manager = self._manager({
+            "sha": REVISION,
+            "pipeline_tag": "text-to-video",
+            "library_name": "transformers",
+            "config": {"architectures": ["VideoTransformerV2"], "model_type": "video_transformer"},
+            "tags": ["video-generation"],
+            "siblings": [{
+                "rfilename": "model.safetensors",
+                "lfs": {"oid": f"sha256:{DIGEST}"},
+            }],
+        })
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
+            result = await HuggingFaceMetadataReviewService().review(
+                "org/model", REVISION, "model.safetensors"
+            )
+        self.assertEqual(result["model_metadata"]["pipeline_tag"], "text_to_video")
+        self.assertEqual(result["model_metadata"]["architectures"], ["VideoTransformerV2"])
+        self.assertEqual(result["model_metadata"]["model_type"], "video_transformer")
+
     async def test_accepts_lfs_sha256_field_for_xet_backed_file(self):
         _, manager = self._manager({
             "sha": REVISION,
