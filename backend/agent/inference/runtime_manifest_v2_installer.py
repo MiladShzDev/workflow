@@ -97,6 +97,55 @@ class RuntimeManifestV2Installer:
         self.max_total_download_bytes = max_total_download_bytes
         self.max_total_unpacked_bytes = max_total_unpacked_bytes
 
+    @classmethod
+    def recover_abandoned_installations(
+        cls,
+        *,
+        app_state_root: str | os.PathLike[str],
+        runtime_root: str | os.PathLike[str],
+    ) -> None:
+        """Recover only installer-owned staging/publication artifacts at startup.
+
+        This operation never creates storage, never touches unknown directories,
+        and uses the same lock order as installation (install lock, then registry
+        transaction lock). A missing runtime root is a clean no-op.
+        """
+        state_root = Path(app_state_root).expanduser()
+        managed_root = Path(runtime_root).expanduser()
+        if (
+            not state_root.is_absolute()
+            or state_root.is_symlink()
+            or not state_root.is_dir()
+            or not managed_root.is_absolute()
+            or managed_root.is_symlink()
+            or managed_root.parent.resolve() != state_root.resolve()
+        ):
+            raise RuntimeV2InstallError("unsafe_runtime_recovery_roots")
+        if not managed_root.exists():
+            return
+        if not managed_root.is_dir():
+            raise RuntimeV2InstallError("unsafe_runtime_recovery_roots")
+
+        staging_root = managed_root / ".staging"
+        if staging_root.is_symlink() or (
+            staging_root.exists() and not staging_root.is_dir()
+        ):
+            raise RuntimeV2InstallError("runtime_staging_root_symlink_rejected")
+
+        registry = ManagedRuntimeRegistry(state_root)
+        try:
+            with managed_runtime_install_lock(state_root):
+                with managed_runtime_file_lock(state_root):
+                    cls._recover_abandoned_publications(managed_root, registry)
+                if staging_root.exists():
+                    cls._recover_abandoned_staging(staging_root)
+        except RuntimeV2InstallError:
+            raise
+        except Exception as exc:
+            raise RuntimeV2InstallError(
+                "runtime_installation_recovery_failed"
+            ) from exc
+
     def install(
         self,
         *,
