@@ -2740,7 +2740,12 @@ Fresh local AX evidence:
         (task != null &&
             (task.trim().isEmpty ||
                 task.length > 128 ||
-                !RegExp(r'^[a-z][a-z0-9._-]*    final ownsClient = client == null;
+                !RegExp(r'^[a-z][a-z0-9._-]*$').hasMatch(task)))) {
+      throw ArgumentError(
+        'A managed model ID and valid optional task identifier are required.',
+      );
+    }
+    final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
       final response = await requestClient
