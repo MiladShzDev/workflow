@@ -1,0 +1,383 @@
+import 'package:flutter/material.dart';
+
+import '../design_system/myagent_tokens.dart';
+
+/// Model-scoped view of Runtime candidates returned by the compatibility API.
+///
+/// This widget does not search an upstream catalog or acquire binaries. Search
+/// filters the verified compatibility response already loaded for this model.
+/// Installation is delegated to the existing signed-candidate review/consent
+/// flow owned by NativeInferenceScreen.
+class DiscoveryRuntimeSection extends StatefulWidget {
+  const DiscoveryRuntimeSection({
+    super.key,
+    required this.modelId,
+    required this.task,
+    required this.compatibility,
+    required this.checkingCompatibility,
+    required this.reviewingCandidates,
+    required this.onCheckCompatibility,
+    required this.onInstall,
+    this.error,
+    this.message,
+  });
+
+  final String? modelId;
+  final String? task;
+  final Map<String, dynamic>? compatibility;
+  final bool checkingCompatibility;
+  final bool reviewingCandidates;
+  final VoidCallback? onCheckCompatibility;
+  final VoidCallback? onInstall;
+  final String? error;
+  final String? message;
+
+  @override
+  State<DiscoveryRuntimeSection> createState() =>
+      _DiscoveryRuntimeSectionState();
+}
+
+class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
+  final TextEditingController _searchController = TextEditingController();
+  String _appliedQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  String _candidateLabel(Map candidate) {
+    final id = candidate['runtime_id']?.toString();
+    final version = candidate['version']?.toString();
+    if (id == null || id.isEmpty) return 'Runtime identity unavailable';
+    return version == null || version.isEmpty ? id : '$id · $version';
+  }
+
+  List<Map> get _candidates {
+    final raw = widget.compatibility?['candidates'];
+    if (raw is! List) return const [];
+    final candidates = raw.whereType<Map>().toList(growable: false);
+    if (_appliedQuery.isEmpty) return candidates;
+    return candidates.where((candidate) {
+      final searchable = [
+        candidate['runtime_id'],
+        candidate['version'],
+        candidate['target'] is List
+            ? (candidate['target'] as List).join(' ')
+            : candidate['target'],
+      ].whereType<Object>().join(' ').toLowerCase();
+      return searchable.contains(_appliedQuery);
+    }).toList(growable: false);
+  }
+
+  bool _candidateInstallable(Map candidate) =>
+      widget.compatibility?['installable'] == true &&
+      widget.compatibility?['inference_adapter_available'] == true &&
+      candidate['installable'] != false;
+
+  Widget _candidateCard(Map candidate, int index) {
+    final installable = _candidateInstallable(candidate);
+    final runtimeId = candidate['runtime_id']?.toString() ?? 'Unknown runtime';
+    final target = candidate['target'] is List
+        ? (candidate['target'] as List).whereType<String>().join(' · ')
+        : candidate['target']?.toString() ?? 'Host target not reported';
+    final reason = candidate['reason_code']?.toString() ??
+        widget.compatibility?['reason_code']?.toString() ??
+        'Candidate requires signed install review';
+
+    return Card(
+      key: ValueKey('discovery-runtime-candidate-$runtimeId-$index'),
+      color: MyAgentTokens.surfaceRaised,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
+        side: BorderSide(color: MyAgentTokens.glassBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _candidateLabel(candidate),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: MyAgentTokens.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: (installable
+                            ? MyAgentTokens.success
+                            : MyAgentTokens.warning)
+                        .withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    installable ? 'INSTALLABLE' : 'REVIEW REQUIRED',
+                    style: TextStyle(
+                      color: installable
+                          ? MyAgentTokens.success
+                          : MyAgentTokens.warning,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Model compatibility candidate',
+              style: const TextStyle(
+                color: MyAgentTokens.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              target,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: MyAgentTokens.textMuted,
+                fontSize: 10,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              installable
+                  ? 'Signed candidate review and explicit consent are still required before installation.'
+                  : reason,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: MyAgentTokens.textSecondary,
+                fontSize: 10,
+              ),
+            ),
+            const Spacer(),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                key: ValueKey('discovery-runtime-install-$runtimeId'),
+                onPressed: installable &&
+                        !widget.reviewingCandidates
+                    ? widget.onInstall
+                    : null,
+                icon: widget.reviewingCandidates
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.download_rounded, size: 16),
+                label: Text(
+                  widget.reviewingCandidates ? 'Reviewing…' : 'Install',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final compatibility = widget.compatibility;
+    final candidates = _candidates;
+    final hasModel = widget.modelId != null && widget.modelId!.isNotEmpty;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Discovery Runtime',
+            style: TextStyle(
+              color: MyAgentTokens.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Find an inference engine for the selected downloaded model. Install is available only when the compatibility response confirms a registered adapter and an installable candidate; the exact signed package still requires review and consent.',
+            style: TextStyle(
+              color: MyAgentTokens.textSecondary,
+              fontSize: 12,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            color: MyAgentTokens.surface,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    hasModel ? widget.modelId! : 'No model selected',
+                    style: const TextStyle(
+                      color: MyAgentTokens.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Task: ${widget.task ?? 'Not identified'}',
+                    style: const TextStyle(
+                      color: MyAgentTokens.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          key: const ValueKey('discovery-runtime-search-field'),
+                          controller: _searchController,
+                          enabled: hasModel && compatibility != null,
+                          decoration: const InputDecoration(
+                            labelText: 'Search runtime engines',
+                            hintText: 'Engine name, version or target',
+                            prefixIcon: Icon(Icons.search_rounded),
+                            border: OutlineInputBorder(),
+                            isDense: true,
+                          ),
+                          onSubmitted: (value) => setState(
+                            () => _appliedQuery = value.trim().toLowerCase(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton(
+                        key: const ValueKey('discovery-runtime-search'),
+                        onPressed: hasModel && compatibility != null
+                            ? () => setState(
+                                  () => _appliedQuery = _searchController.text
+                                      .trim()
+                                      .toLowerCase(),
+                                )
+                            : null,
+                        child: const Text('Search'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 7),
+                  const Text(
+                    'Search filters the compatibility candidates returned for this model. A global upstream runtime catalog search is not connected in this preview.',
+                    style: TextStyle(
+                      color: MyAgentTokens.textMuted,
+                      fontSize: 10,
+                    ),
+                  ),
+                  if (widget.error != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      widget.error!,
+                      style: const TextStyle(
+                        color: MyAgentTokens.danger,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                  if (widget.message != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      widget.message!,
+                      style: const TextStyle(
+                        color: MyAgentTokens.textSecondary,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      key: const ValueKey(
+                        'discovery-runtime-check-compatibility',
+                      ),
+                      onPressed: hasModel && widget.task != null &&
+                              !widget.checkingCompatibility
+                          ? widget.onCheckCompatibility
+                          : null,
+                      icon: widget.checkingCompatibility
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.rule_folder_outlined, size: 16),
+                      label: Text(
+                        widget.checkingCompatibility
+                            ? 'Checking…'
+                            : 'Find compatible engines',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (compatibility == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'Compatibility has not been checked for this model. Select a model and run discovery to see engine candidates.',
+                style: TextStyle(color: MyAgentTokens.textSecondary),
+              ),
+            )
+          else if (candidates.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                _appliedQuery.isNotEmpty
+                    ? 'No compatibility candidate matches “${_searchController.text.trim()}”.'
+                    : 'No compatible runtime candidate was returned for this model. Reason: ${compatibility['reason_code'] ?? 'Not reported'}.',
+                style: const TextStyle(color: MyAgentTokens.warning),
+              ),
+            )
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate:
+                      const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 340,
+                    mainAxisExtent: 210,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                  ),
+                  itemCount: candidates.length,
+                  itemBuilder: (context, index) =>
+                      _candidateCard(candidates[index], index),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
