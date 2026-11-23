@@ -387,7 +387,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         real_fsync_directory = RuntimeManifestV2Installer._fsync_directory
 
         def fail_runtime_root(path):
-            if Path(path) == self.runtime_root:
+            if Path(path).resolve(strict=True) == self.runtime_root.resolve(strict=True):
                 raise OSError("runtime directory fsync failed")
             real_fsync_directory(path)
 

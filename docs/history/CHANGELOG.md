@@ -1351,3 +1351,10 @@ Implementation commit range (directly on main): `75d871ba66b7866e482bc4dd965dd0f
 - Developer-reported local Desktop validation: model presentation tests **15/15 PASS**, native inference service tests **95/95 PASS**, Dart formatter check **4 files / 0 changed** after formatting, and Flutter analysis **69 infos / 0 warnings / 0 errors**.
 - The validation applies to the focused source/regression scope at `425ade9e4e5aedf37f23aaf51e3cdc5172294862`. Formatter-only local changes were not committed; unrelated local Backend data was excluded.
 - This is focused validation, not operational acceptance. Production signed trust/replay inputs, real Runtime artifacts and lifecycle, platform isolation acceptance, non-GGUF inference adapters and packaged end-to-end inference remain open. ADR-107 source regression validation is PASS; Batch 08 remains OPEN.
+
+
+## 2026-11-23 — Independent Model/Runtime Storage recovery alias correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused Backend validation ran 52 tests: 49 passed, with two startup-recovery errors and one fsync fault-injection test failure. The exact failing tests and root causes are recorded in docs/history/VALIDATION_LOG.md.
+- Corrected recovery to canonicalize existing storage roots consistently with installer initialization while retaining final-root symlink/type rejection. Updated the fsync fault-injection test to compare canonical filesystem paths.
+- Local revalidation and Ruff results are pending. This is not a PASS and does not establish packaged Runtime installation or end-to-end acceptance.

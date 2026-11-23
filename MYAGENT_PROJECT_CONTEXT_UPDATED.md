@@ -1360,3 +1360,8 @@ The installed managed-runtime card now labels a runtime ACTIVE only when both ru
 ### UI Preview final source point — 2026-11-23
 
 Latest Discovery Runtime preview source correction: `e2b2b34e471a698bd74f889a3a6868f808dd7e8b` (task-label rendering); plan ledger update: `ed02b05343ddc26e57d65acc086a5638c7530792`; Changelog: `524c4164099c0c0fb21f8ce52f7789121978f6cb`. Current `main` at this context update: `524c4164099c0c0fb21f8ce52f7789121978f6cb`. Source review confirms the Discovery Runtime section, model-card handoff, signed candidate review gating, installed-runtime inventory cards and exact ACTIVE identity guard are present. No local formatting/test/analyzer execution is claimed. Developer local validation and UI approval remain pending; Batch 09–13 are blocked.
+
+
+### Independent Model/Runtime Storage follow-up — recovery alias correction (2026-11-23)
+
+Focused developer-local validation reported 52 tests: 49 passed, 2 errors and 1 failure. The errors were caused by strict equality between a resolved parent and a macOS non-canonical path alias during startup recovery. The failure was caused by a test fault-injection path comparison that did not account for installer canonicalization. The correction canonicalizes the existing state root/runtime parent in recovery and compares canonical paths in the fsync test. Local revalidation remains pending; no PASS is claimed.

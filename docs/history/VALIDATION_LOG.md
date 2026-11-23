@@ -2183,3 +2183,16 @@ Two additional Backend guards were committed after the pending-validation entry 
 **Evidence boundary:** Commands were executed locally by the developer; they were not executed by the assistant. The Desktop tests/analyzer ran after local formatting. The formatter-only local working-tree changes were not included in the GitHub source commit and are not required for this validation record; no claim is made that those local formatting diffs were committed. The user’s unrelated `backend/data/` and `data/` working-tree changes were excluded. This validates focused source/regression behavior only. It does not prove production signed trust/replay provisioning, real managed Runtime installation/activation/rollback/recovery, Darwin hard memory isolation, Windows-native Job Object behavior, Safetensors inference, additional runtime adapters, or packaged end-to-end model inference.
 
 **Status:** Focused ADR-107 source regression validation **PASS**. UMRPM Batch 08 and production/operational acceptance remain **OPEN**. See `docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md` and `docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md`.
+
+
+## 2026-11-23 — Independent Model/Runtime Storage focused validation follow-up (DEVELOPER-REPORTED FAIL; CORRECTION COMMITTED; REVALIDATION PENDING)
+
+**Developer-reported Backend run (from backend/):**
+- Command: .venv/bin/python -m unittest tests.test_managed_inference_storage tests.test_native_inference_storage_api tests.test_runtime_manifest_v2_installer tests.test_runtime_bootstrap -v
+- Result: **52 tests run; 49 passed, 2 errors, 1 failure**.
+- Both errors were in startup recovery: test_startup_recovery_is_noop_when_runtime_root_is_missing and test_startup_recovery_removes_only_owned_abandoned_installations, raising unsafe_runtime_recovery_roots because recovery compared a resolved parent path with its non-canonical macOS alias.
+- The failure was test_runtime_directory_fsync_failure_preserves_owned_package_for_recovery: installer initialization canonicalized the runtime root, while the test's fault injection compared it to the uncanonicalized alias and therefore did not inject the intended fsync failure.
+
+**Correction committed:** Recovery now canonicalizes the existing state root and runtime parent using the same policy as installer initialization, while retaining final-root symlink/type checks. The fsync fault-injection test compares canonical filesystem identities. This is a narrow macOS path-alias correction; no broader installer lifecycle behavior was changed.
+
+**Status:** The above failure is recorded as FAIL. The correction has not yet been locally revalidated. Ruff output for this run was not supplied. No PASS is claimed.

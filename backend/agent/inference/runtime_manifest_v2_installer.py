@@ -134,10 +134,16 @@ class RuntimeManifestV2Installer:
             or not managed_root.is_absolute()
             or managed_root.is_symlink()
             or not managed_root.parent.is_dir()
-            or managed_root.parent.resolve(strict=True) != managed_root.parent
             or (managed_root.exists() and not managed_root.is_dir())
         ):
             raise RuntimeV2InstallError("unsafe_runtime_recovery_roots")
+        try:
+            # Match installer initialization: normalize filesystem aliases in
+            # existing ancestors while still rejecting a symlink at the root.
+            state_root = state_root.resolve(strict=True)
+            managed_root = managed_root.parent.resolve(strict=True) / managed_root.name
+        except (OSError, RuntimeError) as exc:
+            raise RuntimeV2InstallError("unsafe_runtime_recovery_roots") from exc
         if not managed_root.exists():
             return
         if not managed_root.is_dir():
