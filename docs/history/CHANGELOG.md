@@ -1,3 +1,10 @@
+## 2026-11-23 — Guard installed runtime ACTIVE badge by exact identity
+
+- Installed managed-runtime cards now display ACTIVE only when both runtime ID and version exactly match the active-runtime pointer. Missing identity fields remain Installed/unknown rather than being incorrectly marked Active.
+- Source commit: `7d9aab37678edb07da017c4422a30a91d1c5faa0`. Local validation remains pending.
+
+---
+
 ## 2026-11-23 — Discovery Runtime UI Preview source implementation
 
 - Added model-scoped Discovery Runtime candidate cards and a search field that filters the current model compatibility response. Global upstream runtime catalog search remains unconnected and is explicitly disclosed.
