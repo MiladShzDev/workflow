@@ -288,6 +288,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() {
         _runtimeActivationMessage = 'Runtime $runtimeId $version is active.';
       });
+      if (_runtimeHandoffModelId != null && _runtimeHandoffTask != null) {
+        await _checkRuntimeCompatibility();
+      }
     } catch (exception) {
       if (mounted) {
         setState(() => _runtimeActivationError = exception.toString());
@@ -333,6 +336,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ? 'No healthy previous runtime was available; runtime activation is disabled.'
             : 'The previous managed runtime was restored.';
       });
+      if (_runtimeHandoffModelId != null && _runtimeHandoffTask != null) {
+        await _checkRuntimeCompatibility();
+      }
     } catch (exception) {
       if (mounted) {
         setState(() => _runtimeActivationError = exception.toString());
@@ -4261,6 +4267,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
               ? pipelineTag.trim().toLowerCase().replaceAll('-', '_')
               : null;
+          _runtimeTaskController.text = _runtimeHandoffTask ?? '';
           _runtimeCompatibility = null;
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
