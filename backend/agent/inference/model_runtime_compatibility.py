@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from typing import Protocol
 from dataclasses import dataclass
 from enum import Enum
+from typing import Protocol
 
 from agent.inference.gguf_parser import GGUFMetadataParser, GGUFParseError
 from agent.inference.inspector import ModelInspector
@@ -33,8 +33,7 @@ class ModelTask(str, Enum):
             isinstance(value, str)
             and value == value.strip()
             and 1 <= len(value) <= 128
-            and value[0].islower()
-            and all(char.islower() or char.isdigit() or char in "._-" for char in value)
+            and re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", value) is not None
         ):
             member = str.__new__(cls, value)
             member._name_ = f"CUSTOM_{value.upper().replace('-', '_').replace('.', '_')}"
@@ -265,7 +264,18 @@ class ModelRuntimeInspector:
             result = adapter.inspect(
                 inspection.path, inspection, task=resolved_task
             )
-            if not isinstance(result, ModelRuntimeInspection):
+            if (
+                not isinstance(result, ModelRuntimeInspection)
+                or result.inspection != inspection
+                or (
+                    result.requirements is not None
+                    and result.requirements.model_format != inspection.format
+                )
+                or (
+                    result.requirements is not None
+                    and result.requirements.task != resolved_task
+                )
+            ):
                 raise ModelRuntimeCompatibilityError("model_format_inspector_result_invalid")
             return result
         if not inspection.runnable_candidate:
