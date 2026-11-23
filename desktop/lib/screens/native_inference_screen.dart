@@ -3535,7 +3535,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   FilledButton.icon(
                     key: const ValueKey('runtime-management-run-model'),
                     onPressed: _managedInferenceBusy ||
-                            _runtimeActivationStatus?['active_runtime'] is! Map
+                            _runtimeActivationStatus?['active_runtime'] is! Map ||
+                            _runtimeCompatibility?['compatibility'] != 'compatible'
                         ? null
                         : _runManagedModelInference,
                     icon: _managedInferenceBusy
