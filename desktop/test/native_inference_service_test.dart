@@ -107,7 +107,7 @@ void main() {
       final client = MockClient((request) async {
         expect(request.url.queryParameters, {
           'model_id': 'model.gguf',
-          'task': 'text_generation',
+          'task': 'video_generation',
         });
         return http.Response(jsonEncode({
           'consent_required': true,
@@ -118,7 +118,7 @@ void main() {
       });
       final result = await NativeInferenceService.reviewRuntimeCandidates(
         modelId: 'model.gguf',
-        task: 'text_generation',
+        task: 'video_generation',
         client: client,
       );
       expect(result.single['runtime_id'], 'runtime.test');
@@ -208,6 +208,60 @@ void main() {
       expect((result['model'] as Map)['architecture'], 'llama');
     });
 
+    test('discovers Runtime compatibility from pinned metadata without client task', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(jsonDecode(request.body), {'model_id': 'org/model@revision'});
+        return http.Response(jsonEncode({
+          'model_id': 'org/model@revision',
+          'model': {'format': 'safetensors', 'architecture': 'VideoTransformerV2', 'task': 'video_generation', 'reason_code': 'MODEL_REQUIREMENTS_RESOLVED', 'requirements_complete': true},
+          'compatibility': 'no_compatible_runtime',
+          'reason_code': 'NO_COMPATIBLE_RUNTIME',
+          'candidates': <dynamic>[],
+          'installable': false,
+          'inference_adapter_available': false,
+          'model_ready': false,
+          'readiness': 'no_compatible_runtime',
+        }), 200);
+      });
+      final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
+        modelId: 'org/model@revision',
+        client: client,
+      );
+      expect((result['model'] as Map)['task'], 'video_generation');
+    });
+
+    test('routes managed model inference through generic runtime adapter endpoint', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/native-inference/models/generate-managed');
+        expect(jsonDecode(request.body), {
+          'model_id': 'org/model@revision',
+          'prompt': 'Generate a short clip',
+          'task': 'video_generation',
+          'max_tokens': 512,
+          'threads': 4,
+          'gpu_layers': 0,
+          'context_size': 4096,
+        });
+        return http.Response(jsonEncode({
+          'status': 'completed',
+          'response': 'generated',
+          'runtime_source': 'managed',
+          'runtime_id': 'runtime.video',
+          'runtime_version': '1.0.0',
+          'model_id': 'org/model@revision',
+        }), 200);
+      });
+      final result = await NativeInferenceService.generateManagedModel(
+        modelId: 'org/model@revision',
+        task: 'video_generation',
+        prompt: 'Generate a short clip',
+        client: client,
+      );
+      expect(result['runtime_id'], 'runtime.video');
+    });
     test('runtime operation status and cancellation use exact operation identity', () async {
       await _initializeLocalBackendAuthForTest();
       final operationId = '12345678-1234-1234-1234-123456789abc';
