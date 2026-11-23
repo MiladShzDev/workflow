@@ -67,30 +67,30 @@ class HuggingFaceMetadataReviewService:
                 httpx.AsyncClient(timeout=self.timeout_seconds, trust_env=False, follow_redirects=False) as client,
                 client.stream("GET", url, headers=headers) as response,
             ):
-                    if response.status_code == 401:
-                        raise HuggingFaceReviewError("hugging_face_authentication_required")
-                    if response.status_code == 403:
-                        raise HuggingFaceReviewError("hugging_face_access_denied")
-                    response.raise_for_status()
-                    declared_length = response.headers.get("content-length")
-                    if declared_length is not None:
-                        try:
-                            if int(declared_length) > _MAX_METADATA_BYTES:
-                                raise HuggingFaceReviewError(
-                                    "Hugging Face metadata response exceeded size limit"
-                                )
-                        except ValueError:
-                            raise HuggingFaceReviewError(
-                                "Hugging Face metadata response had invalid length"
-                            )
-                    body = bytearray()
-                    async for chunk in response.aiter_bytes():
-                        if len(body) + len(chunk) > _MAX_METADATA_BYTES:
+                if response.status_code == 401:
+                    raise HuggingFaceReviewError("hugging_face_authentication_required")
+                if response.status_code == 403:
+                    raise HuggingFaceReviewError("hugging_face_access_denied")
+                response.raise_for_status()
+                declared_length = response.headers.get("content-length")
+                if declared_length is not None:
+                    try:
+                        if int(declared_length) > _MAX_METADATA_BYTES:
                             raise HuggingFaceReviewError(
                                 "Hugging Face metadata response exceeded size limit"
                             )
-                        body.extend(chunk)
-                    payload = json.loads(body.decode("utf-8"))
+                    except ValueError:
+                        raise HuggingFaceReviewError(
+                            "Hugging Face metadata response had invalid length"
+                        )
+                body = bytearray()
+                async for chunk in response.aiter_bytes():
+                    if len(body) + len(chunk) > _MAX_METADATA_BYTES:
+                        raise HuggingFaceReviewError(
+                            "Hugging Face metadata response exceeded size limit"
+                        )
+                    body.extend(chunk)
+                payload = json.loads(body.decode("utf-8"))
         except HuggingFaceReviewError:
             raise
         except (httpx.HTTPError, UnicodeDecodeError, ValueError) as exc:
