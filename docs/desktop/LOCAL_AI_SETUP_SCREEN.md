@@ -748,3 +748,33 @@ The API decision is only a time-limited, candidate-bound consent record. It does
 - The UI explicitly states that model-to-runtime compatibility is not yet resolved automatically for these flows, and that candidate review is not proof of model compatibility. It preserves fail-closed behavior when release-owned trust configuration, signed manifest or replay checkpoint is unavailable.
 - This change does **not** enable runtime acquisition, provision signing keys/replay state, claim model-specific candidate matching, or install/activate any Runtime. The checked-in release acquisition config remains empty and v2 candidates remain non-installable until the accepted installer lifecycle is wired.
 - Local Flutter formatting, widget/service tests and analyzer validation are pending; no PASS is claimed.
+
+
+## 2026-11-23 — Discovery Runtime UI Preview (SOURCE COMMITTED; LOCAL VALIDATION / DEVELOPER APPROVAL PENDING)
+
+### Downloaded Models cards
+
+Each model card now includes an **Inference engine** status based only on known inventory/runtime evidence. Known specialty MLX-Gen models and Ollama-owned models are labeled separately; an explicit runtime ID is displayed when the inventory supplies one; auxiliary projector files are marked non-standalone. Otherwise the card says **Not discovered** rather than guessing an engine from a file suffix. Such model cards expose **Install inference engine**, which navigates to System & Inference Engines with the selected model ID and task context.
+
+The System page model selector includes unique non-projector entries from the complete Downloaded Models collection, including imported folders/packages and specialty models. Missing/ambiguous task metadata remains visible and compatibility checking stays disabled until a valid task is supplied.
+
+### Discovery Runtime
+
+A dedicated **Discovery Runtime** section appears within System & Inference Engines before Bundled Inference Engines. It shows compatibility candidates returned by the existing model-scoped compatibility API as engine cards with a bottom **Install** action. The action does not bypass trust: it invokes the existing exact signed-candidate review flow, and a separate explicit **Approve & Install** consent is still required before the tracked operation starts. Existing operation progress/cancellation remains the source of truth for progress.
+
+The search field filters the model-scoped compatibility candidates currently returned by the Backend. A global upstream runtime catalog search is not connected in this preview and is disclosed in the UI; no search result or installability is fabricated.
+
+### Installed runtime cards
+
+Bundled Inference Engines now also renders an **Installed managed runtimes** subsection from the real installed-runtime inventory. An installed runtime appears there only after the operation result / activation-status inventory confirms it. **INSTALLED** and **ACTIVE** are separate labels; the card does not claim that a runtime is ready for every model. The existing bundled manifest remains unchanged and continues to report its unbuilt/unverified engine entries accurately.
+
+### Changed source and tests
+
+- `desktop/lib/screens/discovery_runtime_section.dart`
+- `desktop/lib/screens/native_inference_screen.dart`
+- `desktop/lib/screens/bundled_inference_engines_section.dart`
+- `desktop/test/discovery_runtime_section_test.dart`
+
+Source commits: `23e7a05ad457ee765985939841a71118a266c6fb`, `f28e3a16b54213a99e959aae35850fba60f2f68b`, `bf8efb14d799dd19bdd623062546b7e0a916fc3e`, `fb7956e74f251cac70da5acd72f3403d46a96481`, `a678c36f09d5d7fd8ce67da37879433084115acd`, `031ad2b7b01bfea463ed51b856065fa2520632fd`.
+
+**Local validation is pending.** From `desktop/`, run `dart format` on the three source files and the new test file, then run `flutter test test/discovery_runtime_section_test.dart test/native_inference_tuning_settings_test.dart test/native_inference_service_test.dart` and `flutter analyze lib/screens/native_inference_screen.dart lib/screens/discovery_runtime_section.dart lib/screens/bundled_inference_engines_section.dart`. Manually inspect the complete handoff, consent, progress and installed-card flow. Do not mark this UI approved or Batch 09 started until the developer reviews it and explicitly approves it.
