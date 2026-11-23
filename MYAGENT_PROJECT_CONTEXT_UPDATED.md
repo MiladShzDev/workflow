@@ -1182,3 +1182,8 @@ Source commits: `23e7a05ad457ee765985939841a71118a266c6fb`, `f28e3a16b54213a99e9
 ### Discovery Runtime preview follow-up — exact Active identity (2026-11-23)
 
 The installed managed-runtime card now labels a runtime ACTIVE only when both runtime ID and version exactly match the active-runtime pointer. Missing identity data cannot produce a false ACTIVE badge. Source commit: `7d9aab37678edb07da017c4422a30a91d1c5faa0`; Changelog update: `21725ec0c81585753744938823d06fe4c754ddcb`. Current main at this note: `21725ec0c81585753744938823d06fe4c754ddcb`. Local validation and developer UI approval are still pending; Batch 09–13 remain blocked.
+
+
+### UI Preview final source point — 2026-11-23
+
+Latest Discovery Runtime preview source correction: `e2b2b34e471a698bd74f889a3a6868f808dd7e8b` (task-label rendering); plan ledger update: `ed02b05343ddc26e57d65acc086a5638c7530792`; Changelog: `524c4164099c0c0fb21f8ce52f7789121978f6cb`. Current `main` at this context update: `524c4164099c0c0fb21f8ce52f7789121978f6cb`. Source review confirms the Discovery Runtime section, model-card handoff, signed candidate review gating, installed-runtime inventory cards and exact ACTIVE identity guard are present. No local formatting/test/analyzer execution is claimed. Developer local validation and UI approval remain pending; Batch 09–13 are blocked.
