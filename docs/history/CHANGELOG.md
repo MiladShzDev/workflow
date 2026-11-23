@@ -1099,3 +1099,11 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Developer-reported local Desktop validation: focused native inference service suite passed **92 tests**; Dart formatter reported **0 changed files** across three files; targeted Flutter analyzer completed with **64 info-level diagnostics** and no reported warning/error diagnostics.
 - A SQLite `ResourceWarning` for an unclosed connection appeared during one passing Backend test and remains a cleanup item.
 - These results are focused validation evidence only. No full Batch 06/07/08 operational acceptance, packaged signed Runtime lifecycle, or real inference acceptance is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-23 — UMRMP open-world model requirement discovery (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Recorded ADR-107 and amended the normative UMRMP contract: model specialties, tasks, formats and Runtime engines are open/extensible identifiers, not a product allowlist.
+- Backend model task and format identifiers now accept validated extension values. ModelInspector recognizes normalized file-extension identifiers; trusted ModelFormatInspector adapters can be injected and registered by application composition.
+- Removed fixed task restrictions from the model compatibility API and Desktop service, and removed the former built-in format/task allowlists from signed Runtime Manifest v2 model_compatibility parsing.
+- Added regression source for custom task IDs, an injected custom-format inspector and signed diffusers/video_generation compatibility declarations.
+- Validation has not been executed by the assistant. Developer-local focused tests, compileall, Ruff, Flutter analysis and diff checks remain pending. This source slice does not complete generic downloaded-model inventory, default non-GGUF adapters, automatic post-download readiness handoff or end-to-end model-to-inference routing. Batch 08 remains OPEN.
