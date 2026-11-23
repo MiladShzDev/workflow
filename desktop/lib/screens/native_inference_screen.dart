@@ -1998,6 +1998,29 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  Future<void> _openModelRuntimeManagement(Map<String, dynamic> model) async {
+    final modelId = model['model_id'];
+    final metadata = model['model_metadata'];
+    final task = model['task'] ??
+        (metadata is Map ? metadata['pipeline_tag'] : null);
+    if (modelId is! String || modelId.trim().isEmpty) return;
+    setState(() {
+      _runtimeHandoffModelId = modelId;
+      _runtimeHandoffTask = task is String && task.trim().isNotEmpty
+          ? task.trim().toLowerCase().replaceAll('-', '_')
+          : null;
+      _runtimeTaskController.text = _runtimeHandoffTask ?? '';
+      _runtimeCompatibility = null;
+      _runtimeConsentReviewModelId = null;
+      _runtimeConsentReviewTask = null;
+      _runtimeConsentCandidates = const [];
+      _selectedNavigationIndex = 5;
+    });
+    if (_runtimeHandoffTask != null) {
+      await _checkRuntimeCompatibility();
+    }
+  }
+
   Widget _downloadedModelsSection() {
     final modelReady = _managedStorage?['model_root_ready'] == true;
     return Column(
@@ -2115,6 +2138,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                         : Text(activation == null ? 'Prepare' : 'Re-prepare'),
                   ),
                 ],
+              );
+            }
+            if (model['source_kind'] == 'managed_model_package') {
+              return OutlinedButton.icon(
+                key: ValueKey<String>('inspect-model-runtime-${model['model_id']}'),
+                onPressed: () => _openModelRuntimeManagement(model),
+                icon: const Icon(Icons.memory_rounded, size: 16),
+                label: const Text('Check Runtime'),
               );
             }
             if (model['provider_id'] is String) {
