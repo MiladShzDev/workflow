@@ -8,7 +8,14 @@ import '../design_system/myagent_tokens.dart';
 /// Reads only the build-time inventory shipped as an app asset. This widget
 /// must never query an upstream engine catalog or download runtime binaries.
 class BundledInferenceEnginesSection extends StatefulWidget {
-  const BundledInferenceEnginesSection({super.key});
+  const BundledInferenceEnginesSection({
+    super.key,
+    this.installedRuntimes = const [],
+    this.activeRuntime,
+  });
+
+  final List<Map<String, dynamic>> installedRuntimes;
+  final Map<String, dynamic>? activeRuntime;
 
   @override
   State<BundledInferenceEnginesSection> createState() =>
@@ -213,6 +220,103 @@ class _BundledInferenceEnginesSectionState
     );
   }
 
+  Widget _installedRuntimeCard(Map<String, dynamic> engine) {
+    final runtimeId = engine['runtime_id']?.toString() ?? 'Unknown runtime';
+    final version = engine['version']?.toString() ?? 'Version unavailable';
+    final isActive = widget.activeRuntime?['runtime_id'] == engine['runtime_id'] &&
+        widget.activeRuntime?['version'] == engine['version'];
+    final target = engine['target'] is List
+        ? (engine['target'] as List).whereType<String>().join(' · ')
+        : engine['target']?.toString() ?? 'Target not reported';
+
+    return Card(
+      key: ValueKey('installed-runtime-card-$runtimeId-$version'),
+      color: MyAgentTokens.surfaceRaised,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
+        side: BorderSide(color: MyAgentTokens.glassBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    runtimeId,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: MyAgentTokens.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: (isActive
+                            ? MyAgentTokens.success
+                            : MyAgentTokens.warning)
+                        .withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    isActive ? 'ACTIVE' : 'INSTALLED',
+                    style: TextStyle(
+                      color: isActive
+                          ? MyAgentTokens.success
+                          : MyAgentTokens.warning,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Managed runtime installation · $version',
+              style: const TextStyle(
+                color: MyAgentTokens.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Text(
+              target,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: MyAgentTokens.textMuted,
+                fontSize: 10,
+              ),
+            ),
+            const Spacer(),
+            Text(
+              isActive
+                  ? 'Active runtime · model-specific readiness remains separate'
+                  : 'Installed and inventory-confirmed · activation is a separate step',
+              maxLines: 2,
+              style: const TextStyle(
+                color: MyAgentTokens.textSecondary,
+                fontSize: 10,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final engines = _manifest?['engines'] is List
@@ -234,7 +338,7 @@ class _BundledInferenceEnginesSectionState
           ),
         ),
         const Text(
-          'Local engines are shown separately from model files. Availability and smoke-test status reflect the bundled inventory; this screen never downloads engine binaries.',
+          'Bundled build inventory and installed managed runtimes are listed here. Installed status does not imply activation or model readiness.',
           style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
         ),
         const SizedBox(height: 12),
@@ -255,6 +359,32 @@ class _BundledInferenceEnginesSectionState
             itemCount: engines.length,
             itemBuilder: (context, index) => _engineCard(engines[index]),
           ),
+        if (widget.installedRuntimes.isNotEmpty) ...[
+          const Padding(
+            padding: EdgeInsets.only(top: 18, bottom: 10),
+            child: Text(
+              'Installed managed runtimes',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: MyAgentTokens.textPrimary,
+              ),
+            ),
+          ),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 320,
+              mainAxisExtent: 150,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+            ),
+            itemCount: widget.installedRuntimes.length,
+            itemBuilder: (context, index) =>
+                _installedRuntimeCard(widget.installedRuntimes[index]),
+          ),
+        ],
         if (_manifest != null &&
             engines.every((engine) => engine['package_status'] == 'not_packaged'))
           const Padding(
