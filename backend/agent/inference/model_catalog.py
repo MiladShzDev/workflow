@@ -180,17 +180,17 @@ async def _hugging_face_model_card_description(repo: str, revision: str) -> str 
             httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client,
             client.stream("GET", raw_url, headers={"Accept": "text/plain"}) as response,
         ):
-                if response.status_code == 404:
+            if response.status_code == 404:
+                return None
+            response.raise_for_status()
+            declared = response.headers.get("content-length")
+            if declared is not None and int(declared) > _MAX_BODY:
+                return None
+            body = bytearray()
+            async for chunk in response.aiter_bytes():
+                if len(body) + len(chunk) > _MAX_BODY:
                     return None
-                response.raise_for_status()
-                declared = response.headers.get("content-length")
-                if declared is not None and int(declared) > _MAX_BODY:
-                    return None
-                body = bytearray()
-                async for chunk in response.aiter_bytes():
-                    if len(body) + len(chunk) > _MAX_BODY:
-                        return None
-                    body.extend(chunk)
+                body.extend(chunk)
         return _model_card_description(body.decode("utf-8", errors="strict"))
     except (httpx.HTTPError, UnicodeDecodeError, ValueError):
         return None
@@ -200,19 +200,21 @@ async def _hugging_face_model_card_image(repo: str) -> str | None:
     """Read the public README only; image URLs are never fetched by the backend."""
     raw_url = f"{_HF_WEB}/{quote(repo, safe='/')}/raw/main/README.md"
     try:
-        async with httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client:
-            async with client.stream("GET", raw_url, headers={"Accept": "text/plain"}) as response:
-                if response.status_code == 404:
+        async with (
+            httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client,
+            client.stream("GET", raw_url, headers={"Accept": "text/plain"}) as response,
+        ):
+            if response.status_code == 404:
+                return None
+            response.raise_for_status()
+            declared = response.headers.get("content-length")
+            if declared is not None and int(declared) > _MAX_BODY:
+                return None
+            body = bytearray()
+            async for chunk in response.aiter_bytes():
+                if len(body) + len(chunk) > _MAX_BODY:
                     return None
-                response.raise_for_status()
-                declared = response.headers.get("content-length")
-                if declared is not None and int(declared) > _MAX_BODY:
-                    return None
-                body = bytearray()
-                async for chunk in response.aiter_bytes():
-                    if len(body) + len(chunk) > _MAX_BODY:
-                        return None
-                    body.extend(chunk)
+                body.extend(chunk)
         markdown = body.decode("utf-8", errors="strict")
         parser = _ModelCardImage(raw_url)
         parser.feed(markdown)
@@ -236,17 +238,17 @@ async def _json_get_response(url: str, params: dict | None = None) -> tuple[obje
             httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client,
             client.stream("GET", url, params=params, headers={"Accept": "application/json"}) as response,
         ):
-                response.raise_for_status()
-                headers = dict(response.headers)
-                declared = response.headers.get("content-length")
-                if declared is not None and int(declared) > _MAX_BODY:
+            response.raise_for_status()
+            headers = dict(response.headers)
+            declared = response.headers.get("content-length")
+            if declared is not None and int(declared) > _MAX_BODY:
+                raise ModelCatalogError("catalog_response_too_large")
+            body = bytearray()
+            async for chunk in response.aiter_bytes():
+                if len(body) + len(chunk) > _MAX_BODY:
                     raise ModelCatalogError("catalog_response_too_large")
-                body = bytearray()
-                async for chunk in response.aiter_bytes():
-                    if len(body) + len(chunk) > _MAX_BODY:
-                        raise ModelCatalogError("catalog_response_too_large")
-                    body.extend(chunk)
-                return json.loads(body.decode("utf-8")), headers
+                body.extend(chunk)
+            return json.loads(body.decode("utf-8")), headers
     except ModelCatalogError:
         raise
     except (httpx.HTTPError, UnicodeDecodeError, ValueError, TypeError) as exc:
