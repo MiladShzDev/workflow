@@ -1051,7 +1051,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _localModelImportMessage =
             'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. Select its model task in Runtime Management to verify signed Runtime compatibility.';
         _runtimeGuidanceMessage = 'Imported local model: ${package['display_name'] ?? archiveBaseName}. MyAgent will inspect its GGUF metadata and compare it only with signed Runtime compatibility profiles. No Runtime is installed without your approval.';
-        _selectedNavigationIndex = 5;
+        _selectedNavigationIndex = 4;
       });
       await _refreshManagedModels();
       await _refreshManagedLocalPackages();
@@ -1264,7 +1264,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
           _runtimeConsentCandidates = const [];
-          _selectedNavigationIndex = 5;
+          _selectedNavigationIndex = 4;
           _downloadConsent = false;
         });
       } else if (current['status'] == 'cancelled') {
@@ -2014,7 +2014,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeConsentReviewModelId = null;
       _runtimeConsentReviewTask = null;
       _runtimeConsentCandidates = const [];
-      _selectedNavigationIndex = 5;
+      _selectedNavigationIndex = 4;
     });
     if (_runtimeHandoffTask != null) {
       await _checkRuntimeCompatibility();
@@ -2875,9 +2875,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_loadingTuning) const LinearProgressIndicator(),
-      _section('Hardware target', [
-        _statusRow('Processor', (system['processor'] ?? 'Unknown').toString()),
-        _statusRow('Accelerator', (system['accelerator'] ?? 'Not detected').toString()),
+      _section('Inference target', [
         _statusRow(
           'Metal support',
           metalSupported ? 'Detected by backend' : 'Not reported by backend',
@@ -3208,6 +3206,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _statusRow('Reported accelerator memory (total)', _humanBytes(system['accelerator_memory_bytes'])),
         _statusRow('Available accelerator memory', _humanBytes(system['available_device_memory_bytes'])),
       ]),
+      const SizedBox(height: 14),
+      _hardwareTuningSection(system: system),
       const SizedBox(height: 14),
       const BundledInferenceEnginesSection(),
       const Divider(height: 28),
@@ -3711,7 +3711,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       'Model Storage',
       'Discovery Models',
       'Downloaded Models',
-      'Hardware & Model Tuning',
       'Runtime Management',
     ];
     const icons = <IconData>[
@@ -3719,7 +3718,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       Icons.storage_rounded,
       Icons.search_rounded,
       Icons.download_for_offline_rounded,
-      Icons.tune_rounded,
       Icons.extension_rounded,
     ];
 
@@ -3820,7 +3818,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _downloadedModelsSection(),
         ]);
-      case 5:
+      case 4:
         return _runtimeManagementPage(
           runtime: runtime,
           system: system,
@@ -3829,9 +3827,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           acquisitionEnabled: acquisitionEnabled,
         );
       default:
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _hardwareTuningSection(system: system),
-        ]);
+        return const SizedBox.shrink();
     }
   }
 
@@ -3984,7 +3980,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                                           ? 'Discovery models'
                                                           : _selectedNavigationIndex == 3
                                                               ? 'Downloaded models'
-                                                              : 'Hardware & Model Tuning',
+                                                              : 'Runtime Management',
                                               style: const TextStyle(
                                                 color: MyAgentTokens.textPrimary,
                                                 fontSize: 27,
@@ -4316,7 +4312,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
           _runtimeConsentCandidates = const [];
-          _selectedNavigationIndex = 5;
+          _selectedNavigationIndex = 4;
           _catalogError = 'Package downloaded and source digests verified. Checking model requirements against the signed Runtime catalog.';
         });
         if (_runtimeHandoffModelId != null && _runtimeHandoffTask != null) {
