@@ -1,3 +1,11 @@
+## 2026-11-23 — Fix Discovery Runtime candidate-card vertical overflow
+
+- Developer-local widget tests exposed vertical RenderFlex overflow in candidate cards at the preview grid's constrained height.
+- Increased the candidate grid main-axis extent from 210 to 260 logical pixels so the candidate details and Install action fit without clipping/overflow.
+- Source commit: `e111068354c4cc1aed2681e6bcfae5bd7f883fe2`. Local rerun and formatter validation are pending.
+
+---
+
 ## 2026-11-23 — Discovery Runtime preview task-label rendering
 
 - Simplified task-label interpolation in the Discovery Runtime widget to keep the selected task / unknown-task presentation explicit.
