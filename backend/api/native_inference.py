@@ -379,6 +379,13 @@ async def list_managed_gguf_models():
                             "model_loaded": False,
                             "generation_enabled": False,
                             "discovery_status": "artifact_selected" if selected_artifact else "unsupported_or_ambiguous_artifact",
+                            "discovery_reason_code": (
+                                "ARTIFACT_FORMAT_AMBIGUOUS"
+                                if len(discovered_formats) > 1
+                                else "FORMAT_INSPECTOR_NOT_REGISTERED"
+                                if discovered_formats == {"onnx"}
+                                else "MODEL_PRIMARY_ARTIFACT_UNRESOLVED"
+                            ),
                         }
                         if selected_artifact is not None:
                             relative_name, primary = selected_artifact
@@ -548,7 +555,7 @@ async def list_managed_gguf_models():
                     "reason_code": (
                         "FORMAT_INSPECTION_NOT_RUN"
                         if isinstance(model.get("path"), str)
-                        else "MODEL_PRIMARY_ARTIFACT_UNRESOLVED"
+                        else model.get("discovery_reason_code", "MODEL_PRIMARY_ARTIFACT_UNRESOLVED")
                     ),
                     "format": model.get("format", "unknown"),
                     "architecture": None,
