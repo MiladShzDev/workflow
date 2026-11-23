@@ -74,9 +74,9 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
   }
 
   bool _candidateInstallable(Map candidate) =>
-      widget.compatibility?['installable'] == true &&
-      widget.compatibility?['inference_adapter_available'] == true &&
-      candidate['installable'] != false;
+      candidate['compatible'] != false &&
+      candidate['installable'] == true &&
+      candidate['inference_adapter_available'] == true;
 
   Widget _candidateCard(Map candidate, int index) {
     final installable = _candidateInstallable(candidate);
@@ -84,9 +84,12 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
     final target = candidate['target'] is List
         ? (candidate['target'] as List).whereType<String>().join(' · ')
         : candidate['target']?.toString() ?? 'Host target not reported';
-    final reason = candidate['reason_code']?.toString() ??
-        widget.compatibility?['reason_code']?.toString() ??
-        'Candidate requires signed install review';
+    final rawReasons = candidate['installability_reason_codes'];
+    final reason = rawReasons is List && rawReasons.isNotEmpty
+        ? rawReasons.map((value) => value.toString()).join(' · ')
+        : candidate['reason_code']?.toString() ??
+            widget.compatibility?['reason_code']?.toString() ??
+            'Candidate is compatible; installation prerequisites are unavailable.';
 
     return Card(
       key: ValueKey('discovery-runtime-candidate-$runtimeId-$index'),
@@ -129,7 +132,15 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    installable ? 'INSTALLABLE' : 'REVIEW REQUIRED',
+                    candidate['ready'] == true
+                        ? 'READY'
+                        : candidate['active'] == true
+                            ? 'ACTIVE'
+                            : candidate['installed'] == true
+                                ? 'INSTALLED'
+                                : installable
+                                    ? 'INSTALLABLE'
+                                    : 'COMPATIBLE',
                     style: TextStyle(
                       color: installable
                           ? MyAgentTokens.success

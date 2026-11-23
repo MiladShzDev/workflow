@@ -656,11 +656,26 @@ async def inspect_managed_model_runtime_compatibility(
                 ) is not None
             )
             candidate["inference_adapter_available"] = bool(available)
+            candidate["installable"] = (
+                candidate.get("installable") is True and bool(available)
+            )
+            if not available:
+                reasons = candidate.get("installability_reason_codes")
+                if not isinstance(reasons, list):
+                    reasons = []
+                if "INFERENCE_ADAPTER_UNAVAILABLE" not in reasons:
+                    reasons.append("INFERENCE_ADAPTER_UNAVAILABLE")
+                candidate["installability_reason_codes"] = reasons
+            candidate["active"] = False
+            candidate["ready"] = False
             adapter_available = adapter_available or bool(available)
 
-    source_installable = result.get("installable") is True
+    source_installable = any(
+        isinstance(candidate, dict) and candidate.get("installable") is True
+        for candidate in (candidates if isinstance(candidates, list) else [])
+    )
     result["inference_adapter_available"] = adapter_available
-    result["installable"] = source_installable and adapter_available
+    result["installable"] = source_installable
     model_ready = False
     if adapter_available and getattr(request.app.state, "runtime_activation_recovery_status", None) in {
         "active", "rolled_back", "deactivated"
@@ -673,29 +688,35 @@ async def inspect_managed_model_runtime_compatibility(
                 active = None
             if active is not None:
                 active_record, _executable = active
-                model_ready = any(
-                    isinstance(candidate, dict)
-                    and candidate.get("inference_adapter_available") is True
-                    and candidate.get("runtime_id") == active_record.runtime_id
-                    and candidate.get("version") == active_record.version
-                    and candidate.get("target") == [
-                        active_record.target.os_name,
-                        active_record.target.architecture,
-                        active_record.target.backend,
-                        active_record.target.abi,
-                    ]
-                    and candidate.get("candidate_fingerprint") == active_record.candidate_fingerprint
-                    for candidate in (candidates if isinstance(candidates, list) else [])
-                )
+                for candidate in (candidates if isinstance(candidates, list) else []):
+                    if not isinstance(candidate, dict):
+                        continue
+                    is_active = (
+                        candidate.get("inference_adapter_available") is True
+                        and candidate.get("runtime_id") == active_record.runtime_id
+                        and candidate.get("version") == active_record.version
+                        and candidate.get("target") == [
+                            active_record.target.os_name,
+                            active_record.target.architecture,
+                            active_record.target.backend,
+                            active_record.target.abi,
+                        ]
+                        and candidate.get("candidate_fingerprint") == active_record.candidate_fingerprint
+                    )
+                    candidate["active"] = is_active
+                    candidate["installed"] = is_active
+                    candidate["ready"] = is_active
+                    model_ready = model_ready or is_active
     result["model_ready"] = model_ready
     if model_ready:
         result["readiness"] = "ready"
     elif adapter_available and source_installable:
         result["readiness"] = "runtime_installation_or_activation_required"
-    elif isinstance(candidates, list) and candidates:
+    elif isinstance(candidates, list) and candidates and not adapter_available:
         result["readiness"] = "runtime_inference_adapter_unavailable"
-        result["compatibility"] = "runtime_inference_adapter_unavailable"
         result["reason_code"] = "RUNTIME_INFERENCE_ADAPTER_UNAVAILABLE"
+    elif isinstance(candidates, list) and candidates:
+        result["readiness"] = "runtime_installation_or_activation_required"
     else:
         result["readiness"] = result.get("compatibility", "requirements_incomplete")
     return {"model_id": payload.model_id, **result}
