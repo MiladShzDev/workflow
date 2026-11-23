@@ -263,6 +263,23 @@ class RuntimeManifestContractTests(unittest.TestCase):
         self.assertEqual(package.model_compatibility.architectures, ("llama", "mistral"))
         self.assertEqual(package.model_compatibility.tasks, ("text_generation",))
 
+    def test_signed_model_compatibility_accepts_new_format_and_task_ids(self):
+        profile = {
+            "formats": ["diffusers"],
+            "architectures": ["video_transformer_v2"],
+            "tasks": ["video_generation"],
+            "capabilities": [
+                "model.format.diffusers",
+                "model.task.video_generation",
+                "model.task.video_generation.temporal_attention",
+            ],
+        }
+        package = self.parse(
+            self.manifest(self.package(model_compatibility=profile))
+        ).packages[0]
+        self.assertEqual(package.model_compatibility.formats, ("diffusers",))
+        self.assertEqual(package.model_compatibility.tasks, ("video_generation",))
+
     def test_signed_model_compatibility_profile_rejects_unknown_or_incomplete_claims(self):
         valid = {
             "formats": ["gguf"],
@@ -274,9 +291,9 @@ class RuntimeManifestContractTests(unittest.TestCase):
             ],
         }
         invalid = (
-            {**valid, "formats": ["unknown"]},
+            {**valid, "formats": ["Bad Format"]},
             {**valid, "architectures": ["bad architecture"]},
-            {**valid, "tasks": ["unspecified"]},
+            {**valid, "tasks": ["Bad Task"]},
             {**valid, "capabilities": ["model.format.gguf"]},
             {**valid, "extra": True},
         )
