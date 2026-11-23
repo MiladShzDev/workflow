@@ -1357,7 +1357,7 @@ async def generate_with_active_managed_gguf(
         or not isinstance(payload.get("prompt"), str)
         or not payload["prompt"].strip()
         or len(payload["prompt"]) > 100_000
-        or "\\x00" in payload["prompt"]
+        or "\x00" in payload["prompt"]
     ):
         raise HTTPException(status_code=422, detail={"code": "INVALID_MANAGED_GGUF_REQUEST"})
 
