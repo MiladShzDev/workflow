@@ -1957,3 +1957,7 @@ From desktop/:
 - flutter analyze --no-fatal-infos lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart
 
 **Result:** NOT RUN. No PASS/FAIL evidence exists for this batch. This does not establish real signed Runtime acquisition, activation, Model Ready or inference. Batch 08 remains OPEN.
+
+### Follow-up source commits
+
+Two additional Backend guards were committed after the pending-validation entry above: e808e2f4e086332511331c426e3186f203fea163 and 1fc782e9e7db1b369fc3fc3354a215160ad30131. They reject malformed pinned task metadata in model compatibility, consent review and managed inference. No tests or static checks were run after these follow-up commits; the validation status remains NOT RUN.
