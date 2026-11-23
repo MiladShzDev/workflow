@@ -203,7 +203,7 @@ async def setup_managed_inference_storage():
 
 @router.get("/models")
 async def list_managed_gguf_models():
-    """List regular GGUF files already in the managed model store without loading them."""
+    """List managed GGUF artifacts and completed generic model packages without loading them."""
     from agent.inference.managed_storage import (
         ManagedInferenceStorage,
         ManagedInferenceStorageError,
@@ -532,7 +532,9 @@ async def inspect_managed_model_runtime_compatibility(
     source_task = selected.get("task")
     if source_task is None and isinstance(selected_metadata, dict):
         source_task = selected_metadata.get("pipeline_tag")
-    if isinstance(source_task, str) and source_task:
+    if source_task is not None:
+        if not isinstance(source_task, str) or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", source_task):
+            raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_METADATA_INVALID"})
         if payload.task is not None and payload.task != source_task:
             raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_SOURCE_MISMATCH"})
         selected_task = source_task
@@ -1582,7 +1584,9 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
     source_task = selected.get("task")
     if source_task is None and isinstance(metadata, dict):
         source_task = metadata.get("pipeline_tag")
-    if isinstance(source_task, str) and source_task:
+    if source_task is not None:
+        if not isinstance(source_task, str) or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", source_task):
+            raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_METADATA_INVALID"})
         if payload.get("task") is not None and payload.get("task") != source_task:
             raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_SOURCE_MISMATCH"})
         task = source_task
