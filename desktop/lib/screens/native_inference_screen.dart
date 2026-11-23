@@ -1945,6 +1945,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }).toList(growable: false);
   }
 
+  List<Map<String, dynamic>> get _runtimeSelectableModels {
+    final seen = <String>{};
+    return _downloadedModelCards.where((model) {
+      final modelId = model['model_id'];
+      return model['artifact_type'] != 'mmproj' &&
+          modelId is String &&
+          modelId.trim().isNotEmpty &&
+          seen.add(modelId);
+    }).toList(growable: false);
+  }
+
   Future<void> _addDownloadedModelToChat(Map<String, dynamic> model) async {
     final path = model['path'];
     final modelId = model['model_id'];
@@ -3507,19 +3518,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: _downloadedModelCards.any(
-                    (model) =>
-                        model['artifact_type'] != 'mmproj' &&
-                        model['model_id'] == _runtimeHandoffModelId,
+                  value: _runtimeSelectableModels.any(
+                    (model) => model['model_id'] == _runtimeHandoffModelId,
                   ) ? _runtimeHandoffModelId : null,
                   decoration: const InputDecoration(
                     labelText: 'Downloaded model',
                     border: OutlineInputBorder(),
                   ),
-                  items: _downloadedModelCards
-                      .where((model) =>
-                          model['artifact_type'] != 'mmproj' &&
-                          model['model_id'] is String)
+                  items: _runtimeSelectableModels
                       .map((model) => DropdownMenuItem<String>(
                             value: model['model_id'] as String,
                             child: Text(
@@ -3530,10 +3536,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       .toList(growable: false),
                   onChanged: (value) => setState(() {
                     _runtimeHandoffModelId = value;
-                    final matches = _downloadedModelCards.where(
-                      (model) =>
-                          model['artifact_type'] != 'mmproj' &&
-                          model['model_id'] == value,
+                    final matches = _runtimeSelectableModels.where(
+                      (model) => model['model_id'] == value,
                     );
                     final selected = matches.isEmpty ? null : matches.first;
                     final metadata = selected?['model_metadata'];
