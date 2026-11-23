@@ -1,3 +1,9 @@
+## 2026-11-23 — Discovery Runtime preview overflow correction (FIX COMMITTED; LOCAL RERUN PENDING)
+
+Developer-local focused Flutter tests exposed vertical RenderFlex overflow in three Discovery Runtime candidate-card widget tests (21 px and 7 px). The initial combined test command failed; 101 tests passed but three new widget tests failed. Targeted analyzer completed with 0 errors, 0 warnings and 4 info-level lints. Formatter dry-run reported four Dart files needing formatting; no files were rewritten by the `--output=none` command. Corrective source commit `e111068354c4cc1aed2681e6bcfae5bd7f883fe2` increases candidate-card grid extent to 260 logical pixels. Re-run formatting, focused tests and analyzer locally before visual review. UI approval and Batches 09–13 remain blocked. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-23 — Local AI Setup hardware/runtime page separation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Local AI Setup navigation now separates **Hardware & Model Tuning** from **System & Inference Engines**. Hardware specifications and all hardware-tuning controls are confined to the Hardware page. Runtime status, model/runtime compatibility, trusted candidate review, installation progress, activation/rollback, and Bundled Inference Engines are grouped under System & Inference Engines. Model Storage, Discovery Models and Downloaded Models remain independent destinations. Runtime handoffs from model import/download now open System & Inference Engines. Source commits: `47faa5ada8d4383982164ed95622c0df8a0f1aa9`, `c393636f3890034a531e3e4cebb7d992730f2188`. Developer-local formatting, focused Flutter tests, analyzer and manual navigation/UI verification are pending. This is a UI organization change only; it does not close UMRMP lifecycle or inference acceptance gaps. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
