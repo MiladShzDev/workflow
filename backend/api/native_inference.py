@@ -305,6 +305,8 @@ async def list_managed_gguf_models():
                 if marker.is_symlink() or not marker.is_file():
                     continue
                 manifest = json.loads(marker.read_text("utf-8"))
+                if not isinstance(manifest, dict):
+                    continue
                 if manifest.get("status") not in {
                     "downloaded_and_digest_verified",
                     "downloaded_digest_verified_and_gguf_validated",
