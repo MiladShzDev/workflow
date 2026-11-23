@@ -65,8 +65,12 @@ class ModelInspector:
     @staticmethod
     def _format_from_suffix(path: Path) -> ModelFormat:
         suffix = path.suffix.lower()
-        return {".gguf": ModelFormat.GGUF, ".safetensors": ModelFormat.SAFETENSORS,
-                ".onnx": ModelFormat.ONNX}.get(suffix, ModelFormat.UNKNOWN)
+        if not suffix.startswith(".") or len(suffix) <= 1:
+            return ModelFormat.UNKNOWN
+        try:
+            return ModelFormat(suffix[1:])
+        except ValueError:
+            return ModelFormat.UNKNOWN
 
     @staticmethod
     def _rejected(path: Path, code: str, reason: str, size: int = 0) -> ModelInspection:
