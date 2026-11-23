@@ -1555,6 +1555,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     required Widget Function(Map<String, dynamic>) actionBuilder,
     required String emptyMessage,
     bool glassy = false,
+    bool actionsInHeader = false,
   }) {
     const pageSize = 20;
     final cardFill = glassy
@@ -1686,7 +1687,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                             ),
                           ),
                           const SizedBox(height: 5),
-                          Row(
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 5,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -1729,6 +1733,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                   ),
                                 ),
                               ],
+                              if (actionsInHeader) actionBuilder(model),
                             ],
                           ),
                           const SizedBox(height: 3),
@@ -1794,16 +1799,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                   ),
                                 ),
                               ),
-                              Flexible(
-                                fit: FlexFit.loose,
-                                child: IconTheme(
-                                  data: const IconThemeData(color: MyAgentTokens.textPrimary),
-                                  child: DefaultTextStyle(
-                                    style: const TextStyle(color: MyAgentTokens.textPrimary, fontSize: 11),
-                                    child: actionBuilder(model),
+                              if (!actionsInHeader)
+                                Flexible(
+                                  fit: FlexFit.loose,
+                                  child: IconTheme(
+                                    data: const IconThemeData(color: MyAgentTokens.textPrimary),
+                                    child: DefaultTextStyle(
+                                      style: const TextStyle(color: MyAgentTokens.textPrimary, fontSize: 11),
+                                      child: actionBuilder(model),
+                                    ),
                                   ),
                                 ),
-                              ),
                             ],
                           ),
                         ],
@@ -2015,6 +2021,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           ),
         _modelCardsGrid(
           glassy: true,
+          actionsInHeader: true,
           models: _downloadedModelCards,
           page: _downloadedModelsPage,
           onPageChanged: (page) => setState(() => _downloadedModelsPage = page),
@@ -2024,24 +2031,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             final artifactType = model['artifact_type'];
             final sourceKind = model['source_kind'];
             final modelId = model['model_id']?.toString() ?? '';
-            final engineLabel = artifactType == 'mmproj'
-                ? 'Not applicable · auxiliary projector'
-                : artifactType == 'mlx_image'
-                    ? 'MLX-Gen · specialty runtime'
-                    : sourceKind == 'Ollama installed'
-                        ? 'Ollama · external runtime'
-                        : model['runtime_id'] is String
-                            ? model['runtime_id'] as String
-                            : 'Not discovered';
 
-            Widget runtimeAction;
             if (artifactType == 'mlx_image') {
               final repoId = model['repo_id']?.toString() ?? '';
               final revision = model['revision']?.toString() ?? '';
               final key = '$repoId@$revision';
               final activation = _imageGenerationActivations[key];
               final activating = _imageGenerationActivating.contains(key);
-              runtimeAction = OutlinedButton(
+              return OutlinedButton(
                 key: ValueKey<String>('image-model-activate-$key'),
                 onPressed: activating || repoId.isEmpty || revision.isEmpty
                     ? null
@@ -2054,64 +2051,78 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       )
                     : Text(activation == null ? 'Prepare' : 'Re-prepare'),
               );
-            } else if (artifactType == 'mmproj') {
-              runtimeAction = const Text(
+            }
+
+            if (artifactType == 'mmproj') {
+              return const Text(
                 'Not a standalone model',
                 style: TextStyle(
                   fontSize: 10,
                   color: MyAgentTokens.textSecondary,
                 ),
               );
-            } else if (sourceKind == 'Ollama installed') {
-              runtimeAction = const Text(
-                'Already managed by Ollama',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: MyAgentTokens.textSecondary,
-                ),
-              );
-            } else {
-              runtimeAction = TextButton.icon(
-                key: ValueKey<String>(
-                  'install-inference-engine-$modelId',
-                ),
-                onPressed: modelId.isEmpty
-                    ? null
-                    : () => _openModelRuntimeDiscovery(model),
-                style: TextButton.styleFrom(
+            }
+
+            final declaredRuntimeId = model['runtime_id'];
+            Map<String, dynamic>? installedRuntime;
+            if (declaredRuntimeId is String &&
+                declaredRuntimeId.trim().isNotEmpty) {
+              for (final runtime in _installedRuntimeCandidates) {
+                if (runtime['runtime_id'] == declaredRuntimeId) {
+                  installedRuntime = runtime;
+                  break;
+                }
+              }
+            }
+
+            if (sourceKind == 'Ollama installed') {
+              return const Tooltip(
+                message: 'Ollama runtime detected for this model',
+                child: Chip(
+                  avatar: Icon(Icons.memory_rounded, size: 14),
+                  label: Text('Ollama'),
                   visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                icon: const Icon(Icons.download_rounded, size: 13),
-                label: const Text('Install engine'),
               );
             }
 
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    'Inference engine: $engineLabel',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: MyAgentTokens.textSecondary,
-                    ),
-                  ),
+            if (installedRuntime != null) {
+              final runtimeId = installedRuntime['runtime_id'] as String;
+              final version = installedRuntime['version']?.toString();
+              final shortName = runtimeId == 'llama.cpp-cli'
+                  ? 'llama.cpp'
+                  : runtimeId;
+              return Tooltip(
+                message: version == null || version.isEmpty
+                    ? runtimeId
+                    : '$runtimeId · $version',
+                child: Chip(
+                  avatar: const Icon(Icons.memory_rounded, size: 14),
+                  label: Text(shortName),
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                const SizedBox(height: 4),
-                runtimeAction,
-              ],
+              );
+            }
+
+            return TextButton.icon(
+              key: ValueKey<String>('install-inference-engine-$modelId'),
+              onPressed: modelId.isEmpty
+                  ? null
+                  : () => _openModelRuntimeDiscovery(model),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 2,
+                ),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              icon: const Icon(Icons.download_rounded, size: 13),
+              label: const Text('Install engine'),
             );
-          },
+          },,
         ),
       ],
     );
