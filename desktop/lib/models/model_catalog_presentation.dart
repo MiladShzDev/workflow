@@ -17,107 +17,24 @@ class ModelCatalogPresentation {
     return uri?.scheme == 'https' && isHuggingFaceHost;
   }
 
-  static const Map<String, String> _pipelineLabels = {
-    'text-generation': 'Text generation',
-    'text2text-generation': 'Text generation',
-    'conversational': 'Text generation',
-    'text-to-image': 'Image generation',
-    'image-generation': 'Image generation',
-    'image-to-text': 'Image understanding',
-    'image-text-to-text': 'Vision & text',
-    'text-to-video': 'Video generation',
-    'text-embedding': 'Embeddings',
-    'feature-extraction': 'Embeddings',
-    'automatic-speech-recognition': 'Speech recognition',
-    'text-to-speech': 'Speech generation',
-    'fill-mask': 'Text completion',
-    'text-classification': 'Text classification',
-    'image-classification': 'Image classification',
-    'object-detection': 'Object detection',
-  };
-
   static String taskLabel(Map<String, dynamic> model) {
     final explicit = model['task_label'];
-    if (explicit is String && explicit.trim().isNotEmpty) return explicit;
+    if (explicit is String && explicit.trim().isNotEmpty &&
+        explicit != 'Task unspecified') return explicit;
 
-    final pipeline = model['pipeline_tag']?.toString().toLowerCase().replaceAll('_', '-');
-    final pipelineLabel = pipeline == null ? null : _pipelineLabels[pipeline];
-    if (pipelineLabel != null &&
-        !const {'text-generation', 'text2text-generation', 'conversational'}.contains(pipeline)) {
-      return pipelineLabel;
+    final pipeline = model['pipeline_tag'];
+    if (pipeline is! String || pipeline.trim().isEmpty) return 'Task unspecified';
+    final normalized = pipeline.trim().replaceAll('_', '-');
+    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,99}').hasMatch(normalized) ||
+        RegExp(r'[^A-Za-z0-9._-]').hasMatch(normalized)) {
+      return 'Task unspecified';
     }
-
-    final rawTags = model['tags'];
-    final tags = rawTags is List
-        ? rawTags.whereType<String>().join(' ').toLowerCase()
-        : '';
-    final haystack =
-        '${model['model_id'] ?? model['name'] ?? ''} ${model['description'] ?? ''} $tags'
-            .toLowerCase();
-
-    if (_containsAny(haystack, const [
-      'stable-diffusion',
-      'stable diffusion',
-      'text-to-image',
-      'image generation',
-      'flux',
-    ])) {
-      return 'Image generation';
-    }
-    if (_containsAny(haystack, const ['embedding', 'embedder'])) return 'Embeddings';
-    if (_containsAny(haystack, const ['vision', 'multimodal', 'image understanding', 'llava'])) {
-      return 'Vision & text';
-    }
-    if (_containsAny(haystack, const [
-      'code',
-      'coding',
-      'programming',
-      'coder',
-      'codestral',
-      'starcoder',
-    ])) {
-      return 'Code generation';
-    }
-    if (_containsAny(haystack, const ['whisper', 'transcription', 'speech recognition'])) {
-      return 'Speech recognition';
-    }
-    if (_containsAny(haystack, const ['text-to-speech', 'speech synthesis', 'tts'])) {
-      return 'Speech generation';
-    }
-    if (pipelineLabel != null) return pipelineLabel;
-    if (_containsAny(haystack, const [
-      'language model',
-      'large language model',
-      'llm',
-      'chat',
-      'assistant',
-      'instruct',
-    ])) {
-      return 'Text generation';
-    }
-    return 'Task unspecified';
+    return normalized
+        .split('-')
+        .where((part) => part.isNotEmpty)
+        .map((part) => part[0].toUpperCase() + part.substring(1))
+        .join(' ');
   }
-
-  /// Canonical specialty palette for the compact neon pills on Discovery cards.
-  /// Every supported specialty has its own project-approved accent. The two
-  /// vision labels intentionally share one specialty color because they belong
-  /// to the same visual category; unknown tasks use a palette color, never a
-  /// guessed task classification.
-  static Color taskAccentColor(String label) => switch (label.trim().toLowerCase()) {
-        'text generation' => const Color(0xFFFF5400),
-        'image generation' => const Color(0xFF38B000),
-        'code generation' => const Color(0xFF1E88E5),
-        'vision & text' || 'image understanding' => const Color(0xFF0F4C5C),
-        'embeddings' => const Color(0xFFAACC00),
-        'speech recognition' => const Color(0xFFDD2D4A),
-        'speech generation' => const Color(0xFFC9184A),
-        'video generation' => const Color(0xFF7209B7),
-        'text completion' => const Color(0xFFFCA311),
-        'text classification' => const Color(0xFFFF7F51),
-        'image classification' => const Color(0xFF5F0F40),
-        'object detection' => const Color(0xFF80FFDB),
-        _ => const Color(0xFF80FFDB),
-      };
 
   /// Dark, hue-matched pill surface with a restrained neon edge and glow.
   static Color taskChipBackgroundColor(String label) =>
