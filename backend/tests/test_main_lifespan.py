@@ -1,6 +1,6 @@
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
 
@@ -40,6 +40,7 @@ class ApplicationLifespanTests(unittest.TestCase):
             patch("main.container.cleanup_expired_computer_use_payloads"),
             patch("main.container.start_computer_use_payload_resources"),
             patch("main.container.close"),
+            patch("main.recover_runtime_installations_at_startup", new_callable=AsyncMock),
             TestClient(app),
         ):
             self.assertIs(app.state.runtime_activation_controller, controller)
