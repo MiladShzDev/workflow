@@ -371,3 +371,11 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 - Local Backend and Flutter validation for this lifecycle is pending; no runtime acceptance is claimed.
 
 **Execution-time enforcement:** Generate/Edit re-check the typed Provider registry. If a Provider record exists, execution must match its exact runtime/model fingerprints. A disabled Provider may pass only the declared first-generation verification probe; subsequent generation and all edits are rejected until the Provider is enabled. An enabled Provider with stale fingerprints is rejected rather than silently rebound. The model inventory marks a Provider executable only when its persisted enabled state, current activation fingerprints and VERIFIED capability evidence all match.
+
+## 2026-11-23 — Generic model package handoff hardening (SOURCE COMMITTED; VALIDATION PENDING)
+
+After a verified model-package download, Desktop refreshes the managed inventory and routes the exact repository/revision model identity to Runtime Management when it can be resolved. Pinned source task identifiers are preserved verbatim; the UI does not rewrite hyphenated pipeline tags. Backend compatibility and consent review enforce the pinned task when present.
+
+Inventory does not infer a runnable artifact from file size. Only a bounded-inspector-supported GGUF or Safetensors artifact is selected, with deterministic path ordering and package-root/size checks. Packages with unsupported or ambiguous contents remain visible but cannot enter Runtime installation review or inference.
+
+The only concrete managed inference adapter remains GGUF text generation through llama.cpp-cli. Local Backend/Flutter tests and full Download-to-Inference acceptance remain pending.
