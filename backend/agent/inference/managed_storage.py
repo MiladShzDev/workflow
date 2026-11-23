@@ -169,6 +169,8 @@ class ManagedInferenceStorage:
         if storage_kind not in {"model_root", "runtime_root"}:
             raise ManagedInferenceStorageError("invalid_storage_kind")
         env = os.environ if environ is None else environ
+        if storage_kind == "runtime_root" and env.get("MYAGENT_MANAGED_RUNTIME_ROOT", "").strip():
+            raise ManagedInferenceStorageError("storage_path_environment_override")
         resolved = cls._resolve_root(raw_path, allow_missing=False)
         if not os.access(resolved, os.W_OK | os.X_OK):
             raise ManagedInferenceStorageError("storage_path_not_writable")

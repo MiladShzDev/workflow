@@ -24,16 +24,6 @@ def build_runtime_registry(
     Empty or whitespace-only environment values are treated as unset.
     """
     values = os.environ if environ is None else environ
-    app_bundle = values.get(APP_BUNDLE_ENV, "").strip()
-    if app_bundle:
-        # Desktop-launched inference never falls back to PATH, shell overrides, or
-        # a user-managed runtime; the API independently verifies this exact path.
-        from pathlib import Path
-        bundle = Path(app_bundle).expanduser()
-        candidate = bundle / "Contents" / "Frameworks" / "InferenceEngines" / "llama-cli"
-        executable = str(candidate) if bundle.is_absolute() and not bundle.is_symlink() and candidate.is_file() else None
-        return RuntimeRegistry(llama_cpp_executable=executable, managed_runtime_root=None)
-
     executable = values.get(EXECUTABLE_ENV, "").strip() or None
     managed_root = values.get(MANAGED_ROOT_ENV, "").strip() or None
     if managed_root is None:
@@ -44,6 +34,25 @@ def build_runtime_registry(
             managed_root = str(ManagedInferenceStorage.from_environment(values).runtime_root)
         except Exception:
             managed_root = None
+
+    app_bundle = values.get(APP_BUNDLE_ENV, "").strip()
+    if app_bundle:
+        # Prefer the immutable bundled executable. The app-managed Runtime root
+        # remains available as a fallback when the bundle has no usable binary.
+        from pathlib import Path
+        bundle = Path(app_bundle).expanduser()
+        candidate = bundle / "Contents" / "Frameworks" / "InferenceEngines" / "llama-cli"
+        if (
+            executable is None
+            and bundle.is_absolute()
+            and not bundle.is_symlink()
+            and candidate.is_file()
+        ):
+            executable = str(candidate)
+    return RuntimeRegistry(
+        llama_cpp_executable=executable,
+        managed_runtime_root=managed_root,
+    )
     return RuntimeRegistry(
         llama_cpp_executable=executable,
         managed_runtime_root=managed_root,

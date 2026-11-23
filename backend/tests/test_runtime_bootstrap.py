@@ -56,6 +56,22 @@ class RuntimeBootstrapTests(unittest.TestCase):
             self.assertEqual(registry.executable_path, bundled.resolve())
             self.assertNotEqual(registry.executable_path, managed.resolve())
 
+    def test_app_bundle_keeps_managed_runtime_as_fallback_when_bundle_binary_is_missing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            app = root / "desktop.app"
+            managed_root = root / "managed-runtimes"
+            executable = managed_root / "runtime-1" / "bin" / "llama-cli"
+            executable.parent.mkdir(parents=True)
+            executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            executable.chmod(0o700)
+            (managed_root / "active-runtime.txt").write_text("runtime-1\\n", encoding="utf-8")
+            registry = build_runtime_registry({
+                APP_BUNDLE_ENV: str(app),
+                MANAGED_ROOT_ENV: str(managed_root),
+            })
+            self.assertEqual(registry.executable_path, executable.resolve())
+
     def test_explicit_executable_is_resolved(self):
         with tempfile.TemporaryDirectory() as temp:
             executable = Path(temp) / "llama-cli"
