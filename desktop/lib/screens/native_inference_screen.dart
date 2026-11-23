@@ -45,6 +45,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _runtimeConsentReviewTask;
   bool _checkingRuntimeCompatibility = false;
   final TextEditingController _repoController = TextEditingController();
+  final TextEditingController _runtimeTaskController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
   bool _connectingHuggingFace = false;
@@ -617,6 +618,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   @override
   void dispose() {
     _repoController.dispose();
+    _runtimeTaskController.dispose();
     _revisionController.dispose();
     _filenameController.dispose();
     _catalogQueryController.dispose();
@@ -1021,6 +1023,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
               ? pipelineTag.trim().toLowerCase().replaceAll('_', '-')
               : null;
+          _runtimeTaskController.text = _runtimeHandoffTask ?? '';
           _runtimeCompatibility = null;
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
@@ -2521,7 +2524,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   Text(progress == null ? 'Downloading · ${_humanBytes(received)}' : 'Downloading ${progress.toStringAsFixed(0)}% · ${_humanBytes(received)} / ${_humanBytes(total)}'),
                 ])
               : FilledButton.icon(
-                  onPressed: repo.isEmpty || _packageStartingModels.contains(repo) || _managedStorage?['model_root_ready'] != true || files.isEmpty || files.length > 256 || detail['image_files_truncated'] == true || detail['model_files_truncated'] == true || files.any((file) => file['downloadable'] != true)
+                  onPressed: repo.isEmpty || _packageStartingModels.contains(repo) || _managedStorage?['model_root_ready'] != true || files.isEmpty || files.length > 256 || (packageType == 'mlx_image' && detail['image_files_truncated'] == true) || (packageType == 'model_package' && detail['model_files_truncated'] == true) || files.any((file) => file['downloadable'] != true)
                     ? null : () => _startHuggingFaceModelPackage(detail),
                   icon: _packageStartingModels.contains(repo) ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_outlined),
                   label: Text(
@@ -3407,7 +3410,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     (model) => model['model_id'] == _runtimeHandoffModelId,
                   ) ? _runtimeHandoffModelId : null,
                   decoration: const InputDecoration(
-                    labelText: 'Downloaded GGUF model',
+                    labelText: 'Downloaded model',
                     border: OutlineInputBorder(),
                   ),
                   items: _managedModels
@@ -3422,7 +3425,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       .toList(growable: false),
                   onChanged: (value) => setState(() {
                     _runtimeHandoffModelId = value;
-                    _runtimeHandoffTask = null;
+                    final matches = _managedModels.where(
+                      (model) => model['model_id'] == value,
+                    );
+                    final selected = matches.isEmpty ? null : matches.first;
+                    final metadata = selected?['model_metadata'];
+                    final task = selected?['task'] ??
+                        (metadata is Map ? metadata['pipeline_tag'] : null);
+                    _runtimeHandoffTask = task is String && task.trim().isNotEmpty
+                        ? task.trim().toLowerCase().replaceAll('_', '-')
+                        : null;
+                    _runtimeTaskController.text = _runtimeHandoffTask ?? '';
                     _runtimeCompatibility = null;
                     _runtimeConsentReviewModelId = null;
                     _runtimeConsentReviewTask = null;
@@ -3430,30 +3443,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   }),
                 ),
                 const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  value: _runtimeHandoffTask,
+                TextField(
+                  controller: _runtimeTaskController,
                   decoration: const InputDecoration(
-                    labelText: 'Model task',
+                    labelText: 'Model task identifier',
+                    helperText: 'Auto-filled from pinned source metadata. Enter manually only when verified from the model documentation.',
                     border: OutlineInputBorder(),
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 'text_generation', child: Text('Text generation')),
-                    DropdownMenuItem(value: 'image_generation', child: Text('Image generation')),
-                    DropdownMenuItem(value: 'speech_to_text', child: Text('Speech to text')),
-                    DropdownMenuItem(value: 'embeddings', child: Text('Embeddings')),
-                    DropdownMenuItem(value: 'vision', child: Text('Vision')),
-                  ],
                   onChanged: (value) {
+                    final normalized = value.trim().toLowerCase().replaceAll('_', '-');
                     setState(() {
-                      _runtimeHandoffTask = value;
+                      _runtimeHandoffTask = RegExp(r'^[a-z][a-z0-9.-]{0,127}$')
+                              .hasMatch(normalized)
+                          ? normalized
+                          : null;
                       _runtimeCompatibility = null;
                       _runtimeConsentReviewModelId = null;
                       _runtimeConsentReviewTask = null;
                       _runtimeConsentCandidates = const [];
                     });
-                    if (value != null && _runtimeHandoffModelId != null) {
-                      _checkRuntimeCompatibility();
-                    }
                   },
                 ),
                 const SizedBox(height: 8),
