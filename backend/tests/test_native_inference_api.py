@@ -931,6 +931,8 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             package.mkdir()
             weights = package / "model.safetensors"
             weights.write_bytes(b"verified-by-downloader")
+            config = package / "model_config.json"
+            config.write_bytes(b"x" * (weights.stat().st_size + 100))
             marker = {
                 "status": "downloaded_and_digest_verified",
                 "package_type": "model_package",
@@ -940,10 +942,10 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
                     "pipeline_tag": "video_generation",
                     "architectures": ["VideoTransformerV2"],
                 },
-                "files": [{
-                    "filename": "model.safetensors",
-                    "size_bytes": weights.stat().st_size,
-                }],
+                "files": [
+                    {"filename": "model.safetensors", "size_bytes": weights.stat().st_size},
+                    {"filename": "model_config.json", "size_bytes": config.stat().st_size},
+                ],
             }
             (package / ".myagent-package-complete.json").write_text(
                 json.dumps(marker), encoding="utf-8"
@@ -962,6 +964,69 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
         self.assertEqual(model["task"], "video_generation")
         self.assertEqual(model["primary_artifact"], "model.safetensors")
         self.assertFalse(model["generation_enabled"])
+
+    def test_generic_package_without_known_weight_artifact_remains_visible_but_not_runnable(self):
+        import json
+        import os
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "models").mkdir()
+            package = root / "models" / "metadata-only"
+            package.mkdir()
+            config = package / "config.json"
+            config.write_text('{"model_type":"future-model"}', encoding="utf-8")
+            marker = {
+                "status": "downloaded_and_digest_verified",
+                "package_type": "model_package",
+                "repo_id": "org/future-model",
+                "revision": "b" * 40,
+                "model_metadata": {"pipeline_tag": "future_task"},
+                "files": [{"filename": "config.json", "size_bytes": config.stat().st_size}],
+            }
+            (package / ".myagent-package-complete.json").write_text(
+                json.dumps(marker), encoding="utf-8"
+            )
+            app = FastAPI()
+            app.include_router(router)
+            with patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}, clear=True):
+                response = TestClient(app).get("/api/v1/native-inference/models")
+
+        self.assertEqual(response.status_code, 200)
+        model = next(
+            item for item in response.json()["models"]
+            if item["model_id"] == "org/future-model@" + "b" * 40
+        )
+        self.assertEqual(model["discovery_status"], "unsupported_or_ambiguous_artifact")
+        self.assertNotIn("path", model)
+        self.assertFalse(model["generation_enabled"])
+
+    def test_compatibility_returns_incomplete_for_visible_package_without_weight_artifact(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        with patch(
+            "api.native_inference.list_managed_gguf_models",
+            new_callable=AsyncMock,
+            return_value={"models": [{
+                "model_id": "org/future-model@" + "b" * 40,
+                "format": "unknown",
+                "task": "future_task",
+                "model_metadata": {"pipeline_tag": "future_task"},
+            }]},
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/models/runtime-compatibility",
+                json={"model_id": "org/future-model@" + "b" * 40},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["readiness"], "requirements_incomplete")
+        self.assertEqual(response.json()["reason_code"], "MODEL_PRIMARY_ARTIFACT_UNRESOLVED")
+        self.assertFalse(response.json()["model_ready"])
+        self.assertFalse(response.json()["installable"])
 
     def test_lists_only_regular_gguf_files_from_managed_store(self):
         import os
