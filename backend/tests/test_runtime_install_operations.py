@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import closing
 import sqlite3
 import tempfile
 import unittest
@@ -165,11 +166,12 @@ class RuntimeInstallOperationManagerTests(unittest.IsolatedAsyncioTestCase):
 
             created = first_manager.start(**self.identity, runner=runner)
             await self._task_for(first_manager, created["operation_id"])
-            with sqlite3.connect(state_path) as connection:
-                connection.execute(
-                    "UPDATE runtime_install_operations SET status=?, stage=?, error_code=NULL WHERE operation_id=?",
-                    ("running", "downloading", created["operation_id"]),
-                )
+            with closing(sqlite3.connect(state_path)) as connection:
+                with connection:
+                    connection.execute(
+                        "UPDATE runtime_install_operations SET status=?, stage=?, error_code=NULL WHERE operation_id=?",
+                        ("running", "downloading", created["operation_id"]),
+                    )
 
             restarted_manager = RuntimeInstallOperationManager(state_path)
             recovered = restarted_manager.get(created["operation_id"])
