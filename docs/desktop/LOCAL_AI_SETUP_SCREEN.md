@@ -1,3 +1,13 @@
+## 2026-11-23 — Simplify System & Inference Engines installation flow (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The System & Inference Engines page now has one primary installation path: **Discovery Runtime**. The model selector/task field is context for that section, not a second Runtime Management workflow. The duplicate compatibility/review controls were removed from the model-selection card. The candidate **Install** action in Discovery Runtime is the sole entry point to exact signed-candidate review; the resulting approval UI is labeled **Review & approve installation** and appears only after candidates are returned. Installed-runtime activation/rollback and bundled-engine inventory remain lifecycle/status areas, not alternative installation entry points. The misleading **External Runtime Review & Consent** heading and its duplicate Review candidates button were removed. No Backend API, trust, consent, install, activation or inference behavior was changed.
+
+Source commits: `dbccccdee78e9a353982dc0ee9d0b5d1bfca84ca`, `24a0912372dcb12bc6b9efd833c117753ca310e9`.
+
+**Validation pending:** the prior developer-reported 105 focused tests passed before these UI edits and do not validate this revision. Run Dart format check, focused Discovery Runtime/native inference tests, targeted analyzer and manually verify the single installation path. Do not approve the UI or begin Batches 09–13 until review is complete.
+
+---
+
 ## 2026-11-23 — Separate Hardware & Model Tuning from System & Inference Engines (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Local AI Setup now exposes two distinct destinations for these concerns:
