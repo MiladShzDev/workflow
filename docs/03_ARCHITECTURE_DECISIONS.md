@@ -4603,7 +4603,7 @@ Activation candidate resolution reuses the consent provider's existing trust-ver
 
 **Consequences:** The compatibility API, domain identifiers and signed model compatibility parser are being made extensible. The current implementation remains partial: generic package inventory, concrete non-GGUF inspectors, automatic download-completion handoff, per-runtime lifecycle/inference adapters and end-to-end UI routing remain required. No claim is made that arbitrary model bytes are self-describing or universally executable.
 
-**Status:** Decision recorded. Source implementation partial on main; local validation pending; Batch 08 remains OPEN.
+**Status:** Decision recorded and source implementation partial on main; focused local regression validation PASS (2026-11-23); production/operational acceptance and Batch 08 remain OPEN.
 
 ### 2026-11-23 implementation addendum — application adapter registration
 
