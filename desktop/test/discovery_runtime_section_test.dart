@@ -1,0 +1,123 @@
+import 'package:desktop/screens/discovery_runtime_section.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  Widget buildSubject({
+    Map<String, dynamic>? compatibility,
+    VoidCallback? onInstall,
+  }) {
+    return MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 900,
+          child: DiscoveryRuntimeSection(
+            modelId: 'org/example-model',
+            task: 'text_generation',
+            compatibility: compatibility,
+            checkingCompatibility: false,
+            reviewingCandidates: false,
+            onCheckCompatibility: () {},
+            onInstall: onInstall,
+          ),
+        ),
+      ),
+    );
+  }
+
+  const compatibleResponse = <String, dynamic>{
+    'compatibility': 'compatible',
+    'installable': true,
+    'inference_adapter_available': true,
+    'reason_code': 'COMPATIBLE_RUNTIME_CANDIDATES_FOUND',
+    'candidates': [
+      {
+        'runtime_id': 'llama.cpp-cli',
+        'version': '1.2.3',
+        'target': ['darwin', 'arm64'],
+        'installable': true,
+      },
+      {
+        'runtime_id': 'whisper.cpp',
+        'version': '1.0.0',
+        'target': ['darwin', 'arm64'],
+        'installable': true,
+      },
+    ],
+  };
+
+  testWidgets('shows model-scoped runtime candidates and install actions',
+      (tester) async {
+    var installPressed = false;
+    await tester.pumpWidget(buildSubject(
+      compatibility: compatibleResponse,
+      onInstall: () => installPressed = true,
+    ));
+
+    expect(find.text('Discovery Runtime'), findsOneWidget);
+    expect(find.text('org/example-model'), findsOneWidget);
+    expect(find.textContaining('llama.cpp-cli'), findsOneWidget);
+    expect(find.textContaining('whisper.cpp'), findsOneWidget);
+
+    await tester.tap(find.byKey(
+      const ValueKey('discovery-runtime-install-llama.cpp-cli'),
+    ));
+    expect(installPressed, isTrue);
+  });
+
+  testWidgets('search filters the model compatibility candidates',
+      (tester) async {
+    await tester.pumpWidget(buildSubject(
+      compatibility: compatibleResponse,
+      onInstall: () {},
+    ));
+
+    await tester.enterText(
+      find.byKey(const ValueKey('discovery-runtime-search-field')),
+      'whisper',
+    );
+    await tester.tap(
+      find.byKey(const ValueKey('discovery-runtime-search')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('whisper.cpp'), findsOneWidget);
+    expect(find.textContaining('llama.cpp-cli'), findsNothing);
+  });
+
+  testWidgets('does not enable install without a registered adapter',
+      (tester) async {
+    await tester.pumpWidget(buildSubject(
+      compatibility: {
+        ...compatibleResponse,
+        'inference_adapter_available': false,
+      },
+      onInstall: () {},
+    ));
+
+    final install = tester.widget<FilledButton>(
+      find.byKey(
+        const ValueKey('discovery-runtime-install-llama.cpp-cli'),
+      ),
+    );
+    expect(install.onPressed, isNull);
+  });
+
+  testWidgets('keeps installation unavailable before compatibility review',
+      (tester) async {
+    await tester.pumpWidget(buildSubject(
+      compatibility: {
+        'compatibility': 'no_compatible_runtime',
+        'installable': false,
+        'inference_adapter_available': false,
+        'reason_code': 'NO_COMPATIBLE_RUNTIME',
+        'candidates': <dynamic>[],
+      },
+      onInstall: () {},
+    ));
+
+    expect(find.textContaining('NO_COMPATIBLE_RUNTIME'), findsOneWidget);
+    expect(find.byKey(const ValueKey('discovery-runtime-install-llama.cpp-cli')),
+        findsNothing);
+  });
+}
