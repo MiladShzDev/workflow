@@ -4585,3 +4585,22 @@ Activation candidate resolution reuses the consent provider's existing trust-ver
 **Validation:** Source and structural tests are committed; developer-local pytest/compileall/Ruff are pending. Existing macOS skipped Windows tests are not Windows acceptance.
 
 **Status:** SOURCE IMPLEMENTED; WINDOWS-NATIVE VALIDATION PENDING. Batch 06 remains OPEN.
+
+## ADR-107 — Open-world model requirement discovery and Runtime adapter extensibility (2026-11-23; DECISION RECORDED; IMPLEMENTATION PARTIAL)
+
+**Context:** The product allows users to download models across specialties. A closed list of model tasks/formats/engines in API, Desktop or signed Runtime metadata would make UMRMP incapable of describing future model families. Conversely, guessing a Runtime from a filename or accepting arbitrary executable metadata would create unsafe compatibility and installation claims.
+
+**Decision:**
+1. UMRMP MUST use bounded open identifiers for model formats, tasks/specialties, architectures and capabilities. Built-in values are not an allowlist.
+2. Format-specific metadata inspection MUST be supplied through trusted application-owned adapters. An adapter must be bounded, non-executing, deterministic where possible, and return incomplete/unsupported when evidence is insufficient.
+3. Model identity comes from the managed inventory; clients never provide a filesystem path. Format extension/suffix is only a discovery hint and is not sufficient evidence for architecture, task or compatibility.
+4. Model requirements are matched only against fresh, signature-verified Runtime Manifest v2 capability declarations and the exact host target. A compatibility match is not evidence of installation, health, activation or inference readiness.
+5. Runtime recommendation and installation remain candidate-bound and consent-gated. Unknown, conflicting or incomplete metadata fails closed; no default Runtime is guessed.
+6. Runtime lifecycle and inference adapters preserve bundled, managed and external-daemon trust boundaries. New adapters extend application composition without adding closed branches to the central resolver.
+7. The model download lifecycle must eventually trigger discovery automatically and persist readiness against the same model ID; after Runtime installation, readiness is recomputed without downloading the model again.
+
+**Rationale:** Open identifiers and trusted adapters permit new model specialties and engines to be added independently while retaining deterministic compatibility checks and a fail-closed trust boundary.
+
+**Consequences:** The compatibility API, domain identifiers and signed model compatibility parser are being made extensible. The current implementation remains partial: generic package inventory, concrete non-GGUF inspectors, automatic download-completion handoff, per-runtime lifecycle/inference adapters and end-to-end UI routing remain required. No claim is made that arbitrary model bytes are self-describing or universally executable.
+
+**Status:** Decision recorded. Source implementation partial on main; local validation pending; Batch 08 remains OPEN.
