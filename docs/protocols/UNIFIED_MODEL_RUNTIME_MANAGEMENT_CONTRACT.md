@@ -283,3 +283,10 @@ This is an aggregate memory ceiling for the Windows Job Object only. It does not
 - installed means inactive package closure published; health check, activation, rollback and generation readiness remain separate.
 - Backend restart recovery records an interrupted operation; it does not automatically resume download/install.
 - Local Backend/Flutter validation is pending. Batch 07/08 remains OPEN until focused local suites and real signed-artifact model-to-generation acceptance are recorded.
+
+## 2026-11-23 — Batch 06/07/08 implementation follow-up (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Batch 06/07: startup now invokes ownership-marker-based recovery for abandoned v2 installer staging/publication artifacts before serving requests. Recovery does not create storage or require trust configuration; unknown/unowned data is preserved. Existing signed probe, activation pointer, rollback and startup recovery gates remain unchanged.
+- Batch 08: added an exact active-managed-runtime resolver and a separate managed GGUF generation endpoint. The endpoint accepts a managed model ID rather than a client filesystem path and requires the active runtime to match the current signed model-compatibility candidate exactly. The bundled llama.cpp inference endpoint remains a separate trust domain.
+- Regression tests were added for owned-artifact recovery, active runtime resolution, managed inference dispatch and fail-closed startup state. They are pending local execution.
+- This source work does not supply release trust roots, replay checkpoint, signed artifacts or signed probe policies. It does not complete MLX-Gen catalog/install lifecycle or Video Runtime integration; the current repository has no accepted distributable Video Runtime identity/artifact. Batch 06/07/08 final acceptance remains OPEN.
