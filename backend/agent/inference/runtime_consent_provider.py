@@ -51,6 +51,7 @@ class RuntimeConsentCandidateProvider:
         *,
         app_version: str | None,
         capabilities: tuple[str, ...] = ("gguf-inference",),
+        model_format_inspectors: tuple[object, ...] = (),
     ) -> None:
         if (
             not isinstance(capabilities, tuple)
@@ -59,8 +60,11 @@ class RuntimeConsentCandidateProvider:
             or len(set(capabilities)) != len(capabilities)
         ):
             raise ValueError("runtime_capabilities_required")
+        if not isinstance(model_format_inspectors, tuple):
+            raise ValueError("model_format_inspectors_must_be_tuple")
         self._app_version = app_version
         self._capabilities = capabilities
+        self._model_format_inspectors = model_format_inspectors
         self._lock = threading.RLock()
         self._config = None
         self._storage = None
@@ -311,7 +315,8 @@ class RuntimeConsentCandidateProvider:
                 if storage.model_root.is_symlink() or not storage.model_root.is_dir():
                     raise RuntimeConsentCandidateProviderError("model_store_unavailable")
                 model_inspector = ModelRuntimeInspector(
-                    ModelInspector([storage.model_root])
+                    ModelInspector([storage.model_root]),
+                    format_inspectors=self._model_format_inspectors,
                 )
                 inspected = model_inspector.inspect(model_path, task=requested_task)
                 try:
