@@ -2496,7 +2496,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           final received = task?['bytes_received'] is int ? task!['bytes_received'] as int : 0;
           final total = task?['total_bytes'] is int ? task!['total_bytes'] as int : null;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('\${files.where((f) => f['downloadable'] == true).length} \${packageType == 'mlx_image' ? 'MLX model files' : packageType == 'gguf' ? 'GGUF files' : 'model package files'} · one click downloads the complete pinned set',
+            Text('${files.where((f) => f['downloadable'] == true).length} ${packageType == 'mlx_image' ? 'MLX model files' : packageType == 'gguf' ? 'GGUF files' : 'model package files'} · one click downloads the complete pinned set',
               style: const TextStyle(fontWeight: FontWeight.w600)),
             ...files.map((file) => ListTile(
               contentPadding: EdgeInsets.zero,
