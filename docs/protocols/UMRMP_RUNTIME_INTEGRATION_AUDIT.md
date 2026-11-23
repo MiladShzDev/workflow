@@ -129,3 +129,25 @@ Important boundaries:
 - Bundled, managed and external-daemon Runtime trust/lifecycle paths remain distinct.
 
 **Status:** Architecture decision recorded in ADR-107 and normative protocol amendment. Source implementation is partial and validation is pending. Batch 08 remains OPEN; do not claim arbitrary-model support or model-to-inference acceptance.
+
+## 10. 2026-11-23 — Generic model package and adapter-aware readiness implementation (SOURCE COMMITTED; VALIDATION PENDING)
+
+Source changes now connect the Hugging Face download and Runtime discovery path:
+
+- Discovery search uses an unfiltered model query; task labels are rendered from source-declared pipeline tags rather than a hard-coded specialty list or name/tag heuristics.
+- Non-GGUF model repositories are downloaded as revision-pinned generic packages. All files must have a known size and a source digest; the server independently reviews each file and obtains pipeline tag/architecture metadata from the pinned revision.
+- The durable task journal and atomic package completion marker persist bounded model metadata. The managed model inventory exposes generic package identities as `repo_id@revision`.
+- GGUF uses its existing bounded parser. A new Safetensors inspector validates the bounded header and obtains architecture from adjacent `config.json`; no model code is imported or executed during discovery.
+- Runtime consent review no longer has a fixed task allowlist. The application capability set is derived from trusted registered runtime inference adapters.
+- Runtime compatibility now includes adapter availability and `model_ready`/readiness state. Candidate review excludes candidates without a registered inference adapter.
+- Desktop routes completed generic downloads to Runtime Management, automatically checks compatibility when source task metadata exists, rechecks readiness after activation/rollback, and exposes an explicit inference action only after the exact active runtime and adapter are ready.
+- A generic managed inference endpoint dispatches through the adapter registered for the exact active Runtime. The current concrete adapter is GGUF text generation through `llama.cpp-cli`.
+
+**Remaining limitations / blockers:**
+- Only GGUF and Safetensors inspectors are registered; Safetensors has no concrete inference adapter in the current application composition.
+- Only the GGUF text-generation runtime adapter is registered. Additional model formats, tasks and engines require their own bounded inspector and trusted inference adapter; the central resolver does not guess.
+- ONNX, PyTorch pickle/bin, Diffusers, video and other format-specific execution remain unsupported until corresponding signed Runtime packages and adapters exist.
+- Signed release trust/replay inputs and distributable runtime packages remain external release-owned inputs. ADR-104 Darwin memory isolation and ADR-105 Windows Job Object acceptance remain blockers.
+- The local validation suite has not been run for these latest source changes. Prior developer-reported focused validation applies only to the earlier commit range and does not validate this implementation batch.
+
+**Status:** Source flow is connected for the currently registered adapter set; arbitrary-model support and production acceptance are not claimed. Batch 08 remains OPEN pending local validation and additional signed Runtime/adapter coverage.
