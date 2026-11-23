@@ -713,6 +713,57 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             3000,
         )
 
+    def test_startup_recovery_removes_only_owned_abandoned_installations(self):
+        self.runtime_root.mkdir(mode=0o700)
+        staging_root = self.runtime_root / ".staging"
+        staging_root.mkdir(mode=0o700)
+        abandoned_stage = staging_root / "runtime-v2-abandoned"
+        abandoned_stage.mkdir(mode=0o700)
+        (abandoned_stage / "partial.bin").write_bytes(b"partial")
+        (staging_root / "runtime-v2-abandoned.owner").write_bytes(
+            b"myagent-runtime-staging-v1\\n"
+        )
+
+        unknown_stage = staging_root / "external-stage"
+        unknown_stage.mkdir(mode=0o700)
+        (unknown_stage / "keep.txt").write_text("keep")
+
+        abandoned_publication = self.runtime_root / "runtime-v2-orphan"
+        abandoned_publication.mkdir(mode=0o700)
+        record = RuntimeRecord(
+            runtime_id="llama.cpp-cli",
+            version="9.9.9",
+            target=PlatformTarget(*TARGET),
+            package_sha256="a" * 64,
+            manifest_sequence=9,
+            manifest_sha256="b" * 64,
+            candidate_fingerprint="c" * 64,
+            package_directory=abandoned_publication.name,
+            entrypoint="bin/runtime",
+            installed_at=datetime.now(UTC).isoformat(),
+            active=False,
+        )
+        (abandoned_publication / ".myagent-runtime-install-owner").write_bytes(
+            RuntimeManifestV2Installer._publication_marker_payload(record)
+        )
+
+        RuntimeManifestV2Installer.recover_abandoned_installations(
+            app_state_root=self.state_root,
+            runtime_root=self.runtime_root,
+        )
+
+        self.assertFalse(abandoned_stage.exists())
+        self.assertFalse((staging_root / "runtime-v2-abandoned.owner").exists())
+        self.assertTrue((unknown_stage / "keep.txt").is_file())
+        self.assertFalse(abandoned_publication.exists())
+
+    def test_startup_recovery_is_noop_when_runtime_root_is_missing(self):
+        RuntimeManifestV2Installer.recover_abandoned_installations(
+            app_state_root=self.state_root,
+            runtime_root=self.runtime_root,
+        )
+        self.assertFalse(self.runtime_root.exists())
+
     def test_candidate_drift_is_rejected_before_storage_creation(self):
         from dataclasses import replace
         changed = replace(
