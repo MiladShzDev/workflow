@@ -1,0 +1,183 @@
+# UMRMP Batches 09–13 — Implementation Contract & UI-First Approval Gate
+
+**Status:** PLAN RECORDED — NOT IMPLEMENTED  
+**Planning baseline:** `main` at `83f88c1265c4934cc55dfc2e32401d95cb3e6f82` (2026-11-23)  
+**Execution rule:** Build and present the Desktop UI preview first. Do not begin Batch 09–13 backend/operational implementation until the developer has reviewed and explicitly approved the UI flow.
+
+## 1. Non-negotiable execution order
+
+1. Re-read `MYAGENT_PROJECT_RULES.md`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, `docs/00_PROJECT_CONTEXT.md`, the current UMRMP audit/checklist, ADRs and the exact source files on the current `main`.
+2. Refresh the source audit against the then-current `main`; the older audit document may describe an earlier baseline and must not be treated as current evidence without revalidation.
+3. **UI Preview Gate (must happen before Batch 09):** implement the model-scoped UI flow described below using the current real API/state contracts where available. Where a backend capability does not yet exist, show an explicitly labeled preview/proposed state; do not fake successful installation, compatibility, health, activation or readiness.
+4. Present the UI flow and its navigation, states, disabled/enabled actions, reasons and failure paths to the developer. Stop and obtain explicit approval or requested revisions.
+5. Only after approval, implement Batches 09, 10, 11, 12 and 13 in order. Each batch is bounded, source-reviewed, tested by source-level regression additions, committed on `main`, and handed over for developer-local validation.
+6. Do not proceed to the next batch if the current batch's source review or required local validation has unresolved failures, unless the developer explicitly authorizes a documented exception.
+7. Never claim local tests were run by the assistant. Record developer-reported commands/results separately from source-level checks.
+
+## 2. UI Preview Gate — first deliverable
+
+### User journey to demonstrate
+
+From **Downloaded Models**, every discovered/downloaded/imported model must expose a consistent **Find Compatible Engine** action, with model identity and inspection context preserved.
+
+The review surface, hosted under **System & Inference Engines**, must make the following distinct states visible and must not conflate them:
+
+- **Detected:** model/package is present in the managed inventory; inspection may still be pending.
+- **Inspected:** format, package shape, architecture and task evidence are shown, including unknown/missing fields.
+- **Compatible:** an engine's declared capabilities match the model and host; this alone does not mean it can be installed.
+- **Installable:** a compatible, trusted, host-targeted immutable package and required installation inputs are available.
+- **Installed:** exact runtime identity/version and installation location are recorded.
+- **Active:** runtime activation and active identity are confirmed.
+- **Ready for Inference:** model-specific health/capability checks and inference dispatch evidence pass.
+
+### Required UI states and actions
+
+- Model inspection summary: detected files/package layout, format, architecture, task, required capabilities, hardware/OS constraints and evidence provenance.
+- Compatible engine list: ranked candidates, exact engine identity/version/target, compatibility reasons and unsupported/missing capability reasons.
+- Candidate details: installed vs not installed; installable vs not installable; trusted source status; signed manifest/artifact status; prerequisites; download size only when sourced; and explicit reason when any field/action is unavailable.
+- Actions: **Review compatibility**, **View engine details**, **Download & Install**, **Activate**, **Health Check**, **Rollback** (only when applicable), and **Open model / Run inference** only when the corresponding real contract is satisfied.
+- Progress and terminal states: queued/downloading/verifying/installing/probing/activating/succeeded/failed/interrupted, with operation identity and actionable error detail when supported by the real backend.
+- Empty/negative paths: no compatible engine, compatible but not installable, unsupported model format/task, missing task metadata, untrusted/expired/replayed candidate, unsupported host target, missing prerequisite, install failure, probe failure, activation failure and interrupted operation.
+- Keep the page separation invariant: hardware facts/tuning stay in **Hardware & Model Tuning**; runtime discovery/review/download/install/activation/health/rollback stay in **System & Inference Engines**; model inventory remains in **Downloaded Models**.
+- Download/import handoffs that require runtime work must open **System & Inference Engines** with the selected model context.
+
+### UI approval evidence
+
+Before backend implementation starts, provide:
+- screenshots or a runnable UI preview for the primary journey and important negative states;
+- a field/action-to-existing-API mapping, identifying every proposed UI-only placeholder;
+- a short explicit list of behaviors that are not yet operational;
+- confirmation that no success/readiness state is fabricated.
+
+**Gate:** developer's explicit approval is required. A request for changes returns to this UI gate; Batch 09 remains blocked.
+
+## 3. Batch 09 — Generic Model Inventory & Package Inspector
+
+**Goal:** remove GGUF-only assumptions from the model inventory and represent model packages safely across supported formats.
+
+Work areas to re-inspect on current `main` before editing:
+- `backend/api/native_inference.py` (currently known broader flow still includes `list_managed_gguf_models()`);
+- `backend/agent/inference/model_format_inspectors.py` and model-inspection abstractions;
+- package/local-folder/local-package discovery and their API schemas;
+- composition/registration points and focused Backend tests;
+- Desktop model inventory DTOs and Downloaded Models presentation contracts.
+
+Required work:
+1. Replace suffix-hardcoded inventory selection with a registry of explicitly registered inspectors and supported package handlers.
+2. Distinguish single-file artifacts from multi-file model packages; represent package roots, shard/index/config/tokenizer/weight files without treating an arbitrary directory as a runnable artifact.
+3. Add bounded, safe inspection for each format only where a real parser/inspector exists; enforce approved roots, symlink/path containment, file-count/size/depth limits and deterministic diagnostics.
+4. Register real inspectors through application composition; do not infer support from file extension alone.
+5. Preserve unsupported/ambiguous/partial package states with explicit reason codes; do not mark them compatible or runnable.
+6. Add regression tests for GGUF, Safetensors, ONNX, Diffusers and other formats only to the extent their actual inspector/package contract exists. An unimplemented format must remain explicitly unsupported.
+7. Ensure manually imported `local_folder` and `local_package` inventory entries enter the same safe discovery path without mutating user files.
+
+**Exit criteria:** generic inventory contract, package-aware inspection, explicit unsupported outcomes, focused regression tests and no fabricated format support.
+
+## 4. Batch 10 — Runtime Recommendation & Compatibility Resolver
+
+**Goal:** present every actually compatible runtime candidate, independently of whether that candidate can currently be installed.
+
+Work areas to re-inspect:
+- `backend/agent/inference/model_runtime_compatibility.py`;
+- `backend/agent/inference/runtime_consent_provider.py`;
+- runtime capability profiles, trusted catalog/provider and host target detection;
+- compatibility API schemas/endpoints and tests;
+- Desktop compatibility DTOs and candidate-review presentation.
+
+Required work:
+1. Build model requirements from trusted model metadata and registered inspectors; require explicit task selection when task evidence is absent or ambiguous.
+2. Resolve candidates against exact OS, CPU architecture, accelerator/backend, ABI, model format, architecture, task and declared capabilities.
+3. Return **Compatible**, **Installable**, **Installed**, **Active** and **Ready** as separate facts/states.
+4. Do not hide a compatible candidate merely because it is not installable. Include it with a precise non-installable reason (for example missing signed package, trust root, target artifact, probe policy or prerequisite).
+5. Rank only evidence-backed candidates; expose the reasons for ranking and incompatibility.
+6. Keep candidate trust and installability bound to the exact signed candidate/version/host target; discovery catalogs alone must never imply installability.
+7. Return structured reasons for unsupported format/task, missing metadata, host mismatch, absent capability and missing trust/acquisition inputs.
+
+**Exit criteria:** all compatible candidates visible with truthful installability and lifecycle distinctions; exact host/model constraints; tests for positive, negative and ambiguous cases.
+
+## 5. Batch 11 — Runtime Adapter & Lifecycle Integration
+
+**Goal:** integrate real engine-specific adapters without merging distinct runtime ownership or trust boundaries.
+
+Known source baseline (must be reverified):
+- Managed UMRMP adapter registration currently includes `llama.cpp-cli` for GGUF text generation.
+- Bundled `llama.cpp`, managed `llama.cpp-cli`, external Ollama daemon and `mlxgen_mlx` are distinct paths.
+- Safetensors inspector presence is not evidence of a Safetensors inference adapter.
+- ONNX Runtime, MLC LLM, whisper.cpp and video runtime must not be described as managed/installable unless real package, adapter and lifecycle evidence is implemented.
+
+Work areas to re-inspect:
+- `backend/agent/inference/runtime_inference_adapters.py`;
+- `backend/agent/inference/official_runtime_catalog.py`;
+- `backend/agent/inference/runtime_source_catalog.json`;
+- managed runtime provider/installer/registry/operation manager/activation/probe/recovery modules;
+- adapter composition, signed catalog schemas, platform-specific packaging and focused tests.
+
+Required work:
+1. Define a typed adapter contract for model capability matching, runtime identity/version/target, package acquisition metadata, install, health/capability probe, activation, inference dispatch and rollback/recovery where that engine truly supports those operations.
+2. Implement/register one engine vertical at a time only when its genuine immutable artifacts, signed manifest/trust inputs, dependency closure, probe policy and host support are available.
+3. Preserve separate lifecycle boundaries for bundled engines, managed runtimes, external daemons and specialty providers. Do not relabel one as another.
+4. Reuse the existing fail-closed signature, freshness/replay, hash, path-containment, dependency-closure, consent, operation-state, activation, rollback and recovery controls; extend them only through reviewed contracts.
+5. If a runtime can only be discovered externally (for example a running Ollama daemon), report it as externally managed and do not offer UMRMP install/rollback controls that do not exist.
+6. Do not invent release URLs, versions, hashes, signing keys, signatures, manifests, probes, dependency metadata or adapter support.
+7. Make interrupted operations and restart behavior explicit; do not claim auto-resume if the implementation only marks an operation interrupted/failed.
+
+**Exit criteria:** each registered adapter has real source/artifact/trust and lifecycle evidence plus tests; unsupported engines remain honestly unavailable.
+
+## 6. Batch 12 — Model-to-Runtime Desktop Workflow
+
+**Goal:** connect every supported Downloaded Models entry to the model-scoped compatibility and runtime lifecycle journey.
+
+Work areas:
+- `desktop/lib/screens/native_inference_screen.dart`;
+- Desktop API client/DTOs/state management for model inspection, compatibility, operation progress and runtime lifecycle;
+- focused widget/service tests and navigation/handoff tests.
+
+Required work:
+1. Replace per-format special-case gaps with one model-scoped action for every inventory entry; unsupported entries still show the action and a reasoned result.
+2. Preserve selected model/package identity through navigation to System & Inference Engines.
+3. Render candidate compatibility and installability independently, including exact engine/version/host target and reasons.
+4. Bind Download & Install, Activate, Health Check and Rollback to real Backend operations and operation IDs; disable actions when prerequisites are absent.
+5. Show progress, terminal outcomes, interrupted operations and recovery affordances without optimistic success.
+6. Keep Hardware & Model Tuning free of runtime management; keep System & Inference Engines free of hardware tuning controls.
+7. Do not expose Run Inference or Ready for Inference until the actual model-specific adapter dispatch and required health/capability checks succeed.
+
+**Exit criteria:** consistent end-to-end UI for every inventory item, with truthful unsupported/failure states and focused Desktop tests.
+
+## 7. Batch 13 — End-to-End Acceptance & Closure
+
+**Goal:** prove the model → inspection → compatible runtime → trusted installation → activation → health → inference chain with real evidence.
+
+Required work:
+1. Build an acceptance matrix across each actually supported model format, task, runtime adapter and host target.
+2. Cover positive paths and negative/security paths: unsupported package, ambiguous task, host mismatch, untrusted/replayed/expired candidate, hash mismatch, unsafe archive/path, missing dependency, install failure, probe failure, activation failure, rollback and interrupted/restart recovery.
+3. Verify real signed immutable runtime artifacts and exact dependency closure; mocks/fixtures are unit tests, not operational acceptance.
+4. Verify the exact selected model is dispatched through its matching adapter and real inference output is returned; no neighboring or placeholder model can satisfy the test.
+5. Record host/OS/architecture, model and runtime identities/versions, artifact/manifest digests, trust domain, commands, operation IDs and raw developer-local test outcomes.
+6. Update the relevant protocol/roadmap/desktop docs, ADRs if needed, Validation Log, Changelog and both project context files only with evidence actually obtained.
+7. Keep unrelated release gates (including ADR-104 Darwin production memory isolation and ADR-105 Windows Job Object acceptance) distinct; do not silently mark them closed.
+
+**Exit criteria:** supported verticals pass the acceptance matrix on the relevant local host(s); unsupported verticals are explicitly listed with blockers; all evidence and remaining release gates are documented. Batch 13 cannot be declared complete from unit tests alone.
+
+## 8. Progress ledger — preserve exact stopping point
+
+| Item | State | Evidence / stopping point |
+|---|---|---|
+| Source audit before this plan | Focused audit performed; refresh required | Prior review identified generic inventory, compatibility visibility, adapter and UI integration gaps. Re-read current source before implementation. |
+| UI Preview Gate | NOT STARTED | Must be first implementation deliverable; requires developer review and explicit approval. |
+| Batch 09 | BLOCKED by UI approval | Generic inventory/package inspection not yet implemented as this plan defines. |
+| Batch 10 | BLOCKED by UI approval | Compatible vs installable vs installed/active/ready distinction not yet complete. |
+| Batch 11 | BLOCKED by UI approval | Only the currently evidenced engine vertical(s) may be treated as implemented; additional engines require real adapter/artifact evidence. |
+| Batch 12 | BLOCKED by UI approval | Uniform model-scoped workflow across all Downloaded Models entries not yet complete. |
+| Batch 13 | BLOCKED by UI approval and preceding batches | Real end-to-end acceptance not established. |
+
+**Last known repository point:** `main` = `83f88c1265c4934cc55dfc2e32401d95cb3e6f82`. No implementation files were changed while recording this plan. Re-fetch `main` before every write and update this ledger with exact commit SHA, changed paths, local commands/results supplied by the developer, and remaining blockers.
+
+## 9. Global invariants
+
+- Repository source and validation evidence outrank docs, conversation memory and assumptions.
+- All source work is performed on `main` in bounded commits; the developer runs local tests.
+- Never run destructive cleanup/reset/stash/stage/commit operations on user-local data under `backend/data/` or `../data/`.
+- Never fabricate URLs, immutable artifacts, hashes, keys, signatures, manifests, trust roots, probes, compatibility or readiness.
+- Installed is not Active; Active is not Ready; Compatible is not Installable.
+- A format inspector is not an inference adapter. A catalog row is not a trusted installable package. A discovered daemon is not a UMRMP-managed installation.
+- Every implementation claim must identify source evidence and validation status. Unknown means unknown, not supported.
