@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
+from typing import Protocol
 from dataclasses import dataclass
 from enum import Enum
 
@@ -180,6 +181,25 @@ class RuntimeCompatibilityResolution:
     reason_code: str
 
 
+class ModelFormatInspector(Protocol):
+    """Trusted, bounded format adapter supplied by application composition.
+
+    Adapters must inspect metadata without importing or executing the target
+    runtime and must return incomplete/unsupported requirements when evidence
+    is insufficient. The central resolver does not infer a task or engine.
+    """
+
+    format_id: str
+
+    def inspect(
+        self,
+        path: str,
+        inspection: ModelInspection,
+        *,
+        task: ModelTask | None,
+    ) -> ModelRuntimeInspection: ...
+
+
 class ModelRuntimeInspector:
     """Inspect an approved model artifact and derive explicit runtime requirements.
 
@@ -192,9 +212,22 @@ class ModelRuntimeInspector:
         self,
         inspector: ModelInspector,
         parser: GGUFMetadataParser | None = None,
+        format_inspectors: Iterable[ModelFormatInspector] = (),
     ) -> None:
         self._inspector = inspector
         self._parser = parser or GGUFMetadataParser()
+        adapters = tuple(format_inspectors)
+        adapter_ids = [getattr(adapter, "format_id", None) for adapter in adapters]
+        if (
+            any(
+                not isinstance(value, str)
+                or not re.fullmatch(r"[a-z0-9][a-z0-9._+-]{0,127}", value)
+                for value in adapter_ids
+            )
+            or len(set(adapter_ids)) != len(adapter_ids)
+        ):
+            raise ModelRuntimeCompatibilityError("invalid_model_format_inspectors")
+        self._format_inspectors = adapters
 
     def inspect(
         self,
@@ -208,7 +241,34 @@ class ModelRuntimeInspector:
                 inspection, UnsupportedModelState.INSPECTION_REJECTED,
                 inspection.reason_code,
             )
-        if inspection.format is not ModelFormat.GGUF or not inspection.runnable_candidate:
+        if inspection.format is not ModelFormat.GGUF:
+            adapter = next(
+                (
+                    item for item in self._format_inspectors
+                    if item.format_id == inspection.format.value
+                ),
+                None,
+            )
+            if adapter is None:
+                return self._unsupported(
+                    inspection, UnsupportedModelState.UNSUPPORTED_FORMAT,
+                    "MODEL_FORMAT_NOT_INSPECTABLE",
+                )
+            try:
+                resolved_task = task if isinstance(task, ModelTask) else (
+                    ModelTask(task) if task is not None else None
+                )
+            except (TypeError, ValueError):
+                return ModelRuntimeInspection(
+                    inspection, None, None, None, "MODEL_TASK_UNDECLARED"
+                )
+            result = adapter.inspect(
+                inspection.path, inspection, task=resolved_task
+            )
+            if not isinstance(result, ModelRuntimeInspection):
+                raise ModelRuntimeCompatibilityError("model_format_inspector_result_invalid")
+            return result
+        if not inspection.runnable_candidate:
             return self._unsupported(
                 inspection, UnsupportedModelState.UNSUPPORTED_FORMAT,
                 "MODEL_FORMAT_NOT_INSPECTABLE",
