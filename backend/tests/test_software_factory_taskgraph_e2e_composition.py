@@ -9,6 +9,7 @@ from agent.domain.software_factory import (
     SoftwareFactoryStageResult,
     SoftwareFactoryTerminalStatus,
 )
+from agent.domain.software_factory_bootstrap import SoftwareFactoryBootstrapBoundary
 from agent.domain.software_factory_e2e_composition import (
     SoftwareFactoryE2ECompositionResult,
 )
@@ -113,8 +114,6 @@ class SoftwareFactoryTaskGraphE2ECompositionBoundaryTests(unittest.IsolatedAsync
     async def test_dependency_chain_is_deterministic_and_reuses_one_bootstrap(self):
         mission, project, plan, task_a, task_b = make_inputs()
         bootstrap = Mock()
-        from agent.domain.software_factory_bootstrap import SoftwareFactoryBootstrapBoundary
-
         real_bootstrap = SoftwareFactoryBootstrapBoundary()
         bootstrap.bootstrap = real_bootstrap.bootstrap
 
@@ -151,9 +150,7 @@ class SoftwareFactoryTaskGraphE2ECompositionBoundaryTests(unittest.IsolatedAsync
         )
 
     async def test_terminal_task_stops_before_downstream_task(self):
-        mission, project, plan, task_a, task_b = make_inputs()
-        from agent.domain.software_factory_bootstrap import SoftwareFactoryBootstrapBoundary
-
+        mission, project, plan, _task_a, task_b = make_inputs()
         task_execution = Mock()
         task_execution.run_task = AsyncMock(
             side_effect=lambda **kwargs: failed_result(

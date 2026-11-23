@@ -4,8 +4,8 @@ import os
 import tempfile
 import threading
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 
 from agent.computer_use.task_completion_evidence_store import (
     TaskCompletionEvidenceStore,
@@ -59,7 +59,7 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
 
     def test_store_and_read_are_durable_across_store_recreation(self):
         record = self.store_record()
-        reopened = TaskCompletionEvidenceStore(self.root)
+        TaskCompletionEvidenceStore(self.root)
         metadata, content = reopened.read_observation(
             evidence_id=record["evidence_id"],
             request_id=self.binding["request_id"],
@@ -121,12 +121,14 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
                 raise OSError("simulated second-record publish failure")
             return real_replace(source, target)
 
-        with patch(
-            "agent.computer_use.task_completion_evidence_store.os.replace",
-            side_effect=fail_second_publish,
+        with (
+            patch(
+                "agent.computer_use.task_completion_evidence_store.os.replace",
+                side_effect=fail_second_publish,
+            ),
+            self.assertRaises(OSError),
         ):
-            with self.assertRaises(OSError):
-                self.store.store_observations([first, second])
+            self.store.store_observations([first, second])
 
         self.assertEqual(
             list((self.root / "records").glob("*.json")),
@@ -221,9 +223,9 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
                 side_effect=fail_second_publish,
             ),
             patch.object(Path, "unlink", autospec=True, side_effect=fail_published_record_unlink),
+            self.assertRaises(OSError),
         ):
-            with self.assertRaises(OSError):
-                self.store.store_observations([first, second])
+            self.store.store_observations([first, second])
 
         self.assertTrue((self.root / "records" / f"{evidence_id}.json").exists())
         journals = list((self.root / "records").glob(".task-evidence-batch-*.txn"))
@@ -344,9 +346,11 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
             {"application_id": "com.example.other"},
             {"condition": "application_focused"},
         ):
-            with self.subTest(override=override):
-                with self.assertRaises(TaskEvidenceConflict):
-                    self.read_record(record["evidence_id"], **override)
+            with (
+                self.subTest(override=override),
+                self.assertRaises(TaskEvidenceConflict),
+            ):
+                self.read_record(record["evidence_id"], **override)
 
     def test_candidate_text_with_unpaired_surrogate_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "valid Unicode scalar values"):
@@ -374,9 +378,11 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
             {"observed_at": "2026-11-14T10:00:00"},
         )
         for override in invalid:
-            with self.subTest(override=override):
-                with self.assertRaises(ValueError):
-                    self.store_record(**override)
+            with (
+                self.subTest(override=override),
+                self.assertRaises(ValueError),
+            ):
+                self.store_record(**override)
 
     def test_batch_rejects_unknown_record_fields_before_writing(self):
         values = dict(self.binding)

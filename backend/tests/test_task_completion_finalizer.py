@@ -1,29 +1,32 @@
 import json
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, UTC
 from pathlib import Path
 
 from agent.computer_use.session_domain import (
     SessionConflict,
     build_task_postcondition_manifest,
     create_session_snapshot,
-    utc_now,
 )
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.computer_use.task_completion_attestation_store import (
     TaskCompletionAttestationConflict,
     TaskCompletionAttestationStore,
 )
-from agent.computer_use.task_completion_evidence_store import TaskCompletionEvidenceStore
+from agent.computer_use.task_completion_evidence_store import (
+    TaskCompletionEvidenceStore,
+)
 from agent.computer_use.task_completion_finalizer import TaskCompletionFinalizer
-from agent.computer_use.task_postcondition_evidence_capture import TaskPostconditionEvidenceCapture
+from agent.computer_use.task_postcondition_evidence_capture import (
+    TaskPostconditionEvidenceCapture,
+)
 from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
 
 
 class FakeTaskCompletionCaptureAdapter:
     def capture_task_postcondition(self, *, request_id, application_id, condition):
-        observed_at = datetime.now(timezone.utc).isoformat()
+        observed_at = datetime.now(UTC).isoformat()
         return {
             "schema_version": 1,
             "application_id": application_id,

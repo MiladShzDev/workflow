@@ -1,6 +1,6 @@
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -46,6 +46,7 @@ from agent.providers.routing import TaskRoutingRequirements
 from agent.providers.software_factory_execution import (
     SoftwareFactoryProviderExecutionBoundary,
 )
+from agent.process_manager import ProcessManager
 from agent.project.project_lifecycle_composer import (
     ProjectLifecycleComposer,
     ProjectOperationResult,
@@ -53,7 +54,6 @@ from agent.project.project_lifecycle_composer import (
 from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
 from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
 from agent.project.project_verification_integrator import ProjectVerificationIntegrator
-from agent.process_manager import ProcessManager
 
 
 class FakeBridge:
@@ -133,7 +133,7 @@ class SoftwareFactoryVerificationBoundaryTests(unittest.IsolatedAsyncioTestCase)
             profiles=profiles,
             health=ProviderHealthTracker(),
             quota=ProviderQuotaTracker(),
-            now=datetime(2026, 9, 20, tzinfo=timezone.utc),
+            now=datetime(2026, 9, 20, tzinfo=UTC),
         )
         provider_execution = await SoftwareFactoryProviderExecutionBoundary().execute_task(
             routing=routing,
@@ -200,7 +200,7 @@ class SoftwareFactoryVerificationBoundaryTests(unittest.IsolatedAsyncioTestCase)
         return project, task, lifecycle
 
     async def test_verified_lifecycle_appends_verification_stage(self):
-        project, task, lifecycle = await self._fixture()
+        _project, task, lifecycle = await self._fixture()
         result = SoftwareFactoryVerificationBoundary(
             VerificationEngine()
         ).verify_task(

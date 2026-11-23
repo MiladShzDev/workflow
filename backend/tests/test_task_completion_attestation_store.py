@@ -3,7 +3,7 @@ import json
 import os
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 from agent.computer_use.task_completion_attestation_store import (
@@ -23,7 +23,7 @@ def candidate():
         "manifest_sha256": "c" * 64,
         "verifier_id": "macos.operation_state.v1",
         "evidence_source": "macos.accessibility",
-        "verified_at": datetime.now(timezone.utc).isoformat(),
+        "verified_at": datetime.now(UTC).isoformat(),
         "postconditions": [
             {
                 "condition": "application_running",
@@ -95,7 +95,7 @@ class TaskCompletionAttestationStoreTests(unittest.TestCase):
             self.store.persist(candidate())
 
     def test_corrupt_durable_attestation_fails_closed(self):
-        record = self.store.persist(candidate())
+        self.store.persist(candidate())
         path = self.store.records_path / ("a" * 32 + ".json")
         value = json.loads(path.read_text(encoding="utf-8"))
         value["attestation"]["session_revision"] = 99

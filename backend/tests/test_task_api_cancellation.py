@@ -1,12 +1,13 @@
 import asyncio
 import unittest
+from typing import ClassVar
 from unittest.mock import patch
 
 from api import task as task_api
 
 
 class _RequestManager:
-    TERMINAL_STATUSES = {"completed", "failed", "cancelled"}
+    TERMINAL_STATUSES: ClassVar[set[str]] = {"completed", "failed", "cancelled"}
 
     def __init__(self):
         self.state = {"id": "local-request-1", "status": "queued"}
