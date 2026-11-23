@@ -6832,3 +6832,18 @@ ADR-107 and the UMRMP contract amendment record this architecture. Source implem
 - [ADR-107](03_ARCHITECTURE_DECISIONS.md)
 - [Unified Model Runtime Management Contract](protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md)
 - [UMRMP Runtime Integration Audit](protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md)
+
+## 2026-11-23 — UMRMP generic download-to-inference implementation (SOURCE COMMITTED; VALIDATION PENDING)
+
+The previous open-world architecture has been connected through the registered adapter set:
+
+- Hugging Face Discovery now searches without a fixed task filter. Display labels come only from source-declared pipeline metadata; names/tags are not used to guess tasks.
+- Non-GGUF repositories are exposed as complete revision-pinned generic model packages. Every file must have a source digest and size; server-side review obtains task/architecture metadata from the pinned revision.
+- Durable download records and atomic completion markers persist model metadata. Managed inventory exposes one generic model identity per package revision.
+- GGUF and Safetensors have bounded metadata inspectors. Safetensors validates its header and reads architecture from package config; no downloaded model code is executed.
+- Runtime capability declarations are filtered against capabilities contributed by trusted registered runtime inference adapters, not a fixed engine allowlist.
+- Runtime candidate review filters out engines without a registered inference adapter. Model readiness requires exact active signed Runtime identity, host target/fingerprint and a matching adapter.
+- Desktop automatically hands completed packages to Runtime Management, rechecks after activation/rollback, and provides a managed inference action after readiness.
+- Generic managed inference dispatch is adapter-based; only GGUF text generation through `llama.cpp-cli` has a concrete adapter today.
+
+**Important limits:** Safetensors inspection is implemented but no Safetensors inference adapter/runtime is registered. ONNX, PyTorch pickle/bin, Diffusers, video and other formats/tasks still need concrete inspectors, signed Runtime package definitions and trusted execution adapters. Arbitrary bytes are not self-describing. Real signed release inputs, ADR-104/105 isolation and local validation remain outstanding. This latest batch has not been locally validated; earlier developer-reported PASS evidence does not cover these commits. Batch 08 remains OPEN.
