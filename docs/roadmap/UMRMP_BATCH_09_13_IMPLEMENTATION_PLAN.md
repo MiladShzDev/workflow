@@ -228,6 +228,7 @@ The first UI Preview source slice is committed on `main`. It is not Batch 09 and
 - `a678c36f09d5d7fd8ce67da37879433084115acd` — pass installed runtime inventory and active identity to engine section.
 - `031ad2b7b01bfea463ed51b856065fa2520632fd` — unique all-model runtime selector.
 - `7d9aab37678edb07da017c4422a30a91d1c5faa0` — require exact runtime ID/version match before displaying ACTIVE.
+- `e2b2b34e471a698bd74f889a3a6868f808dd7e8b` — simplify task-label rendering in Discovery Runtime.
 
 ### Validation and approval still required
 - No Flutter/Dart command has been executed by the assistant; local validation is **PENDING**.
