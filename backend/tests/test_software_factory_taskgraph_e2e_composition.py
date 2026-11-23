@@ -186,8 +186,6 @@ class SoftwareFactoryTaskGraphE2ECompositionBoundaryTests(unittest.IsolatedAsync
 
     async def test_rejects_input_identity_substitution(self):
         mission, project, plan, _task_a, task_b = make_inputs()
-        from agent.domain.software_factory_bootstrap import SoftwareFactoryBootstrapBoundary
-
         task_execution = Mock()
         task_execution.run_task = AsyncMock()
         boundary = SoftwareFactoryTaskGraphE2ECompositionBoundary(
