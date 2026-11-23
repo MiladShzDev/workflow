@@ -524,7 +524,6 @@ class RuntimeManifestContract:
                 formats = parse_model_values(
                     compatibility_raw["formats"],
                     "model_compatibility_formats",
-                    {"gguf", "safetensors", "onnx"},
                 )
                 architectures_raw = compatibility_raw["architectures"]
                 if not isinstance(architectures_raw, list) or not architectures_raw or len(architectures_raw) > MAX_CAPABILITIES:
@@ -538,7 +537,6 @@ class RuntimeManifestContract:
                 tasks = parse_model_values(
                     compatibility_raw["tasks"],
                     "model_compatibility_tasks",
-                    {"text_generation", "image_generation", "speech_to_text", "embeddings", "vision"},
                 )
                 model_capabilities = parse_model_values(
                     compatibility_raw["capabilities"],
