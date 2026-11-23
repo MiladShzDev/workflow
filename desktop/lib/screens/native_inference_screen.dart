@@ -3249,48 +3249,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             : null,
       ),
       const Divider(height: 28),
-      Row(
-        children: [
-          const Expanded(
-            child: Text(
-              'External Runtime Review & Consent',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ),
-          OutlinedButton.icon(
-            key: const ValueKey('runtime-consent-review'),
-            onPressed: _reviewingRuntimeCandidates ? null : _reviewRuntimeCandidates,
-            icon: _reviewingRuntimeCandidates
-                ? const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.verified_user_outlined, size: 16),
-            label: const Text('Review candidates'),
-          ),
-        ],
-      ),
+      if (_runtimeConsentCandidates.isNotEmpty)
+        const Text(
+          'Review & approve installation',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
       const SizedBox(height: 8),
-      const Text(
-        'Approval is bound to the exact signed candidate and expires. Approve automatically downloads and installs the verified required dependency closure; the installed runtime remains inactive until the separate activation step.',
-        style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
-      ),
-      if (_runtimeConsentError != null) ...[
-        const SizedBox(height: 8),
-        Text(
-          _runtimeConsentError!,
-          style: const TextStyle(color: MyAgentTokens.danger, fontSize: 12),
+      if (_runtimeConsentCandidates.isNotEmpty)
+        const Text(
+          'Review the exact signed package and approve it here. Approval starts the verified download and installation; activation is a separate step after installation.',
+          style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
         ),
-      ],
-      if (_runtimeConsentMessage != null) ...[
-        const SizedBox(height: 8),
-        Text(
-          _runtimeConsentMessage!,
-          style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
-        ),
-      ],
-      if (_runtimeActivationStatus != null) ...[
+       if (_runtimeActivationStatus != null) ...[
         const SizedBox(height: 14),
         Card(
           key: const ValueKey('runtime-activation-panel'),
@@ -3492,12 +3462,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String _hardwareTarget = 'cpu';
   String _responseProfile = 'balanced';
 
-  Widget _runtimeManagementPage({
-    required Map<String, dynamic> runtime,
-    required bool runtimeVerified,
-    required bool runtimeReady,
-    required bool acquisitionEnabled,
-  }) {
+  Widget _runtimeManagementPage() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -3509,11 +3474,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Runtime Management', style: TextStyle(fontWeight: FontWeight.w700)),
+                const Text('Select a model', style: TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                const Text(
+                  'Choose the downloaded model and its task. Discovery Runtime below is the only place to find and install its inference engine.',
+                  style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   _runtimeGuidanceMessage ??
-                      'Review the Runtime currently available to MyAgent, inspect trusted catalog candidates, and manage activation or rollback. Model downloads do not silently install or activate a Runtime.',
+                    'Choose the downloaded model that needs an inference engine.',
                   style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
@@ -3576,91 +3546,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   },
                 ),
                 const SizedBox(height: 8),
-                if (_runtimeCompatibility != null) ...[
-                  Text(
-                    'Model architecture: ${(_runtimeCompatibility!['model'] as Map?)?['architecture'] ?? 'Unknown'} · Task: ${(_runtimeCompatibility!['model'] as Map?)?['task'] ?? 'Unknown'}',
-                    style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
-                  ),
-                  Text(
-                    'Compatibility: ${_runtimeCompatibility!['compatibility']} · Readiness: ${_runtimeCompatibility!['readiness'] ?? 'unknown'} · ${_runtimeCompatibility!['reason_code']}',
-                    style: TextStyle(
-                      color: _runtimeCompatibility!['installable'] == true
-                          ? MyAgentTokens.success
-                          : MyAgentTokens.warning,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-                if (_runtimeHandoffModelId != null && _runtimeHandoffTask != null) ...[
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _promptController,
-                    minLines: 2,
-                    maxLines: 4,
-                    decoration: const InputDecoration(
-                      labelText: 'Inference test prompt',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  FilledButton.icon(
-                    key: const ValueKey('runtime-management-run-model'),
-                    onPressed: _managedInferenceBusy ||
-                            _runtimeActivationStatus?['active_runtime'] is! Map ||
-                            _runtimeCompatibility?['model_ready'] != true
-                        ? null
-                        : _runManagedModelInference,
-                    icon: _managedInferenceBusy
-                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.play_arrow_rounded, size: 18),
-                    label: const Text('Run with active managed Runtime'),
-                  ),
-                  if (_managedInferenceError != null)
-                    Text(_managedInferenceError!, style: const TextStyle(color: MyAgentTokens.danger)),
-                  if (_managedInferenceResult != null)
-                    SelectableText(_managedInferenceResult!),
-                ],
-                OutlinedButton.icon(
-                  key: const ValueKey('runtime-management-check-compatibility'),
-                  onPressed: _runtimeHandoffModelId == null ||
-                          _runtimeHandoffTask == null ||
-                          _checkingRuntimeCompatibility
-                      ? null
-                      : _checkRuntimeCompatibility,
-                  icon: _checkingRuntimeCompatibility
-                      ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.rule_folder_outlined, size: 17),
-                  label: const Text('Check model compatibility'),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    FilledButton.icon(
-                      key: const ValueKey('runtime-management-review-candidates'),
-                      onPressed: _reviewingRuntimeCandidates ||
-                              _runtimeHandoffModelId == null ||
-                              _runtimeHandoffTask == null ||
-                              _runtimeCompatibility?['installable'] != true
-                          ? null
-                          : _reviewRuntimeCandidates,
-                      icon: _reviewingRuntimeCandidates
-                          ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.verified_user_outlined, size: 17),
-                      label: const Text('Review trusted Runtime candidates'),
-                    ),
-                    OutlinedButton.icon(
-                      key: const ValueKey('runtime-management-downloaded-models'),
-                      onPressed: () => setState(() => _selectedNavigationIndex = 4),
-                      icon: const Icon(Icons.download_for_offline_outlined, size: 17),
-                      label: const Text('Downloaded Models'),
-                    ),
-                  ],
-                ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Candidate review is bound to the selected model, explicit task, exact host target and signed compatibility profile. If model metadata, signed capability declarations, trust configuration or replay state is unavailable, installation remains disabled.',
+                  'After selecting the model, use the Install action on a compatible candidate in Discovery Runtime. MYAGENT will then show the exact signed package for your approval.',
                   style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
                 ),
               ],
@@ -3826,12 +3714,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Widget _pageContent({required Map<String, dynamic> runtime, required Map<String, dynamic> system, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
     switch (_selectedNavigationIndex) {
       case 0:
-        return _runtimeManagementPage(
-          runtime: runtime,
-          runtimeVerified: runtimeVerified,
-          runtimeReady: runtimeReady,
-          acquisitionEnabled: acquisitionEnabled,
-        );
+        return _runtimeManagementPage();
       case 1:
         return _hardwareAndModelTuningPage(system: system);
       case 2:
