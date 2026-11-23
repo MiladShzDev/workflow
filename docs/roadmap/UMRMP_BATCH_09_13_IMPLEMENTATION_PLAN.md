@@ -1,6 +1,6 @@
 # UMRMP Batches 09–13 — Implementation Contract & UI-First Approval Gate
 
-**Status:** PLAN RECORDED — NOT IMPLEMENTED  
+**Status:** UI PREVIEW SOURCE IMPLEMENTED — LOCAL VALIDATION AND DEVELOPER APPROVAL PENDING; BATCHES 09–13 BLOCKED  
 **Planning baseline:** `main` at `83f88c1265c4934cc55dfc2e32401d95cb3e6f82` (2026-11-23)  
 **Execution rule:** Build and present the Desktop UI preview first. Do not begin Batch 09–13 backend/operational implementation until the developer has reviewed and explicitly approved the UI flow.
 
@@ -163,7 +163,7 @@ Required work:
 | Item | State | Evidence / stopping point |
 |---|---|---|
 | Source audit before this plan | Focused audit performed; refresh required | Prior review identified generic inventory, compatibility visibility, adapter and UI integration gaps. Re-read current source before implementation. |
-| UI Preview Gate | NOT STARTED | Must be first implementation deliverable; requires developer review and explicit approval. |
+| UI Preview Gate | SOURCE IMPLEMENTED; VALIDATION / REVIEW PENDING | UI implementation commits `23e7a05`, `f28e3a1`, `bf8efb1`, `fb7956e`, `a678c36`, `031ad2b`; developer must run local formatting/tests/analyzer and review the actual UI before explicit approval. |
 | Batch 09 | BLOCKED by UI approval | Generic inventory/package inspection not yet implemented as this plan defines. |
 | Batch 10 | BLOCKED by UI approval | Compatible vs installable vs installed/active/ready distinction not yet complete. |
 | Batch 11 | BLOCKED by UI approval | Only the currently evidenced engine vertical(s) may be treated as implemented; additional engines require real adapter/artifact evidence. |
@@ -206,3 +206,35 @@ These requirements are part of the UI Preview Gate and take precedence over any 
 - [ ] Real operation progress and failure states are shown only from actual operation data; otherwise UI is explicitly preview-only.
 - [ ] Installed engine appears in Bundled Inference Engines only after confirmed installation/inventory reconciliation.
 - [ ] Engine ownership and Installed/Active/Healthy/Ready states are individually labeled.
+
+
+## 11. UI Preview source implementation — 2026-11-23 (NOT YET VALIDATED OR APPROVED)
+
+The first UI Preview source slice is committed on `main`. It is not Batch 09 and does not enable global runtime-catalog discovery or invent an install source.
+
+### Implemented source behavior
+- Downloaded Models cards now display an inference-engine label based only on evidence already present in the inventory: known specialty MLX-Gen flow, known external Ollama source, explicit runtime identity if present, auxiliary projector, or **Not discovered**. Unknown engine identity is not inferred from file extension.
+- Model cards without a discovered engine expose **Install inference engine** and navigate to System & Inference Engines with the exact model ID/task context. Runtime model selection now includes all unique non-projector Downloaded Models entries, not only the managed GGUF inventory.
+- System & Inference Engines now contains a **Discovery Runtime** section. It displays model-scoped compatibility candidates returned by the existing compatibility API as cards with a bottom **Install** action. That action enters the existing exact signed-candidate review/consent flow; explicit consent remains required before the tracked download/install operation begins.
+- Discovery Runtime includes a runtime search field that filters the compatibility candidates currently returned for the selected model. **A global upstream runtime-catalog search endpoint is not connected**; the UI says so explicitly and does not manufacture results.
+- Existing operation progress/cancellation and exact candidate consent UI are reused. Installed runtime cards are shown under the Bundled Inference Engines section only from the actual installed-runtime inventory; ACTIVE and INSTALLED remain distinct and neither label asserts model readiness.
+- Added focused widget tests for candidate display, local filtering, install gating when the adapter is unavailable, and the no-candidate state.
+
+### Source commits
+- `23e7a05ad457ee765985939841a71118a266c6fb` — Discovery Runtime widget.
+- `f28e3a16b54213a99e959aae35850fba60f2f68b` — Downloaded Models handoff and System page integration.
+- `bf8efb14d799dd19bdd623062546b7e0a916fc3e` — Discovery Runtime widget tests.
+- `fb7956e74f251cac70da5acd72f3403d46a96481` — installed managed-runtime cards in engine inventory.
+- `a678c36f09d5d7fd8ce67da37879433084115acd` — pass installed runtime inventory and active identity to engine section.
+- `031ad2b7b01bfea463ed51b856065fa2520632fd` — unique all-model runtime selector.
+
+### Validation and approval still required
+- No Flutter/Dart command has been executed by the assistant; local validation is **PENDING**.
+- From `desktop/`, format the four changed Dart files, then run the focused Discovery Runtime widget test together with the existing tuning and inference service suites, and run Flutter analyze on the three changed screen/widget source files.
+- Manually verify: model-card engine label and handoff; selected model persistence; missing-task behavior; candidate card/install enablement; exact consent then progress flow; installed runtime card appears only after inventory confirmation; active vs installed labels; empty/error/search states; page separation.
+- Developer UI approval is **PENDING**. Batch 09–13 backend/operational work remains BLOCKED until explicit approval.
+
+### Known non-operational UI-preview boundary
+- Runtime search currently filters model-scoped compatibility candidates; global catalog-wide engine search is not connected.
+- Candidate Install CTA can proceed only when the existing compatibility API reports installable and a registered inference adapter; the existing signed candidate review/consent flow remains authoritative.
+- The current bundled build manifest reports the listed engines as not packaged/unverified. This UI does not change those facts or enable runtime downloads by itself.
