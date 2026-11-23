@@ -702,14 +702,12 @@ async def search_hugging_face_catalog(
     q: str = Query(..., min_length=2, max_length=120),
     limit: int = Query(10, ge=1, le=20),
     cursor: str | None = Query(None, max_length=2048),
-    task: str = Query("gguf", min_length=3, max_length=32),
+    task: str = Query("all", min_length=3, max_length=32),
 ):
     """Search one cursor-linked page of GGUF or text-to-image model metadata."""
     from agent.inference.model_catalog import HuggingFaceModelCatalog, ModelCatalogError
     try:
-        if task == "gguf":
-            models, next_cursor = await HuggingFaceModelCatalog().search_page(q, limit, cursor=cursor)
-        elif task == "image_generation":
+        if task in {"gguf", "image_generation", "all"}:
             models, next_cursor = await HuggingFaceModelCatalog().search_page(q, limit, cursor=cursor, task=task)
         else:
             raise ValueError("unsupported_model_catalog_task")
