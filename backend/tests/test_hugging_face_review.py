@@ -125,7 +125,10 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
                 )
 
     async def test_rejects_path_injection_before_network(self):
-        with patch("agent.inference.hugging_face_review.httpx.AsyncClient") as client, self.assertRaises(HuggingFaceReviewError):
+        with (
+            patch("agent.inference.hugging_face_review.httpx.AsyncClient") as client,
+            self.assertRaises(HuggingFaceReviewError),
+        ):
             await HuggingFaceMetadataReviewService().review(
                 "org/model", REVISION, "../model.gguf"
             )
@@ -190,7 +193,10 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result["review_metadata_complete"])
 
     async def test_rejects_parent_traversal_inside_nested_model_file(self):
-        with patch("agent.inference.hugging_face_review.httpx.AsyncClient") as client, self.assertRaises(HuggingFaceReviewError):
+        with (
+            patch("agent.inference.hugging_face_review.httpx.AsyncClient") as client,
+            self.assertRaises(HuggingFaceReviewError),
+        ):
             await HuggingFaceMetadataReviewService().review(
                 "org/model", REVISION, "transformer/../outside.json"
             )
