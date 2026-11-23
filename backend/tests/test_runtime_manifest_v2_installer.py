@@ -721,7 +721,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         abandoned_stage.mkdir(mode=0o700)
         (abandoned_stage / "partial.bin").write_bytes(b"partial")
         (staging_root / "runtime-v2-abandoned.owner").write_bytes(
-            b"myagent-runtime-staging-v1\\n"
+            b"myagent-runtime-staging-v1\n"
         )
 
         unknown_stage = staging_root / "external-stage"
