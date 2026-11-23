@@ -116,7 +116,10 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
         ]
         for payload in cases:
             _, manager = self._manager(payload)
-            with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager), self.assertRaises(HuggingFaceReviewError):
+            with (
+                patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager),
+                self.assertRaises(HuggingFaceReviewError),
+            ):
                 await HuggingFaceMetadataReviewService().review(
                     "org/model", REVISION, "model.gguf"
                 )
@@ -133,13 +136,19 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
             {"sha": REVISION, "siblings": []},
             headers={"content-length": str(2 * 1024 * 1024 + 1)},
         )
-        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager), self.assertRaisesRegex(HuggingFaceReviewError, "size limit"):
+        with (
+            patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager),
+            self.assertRaisesRegex(HuggingFaceReviewError, "size limit"),
+        ):
             await HuggingFaceMetadataReviewService().review(
                 "org/model", REVISION, "model.gguf"
             )
     async def test_http_error_fails_closed(self):
         _, manager = self._manager({"error": "not found"}, status=404)
-        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager), self.assertRaises(HuggingFaceReviewError):
+        with (
+            patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager),
+            self.assertRaises(HuggingFaceReviewError),
+        ):
             await HuggingFaceMetadataReviewService().review(
                 "org/model", REVISION, "model.gguf"
             )
@@ -147,7 +156,10 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_sends_stored_token_for_gated_metadata_review(self):
         client, manager = self._manager({"error": "gated"}, status=401)
-        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager), self.assertRaisesRegex(HuggingFaceReviewError, "hugging_face_authentication_required"):
+        with (
+            patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager),
+            self.assertRaisesRegex(HuggingFaceReviewError, "hugging_face_authentication_required"),
+        ):
             await HuggingFaceMetadataReviewService().review(
                 "org/model", REVISION, "model.gguf", hf_token="hf_oauth_" + "a" * 564
             )
