@@ -611,3 +611,12 @@ Do not mark Batch 07/08 accepted from source inspection alone. The current macOS
 - [ ] Add additional format/runtime adapters only with real artifacts and end-to-end execution evidence.
 
 The checked-in release acquisition configuration and external signed trust/replay/probe inputs remain prerequisites. These source checkboxes do not represent test acceptance; Batch 08 remains OPEN.
+
+
+## 2026-11-23 — ADR-107 focused regression validation checkpoint
+
+**Focused local validation: PASS** at source baseline `425ade9e4e5aedf37f23aaf51e3cdc5172294862` (developer-reported):
+- Backend: 227/227 targeted unittest tests; compileall across 23 files; Ruff across 15 files.
+- Desktop: model presentation 15/15; native inference service 95/95; Dart formatter check 4 files / 0 changed after formatting; Flutter analyzer 69 infos, zero warnings/errors.
+
+**Still OPEN:** production signed trust/replay configuration; real signed Runtime manifest/artifacts/probe policies; actual install, activation, rollback and fresh-process recovery; Darwin hard memory isolation; Windows-native Job Object acceptance; additional trusted inference adapters; Safetensors/ONNX/Diffusers/video inference; packaged real-model end-to-end acceptance. This checkpoint is not Batch 08 operational acceptance.
