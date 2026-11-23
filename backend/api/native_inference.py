@@ -1806,7 +1806,7 @@ async def start_hugging_face_model_package_download(payload: dict):
     if not isinstance(payload, dict) or set(payload) - {"repo_id", "revision", "files", "consent_granted", "package_type"} or not {"repo_id", "revision", "files", "consent_granted"}.issubset(payload):
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_PACKAGE_REQUEST"})
     package_type = payload.get("package_type", "gguf")
-    if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image"}:
+    if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image", "model_package"}:
         raise HTTPException(status_code=422, detail={"code": "UNSUPPORTED_MODEL_PACKAGE_TYPE"})
     if payload.get("consent_granted") is not True:
         raise HTTPException(status_code=400, detail={"code": "EXPLICIT_DOWNLOAD_CONSENT_REQUIRED"})
@@ -1814,6 +1814,7 @@ async def start_hugging_face_model_package_download(payload: dict):
     if not isinstance(files, list) or not 1 <= len(files) <= 256:
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_PACKAGE_FILES"})
     reviewed = []
+    model_metadata = None
     seen = set()
     try:
         hf_token = _get_hugging_face_download_token()
@@ -1833,6 +1834,13 @@ async def start_hugging_face_model_package_download(payload: dict):
                 raise ValueError("invalid_package_filename")
             seen.add(filename)
             review = await reviewer.review(repo_id, revision, filename, hf_token=hf_token)
+            current_metadata = review.get("model_metadata") if isinstance(review, dict) else None
+            if not isinstance(current_metadata, dict):
+                raise ValueError("model_source_metadata_unavailable")
+            if model_metadata is None:
+                model_metadata = current_metadata
+            elif model_metadata != current_metadata:
+                raise ValueError("model_source_metadata_changed_within_revision")
             supplied_sha256 = item.get("expected_sha256")
             supplied_git_sha1 = item.get("expected_git_sha1")
             if (
@@ -1867,6 +1875,7 @@ async def start_hugging_face_model_package_download(payload: dict):
         task = await _get_hf_model_package_tasks().start(
             repo_id=repo_id, revision=revision, files=reviewed, model_store_root=str(root),
             hf_token=hf_token, package_type=package_type,
+            model_metadata=model_metadata or {},
         )
         return {"download": task, "generation_enabled": False, "model_loaded": False}
     except ValueError as exc:
