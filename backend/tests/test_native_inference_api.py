@@ -74,6 +74,125 @@ class NativeInferenceStatusTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 422)
 
+    def test_managed_gguf_generation_requires_exact_active_runtime_compatibility(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        target = SimpleNamespace(
+            os_name="darwin",
+            architecture="arm64",
+            backend="metal",
+            abi="macos-arm64",
+        )
+        record = SimpleNamespace(
+            runtime_id="llama.cpp-cli",
+            version="1.2.3",
+            target=target,
+            candidate_fingerprint="a" * 64,
+            active=True,
+        )
+        executable = Path("/managed/runtimes/llama.cpp-cli/1.2.3/bin/llama-cli")
+        app.state.runtime_activation_recovery_status = "active"
+        app.state.runtime_activation_controller = SimpleNamespace(
+            active_runtime=lambda: (record, executable),
+        )
+        app.state.runtime_consent_candidate_provider = SimpleNamespace(
+            inspect_model_compatibility=AsyncMock(return_value={
+                "candidates": [{
+                    "runtime_id": "llama.cpp-cli",
+                    "version": "1.2.3",
+                    "target": ["darwin", "arm64", "metal", "macos-arm64"],
+                    "candidate_fingerprint": "a" * 64,
+                    "installable": True,
+                }],
+            }),
+        )
+        generated = {
+            "status": "completed",
+            "response": "hello",
+            "generation_enabled": True,
+            "runtime_id": "llama.cpp-cli",
+        }
+        with (
+            patch(
+                "api.native_inference.list_managed_gguf_models",
+                new_callable=AsyncMock,
+                return_value={"models": [{
+                    "model_id": "model.gguf",
+                    "path": "/managed/models/model.gguf",
+                }]},
+            ),
+            patch(
+                "agent.inference.gguf_inference.GGUFInferenceService.generate",
+                new_callable=AsyncMock,
+                return_value=generated,
+            ) as generate,
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/gguf/generate-managed",
+                json={"model_id": "model.gguf", "prompt": "hello"},
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["runtime_source"], "managed")
+        self.assertEqual(response.json()["runtime_version"], "1.2.3")
+        generate.assert_awaited_once()
+
+    def test_managed_gguf_generation_rejects_incompatible_active_runtime(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        target = SimpleNamespace(
+            os_name="darwin", architecture="arm64", backend="cpu", abi="generic"
+        )
+        record = SimpleNamespace(
+            runtime_id="llama.cpp-cli",
+            version="1.2.3",
+            target=target,
+            candidate_fingerprint="a" * 64,
+            active=True,
+        )
+        app.state.runtime_activation_recovery_status = "active"
+        app.state.runtime_activation_controller = SimpleNamespace(
+            active_runtime=lambda: (record, Path("/managed/llama-cli")),
+        )
+        app.state.runtime_consent_candidate_provider = SimpleNamespace(
+            inspect_model_compatibility=AsyncMock(return_value={"candidates": []}),
+        )
+        with patch(
+            "api.native_inference.list_managed_gguf_models",
+            new_callable=AsyncMock,
+            return_value={"models": [{
+                "model_id": "model.gguf",
+                "path": "/managed/models/model.gguf",
+            }]},
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/gguf/generate-managed",
+                json={"model_id": "model.gguf", "prompt": "hello"},
+            )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "ACTIVE_RUNTIME_MODEL_INCOMPATIBLE",
+        )
+
+    def test_managed_gguf_generation_requires_successful_startup_recovery(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        app.state.runtime_activation_recovery_status = "failed"
+        response = TestClient(app).post(
+            "/api/v1/native-inference/gguf/generate-managed",
+            json={"model_id": "model.gguf", "prompt": "hello"},
+        )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE",
+        )
+
     def test_status_reports_runtime_unavailable_without_enabling_acquisition(self):
         app = FastAPI()
         app.state.native_runtime_registry = RuntimeRegistry()
