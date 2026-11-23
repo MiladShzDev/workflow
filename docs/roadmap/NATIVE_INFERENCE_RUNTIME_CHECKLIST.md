@@ -598,3 +598,16 @@ From desktop/:
     flutter analyze --no-fatal-infos lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart
 
 Do not mark Batch 07/08 accepted from source inspection alone. The current macOS acquisition config remains {}; the signed release profile/artifact/replay inputs are not supplied.
+
+## 2026-11-23 — Batch 08 generic package flow hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Keep unsupported/ambiguous downloaded model packages visible without assigning a runnable primary artifact.
+- [x] Select only currently inspected GGUF/Safetensors weight artifacts; reject largest-file heuristics and mixed supported formats.
+- [x] Preserve pinned pipeline task identifiers verbatim, including hyphens.
+- [x] Reject client task overrides that conflict with pinned model metadata during compatibility, consent review and managed inference.
+- [ ] Run the focused Backend tests, compileall and Ruff listed below on the developer Mac.
+- [ ] Run Desktop service tests, formatter and analyzer on the developer Mac.
+- [ ] Validate a real signed Runtime candidate, installation, activation, exact model readiness and inference using a real model artifact.
+- [ ] Add additional format/runtime adapters only with real artifacts and end-to-end execution evidence.
+
+The checked-in release acquisition configuration and external signed trust/replay/probe inputs remain prerequisites. These source checkboxes do not represent test acceptance; Batch 08 remains OPEN.
