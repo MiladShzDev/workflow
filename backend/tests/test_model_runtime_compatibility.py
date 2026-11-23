@@ -1,9 +1,11 @@
+import json
 import struct
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from agent.inference.inspector import ModelInspector
+from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
 from agent.inference.model_runtime_compatibility import (
     CapabilityRequirement,
     CompatibilityStatus,
@@ -121,10 +123,6 @@ class ModelRuntimeCompatibilityTests(unittest.TestCase):
         self.assertEqual(result.requirements.task.value, "video_generation")
 
     def test_safetensors_adapter_resolves_open_task_from_validated_metadata(self):
-        import json
-        import struct
-        from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
-
         model_path = self.root / "model.safetensors"
         header = json.dumps({
             "weight": {"dtype": "F32", "shape": [1], "data_offsets": [0, 4]}
@@ -145,8 +143,6 @@ class ModelRuntimeCompatibilityTests(unittest.TestCase):
         self.assertEqual(result.requirements.task.value, "video_generation")
 
     def test_safetensors_adapter_rejects_malformed_header(self):
-        from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
-
         model_path = self.root / "broken.safetensors"
         model_path.write_bytes(b"not-a-safetensors-file")
         inspector = ModelRuntimeInspector(
