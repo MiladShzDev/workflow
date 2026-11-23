@@ -1768,7 +1768,6 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
 
     def test_hugging_face_credential_endpoints_use_secret_store_and_never_return_token(self):
         import api.local_client_auth as local_auth
-
         from agent.providers.secrets import InMemorySecretStore
 
         app = FastAPI()
