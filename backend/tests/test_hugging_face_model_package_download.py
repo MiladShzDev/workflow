@@ -1,16 +1,23 @@
 from __future__ import annotations
 
 import asyncio
+import errno
 import hashlib
+import json
 import tempfile
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
+
+import httpx
 
 from agent.inference.model_package_downloader import (
     HuggingFaceModelPackageDownloader,
     ModelPackageDownloadError,
+    _http_error_code,
+    _storage_error_code,
     _validate_file,
+    _validate_model_metadata,
 )
 
 
@@ -67,15 +74,12 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
 
 
     def test_hugging_face_http_failures_have_actionable_error_codes(self):
-        from agent.inference.model_package_downloader import _http_error_code
         self.assertEqual(_http_error_code(401), "hugging_face_authentication_required")
         self.assertEqual(_http_error_code(403), "hugging_face_access_denied")
         self.assertEqual(_http_error_code(429), "hugging_face_rate_limited")
         self.assertEqual(_http_error_code(503), "hugging_face_service_unavailable")
 
     def test_disk_full_error_has_a_distinct_category(self):
-        import errno
-        from agent.inference.model_package_downloader import _storage_error_code
         self.assertEqual(_storage_error_code(OSError(errno.ENOSPC, "disk full")), "insufficient_disk_space")
 
     def test_rejects_malformed_hugging_face_token_before_download(self):
@@ -89,7 +93,6 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
                 ))
 
     def test_bearer_token_is_sent_to_hugging_face_origin(self):
-        import httpx
         seen = []
         async def handler(request):
             seen.append(request.headers.get("authorization"))
@@ -107,7 +110,6 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
         self.assertEqual(seen, ["Bearer " + "hf_oauth_" + "a" * 564])
 
     def test_bearer_token_is_stripped_before_signed_cdn_redirect(self):
-        import httpx
         seen = []
         async def handler(request):
             seen.append((request.url.host, request.headers.get("authorization")))
@@ -128,7 +130,6 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
         self.assertEqual(seen[1], ("cdn.huggingface.co", None))
 
     def test_insufficient_disk_space_fails_before_network_request(self):
-        import httpx
         async def handler(request):
             raise AssertionError("network must not be contacted when disk preflight fails")
         async def run(root):
@@ -146,8 +147,6 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
 
 
     def test_mlx_image_package_uses_same_verified_downloader_without_gguf_parser(self):
-        import json
-        import httpx
 
         payload = b'{"_class_name":"StableDiffusionPipeline"}'
         digest = hashlib.sha256(payload).hexdigest()
@@ -173,8 +172,6 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
             self.assertEqual(marker["files"][0]["sha256"], digest)
 
     def test_generic_model_package_persists_source_task_metadata(self):
-        import json
-        import httpx
 
         payload = b"opaque-weight-bytes"
         digest = hashlib.sha256(payload).hexdigest()
@@ -219,7 +216,6 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
             self.assertEqual(marker["model_metadata"]["architectures"], ["VideoTransformerV2"])
 
     def test_rejects_invalid_model_task_metadata(self):
-        from agent.inference.model_package_downloader import _validate_model_metadata
 
         with self.assertRaisesRegex(ModelPackageDownloadError, "invalid_model_metadata"):
             _validate_model_metadata({"pipeline_tag": "Video Generation"})
@@ -236,7 +232,6 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
 
 
     def test_accepts_nested_non_lfs_files_pinned_by_git_blob_sha1(self):
-        import httpx
 
         payload = b'{"model_type":"diffusion"}'
         git_sha1 = hashlib.sha1(f"blob {len(payload)}\0".encode("ascii") + payload).hexdigest()
@@ -264,7 +259,6 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
             self.assertEqual(result["files"][0]["sha256"], hashlib.sha256(payload).hexdigest())
 
     def test_git_blob_sha1_digest_requires_safe_relative_path(self):
-        from agent.inference.model_package_downloader import _validate_file
 
         git_sha1 = "a" * 40
         self.assertEqual(
