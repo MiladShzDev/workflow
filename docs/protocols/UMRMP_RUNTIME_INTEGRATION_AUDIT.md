@@ -1,6 +1,6 @@
 # UMRMP Runtime Inventory & Product Integration Audit
 
-**Audit baseline:** `main` at `114159f33042710e9966abd746713985dc973403`  
+**Audit baseline:** `main` at `981e097922b98c9fea3ac85910c7a434204ced1f`  
 **UI handoff source commit:** `784647b2324ccc4cb100edc8685a6cb41d51385f`  
 **Status:** Inventory and gap analysis recorded; end-to-end model/runtime integration remains OPEN.
 
