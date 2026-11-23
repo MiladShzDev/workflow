@@ -1,12 +1,12 @@
-import httpx
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
+
+import httpx
 
 from agent.inference.hugging_face_review import (
     HuggingFaceMetadataReviewService,
     HuggingFaceReviewError,
 )
-
 
 REVISION = "a" * 40
 DIGEST = "b" * 64
