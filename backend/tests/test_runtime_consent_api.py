@@ -69,6 +69,21 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.app.dependency_overrides[require_local_desktop_client] = lambda: None
         self.provider = FakeCandidateProvider()
         self.app.state.runtime_consent_candidate_provider = self.provider
+        from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
+
+        class TestAdapter:
+            runtime_id = "runtime.test"
+            runtime_capabilities = ("test-inference",)
+
+            def supports(self, *, model_format, task):
+                return True
+
+            async def generate(self, **kwargs):
+                return {"status": "completed", "response": "ok"}
+
+        adapters = ManagedRuntimeInferenceAdapterRegistry()
+        adapters.register(TestAdapter())
+        self.app.state.managed_runtime_inference_adapters = adapters
         self.app.state.runtime_install_operations = RuntimeInstallOperationManager()
         self.client = TestClient(self.app)
         self.storage_patch = patch(
@@ -119,12 +134,13 @@ class RuntimeConsentApiTests(unittest.TestCase):
                 "models": [{
                     "model_id": "model.gguf",
                     "path": "/private/model.gguf",
+                    "format": "gguf",
                 }]
             },
         ):
             response = self.client.post(
                 "/api/v1/native-inference/runtime-consent/review",
-                params={"model_id": "model.gguf", "task": "text_generation"},
+                params={"model_id": "model.gguf", "task": "video_generation"},
             )
 
         self.assertEqual(response.status_code, 200)
@@ -135,7 +151,7 @@ class RuntimeConsentApiTests(unittest.TestCase):
         )
         self.provider.inspect_model_compatibility.assert_awaited_once_with(
             "/private/model.gguf",
-            task="text_generation",
+            task="video_generation",
         )
 
     def test_model_specific_review_returns_no_install_cta_for_nonmatching_profile(self):
