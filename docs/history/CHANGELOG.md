@@ -1374,3 +1374,8 @@ Implementation commit range (directly on main): `75d871ba66b7866e482bc4dd965dd0f
 - Dart format check reported that all three target files would change. Since output was suppressed with `--output=none`, no source files were rewritten; formatting remains pending.
 - Flutter analyze printed 56 info-level diagnostics and no warning/error diagnostics in the supplied output; the process exit status was not separately captured.
 - Do not mark Desktop validation fully PASS until formatting is applied and rechecked. Full Runtime E2E remains separate and OPEN.
+
+
+## 2026-11-23 — Validation scope decision
+
+Developer confirmed Dart formatting is not required for this batch. No format-only changes will be made. The format-check differences and 56 Flutter analyzer info-level suggestions are accepted as non-blocking. Backend focused tests (52/52), Backend Ruff, and Desktop service tests (96/96) are developer-reported PASS. Full managed Runtime E2E remains OPEN.

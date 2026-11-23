@@ -2218,3 +2218,8 @@ Two additional Backend guards were committed after the pending-validation entry 
 - `dart format --output=none --set-exit-if-changed ...`: reported all three target Dart files as changed, so the formatting gate is **not yet PASS**. Because `--output=none` was used, this command did not write formatting changes.
 
 **Status:** Backend focused tests (52/52) and Ruff are PASS based on developer-provided outputs. Desktop service tests (96/96) are PASS. Desktop formatting remains pending; analyzer output contains info-level suggestions only, with exit status not explicitly recorded. Full managed Runtime installation/activation/model inference E2E remains OPEN.
+
+
+## 2026-11-23 — Independent Model/Runtime Storage validation disposition
+
+The developer explicitly confirmed that running Dart formatting is not required for this batch. The format check's informational difference is therefore accepted and is not a release gate; no format-only source edits are requested. Flutter analyze's 56 info-level suggestions are also accepted as non-blocking for this focused batch. Evidence remains: Backend focused tests 52/52 PASS (reported earlier), Backend Ruff PASS, Desktop service tests 96/96 PASS. The supplied analyze output showed no warning/error severity diagnostics; process exit status was not explicitly captured. This records acceptance of the scoped validation criteria, not full managed Runtime E2E acceptance.

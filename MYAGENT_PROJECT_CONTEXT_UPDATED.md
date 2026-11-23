@@ -1375,3 +1375,8 @@ Developer-reported focused Backend validation passed **52/52 tests** after the r
 ### Independent Model/Runtime Storage — Desktop partial validation (2026-11-23)
 
 Developer-reported Backend Ruff passed and Desktop service tests passed 96/96. Flutter analyze printed 56 info-level suggestions with no warning/error severity shown; exit status was not explicitly captured. The Dart format check identified all three target files as needing formatting, and `--output=none` meant no changes were written. Desktop formatting is still pending; full managed Runtime E2E is not established.
+
+
+### Validation scope decision (2026-11-23)
+
+Dart formatting is not required for this batch per developer direction; no format-only edits are planned. Flutter analyzer info-level suggestions are accepted as non-blocking. Backend focused tests (52/52), Backend Ruff, and Desktop service tests (96/96) are developer-reported PASS. This does not establish full managed Runtime install/activation/model-inference E2E acceptance.
