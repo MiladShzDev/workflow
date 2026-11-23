@@ -405,8 +405,25 @@ class RuntimeConsentCandidateProvider:
                 compatible_candidates = []
                 for profile in compatibility.compatible_profiles:
                     candidate = candidate_by_profile.get(id(profile))
-                    if candidate is None or not self._candidate_installable(candidate):
+                    if candidate is None:
                         continue
+                    # Compatibility is a model/host capability fact. Missing
+                    # acquisition or probe inputs affect installability, not
+                    # whether the compatible profile is returned to the caller.
+                    installability_reasons = []
+                    closure = getattr(candidate, "dependency_closure", ())
+                    if not bool(getattr(candidate, "review_metadata_complete", False)):
+                        installability_reasons.append(
+                            "SIGNED_CANDIDATE_REVIEW_METADATA_INCOMPLETE"
+                        )
+                    if not closure:
+                        installability_reasons.append("DEPENDENCY_CLOSURE_UNAVAILABLE")
+                    elif any(
+                        getattr(package, "probe_policy", None) is None
+                        for package in closure
+                    ):
+                        installability_reasons.append("SIGNED_PROBE_POLICY_MISSING")
+                    installable = not installability_reasons
                     compatible_candidates.append({
                         "runtime_id": candidate.runtime_id,
                         "version": candidate.version,
@@ -414,7 +431,12 @@ class RuntimeConsentCandidateProvider:
                         "manifest_sequence": candidate.manifest_sequence,
                         "manifest_sha256": candidate.manifest_sha256,
                         "candidate_fingerprint": candidate.candidate_fingerprint,
-                        "installable": True,
+                        "compatible": True,
+                        "installable": installable,
+                        "installability_reason_codes": installability_reasons,
+                        "installed": False,
+                        "active": False,
+                        "ready": False,
                     })
                 return {
                     "model": {
@@ -427,7 +449,9 @@ class RuntimeConsentCandidateProvider:
                     "compatibility": compatibility.status.value,
                     "reason_code": compatibility.reason_code,
                     "candidates": compatible_candidates,
-                    "installable": bool(compatible_candidates),
+                    "installable": any(
+                        candidate["installable"] for candidate in compatible_candidates
+                    ),
                     "manifest_sequence": resolution.manifest_sequence,
                     "manifest_sha256": resolution.manifest_sha256,
                 }
