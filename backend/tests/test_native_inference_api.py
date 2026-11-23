@@ -116,6 +116,33 @@ class NativeInferenceStatusTests(unittest.TestCase):
             task="video_generation",
         )
 
+    def test_model_compatibility_rejects_task_that_conflicts_with_pinned_metadata(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        provider = SimpleNamespace(inspect_model_compatibility=AsyncMock())
+        app.state.runtime_consent_candidate_provider = provider
+        with patch(
+            "api.native_inference.list_managed_gguf_models",
+            new_callable=AsyncMock,
+            return_value={"models": [{
+                "model_id": "org/image-model@" + "c" * 40,
+                "path": "/private/models/model.safetensors",
+                "task": "text-to-image",
+                "model_metadata": {"pipeline_tag": "text-to-image"},
+            }]},
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/models/runtime-compatibility",
+                json={
+                    "model_id": "org/image-model@" + "c" * 40,
+                    "task": "text_generation",
+                },
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "MODEL_TASK_SOURCE_MISMATCH")
+        provider.inspect_model_compatibility.assert_not_awaited()
+
     def test_model_compatibility_rejects_client_supplied_paths(self):
         app = FastAPI()
         app.include_router(router)
@@ -202,6 +229,46 @@ class NativeInferenceStatusTests(unittest.TestCase):
         self.assertEqual(response.json()["runtime_source"], "managed")
         self.assertEqual(response.json()["runtime_version"], "1.2.3")
         generate.assert_awaited_once()
+
+    def test_managed_model_generation_rejects_task_override_of_pinned_metadata(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        target = SimpleNamespace(
+            os_name="darwin", architecture="arm64", backend="metal", abi="macos-arm64"
+        )
+        record = SimpleNamespace(
+            runtime_id="llama.cpp-cli", version="1.2.3", target=target,
+            candidate_fingerprint="a" * 64,
+        )
+        app.state.runtime_activation_recovery_status = "active"
+        app.state.runtime_activation_controller = SimpleNamespace(
+            active_runtime=lambda: (record, Path("/managed/runtime/bin/llama-cli")),
+        )
+        app.state.runtime_consent_candidate_provider = SimpleNamespace(
+            inspect_model_compatibility=AsyncMock(),
+        )
+        with patch(
+            "api.native_inference.list_managed_gguf_models",
+            new_callable=AsyncMock,
+            return_value={"models": [{
+                "model_id": "org/image-model@" + "d" * 40,
+                "path": "/managed/models/model.safetensors",
+                "format": "safetensors",
+                "model_metadata": {"pipeline_tag": "text-to-image"},
+            }]},
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/models/generate-managed",
+                json={
+                    "model_id": "org/image-model@" + "d" * 40,
+                    "prompt": "generate",
+                    "task": "text_generation",
+                },
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "MODEL_TASK_SOURCE_MISMATCH")
+        app.state.runtime_consent_candidate_provider.inspect_model_compatibility.assert_not_awaited()
 
     def test_managed_gguf_generation_rejects_incompatible_active_runtime(self):
         app = FastAPI()
