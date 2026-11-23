@@ -1065,7 +1065,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           final modelMetadata = review['model_metadata'];
           final pipelineTag = modelMetadata is Map ? modelMetadata['pipeline_tag'] : null;
           _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
-              ? pipelineTag.trim().toLowerCase().replaceAll('-', '_')
+              ? pipelineTag.trim().toLowerCase()
               : null;
           _runtimeTaskController.text = _runtimeHandoffTask ?? '';
           _runtimeCompatibility = null;
@@ -2007,7 +2007,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     setState(() {
       _runtimeHandoffModelId = modelId;
       _runtimeHandoffTask = task is String && task.trim().isNotEmpty
-          ? task.trim().toLowerCase().replaceAll('-', '_')
+          ? task.trim().toLowerCase()
           : null;
       _runtimeTaskController.text = _runtimeHandoffTask ?? '';
       _runtimeCompatibility = null;
@@ -3508,7 +3508,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     final task = selected?['task'] ??
                         (metadata is Map ? metadata['pipeline_tag'] : null);
                     _runtimeHandoffTask = task is String && task.trim().isNotEmpty
-                        ? task.trim().toLowerCase().replaceAll('-', '_')
+                        ? task.trim().toLowerCase()
                         : null;
                     _runtimeTaskController.text = _runtimeHandoffTask ?? '';
                     _runtimeCompatibility = null;
@@ -3526,7 +3526,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     border: OutlineInputBorder(),
                   ),
                   onChanged: (value) {
-                    final normalized = value.trim().toLowerCase().replaceAll('-', '_');
+                    final normalized = value.trim().toLowerCase();
                     setState(() {
                       _runtimeHandoffTask = RegExp(r'^[a-z][a-z0-9._-]{0,127}
                               .hasMatch(normalized)
@@ -4309,7 +4309,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffModelId = handoffModelId;
           final pipelineTag = detail['pipeline_tag'];
           _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
-              ? pipelineTag.trim().toLowerCase().replaceAll('-', '_')
+              ? pipelineTag.trim().toLowerCase()
               : null;
           _runtimeTaskController.text = _runtimeHandoffTask ?? '';
           _runtimeCompatibility = null;
@@ -5345,7 +5345,7 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
           _runtimeHandoffModelId = handoffModelId;
           final pipelineTag = detail['pipeline_tag'];
           _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
-              ? pipelineTag.trim().toLowerCase().replaceAll('-', '_')
+              ? pipelineTag.trim().toLowerCase()
               : null;
           _runtimeTaskController.text = _runtimeHandoffTask ?? '';
           _runtimeCompatibility = null;
