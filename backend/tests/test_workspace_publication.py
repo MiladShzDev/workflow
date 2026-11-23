@@ -20,7 +20,7 @@ class WorkspacePublicationTests(unittest.TestCase):
 
             result = filesystem.publish_text("nested/result.txt", "سلام")
 
-            expected = "سلام".encode("utf-8")
+            expected = "سلام".encode()
             self.assertEqual((root / "nested" / "result.txt").read_bytes(), expected)
             self.assertEqual(result["size"], len(expected))
             self.assertEqual(result["sha256"], hashlib.sha256(expected).hexdigest())

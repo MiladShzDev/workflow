@@ -1,13 +1,17 @@
 import os
 import tempfile
 import unittest
-from unittest.mock import patch
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, UTC
 from pathlib import Path
+from unittest.mock import patch
 
 from agent.computer_use.session_domain import build_task_postcondition_manifest
-from agent.computer_use.task_completion_evidence_store import TaskCompletionEvidenceStore
-from agent.computer_use.task_postcondition_evidence_capture import TaskPostconditionEvidenceCapture
+from agent.computer_use.task_completion_evidence_store import (
+    TaskCompletionEvidenceStore,
+)
+from agent.computer_use.task_postcondition_evidence_capture import (
+    TaskPostconditionEvidenceCapture,
+)
 from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
 
 
@@ -28,7 +32,7 @@ class FakeTaskObservationAdapter:
             "observed": self.observed,
             "pid": 321,
             "process_instance_id": "321:1793872800000",
-            "observed_at": datetime.now(timezone.utc).isoformat(),
+            "observed_at": datetime.now(UTC).isoformat(),
             "source_adapter_id": "macos.accessibility",
             "capability_id": "ui.accessibility",
             "capability_operation": "verify_application_state",

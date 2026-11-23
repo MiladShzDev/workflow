@@ -2,11 +2,11 @@ import base64
 import hashlib
 import json
 import os
-from pathlib import Path
 import tempfile
 import unittest
 from argparse import Namespace
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, UTC
+from pathlib import Path
 from unittest.mock import patch
 
 from cryptography.hazmat.primitives import serialization
@@ -35,7 +35,7 @@ class VerifyRuntimeReleaseTests(unittest.TestCase):
         )
         self.key = base64.urlsafe_b64encode(seed).decode("ascii").rstrip("=")
         self.env = {"MYAGENT_RUNTIME_MANIFEST_SIGNING_KEY": self.key}
-        now = datetime.now(timezone.utc).replace(microsecond=0)
+        now = datetime.now(UTC).replace(microsecond=0)
         manifest = {
             "schema_version": 2,
             "manifest_sequence": 1,

@@ -3,11 +3,13 @@ import hashlib
 import json
 import tempfile
 import unittest
-from datetime import datetime, timezone, tzinfo
+from datetime import datetime, tzinfo, UTC
 from pathlib import Path
 
 from agent.computer_use.session_domain import build_task_postcondition_manifest
-from agent.computer_use.task_completion_evidence_store import TaskCompletionEvidenceStore
+from agent.computer_use.task_completion_evidence_store import (
+    TaskCompletionEvidenceStore,
+)
 from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
 
 
@@ -15,7 +17,7 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.store = TaskCompletionEvidenceStore(Path(self.temp.name))
-        self.now = datetime(2026, 11, 14, 10, 0, 20, tzinfo=timezone.utc)
+        self.now = datetime(2026, 11, 14, 10, 0, 20, tzinfo=UTC)
         self.task = "Open the editor and focus it"
         self.manifest = build_task_postcondition_manifest(
             self.task,

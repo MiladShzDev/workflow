@@ -7,25 +7,33 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from agent.core.request_state import RequestStateManager
 from agent.domain.intelligence import IntelligenceDecisionKind
 from agent.domain.models import Mission, MissionStatus, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
-from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
+from agent.domain.project_execution_model import (
+    ProjectBatch,
+    ProjectExecutionModel,
+    ProjectPhase,
+)
 from agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
     ProjectExecutionVerificationStatus,
     ProjectTaskExecutionState,
 )
-from agent.providers.registry import ProviderRegistry
 from agent.process_manager import ProcessManager
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
-from agent.runtime.application_intent_integration import ApplicationIntentIntegrationResult
-from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.providers.registry import ProviderRegistry
+from agent.runtime.application_intent_integration import (
+    ApplicationIntentIntegrationResult,
+)
+from agent.runtime.project_execution_application import (
+    ProjectExecutionApplicationBoundary,
+)
+from agent.storage.request_store import RequestStore
 from agent.task_runner import TaskRunner
 from agent.workspace import WorkspaceManager
-from agent.core.request_state import RequestStateManager
-from agent.storage.request_store import RequestStore
 
 
 class _FakeIntentIntegration:

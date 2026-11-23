@@ -6,8 +6,8 @@ from agent.domain.task_graph import TaskGraph
 from agent.domain.task_scheduler import (
     DeterministicTaskScheduler,
     TaskExecutionOutcome,
-    TaskScheduleStatus,
     TaskScheduler,
+    TaskScheduleStatus,
 )
 
 

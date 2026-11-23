@@ -1,5 +1,6 @@
 import unittest
 
+from agent.domain.models import Task
 from agent.domain.diagnosis import DiagnosisExecutionStatus, DiagnosisEngine
 from agent.domain.recovery import (
     RecoveryBudgetConsumption,
@@ -19,8 +20,6 @@ from agent.domain.verification_diagnosis_recovery_loop import (
     VerificationDiagnosisRecoveryLoop,
     VerificationRecoveryLoopStatus,
 )
-from agent.domain.models import Task
-
 
 class VerificationDiagnosisRecoveryLoopTests(unittest.TestCase):
     def setUp(self):
