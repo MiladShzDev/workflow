@@ -16,6 +16,7 @@ from agent.inference.runtime_activation_startup import (
 )
 from agent.inference.runtime_bootstrap import build_runtime_registry
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
+from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
 from agent.inference.runtime_packages import PlatformTarget
 from api.chat_assets import router as chat_assets_router
 from api.computer_use_approvals import approval_store
@@ -130,6 +131,11 @@ app.state.runtime_activation_lifecycle_started = False
 app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
     app_version=os.environ.get("MYAGENT_APP_VERSION"),
     capabilities=("gguf-inference",),
+)
+# Format inspectors are trusted application code and inspect inert metadata only.
+# Runtime support is still decided exclusively by the verified signed catalog.
+app.state.runtime_consent_candidate_provider.register_model_format_inspector(
+    SafeTensorsModelFormatInspector()
 )
 
 
