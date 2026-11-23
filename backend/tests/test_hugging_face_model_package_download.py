@@ -172,6 +172,58 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
             self.assertEqual(marker["package_type"], "mlx_image")
             self.assertEqual(marker["files"][0]["sha256"], digest)
 
+    def test_generic_model_package_persists_source_task_metadata(self):
+        import json
+        import httpx
+
+        payload = b"opaque-weight-bytes"
+        digest = hashlib.sha256(payload).hexdigest()
+        metadata = {
+            "pipeline_tag": "video_generation",
+            "architectures": ["VideoTransformerV2"],
+            "model_type": "video_transformer",
+            "library_name": "transformers",
+            "tags": ["video-generation"],
+            "metadata_source": "hugging_face_pinned_revision",
+        }
+
+        async def handler(request):
+            return httpx.Response(200, content=payload, request=request)
+
+        async def run(root):
+            downloader = HuggingFaceModelPackageDownloader(
+                transport=httpx.MockTransport(handler)
+            )
+            return await downloader.download(
+                repo_id="org/video-model",
+                revision="9" * 40,
+                files=[{
+                    "filename": "model.safetensors",
+                    "sha256": digest,
+                    "size_bytes": len(payload),
+                }],
+                model_store_root=root,
+                consent_granted=True,
+                package_type="model_package",
+                model_metadata=metadata,
+            )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            result = asyncio.run(run(Path(temporary)))
+            self.assertEqual(result["package_type"], "model_package")
+            marker = json.loads(
+                (Path(result["model_directory"]) / ".myagent-package-complete.json")
+                .read_text("utf-8")
+            )
+            self.assertEqual(marker["model_metadata"]["pipeline_tag"], "video_generation")
+            self.assertEqual(marker["model_metadata"]["architectures"], ["VideoTransformerV2"])
+
+    def test_rejects_invalid_model_task_metadata(self):
+        from agent.inference.model_package_downloader import _validate_model_metadata
+
+        with self.assertRaisesRegex(ModelPackageDownloadError, "invalid_model_metadata"):
+            _validate_model_metadata({"pipeline_tag": "Video Generation"})
+
     def test_rejects_unknown_package_type(self):
         with tempfile.TemporaryDirectory() as temporary:
             downloader = HuggingFaceModelPackageDownloader()
