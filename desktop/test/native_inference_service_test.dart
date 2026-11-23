@@ -197,6 +197,9 @@ void main() {
             {'runtime_id': 'runtime.test', 'version': '1.2.3', 'installable': true},
           ],
           'installable': true,
+          'inference_adapter_available': true,
+          'model_ready': false,
+          'readiness': 'runtime_installation_or_activation_required',
         }), 200);
       });
       final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
