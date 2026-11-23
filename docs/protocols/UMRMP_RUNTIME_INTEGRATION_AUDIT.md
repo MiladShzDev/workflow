@@ -109,3 +109,23 @@ The following implementation slices are now committed on `main`; no local valida
 **Regression source added:** installer ownership-marker recovery/no-op tests, active-runtime resolution test, managed inference compatibility/recovery tests, and lifespan isolation for startup cleanup. These tests have not yet been executed.
 
 **Remaining Batch 08 scope:** MLX-Gen image generation still has its own dedicated activation/provider lifecycle and is not installed/updated through the signed UMRMP catalog. No distributable Video Runtime identity or artifact exists in the current source baseline; video lifecycle integration cannot be truthfully completed by inventing one. Safetensors/ONNX inspectors and additional managed runtime package definitions also remain open. No image/video end-to-end acceptance is claimed. The new managed generation route is source integration only and does not resolve ADR-104 Darwin process-memory isolation or ADR-105 Windows-native Job Object acceptance; it must not be treated as production security readiness.
+
+## 9. 2026-11-23 — Open-world model discovery correction (SOURCE IMPLEMENTATION PARTIAL; VALIDATION PENDING)
+
+The product requirement is not to preselect a fixed set of model specialties or inference engines. Users may download models across specialties; UMRMP must discover the requirements of each downloaded model and resolve those requirements against trusted Runtime declarations.
+
+Source changes now:
+- Use validated open identifiers for model task and format values; the former built-in task/format sets are no longer the signed model-compatibility allowlist.
+- Provide a trusted, injected ModelFormatInspector extension point. The Runtime consent provider can register application-owned adapters; this is not an HTTP-controlled or model-metadata-controlled registration path.
+- Remove the fixed task allowlist from the model compatibility API and Desktop service.
+- Permit signed Runtime Manifest v2 compatibility declarations to advertise new format/task identifiers, while retaining identifier grammar, bounds and required-capability consistency checks.
+- Add regression source for an injected non-GGUF format adapter and a new task/capability declaration.
+
+Important boundaries:
+- Extension identifiers and suffix recognition do not implement a parser. No Safetensors, ONNX, Diffusers, video or other concrete format adapter is registered by this source slice.
+- The managed model inventory and compatibility endpoint still contain GGUF-oriented assumptions. The download-completion-to-readiness lifecycle and model-specific Runtime Management UI handoff are not yet end-to-end.
+- No Runtime can be recommended as installable unless a matching package appears in the freshly verified signed catalog and satisfies existing provenance, dependency and signed probe-policy gates.
+- Unknown or incomplete requirements remain unsupported/incomplete; no engine is inferred from model name, filename or specialty.
+- Bundled, managed and external-daemon Runtime trust/lifecycle paths remain distinct.
+
+**Status:** Architecture decision recorded in ADR-107 and normative protocol amendment. Source implementation is partial and validation is pending. Batch 08 remains OPEN; do not claim arbitrary-model support or model-to-inference acceptance.
