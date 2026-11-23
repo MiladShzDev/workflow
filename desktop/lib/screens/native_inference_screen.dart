@@ -30,6 +30,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   List<Map<String, dynamic>> _runtimeConsentCandidates = const [];
   String? _runtimeConsentError;
   String? _runtimeConsentMessage;
+  bool _managedInferenceBusy = false;
+  String? _managedInferenceResult;
+  String? _managedInferenceError;
   String? _runtimeGuidanceMessage;
   final List<Map<String, dynamic>> _installedRuntimeCandidates = [];
   Map<String, dynamic>? _runtimeActivationStatus;
@@ -382,12 +385,43 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  Future<void> _runManagedModelInference() async {
+    final modelId = _runtimeHandoffModelId;
+    final task = _runtimeHandoffTask;
+    final prompt = _promptController.text.trim();
+    if (_managedInferenceBusy) return;
+    if (modelId == null || task == null || prompt.isEmpty) {
+      setState(() => _managedInferenceError =
+          'Select a downloaded model, verify its task identifier and enter a prompt.');
+      return;
+    }
+    setState(() {
+      _managedInferenceBusy = true;
+      _managedInferenceError = null;
+      _managedInferenceResult = null;
+    });
+    try {
+      final result = await NativeInferenceService.generateManagedModel(
+        modelId: modelId,
+        task: task,
+        prompt: prompt,
+      );
+      if (!mounted || _runtimeHandoffModelId != modelId) return;
+      setState(() => _managedInferenceResult = result['response'] as String);
+      await _refreshRuntimeActivationStatus();
+    } catch (exception) {
+      if (mounted) setState(() => _managedInferenceError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _managedInferenceBusy = false);
+    }
+  }
+
   Future<void> _reviewRuntimeCandidates() async {
     if (_reviewingRuntimeCandidates) return;
     final modelId = _runtimeHandoffModelId;
     final task = _runtimeHandoffTask;
     if (modelId == null || task == null) {
-      setState(() => _runtimeConsentError = 'Select a downloaded GGUF model and its task before reviewing installable Runtime candidates.');
+      setState(() => _runtimeConsentError = 'Select a downloaded model and its task before reviewing installable Runtime candidates.');
       return;
     }
     if (_runtimeCompatibility?['installable'] != true) {
@@ -3479,6 +3513,34 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       fontSize: 12,
                     ),
                   ),
+                ],
+                if (_runtimeHandoffModelId != null && _runtimeHandoffTask != null) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _promptController,
+                    minLines: 2,
+                    maxLines: 4,
+                    decoration: const InputDecoration(
+                      labelText: 'Inference test prompt',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    key: const ValueKey('runtime-management-run-model'),
+                    onPressed: _managedInferenceBusy ||
+                            _runtimeActivationStatus?['active_runtime'] is! Map
+                        ? null
+                        : _runManagedModelInference,
+                    icon: _managedInferenceBusy
+                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.play_arrow_rounded, size: 18),
+                    label: const Text('Run with active managed Runtime'),
+                  ),
+                  if (_managedInferenceError != null)
+                    Text(_managedInferenceError!, style: const TextStyle(color: MyAgentTokens.danger)),
+                  if (_managedInferenceResult != null)
+                    SelectableText(_managedInferenceResult!),
                 ],
                 OutlinedButton.icon(
                   key: const ValueKey('runtime-management-check-compatibility'),
