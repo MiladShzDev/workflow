@@ -7,6 +7,8 @@ from agent.inference.inspector import ModelInspector
 from agent.inference.model_runtime_compatibility import (
     CapabilityRequirement,
     CompatibilityStatus,
+    ModelCapabilityRequirements,
+    ModelRuntimeInspection,
     ModelRuntimeCompatibilityError,
     ModelRuntimeInspector,
     ModelTask,
@@ -75,6 +77,48 @@ class ModelRuntimeCompatibilityTests(unittest.TestCase):
             {item.capability_id for item in result.requirements.capabilities},
             {"model.format.gguf", "model.task.text_generation"},
         )
+
+    def test_accepts_an_extensible_task_identifier_without_a_central_allowlist(self):
+        result = self._model(task="video_generation")
+        self.assertTrue(result.requirements_complete)
+        self.assertEqual(result.requirements.task.value, "video_generation")
+
+    def test_uses_injected_format_inspector_for_a_new_format(self):
+        model_path = self.root / "model.custommodel"
+        model_path.write_bytes(b"opaque model package")
+
+        class CustomFormatInspector:
+            format_id = "custommodel"
+
+            def inspect(self, path, inspection, *, task):
+                if task is None:
+                    return ModelRuntimeInspection(
+                        inspection, None, None, None, "MODEL_TASK_UNDECLARED"
+                    )
+                return ModelRuntimeInspection(
+                    inspection,
+                    "custom_arch",
+                    ModelCapabilityRequirements(
+                        model_format=ModelFormat("custommodel"),
+                        architecture="custom_arch",
+                        task=task,
+                        capabilities=(
+                            CapabilityRequirement("model.format.custommodel"),
+                            CapabilityRequirement(f"model.task.{task.value}"),
+                        ),
+                    ),
+                    None,
+                    "MODEL_REQUIREMENTS_RESOLVED",
+                )
+
+        inspector = ModelRuntimeInspector(
+            ModelInspector([self.root]),
+            format_inspectors=(CustomFormatInspector(),),
+        )
+        result = inspector.inspect(str(model_path), task="video_generation")
+        self.assertTrue(result.requirements_complete)
+        self.assertEqual(result.requirements.model_format.value, "custommodel")
+        self.assertEqual(result.requirements.task.value, "video_generation")
 
     def test_task_is_never_guessed_from_model_architecture(self):
         result = self._model(task=None)
