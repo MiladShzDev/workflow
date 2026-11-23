@@ -1,3 +1,13 @@
+## 2026-11-23 — Discovery Runtime second local validation (FORMAT PASS; WIDGET TESTS FAIL; TEST-HARNESS FIX COMMITTED; RERUN PENDING)
+
+- Developer-reported formatter write pass: all four targeted Dart files were formatted. A subsequent `dart format --output=none --set-exit-if-changed` reported **0 changed files**.
+- The focused Flutter test command still **FAILED**: the three Discovery Runtime widget tests report a 40 px vertical overflow at the root `Column` in `discovery_runtime_section.dart` line 211. The test harness constrained the section to the Scaffold's finite body height, unlike production where the section is inside the page's `SingleChildScrollView`.
+- Corrective test commit `b601bf4cf222972f05e75f69b25205139a60db14` wraps the test subject in `SingleChildScrollView`, matching the production scroll layout and removing the artificial fixed-height test constraint. This is a test-fixture correction; it is not yet validated.
+- Targeted `flutter analyze`: **0 errors, 0 warnings, 14 info-level lints** in `native_inference_screen.dart`, including style lints and one deprecated `DropdownButtonFormField.value` use. No analyzer failure was reported.
+- Required next evidence: rerun the three focused test files and targeted analyzer after pulling this commit. Confirm no RenderFlex exceptions and all tests pass. Manual visual review and explicit UI approval remain pending; Batches 09–13 remain blocked.
+
+---
+
 ## 2026-11-23 — Discovery Runtime preview validation (DEVELOPER-REPORTED FAILURE; FIX COMMITTED; RERUN PENDING)
 
 - Developer ran the focused Flutter command covering `discovery_runtime_section_test.dart`, `native_inference_tuning_settings_test.dart` and `native_inference_service_test.dart`. Existing tests reached 101 passes, but all three Discovery Runtime candidate-card tests failed on Flutter layout assertions: the candidate-card `Column` overflowed vertically by 21 px in two cases and 7 px in another. The combined test command therefore **FAILED**.
