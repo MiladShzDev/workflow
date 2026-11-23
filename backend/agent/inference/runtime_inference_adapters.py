@@ -10,6 +10,7 @@ class ManagedRuntimeInferenceAdapter(Protocol):
     """Trusted adapter for one runtime identity and its model execution contract."""
 
     runtime_id: str
+    runtime_capabilities: tuple[str, ...]
 
     def supports(self, *, model_format: str, task: str) -> bool: ...
 
@@ -36,10 +37,24 @@ class ManagedRuntimeInferenceAdapterRegistry:
             or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,127}", runtime_id)
             or not callable(getattr(adapter, "supports", None))
             or not callable(getattr(adapter, "generate", None))
+            or not isinstance(getattr(adapter, "runtime_capabilities", None), tuple)
+            or any(
+                not isinstance(value, str)
+                or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", value)
+                for value in getattr(adapter, "runtime_capabilities", ())
+            )
             or runtime_id in self._adapters
         ):
             raise ValueError("managed_runtime_inference_adapter_invalid_or_duplicate")
         self._adapters[runtime_id] = adapter
+
+    @property
+    def runtime_capabilities(self) -> tuple[str, ...]:
+        return tuple(sorted({
+            capability
+            for adapter in self._adapters.values()
+            for capability in getattr(adapter, "runtime_capabilities", ())
+        }))
 
     def resolve(
         self,
@@ -58,6 +73,7 @@ class GGUFManagedRuntimeInferenceAdapter:
     """Managed llama.cpp adapter for GGUF text generation."""
 
     runtime_id = "llama.cpp-cli"
+    runtime_capabilities = ("gguf-inference",)
 
     def supports(self, *, model_format: str, task: str) -> bool:
         return model_format == "gguf" and task == "text_generation"
