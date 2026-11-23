@@ -3227,7 +3227,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         onCheckCompatibility: _checkRuntimeCompatibility,
         onInstall: _reviewRuntimeCandidates,
       ),
-      const BundledInferenceEnginesSection(),
+      BundledInferenceEnginesSection(
+        installedRuntimes: List<Map<String, dynamic>>.unmodifiable(
+          _installedRuntimeCandidates,
+        ),
+        activeRuntime: _runtimeActivationStatus?['active_runtime'] is Map
+            ? Map<String, dynamic>.from(
+                _runtimeActivationStatus!['active_runtime'] as Map,
+              )
+            : null,
+      ),
       const Divider(height: 28),
       Row(
         children: [
