@@ -8,6 +8,8 @@ Source commits:
 - `2898fe7d4862d981493f83692f6374d6d133f1c6` — remove model/task selector and retain Downloaded Models handoff.
 - `89a512a4a11d07d79ddcb5bb63de9733961e1ceb` — add Discovery Runtime empty state and navigation action.
 - `1cddfc8d6885eaad55ea2fab9f1227cd8e6ae755` — add empty-state widget regression.
+- `2856118ffc6edf7d5d39ad90c6494161ec68549c` — preserve local-import handoff and automatically check compatibility when trusted task metadata exists.
+- `4214b2313606ce32e197d580762ca8d525527739` — cover missing task metadata and keep compatibility discovery disabled without it.
 
 **Validation:** no local Dart formatting, Flutter tests, analyzer or manual UI verification has been run for these commits. Previous local test results predate this revision and do not validate it. Developer-local validation and visual review are pending; Batches 09–13 remain blocked pending explicit UI approval.
 
@@ -210,6 +212,9 @@ The developer requested removal of the standalone **Select a model** card from S
 - Installation progress and all install/activation state remain backed by existing operation and inventory data; no optimistic success or trust bypass is allowed.
 
 Source commits: `2898fe7d4862d981493f83692f6374d6d133f1c6`, `89a512a4a11d07d79ddcb5bb63de9733961e1ceb`, `1cddfc8d6885eaad55ea2fab9f1227cd8e6ae755`.
+
+
+Local-import handoff is also preserved: when exactly one imported model is identified, its model identity is carried into Discovery Runtime and compatibility is checked automatically only when the imported metadata contains a task.
 
 **Gate remains open:** local formatter, focused Flutter tests, targeted analyzer and manual UI review are pending. Do not start Batch 09–13 until the developer explicitly approves the revised UI.
 
