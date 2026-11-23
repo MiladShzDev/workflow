@@ -6810,3 +6810,8 @@ Implemented on main:
 **Not accepted yet:** no local Backend/Flutter validation was executed in this environment. The checked-in macOS runtime acquisition config remains {} and no real signed manifest/profile/artifact/replay checkpoint was supplied; actual Runtime download/install therefore remains fail-closed. The inspector remains GGUF-only; Safetensors/ONNX, Ollama/MLX lifecycle adapters, video runtime and inference dispatch remain open. Batch 07/08 is SOURCE IMPLEMENTED / VALIDATION PENDING, not accepted.
 
 Contracts and runbook: docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md, docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md, docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md, docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md, docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md, docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md.
+
+
+## 2026-11-23 — Latest focused Backend lint evidence
+
+The developer reran the exact 14-file UMRMP Batch 07/08 Ruff command from `backend/` after the import/spacing correction. Reported output: **`All checks passed!`**. This is a focused Ruff-only result; it does not establish pytest, compileall, Desktop validation, signed Runtime acquisition, activation/rollback, restart recovery or inference acceptance. Batch 06 remains OPEN and Batch 07/08 remains source-implemented pending its broader validation matrix. See `docs/history/VALIDATION_LOG.md`.
