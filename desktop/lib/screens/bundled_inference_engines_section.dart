@@ -221,10 +221,20 @@ class _BundledInferenceEnginesSectionState
   }
 
   Widget _installedRuntimeCard(Map<String, dynamic> engine) {
-    final runtimeId = engine['runtime_id']?.toString() ?? 'Unknown runtime';
-    final version = engine['version']?.toString() ?? 'Version unavailable';
-    final isActive = widget.activeRuntime?['runtime_id'] == engine['runtime_id'] &&
-        widget.activeRuntime?['version'] == engine['version'];
+    final runtimeIdValue = engine['runtime_id'];
+    final versionValue = engine['version'];
+    final runtimeId = runtimeIdValue is String && runtimeIdValue.isNotEmpty
+        ? runtimeIdValue
+        : 'Unknown runtime';
+    final version = versionValue is String && versionValue.isNotEmpty
+        ? versionValue
+        : 'Version unavailable';
+    final isActive = runtimeIdValue is String &&
+        runtimeIdValue.isNotEmpty &&
+        versionValue is String &&
+        versionValue.isNotEmpty &&
+        widget.activeRuntime?['runtime_id'] == runtimeIdValue &&
+        widget.activeRuntime?['version'] == versionValue;
     final target = engine['target'] is List
         ? (engine['target'] as List).whereType<String>().join(' · ')
         : engine['target']?.toString() ?? 'Target not reported';
