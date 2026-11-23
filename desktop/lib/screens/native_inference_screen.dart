@@ -1797,11 +1797,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                   ),
                                 ),
                               ),
-                              IconTheme(
-                                data: const IconThemeData(color: MyAgentTokens.textPrimary),
-                                child: DefaultTextStyle(
-                                  style: const TextStyle(color: MyAgentTokens.textPrimary, fontSize: 11),
-                                  child: actionBuilder(model),
+                              Flexible(
+                                fit: FlexFit.loose,
+                                child: IconTheme(
+                                  data: const IconThemeData(color: MyAgentTokens.textPrimary),
+                                  child: DefaultTextStyle(
+                                    style: const TextStyle(color: MyAgentTokens.textPrimary, fontSize: 11),
+                                    child: actionBuilder(model),
+                                  ),
                                 ),
                               ),
                             ],
@@ -2135,15 +2138,23 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 runSpacing: 4,
                 alignment: WrapAlignment.end,
                 children: [
-                  OutlinedButton.icon(
+                  TextButton.icon(
                     key: ValueKey<String>(
                       'install-inference-engine-$modelId',
                     ),
                     onPressed: modelId.isEmpty
                         ? null
                         : () => _openModelRuntimeDiscovery(model),
-                    icon: const Icon(Icons.download_rounded, size: 14),
-                    label: const Text('Install inference engine'),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const Icon(Icons.download_rounded, size: 13),
+                    label: const Text('Install'),
                   ),
                   if (path is String && path.isNotEmpty)
                     TextButton.icon(
