@@ -846,6 +846,7 @@ async def list_managed_local_model_packages():
             raise ManagedInferenceStorageError("unsafe_model_store_root")
         if not storage.model_root.exists() or not storage.model_root.is_dir():
             return {
+                "schema_version": 2,
                 "source_kind": "managed_local_packages",
                 "packages": [],
                 "folders": [],
@@ -919,6 +920,14 @@ async def list_managed_local_model_packages():
                     "display_name": marker.get("display_name", package_dir.name),
                     "format": marker.get("format", "local package"),
                     "artifact_type": "local_package",
+                    "discovery_status": "verified_package_manifest",
+                    "inspection": {
+                        "status": "not_inspected",
+                        "reason_code": "PACKAGE_FORMAT_INSPECTION_NOT_RUN",
+                        "format": marker.get("format", "unknown"),
+                        "architecture": None,
+                        "task": marker.get("task"),
+                    },
                     "runtime_verified": False,
                     "generation_enabled": False,
                 })
@@ -943,6 +952,15 @@ async def list_managed_local_model_packages():
                 folder, topdown=True, followlinks=False
             ):
                 current_path = Path(current_dir)
+                try:
+                    relative_depth = len(current_path.relative_to(folder).parts)
+                except ValueError:
+                    inventory_complete = False
+                    break
+                if relative_depth >= 32:
+                    directory_names.clear()
+                    inventory_complete = False
+                    break
                 directory_names[:] = sorted(
                     name for name in directory_names
                     if not (current_path / name).is_symlink()
@@ -958,7 +976,7 @@ async def list_managed_local_model_packages():
                         continue
                     file_count += 1
                     total_size_bytes += info.st_size
-                    if file_count >= 20_000:
+                    if file_count >= 20_000 or total_size_bytes > 2 * 1024**4:
                         inventory_complete = False
                         break
                 if not inventory_complete:
@@ -980,6 +998,14 @@ async def list_managed_local_model_packages():
                 "artifact_type": "local_folder",
                 "source_kind": "managed_model_folder",
                 "status": "discovered_unverified",
+                "discovery_status": "detected_unverified",
+                "inspection": {
+                    "status": "not_inspected",
+                    "reason_code": "PACKAGE_FORMAT_INSPECTION_NOT_RUN",
+                    "format": "unknown",
+                    "architecture": None,
+                    "task": None,
+                },
                 "file_count": file_count,
                 "total_size_bytes": total_size_bytes,
                 "inventory_complete": inventory_complete,
@@ -992,6 +1018,7 @@ async def list_managed_local_model_packages():
 
         annotate_managed_models([*packages, *folders])
         return {
+            "schema_version": 2,
             "source_kind": "managed_local_packages",
             "packages": packages,
             "folders": folders,

@@ -1156,6 +1156,57 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             self.assertEqual([item['filename'] for item in payload['projectors']], ['mmproj-sidecar.gguf'])
             self.assertFalse(payload['generation_enabled'])
 
+    def test_local_package_inventory_exposes_bounded_package_and_folder_states(self):
+        import json
+        import os
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            models = root / "models"
+            models.mkdir()
+            loose = models / "loose-model"
+            loose.mkdir()
+            (loose / "config.json").write_text('{"architectures":["LlamaForCausalLM"]}')
+            package = models / "local-packages" / "verified-package"
+            payload = package / "contents"
+            payload.mkdir(parents=True)
+            artifact = payload / "weights.safetensors"
+            artifact.write_bytes(b"weights")
+            marker = {
+                "schema_version": 1,
+                "source_kind": "local_package",
+                "status": "imported_digest_verified",
+                "package_id": "verified-package",
+                "generation_enabled": False,
+                "format": "safetensors",
+                "files": [{
+                    "path": "weights.safetensors",
+                    "size_bytes": artifact.stat().st_size,
+                }],
+                "file_count": 1,
+            }
+            (package / ".myagent-local-package.json").write_text(json.dumps(marker))
+            app = FastAPI()
+            app.include_router(router)
+            with patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}, clear=True):
+                response = TestClient(app).get(
+                    "/api/v1/native-inference/models/local-packages"
+                )
+
+            self.assertEqual(response.status_code, 200, response.text)
+            body = response.json()
+            self.assertEqual(body["schema_version"], 2)
+            self.assertEqual(body["packages"][0]["discovery_status"], "verified_package_manifest")
+            self.assertEqual(
+                body["packages"][0]["inspection"]["reason_code"],
+                "PACKAGE_FORMAT_INSPECTION_NOT_RUN",
+            )
+            self.assertEqual(body["folders"][0]["discovery_status"], "detected_unverified")
+            self.assertFalse(body["folders"][0]["inspection"]["status"] == "inspected")
+            self.assertFalse(body["generation_enabled"])
+
     def test_model_inventory_uses_default_private_app_root_without_environment_override(self):
         import os
         import tempfile
