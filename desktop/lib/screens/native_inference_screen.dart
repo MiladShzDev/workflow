@@ -8,7 +8,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../design_system/myagent_tokens.dart';
 import '../design_system/myagent_components.dart';
 import '../services/native_inference_service.dart';
-import '../services/provider_definition_service.dart';
 import '../services/native_inference_tuning_settings.dart';
 import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
@@ -114,8 +113,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   List<String?> _huggingFaceDiscoveryCursors = [null];
   String _activeCatalogQuery = '';
   int _recommendationsPage = 0;
-  final Set<String> _addingProviderPaths = <String>{};
-  final Set<String> _providerPathsAddedToChat = <String>{};
   bool _loadingModels = false;
   bool _generating = false;
   bool _checkingLocalOllama = false;
@@ -1909,60 +1906,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }).toList(growable: false);
   }
 
-  Future<void> _addDownloadedModelToChat(Map<String, dynamic> model) async {
-    final path = model['path'];
-    final modelId = model['model_id'];
-    if (path is! String || modelId is! String || path.trim().isEmpty || modelId.trim().isEmpty) {
-      return;
-    }
-    if (_addingProviderPaths.contains(path)) return;
-    setState(() => _addingProviderPaths.add(path));
-    try {
-      final existing = await ProviderDefinitionService.list();
-      final slug = modelId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
-      final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
-      final providerId = 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}';
-      final matchingProviders = existing.where((provider) => provider['id'] == providerId).toList(growable: false);
-      final existingProvider = matchingProviders.isEmpty ? null : matchingProviders.first;
-      if (existingProvider != null) {
-        final configuration = existingProvider['configuration'];
-        final existingPath = configuration is Map ? configuration['model_path'] : null;
-        if (existingProvider['provider_type'] != 'local' ||
-            existingPath != path ||
-            configuration is! Map ||
-            configuration['model_kind'] != 'gguf') {
-          throw StateError('A different Provider already uses this model identifier. Manage it in Settings → Providers.');
-        }
-        if (existingProvider['enabled'] != true) {
-          await ProviderDefinitionService.setEnabled(providerId, true);
-        }
-        if (mounted) {
-          setState(() => _providerPathsAddedToChat.add(path));
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('$modelId is now enabled in Chat providers.')),
-          );
-        }
-        return;
-      }
-      await ProviderDefinitionService.createLocalGguf(
-        modelId: modelId,
-        modelPath: path,
-      );
-      if (!mounted) return;
-      setState(() => _providerPathsAddedToChat.add(path));
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$modelId added to Chat providers.')),
-      );
-    } catch (exception) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not add model to Chat providers: $exception')),
-      );
-    } finally {
-      if (mounted) setState(() => _addingProviderPaths.remove(path));
-    }
-  }
-
   Future<void> _openModelRuntimeDiscovery(Map<String, dynamic> model) async {
     final modelId = model['model_id'];
     final metadata = model['model_metadata'];
@@ -2128,52 +2071,23 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ),
               );
             } else {
-              final path = model['path'];
-              final adding = path is String &&
-                  _addingProviderPaths.contains(path);
-              final added = path is String &&
-                  _providerPathsAddedToChat.contains(path);
-              runtimeAction = Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                alignment: WrapAlignment.end,
-                children: [
-                  TextButton.icon(
-                    key: ValueKey<String>(
-                      'install-inference-engine-$modelId',
-                    ),
-                    onPressed: modelId.isEmpty
-                        ? null
-                        : () => _openModelRuntimeDiscovery(model),
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    icon: const Icon(Icons.download_rounded, size: 13),
-                    label: const Text('Install'),
+              runtimeAction = TextButton.icon(
+                key: ValueKey<String>(
+                  'install-inference-engine-$modelId',
+                ),
+                onPressed: modelId.isEmpty
+                    ? null
+                    : () => _openModelRuntimeDiscovery(model),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
                   ),
-                  if (path is String && path.isNotEmpty)
-                    TextButton.icon(
-                      key: ValueKey<String>('add-downloaded-model-to-chat-$path'),
-                      onPressed: adding || added
-                          ? null
-                          : () => _addDownloadedModelToChat(model),
-                      icon: adding
-                          ? const SizedBox(
-                              width: 12,
-                              height: 12,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.add_to_queue_rounded, size: 14),
-                      label: Text(
-                        adding ? 'Adding…' : added ? 'Added to chat' : 'Add to chat',
-                      ),
-                    ),
-                ],
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                icon: const Icon(Icons.download_rounded, size: 13),
+                label: const Text('Install engine'),
               );
             }
 
