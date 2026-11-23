@@ -1,3 +1,13 @@
+## 2026-11-23 — Discovery Runtime preview validation (DEVELOPER-REPORTED FAILURE; FIX COMMITTED; RERUN PENDING)
+
+- Developer ran the focused Flutter command covering `discovery_runtime_section_test.dart`, `native_inference_tuning_settings_test.dart` and `native_inference_service_test.dart`. Existing tests reached 101 passes, but all three Discovery Runtime candidate-card tests failed on Flutter layout assertions: the candidate-card `Column` overflowed vertically by 21 px in two cases and 7 px in another. The combined test command therefore **FAILED**.
+- `dart format --output=none --set-exit-if-changed` reported all four targeted Dart files as needing formatting. Because `--output=none` was used, this was a formatter check only; it did not rewrite the local files. Formatter-clean status is **NOT PASS**.
+- Targeted `flutter analyze` completed with **0 errors, 0 warnings and 4 info-level lints** (three style infos and one deprecated `DropdownButtonFormField.value` use in `native_inference_screen.dart`).
+- Corrective source commit: `e111068354c4cc1aed2681e6bcfae5bd7f883fe2` increases the Discovery Runtime candidate grid main-axis extent from 210 to 260 logical pixels to provide sufficient vertical room for the card content.
+- Required rerun from `desktop/`: format the four files with the formatter (write mode), rerun the same three focused test files, and rerun the targeted analyzer. Confirm a clean formatter check after formatting. Manual visual review and explicit UI approval remain pending; Batches 09–13 remain blocked.
+
+---
+
 ## 2026-11-23 — Local AI Setup hardware/runtime page separation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source commits on `main`: `47faa5ada8d4383982164ed95622c0df8a0f1aa9` (page separation) and `c393636f3890034a531e3e4cebb7d992730f2188` (runtime handoff index correction).
