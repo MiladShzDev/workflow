@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import struct
+from itertools import pairwise
 from pathlib import Path
 
 from agent.inference.model_runtime_compatibility import (
@@ -116,7 +117,7 @@ class SafeTensorsModelFormatInspector:
         if tensor_count == 0:
             return False
         intervals.sort()
-        return all(left[1] <= right[0] for left, right in zip(intervals, intervals[1:]))
+        return all(left[1] <= right[0] for left, right in pairwise(intervals))
 
     def inspect(
         self,
