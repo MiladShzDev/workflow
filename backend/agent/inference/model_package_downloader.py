@@ -211,6 +211,7 @@ class HuggingFaceModelPackageDownloader:
             # original GGUF-only lifecycle; preserve their resumability.
             if isinstance(prior, dict):
                 prior.setdefault("package_type", "gguf")
+                prior.setdefault("model_metadata", model_metadata)
                 if isinstance(prior.get("files"), list):
                     for prior_file in prior["files"]:
                         if isinstance(prior_file, dict):
