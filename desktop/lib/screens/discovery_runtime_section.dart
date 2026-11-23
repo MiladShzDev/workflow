@@ -367,7 +367,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                   gridDelegate:
                       const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 340,
-                    mainAxisExtent: 210,
+                    mainAxisExtent: 260,
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
                   ),
