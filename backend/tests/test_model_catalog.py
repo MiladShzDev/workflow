@@ -414,7 +414,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         params = request.await_args.args[1]
         self.assertEqual(params["pipeline_tag"], "text-to-image")
         self.assertNotIn("filter", params)
-        self.assertEqual(results[0]["package_type"], "mlx_image")
+        self.assertEqual(results[0]["package_type"], "model_package")
         self.assertEqual(results[0]["size_bytes"], 120)
         self.assertEqual(results[0]["image_file_count"], 2)
 
@@ -438,7 +438,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             new_callable=AsyncMock, return_value=payload,
         ):
             detail = await HuggingFaceModelCatalog().detail("org/image-model", revision)
-        self.assertEqual(detail["package_type"], "mlx_image")
+        self.assertEqual(detail["package_type"], "model_package")
         self.assertEqual(
             [item["filename"] for item in detail["image_files"]],
             ["tokenizer/config.json", "transformer/model.safetensors"],
