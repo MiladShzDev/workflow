@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import tempfile
 import threading
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 from types import SimpleNamespace
 
 from agent.inference.runtime_activation_startup import (
     recover_runtime_activation_at_startup,
+    recover_runtime_installations_at_startup,
 )
 
 
@@ -88,6 +92,82 @@ class RuntimeActivationStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             app.state.runtime_activation_recovery_error,
             "recovery_result_invalid",
         )
+
+    async def test_installation_recovery_is_noop_when_storage_is_not_provisioned(self):
+        app = self._app()
+        storage = SimpleNamespace(
+            app_state_root=Path("/missing/myagent-state"),
+            runtime_root=Path("/missing/myagent-state/runtimes"),
+        )
+        with patch(
+            "agent.inference.runtime_activation_startup.ManagedInferenceStorage.from_environment",
+            return_value=storage,
+        ), patch(
+            "agent.inference.runtime_activation_startup.RuntimeManifestV2Installer.recover_abandoned_installations"
+        ) as recover:
+            result = await recover_runtime_installations_at_startup(app)
+
+        self.assertEqual(result, "not_configured")
+        self.assertEqual(app.state.runtime_install_recovery_status, "not_configured")
+        recover.assert_not_called()
+
+    async def test_installation_recovery_runs_off_event_loop_for_existing_storage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_root = Path(directory)
+            runtime_root = state_root / "runtimes"
+            runtime_root.mkdir(mode=0o700)
+            storage = SimpleNamespace(
+                app_state_root=state_root,
+                runtime_root=runtime_root,
+            )
+            app = self._app()
+            loop_thread = threading.get_ident()
+            worker_threads = []
+
+            def recover(**_kwargs):
+                worker_threads.append(threading.get_ident())
+
+            with patch(
+                "agent.inference.runtime_activation_startup.ManagedInferenceStorage.from_environment",
+                return_value=storage,
+            ), patch(
+                "agent.inference.runtime_activation_startup.RuntimeManifestV2Installer.recover_abandoned_installations",
+                side_effect=recover,
+            ) as recovery:
+                result = await recover_runtime_installations_at_startup(app)
+
+            self.assertEqual(result, "recovered")
+            self.assertEqual(app.state.runtime_install_recovery_status, "recovered")
+            self.assertEqual(len(worker_threads), 1)
+            self.assertNotEqual(worker_threads[0], loop_thread)
+            recovery.assert_called_once_with(
+                app_state_root=state_root,
+                runtime_root=runtime_root,
+            )
+
+    async def test_installation_recovery_fails_closed_for_runtime_root_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_root = Path(directory)
+            target_root = state_root / "target"
+            target_root.mkdir()
+            runtime_root = state_root / "runtimes"
+            try:
+                runtime_root.symlink_to(target_root, target_is_directory=True)
+            except OSError:
+                self.skipTest("directory symlinks are unavailable on this host")
+            storage = SimpleNamespace(
+                app_state_root=state_root,
+                runtime_root=runtime_root,
+            )
+            app = self._app()
+            with patch(
+                "agent.inference.runtime_activation_startup.ManagedInferenceStorage.from_environment",
+                return_value=storage,
+            ):
+                result = await recover_runtime_installations_at_startup(app)
+
+        self.assertEqual(result, "failed")
+        self.assertEqual(app.state.runtime_install_recovery_status, "failed")
 
     async def test_missing_application_state_is_rejected(self):
         with self.assertRaisesRegex(TypeError, "fastapi_application_state_required"):
