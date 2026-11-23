@@ -165,8 +165,10 @@ async def review_runtime_candidates(
                 ),
                 None,
             ) if isinstance(models, list) else None
-            if selected is None or not isinstance(selected.get("path"), str):
+            if selected is None:
                 raise HTTPException(status_code=404, detail={"code": "MANAGED_MODEL_NOT_FOUND"})
+            if not isinstance(selected.get("path"), str):
+                raise HTTPException(status_code=409, detail={"code": "MODEL_PRIMARY_ARTIFACT_UNRESOLVED"})
             compatibility = await provider.inspect_model_compatibility(
                 selected["path"],
                 task=task,
