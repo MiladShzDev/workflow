@@ -2645,9 +2645,9 @@ Fresh local AX evidence:
     if ((modelId == null) != (task == null) ||
         (modelId != null && (modelId.trim().isEmpty || modelId.length > 512)) ||
         (task != null &&
-            (task.trim().isEmpty ||
-                task.length > 128 ||
+            (task.trim().isEmpty || task.length > 128 ||
                 !RegExp(r'^[a-z][a-z0-9._-]{0,127}
+    }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
