@@ -36,6 +36,101 @@ class ModelCatalogPresentation {
         .join(' ');
   }
 
+  /// Resolves a provider-declared task to the product's stable display label.
+  /// Unknown identifiers remain readable but are never inferred from arbitrary names.
+  static String taskLabel(Map<String, dynamic> model) {
+    final explicit = model['task_label'];
+    if (explicit is String && explicit.trim().isNotEmpty &&
+        explicit != 'Task unspecified') {
+      return explicit;
+    }
+
+    final pipeline = model['pipeline_tag'];
+    final tags = model['tags'] is List
+        ? (model['tags'] as List).whereType<String>().join(' ').toLowerCase()
+        : '';
+    final modelId = model['model_id'] is String
+        ? (model['model_id'] as String).toLowerCase()
+        : '';
+
+    if (_containsAny(tags, const ['code', 'coding', 'programming'])) {
+      return 'Code generation';
+    }
+    if (_containsAny('$tags $modelId', const [
+      'llava',
+      'vision-language',
+      'vision_language',
+      'visual-question-answering',
+      'image-text',
+    ])) {
+      return 'Vision & text';
+    }
+    if (pipeline is! String || pipeline.trim().isEmpty) {
+      return 'Task unspecified';
+    }
+
+    final normalized = pipeline.trim().toLowerCase().replaceAll('_', '-');
+    return switch (normalized) {
+      'text-to-image' || 'image-generation' => 'Image generation',
+      'text-generation' => 'Text generation',
+      'text-classification' => 'Text classification',
+      'image-classification' => 'Image classification',
+      'object-detection' => 'Object detection',
+      'automatic-speech-recognition' || 'speech-recognition' => 'Speech recognition',
+      'text-to-speech' || 'text-to-audio' => 'Speech generation',
+      'text-to-video' || 'video-generation' => 'Video generation',
+      'feature-extraction' || 'sentence-similarity' => 'Embeddings',
+      'text-completion' || 'fill-mask' => 'Text completion',
+      _ => normalized
+          .split('-')
+          .where((part) => part.isNotEmpty)
+          .map((part) => part[0].toUpperCase() + part.substring(1))
+          .join(' '),
+    };
+  }
+
+  /// Stable specialty palette shared by Discovery chips and task indicators.
+  static Color taskAccentColor(String label) {
+    final normalized = label.trim().toLowerCase();
+    if (_containsAny(normalized, const ['text generation'])) {
+      return const Color(0xFFFF5400);
+    }
+    if (_containsAny(normalized, const ['image generation', 'text to image'])) {
+      return const Color(0xFF38B000);
+    }
+    if (_containsAny(normalized, const ['code generation', 'code'])) {
+      return const Color(0xFF1E88E5);
+    }
+    if (_containsAny(normalized, const ['vision', 'image understanding'])) {
+      return const Color(0xFFDD2D4A);
+    }
+    if (_containsAny(normalized, const ['embedding', 'similarity', 'feature extraction'])) {
+      return const Color(0xFF7209B7);
+    }
+    if (_containsAny(normalized, const ['speech recognition', 'transcription'])) {
+      return const Color(0xFFFCA311);
+    }
+    if (_containsAny(normalized, const ['speech generation', 'text to speech'])) {
+      return const Color(0xFF5F0F40);
+    }
+    if (_containsAny(normalized, const ['video generation'])) {
+      return const Color(0xFF0F4C5C);
+    }
+    if (_containsAny(normalized, const ['text completion'])) {
+      return const Color(0xFFFF7F51);
+    }
+    if (_containsAny(normalized, const ['text classification'])) {
+      return const Color(0xFFC9184A);
+    }
+    if (_containsAny(normalized, const ['image classification'])) {
+      return const Color(0xFF80FFDB);
+    }
+    if (_containsAny(normalized, const ['object detection'])) {
+      return const Color(0xFFAACC00);
+    }
+    return const Color(0xFF80FFDB);
+  }
+
   /// Dark, hue-matched pill surface with a restrained neon edge and glow.
   static Color taskChipBackgroundColor(String label) =>
       taskAccentColor(label).withValues(alpha: 0.16);
