@@ -117,6 +117,7 @@ class RuntimeConsentApiTests(unittest.TestCase):
 
     def test_model_specific_review_filters_candidates_by_signed_compatibility_identity(self):
         self.provider.inspect_model_compatibility = AsyncMock(return_value={
+            "model": {"format": "gguf"},
             "candidates": [{
                 "runtime_id": "runtime.test",
                 "version": "1.2.3",
