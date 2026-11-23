@@ -1,3 +1,24 @@
+## 2026-11-23 — Independent Model and Runtime Storage roots (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits:
+- `a93ffe01d60da382c6e4bde6a5fabe9843f71ffc` — independent Backend Model/Runtime roots, config compatibility, installer validation and tests.
+- `31e5698c91d62a316606c8fe60edaf1b5a3ad109` — storage-location API, Desktop Runtime Storage settings, and removal of fixed macOS Runtime-root override.
+- `7b4c8f5c9900f4c306f6766a716ed21791c000b9` — Desktop service regression for independent Runtime location.
+
+Commands: not run by assistant; developer-local validation is required.
+Required Backend commands (from `backend/`):
+```bash
+.venv/bin/python -m unittest tests.test_managed_inference_storage tests.test_native_inference_storage_api tests.test_runtime_manifest_v2_installer -v
+.venv/bin/ruff check agent/inference/managed_storage.py agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_bootstrap.py api/native_inference.py tests/test_managed_inference_storage.py tests/test_native_inference_storage_api.py tests/test_runtime_manifest_v2_installer.py
+```
+Required Desktop commands (from `desktop/`):
+```bash
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+flutter test test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart
+```
+Status: **PENDING**. Do not treat source commits as validation evidence. Manual macOS sandboxed external-volume Runtime install/access test is also pending.
+
 ## 2026-11-23 — Local package/folder inventory extension (LOCAL VALIDATION PENDING)
 
 - Added schema-v2 discovery/inspection fields to imported local package and loose-folder inventory.

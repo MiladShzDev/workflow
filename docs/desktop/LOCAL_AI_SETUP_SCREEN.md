@@ -1,3 +1,16 @@
+## 2026-11-23 — Independent Model Storage and Runtime Storage (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Managed inference storage now has three distinct roots:
+- **Application State Root** remains the trusted application-owned state location for replay checkpoints, consent decisions, registry metadata and transaction state.
+- **Model Storage** is independently configurable from the Model Storage page.
+- **Runtime Storage** is independently configurable from **System & Inference Engines** and is the local destination for downloaded/installed Runtime packages.
+
+The existing `storage.json` configuration now supports optional `model_root` and `runtime_root` absolute paths. When either key is absent, the legacy default remains `app_state_root/models` or `app_state_root/runtimes`. Existing `app_state_root` configuration remains readable. Changing a storage location only updates configuration: it does not move, delete or migrate files. The installer and startup recovery continue to keep registry/replay state under Application State Root while accepting an independent Runtime root.
+
+Runtime Storage resolution is shared by Debug and Release. The packaged macOS launcher no longer overrides the configured Runtime root with a fixed `app_state_root/runtimes` environment value.
+
+**Validation pending:** run the focused Backend storage/API/installer suites and Desktop formatting, service tests and analyzer on the new HEAD. Verify a Runtime installed to a different volume in the actual macOS sandbox; path configuration alone is not evidence that macOS has granted access to an external volume. No local validation PASS is claimed.
+
 
 
 Imported local packages and loose model folders are returned by the separate schema-v2 `/models/local-packages` inventory. Each entry carries an explicit discovery and inspection state; loose-folder traversal is bounded by depth, file count and aggregate size. Discovery remains read-only and does not register Providers or assert runtime readiness.

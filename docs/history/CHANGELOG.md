@@ -1,3 +1,11 @@
+## 2026-11-23 — Independent Model and Runtime Storage roots
+
+- Separated configurable Model Storage and Runtime Storage paths while preserving Application State Root for registry, consent and replay state.
+- Added backward-compatible optional `model_root` and `runtime_root` settings in `storage.json`; legacy defaults remain unchanged when keys are absent.
+- Added a dedicated storage-location API and Runtime Storage controls under System & Inference Engines; Model Storage remains on its own page.
+- Allowed signed Runtime installation/recovery under an independent Runtime root and removed the fixed Runtime-root override from the packaged macOS launcher.
+- Storage changes do not migrate or delete existing files. Developer-local validation and macOS sandboxed external-volume acceptance are pending.
+
 ## 2026-11-23 — Local package and loose-folder inventory
 
 - Normalized imported local package and loose-folder discovery states under schema version 2.

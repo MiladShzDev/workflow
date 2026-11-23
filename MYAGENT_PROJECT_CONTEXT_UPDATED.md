@@ -1,3 +1,13 @@
+## 2026-11-23 — Independent Model and Runtime Storage roots (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Managed inference now resolves Application State, Model Storage and Runtime Storage as separate roots. Optional `model_root` and `runtime_root` values are persisted in the existing per-user storage configuration; absent values retain the previous `app_state_root/models` and `app_state_root/runtimes` defaults. Registry, replay, consent and transaction metadata remain under Application State Root. Runtime installation/recovery accepts a Runtime root independent of that state root.
+
+Desktop now exposes Model Storage on its existing destination and Runtime Storage under System & Inference Engines. Path updates change configuration only; no existing data is moved or deleted. Debug and Release use the same configured Runtime root rather than a fixed packaged-launcher override.
+
+Source commits: `a93ffe01d60da382c6e4bde6a5fabe9843f71ffc`, `31e5698c91d62a316606c8fe60edaf1b5a3ad109`, `7b4c8f5c9900f4c306f6766a716ed21791c000b9`.
+
+**Validation:** pending developer-local Backend and Desktop commands recorded in `docs/history/VALIDATION_LOG.md`. macOS sandboxed external-volume access and real signed Runtime installation remain unverified; UMRMP Batch 13 remains OPEN.
+
 ## 2026-11-23 — Normalize imported package and loose-folder inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The separate `GET /models/local-packages` inventory now uses schema version 2. Verified imported package entries and discovered loose model folders expose stable discovery and inspection state without claiming format compatibility or inference readiness. Loose-folder traversal now enforces a maximum depth of 32, a 20,000-file bound and a 2 TiB aggregate-size bound; symlink directories are excluded and existing package marker/file digest-size/path checks remain in force. The API remains read-only and does not mutate user model files.

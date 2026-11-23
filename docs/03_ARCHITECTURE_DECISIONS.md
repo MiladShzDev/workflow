@@ -1,3 +1,21 @@
+## ADR-108 — Independent Model and Runtime Storage Roots (2026-11-23; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Context:** Managed Inference previously derived both `model_root` and `runtime_root` as children of one `app_state_root`. This coupled model capacity/location to Runtime installation and made Runtime placement impossible to change independently. Application state (including replay checkpoints, consent decisions and Runtime registry metadata) must remain distinct from both payload stores.
+
+**Decision:**
+1. Keep `app_state_root` as the application-owned state and security boundary. It continues to own registry, replay, consent and transaction metadata.
+2. Persist independent absolute `model_root` and `runtime_root` locations in the existing per-user `storage.json` configuration. Missing keys preserve legacy defaults under `app_state_root`.
+3. Model and Runtime path changes affect future operations only. They do not move, delete, overwrite or migrate existing files.
+4. Runtime package directories and active pointers live under `runtime_root`; the registry, replay checkpoint and installation transaction locks remain under `app_state_root`.
+5. A configured Runtime root may be outside `app_state_root`; the installer validates it as an independent absolute directory and retains symlink/type/permission checks.
+6. The Desktop exposes Model Storage on its existing page and Runtime Storage under System & Inference Engines. Debug and Release resolve the same persisted storage configuration; release trust/acquisition configuration remains independent.
+
+**Consequences:** Storage configuration is backward-compatible with the legacy `app_state_root` document. Runtime root resolution no longer relies on a fixed launcher-injected child path. A storage-path update is not a migration and does not make pre-existing files in the new location automatically discoverable unless they satisfy the existing inventory/registry contracts.
+
+**Status:** Accepted. Source implementation is committed; developer-local Backend/Flutter validation and macOS sandboxed external-volume acceptance are pending.
+
+---
+
 ## ADR-106 — Separate UMRMP Batch 06 Debug Acceptance from Production Probe Isolation Readiness (2026-11-22; DECISION RECORDED; IMPLEMENTATION / ACCEPTANCE OPEN)
 
 **Context:** UMRMP defines Batch 06 as Runtime Health Check, Capability Probe, Atomic Activation, Active Runtime Pointer, Rollback and Runtime Recovery. The current implementation deliberately keeps these lifecycle operations separate from model inference readiness (ADR-066). ADR-104 correctly records that Darwin does not provide a reliable hard per-process memory ceiling through the currently used POSIX resource-limit APIs. However, treating this production-hardening limitation as an intrinsic UMRMP Batch 06 output conflates runtime lifecycle acceptance with production security/release readiness. The developer workflow is currently source/debug execution and does not require building or signing the Desktop application.
