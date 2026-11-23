@@ -1912,3 +1912,10 @@ Required Desktop commands (run from desktop/):
     flutter analyze --no-fatal-infos lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart
 
 After execution, record exact outputs and update this entry. Packaged signed-artifact install, activation/rollback and real inference remain separate acceptance gates.
+
+
+## 2026-11-23 — UMRMP Batch 07/08 focused Ruff validation
+
+- Developer-reported local validation from `backend/`: the exact 14-file Ruff command covering Runtime consent, native inference, install operations, consent provider, Manifest v2 contract, runtime catalog, manifest preparation script and their focused tests returned **`All checks passed!`**.
+- This records Ruff lint validation only. It does not claim the focused Python test suite, compileall, Desktop formatting/analyzer/tests, packaged signed-artifact installation, activation/rollback, fresh-process recovery or real inference have passed.
+- Batch 07/08 remains source-implemented with broader local validation pending; Batch 06 and operational acceptance gates remain OPEN.
