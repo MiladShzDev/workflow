@@ -20,6 +20,7 @@ class DiscoveryRuntimeSection extends StatefulWidget {
     required this.onInstall,
     this.error,
     this.message,
+    this.onBrowseDownloadedModels,
   });
 
   final String? modelId;
@@ -31,6 +32,7 @@ class DiscoveryRuntimeSection extends StatefulWidget {
   final VoidCallback? onInstall;
   final String? error;
   final String? message;
+  final VoidCallback? onBrowseDownloadedModels;
 
   @override
   State<DiscoveryRuntimeSection> createState() =>
@@ -203,6 +205,72 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
     final hasModel = widget.modelId != null && widget.modelId!.isNotEmpty;
     final taskLabel = widget.task ?? "Not identified";
 
+    if (!hasModel) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Discovery Runtime',
+              style: TextStyle(
+                color: MyAgentTokens.textPrimary,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Find and install the inference engine for a downloaded model.',
+              style: TextStyle(
+                color: MyAgentTokens.textSecondary,
+                fontSize: 12,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              color: MyAgentTokens.surface,
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'No model selected',
+                      style: TextStyle(
+                        color: MyAgentTokens.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'Open Downloaded Models and choose Install inference engine on the model you want to use. MYAGENT will bring that model here automatically.',
+                      style: TextStyle(
+                        color: MyAgentTokens.textSecondary,
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: FilledButton.icon(
+                        key: const ValueKey('discovery-runtime-open-downloaded-models'),
+                        onPressed: widget.onBrowseDownloadedModels,
+                        icon: const Icon(Icons.folder_open_rounded, size: 16),
+                        label: const Text('Open Downloaded Models'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
@@ -218,7 +286,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Find an inference engine for the selected downloaded model. Install is available only when the compatibility response confirms a registered adapter and an installable candidate; the exact signed package still requires review and consent.',
+            'Find and install a compatible inference engine for this downloaded model. Installation requires a registered adapter and a trusted, installable candidate; the exact signed package is reviewed before approval.',
             style: TextStyle(
               color: MyAgentTokens.textSecondary,
               fontSize: 12,
@@ -310,6 +378,14 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                       ),
                     ),
                   ],
+                  if (widget.task == null)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text(
+                        "Task could not be verified from this model's metadata. Runtime discovery is unavailable until reliable task metadata exists.",
+                        style: TextStyle(color: MyAgentTokens.warning, fontSize: 11),
+                      ),
+                    ),
                   const SizedBox(height: 10),
                   Align(
                     alignment: Alignment.centerLeft,
@@ -317,7 +393,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                       key: const ValueKey(
                         'discovery-runtime-check-compatibility',
                       ),
-                      onPressed: hasModel && widget.task != null &&
+                      onPressed: widget.task != null &&
                               !widget.checkingCompatibility
                           ? widget.onCheckCompatibility
                           : null,
@@ -344,7 +420,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'Compatibility has not been checked for this model. Select a model and run discovery to see engine candidates.',
+                'Compatibility has not been checked yet. Choose Find compatible engines to inspect candidates for this model.',
                 style: TextStyle(color: MyAgentTokens.textSecondary),
               ),
             )
