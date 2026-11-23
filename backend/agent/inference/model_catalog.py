@@ -1,11 +1,13 @@
 """Bounded read-only discovery for public Hugging Face and Ollama model catalogs."""
 from __future__ import annotations
+
 import asyncio
 import json
 import math
 import re
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
+
 import httpx
 
 _HF_API = "https://huggingface.co/api/models"
@@ -133,7 +135,7 @@ def _model_card_description(markdown: str) -> str | None:
             content = content[frontmatter.end():]
     for block in re.split(r"\n\s*\n", content):
         value = block.strip()
-        if not value or value.startswith(("#", "|", "<!--", "![", "<")) or value.startswith(chr(96) * 3):
+        if not value or value.startswith(("#", "|", "<!--", "![", "<", "```")):
             continue
         value = re.sub(r"!?\[([^\]]*)\]\([^)]+\)", r"\1", value)
         value = re.sub(r"<[^>]+>", " ", value)
@@ -174,8 +176,10 @@ async def _hugging_face_model_card_description(repo: str, revision: str) -> str 
         f"{_HF_WEB}/{quote(repo, safe='/')}/raw/{quote(revision)}/README.md"
     )
     try:
-        async with httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client:
-            async with client.stream("GET", raw_url, headers={"Accept": "text/plain"}) as response:
+        async with (
+            httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client,
+            client.stream("GET", raw_url, headers={"Accept": "text/plain"}) as response,
+        ):
                 if response.status_code == 404:
                     return None
                 response.raise_for_status()
@@ -228,8 +232,10 @@ async def _hugging_face_model_card_image(repo: str) -> str | None:
 
 async def _json_get_response(url: str, params: dict | None = None) -> tuple[object, dict[str, str]]:
     try:
-        async with httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client:
-            async with client.stream("GET", url, params=params, headers={"Accept": "application/json"}) as response:
+        async with (
+            httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client,
+            client.stream("GET", url, params=params, headers={"Accept": "application/json"}) as response,
+        ):
                 response.raise_for_status()
                 headers = dict(response.headers)
                 declared = response.headers.get("content-length")
