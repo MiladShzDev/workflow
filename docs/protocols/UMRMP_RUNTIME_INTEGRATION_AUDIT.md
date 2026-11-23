@@ -96,3 +96,16 @@ The integration gaps in sections 2–3 have now been addressed at source level f
 - Current metadata inspection remains GGUF-only and the UI requires an explicit model task. Safetensors/ONNX, Ollama/MLX lifecycle unification, video runtime, and inference dispatch to an exact active managed runtime remain open.
 - Backend restart recovery marks non-terminal operations interrupted; it does not resume them.
 - Local Backend/Flutter validation and packaged model-to-generation acceptance are pending. This source correction is not Batch 07/08 acceptance.
+
+## 8. 2026-11-23 source implementation — startup cleanup and managed GGUF dispatch (VALIDATION PENDING)
+
+The following implementation slices are now committed on `main`; no local validation is claimed yet:
+
+- The v2 installer exposes `recover_abandoned_installations()`. It uses the installer-lock → registry-transaction-lock order, reconciles abandoned publication markers against the managed registry, and removes only staging directories with the installer's exact ownership sidecars. Missing runtime storage is a no-op; storage is never provisioned by recovery.
+- Backend lifespan invokes this recovery before serving requests. A symlinked Runtime Root is reported as a recovery failure. This cleanup does not require trust configuration and does not fetch a manifest.
+- `RuntimeActivationController.active_runtime()` resolves the active root through the freshly trust-resolved installed dependency closure and returns its contained entrypoint under the activation/registry locks.
+- `POST /api/v1/native-inference/gguf/generate-managed` adds a model-ID-only managed GGUF generation path. It requires successful startup activation recovery, a current active managed runtime, and an exact signed compatibility match on runtime ID/version/target/candidate fingerprint. It does not change the existing bundled llama.cpp route or silently fall back between the two trust domains.
+
+**Regression source added:** installer ownership-marker recovery/no-op tests, active-runtime resolution test, managed inference compatibility/recovery tests, and lifespan isolation for startup cleanup. These tests have not yet been executed.
+
+**Remaining Batch 08 scope:** MLX-Gen image generation still has its own dedicated activation/provider lifecycle and is not installed/updated through the signed UMRMP catalog. No distributable Video Runtime identity or artifact exists in the current source baseline; video lifecycle integration cannot be truthfully completed by inventing one. Safetensors/ONNX inspectors and additional managed runtime package definitions also remain open. No image/video end-to-end acceptance is claimed.
