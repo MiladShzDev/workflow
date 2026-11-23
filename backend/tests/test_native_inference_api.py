@@ -60,6 +60,47 @@ class NativeInferenceStatusTests(unittest.TestCase):
             task="text_generation",
         )
 
+    def test_model_compatibility_uses_pinned_task_metadata_when_task_is_omitted(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        provider = SimpleNamespace(
+            inspect_model_compatibility=AsyncMock(return_value={
+                "model": {
+                    "format": "safetensors",
+                    "architecture": "VideoTransformerV2",
+                    "task": "video_generation",
+                    "reason_code": "MODEL_REQUIREMENTS_RESOLVED",
+                    "requirements_complete": True,
+                },
+                "compatibility": "no_compatible_runtime",
+                "reason_code": "NO_RUNTIME_SATISFIES_MODEL_REQUIREMENTS",
+                "candidates": [],
+                "installable": False,
+            })
+        )
+        app.state.runtime_consent_candidate_provider = provider
+        with patch(
+            "api.native_inference.list_managed_gguf_models",
+            new_callable=AsyncMock,
+            return_value={"models": [{
+                "model_id": "org/video-model@" + "a" * 40,
+                "path": "/private/managed/models/video/model.safetensors",
+                "format": "safetensors",
+                "task": "video_generation",
+                "model_metadata": {"pipeline_tag": "video_generation"},
+            }]},
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/models/runtime-compatibility",
+                json={"model_id": "org/video-model@" + "a" * 40},
+            )
+        self.assertEqual(response.status_code, 200)
+        provider.inspect_model_compatibility.assert_awaited_once_with(
+            "/private/managed/models/video/model.safetensors",
+            task="video_generation",
+        )
+
     def test_model_compatibility_rejects_client_supplied_paths(self):
         app = FastAPI()
         app.include_router(router)
@@ -842,6 +883,52 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
         self.assertEqual(projectors_by_path["nested/visionmmprojf16.gguf"]["package_model_ids"], [])
         self.assertFalse(payload["generation_enabled"])
 
+
+    def test_inventory_exposes_completed_generic_model_packages_with_source_task(self):
+        import json
+        import os
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            models = root / "models"
+            models.mkdir()
+            package = models / "video-model"
+            package.mkdir()
+            weights = package / "model.safetensors"
+            weights.write_bytes(b"verified-by-downloader")
+            marker = {
+                "status": "downloaded_and_digest_verified",
+                "package_type": "model_package",
+                "repo_id": "org/video-model",
+                "revision": "a" * 40,
+                "model_metadata": {
+                    "pipeline_tag": "video_generation",
+                    "architectures": ["VideoTransformerV2"],
+                },
+                "files": [{
+                    "filename": "model.safetensors",
+                    "size_bytes": weights.stat().st_size,
+                }],
+            }
+            (package / ".myagent-package-complete.json").write_text(
+                json.dumps(marker), encoding="utf-8"
+            )
+            app = FastAPI()
+            app.include_router(router)
+            with patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}, clear=True):
+                response = TestClient(app).get("/api/v1/native-inference/models")
+
+        self.assertEqual(response.status_code, 200)
+        model = next(
+            item for item in response.json()["models"]
+            if item["model_id"] == "org/video-model@" + "a" * 40
+        )
+        self.assertEqual(model["format"], "safetensors")
+        self.assertEqual(model["task"], "video_generation")
+        self.assertEqual(model["primary_artifact"], "model.safetensors")
+        self.assertFalse(model["generation_enabled"])
 
     def test_lists_only_regular_gguf_files_from_managed_store(self):
         import os
