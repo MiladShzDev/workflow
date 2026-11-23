@@ -164,3 +164,14 @@ The managed model-package inventory and model-scoped APIs now enforce these addi
 Current execution baseline remains unchanged: GGUF and Safetensors inspection are registered; only llama.cpp-cli GGUF text_generation has a managed inference adapter. Safetensors discovery is not inference support. Other model formats/tasks still require real inspectors, signed Runtime declarations and concrete inference adapters.
 
 Validation: Tests were added/updated but have not been executed for these commits. No PASS is claimed. Production signed trust/replay/probe inputs and real managed Runtime artifacts remain external release gates. Batch 08 remains OPEN.
+
+
+## 11. 2026-11-23 — Latest generic download-to-inference validation
+
+**Validated source baseline:** `main` at `425ade9e4e5aedf37f23aaf51e3cdc5172294862`.
+
+Developer-reported local focused validation:
+- Backend: **227/227 unittest tests PASS** across the nine targeted modules; targeted compileall over 23 files completed without errors; Ruff on 15 files returned `All checks passed!`.
+- Desktop: model presentation tests **15/15 PASS**; native inference service tests **95/95 PASS**; Dart formatter check reported **4 files, 0 changed** after applying formatting; Flutter analyze reported **69 info diagnostics, 0 warnings, 0 errors**.
+
+This closes the focused local regression-validation gate for the current ADR-107 source slice. It does not close operational or release acceptance. In particular, the only registered managed inference adapter remains `llama.cpp-cli` for GGUF `text_generation`; Safetensors inspection is not Safetensors inference. Signed production trust/replay inputs, real signed Runtime artifacts/probes, actual installation/activation/rollback/recovery, Darwin memory isolation, Windows-native acceptance and packaged real-model inference remain open. Batch 08 remains OPEN.
