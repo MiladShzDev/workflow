@@ -38,7 +38,9 @@ class NativeInferenceStatusTests(unittest.TestCase):
             })
         )
         app.state.runtime_consent_candidate_provider = provider
-        from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
+        from agent.inference.runtime_inference_adapters import (
+            ManagedRuntimeInferenceAdapterRegistry,
+        )
 
         class TestRuntimeAdapter:
             runtime_id = "runtime.test"
