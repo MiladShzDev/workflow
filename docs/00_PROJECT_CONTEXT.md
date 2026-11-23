@@ -1,3 +1,9 @@
+## 2026-11-23 — Consolidated System & Inference Engines installation UX (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Discovery Runtime is now the sole primary entry point for finding and installing a model-compatible inference engine. The model/task selector provides context only; exact signed-candidate review and approval appear as the next step after Install. The duplicate Runtime Management review controls and External Runtime Review heading/action were removed. Installed-runtime activation/rollback and bundled engine inventory remain lifecycle/status surfaces. No Backend semantics changed. Source commits: `dbccccdee78e9a353982dc0ee9d0b5d1bfca84ca`, `24a0912372dcb12bc6b9efd833c117753ca310e9`. Desktop local validation and visual review are pending. See [Local AI Setup screen](desktop/LOCAL_AI_SETUP_SCREEN.md).
+
+---
+
 ## 2026-11-23 — Local AI Setup page separation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Local AI Setup now has separate **Hardware & Model Tuning** and **System & Inference Engines** destinations. The former contains hardware specifications and hardware tuning controls only. The latter contains Runtime status and management, model compatibility/review, installation, activation/rollback, and Bundled Inference Engines. Model Storage, Discovery Models and Downloaded Models remain separate. Download/import Runtime handoffs target System & Inference Engines. Source commits: `47faa5ada8d4383982164ed95622c0df8a0f1aa9`, `c393636f3890034a531e3e4cebb7d992730f2188`. Local formatter, focused Flutter tests, analyzer and manual UI validation are pending. This does not establish runtime installation readiness or close UMRMP Batch 06/07/08. Details: [Local AI Setup screen](desktop/LOCAL_AI_SETUP_SCREEN.md).
