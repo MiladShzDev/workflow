@@ -34,6 +34,45 @@ class ManagedInferenceStorageTests(unittest.TestCase):
                 self.assertEqual(storage.runtime_root.stat().st_mode & 0o777, 0o700)
                 self.assertEqual(storage.model_root.stat().st_mode & 0o777, 0o700)
 
+    def test_independent_model_and_runtime_roots_are_loaded_and_provisioned(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            state = base / "state"
+            state.mkdir(mode=0o700)
+            models = base / "models-volume"
+            runtimes = base / "runtime-volume"
+            models.mkdir(mode=0o700)
+            runtimes.mkdir(mode=0o700)
+            home = base / "home"
+            home.mkdir()
+            env = {"HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config"),
+                   "MYAGENT_APP_STATE_ROOT": str(state)}
+            with patch.dict(os.environ, env, clear=True):
+                ManagedInferenceStorage.configure_storage_root("model_root", str(models))
+                ManagedInferenceStorage.configure_storage_root("runtime_root", str(runtimes))
+                storage = ManagedInferenceStorage.from_environment()
+                self.assertEqual(storage.model_root, models.resolve())
+                self.assertEqual(storage.runtime_root, runtimes.resolve())
+                result = storage.provision()
+            self.assertTrue(result["model_root_ready"])
+            self.assertTrue(result["runtime_root_ready"])
+            self.assertTrue((state / "runtime-security").parent.is_dir())
+
+    def test_legacy_app_state_root_configuration_remains_supported(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            home = base / "home"
+            home.mkdir()
+            target = base / "legacy-state"
+            target.mkdir(mode=0o700)
+            env = {"HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")}
+            with patch.dict(os.environ, env, clear=True):
+                ManagedInferenceStorage.configure_app_state_root(str(target))
+                storage = ManagedInferenceStorage.from_environment()
+            self.assertEqual(storage.app_state_root, target.resolve())
+            self.assertEqual(storage.model_root, target.resolve() / "models")
+            self.assertEqual(storage.runtime_root, target.resolve() / "runtimes")
+
     def test_missing_application_root_fails_closed(self):
         with self.assertRaisesRegex(ManagedInferenceStorageError, "application_state_root_unavailable"):
             ManagedInferenceStorage.from_environment({})

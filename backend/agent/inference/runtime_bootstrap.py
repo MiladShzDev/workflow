@@ -37,15 +37,13 @@ def build_runtime_registry(
     executable = values.get(EXECUTABLE_ENV, "").strip() or None
     managed_root = values.get(MANAGED_ROOT_ENV, "").strip() or None
     if managed_root is None:
-        # The desktop launcher owns this root. Resolve an already-installed
-        # runtime from it without creating directories or touching the network.
-        app_state_root = values.get("MYAGENT_APP_STATE_ROOT", "").strip()
-        if app_state_root:
-            from pathlib import Path
-
-            candidate = Path(app_state_root).expanduser()
-            if candidate.is_absolute() and not candidate.is_symlink():
-                managed_root = str(candidate / "runtimes")
+        # Storage configuration owns the independent Runtime root. Resolution is
+        # read-only and does not create directories or touch the network.
+        try:
+            from agent.inference.managed_storage import ManagedInferenceStorage
+            managed_root = str(ManagedInferenceStorage.from_environment(values).runtime_root)
+        except Exception:
+            managed_root = None
     return RuntimeRegistry(
         llama_cpp_executable=executable,
         managed_runtime_root=managed_root,

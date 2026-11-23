@@ -177,6 +177,35 @@ async def update_managed_inference_storage_path(request: dict):
         raise HTTPException(status_code=status_code, detail={"code": code}) from exc
 
 
+@router.post("/storage/location")
+async def update_managed_inference_storage_location(request: dict):
+    """Persist one independently selected storage root without moving files."""
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
+
+    if (
+        not isinstance(request, dict)
+        or len(request) != 1
+        or next(iter(request), None) not in {"model_root", "runtime_root"}
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_STORAGE_LOCATION_REQUEST"})
+    storage_kind, raw_path = next(iter(request.items()))
+    try:
+        ManagedInferenceStorage.configure_storage_root(storage_kind, raw_path)
+        storage = ManagedInferenceStorage.from_environment()
+        return {
+            "status": "storage_location_updated",
+            **storage.status(),
+            "storage_kind": storage_kind,
+            "files_moved": False,
+        }
+    except ManagedInferenceStorageError as exc:
+        code = str(exc).upper()
+        raise HTTPException(status_code=422, detail={"code": code}) from exc
+
+
 @router.post("/storage/setup")
 async def setup_managed_inference_storage():
     """Explicit user-triggered creation of private runtime/model storage only."""

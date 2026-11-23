@@ -70,8 +70,10 @@ class RuntimeManifestV2Installer:
             or self.app_state_root.is_symlink()
             or not self.app_state_root.is_dir()
             or not self.runtime_root.is_absolute()
-            or self.runtime_root.parent.resolve() != self.app_state_root.resolve()
             or self.runtime_root.is_symlink()
+            or not self.runtime_root.parent.is_dir()
+            or self.runtime_root.parent.resolve(strict=True) != self.runtime_root.parent
+            or (self.runtime_root.exists() and not self.runtime_root.is_dir())
         ):
             raise ValueError("unsafe_runtime_storage_roots")
         if not isinstance(app_version, str) or not app_version.strip():
@@ -118,7 +120,9 @@ class RuntimeManifestV2Installer:
             or not state_root.is_dir()
             or not managed_root.is_absolute()
             or managed_root.is_symlink()
-            or managed_root.parent.resolve() != state_root.resolve()
+            or not managed_root.parent.is_dir()
+            or managed_root.parent.resolve(strict=True) != managed_root.parent
+            or (managed_root.exists() and not managed_root.is_dir())
         ):
             raise RuntimeV2InstallError("unsafe_runtime_recovery_roots")
         if not managed_root.exists():

@@ -62,7 +62,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.state_root = Path(self.temp.name) / "state"
         self.state_root.mkdir(mode=0o700)
-        self.runtime_root = self.state_root / "runtimes"
+        self.runtime_root = Path(self.temp.name) / "independent-runtime-volume"
         self.payload = _archive()
         package = RuntimeContractPackage(
             runtime_id="llama.cpp-cli",
