@@ -1,3 +1,16 @@
+## 2026-11-23 — Independent Runtime Storage focused validation correction
+
+Developer-reported first focused run on the preceding source HEAD:
+- Backend focused unittest command: **FAIL** — 52 tests, 25 errors and 3 failures.
+- Main common cause for 25 installer errors: Runtime Manifest v2 installer compared the lexical parent path with its resolved parent, rejecting macOS temporary paths exposed through the `/var` alias.
+- Other failures: packaged executable precedence over explicit executable was not preserved; the new legacy-pointer fallback regression fixture wrote literal backslash-n characters instead of line terminators; the application-state symlink error was normalized to the wrong public error code.
+- Ruff on the listed eight Backend files: **FAIL**, 6 findings (UP037, BLE001, two I001, two SIM rules).
+
+Corrective source commit: `58e6597a711f5ab947b53ce4a4a56425aa581c59`.
+Changes: canonicalize existing root ancestors while retaining final-component symlink/type checks; restore bundled executable precedence with managed Runtime fallback; catch only the typed storage configuration error; preserve the specific application-state symlink error; correct the fallback fixture; and resolve all six reported Ruff findings.
+
+**Revalidation is pending.** The original failing command and Ruff command must be rerun on the new HEAD. No PASS is claimed. macOS sandbox access to an external Runtime volume and actual signed Runtime installation remain separate acceptance gates.
+
 ## 2026-11-23 — Runtime root bootstrap and validation fixture follow-up
 
 Follow-up source commits:
