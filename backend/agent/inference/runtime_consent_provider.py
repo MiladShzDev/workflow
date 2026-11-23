@@ -64,7 +64,7 @@ class RuntimeConsentCandidateProvider:
         ):
             raise ValueError("runtime_capabilities_required")
         if not isinstance(model_format_inspectors, tuple):
-            raise ValueError("model_format_inspectors_must_be_tuple")
+            raise TypeError("model_format_inspectors_must_be_tuple")
         self._app_version = app_version
         self._capabilities = capabilities
         self._model_format_inspectors = model_format_inspectors
