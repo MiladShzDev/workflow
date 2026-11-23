@@ -1122,3 +1122,13 @@ Implementation commit range (directly on main): `75d871ba66b7866e482bc4dd965dd0f
 - Added/updated Backend and Desktop regression source for generic package metadata, inventory, dynamic tasks, Safetensors inspection, adapter capability registration, consent review and managed inference dispatch.
 - Current concrete baseline remains GGUF + Safetensors inspection and GGUF text generation via `llama.cpp-cli`; Safetensors has no inference adapter. Other formats/tasks/engines require their own trusted inspectors and signed Runtime adapter support. This is not universal arbitrary-model execution.
 - No tests, compileall, Ruff, Dart format or Flutter analysis were executed by the assistant for this latest batch. Prior developer-reported PASS results apply to the earlier commit range only. Batch 08 remains OPEN.
+
+## 2026-11-23 — UMRMP generic package artifact and task binding hardening (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Generic package inventory no longer chooses the largest file as a primary model artifact. It selects a verified-size GGUF or Safetensors artifact only when a single supported weight format is present; selection within that format is deterministic.
+- Packages without a supported/unambiguous weight artifact remain visible but have no runnable path. Compatibility returns an incomplete state; consent review and inference fail closed.
+- Pinned pipeline task metadata is authoritative. Desktop preserves hyphenated task identifiers; Backend rejects client task overrides that conflict with the pinned source task.
+- Added Backend regressions for oversized config-vs-weight selection, unsupported metadata-only packages, incomplete readiness and task-source mismatch; added a Desktop service regression for hyphenated task preservation.
+- Source commits: d3c7983f22bcf1cf14da6e3e88f78e7f446f2b6c, 15f157b38c46049259a88f58194b90f9be58790e, 2a2193ccf78f744d17f6c7b0b311b77577045b8b, 6ba6b9451d508a9fa79257c44956460261a10476, 4fe0616706fcaf3ab4bd191b1a1c39a85d65c198, 85e64c0f9b5ad5c6fb22c2f9768dadf33cd5c7b9, 92731e170ba4850acd97ab754847ac137629d482, 9ffbd8c385fbf685c3663c69dd2b4c274b973491.
+- The only registered managed inference adapter remains llama.cpp-cli for GGUF text_generation. Safetensors inspection is not Safetensors inference support. Signed release trust/replay/probe inputs and real runtime artifacts remain required.
+- No local tests, compileall, Ruff, Dart format or Flutter analysis have been executed for this batch. Batch 08 remains OPEN.
