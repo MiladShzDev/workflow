@@ -173,6 +173,14 @@ void main() {
       compatibility: {
         ...compatibleResponse,
         'inference_adapter_available': false,
+        'candidates': [
+          {
+            ...(compatibleResponse['candidates'] as List).first as Map,
+            'inference_adapter_available': false,
+            'installable': false,
+            'installability_reason_codes': ['INFERENCE_ADAPTER_UNAVAILABLE'],
+          },
+        ],
       },
       onInstall: () {},
     ));

@@ -715,6 +715,9 @@ async def inspect_managed_model_runtime_compatibility(
     elif isinstance(candidates, list) and candidates and not adapter_available:
         result["readiness"] = "runtime_inference_adapter_unavailable"
         result["reason_code"] = "RUNTIME_INFERENCE_ADAPTER_UNAVAILABLE"
+    elif isinstance(candidates, list) and candidates and not source_installable:
+        result["readiness"] = "runtime_compatible_not_installable"
+        result["reason_code"] = "COMPATIBLE_RUNTIME_NOT_INSTALLABLE"
     elif isinstance(candidates, list) and candidates:
         result["readiness"] = "runtime_installation_or_activation_required"
     else:
