@@ -1097,8 +1097,10 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
         self.assertFalse(response.json()["model_ready"])
         self.assertFalse(response.json()["installable"])
 
-    def test_lists_only_regular_gguf_files_from_managed_store(self):
+    def test_inventory_exposes_supported_and_known_unsupported_artifacts(self):
+        import json
         import os
+        import struct
         import tempfile
         from pathlib import Path
 
@@ -1109,6 +1111,17 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             (models / 'downloaded.gguf').write_bytes(b'gguf')
             (models / 'ignore.bin').write_bytes(b'other')
             (models / 'mmproj-sidecar.gguf').write_bytes(b'projector')
+            (models / 'model.onnx').write_bytes(b'onnx-metadata-not-inspected')
+            header = json.dumps({
+                'weight': {'dtype': 'F32', 'shape': [1], 'data_offsets': [0, 4]}
+            }, separators=(',', ':')).encode('utf-8')
+            (models / 'weights.safetensors').write_bytes(
+                struct.pack('<Q', len(header)) + header + b'1234'
+            )
+            (models / 'config.json').write_text(
+                json.dumps({'architectures': ['LlamaForCausalLM']}),
+                encoding='utf-8',
+            )
             try:
                 (models / 'linked.gguf').symlink_to(models / 'downloaded.gguf')
                 (models / 'linked-mmproj-sidecar.gguf').symlink_to(models / 'mmproj-sidecar.gguf')
@@ -1120,8 +1133,23 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
                 response = TestClient(app).get('/api/v1/native-inference/models')
             self.assertEqual(response.status_code, 200)
             payload = response.json()
-            self.assertEqual([item['model_id'] for item in payload['models']], ['downloaded.gguf'])
-            self.assertEqual(payload['models'][0]['size_bytes'], 4)
+            entries = {item['model_id']: item for item in payload['models']}
+            self.assertEqual(
+                set(entries),
+                {'downloaded.gguf', 'model.onnx', 'weights.safetensors'},
+            )
+            self.assertEqual(entries['weights.safetensors']['architecture'], 'LlamaForCausalLM')
+            self.assertEqual(
+                entries['weights.safetensors']['inspection']['reason_code'],
+                'MODEL_TASK_UNDECLARED',
+            )
+            self.assertFalse(entries['weights.safetensors']['runnable_candidate'])
+            self.assertEqual(entries['model.onnx']['discovery_status'], 'unsupported')
+            self.assertEqual(
+                entries['model.onnx']['inspection']['reason_code'],
+                'FORMAT_INSPECTOR_NOT_REGISTERED',
+            )
+            self.assertEqual(entries['downloaded.gguf']['size_bytes'], 4)
             self.assertEqual([item['filename'] for item in payload['projectors']], ['mmproj-sidecar.gguf'])
             self.assertFalse(payload['generation_enabled'])
 
