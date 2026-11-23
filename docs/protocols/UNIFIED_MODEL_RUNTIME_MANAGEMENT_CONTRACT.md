@@ -290,3 +290,48 @@ This is an aggregate memory ceiling for the Windows Job Object only. It does not
 - Batch 08: added an exact active-managed-runtime resolver and a separate managed GGUF generation endpoint. The endpoint accepts a managed model ID rather than a client filesystem path and requires the active runtime to match the current signed model-compatibility candidate exactly. The bundled llama.cpp inference endpoint remains a separate trust domain.
 - Regression tests were added for owned-artifact recovery, active runtime resolution, managed inference dispatch and fail-closed startup state. They are pending local execution.
 - This source work does not supply release trust roots, replay checkpoint, signed artifacts or signed probe policies. It does not complete MLX-Gen catalog/install lifecycle or Video Runtime integration; the current repository has no accepted distributable Video Runtime identity/artifact. Batch 06/07/08 final acceptance remains OPEN.
+
+## Open-world model requirement discovery amendment (2026-11-23; SOURCE IMPLEMENTATION PARTIAL; VALIDATION PENDING)
+
+### Product invariant
+
+UMRMP MUST NOT define a closed product allowlist of model specialties, model formats, architectures, tasks, or inference engines. Users may download models from any specialty. The system discovers the execution requirements of each downloaded model and resolves them against trusted, host-compatible Runtime declarations.
+
+The supported surface is extension-driven, not a promise that arbitrary opaque model bytes can always be understood or executed. A format/task/runtime becomes usable when a trusted inspector/adapter and a signed Runtime package declaration provide sufficient evidence.
+
+### Required discovery flow
+
+1. Resolve a downloaded model by an application-owned model ID. Never accept a caller-supplied filesystem path.
+2. Inspect only regular files or package contents beneath the configured managed model root. Enforce path containment, symlink policy, bounded reads, archive/package limits and format-specific parser limits.
+3. Determine the format through content evidence and/or a registered format adapter. File suffix is a hint, never proof of format or architecture.
+4. Obtain architecture, task/specialty, required model capabilities, auxiliary assets and execution constraints from bounded metadata, a trusted model descriptor, or a registered inspector. Task MUST NOT be guessed from a filename or architecture. Missing or conflicting evidence yields an incomplete/unknown state.
+5. Resolve model requirements only against Runtime capability declarations from a freshly verified signed Runtime Manifest v2 catalog for the exact host target.
+6. Distinguish compatible candidates from installed, trusted, healthy, activated and inference-ready Runtime states. Compatibility alone MUST NOT enable installation or execution.
+7. If a compatible signed candidate is absent from the installed inventory, return a model-scoped Runtime recommendation and route the user to Runtime Management. The install action remains candidate-bound, consent-gated and fail-closed.
+8. After installation/activation, re-evaluate the same model ID and exact candidate identity; do not redownload the model or silently fall back to another trust domain.
+
+### Extensibility contract
+
+- Format inspectors are trusted application-owned adapters registered during application composition. Each adapter declares one validated open format identifier and returns typed requirements or an explicit incomplete/unsupported result. Adapters MUST NOT import, execute or instantiate the target inference Runtime during inspection.
+- Format and task identifiers use bounded, normalized open namespaces. Built-in identifiers are conveniences, not a closed allowlist.
+- Signed Runtime Manifest model_compatibility declarations use the same open identifier namespaces for formats, architectures, tasks and capabilities. Required format/task capability identifiers must be present in the signed declaration.
+- Runtime discovery, candidate resolution and installation remain separate responsibilities. A discovered upstream engine, local daemon, bundled executable or arbitrary download is not automatically a trusted installable UMRMP candidate.
+- A Runtime adapter owns its lifecycle and inference handoff. Existing bundled, external-daemon and managed-runtime trust domains MUST NOT be merged by aliasing IDs or executable paths.
+- New inspectors and Runtime adapters can be added without changing the central compatibility algorithm. The central algorithm performs exact host/format/architecture/task/capability matching and does not choose a candidate by guess or popularity.
+
+### Fail-closed states
+
+At minimum, the model readiness result distinguishes: inspection_rejected, unsupported_format, metadata_invalid, requirements_incomplete, no_compatible_runtime, compatible_runtime_not_installed, runtime_installed_inactive, runtime_activation_failed, and ready. The API may expose additional stable reason codes, but MUST NOT collapse unknown requirements into a compatible result.
+
+### Source implementation recorded on main
+
+- ModelFormat and ModelTask accept validated open identifiers while preserving existing built-in values.
+- ModelInspector recognizes normalized extension identifiers without claiming that recognition proves the file format.
+- ModelRuntimeInspector accepts trusted format adapters through explicit dependency injection. The Runtime consent provider exposes an application-composition registration method; registration is not available through HTTP or model metadata.
+- The model compatibility API and Desktop service no longer impose a fixed task allowlist.
+- Signed Runtime Manifest v2 compatibility declarations no longer restrict formats/tasks to the former built-in set.
+- Regression tests were added for a new task identifier, an injected format inspector and signed diffusers/video_generation capability declarations.
+
+### Remaining implementation and acceptance work
+
+This source slice establishes open identifiers and the trusted inspector extension point; it does NOT yet make every downloaded model package discoverable or executable. The current managed inventory/API path still has GGUF-oriented assumptions, and no concrete additional format adapter is registered by default. The download-completion-to-model-readiness handoff, generic package inventory, task/descriptor provenance, Runtime adapter lifecycle registration, UI recommendation/return flow and inference dispatch must be completed before claiming the product flow end-to-end. Real signed Runtime packages, release trust/replay inputs and local Backend/Desktop validation remain separate gates. Batch 08 remains OPEN; validation is pending.
