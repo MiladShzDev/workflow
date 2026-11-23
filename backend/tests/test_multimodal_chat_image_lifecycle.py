@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from agent.inference.chat_asset_manager import ChatAssetManager
+from agent.inference.image_generation_provider_store import ImageGenerationProviderStore
 from api.chat_assets import router as chat_assets_router
 from api.image_generation import router as image_generation_router
 
@@ -105,9 +106,14 @@ class MultimodalChatImageLifecycleTests(unittest.TestCase):
             "api.image_generation._asset_manager",
             return_value=self.manager,
         )
+        self.provider_store_patch = patch(
+            "api.image_generation._provider_store",
+            return_value=ImageGenerationProviderStore(self.root),
+        )
         self.auth_patch.start()
         self.adapter_patch.start()
         self.asset_manager_patch.start()
+        self.provider_store_patch.start()
         self.headers = {"Authorization": "Bearer " + "a" * 64}
         self.identity = {
             "request_id": "acceptance-request",
@@ -120,6 +126,7 @@ class MultimodalChatImageLifecycleTests(unittest.TestCase):
         }
 
     def tearDown(self):
+        self.provider_store_patch.stop()
         self.asset_manager_patch.stop()
         self.adapter_patch.stop()
         self.auth_patch.stop()

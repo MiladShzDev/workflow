@@ -126,7 +126,11 @@ class NativeInferenceModelDownloadApiTests(unittest.TestCase):
                 "api.native_inference._get_hugging_face_download_token", return_value="hf_abcdefghij123456"
             ), patch.object(
                 HuggingFaceMetadataReviewService, "review", new_callable=AsyncMock,
-                return_value={"review_metadata_complete": True, "expected_sha256": "b" * 64},
+                return_value={
+                    "review_metadata_complete": True,
+                    "expected_sha256": "b" * 64,
+                    "model_metadata": {},
+                },
             ), patch("api.native_inference._get_hf_model_package_tasks", return_value=manager):
                 response = self.client.post("/api/v1/native-inference/hugging-face/model-download-tasks", json=payload)
 

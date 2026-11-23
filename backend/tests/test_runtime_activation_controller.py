@@ -178,7 +178,10 @@ class RuntimeActivationControllerTests(unittest.TestCase):
 
         self.assertEqual(record.identity, self.records[-1].identity)
         self.assertTrue(record.active)
-        self.assertEqual(entrypoint, self.runtime_root / "cli" / "bin" / "llama-cli")
+        self.assertEqual(
+            entrypoint,
+            (self.runtime_root / "cli" / "bin" / "llama-cli").resolve(strict=True),
+        )
         self.assertTrue(entrypoint.is_file())
 
     def test_status_waits_for_activation_transaction_lock(self):

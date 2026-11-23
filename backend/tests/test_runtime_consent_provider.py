@@ -313,8 +313,8 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 "compatible": True,
                 "installable": True,
                 "installability_reason_codes": [],
-                "installed": False,
-                "active": False,
+                "installed": None,
+                "active": None,
                 "ready": False,
             }])
 
