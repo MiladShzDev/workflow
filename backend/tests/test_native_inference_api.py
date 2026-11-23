@@ -38,6 +38,20 @@ class NativeInferenceStatusTests(unittest.TestCase):
             })
         )
         app.state.runtime_consent_candidate_provider = provider
+        from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
+
+        class TestRuntimeAdapter:
+            runtime_id = "runtime.test"
+
+            def supports(self, *, model_format, task):
+                return model_format == "gguf" and task == "text_generation"
+
+            async def generate(self, **kwargs):
+                return {"status": "completed", "response": "test"}
+
+        adapters = ManagedRuntimeInferenceAdapterRegistry()
+        adapters.register(TestRuntimeAdapter())
+        app.state.managed_runtime_inference_adapters = adapters
         with patch(
             "api.native_inference.list_managed_gguf_models",
             new_callable=AsyncMock,
