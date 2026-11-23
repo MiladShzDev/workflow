@@ -717,10 +717,39 @@ async def inspect_managed_model_runtime_compatibility(
     result["inference_adapter_available"] = adapter_available
     result["installable"] = source_installable
     model_ready = False
+    controller = getattr(request.app.state, "runtime_activation_controller", None)
+    # Installed and Active are separate facts. Read the controller's exact
+    # inventory before deriving the active model-ready match.
+    if callable(getattr(controller, "status", None)):
+        try:
+            lifecycle_status = await asyncio.to_thread(controller.status)
+        except (OSError, RuntimeError, TypeError, ValueError):
+            lifecycle_status = None
+        installed_identities = {
+            (item.get("runtime_id"), item.get("version"))
+            for item in lifecycle_status.get("installed_runtimes", [])
+            if isinstance(item, dict)
+        } if isinstance(lifecycle_status, dict) and isinstance(
+            lifecycle_status.get("installed_runtimes"), list
+        ) else set()
+        active_identity = lifecycle_status.get("active_runtime") if isinstance(
+            lifecycle_status, dict
+        ) else None
+        for candidate in (candidates if isinstance(candidates, list) else []):
+            if not isinstance(candidate, dict):
+                continue
+            identity = (candidate.get("runtime_id"), candidate.get("version"))
+            candidate["installed"] = identity in installed_identities
+            candidate["active"] = (
+                isinstance(active_identity, dict)
+                and identity == (
+                    active_identity.get("runtime_id"),
+                    active_identity.get("version"),
+                )
+            )
     if adapter_available and getattr(request.app.state, "runtime_activation_recovery_status", None) in {
         "active", "rolled_back", "deactivated"
     }:
-        controller = getattr(request.app.state, "runtime_activation_controller", None)
         if callable(getattr(controller, "active_runtime", None)):
             try:
                 active = await asyncio.to_thread(controller.active_runtime)

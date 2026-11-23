@@ -434,8 +434,8 @@ class RuntimeConsentCandidateProvider:
                         "compatible": True,
                         "installable": installable,
                         "installability_reason_codes": installability_reasons,
-                        "installed": False,
-                        "active": False,
+                        "installed": None,
+                        "active": None,
                         "ready": False,
                     })
                 return {
