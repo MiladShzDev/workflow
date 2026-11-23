@@ -317,11 +317,15 @@ async def list_managed_gguf_models():
                     if not isinstance(model_metadata, dict):
                         model_metadata = {}
                     candidates = []
+                    discovered_formats = set()
                     for entry in manifest["files"]:
                         if not isinstance(entry, dict) or not isinstance(entry.get("filename"), str):
                             continue
                         relative = Path(entry["filename"])
                         if relative.is_absolute() or not relative.parts or ".." in relative.parts:
+                            continue
+                        suffix = relative.suffix.lower().lstrip(".")
+                        if suffix not in {"gguf", "safetensors"}:
                             continue
                         artifact = package_root.joinpath(*relative.parts)
                         try:
@@ -330,43 +334,56 @@ async def list_managed_gguf_models():
                             resolved = artifact.resolve(strict=True)
                             if package_root not in resolved.parents or resolved.stat().st_size != entry.get("size_bytes"):
                                 continue
-                            candidates.append((resolved.stat().st_size, relative.as_posix(), resolved))
+                            discovered_formats.add(suffix)
+                            candidates.append((relative.as_posix(), resolved))
                         except (OSError, RuntimeError, ValueError):
                             continue
-                    if candidates:
-                        _size, relative_name, primary = max(candidates, key=lambda item: (item[0], item[1]))
-                        repo_id, revision = manifest.get("repo_id"), manifest.get("revision")
-                        if isinstance(repo_id, str) and isinstance(revision, str):
-                            models.append({
-                                "model_id": f"{repo_id}@{revision}",
+                    # Never select a config/tokenizer/README merely because it is
+                    # larger than the weights. Mixed weight formats are ambiguous
+                    # until a package-specific inspector can resolve the layout.
+                    selected_artifact = (
+                        sorted(candidates, key=lambda item: item[0].casefold())[0]
+                        if len(discovered_formats) == 1 and candidates
+                        else None
+                    )
+                    repo_id, revision = manifest.get("repo_id"), manifest.get("revision")
+                    if isinstance(repo_id, str) and isinstance(revision, str):
+                        model_entry = {
+                            "model_id": f"{repo_id}@{revision}",
+                            "source_kind": "managed_model_package",
+                            "package_id": package_root.name,
+                            "package_status": manifest.get("status"),
+                            "format": next(iter(discovered_formats)) if len(discovered_formats) == 1 else "unknown",
+                            "display_name": repo_id.rsplit("/", 1)[-1],
+                            "description": (
+                                "Downloaded model package. Task and architecture are resolved "
+                                "from pinned source metadata and bounded format inspection."
+                            ),
+                            "model_metadata": model_metadata,
+                            "pipeline_tag": model_metadata.get("pipeline_tag"),
+                            "task_label": (
+                                " ".join(
+                                    part.capitalize()
+                                    for part in model_metadata["pipeline_tag"].replace("_", "-").split("-")
+                                    if part
+                                )
+                                if isinstance(model_metadata.get("pipeline_tag"), str)
+                                else "Task unspecified"
+                            ),
+                            "task": model_metadata.get("pipeline_tag"),
+                            "ready": False,
+                            "model_loaded": False,
+                            "generation_enabled": False,
+                            "discovery_status": "artifact_selected" if selected_artifact else "unsupported_or_ambiguous_artifact",
+                        }
+                        if selected_artifact is not None:
+                            relative_name, primary = selected_artifact
+                            model_entry.update({
                                 "path": str(primary),
                                 "size_bytes": primary.stat().st_size,
-                                "source_kind": "managed_model_package",
-                                "package_id": package_root.name,
-                                "package_status": manifest.get("status"),
-                                "format": primary.suffix.lower().lstrip(".") or "unknown",
                                 "primary_artifact": relative_name,
-                                "display_name": repo_id.rsplit("/", 1)[-1],
-                                "description": (
-                                    "Downloaded model package. Task and architecture are resolved "
-                                    "from pinned source metadata and bounded format inspection."
-                                ),
-                                "model_metadata": model_metadata,
-                                "pipeline_tag": model_metadata.get("pipeline_tag"),
-                                "task_label": (
-                                    " ".join(
-                                        part.capitalize()
-                                        for part in model_metadata["pipeline_tag"].replace("_", "-").split("-")
-                                        if part
-                                    )
-                                    if isinstance(model_metadata.get("pipeline_tag"), str)
-                                    else "Task unspecified"
-                                ),
-                                "task": model_metadata.get("pipeline_tag"),
-                                "ready": False,
-                                "model_loaded": False,
-                                "generation_enabled": False,
                             })
+                        models.append(model_entry)
                     continue
                 metadata_by_name = {
                     item.get("filename"): item
@@ -486,8 +503,26 @@ async def inspect_managed_model_runtime_compatibility(
         ),
         None,
     ) if isinstance(models, list) else None
-    if selected is None or not isinstance(selected.get("path"), str):
+    if selected is None:
         raise HTTPException(status_code=404, detail={"code": "MANAGED_MODEL_NOT_FOUND"})
+    if not isinstance(selected.get("path"), str):
+        return {
+            "model_id": payload.model_id,
+            "model": {
+                "format": selected.get("format", "unknown"),
+                "architecture": None,
+                "task": selected.get("task"),
+                "reason_code": "MODEL_PRIMARY_ARTIFACT_UNRESOLVED",
+                "requirements_complete": False,
+            },
+            "compatibility": "requirements_incomplete",
+            "reason_code": "MODEL_PRIMARY_ARTIFACT_UNRESOLVED",
+            "candidates": [],
+            "installable": False,
+            "inference_adapter_available": False,
+            "model_ready": False,
+            "readiness": "requirements_incomplete",
+        }
 
     provider = getattr(request.app.state, "runtime_consent_candidate_provider", None)
     inspect = getattr(provider, "inspect_model_compatibility", None)
@@ -1533,8 +1568,10 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
         ),
         None,
     ) if isinstance(models, list) else None
-    if selected is None or not isinstance(selected.get("path"), str):
+    if selected is None:
         raise HTTPException(status_code=404, detail={"code": "MANAGED_MODEL_NOT_FOUND"})
+    if not isinstance(selected.get("path"), str):
+        raise HTTPException(status_code=409, detail={"code": "MODEL_PRIMARY_ARTIFACT_UNRESOLVED"})
 
     metadata = selected.get("model_metadata")
     task = payload.get("task") or selected.get("task")
