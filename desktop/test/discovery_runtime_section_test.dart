@@ -8,6 +8,7 @@ void main() {
     VoidCallback? onInstall,
     VoidCallback? onBrowseDownloadedModels,
     String? modelId = 'org/example-model',
+    String? task = 'text_generation',
   }) {
     return MaterialApp(
       home: Scaffold(
@@ -15,12 +16,12 @@ void main() {
           child: SizedBox(
             width: 900,
             child: DiscoveryRuntimeSection(
-            modelId: modelId,
-            task: 'text_generation',
-            compatibility: compatibility,
-            checkingCompatibility: false,
-            reviewingCandidates: false,
-            onCheckCompatibility: () {},
+              modelId: modelId,
+              task: task,
+              compatibility: compatibility,
+              checkingCompatibility: false,
+              reviewingCandidates: false,
+              onCheckCompatibility: () {},
               onInstall: onInstall,
               onBrowseDownloadedModels: onBrowseDownloadedModels,
             ),
@@ -88,6 +89,24 @@ void main() {
       'discovery-runtime-open-downloaded-models',
     )));
     expect(browsePressed, isTrue);
+  });
+
+  testWidgets('does not allow discovery when task metadata is missing',
+      (tester) async {
+    await tester.pumpWidget(buildSubject(task: null));
+
+    expect(
+      find.textContaining('Task could not be verified'),
+      findsOneWidget,
+    );
+    final check = tester.widget<OutlinedButton>(
+      find.byKey(const ValueKey(
+        'discovery-runtime-check-compatibility',
+      )),
+    );
+    expect(check.onPressed, isNull);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Model task identifier'), findsNothing);
   });
 
   testWidgets('search filters the model compatibility candidates',
