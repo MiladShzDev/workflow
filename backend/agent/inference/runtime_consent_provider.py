@@ -316,7 +316,7 @@ class RuntimeConsentCandidateProvider:
                 inspected = model_inspector.inspect(model_path, task=requested_task)
                 try:
                     _manifest, target, resolution, _trusted_storage = self._load_trusted_catalog()
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 - catalog failures are intentionally surfaced as unavailable.
                     code = str(exc)
                     reason_code = (
                         code.upper()
@@ -553,7 +553,7 @@ class RuntimeConsentCandidateProvider:
                         ) from exc
                 except RuntimeConsentCandidateProviderError:
                     raise
-                except Exception:
+                except Exception:  # noqa: BLE001, S110 - preserve the original install failure if cancellation inspection itself fails.
                     pass
             raise RuntimeConsentCandidateProviderError(
                 "runtime_install_failed_after_approval_consumed"
