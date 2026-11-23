@@ -232,6 +232,33 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             results = await service.search("llama", limit=8)
         self.assertIsNone(results[0]["thumbnail_url"])
 
+    async def test_detail_exposes_generic_pinned_model_package_files(self):
+        revision = "c" * 40
+        payload = {
+            "sha": revision,
+            "pipeline_tag": "text-to-video",
+            "config": {"architectures": ["VideoTransformerV2"]},
+            "siblings": [
+                {"rfilename": "model.safetensors", "size": 1024,
+                 "lfs": {"oid": "sha256:" + "a" * 64}},
+                {"rfilename": "config.json", "size": 64, "blobId": "b" * 40},
+                {"rfilename": "tokenizer.json", "size": 128, "blobId": "c" * 40},
+            ],
+        }
+        with patch(
+            "agent.inference.model_catalog._json_get",
+            new_callable=AsyncMock,
+            return_value=payload,
+        ):
+            detail = await HuggingFaceModelCatalog().detail("org/video-model", revision)
+        self.assertEqual(detail["package_type"], "model_package")
+        self.assertEqual(
+            {item["filename"] for item in detail["model_files"]},
+            {"model.safetensors", "config.json", "tokenizer.json"},
+        )
+        self.assertTrue(all(item["downloadable"] for item in detail["model_files"]))
+        self.assertEqual(detail["pipeline_tag"], "text-to-video")
+
     async def test_detail_fetches_the_exact_catalog_revision(self):
         revision = "b" * 40
         with patch(
