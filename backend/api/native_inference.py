@@ -7,7 +7,7 @@ import platform
 import re
 import stat
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
@@ -342,7 +342,7 @@ async def list_managed_gguf_models():
                     # larger than the weights. Mixed weight formats are ambiguous
                     # until a package-specific inspector can resolve the layout.
                     selected_artifact = (
-                        sorted(candidates, key=lambda item: item[0].casefold())[0]
+                        min(candidates, key=lambda item: item[0].casefold())
                         if len(discovered_formats) == 1 and candidates
                         else None
                     )
@@ -600,7 +600,7 @@ async def inspect_managed_model_runtime_compatibility(
         if callable(getattr(controller, "active_runtime", None)):
             try:
                 active = await asyncio.to_thread(controller.active_runtime)
-            except Exception:
+            except (OSError, RuntimeError, TypeError, ValueError):
                 active = None
             if active is not None:
                 active_record, _executable = active
@@ -2029,7 +2029,7 @@ async def start_hugging_face_model_package_download(payload: dict):
             review = await reviewer.review(repo_id, revision, filename, hf_token=hf_token)
             current_metadata = review.get("model_metadata") if isinstance(review, dict) else None
             if not isinstance(current_metadata, dict):
-                raise ValueError("model_source_metadata_unavailable")
+                raise TypeError("model_source_metadata_unavailable")
             if model_metadata is None:
                 model_metadata = current_metadata
             elif model_metadata != current_metadata:
