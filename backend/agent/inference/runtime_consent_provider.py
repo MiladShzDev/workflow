@@ -77,16 +77,19 @@ class RuntimeConsentCandidateProvider:
         Registration is an application-composition operation, never an HTTP or
         model-metadata operation. Duplicate format identifiers are rejected.
         """
+        format_id = getattr(inspector, "format_id", None)
+        if (
+            not isinstance(format_id, str)
+            or not re.fullmatch(r"[a-z0-9][a-z0-9._+-]{0,127}", format_id)
+            or not callable(getattr(inspector, "inspect", None))
+        ):
+            raise RuntimeConsentCandidateProviderError("model_format_inspector_invalid")
         with self._lock:
-            from agent.inference.inspector import ModelInspector
-            from agent.inference.model_runtime_compatibility import ModelRuntimeInspector
-            from agent.inference.managed_storage import ManagedInferenceStorage
-
-            storage = ManagedInferenceStorage.from_environment()
-            ModelRuntimeInspector(
-                ModelInspector([storage.model_root]),
-                format_inspectors=(*self._model_format_inspectors, inspector),
-            )
+            if any(
+                getattr(item, "format_id", None) == format_id
+                for item in self._model_format_inspectors
+            ):
+                raise RuntimeConsentCandidateProviderError("model_format_inspector_duplicate")
             self._model_format_inspectors = (*self._model_format_inspectors, inspector)
 
     async def list_reviews(self) -> tuple[RuntimeConsentReview, ...]:
