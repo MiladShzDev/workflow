@@ -1,3 +1,12 @@
+## 2026-11-23 — Specify Discovery Runtime model-to-engine UI
+
+- Each Downloaded Models card must identify its inference engine and offer **Install inference engine** when no matching engine is discovered.
+- The action opens System & Inference Engines with the selected model context; the new **Discovery Runtime** section shows the recommended engine in a Bundled-Inference-Engine-style card with a bottom Install action, plus user-driven runtime search.
+- Only installed and inventory-confirmed engines may join Bundled Inference Engines. Discovery, compatibility, trust, installability, installation, activation, health and readiness remain distinct. Preview-only controls must never fake installation or progress.
+- Detailed requirements and acceptance checklist: `docs/roadmap/UMRMP_BATCH_09_13_IMPLEMENTATION_PLAN.md` Section 10. Documentation commits: `38c3cd9`, `1841a8a`. UI implementation has not yet been made; UI Preview Gate remains pending.
+
+---
+
 ## 2026-11-23 — UMRMP Batches 09–13 implementation plan and UI-first approval gate
 
 - Recorded the detailed five-batch implementation contract in `docs/roadmap/UMRMP_BATCH_09_13_IMPLEMENTATION_PLAN.md`, including source areas to re-audit, ordered scope, security invariants, per-batch exit criteria and a durable progress ledger.
