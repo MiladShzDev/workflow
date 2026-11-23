@@ -41,13 +41,18 @@ void main() {
         'runtime_id': 'llama.cpp-cli',
         'version': '1.2.3',
         'target': ['darwin', 'arm64'],
+        'compatible': true,
+        'inference_adapter_available': true,
         'installable': true,
       },
       {
         'runtime_id': 'whisper.cpp',
         'version': '1.0.0',
         'target': ['darwin', 'arm64'],
-        'installable': true,
+        'compatible': true,
+        'inference_adapter_available': false,
+        'installable': false,
+        'installability_reason_codes': ['INFERENCE_ADAPTER_UNAVAILABLE'],
       },
     ],
   };
@@ -69,6 +74,39 @@ void main() {
       const ValueKey('discovery-runtime-install-llama.cpp-cli'),
     ));
     expect(installPressed, isTrue);
+  });
+
+  testWidgets('shows compatible but non-installable candidates with their reason',
+      (tester) async {
+    await tester.pumpWidget(buildSubject(
+      compatibility: {
+        'compatibility': 'compatible',
+        'installable': false,
+        'inference_adapter_available': false,
+        'candidates': [
+          {
+            'runtime_id': 'runtime.compatible-only',
+            'version': '2.0.0',
+            'target': ['darwin', 'arm64'],
+            'compatible': true,
+            'inference_adapter_available': false,
+            'installable': false,
+            'installability_reason_codes': ['SIGNED_PROBE_POLICY_MISSING'],
+          },
+        ],
+      },
+      onInstall: () {},
+    ));
+
+    expect(find.textContaining('runtime.compatible-only'), findsOneWidget);
+    expect(find.text('COMPATIBLE'), findsOneWidget);
+    expect(find.textContaining('SIGNED_PROBE_POLICY_MISSING'), findsOneWidget);
+    final install = tester.widget<FilledButton>(
+      find.byKey(const ValueKey(
+        'discovery-runtime-install-runtime.compatible-only',
+      )),
+    );
+    expect(install.onPressed, isNull);
   });
 
   testWidgets('shows a Downloaded Models handoff when no model context exists',

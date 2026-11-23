@@ -420,7 +420,7 @@ Fresh local AX evidence:
   }
 
   static Future<Map<String, List<Map<String, dynamic>>>>
-      listManagedGgufInventory({
+      listManagedModelInventory({
     http.Client? client,
   }) async {
     final ownsClient = client == null;
@@ -491,12 +491,25 @@ Fresh local AX evidence:
     }
   }
 
-  static Future<List<Map<String, dynamic>>> listManagedGgufModels({
+  /// Backward-compatible alias for callers that still use the legacy name.
+  static Future<Map<String, List<Map<String, dynamic>>>>
+      listManagedGgufInventory({
+    http.Client? client,
+  }) =>
+          listManagedModelInventory(client: client);
+
+  static Future<List<Map<String, dynamic>>> listManagedModels({
     http.Client? client,
   }) async {
-    final inventory = await listManagedGgufInventory(client: client);
+    final inventory = await listManagedModelInventory(client: client);
     return inventory['models']!;
   }
+
+  /// Backward-compatible alias; the endpoint now returns generic model formats.
+  static Future<List<Map<String, dynamic>>> listManagedGgufModels({
+    http.Client? client,
+  }) =>
+      listManagedModels(client: client);
 
   static Future<Map<String, dynamic>> pullOllamaModel({
     required String model,

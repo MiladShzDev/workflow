@@ -2755,7 +2755,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (_loadingModels) return;
     setState(() => _loadingModels = true);
     try {
-      final inventory = await NativeInferenceService.listManagedGgufInventory();
+      final inventory = await NativeInferenceService.listManagedModelInventory();
       if (!mounted) return;
       setState(() {
         _managedModels = inventory['models'] ?? const [];
