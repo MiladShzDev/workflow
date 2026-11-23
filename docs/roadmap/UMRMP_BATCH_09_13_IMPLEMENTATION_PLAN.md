@@ -181,3 +181,28 @@ Required work:
 - Installed is not Active; Active is not Ready; Compatible is not Installable.
 - A format inspector is not an inference adapter. A catalog row is not a trusted installable package. A discovered daemon is not a UMRMP-managed installation.
 - Every implementation claim must identify source evidence and validation status. Unknown means unknown, not supported.
+
+
+## 10. Developer UI requirements — Downloaded Models → Discovery Runtime
+
+These requirements are part of the UI Preview Gate and take precedence over any generic wording above:
+
+1. Every model card in **Downloaded Models** must show its detected/known inference engine identity. If no corresponding engine is discovered in the app's runtime inventory, the card must show an **Install inference engine** action (the developer described this as “install interface engine”; the intended target is the model's inference engine). Do not silently substitute a generic “Check Runtime” label.
+2. Selecting that action navigates to **System & Inference Engines** and carries the exact selected model identity/context into a dedicated **Discovery Runtime** section.
+3. **Discovery Runtime** presents the model-recommended engine as an engine card visually consistent with **Bundled Inference Engines** cards, but with a bottom-aligned **Install** action. The card must identify engine name, version/target when actually known, model association, compatibility and trust/installability state, and reasons for any unavailable action. Unknown values must remain unknown.
+4. The Install action starts the real download/install operation only when an actual trusted, host-targeted immutable candidate and required security inputs exist. During the operation, show honest stage/progress and terminal success/failure/interrupted states from operation data. Before those backend contracts exist, show a clearly marked non-operational UI preview; clicking a preview control must not claim or simulate a successful install.
+5. Discovery Runtime must also provide a user-driven runtime search field and search action. Search results are separate from trusted/installable candidates until verified metadata establishes otherwise. Each result must clearly show whether it is merely discovered, compatible, trusted, installable, already installed or unavailable, and why.
+6. A runtime becomes a card in **Bundled Inference Engines** only after it has actually been installed and the app's runtime inventory/registry confirms it. A discovery/search result or download in progress must not be added as installed/bundled.
+7. After installation, the engine card appears in **Bundled Inference Engines** (the section's presentation may include installed managed engines as well as app-bundled engines, but must label ownership accurately). Activation, health and readiness remain distinct and must not be inferred from installation.
+8. The model card's engine label and action must update from real inventory state: known/discovered engine, installed engine, active engine, or no engine found. If multiple compatible engines exist, the UI must not imply there is only one; present the recommended candidate and a way to inspect alternatives.
+9. Keep the existing page boundary: model cards and model-specific handoff originate in Downloaded Models; Discovery Runtime/search/install and Bundled Inference Engines remain on System & Inference Engines; Hardware & Model Tuning remains untouched.
+
+### Updated UI gate acceptance checklist
+- [ ] Downloaded Models cards display the engine identity/status for each model.
+- [ ] Missing engine produces the exact per-card **Install inference engine** action.
+- [ ] Action opens System & Inference Engines and preserves selected model context.
+- [ ] Dedicated Discovery Runtime section shows a Bundled-Inference-Engine-style card with bottom Install action.
+- [ ] Runtime search is available inside Discovery Runtime and distinguishes search discovery from trusted installability.
+- [ ] Real operation progress and failure states are shown only from actual operation data; otherwise UI is explicitly preview-only.
+- [ ] Installed engine appears in Bundled Inference Engines only after confirmed installation/inventory reconciliation.
+- [ ] Engine ownership and Installed/Active/Healthy/Ready states are individually labeled.
