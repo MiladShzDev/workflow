@@ -4127,8 +4127,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }) async {
     final repo = detail['model_id'];
     final revision = detail['revision'];
-    final packageType = detail['package_type'] == 'mlx_image' ? 'mlx_image' : 'gguf';
-    final rawFiles = detail[packageType == 'mlx_image' ? 'image_files' : 'gguf_files'];
+    final packageType = detail['package_type'] == 'mlx_image'
+        ? 'mlx_image'
+        : detail['package_type'] == 'gguf'
+            ? 'gguf'
+            : 'model_package';
+    final rawFiles = detail[switch (packageType) {
+      'mlx_image' => 'image_files',
+      'gguf' => 'gguf_files',
+      _ => 'model_files',
+    }];
     if (repo is! String ||
         revision is! String ||
         rawFiles is! List ||
@@ -4158,7 +4166,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final downloadableCount =
         rawFiles.where((value) => value is Map && value['downloadable'] == true).length;
     if (files.isEmpty ||
-        (packageType == 'mlx_image' && files.length != rawFiles.length) ||
+        files.length != rawFiles.length ||
         files.length != downloadableCount) {
       setState(() => _catalogError =
           'All downloadable model files must include a verified source digest and known size.');
