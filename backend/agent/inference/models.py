@@ -5,10 +5,27 @@ from enum import Enum
 
 
 class ModelFormat(str, Enum):
+    """Open format identifier namespace; built-ins are conveniences, not an allowlist."""
+
     GGUF = "gguf"
     SAFETENSORS = "safetensors"
     ONNX = "onnx"
     UNKNOWN = "unknown"
+
+    @classmethod
+    def _missing_(cls, value):
+        if (
+            isinstance(value, str)
+            and value == value.strip()
+            and 1 <= len(value) <= 128
+            and value[0].isalnum()
+            and all(char.isalnum() or char in "._+-" for char in value)
+        ):
+            member = str.__new__(cls, value)
+            member._name_ = f"CUSTOM_{value.upper().replace('-', '_').replace('.', '_')}"
+            member._value_ = value
+            return member
+        return None
 
 
 @dataclass(frozen=True, slots=True)
