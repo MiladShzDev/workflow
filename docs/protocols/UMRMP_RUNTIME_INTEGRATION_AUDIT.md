@@ -27,12 +27,12 @@ This document records the runtime and engine paths that exist in source. A sourc
 
 Current source facts:
 
-- `ModelRuntimeInspector` uses the approved-root `ModelInspector` and bounded GGUF metadata parser.
+- `ModelRuntimeInspector` uses the approved-root `ModelInspector` and bounded built-in GGUF metadata parser; it also accepts trusted application-owned format inspectors through explicit dependency injection.
 - GGUF architecture is read from `general.architecture`; the task is an explicit caller input and is not inferred from filename/model name.
-- Safetensors and ONNX metadata are not currently parsed by this inspector. They return unsupported-format rather than a compatibility claim.
+- No concrete Safetensors/ONNX/Diffusers or other non-GGUF inspector is registered by default. Without a registered adapter, those formats remain unsupported rather than receiving a compatibility claim.
 - `RuntimeCompatibilityResolver` performs exact host target (OS/CPU/backend/ABI), format, architecture, task and capability comparisons against injected `RuntimeCapabilityProfile` values.
 - Runtime profiles are declarative input from a trusted owner; the resolver itself does not source profiles from the signed Runtime Catalog, inspect installation state, select versions, or prove executable health.
-- The inspector/resolver are not currently wired into a model-download completion API, Downloaded Models UI, runtime candidate review, or Provider routing.
+- The model compatibility API is wired to model-scoped signed candidate resolution, but its inventory selection remains GGUF-oriented and automatic download-completion discovery/Downloaded Models readiness/Provider inference routing remain incomplete.
 
 Consequently, the current product cannot truthfully claim automatic model-specific Runtime selection after arbitrary model download. GGUF has a bounded inspection primitive, but the complete model → profile → signed candidate chain is missing. MLX image packages use their own capability probe; this is not yet a general UMRMP model-inspection adapter.
 
@@ -41,7 +41,7 @@ Consequently, the current product cannot truthfully claim automatic model-specif
 | Lifecycle stage | Current source state | Remaining integration work |
 |---|---|---|
 | Runtime inventory | Several independent inventories exist: managed registry, bundled-engine manifest, Ollama daemon discovery, MLX image runtime/provider inventory. | Define one read-only aggregated view that preserves each ownership/trust domain and does not mark discovery as installed/ready. |
-| Model detection | GGUF inspector exists; MLX-Gen has a model capability probe; other formats are incomplete. | Add bounded format-specific inspectors for Safetensors/Diffusers, ONNX and any other actually supported model package. Require explicit task or trusted task metadata. |
+| Model detection | Built-in GGUF inspector plus an application-owned pluggable inspector boundary; no non-GGUF adapter is registered by default. MLX-Gen retains its separate capability probe. | Add concrete bounded format/package inspectors and connect trusted adapter registration to application composition. Require explicit task or trusted task metadata. |
 | Compatibility resolution | Exact resolver exists but consumes injected profiles and is not wired to downloaded-model lifecycle. | Provide adapter-owned profiles from trusted catalog metadata and live host capability evidence; return structured compatible/unsupported states. |
 | Trusted catalog | Signed v2 catalog/provider exists; official source discovery catalog contains only `llama.cpp-cli`. | Add signed package definitions for every runtime that is actually distributable and supported. Official release discovery alone must remain non-installable. |
 | Consent | Authenticated review/decision API and candidate-bound Desktop consent UI exist. Approval revalidates candidate and enters the provider install path. | Bind the user-facing review to the model compatibility decision as well as exact signed runtime candidate; keep update approval separate. |
