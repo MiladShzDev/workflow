@@ -169,9 +169,15 @@ async def review_runtime_candidates(
                 raise HTTPException(status_code=404, detail={"code": "MANAGED_MODEL_NOT_FOUND"})
             if not isinstance(selected.get("path"), str):
                 raise HTTPException(status_code=409, detail={"code": "MODEL_PRIMARY_ARTIFACT_UNRESOLVED"})
+            metadata = selected.get("model_metadata")
+            source_task = selected.get("task")
+            if source_task is None and isinstance(metadata, dict):
+                source_task = metadata.get("pipeline_tag")
+            if isinstance(source_task, str) and source_task and task != source_task:
+                raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_SOURCE_MISMATCH"})
             compatibility = await provider.inspect_model_compatibility(
                 selected["path"],
-                task=task,
+                task=source_task if isinstance(source_task, str) and source_task else task,
             )
             model_compatibility = compatibility.get("model", {})
             model_format = (
