@@ -17,25 +17,6 @@ class ModelCatalogPresentation {
     return uri?.scheme == 'https' && isHuggingFaceHost;
   }
 
-  static String taskLabel(Map<String, dynamic> model) {
-    final explicit = model['task_label'];
-    if (explicit is String && explicit.trim().isNotEmpty &&
-        explicit != 'Task unspecified') return explicit;
-
-    final pipeline = model['pipeline_tag'];
-    if (pipeline is! String || pipeline.trim().isEmpty) return 'Task unspecified';
-    final normalized = pipeline.trim().replaceAll('_', '-');
-    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,99}').hasMatch(normalized) ||
-        RegExp(r'[^A-Za-z0-9._-]').hasMatch(normalized)) {
-      return 'Task unspecified';
-    }
-    return normalized
-        .split('-')
-        .where((part) => part.isNotEmpty)
-        .map((part) => part[0].toUpperCase() + part.substring(1))
-        .join(' ');
-  }
-
   /// Resolves a provider-declared task to the product's stable display label.
   /// Unknown identifiers remain readable but are never inferred from arbitrary names.
   static String taskLabel(Map<String, dynamic> model) {
