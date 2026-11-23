@@ -335,3 +335,29 @@ At minimum, the model readiness result distinguishes: inspection_rejected, unsup
 ### Remaining implementation and acceptance work
 
 This source slice establishes open identifiers and the trusted inspector extension point; it does NOT yet make every downloaded model package discoverable or executable. The current managed inventory/API path still has GGUF-oriented assumptions, and no concrete additional format adapter is registered by default. The download-completion-to-model-readiness handoff, generic package inventory, task/descriptor provenance, Runtime adapter lifecycle registration, UI recommendation/return flow and inference dispatch must be completed before claiming the product flow end-to-end. Real signed Runtime packages, release trust/replay inputs and local Backend/Desktop validation remain separate gates. Batch 08 remains OPEN; validation is pending.
+
+## 2026-11-23 implementation addendum — download-to-inference handoff (SOURCE COMMITTED; VALIDATION PENDING)
+
+The following source flow is now implemented for model formats with a registered bounded inspector and a registered runtime inference adapter:
+
+1. **Discovery search:** Hugging Face discovery searches without a fixed pipeline/task filter. Specialty labels are derived from the source-declared pipeline tag; model names and tags are not used to guess a task.
+2. **Pinned package review/download:** generic non-GGUF repositories are exposed as revision-pinned model packages. The complete selected file set must have a known size and verified source digest. The server obtains pipeline tag, architecture/model type, library and tags from the pinned Hub revision; clients cannot submit or override this metadata.
+3. **Durable package publication:** source metadata is bounded/normalized and stored in the durable task journal and atomic completion marker beside the verified package files.
+4. **Managed inventory:** the generic inventory exposes one stable model identity per package revision (`repo_id@revision`), its selected primary artifact, detected extension and source-declared task metadata. It does not accept caller-supplied paths.
+5. **Format inspection:** GGUF continues through its bounded parser. A Safetensors inspector validates the bounded header/data offsets and obtains one unambiguous architecture from the package's adjacent `config.json`. Other formats remain unsupported until a trusted format inspector is registered.
+6. **Runtime matching:** the exact format, architecture, task and capability requirements are compared against the freshly verified signed Runtime v2 catalog and exact host target. The application Runtime capability set is derived from registered trusted inference adapters; it is not a fixed engine allowlist.
+7. **Runtime Management handoff:** after package completion the Desktop selects the same managed model identity, imports its source task metadata, and automatically requests compatibility. The task field remains editable for an explicit user-verified value when source metadata is absent; it is never guessed from the model name.
+8. **Candidate review/install:** only signed candidates for which the application has a registered matching inference adapter are presented for model-scoped consent. Existing provenance, dependency closure, signed probe policy and explicit approval gates remain mandatory.
+9. **Model Ready:** after activation the Desktop re-runs compatibility for the same model identity. The API reports `ready` only when the exact active runtime identity/fingerprint/host target matches and a trusted adapter supports the model format and task.
+10. **Inference:** the generic managed inference endpoint dispatches only through the adapter registered for the exact active runtime. The existing GGUF text-generation adapter remains registered. A missing adapter fails closed; there is no fallback to another runtime or trust domain.
+
+### Implemented adapter baseline and limits
+
+- Concrete inspectors currently registered: GGUF and Safetensors.
+- Concrete managed inference adapter currently registered: `llama.cpp-cli` for GGUF `text_generation`.
+- Safetensors discovery can resolve metadata, but it is not inference-ready unless a matching signed Runtime candidate AND a trusted application inference adapter are supplied.
+- ONNX, PyTorch pickle/bin, Diffusers-specific packages, video engines and other formats/tasks require their own bounded inspector and runtime adapter. No engine is inferred from a model name, file suffix alone, publisher tag or specialty.
+- The generic package path is not a promise that arbitrary model bytes are self-describing or executable. A source-declared pipeline tag is pinned publisher metadata, not a trusted instruction; compatibility is still fail-closed and signed Runtime declarations are authoritative for engine capabilities.
+- Real release trust/replay configuration, signed runtime artifacts, package probes, OS process isolation (ADR-104/105), local backend/Desktop validation and actual packaged inference remain acceptance gates.
+
+**Status:** Download → metadata discovery → generic inventory → compatibility → adapter-aware candidate recommendation → activation re-check → generic adapter dispatch is wired for the registered adapter set. Arbitrary-format coverage and production acceptance remain OPEN. This source change has not been locally validated by the assistant; do not mark Batch 08 PASS.
