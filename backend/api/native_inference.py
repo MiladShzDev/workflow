@@ -529,10 +529,15 @@ async def inspect_managed_model_runtime_compatibility(
     if not callable(inspect):
         raise HTTPException(status_code=503, detail={"code": "RUNTIME_COMPATIBILITY_UNAVAILABLE"})
     selected_metadata = selected.get("model_metadata")
-    selected_task = payload.task
-    if selected_task is None and isinstance(selected_metadata, dict):
-        candidate_task = selected_metadata.get("pipeline_tag")
-        selected_task = candidate_task if isinstance(candidate_task, str) else None
+    source_task = selected.get("task")
+    if source_task is None and isinstance(selected_metadata, dict):
+        source_task = selected_metadata.get("pipeline_tag")
+    if isinstance(source_task, str) and source_task:
+        if payload.task is not None and payload.task != source_task:
+            raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_SOURCE_MISMATCH"})
+        selected_task = source_task
+    else:
+        selected_task = payload.task
     if selected_task is None:
         return {
             "model_id": payload.model_id,
@@ -1574,9 +1579,15 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
         raise HTTPException(status_code=409, detail={"code": "MODEL_PRIMARY_ARTIFACT_UNRESOLVED"})
 
     metadata = selected.get("model_metadata")
-    task = payload.get("task") or selected.get("task")
-    if task is None and isinstance(metadata, dict):
-        task = metadata.get("pipeline_tag")
+    source_task = selected.get("task")
+    if source_task is None and isinstance(metadata, dict):
+        source_task = metadata.get("pipeline_tag")
+    if isinstance(source_task, str) and source_task:
+        if payload.get("task") is not None and payload.get("task") != source_task:
+            raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_SOURCE_MISMATCH"})
+        task = source_task
+    else:
+        task = payload.get("task")
     if not isinstance(task, str) or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", task):
         raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_METADATA_UNAVAILABLE"})
 
