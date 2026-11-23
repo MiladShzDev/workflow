@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-
 _TERMINAL = frozenset({"completed", "failed", "cancelled"})
 _ACTIVE = ("queued", "running")
 _PUBLIC_STAGES = frozenset({
