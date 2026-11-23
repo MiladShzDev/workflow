@@ -31,7 +31,10 @@ class SafeTensorsModelFormatInspector:
 
     @classmethod
     def _architecture(cls, artifact: Path) -> str | None:
-        for parent in (artifact.parent, artifact.parent.parent, artifact.parent.parent.parent):
+        package_parent = artifact.parent.parent
+        marker = package_parent / ".myagent-package-complete.json"
+        search_parents = (artifact.parent, package_parent) if marker.is_file() and not marker.is_symlink() else (artifact.parent,)
+        for parent in search_parents:
             config = parent / "config.json"
             if config.is_symlink() or not config.is_file():
                 continue
@@ -82,11 +85,18 @@ class SafeTensorsModelFormatInspector:
                 if not isinstance(descriptor, dict) or len(descriptor) > 4096:
                     return False
                 continue
+            shape = descriptor.get("shape") if isinstance(descriptor, dict) else None
+            dtype = descriptor.get("dtype") if isinstance(descriptor, dict) else None
             if (
                 not isinstance(name, str)
                 or not name
                 or len(name) > 512
                 or not isinstance(descriptor, dict)
+                or not isinstance(dtype, str)
+                or not re.fullmatch(r"[A-Z0-9]{1,16}", dtype)
+                or not isinstance(shape, list)
+                or len(shape) > 32
+                or any(isinstance(dim, bool) or not isinstance(dim, int) or dim < 0 for dim in shape)
                 or not isinstance(descriptor.get("data_offsets"), list)
                 or len(descriptor["data_offsets"]) != 2
             ):
