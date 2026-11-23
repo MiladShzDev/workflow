@@ -1092,3 +1092,10 @@ Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, ver
 - Recorded developer-reported local Ruff validation for the 14-file Batch 07/08 Backend scope: `All checks passed!`.
 - The result is lint-only; Python tests/compileall and Desktop validation remain pending. No Batch 06/07/08 operational acceptance is implied.
 - Detailed command scope and evidence boundary: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-23 — UMRMP focused Backend and Desktop validation
+
+- Developer-reported local Backend validation: targeted Ruff passed on the 14-file scope; seven focused unittest modules passed **151 tests**.
+- Developer-reported local Desktop validation: focused native inference service suite passed **92 tests**; Dart formatter reported **0 changed files** across three files; targeted Flutter analyzer completed with **64 info-level diagnostics** and no reported warning/error diagnostics.
+- A SQLite `ResourceWarning` for an unclosed connection appeared during one passing Backend test and remains a cleanup item.
+- These results are focused validation evidence only. No full Batch 06/07/08 operational acceptance, packaged signed Runtime lifecycle, or real inference acceptance is claimed. See `docs/history/VALIDATION_LOG.md`.
