@@ -1016,7 +1016,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted && importedModels.length == 1) {
         setState(() {
           _runtimeHandoffModelId = importedModels.single['model_id'] as String;
-          _runtimeHandoffTask = null;
+          final modelMetadata = review['model_metadata'];
+          final pipelineTag = modelMetadata is Map ? modelMetadata['pipeline_tag'] : null;
+          _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
+              ? pipelineTag.trim().toLowerCase().replaceAll('_', '-')
+              : null;
           _runtimeCompatibility = null;
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
@@ -4178,17 +4182,28 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 : null;
         setState(() {
           _runtimeGuidanceMessage = detail['package_type'] == 'mlx_image'
-              ? 'Downloaded image model package: ${detail['model_id']}. This image-generation path uses its separate MLX-Gen adapter and is not yet part of the managed UMRMP Runtime catalog; no Runtime was installed by this model download.'
-              : 'Downloaded GGUF model package: ${detail['model_id']}. Select its model task to inspect metadata and compare it with signed Runtime compatibility profiles. Installation remains disabled unless a complete signed candidate and health probe are available.';
+              ? 'Downloaded image model package: ${detail['model_id']}. Its source metadata is retained; UMRMP compatibility is evaluated separately from the MLX-Gen lifecycle.'
+              : detail['package_type'] == 'model_package'
+                  ? 'Downloaded model package: ${detail['model_id']}. Pinned task and architecture metadata will be inspected against signed Runtime capabilities. Unsupported or incomplete metadata remains fail-closed.'
+                  : 'Downloaded GGUF model package: ${detail['model_id']}. Pinned task metadata will be checked against signed Runtime compatibility profiles.';
           _runtimeHandoffModelId = handoffModelId;
-          _runtimeHandoffTask = null;
+          final pipelineTag = detail['pipeline_tag'];
+          _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
+              ? pipelineTag.trim().toLowerCase().replaceAll('_', '-')
+              : null;
           _runtimeCompatibility = null;
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
           _runtimeConsentCandidates = const [];
           _selectedNavigationIndex = 5;
-          _catalogError = 'Package downloaded and source digest verified. Select the model task in Runtime Management to review only compatible signed Runtime candidates.';
+          _catalogError = 'Package downloaded and source digests verified. Checking model requirements against the signed Runtime catalog.';
         });
+        if (_runtimeHandoffModelId != null && _runtimeHandoffTask != null) {
+          await _checkRuntimeCompatibility();
+        } else if (mounted) {
+          setState(() => _runtimeConsentError =
+              'The source did not publish a reliable task identifier. Runtime selection is withheld; provide an explicit task only after reviewing the model metadata.');
+        }
       }
     } else if (task['status'] == 'cancelled') {
       setState(() => _catalogError = 'Download stopped. Partial data was retained; use Download / Resume to continue.');
