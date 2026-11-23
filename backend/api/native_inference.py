@@ -475,6 +475,8 @@ async def inspect_managed_model_runtime_compatibility(
     """Resolve only exact model requirements and profiles from the signed Runtime catalog."""
     if not payload.model_id.strip() or len(payload.model_id) > 512:
         raise HTTPException(status_code=422, detail={"code": "MODEL_ID_INVALID"})
+    if payload.task is not None and not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", payload.task):
+        raise HTTPException(status_code=422, detail={"code": "MODEL_TASK_INVALID"})
     inventory = await list_managed_gguf_models()
     models = inventory.get("models") if isinstance(inventory, dict) else None
     selected = next(
@@ -510,6 +512,9 @@ async def inspect_managed_model_runtime_compatibility(
             "reason_code": "MODEL_TASK_METADATA_UNAVAILABLE",
             "candidates": [],
             "installable": False,
+            "inference_adapter_available": False,
+            "model_ready": False,
+            "readiness": "requirements_incomplete",
         }
     try:
         result = await inspect(selected["path"], task=selected_task)
