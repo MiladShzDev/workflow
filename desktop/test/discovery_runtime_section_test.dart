@@ -6,6 +6,8 @@ void main() {
   Widget buildSubject({
     Map<String, dynamic>? compatibility,
     VoidCallback? onInstall,
+    VoidCallback? onBrowseDownloadedModels,
+    String? modelId = 'org/example-model',
   }) {
     return MaterialApp(
       home: Scaffold(
@@ -13,13 +15,14 @@ void main() {
           child: SizedBox(
             width: 900,
             child: DiscoveryRuntimeSection(
-            modelId: 'org/example-model',
+            modelId: modelId,
             task: 'text_generation',
             compatibility: compatibility,
             checkingCompatibility: false,
             reviewingCandidates: false,
             onCheckCompatibility: () {},
               onInstall: onInstall,
+              onBrowseDownloadedModels: onBrowseDownloadedModels,
             ),
           ),
         ),
@@ -65,6 +68,26 @@ void main() {
       const ValueKey('discovery-runtime-install-llama.cpp-cli'),
     ));
     expect(installPressed, isTrue);
+  });
+
+  testWidgets('shows a Downloaded Models handoff when no model context exists',
+      (tester) async {
+    var browsePressed = false;
+    await tester.pumpWidget(buildSubject(
+      modelId: null,
+      onBrowseDownloadedModels: () => browsePressed = true,
+    ));
+
+    expect(find.text('No model selected'), findsOneWidget);
+    expect(find.text('Select a model'), findsNothing);
+    expect(find.byKey(const ValueKey(
+      'discovery-runtime-open-downloaded-models',
+    )), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey(
+      'discovery-runtime-open-downloaded-models',
+    )));
+    expect(browsePressed, isTrue);
   });
 
   testWidgets('search filters the model compatibility candidates',
