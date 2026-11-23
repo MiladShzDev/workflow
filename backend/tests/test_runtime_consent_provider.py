@@ -310,8 +310,62 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 "manifest_sequence": 7,
                 "manifest_sha256": "b" * 64,
                 "candidate_fingerprint": "c" * 64,
+                "compatible": True,
                 "installable": True,
+                "installability_reason_codes": [],
+                "installed": False,
+                "active": False,
+                "ready": False,
             }])
+
+            non_installable_package = SimpleNamespace(
+                model_compatibility=compatibility,
+                probe_policy=None,
+            )
+            non_installable = RuntimeCatalogCandidate(
+                runtime_id="runtime.test",
+                version="1.3.0",
+                target=target,
+                manifest_sequence=8,
+                manifest_sha256="d" * 64,
+                candidate_fingerprint="e" * 64,
+                package=non_installable_package,
+                dependency_closure=(non_installable_package,),
+                review_metadata_complete=True,
+            )
+            with (
+                patch(
+                    "agent.inference.runtime_consent_provider.ManagedInferenceStorage.from_environment",
+                    return_value=storage,
+                ),
+                patch.object(
+                    provider,
+                    "_load_trusted_catalog",
+                    return_value=(
+                        object(),
+                        PlatformTarget(*target),
+                        SimpleNamespace(
+                            candidates=(non_installable,),
+                            manifest_sequence=8,
+                            manifest_sha256="d" * 64,
+                        ),
+                        storage,
+                    ),
+                ),
+            ):
+                compatible_without_probe = asyncio.run(
+                    provider.inspect_model_compatibility(
+                        str(model_path),
+                        task="text_generation",
+                    )
+                )
+            self.assertEqual(compatible_without_probe["compatibility"], "compatible")
+            self.assertEqual(len(compatible_without_probe["candidates"]), 1)
+            self.assertFalse(compatible_without_probe["candidates"][0]["installable"])
+            self.assertEqual(
+                compatible_without_probe["candidates"][0]["installability_reason_codes"],
+                ["SIGNED_PROBE_POLICY_MISSING"],
+            )
 
             with (
                 patch(
