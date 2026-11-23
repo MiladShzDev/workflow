@@ -12,8 +12,8 @@ from agent.inference.runtime_consent_workflow import (
     RuntimeConsentIdentity,
     RuntimeConsentReview,
 )
-from api.local_client_auth import require_local_desktop_client
 from agent.inference.runtime_install_operations import RuntimeInstallOperationManager
+from api.local_client_auth import require_local_desktop_client
 from api.runtime_consent import RuntimeConsentSessionManager, router
 
 
