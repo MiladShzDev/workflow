@@ -234,7 +234,7 @@ class HuggingFaceModelPackageTaskManager:
         except OSError as exc:
             record.status = "failed"
             record.error_code = "INSUFFICIENT_DISK_SPACE" if exc.errno in {errno.ENOSPC, getattr(errno, "EDQUOT", -1)} else "STORAGE_PERMISSION_DENIED" if exc.errno in {errno.EACCES, errno.EPERM, errno.EROFS} else "STORAGE_IO_ERROR"
-        except Exception:
+        except Exception:  # noqa: BLE001 - persist unexpected worker failures
             record.status = "failed"
             record.error_code = "MODEL_DOWNLOAD_INTERNAL_ERROR"
         finally:
