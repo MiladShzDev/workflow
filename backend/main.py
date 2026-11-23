@@ -12,6 +12,7 @@ from agent.inference.runtime_activation_composition import (
 )
 from agent.inference.runtime_activation_startup import (
     recover_runtime_activation_at_startup,
+    recover_runtime_installations_at_startup,
 )
 from agent.inference.runtime_bootstrap import build_runtime_registry
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
@@ -71,6 +72,10 @@ async def lifespan(_app: FastAPI):
         container.computer_use_disclosure_store.recover_interrupted_releases()
         reconcile_terminal_conversation_turns()
         container.cleanup_expired_computer_use_payloads()
+
+        # Remove only abandoned installer-owned artifacts before lifecycle APIs
+        # become available. This requires no trust configuration and provisions nothing.
+        await recover_runtime_installations_at_startup(_app)
 
         # Recovery requires release-owned bounded probes; never infer CLI policy.
         await recover_runtime_activation_at_startup(_app)
