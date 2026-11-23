@@ -325,11 +325,15 @@ class LocalComputerUseRequestRegistrationTests(unittest.TestCase):
             patch("core.agent_container.container.request_manager", manager),
             self.assertRaises(Exception) as raised,
         ):
-            native_inference._register_local_computer_use_request({
+            native_inference._register_local_computer_use_request(
+                {
                     "request_id": "local-request-1",
                     "conversation_id": "a" * 32,
                     "provider_id": "provider-local",
-                }, "inspect screen", model_id="model.gguf")
+                },
+                "inspect screen",
+                model_id="model.gguf",
+            )
         self.assertEqual(getattr(raised.exception, "status_code", None), 409)
         manager.register_local_computer_use_request.assert_not_called()
 
