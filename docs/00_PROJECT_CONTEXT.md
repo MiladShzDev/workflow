@@ -6853,3 +6853,12 @@ The previous open-world architecture has been connected through the registered a
 The generic managed package path now selects only supported GGUF/Safetensors primary artifacts and does not use largest-file heuristics. Unsupported/ambiguous packages remain visible but cannot be reviewed for installation or inference. Pinned pipeline task metadata is authoritative and hyphenated identifiers are preserved end-to-end; conflicting client task overrides fail closed. See [UMRMP Runtime Integration Audit](protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md), [UMRMP Contract](protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md) and [Validation Log](history/VALIDATION_LOG.md).
 
 The only concrete managed inference adapter remains llama.cpp-cli for GGUF text_generation. Safetensors is inspectable but not inference-ready. Local validation for this source batch is pending; Batch 08 remains OPEN.
+
+
+## 2026-11-23 — ADR-107 focused validation checkpoint
+
+Developer-reported local validation for source baseline `425ade9e4e5aedf37f23aaf51e3cdc5172294862`:
+- Backend focused suite: **227 tests PASS**; compileall (23 files) PASS; Ruff (15 files) PASS.
+- Desktop focused tests: model presentation **15/15 PASS**, native inference service **95/95 PASS**; Dart formatter check **4 files / 0 changed** after formatting; Flutter analyze **69 info / 0 warning / 0 error**.
+
+**Status:** Focused ADR-107 regression validation PASS. Batch 08 operational acceptance remains OPEN. The concrete managed inference baseline is still GGUF text generation via `llama.cpp-cli`; Safetensors has bounded inspection but no registered inference adapter. Production signed trust/replay inputs, real Runtime artifacts and lifecycle, Darwin/Windows native security acceptance and packaged model inference remain outstanding. Exact evidence and scope are recorded in `docs/history/VALIDATION_LOG.md`.
