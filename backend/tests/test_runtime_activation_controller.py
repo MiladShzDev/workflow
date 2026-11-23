@@ -167,6 +167,20 @@ class RuntimeActivationControllerTests(unittest.TestCase):
         }])
         self.assertFalse(status["rollback_available"])
 
+    def test_active_runtime_resolves_only_the_current_trusted_root_entrypoint(self):
+        self.assertIsNone(self.controller.active_runtime())
+
+        self.controller.activate(
+            runtime_id="llama.cpp-cli",
+            version="2.0.0",
+        )
+        record, entrypoint = self.controller.active_runtime()
+
+        self.assertEqual(record.identity, self.records[-1].identity)
+        self.assertTrue(record.active)
+        self.assertEqual(entrypoint, self.runtime_root / "cli" / "bin" / "llama-cli")
+        self.assertTrue(entrypoint.is_file())
+
     def test_status_waits_for_activation_transaction_lock(self):
         finished = threading.Event()
         result = {}
