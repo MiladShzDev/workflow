@@ -335,6 +335,7 @@ class LocalComputerUseRequestRegistrationTests(unittest.TestCase):
 
     def test_registration_persists_correlated_local_request_as_computer_use_enabled(self):
         from unittest.mock import Mock
+
         from api import native_inference
 
         manager = Mock()
@@ -1796,8 +1797,8 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             self.assertIsNone(store.get("hugging_face:model_package_download:token"))
 
     def test_hugging_face_credential_rejects_invalid_token(self):
-        from agent.providers.secrets import InMemorySecretStore
         import api.local_client_auth as local_auth
+        from agent.providers.secrets import InMemorySecretStore
 
         app = FastAPI()
         app.include_router(router)
