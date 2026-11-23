@@ -1746,7 +1746,7 @@ Fresh local AX evidence:
   }) async {
     if (!RegExp(r'^[0-9a-f]{40}$').hasMatch(revision) ||
         repoId.trim().isEmpty ||
-        !const {'gguf', 'mlx_image'}.contains(packageType) ||
+        !const {'gguf', 'mlx_image', 'model_package'}.contains(packageType) ||
         files.isEmpty ||
         files.length > 256) {
       throw ArgumentError(
@@ -2212,7 +2212,7 @@ Fresh local AX evidence:
     required String query,
     int limit = 10,
     String? cursor,
-    String task = 'gguf',
+    String task = 'all',
     http.Client? client,
   }) async => _catalogPageRequest('/hugging-face/catalog/search', {
     'q': query.trim(),
