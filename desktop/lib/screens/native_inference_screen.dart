@@ -2122,7 +2122,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               icon: const Icon(Icons.download_rounded, size: 13),
               label: const Text('Install engine'),
             );
-          },,
+          },
         ),
       ],
     );
