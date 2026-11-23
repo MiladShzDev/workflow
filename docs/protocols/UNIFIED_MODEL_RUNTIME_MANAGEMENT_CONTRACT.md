@@ -361,3 +361,13 @@ The following source flow is now implemented for model formats with a registered
 - Real release trust/replay configuration, signed runtime artifacts, package probes, OS process isolation (ADR-104/105), local backend/Desktop validation and actual packaged inference remain acceptance gates.
 
 **Status:** Download → metadata discovery → generic inventory → compatibility → adapter-aware candidate recommendation → activation re-check → generic adapter dispatch is wired for the registered adapter set. Arbitrary-format coverage and production acceptance remain OPEN. This source change has not been locally validated by the assistant; do not mark Batch 08 PASS.
+
+## 2026-11-23 — Model package artifact and task provenance rules
+
+- Generic model package inventory MUST NOT choose a primary model file by largest-file heuristics. A runnable artifact must be selected from a format that has a registered bounded inspector, with exact package-root containment and recorded size validation. If the package has no supported artifact or has ambiguous supported formats, it remains discoverable but has no runnable path.
+- For the current application composition, package-level primary artifact selection is limited to GGUF and Safetensors because those are the registered inspection formats. This is an implementation boundary, not a closed product format allowlist. New inspectors extend the supported set.
+- A pinned source pipeline_tag is authoritative. A client-supplied task may fill a missing source task only as an explicit user-provided identifier; it MUST NOT override a present pinned task. Conflicts fail with MODEL_TASK_SOURCE_MISMATCH.
+- Preserve canonical task identifiers exactly, including hyphens. Display formatting must never mutate identifiers used for compatibility or execution.
+- An unsupported/incomplete package may appear in Downloaded Models and Runtime Management, but cannot be reviewed for installation or sent to inference until a trusted inspector resolves a primary artifact and requirements.
+
+Implementation status: Source and regression tests committed on main; local validation pending. The registered managed inference adapter remains GGUF text_generation through llama.cpp-cli; no additional inference support is implied.
