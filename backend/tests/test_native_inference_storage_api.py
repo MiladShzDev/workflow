@@ -66,6 +66,39 @@ class ManagedInferenceStorageApiTests(unittest.TestCase):
             self.assertEqual(status.json()["model_root"], str(target.resolve() / "models"))
             self.assertEqual(sentinel.read_bytes(), b"existing-model")
 
+    def test_model_and_runtime_locations_are_independent(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            home = base / "home"
+            home.mkdir()
+            state = base / "state"
+            state.mkdir(mode=0o700)
+            models = base / "models"
+            runtimes = base / "runtimes"
+            models.mkdir(mode=0o700)
+            runtimes.mkdir(mode=0o700)
+            env = {"HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config"),
+                   "MYAGENT_APP_STATE_ROOT": str(state)}
+            with patch.dict(os.environ, env, clear=True):
+                client = self._client()
+                a = client.post("/api/v1/native-inference/storage/location", json={"model_root": str(models)})
+                b = client.post("/api/v1/native-inference/storage/location", json={"runtime_root": str(runtimes)})
+                self.assertEqual(a.status_code, 200, a.text)
+                self.assertEqual(b.status_code, 200, b.text)
+                status = client.get("/api/v1/native-inference/storage/status").json()
+            self.assertEqual(status["model_root"], str(models.resolve()))
+            self.assertEqual(status["runtime_root"], str(runtimes.resolve()))
+            self.assertFalse(a.json()["files_moved"])
+            self.assertFalse(b.json()["files_moved"])
+
+    def test_storage_location_rejects_multiple_fields(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            response = self._client().post(
+                "/api/v1/native-inference/storage/location",
+                json={"model_root": temporary, "runtime_root": temporary},
+            )
+        self.assertEqual(response.status_code, 422)
+
     def test_storage_path_update_rejects_missing_path(self):
         with tempfile.TemporaryDirectory() as temporary:
             home = Path(temporary) / "home"

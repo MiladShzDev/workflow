@@ -2428,6 +2428,49 @@ Fresh local AX evidence:
     return _managedStorageRequest('POST', '/storage/setup', client: client);
   }
 
+  static Future<Map<String, dynamic>> updateManagedStorageLocation({
+    required String storageKind,
+    required String path,
+    http.Client? client,
+  }) async {
+    if (!const {'model_root', 'runtime_root'}.contains(storageKind)) {
+      throw ArgumentError.value(storageKind, 'storageKind');
+    }
+    final normalized = path.trim();
+    final absolute = Platform.isWindows
+        ? RegExp(r'^[A-Za-z]:[\\/]').hasMatch(normalized) || normalized.startsWith(r'\\\\')
+        : normalized.startsWith('/');
+    if (normalized.isEmpty || normalized.length > 4096 || !absolute) {
+      throw ArgumentError('Enter an absolute, existing directory path.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/storage/location');
+      final response = await requestClient.post(
+        uri,
+        headers: const {'content-type': 'application/json'},
+        body: jsonEncode({storageKind: normalized}),
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Managed storage response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Storage location update failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['status'] != 'storage_location_updated' ||
+          decoded['storage_kind'] != storageKind || decoded['files_moved'] != false) {
+        throw const FormatException('Storage location response violates the no-move contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> updateManagedStoragePath({
     required String appStateRoot,
     http.Client? client,

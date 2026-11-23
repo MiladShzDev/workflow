@@ -93,6 +93,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Map<String, dynamic>? _managedStorage;
   bool _settingUpStorage = false;
   bool _editingStoragePath = false;
+  bool _editingRuntimeStoragePath = false;
   bool _importingLocalModel = false;
   String? _storageError;
   String? _storageMessage;
@@ -807,7 +808,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted) return;
       setState(() {
         _managedStorage = result;
-        _storageMessage = 'Private model storage is ready.';
+        _storageMessage = 'Private model and Runtime storage are ready.';
       });
       await _refreshManagedModels();
     } catch (exception) {
@@ -820,7 +821,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _editManagedStoragePath() async {
     if (_editingStoragePath || _settingUpStorage || _importingLocalModel) return;
-    final currentPath = _managedStorage?['app_state_root'];
+    final currentPath = _managedStorage?['model_root'];
     final controller = TextEditingController(
       text: currentPath is String ? currentPath : '',
     );
@@ -861,13 +862,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _storageError = null;
         _storageMessage = null;
       });
-      final result = await NativeInferenceService.updateManagedStoragePath(
-        appStateRoot: selectedPath,
+      final result = await NativeInferenceService.updateManagedStorageLocation(
+        storageKind: 'model_root',
+        path: selectedPath,
       );
       if (!mounted) return;
       setState(() {
         _managedStorage = result;
-        _storageMessage = 'Storage location updated. Existing files were not moved.';
+        _storageMessage = 'Model location updated. Existing files were not moved.';
       });
       await _refreshManagedModels();
     } catch (exception) {
@@ -1058,62 +1060,39 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Widget _managedStorageSection() {
     final configured = _managedStorage?['storage_configured'] == true;
-    final modelReady = _managedStorage?['model_root_ready'] == true;
+    final ready = _managedStorage?['model_root_ready'] == true;
     final setupRequired = _managedStorage?['setup_required'] != false;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Text(
-        'MYAGENT creates private per-user model storage only after you request setup. Engine binaries are not downloaded or installed at runtime.',
+        'Model files use a dedicated local folder. Changing its location affects future model operations only; existing files are not moved.',
         style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 14, height: 1.35),
       ),
       const SizedBox(height: 24),
-      _statusRow('Application storage root', configured ? 'Available' : 'Unavailable',
-          color: configured ? MyAgentTokens.success : MyAgentTokens.warning),
-      _statusRow('Model storage', modelReady ? 'Ready' : 'Not initialized',
-          color: modelReady ? MyAgentTokens.success : MyAgentTokens.warning),
+      _statusRow('Model storage', ready ? 'Ready' : 'Not initialized',
+          color: ready ? MyAgentTokens.success : MyAgentTokens.warning),
       if (_managedStorage?['model_root'] is String)
         _statusRow('Model location', _managedStorage!['model_root'] as String),
-      if (_storageError != null) ...[
-        const SizedBox(height: 8),
-        Text(_storageError!, style: const TextStyle(color: MyAgentTokens.danger)),
-      ],
-      if (_storageMessage != null) ...[
-        const SizedBox(height: 8),
-        Text(_storageMessage!, style: const TextStyle(color: MyAgentTokens.success)),
-      ],
+      if (_storageError != null) Text(_storageError!, style: const TextStyle(color: MyAgentTokens.danger)),
+      if (_storageMessage != null) Text(_storageMessage!, style: const TextStyle(color: MyAgentTokens.success)),
       const SizedBox(height: 12),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: FilledButton.icon(
+      Wrap(spacing: 18, runSpacing: 6, children: [
+        FilledButton.icon(
           key: const ValueKey<String>('native-inference-edit-managed-storage'),
-          onPressed: _editingStoragePath || _settingUpStorage || !configured
-              ? null
-              : _editManagedStoragePath,
+          onPressed: _editingStoragePath || _settingUpStorage || !configured ? null : _editManagedStoragePath,
           icon: _editingStoragePath
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.edit_location_alt_outlined),
-          label: Text(_editingStoragePath ? 'Validating location…' : 'Edit storage location'),
+          label: Text(_editingStoragePath ? 'Validating location…' : 'Edit model location'),
         ),
-      ),
-      const SizedBox(height: 8),
-      Wrap(
-        spacing: 18,
-        runSpacing: 6,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          TextButton.icon(
-            key: const ValueKey<String>('native-inference-setup-managed-storage'),
-            onPressed: _settingUpStorage || !configured || !setupRequired
-                ? null
-                : _setupManagedStorage,
-            icon: _settingUpStorage
-                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.folder_open, size: 18),
-            label: Text(_settingUpStorage
-                ? 'Preparing private storage…'
-                : setupRequired ? 'Set up storage' : 'Storage ready'),
-          ),
-        ],
-      ),
+        TextButton.icon(
+          key: const ValueKey<String>('native-inference-setup-managed-storage'),
+          onPressed: _settingUpStorage || !configured || !setupRequired ? null : _setupManagedStorage,
+          icon: _settingUpStorage
+              ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.folder_open, size: 18),
+          label: Text(_settingUpStorage ? 'Preparing private storage…' : setupRequired ? 'Set up storage' : 'Storage ready'),
+        ),
+      ]),
       if (!configured)
         const Padding(
           padding: EdgeInsets.only(top: 8),
@@ -1123,6 +1102,93 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           ),
         ),
     ]);
+  }
+
+  Widget _runtimeStorageSection() {
+    final configured = _managedStorage?['storage_configured'] == true;
+    final ready = _managedStorage?['runtime_root_ready'] == true;
+    final setupRequired = _managedStorage?['setup_required'] != false;
+    return _section('Runtime Storage', [
+      const Text(
+        'Runtime engines are installed locally in this folder, independently of Model Storage. Changing it does not move or remove installed engines.',
+        style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13, height: 1.35),
+      ),
+      const SizedBox(height: 10),
+      _statusRow('Runtime storage', ready ? 'Ready' : 'Not initialized',
+          color: ready ? MyAgentTokens.success : MyAgentTokens.warning),
+      if (_managedStorage?['runtime_root'] is String)
+        _statusRow('Runtime location', _managedStorage!['runtime_root'] as String),
+      if (_storageError != null) Text(_storageError!, style: const TextStyle(color: MyAgentTokens.danger)),
+      if (_storageMessage != null) Text(_storageMessage!, style: const TextStyle(color: MyAgentTokens.success)),
+      const SizedBox(height: 10),
+      Wrap(spacing: 12, runSpacing: 6, children: [
+        OutlinedButton.icon(
+          key: const ValueKey<String>('native-inference-edit-runtime-storage'),
+          onPressed: _editingRuntimeStoragePath || _settingUpStorage || !configured ? null : _editRuntimeStoragePath,
+          icon: _editingRuntimeStoragePath
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.drive_file_move_outline),
+          label: Text(_editingRuntimeStoragePath ? 'Validating location…' : 'Change Runtime location'),
+        ),
+        TextButton(
+          onPressed: _settingUpStorage || !configured || !setupRequired ? null : _setupManagedStorage,
+          child: Text(setupRequired ? 'Set up storage folders' : 'Storage folders ready'),
+        ),
+      ]),
+    ]);
+  }
+
+  Future<void> _editRuntimeStoragePath() async {
+    if (_editingRuntimeStoragePath || _settingUpStorage || _importingLocalModel) return;
+    final current = _managedStorage?['runtime_root'];
+    final controller = TextEditingController(text: current is String ? current : '');
+    String? selected;
+    try {
+      selected = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Change Runtime storage location'),
+          content: SizedBox(
+            width: 560,
+            child: TextField(
+              controller: controller,
+              autofocus: true,
+              autocorrect: false,
+              decoration: const InputDecoration(
+                labelText: 'Existing absolute directory',
+                helperText: 'The backend validates safety and write access. Existing Runtime files are not moved.',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()), child: const Text('Validate and save')),
+          ],
+        ),
+      );
+      if (selected == null || selected.trim().isEmpty) return;
+      setState(() {
+        _editingRuntimeStoragePath = true;
+        _storageError = null;
+        _storageMessage = null;
+      });
+      final result = await NativeInferenceService.updateManagedStorageLocation(
+        storageKind: 'runtime_root',
+        path: selected,
+      );
+      if (!mounted) return;
+      setState(() {
+        _managedStorage = result;
+        _storageMessage = 'Runtime location updated. Existing engines were not moved.';
+      });
+      await _refreshRuntimeActivationStatus();
+    } catch (exception) {
+      if (mounted) setState(() => _storageError = exception.toString());
+    } finally {
+      controller.dispose();
+      if (mounted) setState(() => _editingRuntimeStoragePath = false);
+    }
   }
   void _invalidateArtifactReview() {
     if (_reviewedArtifact == null && !_downloadConsent) return;
@@ -3419,6 +3485,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ),
           ),
         ],
+        const SizedBox(height: 14),
+        _runtimeStorageSection(),
         const SizedBox(height: 14),
         _systemAndEnginesSection(
           runtime: runtime,

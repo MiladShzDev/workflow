@@ -408,7 +408,6 @@ class AppDelegate: FlutterAppDelegate {
         "TMPDIR": NSTemporaryDirectory(),
         "MYAGENT_APP_STATE_ROOT": appStateRoot.path,
           "MYAGENT_APP_BUNDLE_PATH": Bundle.main.bundleURL.path,
-        "MYAGENT_MANAGED_RUNTIME_ROOT": appStateRoot.appendingPathComponent("runtimes").path,
         "MYAGENT_LOCAL_CLIENT_TOKEN": try resolveLocalClientToken()
       ]
       if let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
