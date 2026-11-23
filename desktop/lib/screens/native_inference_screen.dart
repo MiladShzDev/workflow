@@ -12,6 +12,7 @@ import '../services/provider_definition_service.dart';
 import '../services/native_inference_tuning_settings.dart';
 import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
+import 'discovery_runtime_section.dart';
 
 class NativeInferenceScreen extends StatefulWidget {
   const NativeInferenceScreen({super.key});
@@ -1628,7 +1629,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   crossAxisCount: columns,
                   crossAxisSpacing: 20,
                   mainAxisSpacing: 20,
-                  mainAxisExtent: 286,
+                  mainAxisExtent: 326,
                 ),
                 itemBuilder: (context, index) {
                   final model = visibleModels[index];
@@ -2114,107 +2115,116 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           emptyMessage:
               'No local or downloaded models yet. Load a model from this computer or choose a verified artifact in Discovery Models.',
           actionBuilder: (model) {
-            if (model['artifact_type'] == 'mlx_image') {
+            final artifactType = model['artifact_type'];
+            final sourceKind = model['source_kind'];
+            final modelId = model['model_id']?.toString() ?? '';
+            final engineLabel = artifactType == 'mmproj'
+                ? 'Not applicable · auxiliary projector'
+                : artifactType == 'mlx_image'
+                    ? 'MLX-Gen · specialty runtime'
+                    : sourceKind == 'Ollama installed'
+                        ? 'Ollama · external runtime'
+                        : model['runtime_id'] is String
+                            ? model['runtime_id'] as String
+                            : 'Not discovered';
+
+            Widget runtimeAction;
+            if (artifactType == 'mlx_image') {
               final repoId = model['repo_id']?.toString() ?? '';
               final revision = model['revision']?.toString() ?? '';
               final key = '$repoId@$revision';
               final activation = _imageGenerationActivations[key];
               final activating = _imageGenerationActivating.contains(key);
-              return Row(
-                mainAxisSize: MainAxisSize.min,
+              runtimeAction = OutlinedButton(
+                key: ValueKey<String>('image-model-activate-$key'),
+                onPressed: activating || repoId.isEmpty || revision.isEmpty
+                    ? null
+                    : () => _activateImageGenerationModel(repoId, revision),
+                child: activating
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(activation == null ? 'Prepare' : 'Re-prepare'),
+              );
+            } else if (artifactType == 'mmproj') {
+              runtimeAction = const Text(
+                'Not a standalone model',
+                style: TextStyle(
+                  fontSize: 10,
+                  color: MyAgentTokens.textSecondary,
+                ),
+              );
+            } else if (sourceKind == 'Ollama installed') {
+              runtimeAction = const Text(
+                'Already managed by Ollama',
+                style: TextStyle(
+                  fontSize: 10,
+                  color: MyAgentTokens.textSecondary,
+                ),
+              );
+            } else {
+              final path = model['path'];
+              final adding = path is String &&
+                  _addingProviderPaths.contains(path);
+              final added = path is String &&
+                  _providerPathsAddedToChat.contains(path);
+              runtimeAction = Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                alignment: WrapAlignment.end,
                 children: [
-                  const Text(
-                    'Image generation & editing',
-                    style: TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
-                  ),
-                  const SizedBox(width: 8),
-                  OutlinedButton(
-                    key: ValueKey<String>('image-model-activate-$key'),
-                    onPressed: activating || repoId.isEmpty || revision.isEmpty
+                  OutlinedButton.icon(
+                    key: ValueKey<String>(
+                      'install-inference-engine-$modelId',
+                    ),
+                    onPressed: modelId.isEmpty
                         ? null
-                        : () => _activateImageGenerationModel(repoId, revision),
-                    child: activating
-                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(activation == null ? 'Prepare' : 'Re-prepare'),
+                        : () => _openModelRuntimeManagement(model),
+                    icon: const Icon(Icons.download_rounded, size: 14),
+                    label: const Text('Install inference engine'),
                   ),
+                  if (path is String && path.isNotEmpty)
+                    TextButton.icon(
+                      key: ValueKey<String>('add-downloaded-model-to-chat-$path'),
+                      onPressed: adding || added
+                          ? null
+                          : () => _addDownloadedModelToChat(model),
+                      icon: adding
+                          ? const SizedBox(
+                              width: 12,
+                              height: 12,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.add_to_queue_rounded, size: 14),
+                      label: Text(
+                        adding ? 'Adding…' : added ? 'Added to chat' : 'Add to chat',
+                      ),
+                    ),
                 ],
               );
             }
-            if (model['source_kind'] == 'managed_model_package') {
-              return OutlinedButton.icon(
-                key: ValueKey<String>('inspect-model-runtime-${model['model_id']}'),
-                onPressed: () => _openModelRuntimeManagement(model),
-                icon: const Icon(Icons.memory_rounded, size: 16),
-                label: const Text('Check Runtime'),
-              );
-            }
-            if (model['provider_id'] is String) {
-              final capabilities = (model['detected_capabilities'] as List?)
-                      ?.whereType<String>()
-                      .toList(growable: false) ??
-                  const <String>[];
-              final specialty = capabilities.isEmpty
-                  ? 'Specialty unknown'
-                  : capabilities.join(', ');
-              return Tooltip(
-                message: 'Automatically registered in Local Providers. Runtime compatibility remains unverified.',
-                child: Text(
-                  'Local Provider registered · $specialty · runtime unverified',
-                  style: const TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
-                ),
-              );
-            }
-            if (model['artifact_type'] == 'local_folder') {
-              final inventoryComplete = model['inventory_complete'] == true;
-              return Tooltip(
-                message: 'Copied folder detected in managed model storage. ' +
-                    (inventoryComplete
-                        ? 'Its files were counted, but model format and runtime compatibility have not been verified.'
-                        : 'The file inventory was capped; model format and runtime compatibility have not been verified.'),
-                child: const Text(
-                  'Folder detected · runtime not verified',
-                  style: TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
-                ),
-              );
-            }
-            if (model['artifact_type'] == 'local_package') {
-              return const Tooltip(
-                message: 'Stored safely in MYAGENT model storage. Runtime compatibility and inference have not been verified.',
-                child: Text(
-                  'Imported · runtime not verified',
-                  style: TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
-                ),
-              );
-            }
-            if (model['artifact_type'] == 'mmproj') {
-              final parentModels = model['package_model_ids'];
-              final parentLabel = parentModels is List && parentModels.isNotEmpty
-                  ? parentModels.join(', ')
-                  : 'the downloaded package';
-              return Tooltip(
-                message: 'Auxiliary Vision projector. Used with: $parentLabel. Not a standalone chat model.',
-                child: const Text(
-                  'Vision projector · not runnable',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: MyAgentTokens.textSecondary,
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'Inference engine: $engineLabel',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: MyAgentTokens.textSecondary,
+                    ),
                   ),
                 ),
-              );
-            }
-            final path = model['path'];
-            if (path is! String) {
-              return const Text('Installed in Ollama', style: TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary));
-            }
-            final adding = _addingProviderPaths.contains(path);
-            final added = _providerPathsAddedToChat.contains(path);
-            return TextButton.icon(
-              key: ValueKey<String>('add-downloaded-model-to-chat-$path'),
-              onPressed: adding || added ? null : () => _addDownloadedModelToChat(model),
-              icon: adding
-                  ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.add_to_queue_rounded, size: 16),
-              label: Text(adding ? 'Adding…' : added ? 'Added to chat' : 'Add to chat'),
+                const SizedBox(height: 4),
+                runtimeAction,
+              ],
             );
           },
         ),
@@ -3206,6 +3216,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
       ]),
       const SizedBox(height: 14),
+      DiscoveryRuntimeSection(
+        modelId: _runtimeHandoffModelId,
+        task: _runtimeHandoffTask,
+        compatibility: _runtimeCompatibility,
+        checkingCompatibility: _checkingRuntimeCompatibility,
+        reviewingCandidates: _reviewingRuntimeCandidates,
+        error: _runtimeConsentError,
+        message: _runtimeConsentMessage,
+        onCheckCompatibility: _checkRuntimeCompatibility,
+        onInstall: _reviewRuntimeCandidates,
+      ),
       const BundledInferenceEnginesSection(),
       const Divider(height: 28),
       Row(
@@ -3477,27 +3498,33 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: _managedModels.any(
-                    (model) => model['model_id'] == _runtimeHandoffModelId,
+                  value: _downloadedModelCards.any(
+                    (model) =>
+                        model['artifact_type'] != 'mmproj' &&
+                        model['model_id'] == _runtimeHandoffModelId,
                   ) ? _runtimeHandoffModelId : null,
                   decoration: const InputDecoration(
                     labelText: 'Downloaded model',
                     border: OutlineInputBorder(),
                   ),
-                  items: _managedModels
-                      .where((model) => model['model_id'] is String)
+                  items: _downloadedModelCards
+                      .where((model) =>
+                          model['artifact_type'] != 'mmproj' &&
+                          model['model_id'] is String)
                       .map((model) => DropdownMenuItem<String>(
                             value: model['model_id'] as String,
                             child: Text(
-                              (model['model_id'] as String),
+                              (model['display_name'] ?? model['model_id']).toString(),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ))
                       .toList(growable: false),
                   onChanged: (value) => setState(() {
                     _runtimeHandoffModelId = value;
-                    final matches = _managedModels.where(
-                      (model) => model['model_id'] == value,
+                    final matches = _downloadedModelCards.where(
+                      (model) =>
+                          model['artifact_type'] != 'mmproj' &&
+                          model['model_id'] == value,
                     );
                     final selected = matches.isEmpty ? null : matches.first;
                     final metadata = selected?['model_metadata'];
