@@ -392,7 +392,7 @@ class HuggingFaceModelCatalog:
                 "provenance_url": f"{_HF_WEB}/{repo}/commit/{pinned_revision}" if pinned_revision else None,
                 "trust_tier": _publisher_trust(repo, _TRUSTED_HF_PUBLISHERS)[0],
                 "publisher_label": _publisher_trust(repo, _TRUSTED_HF_PUBLISHERS)[1],
-                "package_type": "mlx_image" if task == "image_generation" else "model_package" if task == "all" else "gguf",
+                "package_type": "model_package" if task in {"image_generation", "all"} else "gguf",
                 "download_started": False, "generation_enabled": False,
             })
         # Prefer explicit thumbnail metadata, then the first image embedded in
