@@ -2,8 +2,19 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeInferenceAdapterDescriptor:
+    """Declarative execution capabilities contributed by one app-owned adapter."""
+
+    runtime_id: str
+    supported_formats: tuple[str, ...]
+    supported_tasks: tuple[str, ...]
+    capabilities: tuple[str, ...]
 
 
 class ManagedRuntimeInferenceAdapter(Protocol):
@@ -56,6 +67,28 @@ class ManagedRuntimeInferenceAdapterRegistry:
             for capability in getattr(adapter, "runtime_capabilities", ())
         }))
 
+    @property
+    def descriptors(self) -> tuple[RuntimeInferenceAdapterDescriptor, ...]:
+        """Return only explicitly declared adapter capabilities, never catalog claims."""
+        descriptors = []
+        for adapter in self._adapters.values():
+            formats = getattr(adapter, "supported_formats", None)
+            tasks = getattr(adapter, "supported_tasks", None)
+            if (
+                not isinstance(formats, tuple)
+                or not formats
+                or not isinstance(tasks, tuple)
+                or not tasks
+            ):
+                continue
+            descriptors.append(RuntimeInferenceAdapterDescriptor(
+                runtime_id=adapter.runtime_id,
+                supported_formats=formats,
+                supported_tasks=tasks,
+                capabilities=adapter.runtime_capabilities,
+            ))
+        return tuple(sorted(descriptors, key=lambda item: item.runtime_id))
+
     def resolve(
         self,
         runtime_id: str,
@@ -74,6 +107,8 @@ class GGUFManagedRuntimeInferenceAdapter:
 
     runtime_id = "llama.cpp-cli"
     runtime_capabilities = ("gguf-inference",)
+    supported_formats = ("gguf",)
+    supported_tasks = ("text_generation",)
 
     def supports(self, *, model_format: str, task: str) -> bool:
         return model_format == "gguf" and task == "text_generation"

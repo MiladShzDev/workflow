@@ -13,6 +13,16 @@ class RuntimeInferenceAdapterRegistryTests(unittest.TestCase):
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         self.assertEqual(registry.runtime_capabilities, ("gguf-inference",))
 
+    def test_descriptor_reports_only_declared_execution_capabilities(self):
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        registry.register(GGUFManagedRuntimeInferenceAdapter())
+        self.assertEqual(len(registry.descriptors), 1)
+        descriptor = registry.descriptors[0]
+        self.assertEqual(descriptor.runtime_id, "llama.cpp-cli")
+        self.assertEqual(descriptor.supported_formats, ("gguf",))
+        self.assertEqual(descriptor.supported_tasks, ("text_generation",))
+        self.assertEqual(descriptor.capabilities, ("gguf-inference",))
+
     def test_resolution_requires_exact_runtime_format_and_task(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         adapter = GGUFManagedRuntimeInferenceAdapter()
