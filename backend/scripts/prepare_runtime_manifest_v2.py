@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build an unsigned Runtime Manifest v2 draft from a locally inspected artifact.
 
 All provenance/release fields are explicit operator inputs. The resulting JSON is
@@ -7,14 +6,17 @@ validated but unsigned and must never be treated as trusted by the application.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timedelta, timezone
 import json
-from pathlib import Path
 import sys
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from agent.inference.runtime_manifest_contract import RuntimeManifestContract
-from scripts.inspect_runtime_artifact import ArtifactInspectionError, inspect_runtime_artifact
+from scripts.inspect_runtime_artifact import (
+    ArtifactInspectionError,
+    inspect_runtime_artifact,
+)
 
 
 def build_manifest_draft(args: argparse.Namespace) -> bytes:
@@ -26,7 +28,7 @@ def build_manifest_draft(args: argparse.Namespace) -> bytes:
         max_entries=args.max_entries,
         max_unpacked_bytes=args.max_unpacked_bytes,
     )
-    now = datetime.now(timezone.utc).replace(microsecond=0)
+    now = datetime.now(UTC).replace(microsecond=0)
     manifest = {
         "schema_version": 2,
         "manifest_sequence": args.sequence,
