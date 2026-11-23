@@ -16,12 +16,12 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 
-from agent.inference.runtime_install_operations import runtime_install_operations
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentDecisionStore,
     RuntimeConsentReview,
     RuntimeConsentWorkflowError,
 )
+from agent.inference.runtime_install_operations import runtime_install_operations
 from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
