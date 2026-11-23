@@ -230,7 +230,7 @@ class RuntimeActivationController:
 
     def active_runtime(self) -> tuple[RuntimeRecord, Path] | None:
         """Resolve the active executable from the exact trusted installed closure."""
-        with self._lock:
+        with self._lock, self._manager._LOCK, managed_runtime_file_lock(self._manager.app_state_root):
             active = self._registry.active(self._primary_runtime_id, self._target)
             if active is None:
                 return None
