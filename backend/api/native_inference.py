@@ -325,7 +325,9 @@ async def list_managed_gguf_models():
                         if relative.is_absolute() or not relative.parts or ".." in relative.parts:
                             continue
                         suffix = relative.suffix.lower().lstrip(".")
-                        if suffix not in {"gguf", "safetensors"}:
+                        # Keep known model artifact formats visible even when this
+                        # application has no parser or inference adapter for them.
+                        if suffix not in {"gguf", "safetensors", "onnx"}:
                             continue
                         artifact = package_root.joinpath(*relative.parts)
                         try:
@@ -343,7 +345,9 @@ async def list_managed_gguf_models():
                     # until a package-specific inspector can resolve the layout.
                     selected_artifact = (
                         min(candidates, key=lambda item: item[0].casefold())
-                        if len(discovered_formats) == 1 and candidates
+                        if len(discovered_formats) == 1
+                        and discovered_formats.issubset({"gguf", "safetensors"})
+                        and candidates
                         else None
                     )
                     repo_id, revision = manifest.get("repo_id"), manifest.get("revision")
@@ -425,6 +429,71 @@ async def list_managed_gguf_models():
                 if package_model_ids:
                     package_projector_associations[package_root] = package_model_ids
             except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError):
+                continue
+
+        # Generic top-level artifact inventory: recognized formats remain visible
+        # even when no parser or managed inference adapter exists. Unknown files and
+        # package metadata are not promoted to model entries.
+        known_generic_formats = {
+            ".safetensors": ModelFormat.SAFETENSORS,
+            ".onnx": ModelFormat.ONNX,
+        }
+        for artifact in sorted(root.iterdir(), key=lambda item: item.name.casefold()):
+            model_format = known_generic_formats.get(artifact.suffix.casefold())
+            if model_format is None or artifact.is_symlink() or not artifact.is_file():
+                continue
+            try:
+                resolved = artifact.resolve(strict=True)
+                if resolved.parent != root or not resolved.is_file():
+                    continue
+                size_bytes = resolved.stat().st_size
+                if size_bytes <= 0:
+                    continue
+                reason_code = "FORMAT_INSPECTOR_NOT_REGISTERED"
+                architecture = None
+                inspection_status = "unsupported"
+                if model_format is ModelFormat.SAFETENSORS:
+                    from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
+                    from agent.inference.models import ModelInspection
+
+                    base_inspection = ModelInspection(
+                        path=str(resolved),
+                        format=model_format,
+                        size_bytes=size_bytes,
+                        supported_for_inspection=True,
+                        runnable_candidate=False,
+                        reason_code="SAFETENSORS_HEADER_PENDING",
+                        reason="Safetensors metadata inspection only; inference support is separate.",
+                    )
+                    inspected = SafeTensorsModelFormatInspector().inspect(
+                        str(resolved), base_inspection, task=None
+                    )
+                    architecture = inspected.metadata_architecture
+                    reason_code = inspected.reason_code
+                    inspection_status = (
+                        "inspected" if architecture is not None else "incomplete"
+                    )
+                models.append({
+                    "model_id": artifact.name,
+                    "path": str(resolved),
+                    "size_bytes": size_bytes,
+                    "source_kind": "managed_model_store",
+                    "format": model_format.value,
+                    "task": None,
+                    "architecture": architecture,
+                    "discovery_status": inspection_status,
+                    "inspection": {
+                        "status": inspection_status,
+                        "reason_code": reason_code,
+                        "architecture": architecture,
+                        "task": None,
+                    },
+                    "runnable_candidate": False,
+                    "ready": False,
+                    "model_loaded": False,
+                    "generation_enabled": False,
+                })
+            except (OSError, RuntimeError, ValueError, TypeError):
                 continue
 
         # Discover projectors from the managed filesystem, not only manifests.
