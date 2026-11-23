@@ -532,13 +532,46 @@ async def list_managed_gguf_models():
                     })
                 except (OSError, RuntimeError, ValueError):
                     continue
+        # Normalize the inventory envelope so every discovered entry has a
+        # stable identity and an explicit inspection state. Detection alone is
+        # never reported as compatibility, installation, activation or readiness.
+        for model in models:
+            if not isinstance(model, dict):
+                continue
+            model.setdefault("discovery_status", (
+                "detected" if isinstance(model.get("path"), str)
+                else "unsupported_or_ambiguous_artifact"
+            ))
+            if not isinstance(model.get("inspection"), dict):
+                model["inspection"] = {
+                    "status": "not_inspected" if isinstance(model.get("path"), str) else "unresolved",
+                    "reason_code": (
+                        "FORMAT_INSPECTION_NOT_RUN"
+                        if isinstance(model.get("path"), str)
+                        else "MODEL_PRIMARY_ARTIFACT_UNRESOLVED"
+                    ),
+                    "format": model.get("format", "unknown"),
+                    "architecture": None,
+                    "task": model.get("task"),
+                }
+            model.setdefault("runnable_candidate", False)
+            model.setdefault("ready", False)
+            model.setdefault("model_loaded", False)
+            model.setdefault("generation_enabled", False)
+
         # Discovery is read-only: model artifacts belong to the local inventory,
         # not the Provider registry. A Provider is created only after explicit
         # selection in Desktop's Add Local AI Providers flow.
         from agent.inference.local_model_provider_sync import annotate_managed_models
 
         annotate_managed_models(models)
-        return {"source_kind": "managed_model_store", "models": models, "projectors": projectors, "generation_enabled": False}
+        return {
+            "schema_version": 2,
+            "source_kind": "managed_model_store",
+            "models": models,
+            "projectors": projectors,
+            "generation_enabled": False,
+        }
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
 
