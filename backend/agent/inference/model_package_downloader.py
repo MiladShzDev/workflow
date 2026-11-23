@@ -81,6 +81,56 @@ def _validate_file(item: dict[str, Any]) -> tuple[str, str, int | None]:
     return name, selected_digest, size
 
 
+def _validate_model_metadata(value: object) -> dict[str, object]:
+    """Bound and normalize source-pinned, non-executable model metadata."""
+    if not isinstance(value, dict) or set(value) - {
+        "pipeline_tag", "architectures", "model_type", "library_name",
+        "tags", "metadata_source",
+    }:
+        raise ModelPackageDownloadError("invalid_model_metadata")
+    pipeline_tag = value.get("pipeline_tag")
+    if pipeline_tag is not None and (
+        not isinstance(pipeline_tag, str)
+        or not re.fullmatch(r"[a-z][a-z0-9._-]{0,99}", pipeline_tag)
+    ):
+        raise ModelPackageDownloadError("invalid_model_metadata")
+    architectures = value.get("architectures", [])
+    if (
+        not isinstance(architectures, list)
+        or len(architectures) > 16
+        or any(
+            not isinstance(item, str)
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}", item)
+            for item in architectures
+        )
+        or len(set(architectures)) != len(architectures)
+    ):
+        raise ModelPackageDownloadError("invalid_model_metadata")
+    normalized = {"pipeline_tag": pipeline_tag, "architectures": architectures}
+    for key in ("model_type", "library_name"):
+        item = value.get(key)
+        if item is not None and (
+            not isinstance(item, str)
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}", item)
+        ):
+            raise ModelPackageDownloadError("invalid_model_metadata")
+        normalized[key] = item
+    tags = value.get("tags", [])
+    if (
+        not isinstance(tags, list)
+        or len(tags) > 64
+        or any(
+            not isinstance(item, str) or not item or len(item) > 100
+            or any(ord(char) < 32 for char in item)
+            for item in tags
+        )
+    ):
+        raise ModelPackageDownloadError("invalid_model_metadata")
+    normalized["tags"] = tags
+    normalized["metadata_source"] = "hugging_face_pinned_revision"
+    return normalized
+
+
 class HuggingFaceModelPackageDownloader:
     """Download a reviewed set of files into a revision-specific model directory."""
 
@@ -120,9 +170,13 @@ class HuggingFaceModelPackageDownloader:
         hf_token: str | None = None,
         progress_callback: Callable[[int, int | None, str], None] | None = None,
         package_type: str = "gguf",
+        model_metadata: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image"}:
+        if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image", "model_package"}:
             raise ModelPackageDownloadError("unsupported_model_package_type")
+        if model_metadata is None:
+            model_metadata = {}
+        model_metadata = _validate_model_metadata(model_metadata)
         if consent_granted is not True:
             raise ModelPackageDownloadError("explicit_download_consent_required")
         if hf_token is not None and (not isinstance(hf_token, str) or not re.fullmatch(r"hf_[A-Za-z0-9._~+/-]{10,4096}={0,2}", hf_token)):
@@ -138,6 +192,7 @@ class HuggingFaceModelPackageDownloader:
         manifest = folder / ".myagent-package.json"
         manifest_data = {
             "repo_id": repo_id, "revision": revision, "package_type": package_type,
+            "model_metadata": model_metadata,
             "files": [
                 {"filename": n, "sha256": h if not h.startswith("git-sha1:") else None,
                  "git_sha1": h.removeprefix("git-sha1:") if h.startswith("git-sha1:") else None,
@@ -352,7 +407,8 @@ class HuggingFaceModelPackageDownloader:
         )
         marker_data = {
             "repo_id": repo_id, "revision": revision, "package_type": package_type,
-            "files": results, "gguf_metadata": prepared, "status": completion_status,
+            "files": results, "gguf_metadata": prepared,
+            "model_metadata": model_metadata, "status": completion_status,
         }
         fd, temp_marker = tempfile.mkstemp(prefix=".complete-", dir=folder)
         try:
@@ -366,7 +422,8 @@ class HuggingFaceModelPackageDownloader:
         return {
             "status": completion_status, "package_type": package_type, "model_id": repo_id,
             "revision": revision, "model_directory": str(folder),
-            "files": results, "gguf_metadata": prepared, "bytes_received": total_done,
+            "files": results, "gguf_metadata": prepared,
+            "model_metadata": model_metadata, "bytes_received": total_done,
             "total_bytes": total_expected or None, "generation_enabled": False,
             "model_loaded": False, "ready": False,
         }
