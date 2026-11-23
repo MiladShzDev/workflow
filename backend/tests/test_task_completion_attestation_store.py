@@ -30,7 +30,7 @@ def candidate():
                 "application_id": "com.example.editor",
                 "evidence_id": "d" * 32,
                 "content_sha256": "e" * 64,
-                "observed_at": datetime.now(timezone.utc).isoformat(),
+                "observed_at": datetime.now(UTC).isoformat(),
             }
         ],
     }
@@ -81,7 +81,7 @@ class TaskCompletionAttestationStoreTests(unittest.TestCase):
         first = candidate()
         self.store.persist(first)
         second = dict(first)
-        second["verified_at"] = datetime.now(timezone.utc).isoformat()
+        second["verified_at"] = datetime.now(UTC).isoformat()
         body = {key: value for key, value in second.items() if key != "attestation_sha256"}
         second["attestation_sha256"] = hashlib.sha256(
             json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()

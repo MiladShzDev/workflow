@@ -45,7 +45,7 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        self.now = datetime.now(timezone.utc)
+        self.now = datetime.now(UTC)
         self.sessions = ComputerUseSessionStore(self.root / "sessions")
         self.evidence = TaskCompletionEvidenceStore(self.root / "evidence")
         self.attestations = TaskCompletionAttestationStore(self.root / "attestations")
@@ -77,7 +77,7 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
         )["session"]
         self.verifier = TaskPostconditionVerifier(
             self.evidence,
-            clock=lambda: datetime.now(timezone.utc),
+            clock=lambda: datetime.now(UTC),
         )
         self.request_state = {
             "request_id": self.session["request_id"],
@@ -119,7 +119,7 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
         self.temp.cleanup()
 
     def add_evidence(self):
-        observed_at = datetime.now(timezone.utc).isoformat()
+        observed_at = datetime.now(UTC).isoformat()
         payload = {
             "schema_version": 1,
             "application_id": "com.example.editor",
@@ -420,7 +420,7 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
         candidate = dict(verification.attestation_candidate)
         self.attestations.persist(candidate)
         conflicting = dict(candidate)
-        conflicting["verified_at"] = (datetime.now(timezone.utc) + timedelta(seconds=1)).isoformat()
+        conflicting["verified_at"] = (datetime.now(UTC) + timedelta(seconds=1)).isoformat()
         import hashlib
         body = {key: value for key, value in conflicting.items() if key != "attestation_sha256"}
         conflicting["attestation_sha256"] = hashlib.sha256(json.dumps(
