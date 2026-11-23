@@ -1264,7 +1264,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
           _runtimeConsentCandidates = const [];
-          _selectedNavigationIndex = 4;
+          _selectedNavigationIndex = 0;
           _downloadConsent = false;
         });
       } else if (current['status'] == 'cancelled') {
@@ -2014,7 +2014,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeConsentReviewModelId = null;
       _runtimeConsentReviewTask = null;
       _runtimeConsentCandidates = const [];
-      _selectedNavigationIndex = 4;
+      _selectedNavigationIndex = 0;
     });
     if (_runtimeHandoffTask != null) {
       await _checkRuntimeCompatibility();
@@ -4304,7 +4304,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
           _runtimeConsentCandidates = const [];
-          _selectedNavigationIndex = 4;
+          _selectedNavigationIndex = 0;
           _catalogError = 'Package downloaded and source digests verified. Checking model requirements against the signed Runtime catalog.';
         });
         if (_runtimeHandoffModelId != null && _runtimeHandoffTask != null) {
