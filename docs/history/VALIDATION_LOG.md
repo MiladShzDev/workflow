@@ -2196,3 +2196,14 @@ Two additional Backend guards were committed after the pending-validation entry 
 **Correction committed:** Recovery now canonicalizes the existing state root and runtime parent using the same policy as installer initialization, while retaining final-root symlink/type checks. The fsync fault-injection test compares canonical filesystem identities. This is a narrow macOS path-alias correction; no broader installer lifecycle behavior was changed.
 
 **Status:** The above failure is recorded as FAIL. The correction has not yet been locally revalidated. Ruff output for this run was not supplied. No PASS is claimed.
+
+
+## 2026-11-23 — Independent Model/Runtime Storage focused Backend validation (DEVELOPER-REPORTED TEST PASS; RUFF CORRECTION COMMITTED; RUFF RECHECK PENDING)
+
+**Developer-reported local evidence (from backend/):**
+- Focused unittest command covering managed storage, native inference storage API, Runtime Manifest v2 installer and Runtime bootstrap: **52 tests passed** (Ran 52 tests in 0.361s, OK).
+- Ruff over the eight targeted files reported one I001 import-order issue in agent/inference/runtime_bootstrap.py. No other Ruff findings were reported.
+
+**Correction committed:** Wrapped the long managed-storage import into Ruff's expected multiline format. This is formatting-only and does not change runtime behavior.
+
+**Status:** Focused Backend tests **PASS** based on developer-provided output. Ruff remains pending re-execution after the import correction. Desktop validation has not yet been run. This does not establish packaged Runtime installation or full managed inference E2E acceptance.

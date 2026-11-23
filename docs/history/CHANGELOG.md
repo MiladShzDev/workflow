@@ -1358,3 +1358,10 @@ Implementation commit range (directly on main): `75d871ba66b7866e482bc4dd965dd0f
 - Developer-reported focused Backend validation ran 52 tests: 49 passed, with two startup-recovery errors and one fsync fault-injection test failure. The exact failing tests and root causes are recorded in docs/history/VALIDATION_LOG.md.
 - Corrected recovery to canonicalize existing storage roots consistently with installer initialization while retaining final-root symlink/type rejection. Updated the fsync fault-injection test to compare canonical filesystem paths.
 - Local revalidation and Ruff results are pending. This is not a PASS and does not establish packaged Runtime installation or end-to-end acceptance.
+
+
+## 2026-11-23 — Independent Model/Runtime Storage Backend tests pass; Ruff import cleanup (SOURCE COMMITTED; RUFF RECHECK PENDING)
+
+- Developer-reported focused Backend suite passed **52/52 tests** after the runtime recovery path-alias correction.
+- Ruff then reported a single I001 import-format issue in runtime_bootstrap.py; the import was reformatted without behavioral changes.
+- Ruff recheck and Desktop validation remain pending. Full Runtime acquisition/activation/model inference acceptance remains separate and OPEN.

@@ -8,7 +8,10 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 
-from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+from agent.inference.managed_storage import (
+    ManagedInferenceStorage,
+    ManagedInferenceStorageError,
+)
 from agent.inference.runtime import RuntimeRegistry
 
 EXECUTABLE_ENV = "MYAGENT_LLAMA_CPP_EXECUTABLE"

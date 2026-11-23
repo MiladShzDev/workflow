@@ -1365,3 +1365,8 @@ Latest Discovery Runtime preview source correction: `e2b2b34e471a698bd74f889a3a6
 ### Independent Model/Runtime Storage follow-up — recovery alias correction (2026-11-23)
 
 Focused developer-local validation reported 52 tests: 49 passed, 2 errors and 1 failure. The errors were caused by strict equality between a resolved parent and a macOS non-canonical path alias during startup recovery. The failure was caused by a test fault-injection path comparison that did not account for installer canonicalization. The correction canonicalizes the existing state root/runtime parent in recovery and compares canonical paths in the fsync test. Local revalidation remains pending; no PASS is claimed.
+
+
+### Independent Model/Runtime Storage — focused Backend tests PASS (2026-11-23)
+
+Developer-reported focused Backend validation passed **52/52 tests** after the recovery alias correction. Ruff identified one I001 import-format issue in runtime_bootstrap.py; that import has been reformatted. Ruff recheck is pending, and Desktop validation remains outstanding. This is not full managed Runtime installation or end-to-end inference acceptance.
