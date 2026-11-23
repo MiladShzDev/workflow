@@ -50,13 +50,16 @@ class RuntimeConsentCandidateProvider:
         self,
         *,
         app_version: str | None,
-        capabilities: tuple[str, ...] = ("gguf-inference",),
+        capabilities: tuple[str, ...] = (),
         model_format_inspectors: tuple[object, ...] = (),
     ) -> None:
         if (
             not isinstance(capabilities, tuple)
-            or not capabilities
-            or any(not isinstance(value, str) or not value.strip() for value in capabilities)
+            or any(
+                not isinstance(value, str)
+                or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", value)
+                for value in capabilities
+            )
             or len(set(capabilities)) != len(capabilities)
         ):
             raise ValueError("runtime_capabilities_required")
@@ -70,6 +73,17 @@ class RuntimeConsentCandidateProvider:
         self._storage = None
         self._replay_store = None
         self._last_trusted_catalog = None
+
+    def register_runtime_capabilities(self, capabilities: tuple[str, ...]) -> None:
+        """Register capabilities contributed by trusted app-owned inference adapters."""
+        if not isinstance(capabilities, tuple) or any(
+            not isinstance(value, str)
+            or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", value)
+            for value in capabilities
+        ):
+            raise RuntimeConsentCandidateProviderError("runtime_capabilities_invalid")
+        with self._lock:
+            self._capabilities = tuple(sorted(set(self._capabilities).union(capabilities)))
 
     def register_model_format_inspector(self, inspector: object) -> None:
         """Register one trusted application-owned format adapter.
