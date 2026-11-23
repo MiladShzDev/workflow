@@ -2730,24 +2730,8 @@ Fresh local AX evidence:
     }
   }
 
-  static Future<Map<String, dynamic>> generateManagedModel({
+  static Future<Map<String, dynamic>> inspectModelRuntimeCompatibility({
     required String modelId,
-    required String prompt,
-    String? task,
-    int maxTokens = 512,
-    int threads = 4,
-    int gpuLayers = 0,
-    int contextSize = 4096,
-    http.Client? client,
-  }) async {
-    if (modelId.trim().isEmpty ||
-        modelId.length > 512 ||
-        prompt.trim().isEmpty ||
-        prompt.length > 100000 ||
-        prompt.contains('\\u0000') ||
-        (task != null &&
-            (task.trim().isEmpty ||
-                !RegExp(r'^[a-z][a-z0-9._-]{0,127}    required String modelId,
     String? task,
     http.Client? client,
   }) async {
@@ -2801,7 +2785,24 @@ Fresh local AX evidence:
     }
   }
 
-  static Future<Map<String, dynamic>> decideRuntimeCandidate({
+  static Future<Map<String, dynamic>> generateManagedModel({
+    required String modelId,
+    required String prompt,
+    String? task,
+    int maxTokens = 512,
+    int threads = 4,
+    int gpuLayers = 0,
+    int contextSize = 4096,
+    http.Client? client,
+  }) async {
+    if (modelId.trim().isEmpty ||
+        modelId.length > 512 ||
+        prompt.trim().isEmpty ||
+        prompt.length > 100000 ||
+        prompt.contains(String.fromCharCode(0)) ||
+        (task != null &&
+            (task.trim().isEmpty ||
+                !RegExp(r'^[a-z][a-z0-9._-]{0,127}
     required String reviewId,
     required String action,
     bool explicitUpdateApproval = false,
@@ -4251,12 +4252,8 @@ Fresh local AX evidence:
     try {
       final response = await requestClient
           .post(
-            Uri.parse(
-              'http://127.0.0.1:8765/api/v1/native-inference/models/generate-managed',
-            ),
-            headers: LocalBackendAuth.headers({
-              'content-type': 'application/json',
-            }),
+            Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/models/generate-managed'),
+            headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
             body: jsonEncode({
               'model_id': modelId,
               'prompt': prompt,
@@ -4279,73 +4276,14 @@ Fresh local AX evidence:
           decoded['response'] is! String) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
-        throw FormatException(
-          'Managed model inference failed: ' +
-              (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) +
-              '.',
-        );
+        throw FormatException('Managed model inference failed: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) + '.');
       }
       return Map<String, dynamic>.from(decoded);
     } finally {
       if (ownsClient) requestClient.close();
     }
   }
-
-  static Future<Map<String, dynamic>> inspectModelRuntimeCompatibility({
-    required String modelId,
-    String? task,
-    http.Client? client,
-  }) async {
-    if (modelId.trim().isEmpty ||
-        modelId.length > 512 ||
-        (task != null &&
-            (task.trim().isEmpty ||
-                task.length > 128 ||
-                !RegExp(r'^[a-z][a-z0-9._-]*$').hasMatch(task)))) {
-      throw ArgumentError(
-        'A managed model ID and valid optional task identifier are required.',
-      );
-    }
-    final ownsClient = client == null;
-    final requestClient = client ?? http.Client();
-    try {
-      final response = await requestClient
-          .post(
-            Uri.parse(
-              'http://127.0.0.1:8765/api/v1/native-inference/models/runtime-compatibility',
-            ),
-            headers: LocalBackendAuth.headers({
-              'content-type': 'application/json',
-            }),
-            body: jsonEncode({
-              'model_id': modelId,
-              if (task != null) 'task': task,
-            }),
-          )
-          .timeout(const Duration(seconds: 30));
-      final decoded = jsonDecode(response.body);
-      if (response.statusCode != 200 ||
-          decoded is! Map<String, dynamic> ||
-          decoded['model_id'] != modelId ||
-          decoded['model'] is! Map ||
-          decoded['compatibility'] is! String ||
-          decoded['reason_code'] is! String ||
-          decoded['candidates'] is! List ||
-          decoded['installable'] is! bool) {
-        final detail = decoded is Map ? decoded['detail'] : null;
-        final code = detail is Map ? detail['code'] : null;
-        throw FormatException(
-          'Model runtime compatibility unavailable: ' +
-              (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) +
-              '.',
-        );
-      }
-      return Map<String, dynamic>.from(decoded);
-    } finally {
-      if (ownsClient) requestClient.close();
-    }
-  }
-
   static Future<Map<String, dynamic>> decideRuntimeCandidate({
     required String reviewId,
     required String action,
