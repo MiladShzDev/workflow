@@ -1,3 +1,11 @@
+## 2026-11-23 — Align Discovery Runtime widget test with production scrolling
+
+- The second local test run passed Dart formatting but exposed a root-column overflow because the test fixture constrained the widget to the finite Scaffold body height.
+- Production places the Runtime section inside a `SingleChildScrollView`; the test fixture now mirrors that structure.
+- Test commit: `b601bf4cf222972f05e75f69b25205139a60db14`. Focused test rerun remains pending.
+
+---
+
 ## 2026-11-23 — Fix Discovery Runtime candidate-card vertical overflow
 
 - Developer-local widget tests exposed vertical RenderFlex overflow in candidate cards at the preview grid's constrained height.
