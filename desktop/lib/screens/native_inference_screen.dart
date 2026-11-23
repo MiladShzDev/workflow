@@ -379,9 +379,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }
       setState(() {
         _runtimeCompatibility = result;
-        _runtimeConsentMessage = result['installable'] == true
-            ? 'A signed Runtime candidate matches this model, task and host. Review its exact package before installation.'
-            : 'No installable signed Runtime candidate is verified for this model and task. Installation is disabled.';
+        _runtimeConsentMessage = result['model_ready'] == true
+            ? 'Model Ready: the active Runtime, signed candidate identity, host target and registered inference adapter match this model.'
+            : result['installable'] == true
+                ? 'A signed Runtime candidate and registered inference adapter match this model. Review its exact package, install it and activate it to make the model ready.'
+                : result['readiness'] == 'runtime_inference_adapter_unavailable'
+                    ? 'A signed Runtime may match the model, but this application has no trusted inference adapter registered for it. Installation is withheld.'
+                    : 'No compatible installable signed Runtime is verified for this model and task. Installation is disabled.';
       });
     } catch (exception) {
       if (!mounted) return;
@@ -3511,7 +3515,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
                   ),
                   Text(
-                    'Compatibility: ${_runtimeCompatibility!['compatibility']} · ${_runtimeCompatibility!['reason_code']}',
+                    'Compatibility: ${_runtimeCompatibility!['compatibility']} · Readiness: ${_runtimeCompatibility!['readiness'] ?? 'unknown'} · ${_runtimeCompatibility!['reason_code']}',
                     style: TextStyle(
                       color: _runtimeCompatibility!['installable'] == true
                           ? MyAgentTokens.success
