@@ -201,6 +201,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
     final compatibility = widget.compatibility;
     final candidates = _candidates;
     final hasModel = widget.modelId != null && widget.modelId!.isNotEmpty;
+    final taskLabel = widget.task ?? "Not identified";
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
@@ -241,7 +242,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Task: ${widget.task ?? 'Not identified'}',
+                    'Task: $taskLabel',
                     style: const TextStyle(
                       color: MyAgentTokens.textSecondary,
                       fontSize: 11,
