@@ -1,3 +1,11 @@
+## 2026-11-23 — Runtime root bootstrap and validation fixture follow-up
+
+Follow-up source commits:
+- `99299ae91dfd64c7f6cacad6ed2398769038d696` — packaged Runtime bootstrap retains the independently configured managed Runtime root as fallback while preserving bundled-executable precedence; Runtime-root environment overrides now fail closed instead of silently ignoring UI configuration.
+- `51c7f3b1f83a9f3e4d32d7648f9dbf31de68bb3d` — isolates storage API test configuration from the developer's real per-user storage settings and covers the Runtime-root environment override.
+
+These are source/test changes only. Developer-local Backend and Desktop validation remain pending. Packaged macOS access to an external Runtime volume still requires a real sandbox acceptance check; no permission grant is inferred from path configuration.
+
 ## 2026-11-23 — Independent Model Storage and Runtime Storage (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Managed inference storage now has three distinct roots:
