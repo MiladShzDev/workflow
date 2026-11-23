@@ -93,7 +93,7 @@ class SafeTensorsModelFormatInspector:
                 or len(name) > 512
                 or not isinstance(descriptor, dict)
                 or not isinstance(dtype, str)
-                or not re.fullmatch(r"[A-Z0-9]{1,16}", dtype)
+                or not re.fullmatch(r"[A-Z0-9_]{1,32}", dtype)
                 or not isinstance(shape, list)
                 or len(shape) > 32
                 or any(isinstance(dim, bool) or not isinstance(dim, int) or dim < 0 for dim in shape)
