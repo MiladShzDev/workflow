@@ -1147,3 +1147,10 @@ The previous open-world architecture has been connected through the registered a
 ## 2026-11-23 — UMRMP artifact/task boundary hardening (SOURCE COMMITTED; VALIDATION PENDING; main 981e097922b98c9fea3ac85910c7a434204ced1f)
 
 Generic model packages no longer select the largest file as the model artifact. The managed inventory selects supported GGUF/Safetensors weights deterministically; unsupported or ambiguous packages remain visible but non-runnable. Pinned pipeline task metadata is authoritative, and Desktop preserves exact task identifiers including hyphens. Conflicting client task overrides fail closed. The only concrete managed inference adapter remains llama.cpp-cli for GGUF text_generation; Safetensors discovery is not inference support. Local validation is pending and Batch 08 remains OPEN. Canonical details: [UMRMP audit](docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md), [contract](docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md), [validation](docs/history/VALIDATION_LOG.md).
+
+
+## 2026-11-23 — ADR-107 focused validation checkpoint
+
+Developer-reported local validation at source baseline `425ade9e4e5aedf37f23aaf51e3cdc5172294862`: Backend focused suite **227/227 PASS**, compileall over 23 files PASS, Ruff over 15 files PASS; Desktop model presentation **15/15 PASS**, native inference service **95/95 PASS**, formatter check **4 files / 0 changed** after formatting, and Flutter analysis **69 infos / 0 warnings / 0 errors**.
+
+**Acceptance boundary:** ADR-107 focused source regression validation is PASS. UMRMP Batch 08 remains OPEN for production signed trust/replay inputs, real Runtime package installation/activation/rollback/recovery, platform-native isolation, additional inference adapters and packaged end-to-end model inference. Formatter-only local diffs were not committed; unrelated local Backend data remains outside repository changes. See `docs/history/VALIDATION_LOG.md`, `docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md` and `docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md`.
