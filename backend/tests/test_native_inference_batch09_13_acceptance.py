@@ -31,12 +31,7 @@ class ManagedInferenceVerticalAcceptanceTests(unittest.TestCase):
                 )
                 self.assertEqual(adapter is not None, expected)
 
-        self.assertEqual(
-            registry.descriptors,
-            (
-                registry.descriptors[0],
-            ),
-        )
+        self.assertEqual(len(registry.descriptors), 1)
         descriptor = registry.descriptors[0]
         self.assertEqual(descriptor.runtime_id, "llama.cpp-cli")
         self.assertEqual(descriptor.supported_formats, ("gguf",))
