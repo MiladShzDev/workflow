@@ -1,3 +1,14 @@
+## 2026-11-23 — Separate Local AI Setup hardware tuning and Runtime management destinations
+
+- Split Local AI Setup into a dedicated **Hardware & Model Tuning** page and a **System & Inference Engines** page.
+- Moved OS/device specifications and the existing hardware tuning controls to Hardware & Model Tuning.
+- Grouped Runtime status, Bundled Inference Engines, model compatibility/review, managed installation, activation and rollback under System & Inference Engines; removed the redundant standalone Runtime Management navigation item.
+- Preserved Model Storage, Discovery Models and Downloaded Models as independent destinations; Runtime handoffs now open System & Inference Engines.
+- Source commits: `47faa5ada8d4383982164ed95622c0df8a0f1aa9`, `c393636f3890034a531e3e4cebb7d992730f2188`.
+- Local formatting, focused Flutter tests, analyzer and manual UI verification are pending. This is not UMRMP lifecycle acceptance.
+
+---
+
 ## 2026-11-22 — UMRMP Runtime Management UI: focused Flutter validation (PARTIAL PASS; DEVELOPER-REPORTED)
 
 - Developer-reported `flutter test test/native_inference_service_test.dart` from `desktop/`: **89 passed**.

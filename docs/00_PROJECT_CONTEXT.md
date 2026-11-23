@@ -1,3 +1,9 @@
+## 2026-11-23 — Local AI Setup page separation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Local AI Setup now has separate **Hardware & Model Tuning** and **System & Inference Engines** destinations. The former contains hardware specifications and hardware tuning controls only. The latter contains Runtime status and management, model compatibility/review, installation, activation/rollback, and Bundled Inference Engines. Model Storage, Discovery Models and Downloaded Models remain separate. Download/import Runtime handoffs target System & Inference Engines. Source commits: `47faa5ada8d4383982164ed95622c0df8a0f1aa9`, `c393636f3890034a531e3e4cebb7d992730f2188`. Local formatter, focused Flutter tests, analyzer and manual UI validation are pending. This does not establish runtime installation readiness or close UMRMP Batch 06/07/08. Details: [Local AI Setup screen](desktop/LOCAL_AI_SETUP_SCREEN.md).
+
+---
+
 The Debug acceptance CLI bootstraps the `backend/` import root for direct path invocation. The validated-config snapshot correction is now locally validated: 35 focused tests passed (0.76s), compileall completed without reported errors, Ruff passed and `git diff --check` was clean. Source/test commits: `0a818003c260dd5e22c1ca5f56037bd860d72716`, `394666a27a201e426e0da9c5086ef78c01aaca2e`. Real Development trust/replay provisioning and installed-artifact lifecycle acceptance remain pending; Batch 06 remains OPEN.
 
 ## 2026-11-22 — UMRMP Batch 06 Debug acceptance scope (ADR-106)

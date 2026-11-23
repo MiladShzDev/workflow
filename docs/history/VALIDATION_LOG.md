@@ -1,3 +1,16 @@
+## 2026-11-23 — Local AI Setup hardware/runtime page separation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Source commits on `main`: `47faa5ada8d4383982164ed95622c0df8a0f1aa9` (page separation) and `c393636f3890034a531e3e4cebb7d992730f2188` (runtime handoff index correction).
+- The Desktop navigation now keeps Hardware & Model Tuning separate from System & Inference Engines. The Hardware page owns system specifications and tuning controls. The System page owns Runtime status, Bundled Inference Engines, model compatibility/review, managed installation, activation and rollback. Model Storage, Discovery Models and Downloaded Models remain independent.
+- Required developer-local validation from `desktop/`:
+  - `dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart`
+  - `flutter test test/native_inference_tuning_settings_test.dart test/native_inference_service_test.dart`
+  - `flutter analyze lib/screens/native_inference_screen.dart`
+  - Manual UI verification of the two page boundaries, Bundled Inference Engines placement, Save/Discard behavior and model Download/Import Runtime handoffs.
+- **Status: SOURCE COMMITTED; VALIDATION PENDING.** No test, formatter, analyzer or visual acceptance is claimed. Previous test results from the earlier merged layout do not validate this revised page composition. UMRMP Batch 06/07/08 remain independently open.
+
+---
+
 ## 2026-11-22 — UMRMP Runtime Management UI focused Flutter validation (DEVELOPER-REPORTED; PARTIAL PASS)
 
 - Developer-reported local commands from `desktop/`:

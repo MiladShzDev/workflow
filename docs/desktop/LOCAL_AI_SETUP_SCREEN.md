@@ -1,3 +1,27 @@
+## 2026-11-23 — Separate Hardware & Model Tuning from System & Inference Engines (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Local AI Setup now exposes two distinct destinations for these concerns:
+
+- **Hardware & Model Tuning** contains device specifications (OS, architecture, processor, accelerator, memory and available storage) and the existing persisted tuning controls (hardware target, GPU offload layers, CPU budget, context size and response profile). It does not contain Runtime candidate, installation, activation or Bundled Inference Engine management.
+- **System & Inference Engines** contains Runtime status, the Bundled Inference Engines section, managed Runtime/model compatibility, trusted candidate review and consent, installation progress, activation and rollback. Hardware specification and tuning controls are not rendered on this page.
+- **Model Storage**, **Discovery Models** and **Downloaded Models** remain independent destinations. Model import/download handoffs that require Runtime selection open System & Inference Engines directly; the standalone Runtime Management navigation destination has been removed because its workflow is now part of System & Inference Engines.
+
+The change is limited to Desktop navigation and composition; it does not change Backend APIs, Runtime trust policy, installation semantics or inference adapters.
+
+Source commits: `47faa5ada8d4383982164ed95622c0df8a0f1aa9`, `c393636f3890034a531e3e4cebb7d992730f2188`.
+
+**Validation pending:** from `desktop/`, run:
+
+```bash
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart
+flutter test test/native_inference_tuning_settings_test.dart test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart
+```
+
+Then manually verify both navigation destinations, hardware-only contents, Runtime-only contents, Bundled Inference Engines visibility, and Download/Import handoffs. No PASS is claimed until the developer reports these results. UMRMP operational acceptance remains separate.
+
+---
+
 ## 2026-11-20 — Typed MLX-Gen Image Generation Providers (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Providers exposes a dedicated **Add Image Generation Provider** action for exact downloaded MLX image artifacts with pinned 40-character revisions.
