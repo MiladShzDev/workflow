@@ -125,12 +125,20 @@ class RuntimeManifestV2Installer:
             return
         if not managed_root.is_dir():
             raise RuntimeV2InstallError("unsafe_runtime_recovery_roots")
+        if os.name != "nt" and managed_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_install_root_permissions_rejected")
 
         staging_root = managed_root / ".staging"
         if staging_root.is_symlink() or (
             staging_root.exists() and not staging_root.is_dir()
         ):
             raise RuntimeV2InstallError("runtime_staging_root_symlink_rejected")
+        if (
+            staging_root.exists()
+            and os.name != "nt"
+            and staging_root.stat().st_mode & 0o077
+        ):
+            raise RuntimeV2InstallError("runtime_staging_root_permissions_rejected")
 
         registry = ManagedRuntimeRegistry(state_root)
         try:
