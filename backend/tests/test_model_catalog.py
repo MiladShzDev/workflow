@@ -1,8 +1,20 @@
 import unittest
 from unittest.mock import AsyncMock, patch
+
 from agent.inference.model_catalog import (
-    HuggingFaceModelCatalog, OllamaPublicCatalog, _OLLAMA_SEARCH,
-    _OllamaModelLinks, _OllamaModelImage, _size, _sha256, _human_size_bytes, _model_card_description, _hugging_face_gguf_size_summary, _is_gated,
+    HuggingFaceModelCatalog,
+    OllamaPublicCatalog,
+    _OLLAMA_SEARCH,
+    _OllamaModelImage,
+    _OllamaModelLinks,
+    _TRUSTED_HF_PUBLISHERS,
+    _human_size_bytes,
+    _hugging_face_gguf_size_summary,
+    _is_gated,
+    _model_card_description,
+    _publisher_trust,
+    _sha256,
+    _size,
 )
 
 
@@ -43,7 +55,6 @@ class ModelCatalogParsingTests(unittest.TestCase):
         self.assertEqual(_published_count("1.2K pulls 240 likes", "likes"), 240)
 
     def test_verified_publisher_badge_uses_allowlist(self):
-        from agent.inference.model_catalog import _publisher_trust, _TRUSTED_HF_PUBLISHERS
         self.assertEqual(_publisher_trust("meta-llama/model", _TRUSTED_HF_PUBLISHERS)[0], "verified_publisher")
         self.assertEqual(_publisher_trust("openai/model", _TRUSTED_HF_PUBLISHERS)[0], "verified_publisher")
         self.assertEqual(_publisher_trust("unlisted/model", _TRUSTED_HF_PUBLISHERS)[0], "community")
@@ -500,10 +511,9 @@ class ModelRecommendationTests(unittest.IsolatedAsyncioTestCase):
 
 
 class _FakeStreamResponse:
-    headers = {}
-
     def __init__(self, body: bytes):
         self.body = body
+        self.headers = {}
 
     def raise_for_status(self):
         return None
