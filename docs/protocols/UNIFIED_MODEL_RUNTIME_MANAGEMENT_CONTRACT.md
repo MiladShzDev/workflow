@@ -375,3 +375,13 @@ Implementation status: Source and regression tests committed on main; local vali
 ### Pinned task metadata integrity
 
 A present source task field is authoritative only when it is a valid normalized open task identifier. Malformed non-null source task metadata MUST fail closed; it cannot be bypassed by submitting a different client task. A client task can be used only when the pinned source task is absent. A conflicting client task returns MODEL_TASK_SOURCE_MISMATCH.
+
+
+## 2026-11-23 — ADR-107 generic download-to-inference validation record
+
+The current application implementation described above has developer-reported focused local validation at source baseline `425ade9e4e5aedf37f23aaf51e3cdc5172294862`:
+
+- Backend: 227 focused unittest tests passed; targeted compileall over 23 files completed without errors; Ruff passed on 15 files.
+- Desktop: model presentation tests 15/15 passed; native inference service tests 95/95 passed; Dart formatter check reported four files with zero changes after formatting; Flutter analysis reported 69 info-level diagnostics and no warnings/errors.
+
+This evidence validates the focused regression slice only. It does not make the open-world contract a promise of universal format or engine support. GGUF text generation through `llama.cpp-cli` remains the only registered managed inference adapter; Safetensors is inspection-only in the current application composition. Production trust/replay configuration, signed Runtime packages/probes, platform-native isolation and packaged end-to-end inference remain separate acceptance gates. Batch 08 remains OPEN.
