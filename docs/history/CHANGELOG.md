@@ -1132,3 +1132,5 @@ Implementation commit range (directly on main): `75d871ba66b7866e482bc4dd965dd0f
 - Source commits: d3c7983f22bcf1cf14da6e3e88f78e7f446f2b6c, 15f157b38c46049259a88f58194b90f9be58790e, 2a2193ccf78f744d17f6c7b0b311b77577045b8b, 6ba6b9451d508a9fa79257c44956460261a10476, 4fe0616706fcaf3ab4bd191b1a1c39a85d65c198, 85e64c0f9b5ad5c6fb22c2f9768dadf33cd5c7b9, 92731e170ba4850acd97ab754847ac137629d482, 9ffbd8c385fbf685c3663c69dd2b4c274b973491.
 - The only registered managed inference adapter remains llama.cpp-cli for GGUF text_generation. Safetensors inspection is not Safetensors inference support. Signed release trust/replay/probe inputs and real runtime artifacts remain required.
 - No local tests, compileall, Ruff, Dart format or Flutter analysis have been executed for this batch. Batch 08 remains OPEN.
+
+- Follow-up hardening: malformed pinned task metadata now fails closed in compatibility, runtime review and inference. Source commits: e808e2f4e086332511331c426e3186f203fea163, 1fc782e9e7db1b369fc3fc3354a215160ad30131. Validation remains pending.
