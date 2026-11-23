@@ -48,9 +48,8 @@ class HuggingFaceMetadataReviewService:
                 raise ModelSourceValidationError("invalid package filename")
             filename = filename.strip()
             if (
-                filename.startswith("/") or "\\" in filename
+                filename.startswith(("/", ".")) or "\\" in filename
                 or any(part in {"", ".", ".."} for part in filename.split("/"))
-                or filename.startswith(".")
                 or any(ord(ch) < 32 for ch in filename)
             ):
                 raise ModelSourceValidationError("invalid package filename")
@@ -64,12 +63,10 @@ class HuggingFaceMetadataReviewService:
                 raise HuggingFaceReviewError("invalid_hugging_face_token")
             headers["Authorization"] = f"Bearer {hf_token}"
         try:
-            async with httpx.AsyncClient(timeout=self.timeout_seconds, trust_env=False, follow_redirects=False) as client:
-                async with client.stream(
-                    "GET",
-                    url,
-                    headers=headers,
-                ) as response:
+            async with (
+                httpx.AsyncClient(timeout=self.timeout_seconds, trust_env=False, follow_redirects=False) as client,
+                client.stream("GET", url, headers=headers) as response,
+            ):
                     if response.status_code == 401:
                         raise HuggingFaceReviewError("hugging_face_authentication_required")
                     if response.status_code == 403:
