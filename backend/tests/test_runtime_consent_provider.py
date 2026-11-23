@@ -48,9 +48,20 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         ):
             asyncio.run(provider.list_reviews())
 
+    def test_adapter_capabilities_are_registered_dynamically(self):
+        provider = RuntimeConsentCandidateProvider(app_version="0.1.0", capabilities=())
+        provider.register_runtime_capabilities(("gguf-inference", "video-generation"))
+        self.assertEqual(
+            provider._capabilities,
+            ("gguf-inference", "video-generation"),
+        )
+
     def test_invalid_provider_capability_set_is_rejected(self):
         with self.assertRaises(ValueError):
-            RuntimeConsentCandidateProvider(app_version="0.1.0", capabilities=())
+            RuntimeConsentCandidateProvider(
+                app_version="0.1.0",
+                capabilities=("Invalid Capability",),
+            )
 
     def test_activation_lookup_returns_only_exact_current_trusted_candidate(self):
         target = ("darwin", "arm64", "metal", "macos-arm64")
