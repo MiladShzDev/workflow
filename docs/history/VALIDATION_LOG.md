@@ -2566,3 +2566,23 @@ Developer-reported local validation after corrective commits d71fdf94f423643b679
 - Focused compileall command for changed source and test modules — completed without diagnostics and returned to the shell prompt.
 
 This closes the focused local lint/unit/compile validation gate for the Descriptor v1 detached Ed25519 trust primitive and Release trust configuration parsing. It does not mean the live official connector is signed or trusted: the connector still provides no detached signature envelope, the production Release trust resource remains empty, and descriptor-to-Manifest v2 conversion/UMRMP execution remains unimplemented.
+
+## 2026-11-24 — Runtime Extension → UMRMP v2 candidate binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Added a fail-closed bridge from publisher-verified Descriptor v1 dependency plans to the current independently trust-verified UMRMP Manifest v2 catalog. It does not synthesize a Manifest or signature. The bridge binds exact root identity/target, required dependency closure, per-package dependency declarations, artifact URL/SHA-256/size/archive format, supported archive-installer operations, review metadata and signed probe policies. The authenticated extension-review endpoint creates a standard UMRMP consent session; existing fresh candidate revalidation, one-time approval, operation manager, downloader and Manifest v2 installer remain authoritative.
+
+**Source commits on main:** bridge and tests f4329c7d5a7bfd4a95fe951e38947f2ae175d6fb; source-origin policy 3bdb47e90a08e3dd84913395dca7bc835c739eb5; measured-host plan compilation d5a2209c95a7fd5b1e5357de49708b0b60e8c968; provider integration 021bb8230a0ea8ed6140b63ca5e420221932ea04; authenticated review endpoint d08312de8bc794307436cb27ac8e10251768785e; bounded-input and bridge hardening commits follow in the current main history. ADR-113 and protocol/roadmap/changelog updates are also committed.
+
+**Developer-local validation required from `backend/`:**
+
+```bash
+ruff check agent/inference/runtime_extension_umrmp_bridge.py agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py agent/inference/runtime_consent_provider.py api/runtime_consent.py tests/test_runtime_extension_umrmp_bridge.py
+
+python -m unittest tests.test_runtime_extension_umrmp_bridge tests.test_runtime_extension_descriptor_trust tests.test_runtime_extension_discovery tests.test_runtime_extension_resolution tests.test_runtime_consent_provider tests.test_runtime_consent_api tests.test_runtime_catalog tests.test_runtime_manifest_v2_installer
+
+python -m compileall -q agent/inference/runtime_extension_umrmp_bridge.py agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py agent/inference/runtime_consent_provider.py api/runtime_consent.py tests/test_runtime_extension_umrmp_bridge.py
+
+git diff --check
+```
+
+**Status:** pending developer-local evidence. No local PASS is claimed. The default llama.cpp connector still does not provide a signed Descriptor envelope, and the checked-in Release trust configuration remains empty; live extension review remains unavailable until valid release-owned trust inputs and signed descriptors exist.
