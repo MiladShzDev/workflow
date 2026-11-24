@@ -1764,7 +1764,7 @@ Extension descriptors remain unverified and non-installable in the shared flow; 
 
 Changed Desktop source/tests: `desktop/lib/services/native_inference_service.dart`, `desktop/lib/screens/native_inference_screen.dart`, `desktop/lib/screens/discovery_runtime_section.dart`, `desktop/test/native_inference_service_test.dart`, `desktop/test/discovery_runtime_section_test.dart`.
 
-Implementation commits: `ff78d533597a8ee2854227c7d8b65b21867ff890`, `34fc0fe2806e53473cdc7fd391f8e76262067801`, `4bdfa959a4e4d3fe077fafa041d13fe7c8750389`, `200d4652878ecbdca68c7f0048464675adc49b8e`, `f4e44d5332576b3966deb1d29fed5f54399621fa`. Documentation synchronization follows in the commits after source changes.
+Implementation commits: `ff78d533597a8ee2854227c7d8b65b21867ff890`, `34fc0fe2806e53473cdc7fd391f8e76262067801`, `4bdfa959a4e4d3fe077fafa041d13fe7c8750389`, `200d4652878ecbdca68c7f0048464675adc49b8e`, `f4e44d5332576b3966deb1d29fed5f54399621fa`, `d9e3da503671c38aa1793067b6201f46a01fd0fe`. Documentation synchronization follows in the commits after source changes.
 
 Focused local Flutter tests, analyzer and `git diff --check` are pending; no T4 validation PASS is claimed. See `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`, `docs/architecture/ADR-115-unified-runtime-discovery.md` and `docs/history/VALIDATION_LOG.md`.
 
