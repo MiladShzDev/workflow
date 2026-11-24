@@ -2654,3 +2654,17 @@ Corrected on `main` in commit `9aa8a947fed3115a9a8b92c67beb2b4ea145413f`:
 - Narrowed Ollama inventory fallback to `OllamaDiscoveryError` and `ModelSourceValidationError`, the expected daemon/endpoint configuration failures. Other unexpected exceptions are no longer hidden as daemon unavailability.
 
 **Status:** the 89-test, compileall and diff-check evidence above applies to the pre-correction source. Re-run all four commands on the corrected `main` HEAD before accepting T1. No corrected-HEAD Ruff or regression PASS is claimed yet.
+
+
+### Corrected-HEAD revalidation findings and follow-up
+
+Developer reran the four T1 commands after pulling commit `c253c27f`:
+- Ruff found one remaining `I001` import-order issue in `api/native_inference.py`.
+- The unittest suite ran 89 tests with one error: the unavailable-Ollama API test mocked `OllamaDiscoveryService.list_models()` with a raw `RuntimeError`. The production discovery service's contract is to translate expected HTTP/JSON transport failures into the typed `OllamaDiscoveryError`; the API intentionally catches that typed failure rather than swallowing arbitrary programming errors.
+- `compileall` and `git diff --check` produced no diagnostics in the supplied terminal output.
+
+Follow-up commits on `main`:
+- `e806433c416159d1ec463527b2d3f3451b7e7761`: sorted the imports per Ruff.
+- `31f12e07bfdb13a0ccfee12c96fd244feca5794f`: updated the API regression test to mock the documented `OllamaDiscoveryError` failure contract instead of bypassing the discovery service with a generic `RuntimeError`.
+
+**Status:** rerun the same four commands against the latest `main` before acceptance. No passing result for these follow-up commits is claimed yet.
