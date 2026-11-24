@@ -96,9 +96,15 @@ class RuntimeExtensionResolutionTests(unittest.TestCase):
 
     def test_multiple_connectors_can_share_source_kind(self):
         registry = RuntimeSourceConnectorRegistry()
-        registry.register(Connector([json.dumps(payload("first-runtime"))], "github_one"))
-        registry.register(Connector([json.dumps(payload("second-runtime"))], "github_two"))
-        results = registry.discover(source_kinds=("github_release",), limit_per_source=2)
+        registry.register(
+            Connector([json.dumps(payload("first-runtime"))], "github_one")
+        )
+        registry.register(
+            Connector([json.dumps(payload("second-runtime"))], "github_two")
+        )
+        results = registry.discover(
+            source_kinds=("github_release",), limit_per_source=2
+        )
         self.assertEqual(
             {item.descriptor.runtime_id for item in results},
             {"first-runtime", "second-runtime"},
