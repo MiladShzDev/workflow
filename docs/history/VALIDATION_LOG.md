@@ -3033,3 +3033,9 @@ Developer-local run after pulling `185465eb2`:
 - Focused Backend unittest suite: **PASS — 127 tests**.
 - `compileall`: command completed without diagnostics.
 - Ruff must be rerun after pulling the import-order correction. The 127-test pass is valid for the code/test state before this import-only style correction; T5 remains pending final local validation on the latest `main` HEAD.
+
+**Latest-HEAD follow-up (developer-reported, 2026-11-24):**
+
+- Pulled `28982dbde` with `git pull --ff-only origin main`.
+- Re-ran `ruff check api/runtime_consent.py tests/test_runtime_consent_api.py`: **PASS — All checks passed**.
+- The 127-test unittest run and `compileall` evidence above were produced immediately before the import-order-only correction. To keep acceptance evidence tied to the latest HEAD, rerun those two commands against `28982dbde` before closing T5.
