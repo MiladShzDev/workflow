@@ -3276,6 +3276,63 @@ Return only the text actually captured by the trusted local observation mechanis
       );
     });
 
+    test('forwards canonical task metadata to Runtime Discovery', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.url.queryParameters['source_kind'], 'hugging_face');
+        expect(request.url.queryParameters['task'], 'text_generation');
+        return http.Response(
+          jsonEncode({
+            'model_context': {
+              'model_id': 'org/gemma',
+              'source_kind': 'hugging_face',
+              'revision': 'a' * 40,
+              'artifact_id': 'model.gguf',
+              'task': 'text_generation',
+            },
+            'results': [],
+            'source_status': {},
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.searchRuntimeEngines(
+        modelId: 'org/gemma',
+        sourceKind: 'hugging_face',
+        revision: 'a' * 40,
+        artifactId: 'model.gguf',
+        task: 'text_generation',
+        client: client,
+      );
+      expect(
+        (result['model_context'] as Map)['task'],
+        'text_generation',
+      );
+    });
+
+    test('rejects a Runtime Discovery response for another source kind', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((_) async => http.Response(
+        jsonEncode({
+          'model_context': {
+            'model_id': 'org/gemma',
+            'source_kind': 'ollama',
+          },
+          'results': [],
+          'source_status': {},
+        }),
+        200,
+      ));
+      await expectLater(
+        NativeInferenceService.searchRuntimeEngines(
+          modelId: 'org/gemma',
+          sourceKind: 'hugging_face',
+          client: client,
+        ),
+        throwsFormatException,
+      );
+    });
+
     test('rejects invalid source identities and oversized search terms', () async {
       await expectLater(
         NativeInferenceService.searchRuntimeEngines(
