@@ -142,7 +142,7 @@ source.kind identifies where the model comes from; storage.kind identifies who o
 ## 4. Model metadata and inspection
 
 - format, architecture, task and size_bytes are nullable/unknown when the source has no reliable value. The format string unknown is used when format is unavailable.
-- Hugging Face task metadata may come from the pinned revision's source metadata. No task is inferred from a model name, repository slug, filename or tag.
+- Hugging Face task metadata may come from the pinned revision's source metadata. A single source-declared architecture may be surfaced; multiple architecture declarations remain unknown unless a format inspector resolves them. No task is inferred from a model name, repository slug, filename or tag.
 - Ollama details.format may be carried when present. Family is retained under metadata.details.family; it is not promoted to architecture.
 - Inspection states are not_inspected, inspected, incomplete, unsupported, and unresolved.
 - Ollama /api/tags metadata alone is reported as not_inspected / OLLAMA_SOURCE_METADATA_ONLY; it is not a format-parser or runnable-model inspection.
