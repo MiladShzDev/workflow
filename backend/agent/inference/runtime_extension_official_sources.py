@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import re
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 import httpx
 
@@ -90,17 +90,24 @@ def _safe_asset(
         or not 1 <= size <= _MAX_ASSET_BYTES
     ):
         return None
-    parsed = urlsplit(url)
+    try:
+        parsed = urlsplit(url)
+        port = parsed.port
+    except ValueError:
+        return None
     expected_prefix = f"/{repository}/releases/download/{tag}/"
     if (
         parsed.scheme != "https"
         or parsed.hostname not in _ASSET_HOSTS
         or parsed.username is not None
         or parsed.password is not None
-        or parsed.port not in (None, 443)
+        or port not in (None, 443)
         or parsed.query
         or parsed.fragment
         or not parsed.path.startswith(expected_prefix)
+        or "/" in name
+        or "\\\\" in name
+        or unquote(parsed.path.rsplit("/", 1)[-1]) != name
     ):
         return None
     match = _SHA256.fullmatch(digest) if isinstance(digest, str) else None
