@@ -27,7 +27,7 @@ These are separate operations. A search result is never an install candidate.
 |---|---|---|---|
 | GitHub public repository search | Broad upstream project discovery | Query-based public repository search, bounded to 20 records | Exact allowlisted repositories are recognized; all others are unverified |
 | GitHub exact upstream registry | Known project discovery | App-owned repository identity list for llama.cpp, Ollama, MLX-LM, MLC LLM, whisper.cpp, vLLM, OpenVINO, TensorRT-LLM and SGLang | Repository identity recognized; release artifact is not thereby trusted |
-| Homebrew Formula API | macOS package metadata | Exact formula lookup for llama.cpp, Ollama, whisper.cpp and OpenVINO; includes current stable version and bounded package metadata | Official only when formula name and homebrew/core tap match |
+| Homebrew Formula API | Retired from active Runtime Discovery | Not queried by the native-only catalog path; no Homebrew install action is exposed by Runtime Discovery | Not an active Runtime source |
 | Hugging Face Hub | Model catalog / model metadata | Existing model download and metadata workflow | Not a universal Runtime binary catalog |
 | Ollama Library | Model catalog | Existing Ollama model workflow | Not a universal Runtime binary catalog |
 
@@ -91,7 +91,7 @@ Do not represent Hugging Face model repositories or Ollama model tags as generic
 ## 7. Current implementation limits
 
 - GitHub public search is broad but rate-limited and can return unrelated/unverified repositories.
-- The exact Homebrew formula list is currently bounded to four known Runtime formulae; this is not a full Homebrew formula search.
+- Homebrew formula discovery/installation is retired from the active Runtime Discovery path; native host artifacts are the only eligible distribution type.
 - A separate read-only endpoint resolves the latest stable GitHub Release for one exact allowlisted upstream repository and returns bounded asset metadata; arbitrary community repositories are not accepted.
 - No universal package-manager installer or generic installer adapter is implemented.
 - All upstream discovery results remain non-installable until an exact managed adapter and signed candidate are configured.
