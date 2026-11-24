@@ -238,6 +238,14 @@ async def _read_dispatch_json(request: Request, *, dispatch: bool) -> tuple[dict
     return document, package_bytes, input_bytes
 
 
+def _dispatch_semaphore(request: Request) -> asyncio.Semaphore:
+    semaphore = getattr(request.app.state, "runtime_extension_dispatch_semaphore", None)
+    if semaphore is None:
+        semaphore = asyncio.Semaphore(1)
+        request.app.state.runtime_extension_dispatch_semaphore = semaphore
+    return semaphore
+
+
 async def _active_managed_runtime(request: Request):
     if getattr(request.app.state, "runtime_activation_recovery_status", None) not in {
         "active", "rolled_back", "deactivated"
@@ -282,8 +290,12 @@ async def _admit_granted_extension(
         )
     except HTTPException:
         raise
-    except (RuntimeExtensionError, RuntimeExtensionStateError, KeyError, TypeError, ValueError) as exc:
+    except RuntimeExtensionError as exc:
         raise HTTPException(status_code=422, detail={"code": str(exc).upper()}) from exc
+    except RuntimeExtensionStateError as exc:
+        raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
+    except (KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail={"code": "EXTENSION_PACKAGE_INVALID"}) from exc
     adapters = getattr(request.app.state, "managed_runtime_inference_adapters", None)
     dispatcher = getattr(request.app.state, "runtime_extension_protocol_dispatcher", None)
     if (
@@ -397,28 +409,29 @@ async def review_runtime_extension_package(request: Request):
 @router.post("/bindings")
 async def bind_runtime_extension_to_active_runtime(request: Request):
     """Explicitly bind a consented signed Extension to the currently active managed Runtime."""
-    document, package_bytes, _input_bytes = await _read_dispatch_json(request, dispatch=False)
-    _host, _store, extension, package, _adapters = await _admit_granted_extension(
-        request, package_bytes
-    )
-    runtime = await _active_managed_runtime(request)
-    dispatcher = request.app.state.runtime_extension_protocol_dispatcher
-    try:
-        binding = await asyncio.to_thread(
-            dispatcher.bind_verified_extension,
-            extension,
-            runtime_id=runtime.runtime_id,
-            runtime_version=runtime.version,
-            target=runtime.target,
-            protocol_id=document["protocol_id"],
+    async with _dispatch_semaphore(request):
+        document, package_bytes, _input_bytes = await _read_dispatch_json(request, dispatch=False)
+        _host, _store, extension, _package, _adapters = await _admit_granted_extension(
+            request, package_bytes
         )
-    except RuntimeExtensionStateError as exc:
-        status = 409 if str(exc) in {
-            "extension_runtime_not_registered", "extension_runtime_not_active",
-            "extension_protocol_consent_required", "extension_capability_revoked",
-            "extension_revoked", "extension_binding_conflict",
-        } else 503
-        raise HTTPException(status_code=status, detail={"code": str(exc).upper()}) from exc
+        runtime = await _active_managed_runtime(request)
+        dispatcher = request.app.state.runtime_extension_protocol_dispatcher
+        try:
+            binding = await asyncio.to_thread(
+                dispatcher.bind_verified_extension,
+                extension,
+                runtime_id=runtime.runtime_id,
+                runtime_version=runtime.version,
+                target=runtime.target,
+                protocol_id=document["protocol_id"],
+            )
+        except RuntimeExtensionStateError as exc:
+            status = 409 if str(exc) in {
+                "extension_runtime_not_registered", "extension_runtime_not_active",
+                "extension_protocol_consent_required", "extension_capability_revoked",
+                "extension_revoked", "extension_binding_conflict",
+            } else 503
+            raise HTTPException(status_code=status, detail={"code": str(exc).upper()}) from exc
     return {
         "bound": True,
         "runtime_id": binding.runtime_id,
@@ -440,32 +453,33 @@ async def bind_runtime_extension_to_active_runtime(request: Request):
 @router.post("/dispatch")
 async def dispatch_runtime_extension_protocol(request: Request):
     """Invoke a consented Extension only for the exact active Runtime and durable binding."""
-    document, package_bytes, input_bytes = await _read_dispatch_json(request, dispatch=True)
-    _host, _store, extension, package, adapters = await _admit_granted_extension(
-        request, package_bytes
-    )
-    runtime = await _active_managed_runtime(request)
-    try:
-        result = await adapters.dispatch_protocol(
-            "extension",
-            runtime_id=runtime.runtime_id,
-            target=runtime.target,
-            protocol_id=document["protocol_id"],
-            manifest_payload=package.manifest_payload,
-            signature_envelope=package.signature_envelope,
-            module=package.module,
-            input_payload=input_bytes,
+    async with _dispatch_semaphore(request):
+        document, package_bytes, input_bytes = await _read_dispatch_json(request, dispatch=True)
+        _host, _store, extension, package, adapters = await _admit_granted_extension(
+            request, package_bytes
         )
-    except RuntimeExtensionStateError as exc:
-        status = 409 if str(exc) in {
-            "extension_runtime_not_active", "extension_protocol_not_registered",
-            "extension_protocol_consent_required", "extension_capability_revoked",
-            "extension_revoked", "extension_identity_mismatch",
-            "extension_signing_key_changed",
-        } else 503
-        raise HTTPException(status_code=status, detail={"code": str(exc).upper()}) from exc
-    except (LookupError, TypeError, ValueError) as exc:
-        raise HTTPException(status_code=503, detail={"code": "RUNTIME_EXTENSION_DISPATCH_FAILED"}) from exc
+        runtime = await _active_managed_runtime(request)
+        try:
+            result = await adapters.dispatch_protocol(
+                "extension",
+                runtime_id=runtime.runtime_id,
+                target=runtime.target,
+                protocol_id=document["protocol_id"],
+                manifest_payload=package.manifest_payload,
+                signature_envelope=package.signature_envelope,
+                module=package.module,
+                input_payload=input_bytes,
+            )
+        except RuntimeExtensionStateError as exc:
+            status = 409 if str(exc) in {
+                "extension_runtime_not_active", "extension_protocol_not_registered",
+                "extension_protocol_consent_required", "extension_capability_revoked",
+                "extension_revoked", "extension_identity_mismatch",
+                "extension_signing_key_changed",
+            } else 503
+            raise HTTPException(status_code=status, detail={"code": str(exc).upper()}) from exc
+        except (LookupError, TypeError, ValueError) as exc:
+            raise HTTPException(status_code=503, detail={"code": "RUNTIME_EXTENSION_DISPATCH_FAILED"}) from exc
     return {
         "status": "completed",
         "runtime_id": runtime.runtime_id,
