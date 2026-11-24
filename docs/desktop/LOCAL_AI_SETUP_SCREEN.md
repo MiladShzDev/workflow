@@ -1,3 +1,9 @@
+## 2026-11-24 — T2 Downloaded Models handoff validation PASS
+
+Developer-local validation on `cb3f35e0384deabe881092f539fd168e27b3eb2d`: the four scoped Desktop files pass Dart formatting and clean dry-run; focused Native Inference service tests pass **109/109**; targeted analyzer reports **83 info-level lints, zero errors and zero warnings**. Backend focused validation passes 30/30 tests with Ruff and compileall clean. T2 is accepted for the source-aware handoff only; compatibility recommendation (T3), candidate trust, installation, activation, readiness and inference remain separate.
+
+---
+
 ## 2026-11-24 — T2 Desktop analyzer follow-up (SOURCE FIXED; REVALIDATION PENDING)
 
 The developer-reported 109/109 focused Native Inference service tests passed before the follow-up changes. Targeted analysis nevertheless found two screen-level errors:
