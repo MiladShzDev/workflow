@@ -3233,5 +3233,181 @@ Return only the text actually captured by the trusted local observation mechanis
       );
     });
   });
+  group('Signed Runtime Extension consent API', () {
+    test('reports release-owned trust status', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/runtime-extensions/consent/status');
+        expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
+        return http.Response(jsonEncode({
+          'configured': true,
+          'consent_enabled': true,
+          'state_store_available': true,
+          'trust_domain': 'runtime-extension-production',
+          'reason_code': null,
+          'supported_capabilities': ['inference.custom_protocol'],
+        }), 200);
+      });
+      final status = await NativeInferenceService.getRuntimeExtensionConsentStatus(
+        client: client,
+      );
+      expect(status['configured'], isTrue);
+      expect(status['trust_domain'], 'runtime-extension-production');
+    });
+
+    test('uploads a signed package archive as bounded binary content', () async {
+      await _initializeLocalBackendAuthForTest();
+      final archive = List<int>.generate(128, (index) => index);
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/runtime-extensions/consent/review');
+        expect(
+          request.headers['content-type'],
+          'application/vnd.myagent.runtime-extension+zip',
+        );
+        expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
+        expect(request.bodyBytes, archive);
+        return http.Response(jsonEncode({
+          'review_id': 'a' * 32,
+          'extension_id': 'acme.protocol',
+          'version': '1.0.0',
+          'publisher_id': 'acme',
+          'signing_key_id': 'publisher-key',
+          'module_sha256': 'b' * 64,
+          'module_size_bytes': 1024,
+          'abi': 'myagent-runtime-extension/1',
+          'requested_capabilities': ['inference.custom_protocol'],
+          'grantable_capabilities': ['inference.custom_protocol'],
+          'unsupported_capabilities': [],
+          'expires_at': '2026-11-24T12:10:00+00:00',
+          'signature_verified': true,
+          'module_digest_verified': true,
+          'execution_started': false,
+          'installation_started': false,
+          'activation_started': false,
+        }), 200);
+      });
+      final review = await NativeInferenceService.reviewRuntimeExtensionPackage(
+        archiveBytes: archive,
+        client: client,
+      );
+      expect(review['extension_id'], 'acme.protocol');
+      expect(review['signature_verified'], isTrue);
+    });
+
+    test('persists explicit selected capability consent without execution', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/runtime-extensions/consent/decisions');
+        expect(jsonDecode(request.body), {
+          'review_id': 'a' * 32,
+          'action': 'approve',
+          'capabilities': ['inference.custom_protocol'],
+          'acknowledged_identity': true,
+        });
+        return http.Response(jsonEncode({
+          'status': 'approved',
+          'extension_id': 'acme.protocol',
+          'version': '1.0.0',
+          'publisher_id': 'acme',
+          'signing_key_id': 'publisher-key',
+          'module_sha256': 'b' * 64,
+          'granted_capabilities': ['inference.custom_protocol'],
+          'consent_persisted': true,
+          'execution_started': false,
+          'installation_started': false,
+          'activation_started': false,
+        }), 200);
+      });
+      final result = await NativeInferenceService.decideRuntimeExtensionConsent(
+        reviewId: 'a' * 32,
+        action: 'approve',
+        capabilities: const ['inference.custom_protocol'],
+        acknowledgedIdentity: true,
+        client: client,
+      );
+      expect(result['consent_persisted'], isTrue);
+      expect(result['execution_started'], isFalse);
+    });
+
+    test('lists only effective persisted Extension capability grants', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/runtime-extensions/consent/grants');
+        return http.Response(jsonEncode({
+          'grants': [
+            {
+              'extension_id': 'acme.protocol',
+              'version': '1.0.0',
+              'publisher_id': 'acme',
+              'signing_key_id': 'publisher-key',
+              'module_sha256': 'b' * 64,
+              'capabilities': ['inference.custom_protocol'],
+              'recorded_at': '2026-11-24T12:00:00+00:00',
+            },
+          ],
+        }), 200);
+      });
+      final grants = await NativeInferenceService.getRuntimeExtensionGrants(
+        client: client,
+      );
+      expect(grants.single['extension_id'], 'acme.protocol');
+      expect(grants.single['capabilities'], ['inference.custom_protocol']);
+    });
+
+    test('revokes one exact package-scoped capability', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/runtime-extensions/consent/revoke-capability');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['extension_id'], 'acme.protocol');
+        expect(body['module_sha256'], 'b' * 64);
+        expect(body['capability'], 'inference.custom_protocol');
+        expect(body['reason'], contains('User withdrew permission'));
+        return http.Response(jsonEncode({
+          'revoked': true,
+          'revocation_persisted': true,
+          'extension_id': 'acme.protocol',
+          'capability': 'inference.custom_protocol',
+        }), 200);
+      });
+      await NativeInferenceService.revokeRuntimeExtensionCapability(
+        grant: {
+          'extension_id': 'acme.protocol',
+          'version': '1.0.0',
+          'publisher_id': 'acme',
+          'signing_key_id': 'publisher-key',
+          'module_sha256': 'b' * 64,
+        },
+        capability: 'inference.custom_protocol',
+        client: client,
+      );
+    });
+
+    test('rejects invalid or ambiguous local decisions before network access', () async {
+      await expectLater(
+        NativeInferenceService.decideRuntimeExtensionConsent(
+          reviewId: 'invalid',
+          action: 'approve',
+          capabilities: const ['inference.custom_protocol'],
+          acknowledgedIdentity: true,
+        ),
+        throwsArgumentError,
+      );
+      await expectLater(
+        NativeInferenceService.decideRuntimeExtensionConsent(
+          reviewId: 'a' * 32,
+          action: 'approve',
+          capabilities: const [],
+          acknowledgedIdentity: true,
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
 
 }

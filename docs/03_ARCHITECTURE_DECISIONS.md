@@ -4737,3 +4737,8 @@ The Batch 3 follow-up connects signed Extension identity to the installed/active
 The state store and dispatcher do not provision trust roots, expose an HTTP consent endpoint, automatically wire FastAPI startup, or map descriptors to Manifest v2. Revocation prevents subsequent dispatch; an already-running bounded guest invocation may complete.
 
 **Status:** source implementation committed in 47882611dc7bf0bab1cc4572f20c4fec398cdde2, cd415134a16fc470930e2f511a0b5c7ab2998c24 and 05fc6cadf5f876a7b6a6a9481ac33927a65acac7; developer-local Ruff, focused unit tests and compileall pending. Batch 3 remains OPEN pending validation and application-composition integration. Batch 4 remains separate.
+
+
+## ADR-111 implementation addendum — Release-owned Extension trust and capability consent (2026-11-24)
+
+Extension publisher trust is a distinct release-owned trust domain, delivered only by the signed app bundle in Release builds; Debug trust is external and isolated. Extension package consent is a separate authenticated user decision bound to the exact signed package identity and a supported capability subset. Consent never installs, binds, activates or executes an Extension. Detailed schema, API and lifecycle contract: `docs/protocols/RUNTIME_EXTENSION_CONSENT_CONTRACT.md`. The checked-in Release trust resource remains empty until reviewed production public-key and publisher-binding values are supplied.

@@ -1548,3 +1548,12 @@ Developer-reported local validation on `d865afbdb89a5129163bea2abf2727b801619acb
 - Targeted compileall completed without diagnostics.
 - Validation was performed locally after fast-forwarding to `c707ebf60131ee93dae7fb84655d972ca19b6639`.
 - This validates the focused Backend source slice only; it does not claim full Batch 3 or end-to-end inference acceptance.
+
+
+## 2026-11-24 — Release-owned Runtime Extension trust and capability-consent source
+
+- Added a dedicated release-owned Extension trust config path from the signed macOS app bundle to Backend, with isolated external Debug trust and strict publisher/key/revocation validation.
+- Added bounded signed Extension ZIP package review and authenticated approve/decline, effective-grant listing and exact-package capability-revocation APIs backed by the durable Extension State Store.
+- Added a Desktop capability review panel that displays verified identity/digest, only enables the capability implemented by the current host, lists current grants and supports per-capability revocation.
+- The checked-in Release trust resource remains empty by design; production trust is not enabled until reviewed public keys and publisher mappings are supplied by Release/Security owners.
+- Source is committed for developer-local validation; no PASS is claimed for this batch yet.

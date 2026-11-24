@@ -195,4 +195,62 @@ class RunnerTests: XCTestCase {
     XCTAssertNil(RuntimeAcquisitionConfigResource.readDebug(from: config, outsideBundle: bundle))
   }
 
+  func testReleaseExtensionTrustConfigRequiresReleaseDomainAndSchema() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let file = directory.appendingPathComponent("runtime-extension-trust-config.json")
+    let valid = """
+    {
+      "schema_version": 1,
+      "trust_store": {"trust_domain": "runtime-extension-production"},
+      "publisher_by_key_id": {"release-key": "publisher"},
+      "revoked_extension_ids": []
+    }
+    """
+    try Data(valid.utf8).write(to: file)
+    XCTAssertEqual(RuntimeExtensionTrustConfigResource.read(from: file), valid)
+
+    let debug = valid.replacingOccurrences(
+      of: "runtime-extension-production",
+      with: "runtime-extension-myagent-debug-local"
+    )
+    try Data(debug.utf8).write(to: file)
+    XCTAssertNil(RuntimeExtensionTrustConfigResource.read(from: file))
+  }
+
+  func testDebugExtensionTrustConfigRequiresExternalDebugDomain() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let bundle = directory.appendingPathComponent("MyAgent.app", isDirectory: true)
+    try FileManager.default.createDirectory(at: bundle, withIntermediateDirectories: true)
+    let file = directory.appendingPathComponent("extension-debug.json")
+    let valid = """
+    {
+      "schema_version": 1,
+      "trust_store": {"trust_domain": "runtime-extension-myagent-debug-local"},
+      "publisher_by_key_id": {"debug-key": "publisher"},
+      "revoked_extension_ids": []
+    }
+    """
+    try Data(valid.utf8).write(to: file)
+    XCTAssertEqual(
+      RuntimeExtensionTrustConfigResource.readDebug(from: file, outsideBundle: bundle),
+      valid
+    )
+    XCTAssertNil(
+      RuntimeExtensionTrustConfigResource.readDebug(from: file, outsideBundle: nil)
+    )
+    XCTAssertNil(
+      RuntimeExtensionTrustConfigResource.readDebug(from: bundle, outsideBundle: bundle)
+    )
+  }
+
+  func testEmptyExtensionTrustResourceFailsClosed() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let file = directory.appendingPathComponent("runtime-extension-trust-config.json")
+    try Data("{}".utf8).write(to: file)
+    XCTAssertNil(RuntimeExtensionTrustConfigResource.read(from: file))
+  }
+
 }

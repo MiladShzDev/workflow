@@ -1,0 +1,139 @@
+# Runtime Extension Trust and Capability Consent Contract
+
+## 1. Scope and authority
+
+This contract defines how a signed Runtime Extension package is reviewed and how the user grants a bounded capability subset. It is separate from the UMRMP Runtime package installation consent API.
+
+The authorities remain distinct:
+
+- Release-owned Extension trust configuration determines which Ed25519 publisher keys and Extension identities can be admitted.
+- `RuntimeExtensionHost` verifies the exact signed manifest and module digest.
+- Desktop presents the verified identity and requested capabilities and obtains explicit user approval.
+- `RuntimeExtensionStateStore` durably records the exact package-scoped decision.
+- The existing managed Runtime Registry and `RuntimeExtensionProtocolDispatcher` remain the only authority for later Runtime binding and dispatch.
+
+A consent decision does not install, bind, activate, execute, or mark an Extension or Runtime ready.
+
+## 2. Release-owned trust configuration
+
+The macOS Runner reads only `runtime-extension-trust-config.json` from the signed application bundle in Release builds. It passes the validated document to the child Backend as `MYAGENT_RUNTIME_EXTENSION_TRUST_CONFIG`. The child environment is constructed explicitly; caller environment values are not inherited.
+
+The document is bounded to 64 KiB and has this exact schema:
+
+```json
+{
+  "schema_version": 1,
+  "trust_store": {
+    "schema_version": 1,
+    "trust_domain": "runtime-extension-<release-domain>",
+    "keys": [
+      {
+        "key_id": "<reviewed-key-id>",
+        "algorithm": "Ed25519",
+        "public_key": "<canonical-unpadded-base64url-32-byte-public-key>"
+      }
+    ],
+    "revoked_key_ids": []
+  },
+  "publisher_by_key_id": {
+    "<reviewed-key-id>": "<publisher-id>"
+  },
+  "revoked_extension_ids": []
+}
+```
+
+The publisher map must cover every active trust-store key exactly. Key IDs, publisher IDs and revoked Extension IDs are validated. Trust domains must begin with `runtime-extension-`. Release rejects the dedicated Debug prefix `runtime-extension-myagent-debug-`.
+
+Debug builds never fall back to Release trust. They accept only an explicitly selected external file at `MYAGENT_DEBUG_RUNTIME_EXTENSION_TRUST_CONFIG_PATH`, outside the app bundle, with the isolated `runtime-extension-myagent-debug-` trust-domain prefix.
+
+Only public keys are shipped. Private signing seeds remain outside the repository and app bundle. Trust changes require a reviewed application release. No HTTP endpoint, user setting, descriptor, model metadata or Extension package can add or replace trust roots.
+
+The checked-in `desktop/macos/Runner/runtime-extension-trust-config.json` is deliberately `{}`. Therefore the current source tree does not contain production trust roots and packaged consent remains disabled until release/security owners provide reviewed public-key and publisher-binding values. No key, publisher identity or production trust domain is fabricated.
+
+## 3. Extension package container
+
+Desktop selects one ZIP package and uploads it to the authenticated local Backend. The archive must contain exactly these three regular files at its root:
+
+- `manifest.json` — exact signed Extension Manifest v1 bytes.
+- `signature.json` — detached Ed25519 signature envelope.
+- `module.wasm` — exact WebAssembly module bytes.
+
+Directories, duplicate names, path components, symlinks, special files, encryption, unsupported compression, ZIP64/multi-disk archives and excessive compression ratios are rejected. The archive is bounded to 65 MiB; the module is bounded to 64 MiB, manifest to 64 KiB and signature envelope to 16 KiB. The parser bounds central-directory entry count before opening the archive.
+
+The Host verifies publisher/key binding, Ed25519 signature, Extension revocation policy, module size and SHA-256, WASM header and manifest schema. Review never executes the module.
+
+## 4. API
+
+All endpoints require `require_local_desktop_client` authentication.
+
+### `GET /api/v1/runtime-extensions/consent/status`
+
+Returns whether a release-owned Host and durable state store are configured, whether the durable state store is independently available, the trust domain when configured, and the capability identifiers this release can grant. It does not reveal public-key bytes. Existing grants remain listable/revocable through the state store even when the current release trust Host is unavailable; new package review/approval remains disabled.
+
+### `POST /api/v1/runtime-extensions/consent/review`
+
+Accepts the ZIP bytes with content type:
+
+`application/vnd.myagent.runtime-extension+zip`
+
+Returns a random 10-minute review ID, verified Extension identity (Extension ID, version, publisher, signing key ID, ABI and module digest), requested capabilities, grantable capabilities and unsupported capabilities. The server retains the verified package in memory only, in a bounded process-local review session; package bytes are never written to the durable consent store. Sessions are one-use, capped at 32 and collectively retain no more than 64 MiB of module bytes; at most one package verification runs concurrently. Expired sessions are purged on use and by the Backend's periodic cleanup loop.
+
+### `GET /api/v1/runtime-extensions/consent/grants`
+
+Returns only currently effective durable grants. Each entry includes the exact package identity and effective capability subset; declined, fully revoked and release-revoked identities are omitted.
+
+### `POST /api/v1/runtime-extensions/consent/revoke-capability`
+
+Accepts the exact package identity (Extension ID, version, publisher, signing key ID and module digest), one capability and a bounded reason. The capability must currently be granted to that exact identity. The API persists an irreversible package-scoped revocation tombstone; it cannot revoke an arbitrary or ungranted capability. Desktop lists current grants and provides a per-capability Revoke action. Revocation blocks future dispatch but does not forcibly terminate an already-running guest invocation.
+
+### `POST /api/v1/runtime-extensions/consent/decisions`
+
+Accepts exactly:
+
+```json
+{
+  "review_id": "<server-issued-32-hex-id>",
+  "action": "approve",
+  "capabilities": ["inference.custom_protocol"],
+  "acknowledged_identity": true
+}
+```
+
+The decision endpoint accepts no manifest, signature, module, publisher, digest, key, path or grant data from the client. It consumes the server-owned review session, re-runs signature and digest admission against the current release Host, validates the selected subset and durably records the decision. Expired or reused review IDs fail.
+
+Decline requires an empty capability list. Approval requires at least one supported capability. The current release grants only `inference.custom_protocol`; `source.metadata_read` and `installer.plan_contribute` are displayed as unsupported and cannot be granted because their host APIs are not implemented.
+
+Responses explicitly report that execution, installation and activation did not start.
+
+## 5. Durable identity and lifecycle
+
+The durable state store contains authorization metadata only; it does not retain the ZIP, manifest or WASM module bytes. A grant is bound to the exact tuple:
+
+`extension_id + version + publisher_id + signing_key_id + module_sha256`
+
+The existing bounded `runtime-extensions.json` store persists consent under the validated Application State Root using the managed Runtime cross-process lock, private atomic publication and fsync. Decline records a durable negative decision. A new package digest, version, publisher or signing key does not inherit an earlier grant.
+
+A later Runtime protocol binding must separately reference an exact registered Runtime ID/version/target and must pass the existing `inference.custom_protocol` consent check. Consent alone does not create that binding. Revocation blocks future dispatches; it does not forcibly terminate an already-running bounded guest invocation.
+
+## 6. Non-goals and remaining gates
+
+This contract does not add Extension discovery, download, installation, descriptor-to-Manifest-v2 mapping, Runtime binding UI, host capability APIs for unsupported capabilities, or separate OS-process/kernel isolation. Wasmtime remains an in-process WebAssembly isolation boundary. The empty checked-in Release trust resource means production approval is intentionally unavailable until reviewed Release values are supplied.
+
+## 7. Focused validation commands
+
+Run from `backend/`:
+
+```bash
+ruff check agent/inference/runtime_extension_release.py agent/inference/runtime_extension_package.py api/runtime_extensions.py main.py tests/test_runtime_extension_release.py tests/test_runtime_extension_api.py
+python -m unittest tests.test_runtime_extension_release tests.test_runtime_extension_api tests.test_runtime_extension_runtime tests.test_runtime_extension_host tests.test_runtime_wasmtime_sandbox
+python -m compileall -q agent/inference/runtime_extension_release.py agent/inference/runtime_extension_package.py api/runtime_extensions.py main.py tests/test_runtime_extension_release.py tests/test_runtime_extension_api.py
+```
+
+Run Desktop tests from `desktop/`:
+
+```bash
+flutter test test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/runtime_extension_consent_section.dart lib/services/native_inference_service.dart
+```
+
+Run macOS Runner tests using the existing Xcode RunnerTests scheme. Local validation is required; GitHub Actions is not acceptance evidence.

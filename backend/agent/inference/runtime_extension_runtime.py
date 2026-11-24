@@ -397,6 +397,50 @@ class RuntimeExtensionStateStore:
         }
         return frozenset(matching[-1]["capabilities"]) - revoked
 
+    def list_grants(self) -> tuple[dict[str, Any], ...]:
+        """Return current effective package-scoped grants for the authenticated local UI."""
+        with managed_runtime_file_lock(self._root), self._lock:
+            state = self._load()
+        revoked_extensions = {item["extension_id"] for item in state["revocations"]}
+        revoked_capabilities = {
+            (
+                item["extension_id"], item["extension_version"], item["publisher_id"],
+                item["signing_key_id"], item["module_sha256"], item["capability"],
+            )
+            for item in state["capability_revocations"]
+        }
+        latest: dict[tuple[str, str, str, str, str], dict[str, Any]] = {}
+        for item in state["consents"]:
+            identity = (
+                item["extension_id"], item["extension_version"], item["publisher_id"],
+                item["signing_key_id"], item["module_sha256"],
+            )
+            latest[identity] = item
+        results: list[dict[str, Any]] = []
+        for identity, item in latest.items():
+            extension_id, version, publisher_id, signing_key_id, module_sha256 = identity
+            if not item["approved"] or extension_id in revoked_extensions:
+                continue
+            capabilities = sorted(
+                capability for capability in item["capabilities"]
+                if (
+                    extension_id, version, publisher_id, signing_key_id,
+                    module_sha256, capability,
+                ) not in revoked_capabilities
+            )
+            if not capabilities:
+                continue
+            results.append({
+                "extension_id": extension_id,
+                "version": version,
+                "publisher_id": publisher_id,
+                "signing_key_id": signing_key_id,
+                "module_sha256": module_sha256,
+                "capabilities": capabilities,
+                "recorded_at": item["recorded_at"],
+            })
+        return tuple(sorted(results, key=lambda item: item["recorded_at"], reverse=True))
+
     def revoke_extension(self, extension_id: str, *, reason: str) -> None:
         if not isinstance(extension_id, str) or not _ID.fullmatch(extension_id):
             raise RuntimeExtensionStateError("extension_revocation_identity_invalid")

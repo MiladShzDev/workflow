@@ -7171,3 +7171,10 @@ Developer-reported local validation from `backend/` on source commit `d865afbdb8
 ## 2026-11-24 — Durable Runtime Extension authorization/dispatch focused validation
 
 Developer-reported local validation after fast-forwarding to `c707ebf60131ee93dae7fb84655d972ca19b6639`: targeted Ruff passed; combined Runtime Extension runtime, inference adapter, Extension Host and Wasmtime sandbox suites passed **45/45**; targeted compileall completed without diagnostics. This closes the focused Backend lint/unit/compile gate for durable consent-backed grants/revocations and Runtime Registry/protocol dispatch composition. Full Batch 3 remains open for release-owned Extension trust provisioning, user-facing consent workflow, signed descriptor-to-Manifest-v2 mapping, managed install/activation integration and end-to-end inference. Wasmtime is not separate OS-process isolation.
+
+
+## 2026-11-24 — Runtime Extension release trust and consent source update (LOCAL VALIDATION PENDING)
+
+The source now contains a dedicated Release-owned Extension trust configuration path, strict trust-domain/publisher-key validation, bounded signed ZIP package review, authenticated approve/decline, effective-grant listing and exact-package capability-revocation endpoints, durable package-scoped consent and a Desktop review/grant/revocation panel. macOS Release reads only the signed bundle resource; Debug requires a separately selected external config in the isolated Debug trust domain. Only `inference.custom_protocol` is grantable; unsupported host capabilities are not exposed as approvals. Consent does not install, bind, activate or execute an Extension.
+
+The checked-in Release trust resource remains `{}` intentionally. The delivery mechanism is implemented, but production approval stays disabled until Release/Security owners provide reviewed public-key and publisher-binding values. Backend, Desktop and Runner local validation remain pending. Contract: `docs/protocols/RUNTIME_EXTENSION_CONSENT_CONTRACT.md`.

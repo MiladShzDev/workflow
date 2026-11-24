@@ -91,3 +91,13 @@
 - Targeted compileall completed without diagnostics.
 - Local validation was performed after fast-forwarding to source commit `c707ebf60131ee93dae7fb84655d972ca19b6639`.
 - The focused durable authorization/registry/dispatch gate is closed. Batch 3 remains OPEN for release-owned trust provisioning, user-facing consent workflow, signed descriptor-to-Manifest-v2 mapping, managed installation/activation integration and broader end-to-end acceptance. Wasmtime remains in-process WASM isolation, not separate OS-process isolation.
+
+
+## Batch 3 follow-up — Release-owned trust and Desktop capability-consent source (LOCAL VALIDATION PENDING)
+
+- Added strict Extension release trust configuration parsing with separate publisher-key binding, revoked Extension IDs and Release/Debug trust-domain isolation.
+- Added the macOS Runner bundle-resource handoff. Release reads only the dedicated app-bundle resource; Debug reads only an explicit external Development config. The checked-in resource is intentionally empty and no production public keys/publisher values are fabricated.
+- Added a bounded ZIP package container, authenticated review/decision API, server-owned one-use review sessions, signature/module digest re-verification and durable package-scoped approve/decline, effective-grant listing and exact-identity per-capability revocation.
+- Added the Desktop Signed Runtime Extensions panel with explicit identity acknowledgement, capability selection, current-grant listing and per-capability revocation. Only `inference.custom_protocol` is currently grantable; capabilities without host API implementations remain disabled.
+- Consent does not install, bind, activate or execute an Extension. Runtime Registry and dispatch checks remain separate.
+- Backend, Desktop and macOS Runner local validation are pending. See `docs/protocols/RUNTIME_EXTENSION_CONSENT_CONTRACT.md`.

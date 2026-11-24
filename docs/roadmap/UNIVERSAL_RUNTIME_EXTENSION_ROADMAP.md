@@ -152,3 +152,17 @@ Source commits: 47882611dc7bf0bab1cc4572f20c4fec398cdde2, cd415134a16fc470930e2f
 ## 2026-11-24 — Durable Extension authorization and Runtime dispatch validation checkpoint
 
 The durable consent/grant/revocation store, exact Extension package identity binding (including publisher signing-key ID), managed Runtime Registry check, inference protocol dispatcher registration and explicit FastAPI composition hook have passed focused developer-local validation on `c707ebf60131ee93dae7fb84655d972ca19b6639`: Ruff PASS, combined focused suites **45/45 PASS**, targeted compileall without diagnostics. This closes the focused source-validation gate for this slice, not all of Batch 3. Remaining work includes release-owned Extension trust configuration, user-facing consent workflow, signed descriptor-to-Manifest-v2 mapping, managed installation/activation integration, Desktop integration and end-to-end inference. Wasmtime provides in-process WASM capability isolation, not separate OS-process/kernel isolation.
+
+
+## 2026-11-24 — Release-owned Extension trust and Desktop capability-consent source update
+
+Implemented source path:
+- Release macOS Runner reads a dedicated bounded `runtime-extension-trust-config.json` resource and injects it into the child Backend through an explicit environment handoff. Release rejects Debug trust domains. Debug accepts only a selected external config in `runtime-extension-myagent-debug-*`; caller environment is not inherited.
+- Backend strictly validates trust-store keys, publisher bindings, revoked Extension IDs and trust-domain separation, then composes the pinned Wasmtime Host before the Runtime lifecycle starts.
+- Added a bounded ZIP package format (manifest, detached signature, WASM module), package review API, signature/digest re-verification at decision time, short-lived one-use server-side review sessions and durable approve/decline, effective-grant listing and exact-package capability revocation through the existing Extension State Store.
+- Added the authenticated Desktop package picker and capability review panel, current-grant list and per-capability revocation controls. Only `inference.custom_protocol` is grantable; capabilities without implemented host APIs are explicitly non-grantable.
+- Consent remains authorization metadata only. It does not install, bind, activate or execute an Extension.
+
+**Important Release gate:** `desktop/macos/Runner/runtime-extension-trust-config.json` is intentionally `{}`. No production key or publisher mapping was invented. The Release delivery mechanism is in source, but packaged consent remains disabled until Release/Security owners supply reviewed public-key and publisher-binding values. Debug requires a separately supplied external trust config and provisioned local app state.
+
+Changed source includes `backend/agent/inference/runtime_extension_release.py`, `backend/agent/inference/runtime_extension_package.py`, `backend/api/runtime_extensions.py`, focused Backend tests, `main.py`, macOS Runner config reader/resource/launch handoff, Desktop service/panel and focused tests. Local Ruff, Backend unittest/compileall, Flutter tests/analyzer and Runner XCTest are pending. Batch 3 remains OPEN; Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate.

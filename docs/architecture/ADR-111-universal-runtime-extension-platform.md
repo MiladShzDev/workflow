@@ -72,3 +72,16 @@ Files added:
 For the first concrete sandbox backend, use the Bytecode Alliance Wasmtime Python embedding with a pinned dependency. The core instantiates each extension in a fresh Store with bounded linear memory, table/instance counts, fuel and epoch-based wall-clock interruption. The module ABI is fixed and versioned; no imports are linked and no WASI context is supplied. This deliberately exposes no host filesystem, network, process, environment or other host API surface.
 
 This is a WebAssembly sandbox boundary, not an OS-process isolation boundary. Native Wasmtime/library vulnerabilities remain in the Backend process threat model. Persistent capability grants, revocations and runtime-registry dispatch remain separate lifecycle work.
+
+
+## Implementation addendum — Release-owned Extension trust and capability consent (2026-11-24; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Decision:** Keep Extension trust roots separate from Runtime Manifest v2 trust and deliver them only through the signed application release. macOS Release reads `runtime-extension-trust-config.json` from the app bundle; Debug accepts only an explicitly selected external configuration in the isolated `runtime-extension-myagent-debug-` trust domain. The Backend validates a strict bounded schema, Ed25519 public keys, complete key-to-publisher bindings and Extension revocation IDs. No private signing material is bundled or committed.
+
+**Consent workflow:** Add an authenticated local API and a Desktop panel for reviewing a ZIP containing exactly `manifest.json`, `signature.json` and `module.wasm`. Backend verifies the signed manifest and exact module digest before creating a short-lived, one-use server-owned review. Desktop displays the verified package identity and requested permissions; the user explicitly acknowledges identity and selects supported capabilities. Approve/Decline is persisted through the existing durable Extension State Store and bound to Extension ID, version, publisher, signing key ID and module SHA-256. Desktop also lists effective grants and supports irreversible per-capability revocation for the exact package identity.
+
+**Capability boundary:** Only `inference.custom_protocol` is grantable in this release. `source.metadata_read` and `installer.plan_contribute` remain visible but non-grantable until their host APIs exist. Consent does not create a Runtime binding, install or activate packages, or execute Extension code. Existing Runtime Registry and dispatcher checks remain authoritative.
+
+**Release limitation:** The checked-in Release resource remains `{}` intentionally. The secure delivery and validation mechanism is implemented, but no production trust root/publisher value is supplied or invented. Packaged Extension consent therefore remains disabled until Release/Security owners provide reviewed public-key and publisher-binding inputs. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate.
+
+**Status:** Source committed on `main`; focused Backend, Desktop and Runner local validation pending. See `docs/protocols/RUNTIME_EXTENSION_CONSENT_CONTRACT.md`.

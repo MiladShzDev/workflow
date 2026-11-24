@@ -17,6 +17,7 @@ from agent.inference.runtime_activation_startup import (
 )
 from agent.inference.runtime_bootstrap import build_runtime_registry
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
+from agent.inference.runtime_extension_release import RuntimeExtensionReleaseConfig
 from agent.inference.runtime_inference_adapters import (
     GGUFManagedRuntimeInferenceAdapter,
     ManagedRuntimeInferenceAdapterRegistry,
@@ -41,6 +42,7 @@ from api.providers import router as providers_router
 from api.runtime_activation import router as runtime_activation_router
 from api.runtime_consent import router as runtime_consent_router
 from api.runtime_discovery import router as runtime_discovery_router
+from api.runtime_extensions import router as runtime_extensions_router
 from api.task import (
     reconcile_terminal_conversation_turns,
 )
@@ -56,6 +58,32 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Compose release-owned Runtime activation, recover durable state and own resources."""
+    extension_composition_error = None
+    if getattr(_app.state, "runtime_extension_state_store", None) is None:
+        try:
+            configure_runtime_extension_state_store()
+        except (OSError, TypeError, ValueError, RuntimeError) as exc:
+            _app.state.runtime_extension_state_store_error = (
+                "runtime_extension_state_store_unavailable"
+            )
+            logger.warning(
+                "Runtime Extension state store unavailable (%s)",
+                type(exc).__name__,
+            )
+    if getattr(_app.state, "runtime_extension_host", None) is None:
+        raw_extension_config = os.environ.get("MYAGENT_RUNTIME_EXTENSION_TRUST_CONFIG")
+        if raw_extension_config:
+            try:
+                configure_release_runtime_extensions()
+            except (OSError, TypeError, ValueError, RuntimeError) as exc:
+                extension_composition_error = "runtime_extension_release_composition_unavailable"
+                logger.warning(
+                    "Runtime Extension release composition unavailable (%s)",
+                    type(exc).__name__,
+                )
+        else:
+            extension_composition_error = "runtime_extension_trust_config_unavailable"
+
     composition_error = None
     if getattr(_app.state, "runtime_activation_controller", None) is None:
         try:
@@ -70,6 +98,11 @@ async def lifespan(_app: FastAPI):
                 "Managed runtime release composition unavailable (%s)",
                 type(exc).__name__,
             )
+    _app.state.runtime_extension_release_status = (
+        "configured" if getattr(_app.state, "runtime_extension_host", None) is not None
+        else "unavailable"
+    )
+    _app.state.runtime_extension_release_error = extension_composition_error
     _app.state.runtime_activation_lifecycle_started = True
     container.start_computer_use_payload_resources()
     cleanup_task = None
@@ -102,6 +135,11 @@ async def lifespan(_app: FastAPI):
                     asset_manager = getattr(_app.state, "chat_asset_manager", None)
                     if asset_manager is not None:
                         asset_manager.cleanup_expired()
+                    extension_reviews = getattr(
+                        _app.state, "runtime_extension_review_sessions", None
+                    )
+                    if extension_reviews is not None:
+                        extension_reviews.purge_expired()
                 except Exception:
                     logger.exception("Temporary payload expiry sweep failed")
 
@@ -136,6 +174,12 @@ app.state.runtime_activation_controller = None
 app.state.runtime_activation_recovery_error = None
 app.state.runtime_activation_recovery_status = "not_configured"
 app.state.runtime_activation_lifecycle_started = False
+app.state.runtime_extension_host = None
+app.state.runtime_extension_state_store = None
+app.state.runtime_extension_trust_domain = None
+app.state.runtime_extension_release_status = "not_configured"
+app.state.runtime_extension_release_error = None
+app.state.runtime_extension_state_store_error = None
 # Candidate discovery is lazy: no manifest request or replay-state provisioning at startup.
 app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
     app_version=os.environ.get("MYAGENT_APP_VERSION"),
@@ -173,6 +217,32 @@ def configure_runtime_extension_protocol_dispatch(*, extension_host):
         app_state_root=storage.app_state_root,
         extension_host=extension_host,
     )
+
+
+def configure_runtime_extension_state_store():
+    """Open the existing Application State Root without provisioning trust or writing state."""
+    from agent.inference.managed_storage import ManagedInferenceStorage
+    from agent.inference.runtime_extension_runtime import RuntimeExtensionStateStore
+
+    storage = ManagedInferenceStorage.from_environment()
+    state_store = RuntimeExtensionStateStore(storage.app_state_root)
+    app.state.runtime_extension_state_store = state_store
+    return state_store
+
+
+def configure_release_runtime_extensions():
+    """Load only the Runner-injected release trust document and compose the Extension host."""
+    raw_config = os.environ.get("MYAGENT_RUNTIME_EXTENSION_TRUST_CONFIG")
+    if not isinstance(raw_config, str) or not raw_config.strip():
+        raise ValueError("runtime_extension_release_trust_config_unavailable")
+    debug_mode = os.environ.get("MYAGENT_RUNTIME_DEBUG_MODE") == "1"
+    config = RuntimeExtensionReleaseConfig.from_json(raw_config, debug_mode=debug_mode)
+    host = config.create_host()
+    dispatcher = configure_runtime_extension_protocol_dispatch(extension_host=host)
+    app.state.runtime_extension_host = host
+    app.state.runtime_extension_trust_domain = config.trust_store.trust_domain
+    app.state.runtime_extension_release_status = "configured"
+    return dispatcher
 
 
 def configure_release_runtime_activation(
@@ -233,6 +303,7 @@ app.include_router(metrics_router)
 app.include_router(native_inference_router)
 app.include_router(runtime_consent_router)
 app.include_router(runtime_discovery_router)
+app.include_router(runtime_extensions_router)
 app.include_router(runtime_activation_router)
 app.include_router(chat_assets_router)
 app.include_router(image_generation_router)

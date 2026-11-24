@@ -25,6 +25,8 @@
 		335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335BBD1A22A9A15E00E9071D /* GeneratedPluginRegistrant.swift */; };
 		33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F02044A3C60003C045 /* AppDelegate.swift */; };
 		A06000000000000000000003 /* RuntimeAcquisitionConfigResource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06000000000000000000004 /* RuntimeAcquisitionConfigResource.swift */; };
+		A06100000000000000000001 /* RuntimeExtensionTrustConfigResource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06100000000000000000003 /* RuntimeExtensionTrustConfigResource.swift */; };
+		A06100000000000000000002 /* runtime-extension-trust-config.json in Resources */ = {isa = PBXBuildFile; fileRef = A06100000000000000000004 /* runtime-extension-trust-config.json */; };
 		33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F22044A3C60003C045 /* Assets.xcassets */; };
 		33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F42044A3C60003C045 /* MainMenu.xib */; };
 		A06000000000000000000002 /* runtime-acquisition-config.json in Resources */ = {isa = PBXBuildFile; fileRef = A06000000000000000000001 /* runtime-acquisition-config.json */; };
@@ -70,6 +72,8 @@
 		33CC10ED2044A3C60003C045 /* desktop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "desktop.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		33CC10F02044A3C60003C045 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A06000000000000000000004 /* RuntimeAcquisitionConfigResource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeAcquisitionConfigResource.swift; sourceTree = "<group>"; };
+		A06100000000000000000003 /* RuntimeExtensionTrustConfigResource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeExtensionTrustConfigResource.swift; sourceTree = "<group>"; };
+		A06100000000000000000004 /* runtime-extension-trust-config.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Runner/runtime-extension-trust-config.json; sourceTree = "<group>"; };
 		33CC10F22044A3C60003C045 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Runner/Assets.xcassets; sourceTree = "<group>"; };
 		33CC10F52044A3C60003C045 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/MainMenu.xib; sourceTree = "<group>"; };
 		33CC10F72044A3C60003C045 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Runner/Info.plist; sourceTree = "<group>"; };
@@ -151,6 +155,7 @@
 				33CC10F42044A3C60003C045 /* MainMenu.xib */,
 				33CC10F72044A3C60003C045 /* Info.plist */,
 				A06000000000000000000001 /* runtime-acquisition-config.json */,
+				A06100000000000000000004 /* runtime-extension-trust-config.json */,
 			);
 			name = Resources;
 			path = ..;
@@ -173,6 +178,7 @@
 			children = (
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
 				A06000000000000000000004 /* RuntimeAcquisitionConfigResource.swift */,
+				A06100000000000000000003 /* RuntimeExtensionTrustConfigResource.swift */,
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
 				33E51913231747F40026EE4D /* DebugProfile.entitlements */,
 				33E51914231749380026EE4D /* Release.entitlements */,
@@ -304,6 +310,7 @@
 				33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */,
 				33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */,
 				A06000000000000000000002 /* runtime-acquisition-config.json in Resources */,
+				A06100000000000000000002 /* runtime-extension-trust-config.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -405,6 +412,7 @@
 			files = (
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
+				A06100000000000000000001 /* RuntimeExtensionTrustConfigResource.swift in Sources */,
 				A06000000000000000000003 /* RuntimeAcquisitionConfigResource.swift in Sources */,
 				335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */,
 			);

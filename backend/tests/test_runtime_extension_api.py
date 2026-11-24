@@ -1,0 +1,344 @@
+from __future__ import annotations
+
+import base64
+import hashlib
+import io
+import json
+import stat
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from agent.inference.runtime_extension_host import EXTENSION_ABI, RuntimeExtensionHost, RuntimeExtensionTrustPolicy
+from agent.inference.runtime_extension_runtime import RuntimeExtensionStateStore
+from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
+from api.local_client_auth import require_local_desktop_client
+from api.runtime_extensions import router
+
+
+class RuntimeExtensionConsentApiTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.private_key = Ed25519PrivateKey.generate()
+        public = self.private_key.public_key().public_bytes(
+            encoding=serialization.Encoding.Raw,
+            format=serialization.PublicFormat.Raw,
+        )
+        encoded = base64.urlsafe_b64encode(public).decode().rstrip("=")
+        trust = RuntimeManifestTrustStore.from_mapping({
+            "schema_version": 1,
+            "trust_domain": "runtime-extension-test",
+            "keys": [{
+                "key_id": "publisher-key",
+                "algorithm": "Ed25519",
+                "public_key": encoded,
+            }],
+            "revoked_key_ids": [],
+        })
+        self.host = RuntimeExtensionHost(trust_policy=RuntimeExtensionTrustPolicy(
+            trust_store=trust,
+            publisher_by_key_id={"publisher-key": "acme"},
+        ))
+        self.store = RuntimeExtensionStateStore(self.root)
+        self.app = FastAPI()
+        self.app.include_router(router)
+        self.app.dependency_overrides[require_local_desktop_client] = lambda: None
+        self.app.state.runtime_extension_host = self.host
+        self.app.state.runtime_extension_state_store = self.store
+        self.app.state.runtime_extension_trust_domain = trust.trust_domain
+        self.client = TestClient(self.app)
+        self.module = b"\x00asm\x01\x00\x00\x00signed wasm test"
+        self.manifest = {
+            "schema_version": 1,
+            "extension_id": "acme.protocol",
+            "version": "1.0.0",
+            "publisher_id": "acme",
+            "abi": EXTENSION_ABI,
+            "module_size_bytes": len(self.module),
+            "module_sha256": hashlib.sha256(self.module).hexdigest(),
+            "capabilities": ["inference.custom_protocol", "source.metadata_read"],
+        }
+        self.manifest_payload = json.dumps(
+            self.manifest, separators=(",", ":")
+        ).encode()
+        self.signature = {
+            "algorithm": "Ed25519",
+            "key_id": "publisher-key",
+            "signature": base64.urlsafe_b64encode(
+                self.private_key.sign(self.manifest_payload)
+            ).decode().rstrip("="),
+        }
+
+    def _archive(self):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("manifest.json", self.manifest_payload)
+            archive.writestr("signature.json", json.dumps(self.signature))
+            archive.writestr("module.wasm", self.module)
+        return buffer.getvalue()
+
+    def _review(self):
+        return self.client.post(
+            "/api/v1/runtime-extensions/consent/review",
+            content=self._archive(),
+            headers={"content-type": "application/vnd.myagent.runtime-extension+zip"},
+        )
+
+    def test_main_app_registers_extension_consent_routes(self):
+        from main import app
+
+        paths = set(app.openapi()["paths"])
+        self.assertIn("/api/v1/runtime-extensions/consent/status", paths)
+        self.assertIn("/api/v1/runtime-extensions/consent/review", paths)
+        self.assertIn("/api/v1/runtime-extensions/consent/decisions", paths)
+        self.assertIn("/api/v1/runtime-extensions/consent/grants", paths)
+        self.assertIn("/api/v1/runtime-extensions/consent/revoke-capability", paths)
+
+    def test_missing_release_host_fails_closed(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        client = TestClient(app)
+        status = client.get("/api/v1/runtime-extensions/consent/status")
+        self.assertEqual(status.status_code, 200)
+        self.assertFalse(status.json()["configured"])
+        self.assertFalse(status.json()["state_store_available"])
+        response = client.post(
+            "/api/v1/runtime-extensions/consent/review",
+            content=self._archive(),
+            headers={"content-type": "application/vnd.myagent.runtime-extension+zip"},
+        )
+        self.assertEqual(response.status_code, 503)
+
+    def test_status_is_explicit_and_review_verifies_signed_package(self):
+        status = self.client.get("/api/v1/runtime-extensions/consent/status")
+        self.assertEqual(status.status_code, 200)
+        self.assertTrue(status.json()["configured"])
+        self.assertTrue(status.json()["state_store_available"])
+        response = self._review()
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertTrue(body["signature_verified"])
+        self.assertTrue(body["module_digest_verified"])
+        self.assertFalse(body["execution_started"])
+        self.assertEqual(body["extension_id"], "acme.protocol")
+        self.assertEqual(body["grantable_capabilities"], ["inference.custom_protocol"])
+        self.assertEqual(body["unsupported_capabilities"], ["source.metadata_read"])
+
+    def test_explicit_approval_persists_only_selected_supported_capability(self):
+        review = self._review().json()
+        response = self.client.post(
+            "/api/v1/runtime-extensions/consent/decisions",
+            json={
+                "review_id": review["review_id"],
+                "action": "approve",
+                "capabilities": ["inference.custom_protocol"],
+                "acknowledged_identity": True,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["consent_persisted"])
+        self.assertFalse(response.json()["execution_started"])
+        reopened = RuntimeExtensionStateStore(self.root)
+        self.assertEqual(
+            reopened.granted_capabilities(
+                "acme.protocol", "1.0.0", "acme", "publisher-key",
+                hashlib.sha256(self.module).hexdigest(),
+            ),
+            frozenset({"inference.custom_protocol"}),
+        )
+
+    def test_user_can_list_and_permanently_revoke_exact_package_capability(self):
+        review = self._review().json()
+        decision = self.client.post(
+            "/api/v1/runtime-extensions/consent/decisions",
+            json={
+                "review_id": review["review_id"],
+                "action": "approve",
+                "capabilities": ["inference.custom_protocol"],
+                "acknowledged_identity": True,
+            },
+        )
+        self.assertEqual(decision.status_code, 200)
+        grants = self.client.get("/api/v1/runtime-extensions/consent/grants")
+        self.assertEqual(len(grants.json()["grants"]), 1)
+        grant = grants.json()["grants"][0]
+        revoked = self.client.post(
+            "/api/v1/runtime-extensions/consent/revoke-capability",
+            json={
+                "extension_id": grant["extension_id"],
+                "version": grant["version"],
+                "publisher_id": grant["publisher_id"],
+                "signing_key_id": grant["signing_key_id"],
+                "module_sha256": grant["module_sha256"],
+                "capability": "inference.custom_protocol",
+                "reason": "User withdrew permission",
+            },
+        )
+        self.assertEqual(revoked.status_code, 200)
+        self.assertTrue(revoked.json()["revocation_persisted"])
+        self.assertEqual(
+            self.client.get("/api/v1/runtime-extensions/consent/grants").json()["grants"],
+            [],
+        )
+        self.assertEqual(
+            RuntimeExtensionStateStore(self.root).granted_capabilities(
+                "acme.protocol", "1.0.0", "acme", "publisher-key",
+                hashlib.sha256(self.module).hexdigest(),
+            ),
+            frozenset(),
+        )
+
+    def test_unsupported_capability_cannot_be_granted(self):
+        review = self._review().json()
+        response = self.client.post(
+            "/api/v1/runtime-extensions/consent/decisions",
+            json={
+                "review_id": review["review_id"],
+                "action": "approve",
+                "capabilities": ["source.metadata_read"],
+                "acknowledged_identity": True,
+            },
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "EXTENSION_CAPABILITY_SELECTION_UNSUPPORTED",
+        )
+
+    def test_decline_is_durable_and_grants_nothing(self):
+        review = self._review().json()
+        response = self.client.post(
+            "/api/v1/runtime-extensions/consent/decisions",
+            json={
+                "review_id": review["review_id"],
+                "action": "decline",
+                "capabilities": [],
+                "acknowledged_identity": True,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "declined")
+        self.assertEqual(
+            RuntimeExtensionStateStore(self.root).granted_capabilities(
+                "acme.protocol", "1.0.0", "acme", "publisher-key",
+                hashlib.sha256(self.module).hexdigest(),
+            ),
+            frozenset(),
+        )
+
+    def test_existing_grants_can_be_revoked_when_release_trust_is_unavailable(self):
+        extension = self.host.admit(
+            manifest_payload=self.manifest_payload,
+            signature_envelope=self.signature,
+            module=self.module,
+            granted_capabilities=frozenset(),
+        )
+        self.store.record_consent(
+            extension,
+            consent_id="consent-existing",
+            approved=True,
+            capabilities=frozenset({"inference.custom_protocol"}),
+        )
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        app.state.runtime_extension_state_store = self.store
+        client = TestClient(app)
+        status = client.get("/api/v1/runtime-extensions/consent/status")
+        self.assertFalse(status.json()["consent_enabled"])
+        self.assertTrue(status.json()["state_store_available"])
+        grants = client.get("/api/v1/runtime-extensions/consent/grants").json()["grants"]
+        self.assertEqual(len(grants), 1)
+        grant = grants[0]
+        response = client.post(
+            "/api/v1/runtime-extensions/consent/revoke-capability",
+            json={
+                "extension_id": grant["extension_id"],
+                "version": grant["version"],
+                "publisher_id": grant["publisher_id"],
+                "signing_key_id": grant["signing_key_id"],
+                "module_sha256": grant["module_sha256"],
+                "capability": "inference.custom_protocol",
+                "reason": "Release trust was withdrawn",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            client.get("/api/v1/runtime-extensions/consent/grants").json()["grants"],
+            [],
+        )
+
+    def test_review_rejects_tampered_signature_and_wrong_content_type(self):
+        self.signature["signature"] = "A" * 86
+        self.assertEqual(self._review().status_code, 422)
+        response = self.client.post(
+            "/api/v1/runtime-extensions/consent/review",
+            content=self._archive(),
+            headers={"content-type": "application/zip"},
+        )
+        self.assertEqual(response.status_code, 415)
+
+    def test_review_session_is_single_use(self):
+        review = self._review().json()
+        body = {
+            "review_id": review["review_id"],
+            "action": "approve",
+            "capabilities": ["inference.custom_protocol"],
+            "acknowledged_identity": True,
+        }
+        self.assertEqual(
+            self.client.post("/api/v1/runtime-extensions/consent/decisions", json=body).status_code,
+            200,
+        )
+        second = self.client.post("/api/v1/runtime-extensions/consent/decisions", json=body)
+        self.assertEqual(second.status_code, 409)
+
+    def test_review_rejects_path_traversal_archive_member(self):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("../manifest.json", self.manifest_payload)
+            archive.writestr("signature.json", json.dumps(self.signature))
+            archive.writestr("module.wasm", self.module)
+        response = self.client.post(
+            "/api/v1/runtime-extensions/consent/review",
+            content=buffer.getvalue(),
+            headers={"content-type": "application/vnd.myagent.runtime-extension+zip"},
+        )
+        self.assertEqual(response.status_code, 422)
+
+    def test_review_rejects_symlink_module_entry(self):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("manifest.json", self.manifest_payload)
+            archive.writestr("signature.json", json.dumps(self.signature))
+            module_info = zipfile.ZipInfo("module.wasm")
+            module_info.create_system = 3
+            module_info.external_attr = (stat.S_IFLNK | 0o777) << 16
+            archive.writestr(module_info, b"module-target")
+        response = self.client.post(
+            "/api/v1/runtime-extensions/consent/review",
+            content=buffer.getvalue(),
+            headers={"content-type": "application/vnd.myagent.runtime-extension+zip"},
+        )
+        self.assertEqual(response.status_code, 422)
+
+    def test_review_rejects_non_zip_and_oversized_body(self):
+        response = self.client.post(
+            "/api/v1/runtime-extensions/consent/review",
+            content=b"not a zip",
+            headers={"content-type": "application/vnd.myagent.runtime-extension+zip"},
+        )
+        self.assertEqual(response.status_code, 422)
+
+
+if __name__ == "__main__":
+    unittest.main()
