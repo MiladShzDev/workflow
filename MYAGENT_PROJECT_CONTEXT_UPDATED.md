@@ -1,3 +1,9 @@
+## 2026-11-24 — Runtime Extension release/API lint correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+Corrected the two reported Ruff findings in the Runtime Extension release module and API tests. The change is limited to import source/order and does not intentionally alter runtime behavior or API contracts. Developer-provided pre-correction evidence was 57/57 focused Backend tests and successful targeted compileall; Ruff reported UP035 and I001. Revalidation on this corrected source is pending. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+---
+
 ## 2026-11-24 — Runtime Extension durable authorization and dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Batch 3 source now includes durable consent decisions, permanent Extension and capability revocation tombstones, exact package-identity capability grants bound to the publisher signing-key ID, exact Runtime ID/version/target bindings, and a signed Extension protocol dispatcher. Dispatch requires the bound managed Runtime to be active and re-verifies the signed manifest and module digest before invoking the sandbox. The dispatcher is registerable through the app-owned ManagedRuntimeInferenceAdapterRegistry; no descriptor/model metadata can inject dispatcher code.
