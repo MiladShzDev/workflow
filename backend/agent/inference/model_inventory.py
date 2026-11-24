@@ -222,10 +222,14 @@ def normalize_model_inventory_item(
     model_metadata = raw_metadata if isinstance(raw_metadata, Mapping) else {}
     raw_inspected_metadata = record.get("metadata")
     inspected_metadata = raw_inspected_metadata if isinstance(raw_inspected_metadata, Mapping) else {}
-    architecture = _optional_text(
-        record.get("architecture", inspected_metadata.get("architecture")),
-        max_length=128,
-    )
+    raw_architecture = record.get("architecture")
+    if raw_architecture is None:
+        raw_architecture = inspected_metadata.get("architecture")
+    if raw_architecture is None:
+        source_architectures = model_metadata.get("architectures")
+        if isinstance(source_architectures, list) and len(source_architectures) == 1:
+            raw_architecture = source_architectures[0]
+    architecture = _optional_text(raw_architecture, max_length=128)
     task = _optional_text(record.get("task", model_metadata.get("pipeline_tag")), max_length=128)
     if task is not None:
         task = task.lower() if _IDENTIFIER_RE.fullmatch(task.lower()) else None
