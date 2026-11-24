@@ -476,9 +476,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final task = _runtimeHandoffTask;
     final sourceModelId = _runtimeHandoffSourceModelId;
     final sourceKind = _runtimeHandoffSourceKind;
+    final compatibilityModelId =
+        sourceKind == null ? modelId : sourceModelId;
     if (modelId == null || modelId.trim().isEmpty ||
-        sourceModelId == null || sourceModelId.trim().isEmpty ||
-        sourceKind == null || _checkingRuntimeCompatibility) {
+        compatibilityModelId == null ||
+        compatibilityModelId.trim().isEmpty ||
+        (sourceKind != null && sourceModelId == null) ||
+        _checkingRuntimeCompatibility) {
       return;
     }
     setState(() {
@@ -498,7 +502,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     });
     try {
       final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
-        modelId: sourceModelId,
+        modelId: compatibilityModelId,
         task: task,
         sourceKind: sourceKind,
         revision: _runtimeHandoffRevision,
