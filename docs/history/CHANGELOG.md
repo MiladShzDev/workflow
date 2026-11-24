@@ -1816,3 +1816,11 @@ Restored `native_inference_service.dart` from the clean T4 service baseline and 
 ## 2026-11-24 — T5 Desktop focused validation results
 
 Developer-reported local results after service recovery commit `ecff22273300576949a79b8ad6e0e88b2bcaeb25`: focused Flutter tests `discovery_runtime_section_test.dart` and `native_inference_service_test.dart` passed **125/125**; targeted `flutter analyze` showed **83 info-level lint diagnostics** and no error/warning diagnostics in the supplied output; root `git diff --check` passed. Dart formatting was intentionally omitted at the developer's request. Analyzer process exit code was not supplied, so no clean analyzer PASS is claimed. Overall T5 remains OPEN pending genuine signed Release candidate evidence. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — Native-only Runtime discovery catalog integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `backend/agent/inference/runtime_discovery_catalog.json`, a bounded schema-v1 catalog of nine exact official upstream Runtime repositories and their descriptive format/task metadata.
+- Runtime Discovery now loads and validates official source identities from the JSON catalog instead of a Python hardcoded tuple; bounded public GitHub search remains available and unverified publishers remain explicitly untrusted.
+- Removed Homebrew formula discovery from the active Runtime Discovery service and removed the Homebrew installation endpoint. Runtime discovery is native-source-only; no package manager or container engine is invoked.
+- Preserved the authenticated model-scoped Desktop API and exact-repository read-only GitHub Release metadata endpoint. Release assets remain unassessed and non-installable until the existing signed UMRP v2 gates pass.
+- Added ADR-118 and updated the Runtime Discovery contract. Developer-local Ruff, Backend unit tests, compileall, focused Flutter tests/analyzer and root diff-check are pending; no validation PASS is claimed.
