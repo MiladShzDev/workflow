@@ -246,6 +246,42 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["candidates"], [])
 
+    def test_source_aware_review_rejects_candidate_from_different_signed_manifest(self):
+        with patch(
+            "api.native_inference.inspect_managed_model_runtime_compatibility",
+            new_callable=AsyncMock,
+            return_value={
+                "source_identity": {
+                    "source_kind": "hugging_face",
+                    "revision": "a" * 40,
+                    "artifact_id": "model.gguf",
+                },
+                "recommendation_status": "compatible",
+                "candidates": [{
+                    "manifest_sequence": 4,
+                    "manifest_sha256": "f" * 64,
+                    "runtime_id": "runtime.test",
+                    "version": "1.2.3",
+                    "target": ["darwin", "arm64", "metal", "macos-arm64"],
+                    "candidate_fingerprint": "a" * 64,
+                    "installable": True,
+                    "inference_adapter_available": True,
+                }],
+            },
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/runtime-consent/review",
+                params={
+                    "model_id": "org/model",
+                    "source_kind": "hugging_face",
+                    "revision": "a" * 40,
+                    "artifact_id": "model.gguf",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["candidates"], [])
+
     def test_source_scoped_approval_rechecks_compatibility_before_consuming_consent(self):
         exact_source = {
             "source_kind": "hugging_face",
