@@ -1,4 +1,4 @@
-""""Explicit installation adapter for exact official Homebrew-core runtimes.
+"""Explicit installation adapter for exact official Homebrew-core runtimes.
 
 Homebrew owns dependency resolution, package integrity checks and formula installation.
 MYAGENT invokes only a fixed allowlisted formula through argv (never a shell), after
@@ -100,7 +100,7 @@ class OfficialRuntimeSourceInstaller:
             raise OfficialRuntimeSourceInstallError("homebrew_process_unavailable") from exc
         try:
             output, _ = await asyncio.wait_for(process.communicate(), timeout=timeout)
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             process.kill()
             await process.wait()
             raise OfficialRuntimeSourceInstallError("runtime_source_install_timeout") from exc

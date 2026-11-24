@@ -141,8 +141,8 @@ async def latest_runtime_release(
 async def install_official_runtime(payload: dict):
     """Install one explicitly consented Homebrew-core runtime on macOS."""
     from agent.inference.runtime_source_install import (
-        OfficialRuntimeSourceInstallError,
         OfficialRuntimeSourceInstaller,
+        OfficialRuntimeSourceInstallError,
     )
 
     if (

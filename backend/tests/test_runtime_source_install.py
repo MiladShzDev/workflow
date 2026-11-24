@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, patch
 import httpx
 
 from agent.inference.runtime_source_install import (
-    OfficialRuntimeSourceInstallError,
     OfficialRuntimeSourceInstaller,
+    OfficialRuntimeSourceInstallError,
 )
 
 
@@ -21,9 +21,11 @@ class OfficialRuntimeSourceInstallerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_rejects_non_macos_before_invoking_homebrew(self):
         installer = OfficialRuntimeSourceInstaller()
-        with patch("agent.inference.runtime_source_install.platform.system", return_value="Linux"):
-            with self.assertRaisesRegex(OfficialRuntimeSourceInstallError, "platform_unsupported"):
-                await installer.install("homebrew:llama.cpp")
+        with (
+            patch("agent.inference.runtime_source_install.platform.system", return_value="Linux"),
+            self.assertRaisesRegex(OfficialRuntimeSourceInstallError, "platform_unsupported"),
+        ):
+            await installer.install("homebrew:llama.cpp")
 
     async def test_installs_only_fixed_formula_after_official_metadata_check(self):
         def handler(request: httpx.Request):
@@ -64,10 +66,12 @@ class OfficialRuntimeSourceInstallerTests(unittest.IsolatedAsyncioTestCase):
         ))
         self.addAsyncCleanup(client.aclose)
         installer = OfficialRuntimeSourceInstaller(client=client)
-        with patch("agent.inference.runtime_source_install.platform.system", return_value="Darwin"):
-            with patch("agent.inference.runtime_source_install.shutil.which", return_value="/opt/homebrew/bin/brew"):
-                with self.assertRaisesRegex(OfficialRuntimeSourceInstallError, "identity_unverified"):
-                    await installer.install("homebrew:ollama")
+        with (
+            patch("agent.inference.runtime_source_install.platform.system", return_value="Darwin"),
+            patch("agent.inference.runtime_source_install.shutil.which", return_value="/opt/homebrew/bin/brew"),
+            self.assertRaisesRegex(OfficialRuntimeSourceInstallError, "identity_unverified"),
+        ):
+            await installer.install("homebrew:ollama")
 
     async def test_requires_explicit_consent(self):
         installer = OfficialRuntimeSourceInstaller()

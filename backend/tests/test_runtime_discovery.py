@@ -150,7 +150,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(ollama["installable"])
         self.assertEqual(
             ollama["installability_reason_code"],
-            "HOMEBREW_INSTALL_ADAPTER_NOT_REGISTERED",
+            "HOMEBREW_NOT_AVAILABLE_ON_HOST",
         )
 
 
