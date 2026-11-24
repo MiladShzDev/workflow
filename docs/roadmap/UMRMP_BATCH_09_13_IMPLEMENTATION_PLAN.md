@@ -327,3 +327,23 @@ The first UI Preview source slice is committed on `main`. It is not Batch 09 and
 - Runtime search currently filters model-scoped compatibility candidates; global catalog-wide engine search is not connected.
 - Candidate Install CTA can proceed only when the existing compatibility API reports installable and a registered inference adapter; the existing signed candidate review/consent flow remains authoritative.
 - The current bundled build manifest reports the listed engines as not packaged/unverified. This UI does not change those facts or enable runtime downloads by itself.
+
+
+## 2026-11-24 — Local AI Setup T1: Unified Model Inventory source slice (LOCAL VALIDATION PENDING)
+
+The first task of GitHub issue #339 is source-implemented on `main`:
+- Added the typed source-aware inventory contract and deterministic identity normalization for Hugging Face, Ollama and legacy/local-file entries.
+- Hugging Face identity is bound to the completed package manifest's repository and immutable revision; per-file package entries retain a package-relative artifact identity.
+- Ollama identity is based on its exact daemon model name/tag and includes the provider-reported digest only when it has valid SHA-256 syntax. Ollama models remain stored/owned by the external daemon.
+- Added `GET /api/v1/native-inference/models/inventory`, which combines managed inventory and local Ollama discovery. Ollama unavailability is represented independently and does not suppress the managed inventory.
+- Existing `/models` and `/ollama/models` endpoints remain backward compatible. Compatibility, Downloaded Models handoff and Desktop migration are explicitly deferred to T2/T3.
+
+Files:
+- `backend/agent/inference/model_inventory.py`
+- `backend/api/native_inference.py`
+- `backend/tests/test_model_inventory.py`
+- `backend/tests/test_model_inventory_api.py`
+- `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`
+- `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`
+
+**Status:** source committed on `main`; developer-local Ruff, focused unittest, compileall and `git diff --check` remain pending. This does not close the broader UMRMP Batch 09 package-inspector scope or T1 acceptance.
