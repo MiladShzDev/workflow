@@ -1811,3 +1811,8 @@ Local Flutter tests/analyzer and `git diff --check` are pending. No T4 validatio
 ## 2026-11-24 — Repair duplicated T5 Desktop Native Inference service
 
 Restored `native_inference_service.dart` from the clean T4 service baseline and reapplied the T5 exact-source candidate-review method. Removed repeated/interleaved service content while preserving the T5 source selector validation and source-identity response checks. Static declaration inspection reports a single service class and no duplicate static method declarations. Commit: `ecff22273300576949a79b8ad6e0e88b2bcaeb25`. Local Dart format, Flutter tests, analyzer and root diff-check remain pending; no Desktop validation PASS is claimed.
+
+
+## 2026-11-24 — T5 Desktop focused validation results
+
+Developer-reported local results after service recovery commit `ecff22273300576949a79b8ad6e0e88b2bcaeb25`: focused Flutter tests `discovery_runtime_section_test.dart` and `native_inference_service_test.dart` passed **125/125**; targeted `flutter analyze` showed **83 info-level lint diagnostics** and no error/warning diagnostics in the supplied output; root `git diff --check` passed. Dart formatting was intentionally omitted at the developer's request. Analyzer process exit code was not supplied, so no clean analyzer PASS is claimed. Overall T5 remains OPEN pending genuine signed Release candidate evidence. See `docs/history/VALIDATION_LOG.md`.
