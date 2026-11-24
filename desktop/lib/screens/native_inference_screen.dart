@@ -510,7 +510,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       );
       if (!mounted ||
           _runtimeHandoffModelId != modelId ||
-          _runtimeHandoffTask != task) {
+          _runtimeHandoffTask != task ||
+          _runtimeHandoffSourceModelId != sourceModelId ||
+          _runtimeHandoffSourceKind != sourceKind) {
         return;
       }
       setState(() {
