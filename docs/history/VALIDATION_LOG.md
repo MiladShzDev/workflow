@@ -2524,3 +2524,13 @@ python -m compileall -q agent/inference/runtime_extension_official_sources.py ag
 ```
 
 No local PASS is claimed for this connector batch.
+
+## 2026-11-24 — Official llama.cpp Runtime Extension connector focused validation PASS
+
+Developer-reported local validation from `backend/` on `main` at `a8475702a09b4baf7e3695249f1ee89eb20f9050`:
+
+- `ruff check agent/inference/runtime_extension_official_sources.py agent/inference/runtime_extension_resolution.py main.py tests/test_runtime_extension_official_sources.py tests/test_runtime_extension_resolution.py tests/test_runtime_extension_discovery.py` — **PASS**, output: `All checks passed!`.
+- `python -m unittest tests.test_runtime_extension_official_sources tests.test_runtime_extension_resolution tests.test_runtime_extension_discovery tests.test_runtime_extension_contract tests.test_official_runtime_catalog` — **PASS, 42/42 tests**, output: `Ran 42 tests ... OK`.
+- `python -m compileall -q agent/inference/runtime_extension_official_sources.py agent/inference/runtime_extension_resolution.py main.py tests/test_runtime_extension_official_sources.py tests/test_runtime_extension_resolution.py tests/test_runtime_extension_discovery.py` — completed without diagnostics and returned to the shell prompt.
+
+This closes the focused Backend lint/unit/compile validation gate for the first official llama.cpp Runtime Extension connector, multi-connector source registry behavior, Host Collector discovery/resolution regressions, Descriptor v1 contract and official runtime catalog tests. It does **not** establish publisher signature verification, locally verified artifact integrity, additional official connectors, signed Manifest v2 conversion, UMRMP installation/activation, managed engine adapters, live inference dispatch, Desktop E2E or production Release trust provisioning. Discovery records remain unverified and non-installable.
