@@ -18,6 +18,8 @@ from agent.inference.runtime_activation_startup import (
 from agent.inference.runtime_bootstrap import build_runtime_registry
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
 from agent.inference.runtime_extension_release import RuntimeExtensionReleaseConfig
+from agent.inference.runtime_extension_discovery import RuntimeExtensionDiscoveryService
+from agent.inference.runtime_extension_resolution import RuntimeSourceConnectorRegistry
 from agent.inference.runtime_inference_adapters import (
     GGUFManagedRuntimeInferenceAdapter,
     ManagedRuntimeInferenceAdapterRegistry,
@@ -180,6 +182,11 @@ app.state.runtime_extension_trust_domain = None
 app.state.runtime_extension_release_status = "not_configured"
 app.state.runtime_extension_release_error = None
 app.state.runtime_extension_state_store_error = None
+# Source connectors are trusted-core dependencies; discovery starts empty and read-only.
+app.state.runtime_extension_source_connectors = RuntimeSourceConnectorRegistry()
+app.state.runtime_extension_discovery_service = RuntimeExtensionDiscoveryService(
+    app.state.runtime_extension_source_connectors
+)
 # Candidate discovery is lazy: no manifest request or replay-state provisioning at startup.
 app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
     app_version=os.environ.get("MYAGENT_APP_VERSION"),
@@ -197,6 +204,13 @@ app.state.managed_runtime_inference_adapters.register(
 app.state.runtime_consent_candidate_provider.register_runtime_capabilities(
     app.state.managed_runtime_inference_adapters.runtime_capabilities
 )
+
+
+def register_runtime_extension_source_connector(connector):
+    """Register an app-owned official source connector before Backend startup."""
+    if app.state.runtime_activation_lifecycle_started:
+        raise RuntimeError("runtime_extension_source_registration_after_startup_forbidden")
+    return app.state.runtime_extension_source_connectors.register(connector)
 
 
 def configure_runtime_extension_protocol_dispatch(*, extension_host):
