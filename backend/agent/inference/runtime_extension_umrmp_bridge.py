@@ -6,6 +6,8 @@ that its signed package closure matches the publisher-signed descriptor plan.
 """
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+
 from agent.inference.runtime_catalog import (
     RuntimeCatalogCandidate,
     TrustedRuntimeCatalogResolver,
@@ -144,6 +146,29 @@ def validate_runtime_extension_candidate_binding(
             or descriptor.install_operations != _SUPPORTED_INSTALL_OPERATIONS
         ):
             raise RuntimeExtensionUMRMPBridgeError("extension_installer_contract_unsupported")
+
+        if descriptor.source_repository is not None:
+            try:
+                source_url = urlsplit(package.source_url or "")
+                source_origin = (
+                    f"{source_url.scheme}://{source_url.hostname.lower()}"
+                    if source_url.hostname else ""
+                )
+            except ValueError as exc:
+                raise RuntimeExtensionUMRMPBridgeError(
+                    "signed_candidate_source_binding_mismatch"
+                ) from exc
+            if (
+                source_origin != descriptor.source_origin
+                or source_url.path.rstrip("/") != f"/{descriptor.source_repository}"
+                or source_url.username is not None
+                or source_url.password is not None
+                or source_url.query
+                or source_url.fragment
+            ):
+                raise RuntimeExtensionUMRMPBridgeError(
+                    "signed_candidate_source_binding_mismatch"
+                )
 
         declared_dependencies = {
             (item.runtime_id, item.version, item.required)
