@@ -1,3 +1,9 @@
+## 2026-11-24 — Runtime Extension resolution mapper import correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+Developer-local validation reported one Ruff I001 import-order issue in the new resolution test module. The focused suite passed 13/13 and targeted compileall completed without diagnostics before the correction. The test import block has now been reordered in commit `b7ee93dd021d8665cd03a78ee388dd9ec4a2b89c`; runtime code is unchanged. Revalidation on corrected HEAD is pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-24 — Runtime Extension host-inventory mapping foundation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a pure mapping boundary from measured `SystemProfile` values into `HostCapabilityInventory`. It normalizes OS/architecture aliases and reports measured RAM, storage and GPU memory in bytes/GiB while requiring explicit ABI and accelerator/backend inputs. It deliberately does not infer hardware capabilities or claim to be a live host collector. Regression tests cover measured-value mapping and unsupported architecture rejection.
