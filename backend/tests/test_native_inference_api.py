@@ -195,6 +195,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
                     "source_kind": "hugging_face",
                     "revision": "e" * 40,
                     "artifact_id": "model.gguf",
+                    "task": "text_generation",
                 },
             )
         self.assertEqual(response.status_code, 200, response.text)
