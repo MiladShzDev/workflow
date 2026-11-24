@@ -157,6 +157,120 @@ class RuntimeConsentApiTests(unittest.TestCase):
             task="video_generation",
         )
 
+    def test_source_aware_review_binds_exact_hugging_face_selector_to_installable_candidate(self):
+        async def compatibility(payload, _request):
+            self.assertEqual(payload.model_id, "org/model")
+            self.assertEqual(payload.source_kind, "hugging_face")
+            self.assertEqual(payload.revision, "a" * 40)
+            self.assertEqual(payload.artifact_id, "model.gguf")
+            self.assertEqual(payload.task, "text_generation")
+            return {
+                "source_identity": {
+                    "source_kind": "hugging_face",
+                    "revision": "a" * 40,
+                    "artifact_id": "model.gguf",
+                },
+                "recommendation_status": "compatible",
+                "candidates": [{
+                    "runtime_id": "runtime.test",
+                    "version": "1.2.3",
+                    "target": ["darwin", "arm64", "metal", "macos-arm64"],
+                    "candidate_fingerprint": "a" * 64,
+                    "installable": True,
+                    "inference_adapter_available": True,
+                }],
+            }
+
+        with patch(
+            "api.native_inference.inspect_managed_model_runtime_compatibility",
+            new_callable=AsyncMock,
+            side_effect=compatibility,
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/runtime-consent/review",
+                params={
+                    "model_id": "org/model",
+                    "task": "text_generation",
+                    "source_kind": "hugging_face",
+                    "revision": "a" * 40,
+                    "artifact_id": "model.gguf",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(len(body["candidates"]), 1)
+        self.assertTrue(body["candidates"][0]["installable"])
+        self.assertEqual(body["source_identity"], {
+            "source_kind": "hugging_face",
+            "model_id": "org/model",
+            "revision": "a" * 40,
+            "artifact_id": "model.gguf",
+        })
+
+    def test_source_aware_review_never_returns_compatible_but_non_installable_candidate(self):
+        with patch(
+            "api.native_inference.inspect_managed_model_runtime_compatibility",
+            new_callable=AsyncMock,
+            return_value={
+                "source_identity": {
+                    "source_kind": "hugging_face",
+                    "revision": "a" * 40,
+                    "artifact_id": "model.gguf",
+                },
+                "recommendation_status": "compatible",
+                "candidates": [{
+                    "runtime_id": "runtime.test",
+                    "version": "1.2.3",
+                    "target": ["darwin", "arm64", "metal", "macos-arm64"],
+                    "candidate_fingerprint": "a" * 64,
+                    "installable": False,
+                    "inference_adapter_available": True,
+                }],
+            },
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/runtime-consent/review",
+                params={
+                    "model_id": "org/model",
+                    "source_kind": "hugging_face",
+                    "revision": "a" * 40,
+                    "artifact_id": "model.gguf",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["candidates"], [])
+
+    def test_source_aware_review_rejects_source_identity_drift(self):
+        with patch(
+            "api.native_inference.inspect_managed_model_runtime_compatibility",
+            new_callable=AsyncMock,
+            return_value={
+                "source_identity": {
+                    "source_kind": "hugging_face",
+                    "revision": "b" * 40,
+                    "artifact_id": "model.gguf",
+                },
+                "candidates": [],
+            },
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/runtime-consent/review",
+                params={
+                    "model_id": "org/model",
+                    "source_kind": "hugging_face",
+                    "revision": "a" * 40,
+                    "artifact_id": "model.gguf",
+                },
+            )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "MODEL_SOURCE_IDENTITY_CHANGED",
+        )
+
     def test_model_specific_review_returns_no_install_cta_for_nonmatching_profile(self):
         self.provider.inspect_model_compatibility = AsyncMock(return_value={
             "candidates": [],
