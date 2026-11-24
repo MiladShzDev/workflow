@@ -2556,3 +2556,13 @@ The first local validation on the descriptor-signature slice exposed two issues:
 - One unit test expected an untrusted key to survive policy construction and fail later during verification. The implementation correctly rejects a publisher binding to a key absent from the active trust store at policy construction, so the test expectation was incorrect. Corrected to assert fail-closed construction in `fb5d5613d836ed25b72e08f7ba9cfdc36088dceb`.
 
 The original local run reported **35 passed, 1 failed** and Ruff **1 error**. The corrected revision has not yet been locally revalidated. Re-run the commands above; do not mark this validation gate PASS until the developer confirms the new output.
+
+## 2026-11-24 — Runtime Descriptor signature admission focused validation PASS
+
+Developer-reported local validation after corrective commits d71fdf94f423643b67919ac90e11db84bc28fde8 and fb5d5613d836ed25b72e08f7ba9cfdc36088dceb, pulled from origin/main at 7c3787612:
+
+- Ruff command for runtime_extension_descriptor_trust.py, runtime_extension_release.py, main.py and the two focused test modules — PASS, output: All checks passed!.
+- Focused unittest command covering descriptor trust, release config, descriptor contract and official source connector — PASS, 36/36 tests, output: Ran 36 tests ... OK.
+- Focused compileall command for changed source and test modules — completed without diagnostics and returned to the shell prompt.
+
+This closes the focused local lint/unit/compile validation gate for the Descriptor v1 detached Ed25519 trust primitive and Release trust configuration parsing. It does not mean the live official connector is signed or trusted: the connector still provides no detached signature envelope, the production Release trust resource remains empty, and descriptor-to-Manifest v2 conversion/UMRMP execution remains unimplemented.
