@@ -226,7 +226,9 @@ class OfficialLlamaCppRuntimeExtensionConnector:
                     # Require an explicit backend marker; architecture alone is
                     # insufficient evidence for CPU vs accelerator builds.
                     continue
-                target_identity = "-".join((target["os"], target["architecture"], backend))
+                target_identity = "-".join(
+                    (target["os"], target["architecture"], backend)
+                )
                 identity = (name, target_identity)
                 if identity in seen_assets:
                     continue
