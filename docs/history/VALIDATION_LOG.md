@@ -1,3 +1,16 @@
+## 2026-11-24 — Runtime Extension release/API focused Backend validation PASS
+
+Developer-reported local validation after fast-forwarding `main` to source commit `fe39ca8a4e07ff4be13a699eb82b47a45e46d932`:
+
+**Commands and evidence**
+- `ruff check agent/inference/runtime_extension_release.py agent/inference/runtime_extension_package.py api/runtime_extensions.py main.py tests/test_runtime_extension_release.py tests/test_runtime_extension_api.py` — `All checks passed!`
+- `python -m unittest tests.test_runtime_extension_release tests.test_runtime_extension_api tests.test_runtime_extension_runtime tests.test_runtime_extension_host tests.test_runtime_wasmtime_sandbox` — **57 tests, OK** (0.540s).
+- `python -m compileall -q agent/inference/runtime_extension_release.py agent/inference/runtime_extension_package.py api/runtime_extensions.py main.py tests/test_runtime_extension_release.py tests/test_runtime_extension_api.py` — completed without diagnostics.
+
+**Status: PASS** for the listed focused Backend lint, unittest and bytecode-compilation checks on the corrected source commit. This evidence does not claim full Backend-suite, Desktop/macOS, signed Extension installation, activation or end-to-end inference acceptance.
+
+---
+
 ## 2026-11-24 — Runtime Extension release/API lint correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
 
 Developer-provided baseline validation from the preceding local run:
