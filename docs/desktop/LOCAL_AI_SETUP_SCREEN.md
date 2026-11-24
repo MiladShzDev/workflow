@@ -1,3 +1,19 @@
+
+## 2026-11-24 — T5 source-aware signed Candidate review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The **Review candidates** action now sends the exact selected model source selector instead of falling back to the legacy managed-GGUF ID/task-only route:
+- Hugging Face: exact source model ID, immutable revision and artifact ID; task is forwarded only when known.
+- Local file: exact inventory source model ID; no revision or artifact ID is accepted by this selector.
+- Ollama: source identity is preserved for the compatibility check, but daemon-owned model payloads remain outside managed UMRP installation and therefore return no installable candidate.
+
+The Backend reuses the T3 compatibility endpoint internally, then intersects only candidates marked installable with registered inference-adapter support against current signed-catalog review records using exact runtime ID, version, target and candidate fingerprint. The response echoes the selected source identity. Desktop rejects a mismatched response and binds approval to the complete source selector so a stale review cannot be approved after the model source/revision/artifact/task changes.
+
+Upstream Legacy and Extension discovery cards remain discovery-only. Extension review requires a publisher-signed descriptor envelope and an independently verified Manifest v2 candidate; the current connector does not provide descriptor signatures and the Release descriptor trust resource remains empty. No unsigned discovery result is promoted to installable.
+
+The existing explicit Approve/Decline/Defer flow, one-time server review ID, fresh signed-manifest/replay/candidate revalidation, tracked install operation and inactive Registry publication are reused. Installation does not imply activation or readiness.
+
+**Validation:** Backend `tests.test_runtime_consent_api` gained exact Hugging Face selector, non-installable-candidate rejection and source-drift regressions. Desktop Native Inference service tests gained exact selector forwarding, response-identity mismatch and invalid-selector regressions. Developer-local Ruff, unittest, compileall, Flutter test/analyzer and root `git diff --check` remain pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-24 — T3 Compatibility-backed Runtime Recommendation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The Discovery Runtime compatibility check now carries the selected Downloaded Model's canonical source kind, source model ID, revision and artifact ID. Backend resolves that exact identity against the unified inventory, inspects only server-owned managed artifact paths, and matches inspected requirements against measured host target and profiles from the current verified signed Runtime Manifest v2 catalog.
