@@ -33,14 +33,6 @@ _OFFICIAL_PROJECTS = (
         "tasks": ["text_generation", "vision", "embeddings"],
     },
     {
-        "repository": "ml-explore/mlx",
-        "name": "MLX",
-        "vendor": "Apple MLX community",
-        "description": "Array framework for Apple silicon",
-        "formats": [],
-        "tasks": [],
-    },
-    {
         "repository": "ml-explore/mlx-lm",
         "name": "MLX-LM",
         "vendor": "Apple MLX community",
