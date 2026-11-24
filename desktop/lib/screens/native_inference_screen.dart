@@ -363,14 +363,28 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         modelId: modelId,
         query: query,
       );
-      if (!mounted || _runtimeHandoffModelId != modelId || requestGeneration != _runtimeDiscoveryRequestGeneration) return;
+      if (!mounted ||
+          _runtimeHandoffModelId != modelId ||
+          requestGeneration != _runtimeDiscoveryRequestGeneration) {
+        return;
+      }
       setState(() {
-        _runtimeDiscoveryResults = List<Map<String, dynamic>>.from(result['results'] as List);
-        _runtimeDiscoveryModelContext = Map<String, dynamic>.from(result['model_context'] as Map);
-        _runtimeDiscoverySourceStatus = Map<String, dynamic>.from(result['source_status'] as Map);
+        _runtimeDiscoveryResults = List<Map<String, dynamic>>.from(
+          result['results'] as List,
+        );
+        _runtimeDiscoveryModelContext = Map<String, dynamic>.from(
+          result['model_context'] as Map,
+        );
+        _runtimeDiscoverySourceStatus = Map<String, dynamic>.from(
+          result['source_status'] as Map,
+        );
       });
     } catch (exception) {
-      if (!mounted || _runtimeHandoffModelId != modelId) return;
+      if (!mounted ||
+          _runtimeHandoffModelId != modelId ||
+          requestGeneration != _runtimeDiscoveryRequestGeneration) {
+        return;
+      }
       setState(() => _runtimeDiscoveryError = exception.toString());
     } finally {
       if (mounted && requestGeneration == _runtimeDiscoveryRequestGeneration) {
