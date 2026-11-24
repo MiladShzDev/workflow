@@ -1,3 +1,24 @@
+## ADR-116 — Source-aware compatibility-backed Runtime recommendation (2026-11-24; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Context:** T1/T2 provide a source-aware Unified Model Inventory and Downloaded Models → Runtime Discovery handoff. The existing compatibility endpoint was scoped to the legacy managed-model list, so a recommendation could not be bound to the exact Hugging Face/Ollama/local-file source identity. A recommendation must not trust a Desktop path or metadata claim, nor collapse compatibility into installability or readiness.
+
+**Decision:**
+1. Extend the authenticated model-runtime compatibility request with optional exact source identity fields: source kind, canonical source model ID, immutable/provider revision and package-relative artifact ID. Preserve the legacy managed-model request for backward compatibility.
+2. Re-resolve source-aware requests against the Backend Unified Model Inventory and require exactly one matching source selector. Reject stale and ambiguous identities; never accept a client filesystem path or client-supplied architecture/format.
+3. For managed Hugging Face/local-file artifacts, inspect only the server-owned managed path through the existing approved-root, bounded format-inspection boundary. Task is canonical source metadata or explicit input for local files; never infer it.
+4. Build runtime profiles only from the freshly verified signed Manifest v2 catalog and compare them with measured host OS, CPU architecture, backend and ABI plus inspected model format, architecture, task and required capabilities.
+5. Expose four recommendation outcomes: compatible, incompatible, unknown and requirements-incomplete. A compatible profile is not an install decision. Registered adapter availability, signed candidate review metadata, dependency closure, signed probe policy, installation, activation and readiness remain separate facts/gates.
+6. Return unknown for Ollama daemon-owned payloads in the UMRP managed-runtime recommendation path; do not synthesize a managed file path or claim a signed managed runtime can consume the daemon payload.
+7. Desktop must preserve the same source identity in compatibility requests, display the explicit outcome/reason and keep candidate review/install disabled unless an exact installable signed candidate is returned.
+
+**Rationale:** Source-aware matching prevents cross-provider identity collisions and stale-model recommendations. Signed profiles and measured host target provide the only accepted runtime capability evidence; unknown and incomplete states fail closed. Keeping lifecycle gates separate prevents a compatibility match from becoming a trust/install/readiness claim.
+
+**Consequences:** The compatibility endpoint now supports source-aware Downloaded Models handoff while retaining the legacy request. Ollama remains outside managed UMRP model compatibility and reports unknown. The resolver still returns all matching profiles without inventing a best-runtime ranking. Local validation is pending; this ADR is source-implemented, not validation-accepted.
+
+**Contracts:** `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`.
+
+---
+
 ## ADR-115 — Source-aware Unified Model Inventory across Hugging Face and Ollama (2026-11-24; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 **Context:** Local AI Setup exposed managed Hugging Face/local model artifacts through `GET /models` and models already present in the local Ollama daemon through a separate `GET /ollama/models`. The two inventories used different record shapes and model identity rules. The compatibility lookup consumed only the managed inventory, while Ollama model storage remained outside the managed model store. Treating source identity as storage identity would misrepresent Ollama models as managed files and could collide model IDs across providers.
