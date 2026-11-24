@@ -4,7 +4,7 @@ T5 source now connects the exact Downloaded Models source selector to the curren
 
 Ollama daemon-owned payloads remain outside managed UMRP installation. Homebrew remains system-managed. Extension discovery remains non-installable until real publisher-signed descriptor envelopes and release-owned descriptor trust are available; no trust material or signatures are fabricated. Installation remains inactive and does not imply activation or readiness.
 
-**Status:** source and regression additions are committed to `main`; developer-local Backend Ruff/unittest/compileall, Desktop Flutter tests/analyzer and root diff-check are pending. T5 is not validation-accepted yet. See `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+**Status:** source and regression additions are committed to `main`; latest T5 code commit is `aad23fc4f4466d924ad672e0fa90ede2c33c7708`, and ADR-117 is `5620a3726fad8bacada3547ad364c745caf9082d`. Developer-local Backend Ruff/unittest/compileall, Desktop Flutter tests/analyzer and root diff-check are pending. T5 is not validation-accepted yet. See `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
