@@ -15,7 +15,7 @@
 
 **Execution discipline:** repository/context and contract audit precedes implementation; each task receives focused regression tests; final acceptance requires local validation evidence. After validated milestones, sync domain docs, validation log, changelog, project context and this root index. Do not expand Connector/Adapter catalog work unless the integration audit proves it necessary.
 
-**Current status:** T1 source implemented on `main`; developer-local Ruff, focused Backend tests, compileall and `git diff --check` are pending. T1 is not accepted yet. Contract: `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`. Compatibility and Desktop migration remain T2/T3.
+**Current status:** T1 Unified Model Inventory is accepted on `main` after developer-reported local PASS (Ruff, 89/89 focused Backend tests, compileall and `git diff --check`). T2 Install engine entry flow is implemented on `main` for source-aware Hugging Face/Ollama Downloaded Models → Runtime Discovery handoff; Backend/Desktop local validation is pending. T3 compatibility-backed Runtime Recommendation remains next. Contracts: `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`.
 
 ---
 
@@ -1692,3 +1692,10 @@ Source commits: API `b61cda518c55b36fbf09a9eb0273b27f40cf6f41`, active-binding g
 ## 2026-11-24 — Local AI Setup T1 accepted
 
 T1 — Unified Model Inventory Contract is accepted for the implemented source-aware Hugging Face/Ollama inventory contract and read-only aggregation endpoint. Developer-local validation after fast-forwarding `main` to `8ac5fa953` passed: Ruff clean, 89/89 focused/regression Backend tests, targeted compileall and `git diff --check`. See `docs/history/VALIDATION_LOG.md` for exact commands and evidence. This closes T1 only; T2–T7 and broader UMRMP runtime lifecycle/inference acceptance remain open. Re-inspect current `main` and relevant contracts before starting T2.
+
+
+## 2026-11-24 — T2 Install engine entry flow (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Runtime Discovery now resolves selected models through the canonical source-aware inventory rather than the legacy managed-GGUF-only list. Desktop carries source kind, canonical model ID, revision, artifact ID and task from Downloaded Models; Ollama inventory refresh is included. Backend distinguishes stale/ambiguous references, task mismatch and Ollama daemon unavailability. Unknown metadata remains unknown and read-only discovery remains separate from compatibility and install authorization.
+
+T2 source commits are on `main`. Developer-local Backend Ruff/unit/compileall and Desktop formatting/test/analyzer validation are pending; exact commands and scope are in `docs/history/VALIDATION_LOG.md`. T2 is not validation-accepted. T3 remains the next task.
