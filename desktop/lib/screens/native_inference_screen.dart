@@ -377,8 +377,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         );
         final discoveredTask = _runtimeDiscoveryModelContext?['task'];
         _runtimeHandoffTask = discoveredTask is String &&
-                RegExp(r'^[a-z][a-z0-9._-]{0,127}
+        _runtimeHandoffTask = discoveredTask is String &&
                 RegExp(r'^[a-z][a-z0-9._-]{0,127}$').hasMatch(discoveredTask)
+            ? discoveredTask
+            : null;
+        _runtimeDiscoverySourceStatus = Map<String, dynamic>.from(
+          result['source_status'] as Map,
+        );
+      });
     } catch (exception) {
       if (!mounted ||
           _runtimeHandoffModelId != modelId ||
