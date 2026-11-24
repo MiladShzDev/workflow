@@ -336,7 +336,9 @@ async def review_signed_runtime_extension_candidate(
                 raise RuntimeExtensionDescriptorTrustError(
                     "descriptor_payload_encoding_invalid"
                 )
-            signed = policy.verify(raw, item.signature.model_dump())
+            signed = await asyncio.to_thread(
+                policy.verify, raw, item.signature.model_dump()
+            )
             descriptor = signed.descriptor
             identity = (descriptor.runtime_id, descriptor.version)
             if descriptor.descriptor_id in descriptor_ids:
@@ -363,7 +365,8 @@ async def review_signed_runtime_extension_candidate(
             raise RuntimeExtensionDescriptorTrustError(
                 "root_descriptor_not_in_signed_set"
             )
-        plan = discovery.compile_plan(
+        plan = await asyncio.to_thread(
+            discovery.compile_plan,
             [item.descriptor for item in verified],
             runtime_id=root_descriptor.descriptor.runtime_id,
             version=root_descriptor.descriptor.version,
