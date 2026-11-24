@@ -379,3 +379,17 @@ After a verified model-package download, Desktop refreshes the managed inventory
 Inventory does not infer a runnable artifact from file size. Only a bounded-inspector-supported GGUF or Safetensors artifact is selected, with deterministic path ordering and package-root/size checks. Packages with unsupported or ambiguous contents remain visible but cannot enter Runtime installation review or inference.
 
 The only concrete managed inference adapter remains GGUF text generation through llama.cpp-cli. Local Backend/Flutter tests and full Download-to-Inference acceptance remain pending.
+
+
+## 2026-11-24 — T1 Unified Model Inventory Contract (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The additive canonical endpoint `GET /api/v1/native-inference/models/inventory` now aggregates:
+- Hugging Face-backed model packages already present in the managed model store, keyed by repository, immutable Hub revision and selected package artifact where applicable.
+- Models already present in the loopback Ollama daemon, keyed by exact model name/tag and by provider-reported SHA-256 digest only when that digest has valid syntax.
+- Legacy/local managed artifacts without Hub provenance, retained as `local_file` rather than relabeled as Hugging Face.
+
+The response separates source identity from storage ownership, exposes provider availability independently, and carries explicit inspection and lifecycle state. Ollama daemon unavailability does not hide managed inventory. Ollama family metadata is not promoted to model architecture; no task is inferred from model names/tags. The endpoint is read-only and never claims compatibility, installability, activation, generation or readiness.
+
+The previous `GET /models` and `GET /ollama/models` routes remain available. The T1 contract and schema are documented in `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`. Existing model handoff and Compatibility consumers have not yet migrated; that work belongs to T2/T3.
+
+**Validation:** developer-local Ruff, focused Backend unittest, compileall and `git diff --check` are pending on the current `main`. This is source implementation, not T1 acceptance.
