@@ -480,6 +480,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     setState(() {
       _checkingRuntimeCompatibility = true;
       _runtimeCompatibility = null;
+      _managedRuntimeInferenceError = null;
+      _managedRuntimeInferenceResponse = null;
       _runtimeDiscoveryResults = const [];
       _runtimeDiscoveryModelContext = null;
       _runtimeDiscoverySourceStatus = const {};
