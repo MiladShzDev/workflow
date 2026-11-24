@@ -1,3 +1,9 @@
+## 2026-11-24 — T5 Desktop native-only discovery regression correction (LOCAL REVALIDATION PENDING)
+
+The developer's focused Desktop run passed all 115 Native Inference service tests. The Discovery widget suite had two failures because tests still expected the obsolete “Install unavailable” literal, while the cards now render source-specific discovery-only explanations. The targeted analyzer output showed 82 info-level findings and no warning/error diagnostics; its exit code was not captured. The UI no longer emits stale Homebrew/package-manager wording for discovery records and explicitly states that catalog metadata does not authorize installation. Widget tests now assert the rendered discovery-only reasons and the absence of an Extension install action. Commits: UI `b05619909d0a3db58d67b91f8287868bf6f23296`; tests `9be3dbd3893f0862a81e8d59a320ae4ce5d99924`. Re-run both focused Flutter tests, targeted analyzer and root `git diff --check` on latest `main` before recording PASS.
+
+---
+
 ### Runtime catalog validation correction (2026-11-24)
 
 Developer ran the focused Backend suite: 19 tests passed; `compileall` passed. Ruff reported one TRY004 issue at `backend/agent/inference/runtime_discovery.py:43`; it was corrected to `TypeError` in commit `ddb8bd2087abab8ef81092ec7fc8c55ad6e9878a`. Post-fix local Ruff and regression validation remain pending.
