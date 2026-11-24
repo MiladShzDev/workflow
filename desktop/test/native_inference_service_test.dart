@@ -211,6 +211,53 @@ void main() {
       expect((result['model'] as Map)['architecture'], 'llama');
     });
 
+    test('checks compatibility using exact Hugging Face source identity', () async {
+      await _initializeLocalBackendAuthForTest();
+      final revision = 'b' * 40;
+      final client = MockClient((request) async {
+        expect(jsonDecode(request.body), {
+          'model_id': 'org/model',
+          'task': 'text_generation',
+          'source_kind': 'hugging_face',
+          'revision': revision,
+          'artifact_id': 'model.gguf',
+        });
+        return http.Response(jsonEncode({
+          'model_id': 'org/model',
+          'source_identity': {
+            'source_kind': 'hugging_face',
+            'revision': revision,
+            'artifact_id': 'model.gguf',
+          },
+          'model': {
+            'format': 'gguf',
+            'architecture': 'llama',
+            'task': 'text_generation',
+            'reason_code': 'MODEL_REQUIREMENTS_RESOLVED',
+            'requirements_complete': true,
+          },
+          'compatibility': 'compatible',
+          'recommendation_status': 'compatible',
+          'reason_code': 'COMPATIBLE_RUNTIME_CANDIDATES_FOUND',
+          'candidates': <dynamic>[],
+          'installable': false,
+          'inference_adapter_available': false,
+          'model_ready': false,
+          'readiness': 'runtime_compatible_not_installable',
+        }), 200);
+      });
+      final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
+        modelId: 'org/model',
+        task: 'text_generation',
+        sourceKind: 'hugging_face',
+        revision: revision,
+        artifactId: 'model.gguf',
+        client: client,
+      );
+      expect(result['recommendation_status'], 'compatible');
+      expect(result['installable'], isFalse);
+    });
+
     test('preserves hyphenated source task identifiers in compatibility requests', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
