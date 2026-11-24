@@ -86,6 +86,18 @@ class RuntimeSourceConnectorRegistry:
             raise RuntimeSourceRegistryError("runtime_source_connector_capacity")
         self._connectors[key] = connector
 
+    def allows_origin(self, source_kind: str, origin: str) -> bool:
+        """Check whether an app-owned connector explicitly admits this HTTPS origin."""
+        try:
+            normalized = self._origin(origin)
+        except RuntimeSourceRegistryError:
+            return False
+        return any(
+            kind == source_kind
+            and normalized in {self._origin(item) for item in connector.allowed_origins}
+            for (kind, _connector_id), connector in self._connectors.items()
+        )
+
     def discover(self, *, query: str = "", source_kinds: tuple[str, ...] | None = None,
                  limit_per_source: int = 20) -> tuple[DiscoveredRuntimeDescriptor, ...]:
         if (not isinstance(query, str) or len(query) > 128
