@@ -94,6 +94,28 @@ class RuntimeExtensionResolutionTests(unittest.TestCase):
         self.assertEqual(results[0].trust_state, "unverified")
         self.assertEqual(results[0].compatibility_state, "not_assessed")
 
+    def test_source_admission_honors_registered_repository_pin(self):
+        class PinnedConnector(Connector):
+            allowed_repositories = ("acme/runtime",)
+
+        registry = RuntimeSourceConnectorRegistry()
+        registry.register(PinnedConnector([]))
+        self.assertTrue(
+            registry.allows_source(
+                "github_release", "https://github.com", "acme/runtime"
+            )
+        )
+        self.assertFalse(
+            registry.allows_source(
+                "github_release", "https://github.com", "other/runtime"
+            )
+        )
+        self.assertFalse(
+            registry.allows_source(
+                "github_release", "https://example.com", "acme/runtime"
+            )
+        )
+
     def test_multiple_connectors_can_share_source_kind(self):
         registry = RuntimeSourceConnectorRegistry()
         registry.register(
