@@ -1,3 +1,15 @@
+## 2026-11-24 — T2 Desktop Native Inference service restoration (LOCAL VALIDATION PENDING)
+
+The Desktop service was reconstructed from the last inspected healthy historical baseline, commit `67fd1792452106a8abf9e1ab9c0177cb677a24f3`. The malformed version contained a truncated Runtime Extension consent method and repeated method declarations. The repair reapplies the T2 source-aware Runtime Discovery request contract (source kind, optional revision/artifact/task) and validates the returned source identity. Runtime Extension consent client methods used by the existing screen are retained.
+
+Two focused regressions were added for canonical task propagation and mismatched response source kind. The existing source-aware inventory, Ollama digest, Homebrew discovery and Extension consent tests remain in `desktop/test/native_inference_service_test.dart`.
+
+Source commits: `d69438cb4a16edd9b8ab4dc14bc7f1254b008646` and `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab`.
+
+Local Flutter test, analyzer, formatter and diff validation remain pending. T2 is not accepted until those checks pass.
+
+---
+
 
 ## Universal Runtime Discovery
 
