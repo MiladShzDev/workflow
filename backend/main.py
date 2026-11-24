@@ -155,6 +155,26 @@ app.state.runtime_consent_candidate_provider.register_runtime_capabilities(
 )
 
 
+def configure_runtime_extension_protocol_dispatch(*, extension_host):
+    """Compose Extension dispatch only when release-owned trust inputs are available.
+
+    No Extension trust root is bundled or fabricated by default. The release
+    composition layer must construct a verified Host from its dedicated trust
+    configuration and call this hook before lifespan startup.
+    """
+    from agent.inference.managed_storage import ManagedInferenceStorage
+    from agent.inference.runtime_extension_composition import (
+        configure_runtime_extension_dispatcher,
+    )
+
+    storage = ManagedInferenceStorage.from_environment()
+    return configure_runtime_extension_dispatcher(
+        app,
+        app_state_root=storage.app_state_root,
+        extension_host=extension_host,
+    )
+
+
 def configure_release_runtime_activation(
     *,
     target: PlatformTarget,

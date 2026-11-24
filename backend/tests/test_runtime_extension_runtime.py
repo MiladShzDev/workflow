@@ -6,10 +6,12 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from agent.inference.runtime_extension_composition import configure_runtime_extension_dispatcher
 from agent.inference.runtime_extension_host import (
     EXTENSION_ABI,
     RuntimeExtensionHost,
@@ -24,6 +26,58 @@ from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAd
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
+
+
+class RuntimeExtensionCompositionTests(unittest.TestCase):
+    def test_composition_registers_dispatcher_with_existing_adapter_registry(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            adapters = ManagedRuntimeInferenceAdapterRegistry()
+            app = SimpleNamespace(state=SimpleNamespace(
+                runtime_activation_lifecycle_started=False,
+                managed_runtime_inference_adapters=adapters,
+                runtime_extension_protocol_dispatcher=None,
+            ))
+            private_key = Ed25519PrivateKey.generate()
+            public_key = private_key.public_key().public_bytes(
+                encoding=serialization.Encoding.Raw,
+                format=serialization.PublicFormat.Raw,
+            )
+            encoded_key = base64.urlsafe_b64encode(public_key).decode().rstrip("=")
+            trust_store = RuntimeManifestTrustStore.from_mapping({
+                "schema_version": 1,
+                "trust_domain": "runtime-extension-test",
+                "keys": [{
+                    "key_id": "publisher-key",
+                    "algorithm": "Ed25519",
+                    "public_key": encoded_key,
+                }],
+                "revoked_key_ids": [],
+            })
+            host = RuntimeExtensionHost(trust_policy=RuntimeExtensionTrustPolicy(
+                trust_store=trust_store,
+                publisher_by_key_id={"publisher-key": "acme"},
+            ))
+            dispatcher = configure_runtime_extension_dispatcher(
+                app, app_state_root=Path(temporary), extension_host=host
+            )
+            self.assertIs(app.state.runtime_extension_protocol_dispatcher, dispatcher)
+            self.assertEqual(adapters.protocol_ids, ("extension",))
+            self.assertFalse((Path(temporary) / "runtime-extensions.json").exists())
+
+    def test_composition_is_forbidden_after_lifecycle_start(self):
+        app = SimpleNamespace(state=SimpleNamespace(
+            runtime_activation_lifecycle_started=True,
+            managed_runtime_inference_adapters=ManagedRuntimeInferenceAdapterRegistry(),
+            runtime_extension_protocol_dispatcher=None,
+        ))
+        with tempfile.TemporaryDirectory() as temporary:
+            host = object()
+            with self.assertRaisesRegex(
+                RuntimeError, "runtime_extension_composition_after_startup_forbidden"
+            ):
+                configure_runtime_extension_dispatcher(
+                    app, app_state_root=Path(temporary), extension_host=host
+                )
 
 
 class _Sandbox:
