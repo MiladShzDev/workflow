@@ -19,6 +19,9 @@ from agent.inference.runtime_bootstrap import build_runtime_registry
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
 from agent.inference.runtime_extension_discovery import RuntimeExtensionDiscoveryService
 from agent.inference.runtime_extension_release import RuntimeExtensionReleaseConfig
+from agent.inference.runtime_extension_official_sources import (
+    OfficialLlamaCppRuntimeExtensionConnector,
+)
 from agent.inference.runtime_extension_resolution import RuntimeSourceConnectorRegistry
 from agent.inference.runtime_inference_adapters import (
     GGUFManagedRuntimeInferenceAdapter,
@@ -184,6 +187,9 @@ app.state.runtime_extension_release_error = None
 app.state.runtime_extension_state_store_error = None
 # Source connectors are trusted-core dependencies; discovery starts empty and read-only.
 app.state.runtime_extension_source_connectors = RuntimeSourceConnectorRegistry()
+app.state.runtime_extension_source_connectors.register(
+    OfficialLlamaCppRuntimeExtensionConnector()
+)
 app.state.runtime_extension_discovery_service = RuntimeExtensionDiscoveryService(
     app.state.runtime_extension_source_connectors
 )
