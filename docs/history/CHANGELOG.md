@@ -1793,3 +1793,10 @@ The developer-reported Backend run passed Ruff and compileall but failed one of 
 Source commits: `ff78d533597a8ee2854227c7d8b65b21867ff890`, `34fc0fe2806e53473cdc7fd391f8e76262067801`, `4bdfa959a4e4d3fe077fafa041d13fe7c8750389`, `200d4652878ecbdca68c7f0048464675adc49b8e`, `f4e44d5332576b3966deb1d29fed5f54399621fa`, `d9e3da503671c38aa1793067b6201f46a01fd0fe`.
 
 Local Flutter tests/analyzer and `git diff --check` are pending. No T4 validation PASS is claimed.
+
+## 2026-11-24 — T5 Runtime Consent regression fixture correction
+
+- Corrected the Runtime Consent API test Storage fixture to instantiate the real `ManagedInferenceStorage` contract with all three roots, fixing the app bootstrap import test without changing production behavior.
+- Completed the source-scoped approval compatibility fixture with the signed Manifest sequence and digest required for exact installable Candidate binding; the approval-time candidate-removal regression remains intact.
+- Source commit: `5a38ebf6e2d4c702cc18c5a6c4bbb3d41ba9f283`.
+- Developer-local Backend revalidation is pending. No PASS is claimed; see `docs/history/VALIDATION_LOG.md`.
