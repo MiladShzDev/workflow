@@ -570,7 +570,8 @@ async def decide_runtime_candidate(
                     "revision": source["revision"],
                     "artifact_id": source["artifact_id"],
                 }
-                matching_candidate = any(
+                candidate_items = compatibility.get("candidates")
+                matching_candidate = isinstance(candidate_items, list) and any(
                     isinstance(item, dict)
                     and item.get("installable") is True
                     and item.get("inference_adapter_available") is True
@@ -579,8 +580,7 @@ async def decide_runtime_candidate(
                     and item.get("target") == list(session.review.identity.target)
                     and item.get("candidate_fingerprint")
                     == session.review.identity.candidate_fingerprint
-                    for item in compatibility.get("candidates", [])
-                    if isinstance(compatibility.get("candidates"), list)
+                    for item in candidate_items
                 )
                 if (
                     compatibility.get("source_identity") != expected_source_identity
