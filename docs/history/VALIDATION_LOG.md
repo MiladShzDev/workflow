@@ -21,7 +21,7 @@
 From `backend/`:
 ```bash
 ruff check api/native_inference.py tests/test_native_inference_api.py
-python -m unittest tests.test_native_inference_api tests.test_runtime_consent_provider tests.test_model_runtime_compatibility tests.test_runtime_discovery_api tests.test_model_inventory_api
+python -m unittest tests.test_native_inference_api tests.test_runtime_consent_provider tests.test_model_runtime_compatibility tests.test_runtime_discovery tests.test_runtime_discovery_api tests.test_model_inventory tests.test_model_inventory_api
 python -m compileall -q api/native_inference.py tests/test_native_inference_api.py
 ```
 
