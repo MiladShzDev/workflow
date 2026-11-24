@@ -1,3 +1,41 @@
+## 2026-11-24 — T5 source-aware exact signed Candidate binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** connect source-aware model compatibility to the exact current trust-verified UMRP v2 candidate review path.
+
+**Source changes committed on `main`:**
+- `backend/api/runtime_consent.py`: extend `POST /runtime-consent/review` with canonical source selector parameters; delegate source resolution/inspection/compatibility to the existing T3 API; intersect only `installable=true` and `inference_adapter_available=true` candidate identities with current signed-catalog review identities; echo the exact source identity.
+- `backend/tests/test_runtime_consent_api.py`: add Hugging Face exact-selector binding, rejection of compatible-but-non-installable candidates, and source-identity drift regressions.
+- `desktop/lib/services/native_inference_service.dart`: send source kind/revision/artifact ID/task, validate selector inputs and verify the echoed source identity before accepting candidate sessions.
+- `desktop/lib/screens/native_inference_screen.dart`: pass the exact Downloaded Models source selector and bind approval scope to source kind/model/revision/artifact/task; stale async results are discarded.
+- `desktop/test/native_inference_service_test.dart`: add exact source forwarding, response drift and invalid selector regressions.
+
+**Existing trust boundary reused:** current signed Manifest v2 loader/replay checkpoint, deterministic target/dependency-closure resolver, candidate fingerprint, signed review metadata/probe policy, server-owned 15-minute review session, fresh decision revalidation, one-time durable consent, install-operation manager and `RuntimeManifestV2Installer`. No client path, URL, digest, target or package metadata is accepted.
+
+**Fail-closed limits:** Ollama daemon-owned models do not become managed UMRP candidates. Homebrew remains system-managed, not UMRP. Runtime Extension discovery remains unverified/non-installable unless exact-byte publisher signatures and a separately trusted signed Manifest v2 closure are available; the current connector supplies no descriptor signature envelope and the Release descriptor trust config is empty.
+
+**Required developer-local validation:**
+
+From `backend/`:
+```bash
+ruff check api/runtime_consent.py tests/test_runtime_consent_api.py
+python -m unittest tests.test_runtime_consent_api tests.test_runtime_consent_provider tests.test_runtime_extension_umrmp_bridge tests.test_native_inference_api
+python -m compileall -q api/runtime_consent.py tests/test_runtime_consent_api.py
+```
+
+From `desktop/`:
+```bash
+flutter test test/native_inference_service_test.dart
+flutter test test/discovery_runtime_section_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart test/discovery_runtime_section_test.dart
+```
+
+From repository root:
+```bash
+git diff --check
+```
+
+Formatting is not an acceptance gate for this batch. No local test/analyzer PASS is claimed. T5 remains **SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING**; no real signed Release candidate is available from the current empty acquisition/trust configuration.
+
 ## 2026-11-24 — T4 Unified Discovery Desktop focused validation PASS
 
 **Validated source:** `44a77db7b6783ed914f5f6caced080b5f3c38064` (the source commit containing the Discovery heading/UMRMP wording follow-up).
