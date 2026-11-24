@@ -49,6 +49,37 @@ class RuntimeExtensionDiscoveryService:
         except (OSError, RuntimeError, TypeError, ValueError):
             return None
 
+    def _host_inventory(self):
+        profile = self._profiler_factory().profile_system(
+            storage_path=self._storage_probe_path()
+        )
+        try:
+            target = PlatformCapabilityDetector.detect_profile(
+                profile, metal_supported=self._metal_probe()
+            )
+            abi, accelerator = target.abi, target.backend
+        except ValueError:
+            # Keep measured OS/CPU facts, but do not invent an ABI/backend
+            # for a platform that the managed package target contract lacks.
+            abi, accelerator = None, None
+        return build_host_capability_inventory(
+            profile, abi=abi, accelerator=accelerator
+        )
+
+    def compile_plan(self, descriptors, *, runtime_id: str, version: str):
+        """Compile a signed descriptor set against the same measured host facts."""
+        try:
+            return compile_runtime_install_plan(
+                descriptors,
+                runtime_id=runtime_id,
+                version=version,
+                host=self._host_inventory(),
+            )
+        except (OSError, RuntimeError, TypeError, ValueError) as exc:
+            raise RuntimeExtensionDiscoveryError(
+                "runtime_extension_plan_unavailable"
+            ) from exc
+
     def discover(
         self,
         *,
@@ -57,21 +88,7 @@ class RuntimeExtensionDiscoveryService:
         limit_per_source: int = 20,
     ) -> dict[str, object]:
         try:
-            profile = self._profiler_factory().profile_system(
-                storage_path=self._storage_probe_path()
-            )
-            try:
-                target = PlatformCapabilityDetector.detect_profile(
-                    profile, metal_supported=self._metal_probe()
-                )
-                abi, accelerator = target.abi, target.backend
-            except ValueError:
-                # Keep measured OS/CPU facts, but do not invent an ABI/backend
-                # for a platform that the managed package target contract lacks.
-                abi, accelerator = None, None
-            host = build_host_capability_inventory(
-                profile, abi=abi, accelerator=accelerator
-            )
+            host = self._host_inventory()
             discovered = self._connectors.discover(
                 query=query,
                 source_kinds=source_kinds,
