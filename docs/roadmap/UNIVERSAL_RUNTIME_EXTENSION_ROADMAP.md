@@ -255,3 +255,7 @@ Changed files are listed in `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`. Focused loc
 ## 2026-11-24 — T6 validation follow-up
 
 The first developer-local focused Backend run reported 130 passed, 2 failed and 42 passing subtests, with one Ruff import-order finding. Corrective source changes defer Wasmtime sandbox import until Extension host composition, make the Ollama dispatch-cancellation fixture resilient to lifecycle reads, and sort imports. Local rerun is pending; this does not change T6 acceptance status. T6 remains OPEN until focused Backend/Desktop validation and the genuine signed-candidate installation/activation/recovery/model-inference smoke evidence are complete.
+
+## 2026-11-24 — T6 Backend validation milestone
+
+Developer-local focused Backend validation is PASS: 132 pytest tests, 42 subtests, Ruff, compileall and git diff --check all passed. Desktop validation is the next pending gate. T6 remains operationally OPEN until genuine signed-candidate installation, activation/probes, restart recovery and real managed-adapter model inference are demonstrated.
