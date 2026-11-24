@@ -7,12 +7,12 @@ from agent.inference.runtime_extension_contract import (
     parse_runtime_extension_descriptor,
 )
 from agent.inference.runtime_extension_resolution import (
-    build_host_capability_inventory,
     HostCapability,
     HostCapabilityInventory,
     RuntimePlanError,
     RuntimeSourceConnectorRegistry,
     RuntimeSourceRegistryError,
+    build_host_capability_inventory,
     compile_runtime_install_plan,
 )
 
