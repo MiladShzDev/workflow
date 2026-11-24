@@ -1,5 +1,10 @@
 
 
+### Universal Runtime Discovery Ruff import-order follow-up (2026-11-24)
+
+Developer-reported focused Backend tests passed 10/10. Ruff continued to report two I001 import-order findings after the first attempted fix; the exact ordering has now been corrected (standard-library `import` statements before `from` statements). Final Ruff recheck is pending.
+
+
 ### Universal Runtime Discovery lint correction (2026-11-24)
 
 Developer reported focused Backend tests passed 10/10 and compileall completed without diagnostics. Ruff initially failed with two I001 findings and one SIM117 finding. The three exact findings have been corrected in source; re-run focused tests and Ruff after pulling the correction. Final lint PASS is pending. No Desktop validation or Runtime installation acceptance is claimed.

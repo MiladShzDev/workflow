@@ -1,3 +1,10 @@
+## 2026-11-24 — Universal Runtime Discovery import-order recheck (FAIL; correction committed)
+
+Developer reran the focused Backend tests after the prior Ruff correction:
+- Runtime Discovery + API tests: **10/10 PASS**.
+- Ruff still reported two I001 import-order violations in `runtime_discovery.py` and `api/runtime_discovery.py`. The previous correction did not follow Ruff/isort ordering for straight imports before `from` imports.
+- Both import blocks have now been reordered according to the reported rule. Final Ruff recheck is pending.
+
 ## 2026-11-24 — Universal Runtime Discovery focused Backend validation (PARTIAL PASS; Ruff FAIL)
 
 Developer-reported command results:
