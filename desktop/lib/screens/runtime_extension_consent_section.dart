@@ -56,14 +56,11 @@ class _RuntimeExtensionConsentSectionState
   }
 
   Future<void> _choosePackage() async {
-    final result = await FilePicker.platform.pickFiles(
+    final selected = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['zip'],
-      allowMultiple: false,
-      withData: false,
     );
-    if (!mounted || result == null || result.files.length != 1) return;
-    final selected = result.files.single;
+    if (!mounted || selected == null) return;
     final path = selected.path;
     if (path == null || path.isEmpty) {
       setState(() => _error = 'The selected package path is unavailable.');
