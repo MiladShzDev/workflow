@@ -9,7 +9,26 @@ from agent.inference.runtime_discovery import RuntimeDiscoveryService
 
 class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_empty_query_returns_only_exact_official_upstream_repositories(self):
-        service = RuntimeDiscoveryService()
+        async def handler(request: httpx.Request):
+            if request.url.host == "formulae.brew.sh":
+                formula = request.url.path.rsplit("/", 1)[-1].removesuffix(".json")
+                return httpx.Response(200, json={
+                    "name": formula,
+                    "tap": "homebrew/core",
+                    "versions": {"stable": "1.2.3"},
+                    "desc": f"{formula} inference runtime",
+                    "homepage": "https://example.test",
+                    "license": "MIT",
+                    "dependencies": [],
+                    "executables": [formula],
+                    "deprecated": False,
+                    "disabled": False,
+                })
+            raise AssertionError(f"Unexpected source: {request.url}")
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        self.addAsyncCleanup(client.aclose)
+        service = RuntimeDiscoveryService(client=client)
         result = await service.search()
         self.assertGreaterEqual(len(result.results), 8)
         self.assertTrue(all(item["source_verified"] for item in result.results))
@@ -79,6 +98,37 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
             "html_url": "https://evil.example/bad/repo",
         })
         self.assertIsNone(result)
+
+
+    async def test_homebrew_formula_results_include_live_version_but_are_not_installable(self):
+        async def handler(request: httpx.Request):
+            formula = request.url.path.rsplit("/", 1)[-1].removesuffix(".json")
+            return httpx.Response(200, json={
+                "name": formula,
+                "tap": "homebrew/core",
+                "versions": {"stable": "9.8.7"},
+                "desc": "Official inference runtime",
+                "homepage": "https://runtime.example",
+                "license": "MIT",
+                "dependencies": ["dep-a"],
+                "executables": ["runtime-cli"],
+                "deprecated": False,
+                "disabled": False,
+            })
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        self.addAsyncCleanup(client.aclose)
+        result = await RuntimeDiscoveryService(client=client).search("ollama")
+        ollama = next(item for item in result.results if item["runtime_id"] == "homebrew:ollama")
+        self.assertEqual(ollama["version"], "9.8.7")
+        self.assertEqual(ollama["source"], "homebrew")
+        self.assertTrue(ollama["source_verified"])
+        self.assertFalse(ollama["installable"])
+        self.assertEqual(
+            ollama["installability_reason_code"],
+            "HOMEBREW_INSTALL_ADAPTER_NOT_REGISTERED",
+        )
+
 
 
 if __name__ == "__main__":

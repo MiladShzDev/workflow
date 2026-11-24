@@ -5,6 +5,7 @@ discovering a repository never authorizes download, installation or execution.
 """
 from __future__ import annotations
 
+import asyncio
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -98,6 +99,29 @@ _OFFICIAL_PROJECTS = (
 )
 _OFFICIAL_BY_REPOSITORY = {
     item["repository"].casefold(): item for item in _OFFICIAL_PROJECTS
+}
+
+_HOMEBREW_RUNTIME_FORMULAE = {
+    "llama.cpp": {
+        "name": "llama.cpp",
+        "formats": ["gguf"],
+        "tasks": ["text_generation"],
+    },
+    "ollama": {
+        "name": "Ollama",
+        "formats": ["ollama"],
+        "tasks": ["text_generation", "vision", "embeddings"],
+    },
+    "whisper-cpp": {
+        "name": "whisper.cpp",
+        "formats": ["whisper"],
+        "tasks": ["automatic_speech_recognition"],
+    },
+    "openvino": {
+        "name": "OpenVINO",
+        "formats": ["onnx", "openvino"],
+        "tasks": [],
+    },
 }
 
 
@@ -204,6 +228,74 @@ class RuntimeDiscoveryService:
             "archived": item.get("archived") is True,
         }
 
+    async def _search_homebrew(
+        self,
+        client: httpx.AsyncClient,
+        query: str,
+    ) -> tuple[list[dict[str, Any]], str]:
+        targets = [
+            (formula, metadata)
+            for formula, metadata in _HOMEBREW_RUNTIME_FORMULAE.items()
+            if not query
+            or query.casefold() in " ".join(
+                (formula, metadata["name"], *metadata["formats"], *metadata["tasks"])
+            ).casefold()
+        ]
+
+        async def fetch_formula(formula: str, metadata: dict[str, Any]):
+            try:
+                response = await client.get(
+                    f"https://formulae.brew.sh/api/formula/{formula}.json"
+                )
+                if response.status_code != 200 or len(response.content) > 1_000_000:
+                    return None
+                payload = response.json()
+                if (
+                    not isinstance(payload, dict)
+                    or payload.get("name") != formula
+                    or payload.get("tap") != "homebrew/core"
+                    or payload.get("deprecated") is True
+                    or payload.get("disabled") is True
+                ):
+                    return None
+                versions = payload.get("versions")
+                version = versions.get("stable") if isinstance(versions, dict) else None
+                if not isinstance(version, str) or not version:
+                    return None
+                homepage = payload.get("homepage")
+                return {
+                    "runtime_id": f"homebrew:{formula}",
+                    "name": metadata["name"],
+                    "vendor": "Homebrew core",
+                    "description": payload.get("desc") if isinstance(payload.get("desc"), str) else "",
+                    "source": "homebrew",
+                    "source_label": "Homebrew core formula",
+                    "source_url": f"https://formulae.brew.sh/formula/{formula}",
+                    "repository": None,
+                    "homepage": homepage if isinstance(homepage, str) else None,
+                    "source_verified": True,
+                    "verification_basis": "homebrew_core_formula_api",
+                    "formats": list(metadata["formats"]),
+                    "tasks": list(metadata["tasks"]),
+                    "version": version,
+                    "license": payload.get("license") if isinstance(payload.get("license"), str) else None,
+                    "dependencies": payload.get("dependencies", []) if isinstance(payload.get("dependencies"), list) else [],
+                    "executables": payload.get("executables", []) if isinstance(payload.get("executables"), list) else [],
+                    "installable": False,
+                    "installability_reason_code": "HOMEBREW_INSTALL_ADAPTER_NOT_REGISTERED",
+                    "compatibility": "not_assessed",
+                    "archived": False,
+                }
+            except (httpx.HTTPError, ValueError):
+                return None
+
+        fetched = await asyncio.gather(
+            *(fetch_formula(formula, metadata) for formula, metadata in targets)
+        )
+        results = [item for item in fetched if item is not None]
+        status = "available" if results or not targets else "unavailable"
+        return results, status
+
     async def search(self, query: str = "", *, limit: int = 12) -> RuntimeDiscoveryResult:
         normalized = self._validate_query(query, limit)
         results: dict[str, dict[str, Any]] = {}
@@ -211,57 +303,70 @@ class RuntimeDiscoveryService:
         for project in _OFFICIAL_PROJECTS:
             result = self._official_result(project)
             searchable = " ".join(
-                (project["repository"], project["name"], project["vendor"], project["description"])
+                (
+                    project["repository"],
+                    project["name"],
+                    project["vendor"],
+                    project["description"],
+                    *project["formats"],
+                    *project["tasks"],
+                )
             ).casefold()
             if not needle or needle in searchable:
                 results[result["runtime_id"]] = result
 
-        source_status = {"github_official_projects": "available"}
-        if normalized:
-            owns_client = self._client is None
-            client = self._client or httpx.AsyncClient(
-                timeout=httpx.Timeout(self._timeout),
-                headers={
-                    "Accept": "application/vnd.github+json",
-                    "X-GitHub-Api-Version": "2022-11-28",
-                    "User-Agent": "MYAGENT-Runtime-Discovery",
-                },
-                follow_redirects=False,
-            )
-            try:
-                response = await client.get(
-                    f"{_GITHUB_API}/search/repositories",
-                    params={
-                        "q": f"{normalized} fork:false archived:false",
-                        "sort": "stars",
-                        "order": "desc",
-                        "per_page": limit,
-                    },
-                )
-                if response.status_code == 403 and response.headers.get("X-RateLimit-Remaining") == "0":
-                    source_status["github_public_search"] = "rate_limited"
-                elif response.status_code != 200:
-                    source_status["github_public_search"] = f"http_{response.status_code}"
-                else:
-                    payload = response.json()
-                    items = payload.get("items") if isinstance(payload, dict) else None
-                    if not isinstance(items, list):
-                        source_status["github_public_search"] = "invalid_response"
+        owns_client = self._client is None
+        client = self._client or httpx.AsyncClient(
+            timeout=httpx.Timeout(self._timeout),
+            headers={
+                "Accept": "application/vnd.github+json, application/json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "MYAGENT-Runtime-Discovery",
+            },
+            follow_redirects=False,
+        )
+        source_status: dict[str, str] = {"github_official_projects": "available"}
+        try:
+            homebrew_results, homebrew_status = await self._search_homebrew(client, needle)
+            source_status["homebrew_formulae"] = homebrew_status
+            for item in homebrew_results:
+                results[item["runtime_id"]] = item
+
+            if normalized:
+                try:
+                    response = await client.get(
+                        f"{_GITHUB_API}/search/repositories",
+                        params={
+                            "q": f"{normalized} fork:false archived:false",
+                            "sort": "stars",
+                            "order": "desc",
+                            "per_page": limit,
+                        },
+                    )
+                    if response.status_code == 403 and response.headers.get("X-RateLimit-Remaining") == "0":
+                        source_status["github_public_search"] = "rate_limited"
+                    elif response.status_code != 200:
+                        source_status["github_public_search"] = f"http_{response.status_code}"
                     else:
-                        for item in items[:limit]:
-                            if not isinstance(item, dict):
-                                continue
-                            result = self._community_result(item)
-                            if result is not None:
-                                results[result["runtime_id"]] = result
-                        source_status["github_public_search"] = "available"
-            except (httpx.HTTPError, ValueError):
-                source_status["github_public_search"] = "unavailable"
-            finally:
-                if owns_client:
-                    await client.aclose()
-        else:
-            source_status["github_public_search"] = "not_requested"
+                        payload = response.json()
+                        items = payload.get("items") if isinstance(payload, dict) else None
+                        if not isinstance(items, list):
+                            source_status["github_public_search"] = "invalid_response"
+                        else:
+                            for item in items[:limit]:
+                                if not isinstance(item, dict):
+                                    continue
+                                result = self._community_result(item)
+                                if result is not None:
+                                    results[result["runtime_id"]] = result
+                            source_status["github_public_search"] = "available"
+                except (httpx.HTTPError, ValueError):
+                    source_status["github_public_search"] = "unavailable"
+            else:
+                source_status["github_public_search"] = "not_requested"
+        finally:
+            if owns_client:
+                await client.aclose()
 
         ordered = sorted(
             results.values(),
