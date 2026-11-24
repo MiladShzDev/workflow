@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 
 from agent.inference.runtime_extension_host import (
@@ -23,6 +23,10 @@ from agent.inference.runtime_extension_package import (
 from agent.inference.runtime_extension_runtime import (
     RuntimeExtensionStateError,
     RuntimeExtensionStateStore,
+)
+from agent.inference.runtime_extension_discovery import (
+    RuntimeExtensionDiscoveryError,
+    RuntimeExtensionDiscoveryService,
 )
 from api.local_client_auth import require_local_desktop_client
 
@@ -152,6 +156,34 @@ async def _read_bounded_body(request: Request) -> bytes:
     if not chunks:
         raise HTTPException(status_code=422, detail={"code": "EXTENSION_PACKAGE_REQUIRED"})
     return bytes(chunks)
+
+
+@router.get("/discovery")
+async def discover_runtime_extensions(
+    request: Request,
+    q: str = Query(default="", max_length=128),
+    source_kind: list[str] | None = Query(default=None, max_length=32),
+    limit_per_source: int = Query(default=20, ge=1, le=50),
+):
+    """Discover descriptors and resolve requirements against measured local host facts."""
+    service = getattr(request.app.state, "runtime_extension_discovery_service", None)
+    if not isinstance(service, RuntimeExtensionDiscoveryService):
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "RUNTIME_EXTENSION_DISCOVERY_UNAVAILABLE"},
+        )
+    try:
+        return await asyncio.to_thread(
+            service.discover,
+            query=q,
+            source_kinds=tuple(source_kind) if source_kind is not None else None,
+            limit_per_source=limit_per_source,
+        )
+    except RuntimeExtensionDiscoveryError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": str(exc).upper()},
+        ) from exc
 
 
 @router.get("/consent/status")
