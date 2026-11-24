@@ -548,14 +548,29 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (_reviewingRuntimeCandidates) return;
     final modelId = _runtimeHandoffModelId;
     final task = _runtimeHandoffTask;
-    if (modelId == null || task == null) {
-      setState(() => _runtimeConsentError = 'Select a downloaded model and its task before reviewing installable Runtime candidates.');
+    final sourceKind = _runtimeHandoffSourceKind;
+    final sourceModelId = _runtimeHandoffSourceModelId;
+    final revision = _runtimeHandoffRevision;
+    final artifactId = _runtimeHandoffArtifactId;
+    final reviewModelId = sourceKind == null ? modelId : sourceModelId;
+    if (reviewModelId == null ||
+        reviewModelId.trim().isEmpty ||
+        (sourceKind == null && task == null)) {
+      setState(() => _runtimeConsentError =
+          'Select a downloaded model with an exact source identity before reviewing installable Runtime candidates.');
       return;
     }
     if (_runtimeCompatibility?['installable'] != true) {
       await _checkRuntimeCompatibility();
       if (!mounted || _runtimeCompatibility?['installable'] != true) return;
     }
+    final reviewScope = [
+      sourceKind ?? 'legacy',
+      reviewModelId,
+      revision ?? '',
+      artifactId ?? '',
+      task ?? '',
+    ].join('|');
     setState(() {
       _reviewingRuntimeCandidates = true;
       _runtimeConsentError = null;
@@ -566,22 +581,29 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     });
     try {
       final candidates = await NativeInferenceService.reviewRuntimeCandidates(
-        modelId: modelId,
+        modelId: reviewModelId,
         task: task,
+        sourceKind: sourceKind,
+        revision: revision,
+        artifactId: artifactId,
       );
       if (!mounted ||
           _runtimeHandoffModelId != modelId ||
           _runtimeHandoffTask != task ||
+          _runtimeHandoffSourceModelId != sourceModelId ||
+          _runtimeHandoffSourceKind != sourceKind ||
+          _runtimeHandoffRevision != revision ||
+          _runtimeHandoffArtifactId != artifactId ||
           _runtimeCompatibility?['installable'] != true) {
         return;
       }
       setState(() {
-        _runtimeConsentReviewModelId = modelId;
+        _runtimeConsentReviewModelId = reviewScope;
         _runtimeConsentReviewTask = task;
         _runtimeConsentCandidates = candidates;
         _runtimeConsentMessage = candidates.isEmpty
-            ? 'No trusted runtime candidates are currently available.'
-            : 'Review the exact signed candidate. Approval starts a tracked download/install operation; activation remains a separate step.';
+            ? 'No exact trusted, installable Runtime candidate is available for this model source.'
+            : 'The exact signed candidate, immutable artifact and dependency closure are bound. Explicit approval is still required before installation.';
       });
     } catch (exception) {
       if (!mounted) return;
@@ -590,16 +612,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) setState(() => _reviewingRuntimeCandidates = false);
     }
   }
-
   Future<void> _decideRuntimeCandidate(
     Map<String, dynamic> candidate,
     String action,
   ) async {
     final reviewId = candidate['review_id'];
     if (reviewId is! String || _runtimeConsentPending.contains(reviewId)) return;
+    final currentReviewScope = [
+      _runtimeHandoffSourceKind ?? 'legacy',
+      (_runtimeHandoffSourceKind == null
+              ? _runtimeHandoffModelId
+              : _runtimeHandoffSourceModelId) ??
+          '',
+      _runtimeHandoffRevision ?? '',
+      _runtimeHandoffArtifactId ?? '',
+      _runtimeHandoffTask ?? '',
+    ].join('|');
     if (action == 'approve' &&
         (candidate['installable'] != true ||
-            _runtimeConsentReviewModelId != _runtimeHandoffModelId ||
+            _runtimeConsentReviewModelId != currentReviewScope ||
             _runtimeConsentReviewTask != _runtimeHandoffTask ||
             _runtimeCompatibility?['installable'] != true)) {
       return;
