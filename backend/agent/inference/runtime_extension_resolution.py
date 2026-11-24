@@ -89,7 +89,8 @@ class RuntimeSourceConnectorRegistry:
             selected = tuple(sorted(self._connectors))
         else:
             if (not isinstance(source_kinds, tuple) or len(source_kinds) > self._maximum
-                    or any(kind not in self._connectors for kind in source_kinds)
+                    or any(not isinstance(kind, str) or kind not in self._connectors
+                           for kind in source_kinds)
                     or len(set(source_kinds)) != len(source_kinds)):
                 raise RuntimeSourceRegistryError("runtime_source_selection_invalid")
             selected = tuple(sorted(source_kinds))
@@ -171,23 +172,28 @@ def _constraint_matches(actual: str | int | float | bool, constraint: str) -> bo
             return False
         operator, expected_text = match.group(1) or "==", match.group(2)
         if isinstance(actual, bool):
-            if expected_text not in ("true", "false"):
+            if operator not in ("=", "==", "!=") or expected_text not in ("true", "false"):
                 return False
             left, right = actual, expected_text == "true"
         elif isinstance(actual, (int, float)):
             try:
                 left, right = Decimal(str(actual)), Decimal(expected_text)
-            except InvalidOperation:
+                if not left.is_finite() or not right.is_finite():
+                    return False
+                matched = {
+                    "==": left == right, "=": left == right, "!=": left != right,
+                    ">=": left >= right, "<=": left <= right, ">": left > right, "<": left < right,
+                }[operator]
+            except (InvalidOperation, TypeError):
                 return False
+            if not matched:
+                return False
+            continue
         else:
+            if operator not in ("=", "==", "!="):
+                return False
             left, right = str(actual), expected_text
-        try:
-            matched = {
-                "==": left == right, "=": left == right, "!=": left != right,
-                ">=": left >= right, "<=": left <= right, ">": left > right, "<": left < right,
-            }[operator]
-        except TypeError:
-            return False
+        matched = left != right if operator == "!=" else left == right
         if not matched:
             return False
     return True

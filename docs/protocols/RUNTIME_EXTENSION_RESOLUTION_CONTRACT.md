@@ -13,7 +13,7 @@
 
 - Host capability inventory is supplied by a trusted host-inventory provider. Numeric values must use consistent units.
 - Target selection requires exact OS and architecture and, when declared, exact ABI and accelerator.
-- Requirements support exact and numeric comparison operators (=, ==, !=, >, >=, <, <=), joined by commas. Unsupported or incomparable constraints fail closed.
+- String and boolean requirements support equality/inequality only. Numeric host values support exact and numeric comparison operators (=, ==, !=, >, >=, <, <=), joined by commas; non-finite or incomparable values fail closed.
 - Required dependencies resolve by exact Runtime ID and version. Optional missing dependencies become warnings. Cycles, missing required nodes, ambiguous identities and unsupported targets fail closed.
 - Plans are deterministic and dependency-first. Installable means only that descriptor requirements and declared dependency closure resolve against the supplied inventory. It does not mean trusted, artifact-verified, consented, installed, activated or ready.
 

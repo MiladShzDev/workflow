@@ -122,6 +122,29 @@ class RuntimeExtensionResolutionTests(unittest.TestCase):
                 runtime_id="acme-runtime", version="1.2.3", host=self.host,
             )
 
+
+    def test_string_requirements_do_not_use_lexical_version_ordering(self):
+        raw = payload()
+        raw["requirements"] = [{"requirement_id": "driver", "kind": "gpu_driver",
+                                "name": "driver_version", "constraint": ">=550",
+                                "required": True}]
+        host = HostCapabilityInventory("linux", "x86_64", "gnu", None,
+                                       (HostCapability("gpu_driver", "driver_version", "550.80"),))
+        plan = compile_runtime_install_plan(
+            [parse_runtime_extension_descriptor(json.dumps(raw))],
+            runtime_id="acme-runtime", version="1.2.3", host=host,
+        )
+        self.assertFalse(plan.installable)
+
+    def test_non_finite_numeric_constraint_fails_closed(self):
+        raw = payload()
+        raw["requirements"][0]["constraint"] = ">=NaN"
+        plan = compile_runtime_install_plan(
+            [parse_runtime_extension_descriptor(json.dumps(raw))],
+            runtime_id="acme-runtime", version="1.2.3", host=self.host,
+        )
+        self.assertFalse(plan.installable)
+
     def test_target_mismatch_fails_closed(self):
         host = HostCapabilityInventory("darwin", "arm64", "macos-arm64", "metal")
         with self.assertRaisesRegex(RuntimePlanError, "runtime_target_not_supported"):
