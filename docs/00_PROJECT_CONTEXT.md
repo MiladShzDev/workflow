@@ -7150,3 +7150,8 @@ Developer-reported local validation on corrective commit `5fb1bc04f8cbc4d77da3c8
 Added a Wasmtime-backed sandbox adapter using pinned `wasmtime==51.0.0`. It links no host imports and configures no WASI, creates a fresh Store/Instance per invocation, enforces memory/table/instance limits, fuel and epoch-based interruption, and validates the Extension ABI v1 input/output memory ranges. Real-WASM integration tests cover signed-host dispatch, success, forbidden imports, ABI failures, output bounds and fuel exhaustion.
 
 This source implementation is not locally validated yet. The boundary is Wasmtime/WASM isolation, not a separate OS process; native runtime vulnerabilities remain in the Backend process threat model. Durable consent-backed grants/revocations, runtime-registry dispatch and Batch 4 Manifest v2 mapping remain open.
+
+
+## 2026-11-24 — Wasmtime Runtime Extension sandbox focused validation PASS
+
+Developer-reported local validation from `backend/` on source commit `d865afbdb89a5129163bea2abf2727b801619acb`: pinned Wasmtime 51.0.0 installed successfully; targeted Ruff passed; combined Extension Host and Wasmtime sandbox tests passed **29/29**; targeted compileall completed without diagnostics. The epoch-timeout test now deterministically triggers the watchdog. This validates only the focused Backend sandbox/host source slice. The sandbox is not separate OS-process isolation. Durable consent-backed grants/revocations, runtime-registry/protocol dispatch, Batch 4 Manifest v2 mapping, managed installation/activation, readiness and end-to-end inference remain open.

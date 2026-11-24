@@ -131,3 +131,10 @@ Files added:
 - Added real-WASM integration tests for signed-host dispatch, successful execution, forbidden WASI import, invalid ABI, output bounds and fuel exhaustion.
 - Added the pinned `wasmtime==51.0.0` dependency.
 - Local Ruff, focused unit tests and compileall are pending. This source slice does not close durable consent/revocation, runtime-registry dispatch, separate OS-process isolation or Batch 4 Manifest v2 mapping.
+
+
+## 2026-11-24 — Batch 3 Wasmtime sandbox focused validation update
+
+- Concrete Wasmtime sandbox source is now locally validated: targeted Ruff PASS; combined Extension Host and Wasmtime sandbox tests **29/29 PASS**; targeted compileall completed without diagnostics; pinned Wasmtime 51.0.0 installation succeeded (developer-reported).
+- The epoch watchdog regression test explicitly triggers the watchdog to avoid nondeterministic competition with fuel exhaustion.
+- The validation closes the focused sandbox/host source gate only. Batch 3 remains OPEN pending durable consent-backed grants/revocations and runtime-registry/protocol dispatch integration. The sandbox provides WASM capability isolation inside the Backend process, not separate OS-process/kernel isolation. Batch 4 signed Manifest v2 mapping and managed lifecycle remain separate.

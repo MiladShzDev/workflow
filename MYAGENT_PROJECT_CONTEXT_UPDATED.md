@@ -1561,3 +1561,8 @@ Implemented the next Batch 3 source slice:
 Changed files: `backend/agent/inference/runtime_wasmtime_sandbox.py`, `backend/tests/test_runtime_wasmtime_sandbox.py`, `backend/requirements.txt`, and the Runtime Extension contract/ADR/roadmap/changelogs/context.
 
 **Local validation pending:** run targeted Ruff, both sandbox/host unittest modules, and compileall from `backend/`. Do not record PASS until the developer supplies local output. This does not establish OS-process isolation, durable consent/revocation, runtime-registry dispatch, or Batch 4 Manifest v2 integration.
+
+
+## 2026-11-24 — Wasmtime Runtime Extension sandbox focused validation PASS
+
+Developer-reported local validation after `git pull --ff-only origin main` to `d865afbdb89a5129163bea2abf2727b801619acb`: Wasmtime 51.0.0 installation succeeded; targeted Ruff returned `All checks passed!`; combined Extension Host and Wasmtime sandbox unit tests passed **29/29**; targeted compileall completed without diagnostics. The epoch watchdog test deterministically verifies timeout mapping. This is focused Backend validation only; it does not establish separate OS-process isolation, durable consent/revocation, runtime-registry dispatch, Manifest v2 integration, managed lifecycle or end-to-end inference.

@@ -2371,3 +2371,15 @@ Developer-reported local validation from `backend/` on corrective source commit 
 - `python -m compileall agent/inference/runtime_extension_host.py agent/inference/runtime_openai_protocol.py` — completed without diagnostics; terminal returned to the prompt.
 
 This closes the focused source lint, unit-test and compilation validation for the Extension Host and OpenAI-compatible protocol adapter files listed above. It does **not** establish a concrete WASM sandbox, enforceable runtime isolation, durable consent-backed grants/revocations, runtime-registry dispatch integration, real sandbox integration tests, Batch 4 Manifest v2 mapping, managed installation/activation, readiness or end-to-end inference. Batch 3 remains **OPEN** pending those acceptance gates.
+
+
+## 2026-11-24 — Runtime Extension Wasmtime sandbox focused validation PASS
+
+Developer-reported local validation from `backend/` after fast-forwarding to source commit `d865afbdb89a5129163bea2abf2727b801619acb`:
+
+- `ruff check agent/inference/runtime_extension_host.py agent/inference/runtime_wasmtime_sandbox.py agent/inference/runtime_openai_protocol.py tests/test_runtime_extension_host.py tests/test_runtime_wasmtime_sandbox.py` — **PASS**, output: `All checks passed!`.
+- `python -m unittest tests.test_runtime_extension_host tests.test_runtime_wasmtime_sandbox` — **PASS**, **29/29 tests**, `OK`.
+- `python -m compileall agent/inference/runtime_extension_host.py agent/inference/runtime_wasmtime_sandbox.py agent/inference/runtime_openai_protocol.py` — completed without diagnostics; terminal returned normally.
+- Developer also confirmed installation of pinned `wasmtime==51.0.0` succeeded.
+
+The timeout regression test was made deterministic in commit `d865afbdb89a5129163bea2abf2727b801619acb`: it explicitly triggers the epoch watchdog instead of relying on a one-second scheduling race against fuel exhaustion. This focused result validates the listed Backend lint, tests and compilation only. It does not establish separate OS-process/kernel isolation, durable consent-backed grants/revocations, runtime-registry/protocol dispatch integration, Manifest v2 mapping, managed installation/activation, readiness or end-to-end inference. Batch 3 remains **OPEN** for those remaining acceptance gates.

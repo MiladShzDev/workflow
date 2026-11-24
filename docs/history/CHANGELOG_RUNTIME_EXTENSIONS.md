@@ -60,3 +60,13 @@
 - Defined and validated Extension ABI v1; input/output pointer ranges and output size are checked.
 - Added real-WASM integration tests, including signed Extension Host dispatch, forbidden WASI imports and fuel exhaustion.
 - Local validation is pending. Persistent consent/revocation and runtime-registry dispatch remain open; this is not full Batch 3 acceptance.
+
+
+## Batch 3 follow-up — Wasmtime sandbox focused local validation PASS (2026-11-24)
+
+- Developer-reported installation of pinned `wasmtime==51.0.0` succeeded.
+- Targeted Ruff passed for the Extension Host, Wasmtime sandbox, OpenAI-compatible protocol adapter and both focused test modules.
+- Combined `tests.test_runtime_extension_host tests.test_runtime_wasmtime_sandbox`: **29/29 PASS**.
+- Targeted compileall completed without diagnostics.
+- The epoch-timeout regression test deterministically triggers the watchdog; this validates timeout error mapping without relying on CPU-speed-dependent timing.
+- This is focused Backend validation, not complete Batch 3 acceptance. Separate OS-process isolation, durable consent-backed grants/revocations and runtime-registry/protocol dispatch integration remain open; Batch 4 Manifest v2 mapping remains separate.
