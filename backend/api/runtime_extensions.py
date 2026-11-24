@@ -11,6 +11,10 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 
+from agent.inference.runtime_extension_discovery import (
+    RuntimeExtensionDiscoveryError,
+    RuntimeExtensionDiscoveryService,
+)
 from agent.inference.runtime_extension_host import (
     RuntimeExtensionError,
     RuntimeExtensionHost,
@@ -23,10 +27,6 @@ from agent.inference.runtime_extension_package import (
 from agent.inference.runtime_extension_runtime import (
     RuntimeExtensionStateError,
     RuntimeExtensionStateStore,
-)
-from agent.inference.runtime_extension_discovery import (
-    RuntimeExtensionDiscoveryError,
-    RuntimeExtensionDiscoveryService,
 )
 from api.local_client_auth import require_local_desktop_client
 
