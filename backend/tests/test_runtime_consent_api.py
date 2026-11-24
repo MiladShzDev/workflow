@@ -334,6 +334,27 @@ class RuntimeConsentApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 422)
 
+    def test_extension_review_fails_closed_without_descriptor_release_trust(self):
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/extension-review",
+            json={
+                "root_descriptor_id": "acme.runtime.v1",
+                "descriptors": [{
+                    "payload_base64url": "e30",
+                    "signature": {
+                        "algorithm": "Ed25519",
+                        "key_id": "release-key",
+                        "signature": "A" * 86,
+                    },
+                }],
+            },
+        )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "RUNTIME_EXTENSION_UMRMP_BRIDGE_UNAVAILABLE",
+        )
+
     def test_missing_provider_fails_closed(self):
         del self.app.state.runtime_consent_candidate_provider
         response = self.client.post("/api/v1/native-inference/runtime-consent/review")
