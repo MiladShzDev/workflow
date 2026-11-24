@@ -1864,3 +1864,14 @@ The developer-reported T6 Backend run exposed a missing local Wasmtime wheel at 
 ## 2026-11-24 — T6 Backend validation PASS
 
 Developer-local focused Backend validation passed: 132 pytest tests and 42 subtests, Ruff clean, compileall clean, and git diff --check clean. Desktop validation and genuine signed-runtime/real-model operational acceptance remain pending.
+
+
+## 2026-11-24 — T6 managed Runtime → adapter → inference focused validation PASS
+
+- Developer-reported Desktop focused tests passed **118/118** across `managed_runtime_inference_section_test.dart` and `native_inference_service_test.dart` on source HEAD `191ebc2d66988406fb8856993200982fbb8ad9fb`.
+- Targeted `flutter analyze` completed with **79 info-level findings and no warning/error diagnostics**. These informational lints are non-blocking.
+- Repository-root `git diff --check` passed with no diagnostics.
+- Dart formatting was not run, per the developer's instruction; formatting is not an acceptance gate for this batch.
+- Combined with the previously recorded Backend focused result (**132 tests + 42 subtests**, Ruff clean, compileall and diff-check clean), T6's focused Backend/Desktop validation is PASS.
+
+Operational T6 acceptance remains OPEN pending genuine signed-candidate/replay provisioning, real installation and activation, signed probes, restart recovery and real model inference through the managed adapter without mocks or fallback.
