@@ -39,6 +39,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Map<String, dynamic>? _runtimeInstallOperation;
   bool _runtimeInstallCancelling = false;
   String? _runtimeHandoffModelId;
+  String? _runtimeHandoffSourceModelId;
+  String? _runtimeHandoffSourceKind;
+  String? _runtimeHandoffRevision;
+  String? _runtimeHandoffArtifactId;
   String? _runtimeHandoffTask;
   Map<String, dynamic>? _runtimeCompatibility;
   List<Map<String, dynamic>> _runtimeDiscoveryResults = const [];
@@ -144,6 +148,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _refresh();
     _refreshManagedStorage();
     _refreshManagedModels();
+    _refreshLocalOllamaModels();
     _refreshManagedLocalPackages();
     _refreshImageGenerationModels();
     _refreshRuntimeActivationStatus();
@@ -351,7 +356,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _searchRuntimeEngines(String query) async {
     final modelId = _runtimeHandoffModelId;
-    if (modelId == null || modelId.trim().isEmpty) {
+    final sourceModelId = _runtimeHandoffSourceModelId;
+    final sourceKind = _runtimeHandoffSourceKind;
+    if (modelId == null ||
+        modelId.trim().isEmpty ||
+        sourceModelId == null ||
+        sourceModelId.trim().isEmpty ||
+        sourceKind == null) {
       return;
     }
     final requestGeneration = ++_runtimeDiscoveryRequestGeneration;
@@ -362,11 +373,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     });
     try {
       final result = await NativeInferenceService.searchRuntimeEngines(
-        modelId: modelId,
+        modelId: sourceModelId,
+        sourceKind: sourceKind,
+        revision: _runtimeHandoffRevision,
+        artifactId: _runtimeHandoffArtifactId,
+        task: _runtimeHandoffTask,
         query: query,
       );
       if (!mounted ||
           _runtimeHandoffModelId != modelId ||
+          _runtimeHandoffSourceModelId != sourceModelId ||
+          _runtimeHandoffSourceKind != sourceKind ||
           requestGeneration != _runtimeDiscoveryRequestGeneration) {
         return;
       }
@@ -2084,7 +2101,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }),
       ..._localOllamaModels.map((model) => {
             ...model,
-            'source_kind': 'Ollama installed',
+            'source': {
+              'kind': 'ollama',
+              'model_id': model['model_id'],
+              'revision': model['digest'],
+              'artifact_id': null,
+            },
+            'source_kind': 'ollama',
+            'source_label': 'Ollama installed',
           }),
     ];
     final seen = <String>{};
@@ -2099,14 +2123,40 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _openModelRuntimeDiscovery(Map<String, dynamic> model) async {
     final modelId = model['model_id'];
+    final source = model['source'] is Map
+        ? Map<String, dynamic>.from(model['source'] as Map)
+        : <String, dynamic>{};
     final metadata = model['model_metadata'];
-    final task = model['task'] ??
+    final rawTask = model['task'] ??
         (metadata is Map ? metadata['pipeline_tag'] : null);
-    if (modelId is! String || modelId.trim().isEmpty) return;
+    final sourceKind = source['kind'] is String
+        ? source['kind'] as String
+        : model['source_kind'] == 'ollama'
+            ? 'ollama'
+            : 'local_file';
+    final sourceModelId = source['model_id'] is String
+        ? source['model_id'] as String
+        : model['source_kind'] == 'ollama'
+            ? modelId
+            : model['model_id'];
+    final revision = source['revision'] ??
+        (sourceKind == 'ollama' ? model['digest'] : null);
+    final artifactId = source['artifact_id'];
+    if (modelId is! String ||
+        modelId.trim().isEmpty ||
+        sourceModelId is! String ||
+        sourceModelId.trim().isEmpty ||
+        !const {'hugging_face', 'ollama', 'local_file'}.contains(sourceKind)) {
+      return;
+    }
     setState(() {
       _runtimeHandoffModelId = modelId;
-      _runtimeHandoffTask = task is String && task.trim().isNotEmpty
-          ? task.trim().toLowerCase()
+      _runtimeHandoffSourceModelId = sourceModelId;
+      _runtimeHandoffSourceKind = sourceKind;
+      _runtimeHandoffRevision = revision is String ? revision : null;
+      _runtimeHandoffArtifactId = artifactId is String ? artifactId : null;
+      _runtimeHandoffTask = rawTask is String && rawTask.trim().isNotEmpty
+          ? rawTask.trim()
           : null;
       _runtimeCompatibility = null;
       _runtimeConsentReviewModelId = null;
@@ -2115,7 +2165,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _selectedNavigationIndex = 0;
     });
     await _searchRuntimeEngines('');
-    if (_runtimeHandoffTask != null) {
+    if (_runtimeHandoffTask != null &&
+        sourceKind == 'hugging_face' &&
+        model['format'] == 'gguf') {
       await _checkRuntimeCompatibility();
     }
   }
@@ -2133,6 +2185,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               onPressed: () async {
                 await Future.wait([
                   _refreshManagedModels(),
+                  _refreshLocalOllamaModels(),
                   _refreshManagedLocalPackages(),
                   _refreshImageGenerationModels(),
                 ]);
