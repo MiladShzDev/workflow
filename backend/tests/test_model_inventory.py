@@ -57,6 +57,16 @@ class UnifiedModelInventoryContractTests(unittest.TestCase):
         self.assertEqual(payload["inspection"]["reason_code"], "OLLAMA_SOURCE_METADATA_ONLY")
         self.assertFalse(payload["lifecycle"]["generation_enabled"])
 
+    def test_valid_ollama_digest_is_used_as_revision_and_identity(self):
+        digest = "sha256:" + "d" * 64
+        payload = normalize_model_inventory_item({
+            "model_id": "qwen3:latest",
+            "source_kind": "ollama",
+            "digest": digest,
+        }).to_dict()
+        self.assertEqual(payload["source"]["revision"], digest)
+        self.assertEqual(payload["inventory_id"], f"ollama:qwen3:latest@{digest}")
+
     def test_combines_hugging_face_and_ollama_without_identity_collision(self):
         revision = "b" * 40
         inventory = build_unified_model_inventory(
