@@ -1,3 +1,11 @@
+## 2026-11-24 — T4 Unified Discovery (FOCUSED DESKTOP VALIDATION PASS)
+
+T4 Unified Discovery source is committed on `main`, including the follow-up UI wording correction at `44a77db7b6783ed914f5f6caced080b5f3c38064`. Developer-reported local validation passed: Discovery widget tests **10/10**, Native Inference service tests **112/112**, targeted analyzer **78 info / 0 warnings / 0 errors**, and repository-root `git diff --check` with no diagnostics. Formatter-only local changes were reverted; no formatter change remains in the Desktop source.
+
+**Status:** T4 is accepted within the focused Desktop Unified Discovery scope. Legacy and Runtime Extension records remain represented in the shared discovery flow; provenance, trust and host compatibility remain distinct, and Extension discovery does not authorize installation. This is not full application/E2E or managed Runtime install/activation/readiness/inference acceptance. The next Local AI Setup task is T5 — Real installable Candidate binding. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+---
+
 ## 2026-11-24 — T4 Discovery UI follow-up (SOURCE COMMITTED; REVALIDATION PENDING)
 
 Developer-local validation exposed two Discovery widget assertion mismatches: legacy-only results expected the upstream-specific heading, and the Extension card expected canonical UMRMP wording. The UI now selects “Upstream Runtime results” for legacy-only records and “Unified Runtime results” when Extension records are present; the Extension explanation uses “signed UMRMP candidate binding”. Follow-up commit: `44a77db7b6783ed914f5f6caced080b5f3c38064`.
