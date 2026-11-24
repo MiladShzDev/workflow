@@ -79,6 +79,23 @@ class RuntimeSourceConnectorRegistry:
             or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", connector_id)
         ):
             raise RuntimeSourceRegistryError("runtime_source_connector_id_invalid")
+        allowed_repositories = getattr(connector, "allowed_repositories", None)
+        if allowed_repositories is not None and (
+            not isinstance(allowed_repositories, tuple)
+            or not 1 <= len(allowed_repositories) <= 64
+            or any(
+                not isinstance(repository, str)
+                or not re.fullmatch(
+                    r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}",
+                    repository,
+                )
+                for repository in allowed_repositories
+            )
+            or len(set(allowed_repositories)) != len(allowed_repositories)
+        ):
+            raise RuntimeSourceRegistryError(
+                "runtime_source_repositories_invalid"
+            )
         key = (kind, connector_id)
         if key in self._connectors:
             raise RuntimeSourceRegistryError("runtime_source_connector_duplicate")
