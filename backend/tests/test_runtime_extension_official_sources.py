@@ -76,7 +76,9 @@ class OfficialLlamaCppConnectorTests(unittest.TestCase):
         connector = self._connector(payload)
         descriptors = connector.discover("", 20)
         parsed = [parse_runtime_extension_descriptor(item) for item in descriptors]
-        accelerators = [target.accelerator for item in parsed for target in item.targets]
+        accelerators = [
+            target.accelerator for item in parsed for target in item.targets
+        ]
         self.assertEqual(accelerators, ["metal"])
 
     def test_explicit_cpu_asset_does_not_become_metal_target(self):
@@ -89,7 +91,9 @@ class OfficialLlamaCppConnectorTests(unittest.TestCase):
         connector = self._connector(payload)
         descriptors = connector.discover("", 20)
         parsed = [parse_runtime_extension_descriptor(item) for item in descriptors]
-        accelerators = [target.accelerator for item in parsed for target in item.targets]
+        accelerators = [
+            target.accelerator for item in parsed for target in item.targets
+        ]
         self.assertEqual(accelerators, ["cpu"])
 
     def test_missing_upstream_digest_is_not_synthesized(self):
