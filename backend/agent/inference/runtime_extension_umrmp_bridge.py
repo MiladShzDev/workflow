@@ -119,6 +119,8 @@ def validate_runtime_extension_candidate_binding(
     }
     if len(packages) != len(candidate.dependency_closure):
         raise RuntimeExtensionUMRMPBridgeError("signed_candidate_closure_ambiguous")
+    if packages.get((candidate.runtime_id, candidate.version)) != candidate.package:
+        raise RuntimeExtensionUMRMPBridgeError("signed_candidate_root_package_mismatch")
     if set(packages) != set(descriptors):
         raise RuntimeExtensionUMRMPBridgeError("signed_candidate_dependency_closure_mismatch")
 
