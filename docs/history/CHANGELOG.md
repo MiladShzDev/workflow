@@ -1,3 +1,11 @@
+## 2026-11-24 — Runtime Extension resolution Batch 2 focused validation PASS
+
+- Developer-reported targeted Ruff check passed: `All checks passed!`.
+- `tests.test_runtime_extension_resolution` passed **13/13**.
+- Targeted `compileall -q` completed without diagnostics.
+- Confirms the test import-order correction on the corrected main revision. This is focused validation of the pure host-capability mapping function; live host collection/API wiring and broader Extension/UMRMP lifecycle acceptance remain open.
+
+
 ## 2026-11-24 — Runtime Extension resolution test import-order correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 - Developer-local validation of the host-inventory mapper reported one Ruff I001 import-order issue; the focused resolution suite passed **13/13**, and targeted `compileall` completed without diagnostics on the pre-correction revision.
