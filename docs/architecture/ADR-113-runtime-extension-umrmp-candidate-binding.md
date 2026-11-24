@@ -17,10 +17,10 @@ Do not synthesize or sign a Manifest from Descriptor data. Instead, bind the pub
 
 The binding requires:
 - every submitted descriptor to pass exact-byte Ed25519 verification, active key/publisher binding and descriptor revocation checks;
-- every descriptor source kind/origin to be admitted by an app-owned registered source connector;
+- every descriptor source kind/origin and any connector-pinned repository to be admitted by an app-owned registered source connector;
 - host requirements and dependency closure to resolve against measured local host facts;
 - exact root runtime ID/version and target agreement with the signed catalog candidate;
-- exact artifact URL, SHA-256, byte size and supported archive media-type agreement for every required package in the dependency closure;
+- exact source-repository, artifact URL, SHA-256, byte size and supported archive media-type agreement for every required package in the dependency closure;
 - exact dependency metadata agreement between each Descriptor and its signed Manifest package;
 - the supported `archive-installer.v1` operation sequence only;
 - complete signed review metadata and a signed probe policy for every package.
