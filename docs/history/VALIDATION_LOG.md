@@ -2477,3 +2477,13 @@ Developer-reported local validation from `backend/` after `git pull --ff-only or
 - `python -m compileall -q agent/inference/runtime_extension_runtime.py agent/inference/runtime_extension_composition.py agent/inference/runtime_inference_adapters.py main.py tests/test_runtime_extension_runtime.py tests/test_runtime_inference_adapters.py` — completed without diagnostics and returned normally to the shell prompt.
 
 This closes the focused lint, unit-test and compilation gate for durable Extension consent/grants/revocations, Runtime Registry binding, protocol dispatcher registration/composition and the existing Extension Host/Wasmtime sandbox regression suites. It does not establish a full Batch 3 acceptance: Release trust configuration provisioning, user-facing Consent API/UI, signed descriptor-to-UMRMP Manifest v2 mapping, managed installation/activation lifecycle, separate OS-process isolation, Desktop integration or end-to-end inference remain outside this validation.
+
+
+## 2026-11-24 — Live Runtime Extension Discovery local validation and lint corrections
+
+Developer-local validation of the Host Collector → Discovery → Requirement Resolver source slice:
+- Command: `ruff check agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py api/runtime_extensions.py main.py tests/test_runtime_extension_discovery.py tests/test_runtime_extension_resolution.py` — **FAIL**, two findings: UP035 (`Callable` imported from `typing`) and B008 (FastAPI `Query()` calls in parameter defaults).
+- Command: `python -m unittest tests.test_runtime_extension_discovery tests.test_runtime_extension_resolution tests.test_runtime_extension_api` — **PASS, 30/30 tests**.
+- Command: `python -m compileall -q agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py api/runtime_extensions.py main.py tests/test_runtime_extension_discovery.py tests/test_runtime_extension_resolution.py tests/test_runtime_extension_api.py` — completed without diagnostics in the supplied terminal output.
+
+Corrective source commits on `main`: `7db02e8dcfa13f9ff9fdf7e4712cf245f4b7ea65` moves `Callable` to `collections.abc`; `c0255dfd4f98cac0e122a7cdedb064f265e1adff` moves FastAPI query constraints into `Annotated[..., Query(...)]` metadata. These changes address the exact Ruff findings without changing endpoint semantics. **Re-run the same Ruff, unittest and compileall commands on the corrected HEAD before marking this batch PASS.** No corrected-HEAD validation is claimed yet.
