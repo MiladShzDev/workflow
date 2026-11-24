@@ -1,3 +1,14 @@
+
+## 15. T5 — exact trusted Candidate binding
+
+Upstream search results and Extension discovery plans remain read-only discovery records. The only model-scoped Install review source is the signed-catalog compatibility candidate set. Desktop now forwards the selected model's exact source identity to `POST /api/v1/native-inference/runtime-consent/review`; the Backend reuses the T3 source resolver and requires an exact signed candidate identity, immutable artifact metadata, compatible measured target, complete required dependency closure, signed review metadata, signed probe policy and registered inference adapter before creating a review session.
+
+The review response echoes `source_kind`, `model_id`, `revision` and `artifact_id`. Desktop rejects source-identity drift and binds the pending approval UI to the full source selector, including task. Approval still submits only the server-issued review ID and explicit decision; the Backend re-fetches/re-verifies the signed manifest and candidate before consuming one-time consent and starting the existing UMRP install operation.
+
+This does not promote Legacy/Homebrew or unverified Extension discovery records into managed candidates. The Extension bridge remains available only for exact-byte publisher-signed descriptors that bind to the independently signed Manifest v2 dependency closure. The default upstream connector currently emits no descriptor signature envelope and the Release descriptor trust configuration is empty, so those records remain non-installable. Ollama daemon-owned payloads remain outside managed UMRP installation.
+
+**Status:** source implementation and regression additions are committed; local validation pending. No trust material, signature, manifest, digest, dependency or readiness evidence is fabricated.
+
 # Universal Runtime Discovery Contract
 
 **Status:** T2 source-aware Downloaded Models handoff validated locally (developer-reported, 2026-11-24); contract remains read-only and separate from UMRMP installation.
