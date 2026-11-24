@@ -3873,49 +3873,6 @@ Fresh local AX evidence:
     }
   }
 
-  static Future<Map<String, dynamic>> installOfficialRuntime({
-    required String runtimeId,
-    http.Client? client,
-  }) async {
-    if (!const {
-      'homebrew:llama.cpp',
-      'homebrew:ollama',
-      'homebrew:whisper-cpp',
-      'homebrew:openvino',
-    }.contains(runtimeId)) {
-      throw ArgumentError('Only an exact official Homebrew runtime ID is accepted.');
-    }
-    final ownsClient = client == null;
-    final requestClient = client ?? http.Client();
-    try {
-      final response = await requestClient.post(
-        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/install'),
-        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
-        body: jsonEncode({'runtime_id': runtimeId, 'consent_granted': true}),
-      ).timeout(const Duration(minutes: 16));
-      final decoded = jsonDecode(response.body);
-      if (response.statusCode != 200 ||
-          decoded is! Map<String, dynamic> ||
-          decoded['status'] != 'installed' ||
-          decoded['runtime_id'] != runtimeId ||
-          decoded['managed_runtime_registered'] != false ||
-          decoded['active'] != false ||
-          decoded['ready'] != false) {
-        final detail = decoded is Map ? decoded['detail'] : null;
-        final code = detail is Map ? detail['code'] : null;
-        throw FormatException(
-          'Official Runtime installation failed: ' +
-              (code?.toString() ?? 'HTTP_${response.statusCode}'),
-        );
-      }
-      return Map<String, dynamic>.from(decoded);
-    } finally {
-      if (ownsClient) requestClient.close();
-    }
-  }
-
-
-
   static const int _maxRuntimeExtensionArchiveBytes = 65 * 1024 * 1024;
 
   static Future<Map<String, dynamic>> getRuntimeExtensionConsentStatus({
