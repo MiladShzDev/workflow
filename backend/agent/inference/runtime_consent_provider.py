@@ -167,6 +167,7 @@ class RuntimeConsentCandidateProvider:
         """
         from agent.inference.runtime_extension_umrmp_bridge import (
             RuntimeExtensionUMRMPBridge,
+            RuntimeExtensionUMRMPBridgeError,
         )
 
         with self._lock:
@@ -197,7 +198,7 @@ class RuntimeConsentCandidateProvider:
                     candidate,
                     installed_version=active.version if active is not None else None,
                 )
-            except RuntimeConsentCandidateProviderError:
+            except (RuntimeConsentCandidateProviderError, RuntimeExtensionUMRMPBridgeError):
                 raise
             except Exception as exc:
                 raise RuntimeConsentCandidateProviderError(
