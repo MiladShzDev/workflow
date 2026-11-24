@@ -1,3 +1,9 @@
+## 2026-11-24 — T2 focused Desktop validation PASS
+
+On developer-pulled `cb3f35e0384deabe881092f539fd168e27b3eb2d`, the four-file Dart format/write and dry-run checks passed; `flutter test test/native_inference_service_test.dart` passed **109/109**. Targeted analyzer reported 83 info-level lints and no errors or warnings. Backend and repository-level evidence is recorded in `../history/VALIDATION_LOG.md`. This is focused validation, not full Desktop or E2E acceptance.
+
+---
+
 ## 2026-11-24 — T2 Desktop validation follow-up (REVALIDATION REQUIRED)
 
 The developer-reported focused service suite passed **109/109** before two analyzer fixes. The previous formatter dry-run reported that the service and service test require formatting; because it used `--output=none`, it did not write either file. Analyzer errors were fixed in commits `0acf2679c193b1bd8a99e1039bd39d928d4e16ee` and `e3705aaa15834a65bdcdf71e841da37b223d88d6`.
