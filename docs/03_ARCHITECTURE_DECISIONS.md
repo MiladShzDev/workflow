@@ -4750,3 +4750,7 @@ Accepted direction and source implementation: exact-byte Ed25519 verification fo
 ## ADR-113 — Bind signed Runtime Extension plans to UMRMP v2 candidates
 
 Accepted direction and source implementation: never synthesize a Manifest v2 document from Descriptor v1. Verify the descriptor set and bind its exact artifact/dependency/target claims to one independently trust-verified current UMRMP v2 catalog candidate. Reuse existing consent, durable approval, operation tracking, downloader and installer. See `docs/architecture/ADR-113-runtime-extension-umrmp-candidate-binding.md`. Source implementation is committed; developer-local validation is pending. Current upstream connector and Release trust inputs still prevent live admission.
+
+## ADR-114 — Explicit active-Runtime Extension protocol binding and invocation
+
+Accepted direction and source implementation: authenticated explicit binding and dispatch APIs route a signed, consented Extension through the app-owned protocol dispatcher for the exact active managed Runtime. Runtime identity is server-derived; binding, durable consent, revocation and package signatures are rechecked. Package bytes are re-supplied per request and not persisted. See `docs/architecture/ADR-114-runtime-extension-active-dispatch.md`. Developer-local validation and real signed-package/Runtime smoke testing are pending.
