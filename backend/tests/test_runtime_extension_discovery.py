@@ -132,6 +132,11 @@ class RuntimeExtensionDiscoveryTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["candidates"][0]["runtime_id"], "acme-runtime")
 
+    def test_main_app_registers_runtime_extension_discovery_route(self):
+        from main import app
+
+        self.assertIn("/api/v1/runtime-extensions/discovery", app.openapi()["paths"])
+
     def test_api_fails_closed_without_composed_discovery_service(self):
         app = FastAPI()
         app.include_router(router)
