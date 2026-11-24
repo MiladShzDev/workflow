@@ -1178,6 +1178,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted && importedModels.length == 1) {
         setState(() {
           _runtimeHandoffModelId = importedModels.single['model_id'] as String;
+          _runtimeHandoffSourceModelId = importedModels.single['model_id'] as String;
+          _runtimeHandoffSourceKind = 'local_file';
+          _runtimeHandoffRevision = null;
+          _runtimeHandoffArtifactId = null;
           final modelMetadata = package['model_metadata'];
           final pipelineTag = modelMetadata is Map ? modelMetadata['pipeline_tag'] : null;
           _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
@@ -1188,7 +1192,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeConsentReviewTask = null;
         });
       }
-      if (mounted && importedModels.length == 1 && _runtimeHandoffTask != null) {
+      if (mounted && importedModels.length == 1) {
         await _checkRuntimeCompatibility();
       }
     } catch (exception) {
@@ -1440,6 +1444,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffModelId = completed['artifact_filename'] is String
               ? completed['artifact_filename'] as String
               : null;
+          _runtimeHandoffSourceModelId = null;
+          _runtimeHandoffSourceKind = null;
+          _runtimeHandoffRevision = null;
+          _runtimeHandoffArtifactId = null;
           _runtimeHandoffTask = null;
           _runtimeCompatibility = null;
           _runtimeConsentReviewModelId = null;
@@ -4288,8 +4296,35 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             : downloadedModels.length == 1
                 ? downloadedModels.single['model_id'] as String
                 : null;
+        final handoffModel = handoffModelId == null
+            ? null
+            : _managedModels.cast<Map<String, dynamic>?>().firstWhere(
+                (model) => model?['model_id'] == handoffModelId,
+                orElse: () => null,
+              );
+        final source = handoffModel?['source'] is Map
+            ? Map<String, dynamic>.from(handoffModel!['source'] as Map)
+            : <String, dynamic>{};
+        final sourceKind = source['kind'];
+        final sourceModelId = source['model_id'];
+        final sourceRevision = source['revision'];
+        final sourceArtifactId = source['artifact_id'];
+        final hasCanonicalHuggingFaceIdentity =
+            sourceKind == 'hugging_face' &&
+            sourceModelId is String &&
+            sourceRevision is String;
         setState(() {
           _runtimeHandoffModelId = handoffModelId;
+          _runtimeHandoffSourceKind =
+              hasCanonicalHuggingFaceIdentity ? 'hugging_face' : null;
+          _runtimeHandoffSourceModelId =
+              hasCanonicalHuggingFaceIdentity ? sourceModelId : null;
+          _runtimeHandoffRevision =
+              hasCanonicalHuggingFaceIdentity ? sourceRevision : null;
+          _runtimeHandoffArtifactId =
+              hasCanonicalHuggingFaceIdentity && sourceArtifactId is String
+                  ? sourceArtifactId
+                  : null;
           final pipelineTag = detail['pipeline_tag'];
           _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
               ? pipelineTag.trim().toLowerCase()
@@ -4301,7 +4336,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _selectedNavigationIndex = 0;
           _catalogError = 'Package downloaded and source digests verified. Checking model requirements against the signed Runtime catalog.';
         });
-        if (_runtimeHandoffModelId != null && _runtimeHandoffTask != null) {
+        if (_runtimeHandoffModelId != null) {
           await _checkRuntimeCompatibility();
         } else if (mounted) {
           setState(() => _runtimeConsentError =
