@@ -1,3 +1,11 @@
+## 2026-11-24 — Local AI Setup T3 Compatibility-backed Runtime Recommendation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+T1 Unified Model Inventory and T2 source-aware Downloaded Models → Runtime Discovery are accepted on the reported focused local evidence. T3 now connects that exact source identity to approved-root model inspection, the verified signed Manifest v2 compatibility profiles and measured host target. The API exposes compatible/incompatible/unknown/requirements-incomplete; no task or architecture is inferred. Ollama daemon-owned payloads and empty signed profile sets remain unknown. Adapter availability, installability, installation, activation and readiness remain separate. Desktop forwards source identity and displays the result; candidate review remains gated on exact installability.
+
+**T3 status:** source implementation committed on `main`; developer-local Ruff, unittest, compileall, Dart formatting, Flutter tests/analyzer and diff-check pending. No validation PASS is claimed. T4 Unified Discovery is the next bounded task after T3 validation.
+
+---
+
 ## 2026-11-24 — PRIORITY BATCH REGISTERED: Local AI Setup — Model-to-Runtime Integration Audit & Completion
 
 **Priority:** Current Local AI Setup integration priority. Track: [GitHub issue #339](https://github.com/MiladShzDev/workflow/issues/339).
@@ -15,7 +23,7 @@
 
 **Execution discipline:** repository/context and contract audit precedes implementation; each task receives focused regression tests; final acceptance requires local validation evidence. After validated milestones, sync domain docs, validation log, changelog, project context and this root index. Do not expand Connector/Adapter catalog work unless the integration audit proves it necessary.
 
-**Current status:** registered and prioritized; implementation not started; no validation claimed.
+**Current status:** T1 and T2 accepted for their scoped contracts; T3 source-implemented with developer-local validation pending; T4 Unified Discovery is next after T3 validation. The wider UMRP connector/installer roadmap remains separately open.
 
 ---
 
