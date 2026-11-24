@@ -23,44 +23,100 @@ router = APIRouter(
 async def search_runtime_engines(
     q: str = Query(default="", max_length=100),
     model_id: str = Query(min_length=1, max_length=512),
+    source_kind: str | None = Query(default=None, max_length=32),
+    revision: str | None = Query(default=None, max_length=64),
+    artifact_id: str | None = Query(default=None, max_length=512),
+    task: str | None = Query(default=None, max_length=128),
     limit: int = Query(default=20, ge=1, le=20),
 ):
-    """Search upstream runtime projects without authorizing package installation."""
-    if model_id.strip() != model_id or not re.fullmatch(r"[^\x00-\x1f]{1,512}", model_id):
+    """Search Runtime sources for one exact, current source-aware model identity."""
+    if model_id.strip() != model_id or not re.fullmatch(r"[^\\x00-\\x1f]{1,512}", model_id):
         raise HTTPException(status_code=422, detail={"code": "MODEL_ID_INVALID"})
+    if source_kind is not None and source_kind not in {"hugging_face", "ollama", "local_file"}:
+        raise HTTPException(status_code=422, detail={"code": "MODEL_SOURCE_KIND_INVALID"})
+    if revision is not None and (
+        revision.strip() != revision or not re.fullmatch(r"[A-Za-z0-9:_-]{1,64}", revision)
+    ):
+        raise HTTPException(status_code=422, detail={"code": "MODEL_REVISION_INVALID"})
+    if artifact_id is not None and (
+        artifact_id.strip() != artifact_id
+        or artifact_id.startswith("/")
+        or "\\\\" in artifact_id
+        or any(part in {"", ".", ".."} for part in artifact_id.split("/"))
+    ):
+        raise HTTPException(status_code=422, detail={"code": "MODEL_ARTIFACT_ID_INVALID"})
+    if task is not None and (
+        task.strip() != task or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", task)
+    ):
+        raise HTTPException(status_code=422, detail={"code": "MODEL_TASK_INVALID"})
+
     try:
-        from api.native_inference import list_managed_gguf_models
+        from api.native_inference import list_unified_model_inventory
 
-        inventory = await list_managed_gguf_models()
+        inventory = await list_unified_model_inventory()
         models = inventory.get("models") if isinstance(inventory, dict) else None
-        selected = next(
-            (
-                item for item in models
-                if isinstance(item, dict) and item.get("model_id") == model_id
-            ),
-            None,
-        ) if isinstance(models, list) else None
-        if selected is None:
-            raise HTTPException(status_code=404, detail={"code": "MANAGED_MODEL_NOT_FOUND"})
+        providers = inventory.get("providers") if isinstance(inventory, dict) else None
+        if source_kind == "ollama":
+            ollama_status = providers.get("ollama") if isinstance(providers, dict) else None
+            if isinstance(ollama_status, dict) and ollama_status.get("status") == "unavailable":
+                raise HTTPException(
+                    status_code=503,
+                    detail={"code": "OLLAMA_DISCOVERY_UNAVAILABLE"},
+                )
 
+        matches = []
+        if isinstance(models, list):
+            for item in models:
+                if not isinstance(item, dict):
+                    continue
+                source = item.get("source")
+                if not isinstance(source, dict):
+                    continue
+                if source_kind is not None and source.get("kind") != source_kind:
+                    continue
+                if source.get("model_id") != model_id:
+                    continue
+                if revision is not None and source.get("revision") != revision:
+                    continue
+                if artifact_id is not None and source.get("artifact_id") != artifact_id:
+                    continue
+                matches.append(item)
+
+        if not matches:
+            raise HTTPException(status_code=404, detail={"code": "MODEL_REFERENCE_STALE_OR_NOT_FOUND"})
+        if len(matches) != 1:
+            raise HTTPException(status_code=409, detail={"code": "MODEL_REFERENCE_AMBIGUOUS"})
+
+        selected = matches[0]
+        source = selected["source"]
+        model = selected.get("model")
+        model = model if isinstance(model, dict) else {}
+        inspection = selected.get("inspection")
+        inspection = inspection if isinstance(inspection, dict) else {}
         metadata = selected.get("metadata")
-        model_metadata = selected.get("model_metadata")
-        if not isinstance(metadata, dict):
-            metadata = model_metadata if isinstance(model_metadata, dict) else {}
+        metadata = metadata if isinstance(metadata, dict) else {}
+        selected_task = model.get("task")
+        if task is not None and selected_task != task:
+            raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_MISMATCH"})
+
+        architecture = model.get("architecture")
+        artifact = selected.get("storage")
+        artifact = artifact.get("artifact") if isinstance(artifact, dict) else None
+        artifact = artifact if isinstance(artifact, dict) else {}
+        artifact_path = artifact.get("path")
+        model_format = model.get("format")
         if (
-            selected.get("format") == "gguf"
-            and (
-                not isinstance(metadata.get("architecture"), str)
-                or not metadata.get("architecture")
-            )
-            and isinstance(selected.get("path"), str)
+            source.get("kind") in {"hugging_face", "local_file"}
+            and model_format == "gguf"
+            and not isinstance(architecture, str)
+            and isinstance(artifact_path, str)
         ):
             try:
                 from agent.inference.gguf_parser import GGUFMetadataParser
-                parsed = GGUFMetadataParser().parse(Path(selected["path"]))
+                parsed = GGUFMetadataParser().parse(Path(artifact_path))
+                architecture = parsed.architecture
                 metadata = {
                     **metadata,
-                    "architecture": parsed.architecture,
                     "model_name": parsed.model_name,
                     "context_length": parsed.context_length,
                     "block_count": parsed.block_count,
@@ -72,33 +128,23 @@ async def search_runtime_engines(
                 }
             except (OSError, RuntimeError, ValueError):
                 pass
-        task = selected.get("task")
-        if task is None:
-            task = metadata.get("pipeline_tag")
-        if not isinstance(task, str) or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", task):
-            task = None
+
         model_context = {
-            "model_id": model_id,
-            "format": selected.get("format", "unknown"),
-            "architecture": metadata.get("architecture") if isinstance(metadata, dict) else None,
-            "task": task if isinstance(task, str) else None,
-            "task_status": "identified" if isinstance(task, str) and task else "unknown",
-            "source_kind": selected.get("source_kind", "managed_model_store"),
-            "size_bytes": selected.get("size_bytes") if isinstance(selected.get("size_bytes"), int) else None,
+            "inventory_id": selected.get("inventory_id"),
+            "model_id": source.get("model_id"),
+            "source_kind": source.get("kind"),
+            "revision": source.get("revision"),
+            "artifact_id": source.get("artifact_id"),
+            "format": model_format if isinstance(model_format, str) else "unknown",
+            "architecture": architecture if isinstance(architecture, str) else None,
+            "task": selected_task if isinstance(selected_task, str) else None,
+            "task_status": "identified" if isinstance(selected_task, str) and selected_task else "unknown",
+            "inspection": inspection,
+            "size_bytes": model.get("size_bytes") if isinstance(model.get("size_bytes"), int) else None,
             "metadata": {
-                key: metadata[key]
-                for key in (
-                    "model_name",
-                    "architecture",
-                    "context_length",
-                    "block_count",
-                    "embedding_length",
-                    "tensor_count",
-                    "metadata_kv_count",
-                    "file_type",
-                    "tokenizer_model",
-                )
-                if key in metadata and isinstance(metadata[key], (str, int, float, bool))
+                key: value
+                for key, value in metadata.items()
+                if isinstance(value, (str, int, float, bool))
             },
         }
         result = await RuntimeDiscoveryService().search(q, limit=limit)
@@ -121,7 +167,6 @@ async def search_runtime_engines(
             "install_requires_registered_adapter_and_signed_candidate": True,
         },
     }
-
 
 
 @router.get("/releases/latest")
