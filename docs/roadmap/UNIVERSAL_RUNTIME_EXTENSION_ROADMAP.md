@@ -67,10 +67,12 @@ The target is an extensible platform, not an unrestricted executor. Unknown or u
 - Acceptance: a Runtime with a previously unknown protocol can be supported by installing a signed Extension, without core code changes.
 
 ### Batch 4 — UMRMP Integration & Dynamic Desktop
-- Map verified descriptor + extension + artifact/dependency closure to signed Manifest v2.
+- Bind publisher-verified Descriptor v1 plans and their exact artifact/dependency closure to a separately trust-verified signed Manifest v2 candidate. Never synthesize a Manifest or signature from Descriptor fields.
 - Reuse review, consent, durable install operations, installer, inactive Registry, activation, signed probes, rollback and recovery.
 - Add dynamic UI for requirements, dependencies, operation plan, extension grants and lifecycle states.
 - Acceptance: install a new Runtime absent from compiled catalogs, register/activate/probe it, run a compatible model, update it and rollback it without direct Registry mutation.
+
+**2026-11-24 source progress:** the Descriptor → trusted UMRMP candidate binding bridge and authenticated extension-review endpoint are implemented. The endpoint verifies a bounded signed descriptor set, checks registered source origins and measured host requirements, matches exact package/dependency/artifact claims to the current signed Manifest v2 catalog, then creates a normal UMRMP consent review session. Existing decision/operation/downloader/installer paths remain authoritative. Source implementation is committed; local Ruff/unit/compile validation is pending. The live llama.cpp connector still supplies no descriptor signature and Release trust configuration remains empty, so live admission is not enabled. Batch 4 acceptance remains OPEN.
 
 ## Acceptance matrix
 
