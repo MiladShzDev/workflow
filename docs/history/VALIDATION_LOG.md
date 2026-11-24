@@ -2508,3 +2508,19 @@ Developer-reported local validation from `backend/` on the corrected source HEAD
 - `python -m compileall -q agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py api/runtime_extensions.py main.py tests/test_runtime_extension_discovery.py tests/test_runtime_extension_resolution.py tests/test_runtime_extension_api.py` — completed without diagnostics and returned to the shell prompt.
 
 This closes the focused Backend lint/unit/compile gate for Host Collector → Runtime Extension Discovery → Requirement Resolver integration. It does not close official production connectors, publisher-bound descriptor signatures, signed Manifest v2 conversion and installer execution, live inference dispatch, managed engine adapters, Desktop E2E or Release trust provisioning. Discovery remains read-only and cannot authorize installation.
+
+## 2026-11-24 — Official llama.cpp Runtime Extension connector (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `OfficialLlamaCppRuntimeExtensionConnector` and registered it in the default app-owned source registry. The connector is pinned to the existing `ggml-org/llama.cpp` catalog entry, fetches the exact latest stable GitHub Release API endpoint with redirects and ambient proxies disabled, bounds the response, rejects duplicate JSON keys, validates release identity and asset host/path, and emits Descriptor v1 only for supported archives with a valid upstream-reported SHA-256. CPU/Metal target classification requires an explicit backend token. Missing upstream digests are omitted rather than fabricated.
+
+The emitted digest is not locally verified artifact integrity or a publisher signature. Discovery remains unverified and non-installable. Other source connectors, descriptor publisher-signature admission, signed catalog admission, Manifest v2 conversion and UMRMP installation are not part of this batch.
+
+Developer-local validation is pending. Run from `backend/`:
+
+```bash
+ruff check agent/inference/runtime_extension_official_sources.py main.py tests/test_runtime_extension_official_sources.py
+python -m unittest tests.test_runtime_extension_official_sources tests.test_runtime_extension_discovery tests.test_runtime_extension_contract tests.test_official_runtime_catalog
+python -m compileall -q agent/inference/runtime_extension_official_sources.py main.py tests/test_runtime_extension_official_sources.py
+```
+
+No local PASS is claimed for this connector batch.
