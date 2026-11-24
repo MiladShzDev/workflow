@@ -1,3 +1,19 @@
+## 2026-11-24 — T4 Desktop validation follow-up: UI contract mismatch found (FIX COMMITTED; REVALIDATION PENDING)
+
+**Developer-reported local evidence on the pre-follow-up source:**
+- `dart format lib/screens/discovery_runtime_section.dart` completed and rewrote the local file.
+- `flutter test test/discovery_runtime_section_test.dart` failed 2 widget assertions: the legacy-only result heading expected `Upstream Runtime results`, and the Extension card expected the canonical `signed UMRMP candidate binding` wording.
+- `flutter test test/native_inference_service_test.dart` passed **112/112**.
+- Targeted `flutter analyze` reported **78 info-level lints, 0 errors and 0 warnings**.
+
+**Source correction committed to `main`:** legacy-only discovery now uses the upstream heading; when Runtime Extension records are present the section uses the unified heading. The Extension explanation now uses the canonical UMRMP terminology from `docs/protocols/RUNTIME_EXTENSION_CONTRACT.md`. This does not change trust, installability, or authorization gates.
+
+**Commit:** `44a77db7b6783ed914f5f6caced080b5f3c38064`.
+
+**Required revalidation after pulling this commit:** rerun `dart format` and both focused Flutter tests, then the same targeted analyzer and repository-root `git diff --check`. The prior 112/112 service result and analyzer result predate this UI wording correction; they do not validate the new commit. **T4 remains OPEN; no validation PASS is claimed.**
+
+---
+
 ## 2026-11-24 — T4 Unified Discovery Desktop rendering repair (SOURCE COMMITTED; DEVELOPER-LOCAL VALIDATION PENDING)
 
 **Scope:** repair the malformed unified Runtime result-card block in `desktop/lib/screens/discovery_runtime_section.dart`. The previous source contained 22 literal backslash-n sequences inside Dart expressions, which caused the reported parser cascade and secondary type errors.
