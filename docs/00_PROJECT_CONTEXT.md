@@ -1,3 +1,9 @@
+## 2026-11-24 — Runtime Extension release/API lint correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+The two reported Backend lint findings have been corrected without changing runtime behavior: `Mapping` is imported from `collections.abc`, and the Runtime Extension API test imports are Ruff/isort-formatted. Developer-provided validation on the pre-correction source reported 57/57 focused tests passing and targeted compileall completing without diagnostics, while Ruff reported UP035 and I001. Those test/compile results do not validate the corrected HEAD. Developer-local Ruff, focused unittest and compileall revalidation is pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-24 — Runtime Extension durable authorization and dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Batch 3 source now includes:
