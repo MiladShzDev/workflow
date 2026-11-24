@@ -3060,3 +3060,34 @@ Developer-local run after pulling `185465eb2`:
 - Preserved T5 selector validation and exact response identity checks for source kind, model ID, revision and artifact ID. Existing approval-time selector staleness guards remain in the screen; Backend remains authoritative for review/session/candidate revalidation.
 - Source commit: `ecff22273300576949a79b8ad6e0e88b2bcaeb25`.
 - Developer-local validation reported: `flutter test test/discovery_runtime_section_test.dart test/native_inference_service_test.dart` — **125/125 PASS**; targeted `flutter analyze` completed with **83 info-level lints and no error/warning diagnostics shown**; root `git diff --check` — **PASS**. Dart formatting was intentionally not run at the developer's request. Analyzer output contained informational lints only; its process exit code was not separately captured, so this is recorded as zero error/warning diagnostics rather than a clean analyzer PASS. Desktop focused validation is functionally PASS for tests and diff-check, with informational lint cleanup outstanding. Overall T5 remains OPEN pending genuine signed Release candidate evidence.
+
+## 2026-11-24 — Native-only Runtime catalog source integration (SOURCE COMMITTED; DEVELOPER VALIDATION PENDING)
+
+**Scope:** connect the existing model-scoped Desktop Runtime Discovery flow to a versioned app-owned official upstream catalog while removing package-manager discovery/installation from the active path.
+
+**Source changes:**
+- Added `backend/agent/inference/runtime_discovery_catalog.json` with nine exact official Runtime repositories and descriptive format/task metadata.
+- `backend/agent/inference/runtime_discovery.py` validates and loads the catalog; bounded public GitHub search remains unverified for publishers outside the allowlist.
+- `backend/api/runtime_discovery.py` no longer exposes the Homebrew installation endpoint; exact official GitHub release metadata remains read-only.
+- Updated Backend discovery tests and the Desktop API fixture to use native GitHub source identities.
+- Added ADR-118 and updated the Runtime Discovery contract/changelog.
+
+**Required developer-local validation (not yet run by the assistant):**
+
+From `backend/`:
+```bash
+ruff check agent/inference/runtime_discovery.py api/runtime_discovery.py tests/test_runtime_discovery.py tests/test_runtime_discovery_api.py
+python -m unittest tests.test_runtime_discovery tests.test_runtime_discovery_api tests.test_runtime_extension_host_api
+python -m compileall -q agent/inference/runtime_discovery.py api/runtime_discovery.py tests/test_runtime_discovery.py
+```
+
+From `desktop/`:
+```bash
+flutter test test/native_inference_service_test.dart
+flutter test test/discovery_runtime_section_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/discovery_runtime_section.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart test/discovery_runtime_section_test.dart
+```
+
+From repository root: `git diff --check`.
+
+**Status:** SOURCE COMMITTED / VALIDATION PENDING. No runtime artifact download, signature verification, managed installation, activation, readiness or inference is claimed.
