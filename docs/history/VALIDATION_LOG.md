@@ -1,3 +1,13 @@
+## 2026-11-24 — Runtime Extension resolution Batch 2 focused validation PASS
+
+Developer-reported local validation from `backend/` on the corrected `main` revision:
+
+- `ruff check agent/inference/runtime_extension_resolution.py tests/test_runtime_extension_resolution.py` — **PASS**, output: `All checks passed!`.
+- `python -m unittest tests.test_runtime_extension_resolution` — **PASS**, **13/13 tests**, `OK`.
+- `python -m compileall -q agent/inference/runtime_extension_resolution.py tests/test_runtime_extension_resolution.py` — completed without diagnostics; shell returned normally.
+
+This confirms the import-order correction and closes the focused lint, unit-test and compilation gate for the resolution mapper and its tests. The result validates the pure mapping boundary only; it does not establish a live host capability collector, API/composition wiring, production source connectors, descriptor trust, Manifest v2 mapping, managed installation/activation, readiness, inference or Desktop integration.
+
 ## 2026-11-24 — Runtime Extension resolution mapper validation and Ruff correction
 
 Developer-reported local run on the preceding `main` revision:
