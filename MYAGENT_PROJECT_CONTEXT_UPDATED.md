@@ -1,3 +1,13 @@
+## 2026-11-24 — T5 Real installable Candidate binding (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+T5 source now connects the exact Downloaded Models source selector to the current signed UMRP v2 candidate review path. The Backend reuses the T3 inventory resolver, approved-root inspector, signed compatibility profiles and measured host target; it creates a review session only when the exact runtime/version/target/candidate-fingerprint tuple matches a current signed catalog review and both installability and registered inference-adapter gates are true. Desktop forwards and verifies source kind/model/revision/artifact/task and binds approval to that complete selector. The existing one-time consent, fresh signed-manifest/replay/candidate revalidation and UMRP installer remain authoritative.
+
+Ollama daemon-owned payloads remain outside managed UMRP installation. Homebrew remains system-managed. Extension discovery remains non-installable until real publisher-signed descriptor envelopes and release-owned descriptor trust are available; no trust material or signatures are fabricated. Installation remains inactive and does not imply activation or readiness.
+
+**Status:** source and regression additions are committed to `main`; developer-local Backend Ruff/unittest/compileall, Desktop Flutter tests/analyzer and root diff-check are pending. T5 is not validation-accepted yet. See `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-24 — T4 Unified Discovery (FOCUSED DESKTOP VALIDATION PASS)
 
 T4 Unified Discovery source is committed on `main`, including the follow-up UI wording correction at `44a77db7b6783ed914f5f6caced080b5f3c38064`. Developer-reported local validation passed: Discovery widget tests **10/10**, Native Inference service tests **112/112**, targeted analyzer **78 info / 0 warnings / 0 errors**, and repository-root `git diff --check` with no diagnostics. Formatter-only local changes were reverted; no formatter change remains in the Desktop source.
@@ -92,7 +102,7 @@ Static repository review confirms one declaration per service method, all Native
 
 **Execution discipline:** repository/context and contract audit precedes implementation; each task receives focused regression tests; final acceptance requires local validation evidence. After validated milestones, sync domain docs, validation log, changelog, project context and this root index. Do not expand Connector/Adapter catalog work unless the integration audit proves it necessary.
 
-**Current status:** T1 Unified Model Inventory, T2 source-aware Downloaded Models → Runtime Discovery handoff, T3 Compatibility-backed Runtime Recommendation, and T4 Unified Discovery are accepted within their documented focused scopes based on developer-reported local validation. T5 — Real installable Candidate binding is next. This does not imply end-to-end managed installation, activation, readiness or inference acceptance. Contracts: `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`.
+**Current status:** T1–T4 are accepted within their documented focused scopes based on developer-reported local validation. T5 — Real installable Candidate binding is source-implemented on `main`; developer-local Backend/Desktop validation is pending. T5 does not claim that a real Release candidate is currently available: the checked-in acquisition/release trust inputs remain fail-closed, Extension discovery has no publisher signature envelope, and Ollama daemon payloads remain outside managed UMRP. Do not proceed to T6 acceptance until T5 local validation and genuine signed candidate evidence are available.
 
 ---
 
