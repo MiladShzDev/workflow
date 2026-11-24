@@ -2265,3 +2265,10 @@ Two additional Backend guards were committed after the pending-validation entry 
 ## 2026-11-23 — Independent Model/Runtime Storage validation disposition
 
 The developer explicitly confirmed that running Dart formatting is not required for this batch. The format check's informational difference is therefore accepted and is not a release gate; no format-only source edits are requested. Flutter analyze's 56 info-level suggestions are also accepted as non-blocking for this focused batch. Evidence remains: Backend focused tests 52/52 PASS (reported earlier), Backend Ruff PASS, Desktop service tests 96/96 PASS. The supplied analyze output showed no warning/error severity diagnostics; process exit status was not explicitly captured. This records acceptance of the scoped validation criteria, not full managed Runtime E2E acceptance.
+
+
+## 2026-11-24 — Repair duplicated Native Inference screen class body (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Desktop analyzer report exposed a malformed splice in `native_inference_screen.dart`: a byte-for-byte duplicate of 3,914 source lines had been inserted between the Runtime Discovery search method and its continuation. The duplicate also contained a second `NativeInferenceScreenState` method body and a misplaced duplicate painter declaration, prematurely closing the State class. The repair removes only that exact duplicate block, restores the split task-slug regular expression using the Backend's `[a-z][a-z0-9._-]{0,127}` contract, and leaves one canonical copy of each method and painter. No model/runtime behavior is intentionally changed.
+
+Developer-reported Flutter analysis failed before this correction with cascading scope errors and duplicate declarations. Re-run focused Flutter tests and targeted `flutter analyze`; no local validation PASS is claimed for this correction.
