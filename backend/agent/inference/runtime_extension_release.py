@@ -12,6 +12,9 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any
 
+from agent.inference.runtime_extension_descriptor_trust import (
+    RuntimeExtensionDescriptorTrustPolicy,
+)
 from agent.inference.runtime_extension_host import (
     RuntimeExtensionHost,
     RuntimeExtensionTrustPolicy,
@@ -44,6 +47,8 @@ class RuntimeExtensionReleaseConfig:
     trust_store: RuntimeManifestTrustStore
     publisher_by_key_id: Mapping[str, str]
     revoked_extension_ids: frozenset[str]
+    descriptor_publisher_by_key_id: Mapping[str, str]
+    revoked_descriptor_ids: frozenset[str]
 
     @classmethod
     def from_json(cls, raw: str | bytes, *, debug_mode: bool = False) -> RuntimeExtensionReleaseConfig:
@@ -70,9 +75,18 @@ class RuntimeExtensionReleaseConfig:
             raise
         except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
             raise RuntimeExtensionReleaseConfigError("extension_trust_config_json_invalid") from exc
-        if not isinstance(document, dict) or set(document) != {
-            "schema_version", "trust_store", "publisher_by_key_id", "revoked_extension_ids"
-        }:
+        required_fields = {
+            "schema_version", "trust_store", "publisher_by_key_id",
+            "revoked_extension_ids",
+        }
+        optional_fields = {
+            "descriptor_publisher_by_key_id", "revoked_descriptor_ids",
+        }
+        if (
+            not isinstance(document, dict)
+            or not required_fields.issubset(document)
+            or set(document) - required_fields - optional_fields
+        ):
             raise RuntimeExtensionReleaseConfigError("extension_trust_config_schema_invalid")
         version = document["schema_version"]
         if isinstance(version, bool) or not isinstance(version, int) or version != 1:
@@ -115,10 +129,59 @@ class RuntimeExtensionReleaseConfig:
             if extension_id in revoked:
                 raise RuntimeExtensionReleaseConfigError("extension_revocation_id_duplicate")
             revoked.add(extension_id)
+        raw_descriptor_publishers = document.get("descriptor_publisher_by_key_id", {})
+        if not isinstance(raw_descriptor_publishers, dict):
+            raise RuntimeExtensionReleaseConfigError(
+                "extension_descriptor_publisher_map_invalid"
+            )
+        descriptor_publishers: dict[str, str] = {}
+        for key_id, publisher_id in raw_descriptor_publishers.items():
+            if (
+                not isinstance(key_id, str)
+                or not _KEY_ID.fullmatch(key_id)
+                or key_id not in trust_store.trusted_public_keys
+                or not isinstance(publisher_id, str)
+                or not _ID.fullmatch(publisher_id)
+            ):
+                raise RuntimeExtensionReleaseConfigError(
+                    "extension_descriptor_publisher_map_invalid"
+                )
+            descriptor_publishers[key_id] = publisher_id
+
+        raw_revoked_descriptors = document.get("revoked_descriptor_ids", [])
+        if not isinstance(raw_revoked_descriptors, list):
+            raise RuntimeExtensionReleaseConfigError(
+                "extension_descriptor_revocation_list_invalid"
+            )
+        revoked_descriptors: set[str] = set()
+        for descriptor_id in raw_revoked_descriptors:
+            if not isinstance(descriptor_id, str) or not _ID.fullmatch(descriptor_id):
+                raise RuntimeExtensionReleaseConfigError(
+                    "extension_descriptor_revocation_id_invalid"
+                )
+            if descriptor_id in revoked_descriptors:
+                raise RuntimeExtensionReleaseConfigError(
+                    "extension_descriptor_revocation_id_duplicate"
+                )
+            revoked_descriptors.add(descriptor_id)
+
         return cls(
             trust_store=trust_store,
             publisher_by_key_id=MappingProxyType(publishers),
             revoked_extension_ids=frozenset(revoked),
+            descriptor_publisher_by_key_id=MappingProxyType(descriptor_publishers),
+            revoked_descriptor_ids=frozenset(revoked_descriptors),
+        )
+
+    def create_descriptor_trust_policy(self) -> RuntimeExtensionDescriptorTrustPolicy:
+        if not self.descriptor_publisher_by_key_id:
+            raise RuntimeExtensionReleaseConfigError(
+                "extension_descriptor_publisher_map_required"
+            )
+        return RuntimeExtensionDescriptorTrustPolicy(
+            trust_store=self.trust_store,
+            publisher_by_key_id=self.descriptor_publisher_by_key_id,
+            revoked_descriptor_ids=self.revoked_descriptor_ids,
         )
 
     def create_host(self) -> RuntimeExtensionHost:
