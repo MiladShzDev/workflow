@@ -185,7 +185,7 @@ app.state.runtime_extension_trust_domain = None
 app.state.runtime_extension_release_status = "not_configured"
 app.state.runtime_extension_release_error = None
 app.state.runtime_extension_state_store_error = None
-# Source connectors are trusted-core dependencies; discovery starts empty and read-only.
+# Only app-owned connectors are registered; upstream discovery stays lazy and read-only.
 app.state.runtime_extension_source_connectors = RuntimeSourceConnectorRegistry()
 app.state.runtime_extension_source_connectors.register(
     OfficialLlamaCppRuntimeExtensionConnector()
