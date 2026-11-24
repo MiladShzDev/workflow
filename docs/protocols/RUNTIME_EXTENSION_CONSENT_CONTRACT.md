@@ -137,3 +137,9 @@ flutter analyze lib/screens/native_inference_screen.dart lib/screens/runtime_ext
 ```
 
 Run macOS Runner tests using the existing Xcode RunnerTests scheme. Local validation is required; GitHub Actions is not acceptance evidence.
+
+## Runtime binding and protocol invocation
+
+Consent approval alone does not bind or execute an Extension. After approval, the local Desktop client must explicitly call `POST /api/v1/runtime-extensions/bindings` with the signed package and protocol ID. The Backend binds it to the exact currently active managed Runtime ID/version/target; clients cannot choose a Runtime identity.
+
+Invocation uses `POST /api/v1/runtime-extensions/dispatch`. The signed ZIP package is re-supplied and re-admitted on every call. The durable package-scoped grant and binding are rechecked by the protocol dispatcher before Wasmtime execution. Input is bounded to 256 KiB. Revocation or Runtime deactivation blocks subsequent calls. These APIs do not install, activate, or mark a Runtime ready, and the package archive is not persisted by the invocation API.
