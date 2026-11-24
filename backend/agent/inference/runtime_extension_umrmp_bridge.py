@@ -189,6 +189,12 @@ class RuntimeExtensionUMRMPBridge:
         app_version: str,
         capabilities: tuple[str, ...],
     ) -> RuntimeCatalogCandidate:
+        if not isinstance(
+            verified_descriptor, VerifiedRuntimeExtensionDescriptor
+        ):
+            raise RuntimeExtensionUMRMPBridgeError(
+                "verified_extension_descriptor_required"
+            )
         if not isinstance(trusted_manifest, TrustedRuntimeManifestV2):
             raise RuntimeExtensionUMRMPBridgeError("trusted_v2_manifest_required")
         resolution = TrustedRuntimeCatalogResolver().resolve(
