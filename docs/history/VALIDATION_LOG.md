@@ -3051,3 +3051,12 @@ Developer-local run after pulling `185465eb2`:
 - `python -m compileall -q api/runtime_consent.py tests/test_runtime_consent_api.py`: completed without diagnostics (**PASS**).
 
 **Backend T5 validation slice: PASS.** This evidence covers only the named Backend lint, unit-test and compile scope. Overall T5 remains **OPEN / NOT ACCEPTED**: Desktop Flutter tests/analyzer and root `git diff --check` are still pending, and genuine signed Release candidate evidence is not available in the current fail-closed acquisition/trust configuration. This validation does not establish a real runtime installation, activation or readiness.
+
+
+## 2026-11-24 — T5 Desktop NativeInferenceService structural recovery (SOURCE REPAIRED; LOCAL VALIDATION PENDING)
+
+- Reconstructed `desktop/lib/services/native_inference_service.dart` from the last clean T4 baseline (`44a77db7b6783ed914f5f6caced080b5f3c38064`) and reapplied the complete T5 source-scoped `reviewRuntimeCandidates` implementation from the committed T5 source history.
+- Removed the duplicated/interleaved service tails. Static repository inspection now finds one `NativeInferenceService` class, one `reviewRuntimeCandidates`, one `generateManagedModel`, and no duplicate static method declarations.
+- Preserved T5 selector validation and exact response identity checks for source kind, model ID, revision and artifact ID. Existing approval-time selector staleness guards remain in the screen; Backend remains authoritative for review/session/candidate revalidation.
+- Source commit: `ecff22273300576949a79b8ad6e0e88b2bcaeb25`.
+- This is structural source inspection only. Dart formatting, focused Flutter tests, targeted `flutter analyze` and root `git diff --check` have not been run in the developer-local environment. Desktop validation remains PENDING and overall T5 remains OPEN.
