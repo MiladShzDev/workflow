@@ -201,3 +201,18 @@ The compatibility response adds `recommendation_status`: `compatible`, `incompat
 Ollama daemon-owned models return `unknown` for the managed UMRP recommendation path; no local file path or managed runtime compatibility is fabricated. Missing task/inspection evidence returns `requirements_incomplete`; task and architecture are never guessed. Candidate review/install remains gated by the existing model-scoped signed candidate flow.
 
 **T3 implementation status:** source committed on `main`; Backend and Desktop developer-local validation pending. Exact commands and regression coverage are recorded in `docs/history/VALIDATION_LOG.md`.
+
+## T4 — Unified Desktop Discovery (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The Desktop discovery service now composes the existing model-scoped Legacy Runtime Discovery response with the authenticated Runtime Extension descriptor discovery response. The Legacy API remains responsible for source-aware model identity, model context and its existing source-status contract. The Extension API remains responsible for measured-host descriptor requirement/target resolution.
+
+The unified response is a Desktop composition, not a new trust or installation authority:
+- Legacy records retain their existing source verification and Homebrew-specific installation fields.
+- Extension records retain descriptor/publisher/source identity, trust state, host compatibility state and the dependency/requirement plan.
+- Extension records are normalized for the shared list with `discovery_origin=runtime_extension`, `source_verified=false` and `installable=false`.
+- Failure of Extension discovery is reported independently as `runtime_extension_discovery=unavailable`; successful Legacy results remain visible.
+- Neither discovery source can create an install authorization. The existing signed-candidate review/consent and UMRMP lifecycle remain the only managed installation path.
+
+The Desktop list identifies Extension provenance and displays trust/host-compatibility separately. A compatible Extension plan is not a verified publisher descriptor, signed Manifest v2 candidate, installable Runtime, installed Runtime, active Runtime or ready inference adapter.
+
+**T4 source implementation:** Desktop service, model-scoped screen integration and provenance-aware result presentation are committed on `main`. Focused local Flutter tests/analyzer and `git diff --check` remain pending; see `docs/history/VALIDATION_LOG.md`.
