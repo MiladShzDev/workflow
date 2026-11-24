@@ -3728,6 +3728,109 @@ Fresh local AX evidence:
     }
   }
 
+  /// Searches both legacy Runtime sources and Runtime Extension descriptors.
+  /// Extension records are normalized for the shared Desktop list but remain
+  /// explicitly unverified and non-installable until the separate trust bridge
+  /// binds them to a signed UMRMP candidate.
+  static Future<Map<String, dynamic>> searchUnifiedRuntimeEngines({
+    required String modelId,
+    required String sourceKind,
+    String? revision,
+    String? artifactId,
+    String? task,
+    String query = '',
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final legacy = await searchRuntimeEngines(
+        modelId: modelId,
+        sourceKind: sourceKind,
+        revision: revision,
+        artifactId: artifactId,
+        task: task,
+        query: query,
+        client: requestClient,
+      );
+      final results = <Map<String, dynamic>>[
+        for (final item in legacy['results'] as List)
+          Map<String, dynamic>.from(item as Map)
+            ..['discovery_origin'] = 'legacy_runtime_discovery',
+      ];
+      final sourceStatus = Map<String, dynamic>.from(
+        legacy['source_status'] as Map<String, dynamic>,
+      );
+      try {
+        final response = await requestClient
+            .get(
+              Uri.parse(
+                'http://127.0.0.1:8765/api/v1/runtime-extensions/discovery',
+              ).replace(queryParameters: {
+                'q': query.trim(),
+                'limit_per_source': '20',
+              }),
+              headers: LocalBackendAuth.headers(),
+            )
+            .timeout(const Duration(seconds: 20));
+        final decoded = jsonDecode(response.body);
+        if (response.statusCode != 200 ||
+            decoded is! Map<String, dynamic> ||
+            decoded['schema_version'] != 1 ||
+            decoded['candidates'] is! List ||
+            decoded['discovery_is_read_only'] != true ||
+            decoded['installation_authorized'] != false) {
+          final detail = decoded is Map ? decoded['detail'] : null;
+          final code = detail is Map ? detail['code'] : null;
+          throw FormatException(
+            'Runtime Extension discovery unavailable: '
+            '${code?.toString() ?? 'HTTP_${response.statusCode}'}.',
+          );
+        }
+        for (final raw in decoded['candidates'] as List) {
+          if (raw is! Map<String, dynamic> ||
+              raw['descriptor_id'] is! String ||
+              raw['runtime_id'] is! String ||
+              raw['runtime_name'] is! String ||
+              raw['source_origin'] is! String ||
+              raw['trust_state'] is! String ||
+              raw['compatibility_state'] is! String ||
+              raw['installable'] != false) {
+            throw const FormatException(
+              'Runtime Extension discovery record is invalid.',
+            );
+          }
+          results.add({
+            ...raw,
+            'name': raw['runtime_name'],
+            'vendor': raw['publisher_name'] ?? raw['publisher_id'],
+            'source_url': raw['source_origin'],
+            'source_verified': false,
+            'installable': false,
+            'discovery_origin': 'runtime_extension',
+            'installability_reason_code':
+                raw['installability_reason_code'] ??
+                    'DESCRIPTOR_SIGNATURE_AND_UMRMP_CANDIDATE_REQUIRED',
+          });
+        }
+        sourceStatus['runtime_extension_discovery'] = 'available';
+      } on FormatException {
+        sourceStatus['runtime_extension_discovery'] = 'unavailable';
+      } on http.ClientException {
+        sourceStatus['runtime_extension_discovery'] = 'unavailable';
+      } on TimeoutException {
+        sourceStatus['runtime_extension_discovery'] = 'unavailable';
+      }
+      return {
+        'model_context': legacy['model_context'],
+        'results': results,
+        'source_status': sourceStatus,
+      };
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> installOfficialRuntime({
     required String runtimeId,
     http.Client? client,
