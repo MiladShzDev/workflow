@@ -3127,17 +3127,24 @@ Return only the text actually captured by the trusted local observation mechanis
   );
 
   group('Universal Runtime Discovery API', () {
-    test('searches upstream runtimes with model context even when task is unknown', () async {
+    test('preserves Hugging Face identity when task metadata is unknown', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
         expect(request.method, 'GET');
         expect(request.url.path, '/api/v1/native-inference/runtime-discovery/search');
-        expect(request.url.queryParameters['model_id'], 'gemma.gguf');
+        expect(request.url.queryParameters['model_id'], 'org/gemma');
+        expect(request.url.queryParameters['source_kind'], 'hugging_face');
+        expect(request.url.queryParameters['revision'], 'a' * 40);
+        expect(request.url.queryParameters['artifact_id'], 'model.gguf');
         expect(request.url.queryParameters['q'], 'ollama');
         return http.Response(
           jsonEncode({
             'model_context': {
-              'model_id': 'gemma.gguf',
+              'inventory_id': 'hugging_face:org/gemma@' + 'a' * 40 + '#model.gguf',
+              'model_id': 'org/gemma',
+              'source_kind': 'hugging_face',
+              'revision': 'a' * 40,
+              'artifact_id': 'model.gguf',
               'format': 'gguf',
               'architecture': 'gemma3',
               'task': null,
@@ -3158,7 +3165,10 @@ Return only the text actually captured by the trusted local observation mechanis
         );
       });
       final result = await NativeInferenceService.searchRuntimeEngines(
-        modelId: 'gemma.gguf',
+        modelId: 'org/gemma',
+        sourceKind: 'hugging_face',
+        revision: 'a' * 40,
+        artifactId: 'model.gguf',
         query: 'ollama',
         client: client,
       );
@@ -3166,11 +3176,53 @@ Return only the text actually captured by the trusted local observation mechanis
       expect((result['results'] as List).single['name'], 'Ollama');
     });
 
+    test('preserves Ollama daemon identity and digest without inventing a task', () async {
+      await _initializeLocalBackendAuthForTest();
+      final digest = 'sha256:' + 'b' * 64;
+      final client = MockClient((request) async {
+        expect(request.url.queryParameters['model_id'], 'qwen2.5:7b');
+        expect(request.url.queryParameters['source_kind'], 'ollama');
+        expect(request.url.queryParameters['revision'], digest);
+        expect(request.url.queryParameters.containsKey('task'), isFalse);
+        return http.Response(
+          jsonEncode({
+            'model_context': {
+              'inventory_id': 'ollama:qwen2.5:7b@' + digest,
+              'model_id': 'qwen2.5:7b',
+              'source_kind': 'ollama',
+              'revision': digest,
+              'artifact_id': null,
+              'format': 'gguf',
+              'architecture': null,
+              'task': null,
+              'task_status': 'unknown',
+            },
+            'results': [],
+            'source_status': {'github_public_search': 'available'},
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.searchRuntimeEngines(
+        modelId: 'qwen2.5:7b',
+        sourceKind: 'ollama',
+        revision: digest,
+        client: client,
+      );
+      final context = result['model_context'] as Map;
+      expect(context['source_kind'], 'ollama');
+      expect(context['task_status'], 'unknown');
+    });
+
     test('accepts official Homebrew formula metadata without enabling install', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((_) async => http.Response(
         jsonEncode({
-          'model_context': {'model_id': 'model.gguf', 'task_status': 'unknown'},
+          'model_context': {
+            'model_id': 'model.gguf',
+            'source_kind': 'local_file',
+            'task_status': 'unknown',
+          },
           'results': [
             {
               'runtime_id': 'homebrew:ollama',
@@ -3187,6 +3239,7 @@ Return only the text actually captured by the trusted local observation mechanis
       ));
       final result = await NativeInferenceService.searchRuntimeEngines(
         modelId: 'model.gguf',
+        sourceKind: 'local_file',
         client: client,
       );
       expect((result['results'] as List).single['version'], '0.32.7');
@@ -3196,7 +3249,10 @@ Return only the text actually captured by the trusted local observation mechanis
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((_) async => http.Response(
         jsonEncode({
-          'model_context': {'model_id': 'gemma.gguf'},
+          'model_context': {
+            'model_id': 'org/gemma',
+            'source_kind': 'hugging_face',
+          },
           'results': [
             {
               'runtime_id': 'github:bad/runtime',
@@ -3212,21 +3268,34 @@ Return only the text actually captured by the trusted local observation mechanis
       ));
       await expectLater(
         NativeInferenceService.searchRuntimeEngines(
-          modelId: 'gemma.gguf',
+          modelId: 'org/gemma',
+          sourceKind: 'hugging_face',
           client: client,
         ),
         throwsFormatException,
       );
     });
 
-    test('rejects invalid model IDs and oversized search terms', () async {
+    test('rejects invalid source identities and oversized search terms', () async {
       await expectLater(
-        NativeInferenceService.searchRuntimeEngines(modelId: ' '),
+        NativeInferenceService.searchRuntimeEngines(
+          modelId: ' ',
+          sourceKind: 'hugging_face',
+        ),
         throwsArgumentError,
       );
       await expectLater(
         NativeInferenceService.searchRuntimeEngines(
-          modelId: 'model.gguf',
+          modelId: 'qwen2.5:7b',
+          sourceKind: 'ollama',
+          revision: 'not a digest',
+        ),
+        throwsArgumentError,
+      );
+      await expectLater(
+        NativeInferenceService.searchRuntimeEngines(
+          modelId: 'org/gemma',
+          sourceKind: 'hugging_face',
           query: 'x' * 101,
         ),
         throwsArgumentError,
