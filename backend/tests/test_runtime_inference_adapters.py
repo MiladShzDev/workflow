@@ -78,10 +78,15 @@ class RuntimeProtocolDispatchRegistryTests(unittest.IsolatedAsyncioTestCase):
         registry.register_protocol_dispatcher("extension", dispatcher)
         self.assertEqual(registry.protocol_ids, ("extension",))
         self.assertEqual(
-            await registry.dispatch_protocol("extension", runtime_id="runtime.test"),
+            await registry.dispatch_protocol(
+                "extension", runtime_id="runtime.test", protocol_id="custom.protocol"
+            ),
             b"ok",
         )
-        self.assertEqual(dispatcher.received, {"runtime_id": "runtime.test"})
+        self.assertEqual(
+            dispatcher.received,
+            {"runtime_id": "runtime.test", "protocol_id": "custom.protocol"},
+        )
 
     async def test_rejects_unregistered_protocol_and_duplicate_dispatcher(self):
         class Dispatcher:
@@ -102,7 +107,7 @@ class RuntimeProtocolDispatchRegistryTests(unittest.IsolatedAsyncioTestCase):
 
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register_protocol_dispatcher("extension", Dispatcher())
-        with self.assertRaisesRegex(ValueError, "runtime_protocol_dispatch_result_invalid"):
+        with self.assertRaisesRegex(TypeError, "runtime_protocol_dispatch_result_invalid"):
             await registry.dispatch_protocol("extension")
 
 

@@ -9,7 +9,9 @@ from agent.inference.runtime_extension_runtime import (
     RuntimeExtensionProtocolDispatcher,
     RuntimeExtensionStateStore,
 )
-from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
+from agent.inference.runtime_inference_adapters import (
+    ManagedRuntimeInferenceAdapterRegistry,
+)
 from agent.inference.runtime_registry import ManagedRuntimeRegistry
 
 

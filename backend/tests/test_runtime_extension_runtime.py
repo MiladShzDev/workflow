@@ -11,7 +11,9 @@ from types import SimpleNamespace
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from agent.inference.runtime_extension_composition import configure_runtime_extension_dispatcher
+from agent.inference.runtime_extension_composition import (
+    configure_runtime_extension_dispatcher,
+)
 from agent.inference.runtime_extension_host import (
     EXTENSION_ABI,
     RuntimeExtensionHost,
@@ -22,7 +24,9 @@ from agent.inference.runtime_extension_runtime import (
     RuntimeExtensionStateError,
     RuntimeExtensionStateStore,
 )
-from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
+from agent.inference.runtime_inference_adapters import (
+    ManagedRuntimeInferenceAdapterRegistry,
+)
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
@@ -230,7 +234,7 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             self.state.granted_capabilities(
-                "acme.protocol", "1.0.0", "acme", hashlib.sha256(self.module).hexdigest()
+                "acme.protocol", "1.0.0", "acme", "publisher-key", hashlib.sha256(self.module).hexdigest()
             ),
             frozenset(),
         )

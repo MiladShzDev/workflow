@@ -109,20 +109,20 @@ class ManagedRuntimeInferenceAdapterRegistry:
     def protocol_ids(self) -> tuple[str, ...]:
         return tuple(sorted(self._protocol_dispatchers))
 
-    async def dispatch_protocol(self, protocol_id: str, **kwargs: Any) -> bytes:
+    async def dispatch_protocol(self, dispatcher_id: str, **kwargs: Any) -> bytes:
         """Route a protocol call through its trusted dispatcher.
 
         The dispatcher owns exact Runtime identity, active-state, consent,
         revocation, signature and module-integrity checks.
         """
-        if not isinstance(protocol_id, str):
-            raise ValueError("runtime_protocol_id_invalid")
-        dispatcher = self._protocol_dispatchers.get(protocol_id)
+        if not isinstance(dispatcher_id, str):
+            raise TypeError("runtime_protocol_id_invalid")
+        dispatcher = self._protocol_dispatchers.get(dispatcher_id)
         if dispatcher is None:
             raise LookupError("runtime_protocol_dispatcher_not_registered")
         result = await dispatcher.dispatch(**kwargs)
         if not isinstance(result, bytes):
-            raise ValueError("runtime_protocol_dispatch_result_invalid")
+            raise TypeError("runtime_protocol_dispatch_result_invalid")
         return result
 
     def resolve(
