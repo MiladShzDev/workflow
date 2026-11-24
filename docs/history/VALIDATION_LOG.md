@@ -1,3 +1,16 @@
+## 2026-11-24 — Runtime Extension resolution mapper validation and Ruff correction
+
+Developer-reported local run on the preceding `main` revision:
+- `ruff check agent/inference/runtime_extension_resolution.py tests/test_runtime_extension_resolution.py` — **FAIL**, one I001 import-order finding in `tests/test_runtime_extension_resolution.py`.
+- `python -m unittest tests.test_runtime_extension_resolution` — **13 tests, OK**.
+- `python -m compileall -q agent/inference/runtime_extension_resolution.py tests/test_runtime_extension_resolution.py` — completed without diagnostics.
+
+The import-order finding was corrected in commit `b7ee93dd021d8665cd03a78ee388dd9ec4a2b89c`. The 13-test and compileall results apply to the pre-correction revision; re-run Ruff, unittest and compileall on the corrected HEAD before marking this source slice fully validated.
+
+**Current status:** Ruff recheck, unittest recheck and compileall recheck on corrected HEAD are pending. No corrected-HEAD PASS is claimed.
+
+---
+
 ## 2026-11-24 — Runtime Extension host-inventory mapping (LOCAL VALIDATION PENDING)
 
 Source commits: `f1a29a75d3325d0fff950906f9fa919947424039`, `a073f457ada1b8a0ba137f9f4c6cc5ec1714e877`, `7988caa4f60607482f193aac197bf3ebb57d5766`.
