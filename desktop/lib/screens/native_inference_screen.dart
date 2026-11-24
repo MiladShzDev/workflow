@@ -463,7 +463,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ? '${runtime['name']} installed through Homebrew. It is system-managed and is not yet registered, active, or ready for model inference.'
             : 'Runtime installation did not complete.';
       });
-      await _searchRuntimeEngines(_searchController.text.trim());
+      await _searchRuntimeEngines('');
     } catch (exception) {
       if (mounted) setState(() => _runtimeDiscoveryError = exception.toString());
     } finally {
