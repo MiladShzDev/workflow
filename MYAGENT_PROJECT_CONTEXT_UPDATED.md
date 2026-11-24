@@ -1,3 +1,11 @@
+## 2026-11-24 — Host Collector / Runtime Extension Discovery integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the authenticated read-only Runtime Extension discovery endpoint. The existing SystemProfiler now feeds the HostCapabilityInventory mapper and descriptor target/dependency/requirement resolver through an app-owned source connector registry. The endpoint never promotes compatibility into trust or installability; the default connector registry is empty, and the pre-startup hook accepts trusted-core connectors only. Focused Backend Ruff, tests and compileall are pending.
+
+This closes only the application wiring slice for item 1. Official connector implementations, publisher-bound descriptor signatures, signed Manifest v2 conversion and installer execution, live inference dispatch, the four managed adapters, Desktop E2E and real Release trust provisioning remain open. See `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-24 — Runtime Extension resolution Batch 2 focused validation PASS
 
 Developer-reported local validation on the corrected main revision: targeted Ruff passed; `tests.test_runtime_extension_resolution` passed **13/13**; targeted `compileall -q` completed without diagnostics. This verifies the import-order correction and closes the focused pure-mapper lint/unit/compile gate. Live host collector/API wiring, production connectors, descriptor trust, Manifest v2 mapping, managed lifecycle, inference and Desktop integration remain open. See `docs/history/VALIDATION_LOG.md`.
