@@ -273,6 +273,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
                     "artifact_id": "model.gguf",
                 },
                 "storage": {
+                    "kind": "managed_model_store",
                     "artifact": {"path": "/private/model.gguf"},
                 },
                 "model": {
