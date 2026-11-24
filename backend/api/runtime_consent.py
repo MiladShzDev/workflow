@@ -538,7 +538,7 @@ async def decide_runtime_candidate(
         current = await provider.resolve_current(session.review.identity)
         if current is not None and not isinstance(current, RuntimeConsentReview):
             raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
-        if current is not None and session.source_identity is not None:
+        if payload.action == "approve" and current is not None and session.source_identity is not None:
             # Recheck the exact model/source compatibility at decision time. A
             # valid runtime candidate cannot be approved through a stale or
             # substituted Downloaded Models source selector.
