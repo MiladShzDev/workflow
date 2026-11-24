@@ -723,7 +723,7 @@ The platform is decomposed into:
 
 No descriptor or extension may inject arbitrary shell commands, scripts, unrestricted URLs, paths or dynamic imports. Discovery, verification, compatibility, installability, installation, activation and readiness remain distinct states.
 
-Implementation is phased under docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md. Batch 1 currently provides the strict Descriptor v1 parser only; dynamic discovery, source connectors, host/dependency planning, Extension sandboxing, UMRMP mapping and Desktop integration remain open. Local validation is pending.
+Implementation is phased under docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md. Batch 1 provides the strict Descriptor v1 parser and has developer-reported focused validation PASS (13/13 tests, Ruff and compileall). Batch 2 source provides the dynamic trusted-core connector registry and host/dependency planning primitives; its local validation is pending. Production network connectors, Extension sandboxing, UMRMP mapping and Desktop integration remain open.
 
 
 ## Runtime Extension Platform — Batch 2 implementation boundary

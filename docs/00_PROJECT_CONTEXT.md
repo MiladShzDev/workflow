@@ -7107,7 +7107,7 @@ The approved architecture is an extensible Runtime platform, not a finite engine
 - docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md
 - ADR-111 in docs/03_ARCHITECTURE_DECISIONS.md
 
-Batch 1 adds the strict Descriptor v1 parser and tests. Remote catalog synchronization, publisher signature verification, host/dependency resolution, sandboxed Extensions, generic install execution and Desktop integration remain open. The parser does not authorize installation. Local validation is pending. Source commit: d3c3a50453f6018303199516ceed312967269c05.
+Batch 1 adds the strict Descriptor v1 parser and tests; developer-reported focused validation passed (13/13 tests, Ruff and compileall). Batch 2 source adds a Runtime-ID-independent trusted-core connector registry, bounded discovery, source-kind/origin binding, unverified discovery state, host requirement/target evaluation and deterministic dependency-first planning. Batch 2 local validation is pending. Remote production connectors, publisher signature verification, sandboxed Extensions, generic install execution and Desktop integration remain open. The parser does not authorize installation. Source commit: d3c3a50453f6018303199516ceed312967269c05.
 
 
 ## 2026-11-24 — Universal Runtime Extension Platform Batch 1 validation and Batch 2 source

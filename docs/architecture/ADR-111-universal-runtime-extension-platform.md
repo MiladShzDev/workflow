@@ -32,7 +32,7 @@ No descriptor may provide arbitrary shell commands, scripts, dynamic imports, un
 
 ## Validation
 
-The contract parser and tests are source additions only at this commit. Developer-local Ruff, unit tests and compileall have not been run here. No managed Runtime installation or inference acceptance is claimed.
+The Descriptor v1 contract parser and tests have developer-reported focused validation PASS (13/13 tests, targeted Ruff and compileall without diagnostics). Batch 2 connector-registry and host/dependency-planning source is committed; its local validation remains pending. No managed Runtime installation or inference acceptance is claimed.
 
 
 ## Implementation progress — 2026-11-24
