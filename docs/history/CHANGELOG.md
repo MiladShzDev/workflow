@@ -1,3 +1,13 @@
+## 2026-11-24 — Restore Desktop Native Inference service and reapply source-aware T2 client (LOCAL VALIDATION PENDING)
+
+- Identified healthy historical baseline `67fd1792452106a8abf9e1ab9c0177cb677a24f3`; the later service file had a truncated Extension consent method and repeated method blocks.
+- Rebuilt `desktop/lib/services/native_inference_service.dart` from the healthy baseline instead of deleting arbitrary duplicate fragments.
+- Reapplied source-aware Runtime Discovery parameters and validation: required source kind; optional revision (maximum 71 characters), artifact ID and canonical task; exact response identity checks.
+- Restored the Runtime Extension consent service API used by the current Desktop screen and tests.
+- Added regressions for canonical task forwarding and rejection of a response with a different source kind.
+- Commits: `d69438cb4a16edd9b8ab4dc14bc7f1254b008646`, `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab`.
+- Flutter tests, analyzer, formatting and `git diff --check` have not yet been run locally; no PASS is claimed.
+
 ## 2026-11-24 — Unified Hugging Face and Ollama Model Inventory (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added a typed, source-aware inventory contract separating provider identity, storage ownership, model metadata, inspection state and lifecycle facts.
