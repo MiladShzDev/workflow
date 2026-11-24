@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../design_system/myagent_tokens.dart';
 
-/// Model-scoped view of Runtime candidates returned by the compatibility API.
+/// Model-scoped Universal Runtime Discovery and trusted candidate review UI.
 ///
-/// This widget does not search an upstream catalog or acquire binaries. Search
-/// filters the verified compatibility response already loaded for this model.
-/// Installation is delegated to the existing signed-candidate review/consent
-/// flow owned by NativeInferenceScreen.
+/// Upstream search results are read-only discovery records. Installation remains
+/// gated by the existing signed-candidate review/consent flow.
 class DiscoveryRuntimeSection extends StatefulWidget {
   const DiscoveryRuntimeSection({
     super.key,
@@ -223,6 +221,9 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
     final candidates = _candidates;
     final hasModel = widget.modelId != null && widget.modelId!.isNotEmpty;
     final taskLabel = widget.task ?? "Not identified";
+    final modelFormat = widget.modelContext?['format']?.toString() ?? 'unknown';
+    final modelArchitecture =
+        widget.modelContext?['architecture']?.toString() ?? 'unknown';
 
     if (!hasModel) {
       return Padding(
@@ -440,7 +441,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                'Model metadata was reloaded from the managed inventory. Unknown task does not block upstream discovery.',
+                'Managed model metadata: $modelFormat · $modelArchitecture. Unknown task does not block upstream discovery.',
                 style: TextStyle(color: MyAgentTokens.textMuted, fontSize: 10),
               ),
             ),
@@ -508,7 +509,9 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'Compatibility has not been checked yet. Choose Find compatible engines to inspect candidates for this model.',
+                widget.task == null
+                    ? 'Compatibility cannot be assessed because the model task is unknown. Upstream Runtime discovery is still available above.'
+                    : 'Compatibility has not been checked yet. Choose Find compatible engines to inspect candidates for this model.',
                 style: TextStyle(color: MyAgentTokens.textSecondary),
               ),
             )

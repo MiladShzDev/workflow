@@ -3613,7 +3613,8 @@ Fresh local AX evidence:
             raw['runtime_id'] is! String ||
             raw['name'] is! String ||
             raw['source_url'] is! String ||
-            !(raw['source_url'] as String).startsWith('https://github.com/') ||
+            !((raw['source_url'] as String).startsWith('https://github.com/') ||
+                (raw['source_url'] as String).startsWith('https://formulae.brew.sh/formula/')) ||
             raw['source_verified'] is! bool ||
             raw['installable'] is! bool ||
             raw['installable'] == true) {
