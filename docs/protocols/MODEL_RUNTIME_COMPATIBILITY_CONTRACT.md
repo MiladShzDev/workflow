@@ -1,6 +1,6 @@
 # Model Inspection & Runtime Compatibility Contract
 
-**Status:** Batch 02 source committed and focused developer-local automated validation PASS (20 focused tests, 46 adjacent regression tests, compileall and Ruff). This contract is engine-neutral and does not enable runtime acquisition or execution.
+**Status:** Batch 02 engine-neutral resolver validated; T3 source-aware API/Desktop integration is implemented on `main` and awaits developer-local validation. Compatibility remains separate from trust, installability, installation, activation and readiness.
 
 ## 1. Purpose
 
@@ -12,9 +12,9 @@ This layer does not select an installed runtime, choose a package, establish tru
 
 - `ModelRuntimeInspector` composes the existing approved-root `ModelInspector` with a bounded format parser.
 - `ModelCapabilityRequirements` is the immutable result of metadata inspection plus an explicitly supplied task.
-- `RuntimeCapabilityProfile` is declarative input supplied by a future trusted catalog/adapter owner. It is not evidence that the runtime is installed or healthy.
+- `RuntimeCapabilityProfile` is declarative input supplied by the current freshly verified signed Runtime Manifest v2 catalog. It is not evidence that the runtime is installed or healthy.
 - `RuntimeCompatibilityResolver` performs deterministic, side-effect-free comparisons only.
-- The existing `RuntimeRegistry`, `ManagedRuntimeRegistry`, manifest trust loader, consent flow, and inference adapters remain separate and unchanged.
+- `RuntimeConsentCandidateProvider` is the trusted profile producer: it reads profiles only from the current signature-verified catalog and resolves them against the measured `PlatformTarget`. Adapter availability and lifecycle state are evaluated separately by the API.
 
 ## 3. Inspection rules
 
@@ -70,11 +70,10 @@ An empty profile list returns `NO_RUNTIME_CANDIDATES`. Unknown metadata remains 
 
 ## 7. Explicitly out of scope
 
-- Safetensors shard/index/package-layout inspection and ONNX graph inspection.
+- Safetensors shard/index/package-layout inspection and ONNX graph inspection beyond the currently registered bounded metadata adapters.
 - Model task auto-classification.
-- Runtime catalog/profile production and trust provenance.
+- Ranking one compatible runtime as objectively best without signed/measured ranking evidence.
 - Dependency closure, package selection/version policy, consent, download/install, activation, health checks, rollback and recovery.
-- API, Desktop, startup, Provider Router or inference dispatch integration.
 - Actual model loading or generation acceptance.
 
 ## 8. Focused validation
@@ -119,3 +118,22 @@ The signed-catalog compatibility provider now returns every model/host-compatibl
 The adapter registry now exposes immutable descriptors for explicitly declared supported formats, tasks and capabilities. The only registered managed inference adapter remains `llama.cpp-cli` for GGUF `text_generation`. Safetensors inspection does not imply inference support.
 
 The current acquisition configuration remains empty (`{}`) and upstream llama.cpp release discovery is not a signed install authorization. Therefore no managed runtime installation is claimed. Batch 13's source-level acceptance matrix is added at [UMRMP Batches 09–13 Acceptance Matrix](../roadmap/UMRMP_BATCH_09_13_ACCEPTANCE_MATRIX.md); real managed install/activation/inference acceptance remains pending a real signed immutable artifact and developer-local host evidence.
+
+
+## 9. T3 — source-aware compatibility-backed recommendation
+
+The authenticated `POST /api/v1/native-inference/models/runtime-compatibility` accepts the canonical source selector: `source_kind`, source `model_id`, immutable/provider `revision` where applicable, package-relative `artifact_id` where applicable, and an optional explicit task. The Backend re-resolves this selector against the unified model inventory; it never accepts a client filesystem path or client-supplied architecture/format metadata. Stale selectors return 404, ambiguous selectors return 409, and task conflicts return 409.
+
+For managed Hugging Face and local-file artifacts, the server-owned path is passed through the approved-root ModelInspector and bounded format inspector. The provider compares the resulting explicit requirements with profiles from the freshly verified signed Runtime Manifest v2 catalog and the measured host target (OS, CPU architecture, backend and ABI). A profile match is only a compatibility candidate. The API additionally checks the registered inference adapter before exposing `installable=true`; signed review metadata, complete dependency closure and signed probe policies remain independent gates.
+
+The public recommendation outcomes are:
+- `compatible`: at least one signed profile exactly matches inspected model requirements and measured host target; each candidate still carries its own adapter/installability facts.
+- `incompatible`: inspection requirements are complete but no signed profile matches.
+- `unknown`: compatibility evidence is unavailable or the source is outside this managed Runtime compatibility boundary (including Ollama daemon-owned payloads).
+- `requirements_incomplete`: the task, artifact path, format inspection or required model metadata is insufficient; no task or architecture is inferred.
+
+Ollama models remain owned by the external daemon and are returned as `unknown` for UMRP managed-runtime recommendations. This does not claim Ollama is unusable; it prevents treating a daemon model as a managed artifact or signed UMRP candidate. Compatibility never implies installation, activation, health or readiness.
+
+Desktop sends the exact source identity, renders the four explicit outcomes, and permits candidate review only when a matching installable signed candidate is returned. Missing task metadata can be checked and returns `requirements_incomplete`; it is never guessed.
+
+**T3 source implementation:** `backend/api/native_inference.py`, `desktop/lib/services/native_inference_service.dart`, `desktop/lib/screens/native_inference_screen.dart`, `desktop/lib/screens/discovery_runtime_section.dart`. Regression tests: `backend/tests/test_native_inference_api.py`, `desktop/test/native_inference_service_test.dart`, `desktop/test/discovery_runtime_section_test.dart`. Developer-local validation is pending; see `docs/history/VALIDATION_LOG.md`.
