@@ -3163,3 +3163,5 @@ git diff --check
 ```
 
 No local command has been executed by the developer for this source batch yet. No test PASS is claimed. A genuine signed Development candidate, provisioned replay checkpoint, actual installation/activation and real model output remain required for operational T6 acceptance; do not use fabricated trust material or claim acceptance from mocked adapter tests.
+
+T6 source follow-up commit `785d9f240c5ab843ca6ff8ffdeefcd23469192aa` tightened the Desktop render gate to require explicit `readiness=ready` and `inference_adapter_available=true` in addition to model_ready, GGUF and text_generation. Local validation remains pending; commands above apply to this latest source.
