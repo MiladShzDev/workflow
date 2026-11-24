@@ -2497,3 +2497,14 @@ Developer reran the focused validation after the UP035/B008 fixes:
 - Targeted compileall command — completed without diagnostics in the supplied terminal output.
 
 Corrected the exact import order in source on `main`, commit `ba3731d9b847d1740ee5697afa64a4fa3a386ec3`. Re-run the same three commands on this corrected HEAD; corrected-HEAD PASS is not yet established.
+
+
+## 2026-11-24 — Host Collector / Runtime Extension Discovery focused validation PASS
+
+Developer-reported local validation from `backend/` on the corrected source HEAD (including import-order fix `ba3731d9b847d1740ee5697afa64a4fa3a386ec3`):
+
+- `ruff check agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py api/runtime_extensions.py main.py tests/test_runtime_extension_discovery.py tests/test_runtime_extension_resolution.py` — **PASS**, output: `All checks passed!`.
+- `python -m unittest tests.test_runtime_extension_discovery tests.test_runtime_extension_resolution tests.test_runtime_extension_api` — **PASS, 30/30 tests**, `OK`.
+- `python -m compileall -q agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py api/runtime_extensions.py main.py tests/test_runtime_extension_discovery.py tests/test_runtime_extension_resolution.py tests/test_runtime_extension_api.py` — completed without diagnostics and returned to the shell prompt.
+
+This closes the focused Backend lint/unit/compile gate for Host Collector → Runtime Extension Discovery → Requirement Resolver integration. It does not close official production connectors, publisher-bound descriptor signatures, signed Manifest v2 conversion and installer execution, live inference dispatch, managed engine adapters, Desktop E2E or Release trust provisioning. Discovery remains read-only and cannot authorize installation.
