@@ -1,0 +1,63 @@
+# Universal Runtime Extension — Code Gap Analysis
+
+**Baseline:** main at 861e2db37186492b7438328715b582bcacb2a495  
+**Audit date:** 2026-11-24  
+**Status:** Repository inspection completed; Batch 1 contract/parser source added; local validation pending.
+
+## 1. Existing implementation evidence
+
+| Area | Existing code | Actual behavior | Gap |
+|---|---|---|---|
+| Runtime discovery | backend/agent/inference/runtime_discovery.py | GitHub official project list and Homebrew formula metadata are app-owned static collections | No remotely synchronized signed Runtime catalog or generic source registry |
+| Release metadata | RuntimeDiscoveryService.latest_release | Latest stable GitHub release metadata for exact repositories in a static allowlist; assets remain unassessed | No generic source-specific artifact resolver or host target assessment |
+| Installer | runtime_source_install.py | Exact four Homebrew formula IDs on macOS; system-managed install only | No generic installer adapter protocol, Linux/Windows source support or UMRMP registration |
+| Runtime catalog | runtime_source_catalog.json | Schema v1 with one static llama.cpp-cli source entry | Runtime identity/targets remain statically enumerated |
+| Inference adapters | runtime_inference_adapters.py | In-process registry; only llama.cpp-cli / GGUF / text_generation implementation | No dynamically loaded adapter package or generic protocol adapters |
+| Dependency planning | runtime_manifest_v2_dependencies.py | Resolves exact required package closure already represented in a trusted Manifest v2 contract | Does not resolve OS/driver/Python/library/hardware requirements from descriptors |
+| Manifest trust | runtime_manifest_v2_loader.py, runtime_manifest_trust.py, runtime_manifest_signatures.py | Existing signed Manifest v2 trust boundary | Must remain canonical; descriptor trust is not yet connected |
+| Install lifecycle | runtime_manifest_v2_installer.py and UMRMP lifecycle modules | Existing managed download/install/Registry/activation/rollback path when real signed release inputs are configured | No descriptor-to-manifest candidate mapping; actual production inputs remain absent |
+| Desktop | desktop/lib/screens/native_inference_screen.dart, native_inference_service.dart | Discovery UI and exact Homebrew install action | No dynamic source/requirement/extension review surface |
+| Trust bootstrap | Debug external acquisition config + bundled Release config | Debug handoff exists; Release config remains empty unless provisioned | No production signing keys, signed descriptors/manifests, replay checkpoint or signed probe policy supplied |
+
+## 2. Newly implemented Batch 1 slice
+
+backend/agent/inference/runtime_extension_contract.py provides a bounded strict parser and immutable typed representation for Descriptor v1. It intentionally does not assert trust or installability.
+
+backend/tests/test_runtime_extension_contract.py adds direct regression coverage for valid parsing, unknown fields, arbitrary install operations, insecure origins, undeclared targets, malformed digests, bool-as-integer rejection, duplicate JSON keys/IDs, missing capabilities and payload bounds.
+
+## 3. Architecture gaps by priority
+
+### P0 — required before any dynamic installation
+- Publisher signature and trust-domain verification for descriptor/catalog metadata.
+- Generic source connector registry with strict origin allowlists, response bounds, version pinning and immutable artifact identity.
+- Host/environment inventory and deterministic requirement evaluator.
+- Dependency graph resolution across OS packages, isolated language environments and Runtime packages.
+- Declarative install-plan compiler with explicit consent and operation capability enforcement.
+- Descriptor-to-signed-Manifest-v2 mapping; no parallel installer or direct Registry mutation.
+- Durable operation, cancellation, timeout, output/resource bounds and crash recovery for every supported installer operation.
+
+### P1 — required for dynamic execution
+- Versioned inference protocol adapters, starting with standard protocols (OpenAI-compatible HTTP, HTTP JSON and gRPC where applicable).
+- Sandboxed Extension Host for Runtime-specific source/installer/inference behavior.
+- Signed extension package format, capability grants, ABI compatibility and revocation.
+- Signed probe definitions and capability evidence; model-specific readiness must remain distinct from Runtime health.
+
+### P2 — product and ecosystem completeness
+- Dynamic Desktop UI for source, requirements, target, dependency plan, extension review, install progress and lifecycle.
+- Catalog refresh/cache/rollback and publisher revocation.
+- Cross-platform source and package-manager adapters.
+- Upgrade/downgrade/rollback and garbage collection of shared dependencies.
+- Observability, diagnostics export and offline recovery.
+
+## 4. Explicit non-goals and safety boundaries
+
+- Do not run arbitrary repository scripts, curl-pipe-shell, shell strings or package post-install commands on behalf of an untrusted descriptor.
+- Do not infer platform compatibility from asset filenames.
+- Do not treat GitHub release digest metadata as locally verified artifact integrity.
+- Do not treat Homebrew system installation as UMRMP managed installation.
+- Do not treat a Runtime health check as model compatibility or successful inference.
+- Do not populate missing production keys, manifests, replay state, artifact digests or probes with fabricated values.
+
+## 5. Acceptance evidence still required
+
+No local test command was executed by this change. Developer-local validation is required for the new parser/test module and the existing discovery/manifest regression suites. End-to-end acceptance requires a new Runtime that is absent from compiled source lists, a real trusted descriptor and signed Manifest v2 package, verified artifact/dependency closure, explicit consent, successful installation, inactive Registry publication, activation, signed probes, model readiness and inference, followed by update and rollback.

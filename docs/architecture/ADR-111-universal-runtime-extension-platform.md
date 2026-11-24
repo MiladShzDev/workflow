@@ -1,0 +1,35 @@
+# ADR-111 — Universal Runtime Extension & Management Platform
+
+**Date:** 2026-11-24  
+**Status:** Accepted direction; phased implementation in progress  
+**Related:** docs/protocols/RUNTIME_EXTENSION_CONTRACT.md, docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md
+
+## Context
+
+The current implementation recognizes a finite app-owned set of upstream repositories and four Homebrew formulae. runtime_source_catalog.json contains one static llama.cpp-cli record. ManagedRuntimeInferenceAdapterRegistry is an in-process registry with one GGUF/text-generation adapter. The Homebrew installer is macOS-only and system-managed. The existing Manifest v2 dependency resolver resolves Runtime package closure but does not evaluate host-level requirements declared by an upstream Runtime. This is insufficient for the product requirement to discover and install new official Runtime engines without adding a core code entry for each one.
+
+## Decision
+
+Adopt a Universal Runtime Extension & Management Platform with:
+1. Versioned declarative Runtime Descriptors for source identity, publisher, target artifacts, requirements, dependencies, installer operations, inference protocols, capabilities and probes.
+2. A dynamic Source Registry and bounded source connectors.
+3. A host capability inventory and deterministic requirement/dependency resolver.
+4. A declarative install-plan compiler whose operations are implemented by trusted core capabilities.
+5. A signed, sandboxed Extension Host for source/installer/inference behavior not expressible by built-in operations or standard protocols.
+6. Standard inference protocol adapters where possible.
+7. The existing signed UMRMP Manifest v2 and lifecycle as the only managed installation, registration, activation, probe and rollback path.
+
+No descriptor may provide arbitrary shell commands, scripts, dynamic imports, unrestricted URLs or filesystem paths. A descriptor parser does not grant trust. A signed Extension does not bypass Manifest v2, consent or lifecycle controls.
+
+## Consequences
+
+- New Runtime engines that use existing source, install and inference contracts can be added through signed catalog data without a core application release.
+- Runtime-specific behavior requires a signed compatible Extension rather than a hardcoded adapter class.
+- New source kinds, installer operations, inference protocols and probe kinds require explicit implementation and security review.
+- Unsupported requirements or protocols are reported as unsupported; they are not guessed.
+- The first implementation phase is the Descriptor v1 parser and gap analysis. Universal discovery, dependency planning, plugin sandboxing and dynamic UI remain subsequent batches.
+- Existing Homebrew installation remains system-managed until a real signed Manifest v2 candidate path is available; it must not be represented as UMRMP-managed.
+
+## Validation
+
+The contract parser and tests are source additions only at this commit. Developer-local Ruff, unit tests and compileall have not been run here. No managed Runtime installation or inference acceptance is claimed.
