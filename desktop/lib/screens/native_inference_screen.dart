@@ -44,6 +44,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Map<String, dynamic>? _runtimeDiscoveryModelContext;
   Map<String, dynamic> _runtimeDiscoverySourceStatus = const {};
   bool _searchingRuntimeDiscovery = false;
+  int _runtimeDiscoveryRequestGeneration = 0;
   String? _runtimeDiscoveryError;
   String? _runtimeConsentReviewModelId;
   String? _runtimeConsentReviewTask;
@@ -348,19 +349,21 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _searchRuntimeEngines(String query) async {
     final modelId = _runtimeHandoffModelId;
-    if (modelId == null || modelId.trim().isEmpty || _searchingRuntimeDiscovery) {
+    if (modelId == null || modelId.trim().isEmpty) {
       return;
     }
+    final requestGeneration = ++_runtimeDiscoveryRequestGeneration;
     setState(() {
       _searchingRuntimeDiscovery = true;
       _runtimeDiscoveryError = null;
+      _runtimeDiscoverySourceStatus = const {};
     });
     try {
       final result = await NativeInferenceService.searchRuntimeEngines(
         modelId: modelId,
         query: query,
       );
-      if (!mounted || _runtimeHandoffModelId != modelId) return;
+      if (!mounted || _runtimeHandoffModelId != modelId || requestGeneration != _runtimeDiscoveryRequestGeneration) return;
       setState(() {
         _runtimeDiscoveryResults = List<Map<String, dynamic>>.from(result['results'] as List);
         _runtimeDiscoveryModelContext = Map<String, dynamic>.from(result['model_context'] as Map);
@@ -370,7 +373,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted || _runtimeHandoffModelId != modelId) return;
       setState(() => _runtimeDiscoveryError = exception.toString());
     } finally {
-      if (mounted) setState(() => _searchingRuntimeDiscovery = false);
+      if (mounted && requestGeneration == _runtimeDiscoveryRequestGeneration) {
+        setState(() => _searchingRuntimeDiscovery = false);
+      }
     }
   }
   Future<void> _checkRuntimeCompatibility() async {
@@ -389,6 +394,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeDiscoveryResults = const [];
       _runtimeDiscoveryModelContext = null;
       _runtimeDiscoverySourceStatus = const {};
+      _runtimeDiscoveryError = null;
+      _runtimeConsentError = null;
+      _runtimeConsentMessage = null;
       _runtimeConsentReviewModelId = null;
       _runtimeConsentReviewTask = null;
       _runtimeConsentCandidates = const [];

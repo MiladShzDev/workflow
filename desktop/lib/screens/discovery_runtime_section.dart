@@ -57,6 +57,16 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
     super.dispose();
   }
 
+  @override
+  void didUpdateWidget(covariant DiscoveryRuntimeSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.modelId != widget.modelId) {
+      _searchController.clear();
+      _appliedQuery = '';
+    }
+  }
+
+
   String _candidateLabel(Map candidate) {
     final id = candidate['runtime_id']?.toString();
     final version = candidate['version']?.toString();
