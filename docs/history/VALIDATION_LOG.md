@@ -3129,3 +3129,15 @@ Developer-local macOS evidence after pulling `bc354fe8d`:
 **Test-only correction committed:** `e7880b80d42a7a177e1e205154155674fefe2cfb` changes the stale assertion from `UMRMP` to the canonical `UMRP`. No production UI or trust/installability behavior changed.
 
 **Status:** Desktop focused validation remains **PENDING REVALIDATION**. Re-run both focused Flutter test files, targeted analyzer and root `git diff --check` after pulling the assertion correction. Do not claim the Discovery widget suite PASS until that rerun succeeds.
+
+## 2026-11-24 — Native-only Runtime catalog focused Desktop validation PASS
+
+Developer-local macOS validation after pulling corrected source HEAD `f9a903c30`:
+
+- `flutter test test/native_inference_service_test.dart`: **PASS — 115 tests**.
+- `flutter test test/discovery_runtime_section_test.dart`: **PASS — 10 tests**. This confirms the corrected UMRP wording assertion and Extension discovery provenance/non-install-authorization rendering.
+- Targeted `flutter analyze`: completed with **82 info-level lint diagnostics** and no warning/error diagnostics in the supplied output. The analyzer process exit code was not separately captured; this is recorded as completed with informational findings, not as a clean analyzer result.
+- Root `git diff --check`: **PASS**, no diagnostics.
+- Backend focused validation previously reported on the corrected catalog implementation: Ruff **PASS**, 19/19 focused tests **PASS**, and targeted compileall **PASS**.
+
+**Focused native-only Runtime catalog validation: PASS for the named Backend and Desktop test scopes and diff-check.** Analyzer informational cleanup remains. This does not establish full-suite/E2E behavior, actual Runtime artifact download, publisher signature verification, signed UMRP candidate availability, installation, activation, readiness or live inference. Those remain separate gates.
