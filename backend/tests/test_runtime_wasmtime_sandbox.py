@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 import unittest
+from unittest.mock import patch
 
 import wasmtime
 from cryptography.hazmat.primitives import serialization
@@ -196,7 +197,7 @@ class WasmtimeRuntimeExtensionSandboxTests(unittest.IsolatedAsyncioTestCase):
                 module=module, input_payload=b"", capabilities=frozenset(), policy=self.policy
             )
 
-    async def test_epoch_interrupt_enforces_wall_clock_budget(self):
+    async def test_epoch_interrupt_is_mapped_to_timeout(self):
         module = bytes(wasmtime.wat2wasm(
             """
             (module
@@ -211,10 +212,15 @@ class WasmtimeRuntimeExtensionSandboxTests(unittest.IsolatedAsyncioTestCase):
             max_memory_bytes=64 * 1024, max_fuel=100_000_000,
             max_execution_seconds=1, max_input_bytes=1024, max_output_bytes=128,
         )
-        with self.assertRaisesRegex(RuntimeExtensionError, "extension_sandbox_timeout"):
-            await self.sandbox.execute(
-                module=module, input_payload=b"", capabilities=frozenset(), policy=timeout_policy
-            )
+        # Trigger the watchdog deterministically: the fuel ceiling can be reached
+        # before a one-second wall-clock deadline on fast hosts.
+        with patch("agent.inference.runtime_wasmtime_sandbox.threading.Timer") as timer_class:
+            timer = timer_class.return_value
+            timer.start.side_effect = lambda: timer_class.call_args.args[1]()
+            with self.assertRaisesRegex(RuntimeExtensionError, "extension_sandbox_timeout"):
+                await self.sandbox.execute(
+                    module=module, input_payload=b"", capabilities=frozenset(), policy=timeout_policy
+                )
 
     def test_rejects_invalid_concurrency_limit(self):
         with self.assertRaisesRegex(
