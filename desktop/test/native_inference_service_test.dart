@@ -3297,6 +3297,48 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(result['source_status']['runtime_extension_discovery'], 'available');
     });
 
+    test('keeps Legacy results when Extension discovery is unavailable', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        if (request.url.path ==
+            '/api/v1/native-inference/runtime-discovery/search') {
+          return http.Response(
+            jsonEncode({
+              'model_context': {
+                'model_id': 'org/gemma',
+                'source_kind': 'hugging_face',
+              },
+              'results': [
+                {
+                  'runtime_id': 'github:ollama/ollama',
+                  'name': 'Ollama',
+                  'source_url': 'https://github.com/ollama/ollama',
+                  'source_verified': true,
+                  'installable': false,
+                },
+              ],
+              'source_status': {'github_public_search': 'available'},
+            }),
+            200,
+          );
+        }
+        return http.Response(
+          jsonEncode({'detail': {'code': 'RUNTIME_EXTENSION_DISCOVERY_UNAVAILABLE'}}),
+          503,
+        );
+      });
+      final result = await NativeInferenceService.searchUnifiedRuntimeEngines(
+        modelId: 'org/gemma',
+        sourceKind: 'hugging_face',
+        client: client,
+      );
+      expect((result['results'] as List), hasLength(1));
+      expect(
+        result['source_status']['runtime_extension_discovery'],
+        'unavailable',
+      );
+    });
+
     test('preserves Ollama daemon identity and digest without inventing a task', () async {
       await _initializeLocalBackendAuthForTest();
       final digest = 'sha256:' + 'b' * 64;
