@@ -702,6 +702,33 @@ async def inspect_managed_model_runtime_compatibility(
             raise HTTPException(status_code=422, detail={"code": "LOCAL_FILE_SOURCE_IDENTITY_INVALID"})
 
         inventory = await list_unified_model_inventory()
+        if payload.source_kind == "ollama":
+            providers = inventory.get("providers") if isinstance(inventory, dict) else None
+            ollama_provider = providers.get("ollama") if isinstance(providers, dict) else None
+            if isinstance(ollama_provider, dict) and ollama_provider.get("status") == "unavailable":
+                return {
+                    "model_id": payload.model_id,
+                    "source_identity": {
+                        "source_kind": payload.source_kind,
+                        "revision": payload.revision,
+                        "artifact_id": payload.artifact_id,
+                    },
+                    "model": {
+                        "format": "unknown",
+                        "architecture": None,
+                        "task": None,
+                        "reason_code": "OLLAMA_DISCOVERY_UNAVAILABLE",
+                        "requirements_complete": False,
+                    },
+                    "compatibility": "unknown",
+                    "recommendation_status": "unknown",
+                    "reason_code": "OLLAMA_DISCOVERY_UNAVAILABLE",
+                    "candidates": [],
+                    "installable": False,
+                    "inference_adapter_available": False,
+                    "model_ready": False,
+                    "readiness": "unknown",
+                }
         inventory_models = inventory.get("models") if isinstance(inventory, dict) else None
         matches = []
         if isinstance(inventory_models, list):
@@ -784,7 +811,19 @@ async def inspect_managed_model_runtime_compatibility(
         ) if isinstance(models, list) else None
     if selected is None:
         raise HTTPException(status_code=404, detail={"code": "MANAGED_MODEL_NOT_FOUND"})
-    if not isinstance(selected.get("path"), str):
+    if (
+        not isinstance(selected.get("path"), str)
+        or (
+            payload.source_kind is not None
+            and selected.get("storage_kind") != "managed_model_store"
+        )
+    ):
+        artifact_reason_code = (
+            "MODEL_STORAGE_OWNER_UNSUPPORTED"
+            if payload.source_kind is not None
+            and selected.get("storage_kind") != "managed_model_store"
+            else "MODEL_PRIMARY_ARTIFACT_UNRESOLVED"
+        )
         return {
             "model_id": payload.model_id,
             "source_identity": {
@@ -796,12 +835,12 @@ async def inspect_managed_model_runtime_compatibility(
                 "format": selected.get("format", "unknown"),
                 "architecture": selected.get("architecture"),
                 "task": selected.get("task"),
-                "reason_code": "MODEL_PRIMARY_ARTIFACT_UNRESOLVED",
+                "reason_code": artifact_reason_code,
                 "requirements_complete": False,
             },
             "compatibility": "requirements_incomplete",
             "recommendation_status": "requirements_incomplete",
-            "reason_code": "MODEL_PRIMARY_ARTIFACT_UNRESOLVED",
+            "reason_code": artifact_reason_code,
             "candidates": [],
             "installable": False,
             "inference_adapter_available": False,
