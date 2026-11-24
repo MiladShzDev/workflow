@@ -158,6 +158,52 @@ class RuntimeConsentCandidateProvider:
                     "runtime_candidate_review_unavailable"
                 ) from exc
 
+    def resolve_extension_candidate(self, verified_descriptor, plan) -> RuntimeConsentReview:
+        """Bind a signed Extension plan to the current trusted UMRMP v2 package candidate.
+
+        The descriptor cannot supply missing Manifest v2 fields or authorize
+        installation. The returned review is backed by the existing signed
+        catalog, replay checkpoint, consent API and installer pipeline.
+        """
+        from agent.inference.runtime_extension_umrmp_bridge import (
+            RuntimeExtensionUMRMPBridge,
+        )
+
+        with self._lock:
+            try:
+                manifest, target, _resolution, storage = self._load_trusted_catalog()
+                candidate = RuntimeExtensionUMRMPBridge().resolve_candidate(
+                    verified_descriptor=verified_descriptor,
+                    plan=plan,
+                    trusted_manifest=manifest,
+                    target=(
+                        target.os_name,
+                        target.architecture,
+                        target.backend,
+                        target.abi,
+                    ),
+                    app_version=self._app_version,
+                    capabilities=self._capabilities,
+                )
+                if not self._candidate_installable(candidate):
+                    raise RuntimeConsentCandidateProviderError(
+                        "runtime_extension_candidate_not_installable"
+                    )
+                active = ManagedRuntimeRegistry(storage.app_state_root).active(
+                    candidate.runtime_id,
+                    PlatformTarget(*candidate.target),
+                )
+                return RuntimeConsentReview.from_candidate(
+                    candidate,
+                    installed_version=active.version if active is not None else None,
+                )
+            except RuntimeConsentCandidateProviderError:
+                raise
+            except Exception as exc:
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_extension_candidate_unavailable"
+                ) from exc
+
     def resolve_trusted_probe_policy(self, record):
         """Resolve signed probe policy for one exact installed artifact identity.
 
