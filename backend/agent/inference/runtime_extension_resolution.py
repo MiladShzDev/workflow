@@ -98,6 +98,28 @@ class RuntimeSourceConnectorRegistry:
             for (kind, _connector_id), connector in self._connectors.items()
         )
 
+    def allows_source(
+        self, source_kind: str, origin: str, repository: str | None
+    ) -> bool:
+        """Check connector origin and, when pinned, exact upstream repository identity."""
+        try:
+            normalized = self._origin(origin)
+        except RuntimeSourceRegistryError:
+            return False
+        for (kind, _connector_id), connector in self._connectors.items():
+            if kind != source_kind or normalized not in {
+                self._origin(item) for item in connector.allowed_origins
+            }:
+                continue
+            allowed_repositories = getattr(connector, "allowed_repositories", None)
+            if allowed_repositories is None:
+                return True
+            return (
+                isinstance(repository, str)
+                and repository in allowed_repositories
+            )
+        return False
+
     def discover(self, *, query: str = "", source_kinds: tuple[str, ...] | None = None,
                  limit_per_source: int = 20) -> tuple[DiscoveredRuntimeDescriptor, ...]:
         if (not isinstance(query, str) or len(query) > 128
