@@ -1606,3 +1606,8 @@ Developer-reported local validation on `d865afbdb89a5129163bea2abf2727b801619acb
 - Added a Desktop capability review panel that displays verified identity/digest, only enables the capability implemented by the current host, lists current grants and supports per-capability revocation.
 - The checked-in Release trust resource remains empty by design; production trust is not enabled until reviewed public keys and publisher mappings are supplied by Release/Security owners.
 - Source is committed for developer-local validation; no PASS is claimed for this batch yet.
+
+
+## 2026-11-24 — Runtime Extension Discovery lint corrections
+
+Applied the developer-reported Ruff corrections to the live Host Collector / Discovery / Requirement Resolver slice: use `collections.abc.Callable` and declare FastAPI query constraints through `Annotated` metadata to avoid B008. Source commits: `7db02e8dcfa13f9ff9fdf7e4712cf245f4b7ea65`, `c0255dfd4f98cac0e122a7cdedb064f265e1adff`. Pre-correction evidence: focused tests 30/30 PASS; Ruff failed on the two corrected findings; targeted compileall completed without diagnostics. Corrected-HEAD local revalidation remains pending.
