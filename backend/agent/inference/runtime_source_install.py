@@ -1,4 +1,4 @@
-"""Explicit installation adapter for exact official Homebrew-core runtimes.
+""""Explicit installation adapter for exact official Homebrew-core runtimes.
 
 Homebrew owns dependency resolution, package integrity checks and formula installation.
 MYAGENT invokes only a fixed allowlisted formula through argv (never a shell), after
@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import platform
+import re
 import shutil
 from pathlib import Path
 from typing import Any
