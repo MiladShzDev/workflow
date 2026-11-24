@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import binascii
+import json
+import re
 import threading
 import uuid
 from dataclasses import dataclass
@@ -19,6 +23,7 @@ from agent.inference.runtime_extension_host import (
     RuntimeExtensionError,
     RuntimeExtensionHost,
     VerifiedRuntimeExtension,
+    parse_runtime_extension_manifest,
 )
 from agent.inference.runtime_extension_package import (
     MAX_EXTENSION_ARCHIVE_BYTES,
@@ -39,6 +44,9 @@ _SUPPORTED_CAPABILITIES = frozenset({"inference.custom_protocol"})
 _REVIEW_TTL = timedelta(minutes=10)
 _MAX_REVIEWS = 32
 _MAX_REVIEW_MODULE_BYTES = 64 * 1024 * 1024
+_MAX_EXTENSION_INPUT_BYTES = 256 * 1024
+_MAX_DISPATCH_JSON_BYTES = ((MAX_EXTENSION_ARCHIVE_BYTES + 2) // 3) * 4 + 512 * 1024
+_PROTOCOL_ID = re.compile(r"^[a-z][a-z0-9._-]{0,63}$")
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,6 +166,135 @@ async def _read_bounded_body(request: Request) -> bytes:
     return bytes(chunks)
 
 
+def _reject_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate_json_key")
+        result[key] = value
+    return result
+
+
+async def _read_dispatch_json(request: Request, *, dispatch: bool) -> tuple[dict[str, object], bytes, bytes | None]:
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type != "application/json":
+        raise HTTPException(status_code=415, detail={"code": "EXTENSION_DISPATCH_JSON_REQUIRED"})
+    declared = request.headers.get("content-length")
+    if declared is not None:
+        try:
+            if int(declared) < 1 or int(declared) > _MAX_DISPATCH_JSON_BYTES:
+                raise HTTPException(status_code=413, detail={"code": "EXTENSION_DISPATCH_REQUEST_TOO_LARGE"})
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail={"code": "EXTENSION_DISPATCH_CONTENT_LENGTH_INVALID"}) from exc
+    chunks = bytearray()
+    async for chunk in request.stream():
+        if len(chunks) + len(chunk) > _MAX_DISPATCH_JSON_BYTES:
+            raise HTTPException(status_code=413, detail={"code": "EXTENSION_DISPATCH_REQUEST_TOO_LARGE"})
+        chunks.extend(chunk)
+    try:
+        document = json.loads(
+            bytes(chunks),
+            object_pairs_hook=_reject_duplicate_json_keys,
+            parse_constant=lambda _value: (_ for _ in ()).throw(ValueError("non_finite_json_number")),
+        )
+    except (UnicodeError, ValueError, RecursionError) as exc:
+        raise HTTPException(status_code=400, detail={"code": "EXTENSION_DISPATCH_JSON_INVALID"}) from exc
+    expected = {"protocol_id", "package_base64", "input_base64"} if dispatch else {
+        "protocol_id", "package_base64"
+    }
+    if not isinstance(document, dict) or set(document) != expected:
+        raise HTTPException(status_code=422, detail={"code": "EXTENSION_DISPATCH_PAYLOAD_INVALID"})
+    protocol_id = document.get("protocol_id")
+    package_encoded = document.get("package_base64")
+    input_encoded = document.get("input_base64") if dispatch else None
+    if (
+        not isinstance(protocol_id, str)
+        or not _PROTOCOL_ID.fullmatch(protocol_id)
+        or not isinstance(package_encoded, str)
+        or not package_encoded
+        or len(package_encoded) > ((MAX_EXTENSION_ARCHIVE_BYTES + 2) // 3) * 4
+        or (dispatch and (
+            not isinstance(input_encoded, str)
+            or len(input_encoded) > ((_MAX_EXTENSION_INPUT_BYTES + 2) // 3) * 4
+        ))
+    ):
+        raise HTTPException(status_code=422, detail={"code": "EXTENSION_DISPATCH_PAYLOAD_INVALID"})
+    try:
+        package_bytes = base64.b64decode(package_encoded, validate=True)
+        if base64.b64encode(package_bytes).decode("ascii") != package_encoded:
+            raise ValueError("non_canonical_base64")
+        if not 1 <= len(package_bytes) <= MAX_EXTENSION_ARCHIVE_BYTES:
+            raise ValueError("package_size_invalid")
+        input_bytes = None
+        if dispatch:
+            input_bytes = base64.b64decode(input_encoded, validate=True)
+            if (
+                base64.b64encode(input_bytes).decode("ascii") != input_encoded
+                or not 1 <= len(input_bytes) <= _MAX_EXTENSION_INPUT_BYTES
+            ):
+                raise ValueError("input_size_invalid")
+    except (binascii.Error, UnicodeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail={"code": "EXTENSION_DISPATCH_BASE64_INVALID"}) from exc
+    return document, package_bytes, input_bytes
+
+
+async def _active_managed_runtime(request: Request):
+    if getattr(request.app.state, "runtime_activation_recovery_status", None) not in {
+        "active", "rolled_back", "deactivated"
+    }:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE"})
+    controller = getattr(request.app.state, "runtime_activation_controller", None)
+    if controller is None or not callable(getattr(controller, "active_runtime", None)):
+        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_UNAVAILABLE"})
+    try:
+        active = await asyncio.to_thread(controller.active_runtime)
+    except (OSError, RuntimeError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_TRUST_REVALIDATION_FAILED"}) from exc
+    if active is None:
+        raise HTTPException(status_code=409, detail={"code": "NO_ACTIVE_MANAGED_RUNTIME"})
+    return active[0]
+
+
+async def _admit_granted_extension(
+    request: Request,
+    package_bytes: bytes,
+) -> tuple[RuntimeExtensionHost, RuntimeExtensionStateStore, VerifiedRuntimeExtension, object, object]:
+    host, store = _extension_components(request)
+    try:
+        package = await asyncio.to_thread(parse_runtime_extension_package, package_bytes)
+        manifest = parse_runtime_extension_manifest(package.manifest_payload)
+        grants = await asyncio.to_thread(
+            store.granted_capabilities,
+            manifest.extension_id,
+            manifest.version,
+            manifest.publisher_id,
+            package.signature_envelope["key_id"],
+            manifest.module_sha256,
+        )
+        if "inference.custom_protocol" not in grants:
+            raise HTTPException(status_code=409, detail={"code": "EXTENSION_PROTOCOL_CONSENT_REQUIRED"})
+        extension = await asyncio.to_thread(
+            host.admit,
+            manifest_payload=package.manifest_payload,
+            signature_envelope=package.signature_envelope,
+            module=package.module,
+            granted_capabilities=grants,
+        )
+    except HTTPException:
+        raise
+    except (RuntimeExtensionError, RuntimeExtensionStateError, KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail={"code": str(exc).upper()}) from exc
+    adapters = getattr(request.app.state, "managed_runtime_inference_adapters", None)
+    dispatcher = getattr(request.app.state, "runtime_extension_protocol_dispatcher", None)
+    if (
+        not callable(getattr(adapters, "dispatch_protocol", None))
+        or "extension" not in getattr(adapters, "protocol_ids", ())
+        or not callable(getattr(dispatcher, "bind_verified_extension", None))
+    ):
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_EXTENSION_DISPATCH_UNAVAILABLE"})
+    return host, store, extension, package, adapters
+
+
 @router.get("/discovery")
 async def discover_runtime_extensions(
     request: Request,
@@ -254,6 +391,90 @@ async def review_runtime_extension_package(request: Request):
         "execution_started": False,
         "installation_started": False,
         "activation_started": False,
+    }
+
+
+@router.post("/bindings")
+async def bind_runtime_extension_to_active_runtime(request: Request):
+    """Explicitly bind a consented signed Extension to the currently active managed Runtime."""
+    document, package_bytes, _input_bytes = await _read_dispatch_json(request, dispatch=False)
+    _host, _store, extension, package, _adapters = await _admit_granted_extension(
+        request, package_bytes
+    )
+    runtime = await _active_managed_runtime(request)
+    dispatcher = request.app.state.runtime_extension_protocol_dispatcher
+    try:
+        binding = await asyncio.to_thread(
+            dispatcher.bind_verified_extension,
+            extension,
+            runtime_id=runtime.runtime_id,
+            runtime_version=runtime.version,
+            target=runtime.target,
+            protocol_id=document["protocol_id"],
+        )
+    except RuntimeExtensionStateError as exc:
+        status = 409 if str(exc) in {
+            "extension_runtime_not_registered", "extension_runtime_not_active",
+            "extension_protocol_consent_required", "extension_capability_revoked",
+            "extension_revoked", "extension_binding_conflict",
+        } else 503
+        raise HTTPException(status_code=status, detail={"code": str(exc).upper()}) from exc
+    return {
+        "bound": True,
+        "runtime_id": binding.runtime_id,
+        "runtime_version": binding.runtime_version,
+        "target": {
+            "os_name": binding.target.os_name,
+            "architecture": binding.target.architecture,
+            "backend": binding.target.backend,
+            "abi": binding.target.abi,
+        },
+        "extension_id": binding.extension_id,
+        "extension_version": binding.extension_version,
+        "publisher_id": binding.publisher_id,
+        "module_sha256": binding.module_sha256,
+        "protocol_id": binding.protocol_id,
+    }
+
+
+@router.post("/dispatch")
+async def dispatch_runtime_extension_protocol(request: Request):
+    """Invoke a consented Extension only for the exact active Runtime and durable binding."""
+    document, package_bytes, input_bytes = await _read_dispatch_json(request, dispatch=True)
+    _host, _store, extension, package, adapters = await _admit_granted_extension(
+        request, package_bytes
+    )
+    runtime = await _active_managed_runtime(request)
+    try:
+        result = await adapters.dispatch_protocol(
+            "extension",
+            runtime_id=runtime.runtime_id,
+            target=runtime.target,
+            protocol_id=document["protocol_id"],
+            manifest_payload=package.manifest_payload,
+            signature_envelope=package.signature_envelope,
+            module=package.module,
+            input_payload=input_bytes,
+        )
+    except RuntimeExtensionStateError as exc:
+        status = 409 if str(exc) in {
+            "extension_runtime_not_active", "extension_protocol_not_registered",
+            "extension_protocol_consent_required", "extension_capability_revoked",
+            "extension_revoked", "extension_identity_mismatch",
+            "extension_signing_key_changed",
+        } else 503
+        raise HTTPException(status_code=status, detail={"code": str(exc).upper()}) from exc
+    except (LookupError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_EXTENSION_DISPATCH_FAILED"}) from exc
+    return {
+        "status": "completed",
+        "runtime_id": runtime.runtime_id,
+        "runtime_version": runtime.version,
+        "extension_id": extension.manifest.extension_id,
+        "extension_version": extension.manifest.version,
+        "protocol_id": document["protocol_id"],
+        "output_base64": base64.b64encode(result).decode("ascii"),
+        "output_size_bytes": len(result),
     }
 
 
