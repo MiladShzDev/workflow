@@ -65,6 +65,7 @@ class _ManagedRuntimeInferenceSectionState
             TextField(
               key: const ValueKey('managed-runtime-inference-prompt'),
               controller: _promptController,
+              onChanged: (_) => setState(() {}),
               minLines: 2,
               maxLines: 5,
               maxLength: 100000,
