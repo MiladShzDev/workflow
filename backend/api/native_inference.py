@@ -982,6 +982,10 @@ async def inspect_managed_model_runtime_compatibility(
     compatibility_status = result.get("compatibility")
     recommendation_status = (
         "compatible" if compatibility_status == "compatible"
+        else "unknown" if (
+            compatibility_status == "catalog_unavailable"
+            or result.get("reason_code") == "NO_RUNTIME_CANDIDATES"
+        )
         else "incompatible" if compatibility_status == "no_compatible_runtime"
         else "requirements_incomplete" if compatibility_status in {
             "requirements_incomplete", "unsupported_model"
