@@ -2487,3 +2487,13 @@ Developer-local validation of the Host Collector → Discovery → Requirement R
 - Command: `python -m compileall -q agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py api/runtime_extensions.py main.py tests/test_runtime_extension_discovery.py tests/test_runtime_extension_resolution.py tests/test_runtime_extension_api.py` — completed without diagnostics in the supplied terminal output.
 
 Corrective source commits on `main`: `7db02e8dcfa13f9ff9fdf7e4712cf245f4b7ea65` moves `Callable` to `collections.abc`; `c0255dfd4f98cac0e122a7cdedb064f265e1adff` moves FastAPI query constraints into `Annotated[..., Query(...)]` metadata. These changes address the exact Ruff findings without changing endpoint semantics. **Re-run the same Ruff, unittest and compileall commands on the corrected HEAD before marking this batch PASS.** No corrected-HEAD validation is claimed yet.
+
+
+## 2026-11-24 — Runtime Extension Discovery import-order follow-up
+
+Developer reran the focused validation after the UP035/B008 fixes:
+- Ruff command covering discovery, resolution, API, main and their focused tests — **FAIL**, one remaining I001 in `runtime_extension_discovery.py`: standard-library imports were ordered incorrectly (`dataclasses` preceded `collections.abc`).
+- Focused unittest command for discovery, resolution and API — **PASS, 30/30 tests**.
+- Targeted compileall command — completed without diagnostics in the supplied terminal output.
+
+Corrected the exact import order in source on `main`, commit `ba3731d9b847d1740ee5697afa64a4fa3a386ec3`. Re-run the same three commands on this corrected HEAD; corrected-HEAD PASS is not yet established.
