@@ -33,3 +33,10 @@ No descriptor may provide arbitrary shell commands, scripts, dynamic imports, un
 ## Validation
 
 The contract parser and tests are source additions only at this commit. Developer-local Ruff, unit tests and compileall have not been run here. No managed Runtime installation or inference acceptance is claimed.
+
+
+## Implementation progress — 2026-11-24
+
+- **Batch 1:** Descriptor v1 structural parser and regression tests implemented. Developer-reported local validation: 13/13 tests, Ruff PASS, compileall completed without diagnostics.
+- **Batch 2:** Source registry and host/dependency planning primitives implemented in source. The registry is Runtime-ID-independent and accepts only explicitly injected trusted-core connectors; discovered descriptors remain unverified/not assessed. Local validation is pending.
+- **Still open:** production source connectors, descriptor/catalog signature verification, signed sandboxed Extension Host, standard inference protocol host, descriptor-to-Manifest-v2 mapping, artifact acquisition, dynamic Desktop and end-to-end managed Runtime acceptance.

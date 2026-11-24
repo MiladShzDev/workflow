@@ -1483,3 +1483,11 @@ Approved Ollama (`ollama/ollama`), whisper.cpp (`ggml-org/whisper.cpp`), OpenVIN
 - Added focused parser regression tests. Local Ruff, unittest and compileall validation remain pending.
 - This batch does not implement remote catalog synchronization, descriptor signature verification, host/dependency resolution, generic artifact download, plugin sandboxing, UMRMP mapping or Desktop integration.
 - Source commit: d3c3a50453f6018303199516ceed312967269c05.
+
+
+## 2026-11-24 — Runtime Extension Platform Batch 1 validation and Batch 2 source
+
+- Developer-reported Descriptor v1 Batch 1 validation passed: 13/13 tests, targeted Ruff passed, and targeted compileall completed without diagnostics.
+- Added a Runtime-ID-independent connector registry with bounded registration/query/results, HTTPS origin policy and explicit unverified discovery state.
+- Added host target/requirement evaluation and deterministic dependency-first planning, with required dependency failures/cycles failing closed and optional missing dependencies surfaced as warnings.
+- Batch 2 local validation is pending. No production network connectors, signature verification, signed Extension loading, artifact download, Manifest v2 integration, installation, activation, inference or Desktop integration are claimed.

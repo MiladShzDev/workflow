@@ -2340,3 +2340,13 @@ Developer-reported local validation on commit `d7a2cb0ead5d8af9aeb69b79a3e7f96e7
 - Targeted `compileall` over the same implementation, API, entrypoint and test files: **PASS**, no diagnostics.
 
 This closes focused Backend validation for the read-only latest GitHub Release metadata endpoint. It does not validate artifact download, digest verification, platform/architecture compatibility, installer adapters, signed package acquisition, managed installation/activation, model readiness or end-to-end inference; those remain separate open gates.
+
+
+## 2026-11-24 — Runtime Extension Descriptor v1 — Batch 1 focused validation PASS
+
+Developer-reported local validation from backend/:
+- Command: python -m unittest tests.test_runtime_extension_contract — **13/13 tests PASS**.
+- Command: ruff check agent/inference/runtime_extension_contract.py tests/test_runtime_extension_contract.py — **PASS**, “All checks passed!”.
+- Command: python -m compileall agent/inference/runtime_extension_contract.py — **completed without diagnostics**.
+
+This closes focused structural Descriptor v1 parser validation only. It does not establish publisher trust, descriptor signature verification, source connector networking, host compatibility, artifact acquisition, installation, activation, readiness or end-to-end inference.

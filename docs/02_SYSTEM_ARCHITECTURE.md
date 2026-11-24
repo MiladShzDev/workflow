@@ -724,3 +724,10 @@ The platform is decomposed into:
 No descriptor or extension may inject arbitrary shell commands, scripts, unrestricted URLs, paths or dynamic imports. Discovery, verification, compatibility, installability, installation, activation and readiness remain distinct states.
 
 Implementation is phased under docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md. Batch 1 currently provides the strict Descriptor v1 parser only; dynamic discovery, source connectors, host/dependency planning, Extension sandboxing, UMRMP mapping and Desktop integration remain open. Local validation is pending.
+
+
+## Runtime Extension Platform — Batch 2 implementation boundary
+
+The source layer now has an explicit registry for trusted-core injected connectors, independent of Runtime IDs. Connector output is parsed by Descriptor v1 and bound to the registered source kind and HTTPS origin policy. Discovery remains unverified and compatibility remains not assessed. Host planning evaluates declared requirements, exact target dimensions and exact Runtime dependency versions, producing deterministic dependency-first plans. Required unsatisfied requirements block the plan; optional missing dependencies are warnings.
+
+This is not a production network connector implementation and does not grant trust or install authority. Signature verification, sandboxed signed connectors, generic artifact acquisition, signed Manifest v2 mapping, install/activation, inference protocol host and dynamic Desktop integration remain subsequent work. See docs/protocols/RUNTIME_EXTENSION_RESOLUTION_CONTRACT.md.

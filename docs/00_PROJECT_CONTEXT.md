@@ -7108,3 +7108,10 @@ The approved architecture is an extensible Runtime platform, not a finite engine
 - ADR-111 in docs/03_ARCHITECTURE_DECISIONS.md
 
 Batch 1 adds the strict Descriptor v1 parser and tests. Remote catalog synchronization, publisher signature verification, host/dependency resolution, sandboxed Extensions, generic install execution and Desktop integration remain open. The parser does not authorize installation. Local validation is pending. Source commit: d3c3a50453f6018303199516ceed312967269c05.
+
+
+## 2026-11-24 — Universal Runtime Extension Platform Batch 1 validation and Batch 2 source
+
+Developer-reported local validation for Descriptor v1 Batch 1 passed: 13/13 focused unittests, targeted Ruff passed, and targeted compileall completed without diagnostics. This closes only the parser/contract validation gate.
+
+Batch 2 source adds a Runtime-ID-independent registry for explicitly injected trusted-core source connectors, bounded query/result limits, source-kind and HTTPS-origin binding, explicit unverified/not-assessed discovery state, host capability requirement evaluation, exact target matching, and deterministic dependency-first planning. Required missing dependencies and cycles fail closed; optional missing dependencies are warnings. This is planning infrastructure only: production network connectors, signature verification, signed Extension loading, artifact download, Manifest v2 candidate mapping, install execution, activation, inference dispatch and Desktop integration remain open. Batch 2 local validation is pending.
