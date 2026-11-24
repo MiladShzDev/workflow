@@ -436,6 +436,73 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
               ),
             ),
           ),
+          if (widget.modelContext != null)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text(
+                'Model metadata was reloaded from the managed inventory. Unknown task does not block upstream discovery.',
+                style: TextStyle(color: MyAgentTokens.textMuted, fontSize: 10),
+              ),
+            ),
+          if (widget.discoveredRuntimes.isNotEmpty) ...[
+            const Text(
+              'Upstream Runtime results',
+              style: TextStyle(color: MyAgentTokens.textPrimary, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            for (final runtime in widget.discoveredRuntimes)
+              Card(
+                color: MyAgentTokens.surfaceRaised,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        Expanded(
+                          child: Text(
+                            runtime['name']?.toString() ?? 'Unknown Runtime',
+                            style: const TextStyle(color: MyAgentTokens.textPrimary, fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                        Text(
+                          runtime['source_verified'] == true ? 'OFFICIAL SOURCE' : 'UNVERIFIED SOURCE',
+                          style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 9, fontWeight: FontWeight.w900),
+                        ),
+                      ]),
+                      Text(runtime['vendor']?.toString() ?? 'Unknown publisher', style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),
+                      if ((runtime['description']?.toString() ?? '').isNotEmpty)
+                        Text(runtime['description'].toString(), style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),
+                      SelectableText(runtime['source_url']?.toString() ?? '', style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Discovery only. Installation requires a registered MYAGENT adapter and a signed package.',
+                        style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 10),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Tooltip(
+                          message: runtime['installability_reason_code']?.toString() ?? 'RUNTIME_INSTALL_ADAPTER_NOT_REGISTERED',
+                          child: const OutlinedButton.icon(
+                            onPressed: null,
+                            icon: Icon(Icons.lock_outline_rounded, size: 14),
+                            label: Text('Install unavailable'),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
+          ] else if (!widget.searchingDiscovery && widget.error == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                'No upstream Runtime results loaded. Search to discover available projects.',
+                style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
+              ),
+            ),
           const SizedBox(height: 12),
           if (compatibility == null)
             const Padding(
