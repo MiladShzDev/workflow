@@ -1,3 +1,8 @@
+
+
+### Universal Runtime Discovery Ruff whitespace correction (2026-11-24)
+
+Developer-provided Ruff `--select I --diff` output identified the remaining I001 cause precisely: one excess blank line after the third-party `httpx` import. The source now removes only that blank line. Focused tests previously passed 10/10; Ruff recheck after this correction is pending.
 ## 2026-11-24 — Universal Runtime Discovery import-order recheck (FAIL; correction committed)
 
 Developer reran the focused Backend tests after the prior Ruff correction:

@@ -12,7 +12,6 @@ from typing import Any
 
 import httpx
 
-
 _GITHUB_API = "https://api.github.com"
 _QUERY_PATTERN = re.compile(r"^[^\x00-\x1f]{0,100}$")
 _OFFICIAL_PROJECTS = (

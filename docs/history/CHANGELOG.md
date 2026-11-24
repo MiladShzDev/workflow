@@ -1,3 +1,8 @@
+
+
+### Universal Runtime Discovery Ruff whitespace correction (2026-11-24)
+
+Developer-provided Ruff `--select I --diff` output identified the remaining I001 cause precisely: one excess blank line after the third-party `httpx` import. The source now removes only that blank line. Focused tests previously passed 10/10; Ruff recheck after this correction is pending.
 ## 2026-11-23 — Universal Runtime Discovery source implementation (LOCAL VALIDATION PENDING)
 
 - Added authenticated read-only Backend Runtime Discovery API with managed model ID revalidation and bounded model context.
