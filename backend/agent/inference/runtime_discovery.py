@@ -5,88 +5,71 @@ discovering a repository never authorizes download, installation or execution.
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import httpx
 
 _GITHUB_API = "https://api.github.com"
 _QUERY_PATTERN = re.compile(r"^[^\x00-\x1f]{0,100}$")
-_OFFICIAL_PROJECTS = (
-    {
-        "repository": "ggml-org/llama.cpp",
-        "name": "llama.cpp",
-        "vendor": "ggml-org",
-        "description": "LLM inference in C/C++",
-        "formats": ["gguf"],
-        "tasks": ["text_generation"],
-    },
-    {
-        "repository": "ollama/ollama",
-        "name": "Ollama",
-        "vendor": "Ollama",
-        "description": "Local model runner and model-serving application",
-        "formats": ["ollama"],
-        "tasks": ["text_generation", "vision", "embeddings"],
-    },
-    {
-        "repository": "ml-explore/mlx-lm",
-        "name": "MLX-LM",
-        "vendor": "Apple MLX community",
-        "description": "Run language models with MLX",
-        "formats": ["mlx"],
-        "tasks": ["text_generation"],
-    },
-    {
-        "repository": "mlc-ai/mlc-llm",
-        "name": "MLC LLM",
-        "vendor": "MLC AI",
-        "description": "Universal LLM deployment engine with machine-learning compilation",
-        "formats": ["mlc"],
-        "tasks": ["text_generation"],
-    },
-    {
-        "repository": "ggml-org/whisper.cpp",
-        "name": "whisper.cpp",
-        "vendor": "ggml-org",
-        "description": "Whisper inference in C/C++",
-        "formats": ["whisper"],
-        "tasks": ["automatic_speech_recognition"],
-    },
-    {
-        "repository": "vllm-project/vllm",
-        "name": "vLLM",
-        "vendor": "vLLM project",
-        "description": "High-throughput LLM inference and serving engine",
-        "formats": [],
-        "tasks": ["text_generation"],
-    },
-    {
-        "repository": "openvinotoolkit/openvino",
-        "name": "OpenVINO",
-        "vendor": "Intel OpenVINO",
-        "description": "Toolkit for optimizing and deploying AI inference",
-        "formats": ["onnx", "openvino"],
-        "tasks": [],
-    },
-    {
-        "repository": "NVIDIA/TensorRT-LLM",
-        "name": "TensorRT-LLM",
-        "vendor": "NVIDIA",
-        "description": "LLM inference runtime optimized for NVIDIA GPUs",
-        "formats": ["tensorrt"],
-        "tasks": ["text_generation"],
-    },
-    {
-        "repository": "sgl-project/sglang",
-        "name": "SGLang",
-        "vendor": "SGLang project",
-        "description": "Serving framework for LLMs and multimodal models",
-        "formats": [],
-        "tasks": ["text_generation"],
-    },
-)
+_CATALOG_PATH = Path(__file__).with_name("runtime_discovery_catalog.json")
+
+
+def _load_official_projects() -> tuple[dict[str, Any], ...]:
+    try:
+        raw = _CATALOG_PATH.read_bytes()
+        if len(raw) > 128 * 1024:
+            raise ValueError("catalog_too_large")
+        catalog = json.loads(raw.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        raise RuntimeError("runtime_discovery_catalog_invalid") from exc
+    if (
+        not isinstance(catalog, dict)
+        or catalog.get("schema_version") != 1
+        or catalog.get("catalog_id") != "myagent.native-runtime-discovery"
+        or catalog.get("distribution_policy") != "native_host_packages_only"
+    ):
+        raise RuntimeError("runtime_discovery_catalog_policy_rejected")
+    sources = catalog.get("sources")
+    if not isinstance(sources, list) or not 1 <= len(sources) <= 100:
+        raise RuntimeError("runtime_discovery_catalog_invalid")
+    projects: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for source in sources:
+        if not isinstance(source, dict):
+            raise RuntimeError("runtime_discovery_catalog_invalid")
+        repository = source.get("repository")
+        if (
+            not isinstance(repository, str)
+            or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}", repository)
+            or repository.casefold() in seen
+            or not isinstance(source.get("name"), str)
+            or not source["name"].strip()
+            or not isinstance(source.get("vendor"), str)
+            or not source["vendor"].strip()
+            or not isinstance(source.get("description"), str)
+            or not isinstance(source.get("formats"), list)
+            or not all(isinstance(item, str) and item for item in source["formats"])
+            or not isinstance(source.get("tasks"), list)
+            or not all(isinstance(item, str) and item for item in source["tasks"])
+        ):
+            raise RuntimeError("runtime_discovery_catalog_invalid")
+        seen.add(repository.casefold())
+        projects.append({
+            "repository": repository,
+            "name": source["name"],
+            "vendor": source["vendor"],
+            "description": source["description"],
+            "formats": list(source["formats"]),
+            "tasks": list(source["tasks"]),
+        })
+    return tuple(projects)
+
+
+_OFFICIAL_PROJECTS = _load_official_projects()
 _OFFICIAL_BY_REPOSITORY = {
     item["repository"].casefold(): item for item in _OFFICIAL_PROJECTS
 }
