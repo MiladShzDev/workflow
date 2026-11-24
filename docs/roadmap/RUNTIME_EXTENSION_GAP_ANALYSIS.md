@@ -66,3 +66,10 @@ No local test command was executed by this change. Developer-local validation is
 ## 2026-11-24 — Follow-up implementation checkpoint
 
 A small source slice now provides `build_host_capability_inventory(profile, abi=..., accelerator=...)` and tests measured SystemProfile mapping. It is intentionally a pure mapper: there is still no production live host collector feeding this inventory into descriptor discovery/planning. It also does not close trusted source connector registration, descriptor signature/publisher verification, executable plan-to-Manifest-v2 conversion, or inference-dispatch invocation from the real generation path. See `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`; local validation is pending.
+
+
+## 2026-11-24 — Official connector implementation addendum
+
+The source-registry gap is partially closed: `RuntimeSourceConnectorRegistry` now keys trusted-core connectors by `(source_kind, connector_id)`, permits multiple connectors for one source family, and enforces a shared per-source-kind result cap. The default app composition registers one connector for the pinned llama.cpp GitHub Releases catalog entry. It emits unverified Descriptor v1 records only when the release API reports a valid SHA-256 for a supported archive.
+
+The embedded catalog remains schema v1 with exactly one Runtime entry. This is not a remotely synchronized signed catalog. GitHub's reported digest is not local artifact verification or publisher signature. Additional source implementations, publisher-bound descriptor admission, signed catalog trust, Manifest v2 conversion and managed installation remain open. Focused local validation is pending.
