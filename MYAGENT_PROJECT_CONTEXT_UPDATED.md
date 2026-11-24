@@ -92,7 +92,7 @@ Static repository review confirms one declaration per service method, all Native
 
 **Execution discipline:** repository/context and contract audit precedes implementation; each task receives focused regression tests; final acceptance requires local validation evidence. After validated milestones, sync domain docs, validation log, changelog, project context and this root index. Do not expand Connector/Adapter catalog work unless the integration audit proves it necessary.
 
-**Current status:** T1 Unified Model Inventory is accepted after developer-reported local PASS. T2 source-aware Downloaded Models → Runtime Discovery handoff is accepted after developer-reported Desktop/Backend focused validation. T3 Compatibility-backed Runtime Recommendation is source-implemented on `main`; developer-local validation is pending. T4 Unified Discovery is next after T3 validation. Contracts: `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`.
+**Current status:** T1 Unified Model Inventory, T2 source-aware Downloaded Models → Runtime Discovery handoff, T3 Compatibility-backed Runtime Recommendation, and T4 Unified Discovery are accepted within their documented focused scopes based on developer-reported local validation. T5 — Real installable Candidate binding is next. This does not imply end-to-end managed installation, activation, readiness or inference acceptance. Contracts: `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`.
 
 ---
 
