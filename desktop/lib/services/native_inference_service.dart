@@ -2706,8 +2706,10 @@ Fresh local AX evidence:
         (task.trim().isNotEmpty &&
             task.length <= 128 &&
             RegExp(r'^[a-z][a-z0-9._-]{0,127}$').hasMatch(task));
-    final validModelId =
-        modelId != null && modelId.trim().isNotEmpty && modelId.length <= 512;
+    final validModelId = modelId != null &&
+        modelId.trim() == modelId &&
+        modelId.isNotEmpty &&
+        modelId.length <= 512;
     final validSource = !sourceScoped ||
         (const {'hugging_face', 'ollama', 'local_file'}.contains(sourceKind) &&
             validModelId &&
