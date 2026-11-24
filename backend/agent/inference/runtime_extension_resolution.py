@@ -2,13 +2,15 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
-from typing import Iterable, Protocol
+from typing import Protocol
 from urllib.parse import urlsplit
 
 from agent.inference.runtime_extension_contract import (
-    RuntimeExtensionDescriptor, RuntimeExtensionTarget,
+    RuntimeExtensionDescriptor,
+    RuntimeExtensionTarget,
     parse_runtime_extension_descriptor,
 )
 
@@ -162,7 +164,7 @@ class RuntimeInstallPlan:
 _COMPARISON = re.compile(r"^(==|=|>=|<=|>|<|!=)?\s*(.+)$")
 
 
-def _constraint_matches(actual: str | int | float | bool, constraint: str) -> bool:
+def _constraint_matches(actual: str | float | bool, constraint: str) -> bool:
     parts = [part.strip() for part in constraint.split(",")]
     if not parts or any(not part for part in parts):
         return False

@@ -3,10 +3,15 @@ from __future__ import annotations
 import json
 import unittest
 
-from agent.inference.runtime_extension_contract import parse_runtime_extension_descriptor
+from agent.inference.runtime_extension_contract import (
+    parse_runtime_extension_descriptor,
+)
 from agent.inference.runtime_extension_resolution import (
-    HostCapability, HostCapabilityInventory, RuntimePlanError,
-    RuntimeSourceConnectorRegistry, RuntimeSourceRegistryError,
+    HostCapability,
+    HostCapabilityInventory,
+    RuntimePlanError,
+    RuntimeSourceConnectorRegistry,
+    RuntimeSourceRegistryError,
     compile_runtime_install_plan,
 )
 
