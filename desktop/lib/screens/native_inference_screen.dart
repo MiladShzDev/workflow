@@ -384,6 +384,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     setState(() {
       _checkingRuntimeCompatibility = true;
       _runtimeCompatibility = null;
+      _runtimeDiscoveryResults = const [];
+      _runtimeDiscoveryModelContext = null;
       _runtimeConsentReviewModelId = null;
       _runtimeConsentReviewTask = null;
       _runtimeConsentCandidates = const [];

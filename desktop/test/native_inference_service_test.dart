@@ -3194,12 +3194,12 @@ Return only the text actually captured by the trusted local observation mechanis
     });
 
     test('rejects invalid model IDs and oversized search terms', () async {
-      expect(
-        () => NativeInferenceService.searchRuntimeEngines(modelId: ' '),
+      await expectLater(
+        NativeInferenceService.searchRuntimeEngines(modelId: ' '),
         throwsArgumentError,
       );
-      expect(
-        () => NativeInferenceService.searchRuntimeEngines(
+      await expectLater(
+        NativeInferenceService.searchRuntimeEngines(
           modelId: 'model.gguf',
           query: 'x' * 101,
         ),

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
@@ -43,6 +44,17 @@ async def search_runtime_engines(
         model_metadata = selected.get("model_metadata")
         if not isinstance(metadata, dict):
             metadata = model_metadata if isinstance(model_metadata, dict) else {}
+        if (
+            selected.get("format") == "gguf"
+            and not isinstance(metadata.get("architecture"), str)
+            and isinstance(selected.get("path"), str)
+        ):
+            try:
+                from agent.inference.gguf_parser import GGUFMetadataParser
+                parsed = GGUFMetadataParser().parse(Path(selected["path"]))
+                metadata = {**metadata, "architecture": parsed.architecture}
+            except (OSError, RuntimeError, ValueError):
+                pass
         task = selected.get("task")
         if task is None:
             task = metadata.get("pipeline_tag")
