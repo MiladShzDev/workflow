@@ -162,9 +162,17 @@ def normalize_model_inventory_item(
         artifact_path = _optional_text(record.get("path"), max_length=4096)
         artifact = ModelInventoryArtifact("managed_file" if artifact_path else "package_reference", artifact_path, None)
     elif raw_kind == "ollama":
-        revision = None
         artifact_id = None
+        provider_digest = _optional_text(record.get("digest"), max_length=128)
+        revision = (
+            provider_digest.lower()
+            if provider_digest is not None
+            and re.fullmatch(r"sha256:[0-9a-fA-F]{64}", provider_digest)
+            else None
+        )
         inventory_id = f"ollama:{model_id}"
+        if revision is not None:
+            inventory_id = f"{inventory_id}@{revision}"
         storage_kind = "ollama_daemon"
         artifact = ModelInventoryArtifact("ollama_daemon_model", None, model_id)
     else:
