@@ -3179,3 +3179,13 @@ Corrective commits on main:
 - 37768ab254c621afad500b5a08e21dc933e1a5b8: make the cancellation test fixture return a stable cancelled request state for all post-running reads, rather than relying on a brittle fixed-length sequence.
 
 **Status: REVALIDATION PENDING.** The developer must pull the latest main and rerun the same focused Backend pytest, Ruff and compileall commands. No PASS is claimed for these corrections yet. If the local environment will execute Runtime Extension host creation, install the pinned backend requirements so wasmtime==51.0.0 is present. T6 remains OPEN; signed candidate, installation, activation/recovery and real model inference evidence remain separate operational acceptance gates.
+
+## 2026-11-24 — T6 Backend focused validation PASS
+
+Developer-local validation after pulling main reported:
+- Focused pytest: **132 passed, 42 subtests passed** (4.22s).
+- Ruff on the listed Native Inference, Runtime Adapter, Activation, Startup and Probe modules/tests: **All checks passed**.
+- compileall for main.py, native_inference.py and Runtime Adapter/Activation modules: completed without errors.
+- git diff --check: completed without errors.
+
+This closes the previously reported focused Backend test/lint/compile failures for this T6 batch. Desktop validation remains pending. Operational acceptance remains OPEN pending genuine signed development candidate, actual UMRP installation, activation and signed probes, backend restart/startup recovery, and inference output from a real model artifact through the managed adapter.
