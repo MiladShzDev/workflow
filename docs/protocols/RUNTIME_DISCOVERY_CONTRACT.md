@@ -227,3 +227,13 @@ The unified response is a Desktop composition, not a new trust or installation a
 The Desktop list identifies Extension provenance and displays trust/host-compatibility separately. A compatible Extension plan is not a verified publisher descriptor, signed Manifest v2 candidate, installable Runtime, installed Runtime, active Runtime or ready inference adapter.
 
 **T4 source implementation:** Desktop service, model-scoped screen integration and provenance-aware result presentation are committed on `main`. Focused local Flutter tests/analyzer and `git diff --check` remain pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+
+## 14. Native-only catalog integration (2026-11-24)
+
+The official upstream project identities are loaded from `backend/agent/inference/runtime_discovery_catalog.json` (schema v1, catalog ID `myagent.native-runtime-discovery`). The catalog currently contains nine exact GitHub repositories: llama.cpp, Ollama, MLX-LM, MLC LLM, whisper.cpp, vLLM, OpenVINO, TensorRT-LLM and SGLang. Backend validates the catalog envelope, bounded size, source count, repository identity syntax, uniqueness and required metadata before exposing these entries through the existing model-scoped Runtime Discovery API. New entries require a reviewed catalog change; arbitrary GitHub search results remain unverified.
+
+The active discovery path no longer queries Homebrew formula metadata and the Runtime Discovery Homebrew install endpoint has been removed. Runtime package acquisition is intended to use native host artifacts only; no Docker/container engine or external package manager is required or invoked by this path. The existing Desktop search flow continues to call the authenticated Runtime Discovery API. The separate exact-repository GitHub Release endpoint returns metadata only; release assets, upstream-declared SHA-256 values and filename hints do not prove host compatibility, local artifact integrity, publisher trust or installability.
+
+**Security boundary:** this catalog change does not add artifact downloading or enable installation. The signed UMRP v2 Manifest/trust/replay/dependency/probe/consent path remains mandatory. No real signed candidate or native installation is claimed by catalog discovery.
