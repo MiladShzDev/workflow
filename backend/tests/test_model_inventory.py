@@ -23,7 +23,10 @@ class UnifiedModelInventoryContractTests(unittest.TestCase):
             "path": "/managed/models/model.safetensors",
             "size_bytes": 123,
             "format": "safetensors",
-            "model_metadata": {"pipeline_tag": "text_generation"},
+            "model_metadata": {
+                "pipeline_tag": "text_generation",
+                "architectures": ["LlamaForCausalLM"],
+            },
         })
         payload = result.to_dict()
         self.assertEqual(payload["inventory_id"], f"hugging_face:org/model@{revision}#model.safetensors")
@@ -31,8 +34,23 @@ class UnifiedModelInventoryContractTests(unittest.TestCase):
         self.assertEqual(payload["source"]["revision"], revision)
         self.assertEqual(payload["storage"]["kind"], "managed_model_store")
         self.assertEqual(payload["model"]["task"], "text_generation")
+        self.assertEqual(payload["model"]["architecture"], "LlamaForCausalLM")
         self.assertEqual(payload["inspection"]["status"], "not_inspected")
         self.assertFalse(payload["lifecycle"]["ready"])
+
+    def test_ambiguous_hugging_face_architecture_list_remains_unknown(self):
+        payload = normalize_model_inventory_item({
+            "model_id": "org/model",
+            "source": {
+                "kind": "hugging_face",
+                "model_id": "org/model",
+                "revision": "e" * 40,
+            },
+            "model_metadata": {
+                "architectures": ["LlamaForCausalLM", "MistralForCausalLM"],
+            },
+        }).to_dict()
+        self.assertIsNone(payload["model"]["architecture"])
 
     def test_normalizes_ollama_daemon_model_without_inventing_task_or_architecture(self):
         result = normalize_model_inventory_item({
