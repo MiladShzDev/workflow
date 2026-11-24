@@ -2330,3 +2330,13 @@ No asset is downloaded or executed. The endpoint does not create an install cand
 ## 2026-11-24 — Fix GitHub Release asset URL userinfo filtering (VALIDATION PENDING)
 
 The developer-reported 14/15 test run exposed that the valid GitHub asset was rejected. HTTPX represents absent URL username/password as empty strings, not `None`; checking `is not None` therefore rejected every ordinary asset URL. The URL validator now rejects non-empty `url.userinfo` instead, while preserving HTTPS/host/repository-path/port/query/fragment checks. The regression fixture now also includes a credential-bearing github.com URL and asserts that only the valid repository asset remains. Ruff, focused unit tests and compileall must be rerun locally.
+
+
+## 2026-11-24 — GitHub Release metadata discovery focused Backend validation PASS
+
+Developer-reported local validation on commit `d7a2cb0ead5d8af9aeb69b79a3e7f96e7ba2980a`, from `backend/`:
+- Ruff on `agent/inference/runtime_discovery.py`, `api/runtime_discovery.py`, `main.py`, `tests/test_runtime_discovery.py`, and `tests/test_runtime_discovery_api.py`: **PASS** (`All checks passed!`).
+- `tests.test_runtime_discovery` and `tests.test_runtime_discovery_api`: **15/15 PASS**.
+- Targeted `compileall` over the same implementation, API, entrypoint and test files: **PASS**, no diagnostics.
+
+This closes focused Backend validation for the read-only latest GitHub Release metadata endpoint. It does not validate artifact download, digest verification, platform/architecture compatibility, installer adapters, signed package acquisition, managed installation/activation, model readiness or end-to-end inference; those remain separate open gates.

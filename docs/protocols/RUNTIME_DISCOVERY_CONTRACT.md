@@ -118,3 +118,13 @@ Local Ruff, unit-test and compileall validation is pending developer execution.
 ## 2026-11-24 — Fix GitHub Release asset URL userinfo filtering (VALIDATION PENDING)
 
 The developer-reported 14/15 test run exposed that the valid GitHub asset was rejected. HTTPX represents absent URL username/password as empty strings, not `None`; checking `is not None` therefore rejected every ordinary asset URL. The URL validator now rejects non-empty `url.userinfo` instead, while preserving HTTPS/host/repository-path/port/query/fragment checks. The regression fixture now also includes a credential-bearing github.com URL and asserts that only the valid repository asset remains. Ruff, focused unit tests and compileall must be rerun locally.
+
+
+## 10. Focused validation result — 2026-11-24
+
+Developer-reported local validation on `d7a2cb0ead5d8af9aeb69b79a3e7f96e7ba2980a`:
+- Targeted Ruff: **PASS** (`All checks passed!`).
+- Runtime Discovery service/API tests: **15/15 PASS**.
+- Targeted compileall: **PASS**, no diagnostics.
+
+This closes only the focused Backend validation for the read-only Release metadata endpoint. The endpoint remains metadata-only; artifact download, local digest verification, target assessment, installer adapters, signed package acceptance and managed Runtime lifecycle are not validated or enabled.

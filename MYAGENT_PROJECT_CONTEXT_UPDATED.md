@@ -1459,3 +1459,8 @@ Added `GET /api/v1/native-inference/runtime-discovery/releases/latest?repository
 ## 2026-11-24 — Fix GitHub Release asset URL userinfo filtering (VALIDATION PENDING)
 
 The developer-reported 14/15 test run exposed that the valid GitHub asset was rejected. HTTPX represents absent URL username/password as empty strings, not `None`; checking `is not None` therefore rejected every ordinary asset URL. The URL validator now rejects non-empty `url.userinfo` instead, while preserving HTTPS/host/repository-path/port/query/fragment checks. The regression fixture now also includes a credential-bearing github.com URL and asserts that only the valid repository asset remains. Ruff, focused unit tests and compileall must be rerun locally.
+
+
+## 2026-11-24 — GitHub Release metadata discovery focused Backend validation PASS
+
+Developer-reported local validation on `d7a2cb0ead5d8af9aeb69b79a3e7f96e7ba2980a`: targeted Ruff passed, Runtime Discovery service/API tests passed **15/15**, and targeted compileall completed without diagnostics. This closes focused Backend validation for the read-only latest Release metadata endpoint only. No artifact acquisition/verification, installability, managed Runtime lifecycle, model readiness or end-to-end inference is claimed.
