@@ -1800,3 +1800,9 @@ Local Flutter tests/analyzer and `git diff --check` are pending. No T4 validatio
 - Completed the source-scoped approval compatibility fixture with the signed Manifest sequence and digest required for exact installable Candidate binding; the approval-time candidate-removal regression remains intact.
 - Source commit: `5a38ebf6e2d4c702cc18c5a6c4bbb3d41ba9f283`.
 - Developer-local Backend revalidation is pending. No PASS is claimed; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — T5 Backend focused validation PASS
+
+- Developer-local Backend validation on source HEAD `28982dbde`: Ruff **PASS**, focused Runtime Consent/provider/UMRMP bridge/native inference unittest suite **127/127 PASS**, and targeted `compileall` **PASS**.
+- The Backend validation slice is complete. Overall T5 remains open pending Desktop Flutter tests/analyzer, root `git diff --check`, and genuine signed Release candidate evidence; no real installation/activation/readiness is claimed.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
