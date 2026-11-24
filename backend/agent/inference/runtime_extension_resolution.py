@@ -124,13 +124,21 @@ class RuntimeSourceConnectorRegistry:
             for raw in connector.discover(query, remaining):
                 count += 1
                 if count > remaining:
-                    raise RuntimeSourceRegistryError("runtime_source_result_limit_exceeded")
+                    raise RuntimeSourceRegistryError(
+                        "runtime_source_result_limit_exceeded"
+                    )
                 descriptor = parse_runtime_extension_descriptor(raw)
                 if descriptor.source_kind != kind:
                     raise RuntimeSourceRegistryError("runtime_source_kind_mismatch")
                 if descriptor.source_origin not in allowed:
-                    raise RuntimeSourceRegistryError("runtime_source_origin_not_allowed")
-                identity = (descriptor.runtime_id, descriptor.version, descriptor.source_origin)
+                    raise RuntimeSourceRegistryError(
+                        "runtime_source_origin_not_allowed"
+                    )
+                identity = (
+                    descriptor.runtime_id,
+                    descriptor.version,
+                    descriptor.source_origin,
+                )
                 if identity in identities:
                     continue
                 identities.add(identity)
