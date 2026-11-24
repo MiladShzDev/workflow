@@ -5,10 +5,7 @@ discovering a repository never authorizes download, installation or execution.
 """
 from __future__ import annotations
 
-import asyncio
-import platform as host_platform
 import re
-import shutil
 from dataclasses import dataclass
 from typing import Any
 
@@ -92,29 +89,6 @@ _OFFICIAL_PROJECTS = (
 )
 _OFFICIAL_BY_REPOSITORY = {
     item["repository"].casefold(): item for item in _OFFICIAL_PROJECTS
-}
-
-_HOMEBREW_RUNTIME_FORMULAE = {
-    "llama.cpp": {
-        "name": "llama.cpp",
-        "formats": ["gguf"],
-        "tasks": ["text_generation"],
-    },
-    "ollama": {
-        "name": "Ollama",
-        "formats": ["ollama"],
-        "tasks": ["text_generation", "vision", "embeddings"],
-    },
-    "whisper-cpp": {
-        "name": "whisper.cpp",
-        "formats": ["whisper"],
-        "tasks": ["automatic_speech_recognition"],
-    },
-    "openvino": {
-        "name": "OpenVINO",
-        "formats": ["onnx", "openvino"],
-        "tasks": [],
-    },
 }
 
 
@@ -221,82 +195,6 @@ class RuntimeDiscoveryService:
             "archived": item.get("archived") is True,
         }
 
-    async def _search_homebrew(
-        self,
-        client: httpx.AsyncClient,
-        query: str,
-    ) -> tuple[list[dict[str, Any]], str]:
-        targets = [
-            (formula, metadata)
-            for formula, metadata in _HOMEBREW_RUNTIME_FORMULAE.items()
-            if not query
-            or query.casefold() in " ".join(
-                (formula, metadata["name"], *metadata["formats"], *metadata["tasks"])
-            ).casefold()
-        ]
-
-        homebrew_install_available = (
-            host_platform.system() == "Darwin" and shutil.which("brew") is not None
-        )
-
-        async def fetch_formula(formula: str, metadata: dict[str, Any]):
-            try:
-                response = await client.get(
-                    f"https://formulae.brew.sh/api/formula/{formula}.json"
-                )
-                if response.status_code != 200 or len(response.content) > 1_000_000:
-                    return None
-                payload = response.json()
-                if (
-                    not isinstance(payload, dict)
-                    or payload.get("name") != formula
-                    or payload.get("tap") != "homebrew/core"
-                    or payload.get("deprecated") is True
-                    or payload.get("disabled") is True
-                ):
-                    return None
-                versions = payload.get("versions")
-                version = versions.get("stable") if isinstance(versions, dict) else None
-                if not isinstance(version, str) or not version:
-                    return None
-                homepage = payload.get("homepage")
-                return {
-                    "runtime_id": f"homebrew:{formula}",
-                    "name": metadata["name"],
-                    "vendor": "Homebrew core",
-                    "description": payload.get("desc") if isinstance(payload.get("desc"), str) else "",
-                    "source": "homebrew",
-                    "source_label": "Homebrew core formula",
-                    "source_url": f"https://formulae.brew.sh/formula/{formula}",
-                    "repository": None,
-                    "homepage": homepage if isinstance(homepage, str) else None,
-                    "source_verified": True,
-                    "verification_basis": "homebrew_core_formula_api",
-                    "formats": list(metadata["formats"]),
-                    "tasks": list(metadata["tasks"]),
-                    "version": version,
-                    "license": payload.get("license") if isinstance(payload.get("license"), str) else None,
-                    "dependencies": payload.get("dependencies", []) if isinstance(payload.get("dependencies"), list) else [],
-                    "executables": payload.get("executables", []) if isinstance(payload.get("executables"), list) else [],
-                    "installable": homebrew_install_available,
-                    "installability_reason_code": None if homebrew_install_available else (
-                        "HOMEBREW_NOT_AVAILABLE_ON_HOST"
-                        if host_platform.system() != "Darwin" or shutil.which("brew") is None
-                        else "HOMEBREW_INSTALL_ADAPTER_NOT_REGISTERED"
-                    ),
-                    "compatibility": "not_assessed",
-                    "archived": False,
-                }
-            except (httpx.HTTPError, ValueError):
-                return None
-
-        fetched = await asyncio.gather(
-            *(fetch_formula(formula, metadata) for formula, metadata in targets)
-        )
-        results = [item for item in fetched if item is not None]
-        status = "available" if results else ("not_requested" if not targets else "unavailable")
-        return results, status
-
     async def search(self, query: str = "", *, limit: int = 20) -> RuntimeDiscoveryResult:
         normalized = self._validate_query(query, limit)
         results: dict[str, dict[str, Any]] = {}
@@ -328,11 +226,6 @@ class RuntimeDiscoveryService:
         )
         source_status: dict[str, str] = {"github_official_projects": "available"}
         try:
-            homebrew_results, homebrew_status = await self._search_homebrew(client, needle)
-            source_status["homebrew_formulae"] = homebrew_status
-            for item in homebrew_results:
-                results[item["runtime_id"]] = item
-
             if normalized:
                 try:
                     response = await client.get(
