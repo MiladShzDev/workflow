@@ -3583,13 +3583,17 @@ Fresh local AX evidence:
         (artifactId != null &&
             (artifactId.trim().isEmpty || artifactId.length > 512 ||
                 artifactId.startsWith('/') || artifactId.contains('\\') ||
-                artifactId.split('/').any((part) => part.isEmpty || part == '.' || part == '..'))) ||
+                artifactId.split('/').any(
+                  (part) => part.isEmpty || part == '.' || part == '..',
+                ))) ||
         (task != null &&
             (task.trim().isEmpty || task.length > 128 ||
                 !RegExp(r'^[a-z][a-z0-9._-]{0,127}$').hasMatch(task))) ||
         query.length > 100 ||
         query.contains(RegExp(r'[\x00-\x1f]'))) {
-      throw ArgumentError('A valid source-aware model identity and bounded Runtime query are required.');
+      throw ArgumentError(
+        'A valid source-aware model identity and bounded Runtime query are required.',
+      );
     }
     final queryParameters = <String, String>{
       'model_id': modelId,
@@ -3826,7 +3830,9 @@ Fresh local AX evidence:
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
         throw FormatException(
-          'Runtime Extension capability revocation failed: ${code ?? 'HTTP_${response.statusCode}'}.',
+          'Runtime Extension capability revocation failed: ' +
+              (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) +
+              '.',
         );
       }
     } finally {
@@ -3913,7 +3919,8 @@ Fresh local AX evidence:
         (action == 'approve' && capabilities.isEmpty) ||
         (action == 'decline' && capabilities.isNotEmpty)) {
       throw ArgumentError(
-        'A valid review identity, explicit acknowledgement and supported capability decision are required.',
+        'A valid review identity, explicit acknowledgement and ' +
+            'supported capability decision are required.',
       );
     }
     final ownsClient = client == null;
