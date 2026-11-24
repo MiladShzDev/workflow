@@ -259,3 +259,10 @@ The first developer-local focused Backend run reported 130 passed, 2 failed and 
 ## 2026-11-24 — T6 Backend validation milestone
 
 Developer-local focused Backend validation is PASS: 132 pytest tests, 42 subtests, Ruff, compileall and git diff --check all passed. Desktop validation is the next pending gate. T6 remains operationally OPEN until genuine signed-candidate installation, activation/probes, restart recovery and real managed-adapter model inference are demonstrated.
+
+
+## 2026-11-24 — T6 focused validation complete; operational acceptance open
+
+**Focused validation:** PASS on source HEAD `191ebc2d66988406fb8856993200982fbb8ad9fb`. Developer-reported Backend evidence: 132 tests + 42 subtests passed, Ruff passed, and compileall/diff-check completed without diagnostics. Developer-reported Desktop evidence: 118 focused Flutter tests passed; targeted analyzer completed with 79 info-level findings and no warning/error diagnostics; diff-check completed without diagnostics. Dart formatting was not run and is not an acceptance gate.
+
+**T6 status:** source wiring and focused Backend/Desktop validation are complete. Operational acceptance remains OPEN pending genuine signed Development Candidate and provisioned replay checkpoint, actual UMRP installation, activation and signed probes, Backend restart/startup recovery, and real inference from a real model artifact through the active managed adapter. No mocked trust material or fallback path may satisfy these gates.
