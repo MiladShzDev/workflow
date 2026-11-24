@@ -5,6 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   Widget buildSubject({
     Map<String, dynamic>? compatibility,
+    List<Map<String, dynamic>> discoveredRuntimes = const [],
+    Map<String, dynamic>? modelContext,
+    bool searchingDiscovery = false,
+    ValueChanged<String>? onSearch,
     VoidCallback? onInstall,
     VoidCallback? onBrowseDownloadedModels,
     String? modelId = 'org/example-model',
@@ -19,9 +23,13 @@ void main() {
               modelId: modelId,
               task: task,
               compatibility: compatibility,
+              discoveredRuntimes: discoveredRuntimes,
+              modelContext: modelContext,
+              searchingDiscovery: searchingDiscovery,
               checkingCompatibility: false,
               reviewingCandidates: false,
               onCheckCompatibility: () {},
+              onSearch: onSearch,
               onInstall: onInstall,
               onBrowseDownloadedModels: onBrowseDownloadedModels,
             ),
@@ -129,21 +137,31 @@ void main() {
     expect(browsePressed, isTrue);
   });
 
-  testWidgets('does not allow discovery when task metadata is missing',
+  testWidgets('keeps upstream discovery available when task metadata is missing',
       (tester) async {
-    await tester.pumpWidget(buildSubject(task: null));
+    String? searched;
+    await tester.pumpWidget(buildSubject(
+      task: null,
+      onSearch: (value) => searched = value,
+    ));
 
-    expect(
-      find.textContaining('Task could not be verified'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Task is not identified'), findsOneWidget);
     final check = tester.widget<OutlinedButton>(
       find.byKey(const ValueKey(
         'discovery-runtime-check-compatibility',
       )),
     );
     expect(check.onPressed, isNull);
-    expect(find.byType(TextField), findsOneWidget);
+    final search = tester.widget<OutlinedButton>(
+      find.byKey(const ValueKey('discovery-runtime-search')),
+    );
+    expect(search.onPressed, isNotNull);
+    await tester.enterText(
+      find.byKey(const ValueKey('discovery-runtime-search-field')),
+      'ollama',
+    );
+    await tester.tap(find.byKey(const ValueKey('discovery-runtime-search')));
+    expect(searched, 'ollama');
     expect(find.text('Model task identifier'), findsNothing);
   });
 
@@ -165,6 +183,47 @@ void main() {
 
     expect(find.textContaining('whisper.cpp'), findsOneWidget);
     expect(find.textContaining('llama.cpp-cli'), findsNothing);
+  });
+
+  testWidgets('renders upstream official and unverified results as discovery-only',
+      (tester) async {
+    await tester.pumpWidget(buildSubject(
+      task: null,
+      modelContext: {
+        'format': 'gguf',
+        'architecture': 'gemma3',
+        'task_status': 'unknown',
+      },
+      discoveredRuntimes: [
+        {
+          'runtime_id': 'github:ollama/ollama',
+          'name': 'Ollama',
+          'vendor': 'Ollama',
+          'description': 'Local model runner',
+          'source_url': 'https://github.com/ollama/ollama',
+          'source_verified': true,
+          'installable': false,
+          'installability_reason_code': 'RUNTIME_RELEASE_ADAPTER_NOT_REGISTERED',
+        },
+        {
+          'runtime_id': 'github:community/engine',
+          'name': 'Community Engine',
+          'vendor': 'community',
+          'description': 'Unverified project',
+          'source_url': 'https://github.com/community/engine',
+          'source_verified': false,
+          'installable': false,
+          'installability_reason_code': 'UPSTREAM_PUBLISHER_NOT_VERIFIED',
+        },
+      ],
+    ));
+
+    expect(find.text('Upstream Runtime results'), findsOneWidget);
+    expect(find.text('Ollama'), findsOneWidget);
+    expect(find.text('OFFICIAL SOURCE'), findsOneWidget);
+    expect(find.text('UNVERIFIED SOURCE'), findsOneWidget);
+    expect(find.text('Install unavailable'), findsNWidgets(2));
+    expect(find.textContaining('gemma3'), findsOneWidget);
   });
 
   testWidgets('does not enable install without a registered adapter',
