@@ -1,3 +1,16 @@
+## 2026-11-24 — Runtime Extension release/API lint correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+Developer-provided baseline validation from the preceding local run:
+- Focused Runtime Extension unittest command: **57/57 PASS**.
+- Targeted `compileall`: completed without diagnostics.
+- Ruff: **FAIL**, with two findings: UP035 (`Mapping` imported from `typing`) in `runtime_extension_release.py`, and I001 import ordering in `test_runtime_extension_api.py`.
+
+The source correction changes imports only: `Mapping` now comes from `collections.abc`, and the API test import block follows Ruff/isort formatting. The 57-test and compileall results above predate this correction and are not evidence for the corrected HEAD.
+
+**Required local revalidation:** rerun the exact targeted Ruff, unittest and compileall commands supplied for this batch after pulling the correction. Current status: **LOCAL REVALIDATION PENDING**; no PASS is claimed.
+
+---
+
 ## 2026-11-23 — Universal Runtime Discovery Desktop focused validation PASS
 
 Developer-reported local validation on commit `88b83f02b3615fb0e0b69ffe679a5e985430b0e6`:
