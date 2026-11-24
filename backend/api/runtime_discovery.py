@@ -58,6 +58,8 @@ async def search_runtime_engines(
         task = selected.get("task")
         if task is None:
             task = metadata.get("pipeline_tag")
+        if not isinstance(task, str) or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", task):
+            task = None
         model_context = {
             "model_id": model_id,
             "format": selected.get("format", "unknown"),
