@@ -1,3 +1,13 @@
+## 2026-11-24 — Runtime Extension host-inventory mapping foundation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `build_host_capability_inventory()` to translate measured `SystemProfile` values into the existing `HostCapabilityInventory` contract.
+- Normalizes OS/CPU aliases and exposes measured RAM, storage and GPU-memory values in bytes and GiB, plus a bounded GPU device label.
+- ABI and accelerator/backend remain explicit inputs; the mapper does not infer Metal/CUDA or ABI from OS/CPU. Unknown measurements are omitted so required descriptor constraints remain unsatisfied rather than guessed.
+- Added regression tests for macOS alias normalization, measured values and unsupported architectures.
+- This is a mapping primitive, not yet a live collector or an application/API wiring milestone. Descriptor discovery, trust verification, install-plan execution and UMRMP mapping remain open.
+- Source commits: `f1a29a75d3325d0fff950906f9fa919947424039`, `a073f457ada1b8a0ba137f9f4c6cc5ec1714e877`, `7988caa4f60607482f193aac197bf3ebb57d5766`.
+- Local Ruff, focused unittest and compileall are pending; no validation PASS is claimed.
+
 ## 2026-11-24 — Runtime Extension release/API focused Backend validation PASS
 
 - Developer locally confirmed Ruff clean for the six targeted Backend source/test paths.
