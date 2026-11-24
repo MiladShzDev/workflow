@@ -172,6 +172,8 @@ class RuntimeConsentApiTests(unittest.TestCase):
                 },
                 "recommendation_status": "compatible",
                 "candidates": [{
+                    "manifest_sequence": 3,
+                    "manifest_sha256": "b" * 64,
                     "runtime_id": "runtime.test",
                     "version": "1.2.3",
                     "target": ["darwin", "arm64", "metal", "macos-arm64"],
@@ -220,6 +222,8 @@ class RuntimeConsentApiTests(unittest.TestCase):
                 },
                 "recommendation_status": "compatible",
                 "candidates": [{
+                    "manifest_sequence": 3,
+                    "manifest_sha256": "b" * 64,
                     "runtime_id": "runtime.test",
                     "version": "1.2.3",
                     "target": ["darwin", "arm64", "metal", "macos-arm64"],
