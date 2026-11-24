@@ -2996,3 +2996,31 @@ git diff --check
 ```
 
 **Evidence/status:** source and regression tests are committed to `main`; these commands have not been executed in the developer-local environment in this session. Result: **PENDING — do not mark T4 accepted until the local output is reviewed**. This is not full Desktop, E2E, signed descriptor admission, UMRMP installation, activation, readiness or inference validation.
+
+## 2026-11-24 — T5 Backend validation feedback correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+**Developer-reported pre-correction evidence on local macOS after pulling the preceding T5 source:**
+
+Command:
+```bash
+ruff check api/runtime_consent.py tests/test_runtime_consent_api.py
+python -m unittest \
+  tests.test_runtime_consent_api \
+  tests.test_runtime_consent_provider \
+  tests.test_runtime_extension_umrmp_bridge \
+  tests.test_native_inference_api
+python -m compileall -q \
+  api/runtime_consent.py \
+  tests/test_runtime_consent_api.py
+```
+
+- Ruff: **PASS** — `All checks passed!`
+- unittest: **FAIL — 2 errors / 127 tests**. One app-import test exposed an incomplete `ManagedInferenceStorage.from_environment()` mock (the mock omitted `runtime_root` required by `build_runtime_registry()`). One source-scoped approval test supplied a compatibility candidate without the signed Manifest sequence/digest required by the exact Candidate identity filter, so the initial review correctly returned no candidates.
+- compileall: completed without diagnostics.
+
+**Correction committed to `main`:** `5a38ebf6e2d4c702cc18c5a6c4bbb3d41ba9f283`.
+
+- Replaced the partial ad-hoc Storage mock with a real `ManagedInferenceStorage` value containing app-state, runtime and model roots. Production bootstrap behavior was not weakened.
+- Completed the approval-revalidation test fixture with the same Manifest sequence and SHA-256 as its trusted review Candidate. The second compatibility response still intentionally removes all candidates, preserving the assertion that approval returns `review_required` without consuming consent or invoking installation.
+
+**Revalidation:** NOT RUN here. Re-run the command block above from `backend/` against the corrected `main` HEAD. T5 remains **OPEN / LOCAL REVALIDATION PENDING**; the earlier 125-pass result does not validate this correction.
