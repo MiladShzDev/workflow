@@ -1,3 +1,15 @@
+## 2026-11-24 — T2 Desktop analyzer follow-up (SOURCE FIXED; REVALIDATION PENDING)
+
+The developer-reported 109/109 focused Native Inference service tests passed before the follow-up changes. Targeted analysis nevertheless found two screen-level errors:
+- Runtime installation completion referenced `_searchController`, which belongs to the extracted `DiscoveryRuntimeSectionState` and is not available in `NativeInferenceScreenState`. The parent now refreshes discovery using an empty query.
+- Runtime Extension ZIP selection used the removed `FilePicker.platform` API. It now uses the v12 `FilePicker.pickFile()` single-file API.
+
+Source commits: `0acf2679c193b1bd8a99e1039bd39d928d4e16ee`, `e3705aaa15834a65bdcdf71e841da37b223d88d6`.
+
+Re-run formatter, focused tests and targeted analyzer on the latest `main`. The prior 109 tests do not validate these fixes. Backend validation remains pending and T2 remains open.
+
+---
+
 ## 2026-11-24 — T2 Desktop Native Inference service restoration (LOCAL VALIDATION PENDING)
 
 The Desktop service was reconstructed from the last inspected healthy historical baseline, commit `67fd1792452106a8abf9e1ab9c0177cb677a24f3`. The malformed version contained a truncated Runtime Extension consent method and repeated method declarations. The repair reapplies the T2 source-aware Runtime Discovery request contract (source kind, optional revision/artifact/task) and validates the returned source identity. Runtime Extension consent client methods used by the existing screen are retained.
