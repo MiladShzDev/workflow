@@ -1,3 +1,13 @@
+## 2026-11-24 — T5 source-aware exact candidate review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing authenticated `POST /api/v1/native-inference/runtime-consent/review` endpoint now supports the canonical source selector (`model_id`, `source_kind`, optional `revision`, optional `artifact_id`, optional `task`) in addition to the backward-compatible legacy managed-model selector. Source-aware review delegates to the existing T3 compatibility API implementation, then intersects only installable + adapter-backed candidate identities with current trust-verified signed-catalog review records. The exact source identity is echoed to Desktop and checked before a review is presented.
+
+The API still returns only a short-lived server-owned review ID and signed candidate metadata; decision requests contain only that ID, action and explicit update approval. The Backend re-fetches/re-verifies the signed manifest and re-resolves the exact candidate before one-time consent is consumed. No client package URL, digest, size, path, target, command or executable is accepted. This change does not weaken the existing fail-closed release trust/replay requirements and does not claim that the default release configuration currently exposes a real installable candidate.
+
+See `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`. Developer-local validation is pending.
+
+---
+
 
 ## UMRMP Batch 05 implementation update — SOURCE COMMITTED; LOCAL VALIDATION PENDING
 
