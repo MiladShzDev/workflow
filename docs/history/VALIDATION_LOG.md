@@ -1,3 +1,47 @@
+## 2026-11-24 — T3 Compatibility-backed Runtime Recommendation (SOURCE IMPLEMENTED; DEVELOPER-LOCAL VALIDATION PENDING)
+
+**Scope:** connect the source-aware Downloaded Models handoff to exact model inspection, measured host target and profiles from the current verified signed Runtime Manifest v2 catalog. The legacy managed-model compatibility request remains supported.
+
+**Implementation behavior:**
+- Source-aware compatibility requests carry source kind, canonical source model ID, revision and artifact ID; Backend re-resolves the exact selector against Unified Model Inventory and never accepts a client path or client-supplied model metadata.
+- Managed Hugging Face/local-file artifacts use the approved-root bounded inspector. Missing task/artifact/inspection evidence returns `requirements_incomplete`; a complete requirement set with no matching signed profile returns `incompatible`.
+- Catalog/source evidence unavailable returns `unknown`. Ollama daemon-owned payloads return `unknown` for UMRP managed-runtime recommendations; no daemon path or signed managed candidate is fabricated.
+- Exact signed profile matches return `compatible`; inference adapter availability and candidate installability remain independent. Installed/Active/Ready remain exact lifecycle facts.
+- Desktop sends the same source identity, displays recommendation status/reason, allows a check with missing task (which returns incomplete), and keeps candidate review/install gated on an exact installable candidate.
+
+**Source commits:**
+- Backend API: `1f8d47a7e83ad3e8564ee9d6618b5377aab7fab8`, follow-up validation/task consistency: `422b2915f1fa9b98b0258a529ad1331fb1feecfc`.
+- Backend regressions: `0d7d46793e9421c9f27fdb5caf0d5f5468d89bdc`, `334245e3e4f587197d758215550e1d84525340d3`, `839e155a57798a536ef6c89846633a5d88521138`.
+- Desktop client: `32655d48b08247d4018b7de66ca2062f6ad64712`, validator repair: `71d024e67deeeacd15caf0f5760664259ccececa`.
+- Desktop screen/UI: `5f9703f7e1c1a8d4e03aab986d00e27496267b96`, legacy fallback: `a4290034e41a7539da8e6f33787ce7cd4a3c0b2e`, stale-response guard: `c7d2da37d7b69ae4562450d64adc54d775c5ea8d`, recommendation UI: `0e39024920c4c3976d399f67f7e92b7d5766c329`.
+- Desktop regressions: `d9cbe8c56d8839c56fb6c15653fb3aa2e8d57d8a`, `c821dce95429ce0b4199ba2b4cf1633d26d2e8f6`.
+
+**Required developer-local validation (do not mark PASS until actual output is supplied):**
+
+From `backend/`:
+```bash
+ruff check api/native_inference.py tests/test_native_inference_api.py
+python -m unittest tests.test_native_inference_api tests.test_runtime_consent_provider tests.test_model_runtime_compatibility tests.test_runtime_discovery_api tests.test_model_inventory_api
+python -m compileall -q api/native_inference.py tests/test_native_inference_api.py
+```
+
+From `desktop/`:
+```bash
+dart format lib/screens/native_inference_screen.dart lib/screens/discovery_runtime_section.dart lib/services/native_inference_service.dart test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/screens/discovery_runtime_section.dart lib/services/native_inference_service.dart test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+flutter test test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/discovery_runtime_section.dart lib/services/native_inference_service.dart test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+```
+
+From repository root:
+```bash
+git diff --check
+```
+
+**Status:** source implementation committed to `main`; local Ruff/unit/compile, Dart format, Flutter tests/analyzer and diff check are pending. No validation PASS is claimed. T3 is not acceptance-closed until these local commands pass. This does not close T4–T7 or managed install/activation/inference E2E.
+
+---
+
 ## 2026-11-24 — T2 source-aware Downloaded Models → Runtime Discovery validation PASS
 
 Developer-reported local validation after pulling `main` at cb3f35e0384deabe881092f539fd168e27b3eb2d:
