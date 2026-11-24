@@ -2884,6 +2884,7 @@ flutter analyze lib/screens/native_inference_screen.dart lib/screens/discovery_r
 - Legacy and Extension responses are composed into one result list.
 - Extension descriptor trust state and provenance survive normalization.
 - Extension records remain `source_verified=false` and `installable=false`.
+- Legacy results remain available when the Extension discovery endpoint returns an unavailable response.
 - UI identifies Extension discovery and does not expose an install-authorized state.
 
 **Required developer-local validation from `desktop/`:**
