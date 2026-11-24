@@ -1,3 +1,10 @@
+## 2026-11-24 — T4 Discovery UI regression follow-up
+
+- Made the discovery result heading reflect the records rendered: legacy-only results use “Upstream Runtime results”; Extension-backed unified results use “Unified Runtime results”.
+- Corrected the Extension discovery explanation to use the canonical “signed UMRMP candidate binding” terminology.
+- Developer-reported validation on the preceding source: Native Inference service tests 112/112 passed; Discovery widget tests had 2 wording/heading assertion failures; targeted analyzer reported 78 info-level findings and zero errors/warnings.
+- Follow-up source commit: `44a77db7b6783ed914f5f6caced080b5f3c38064`. Revalidation after pulling it is pending; T4 remains open.
+
 ## 2026-11-24 — T4 Unified Discovery Desktop rendering repair
 
 - Repaired the Unified Runtime result-card block in `desktop/lib/screens/discovery_runtime_section.dart`: 22 literal escaped-newline sequences had broken Dart syntax and generated cascading analyzer errors.
