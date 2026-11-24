@@ -1,3 +1,21 @@
+## 2026-11-24 — T4 Unified Discovery Desktop focused validation PASS
+
+**Validated source:** `44a77db7b6783ed914f5f6caced080b5f3c38064` (the source commit containing the Discovery heading/UMRMP wording follow-up).
+
+**Developer-reported local commands and evidence:**
+
+From `desktop/`:
+- `flutter test test/discovery_runtime_section_test.dart` — **PASS, 10/10 tests**.
+- `flutter test test/native_inference_service_test.dart` — **PASS, 112/112 tests**.
+- `flutter analyze lib/screens/native_inference_screen.dart lib/screens/discovery_runtime_section.dart lib/services/native_inference_service.dart test/discovery_runtime_section_test.dart test/native_inference_service_test.dart` — **78 info-level findings, 0 warnings, 0 errors**; command completed successfully.
+- `dart format lib/screens/discovery_runtime_section.dart` was run during the local check, but its formatting-only rewrite was explicitly reverted with `git restore desktop/lib/screens/discovery_runtime_section.dart`. Formatting is not an acceptance gate for this task.
+
+From the repository root:
+- `git diff --check` — completed with no diagnostics.
+- `git status --short desktop/lib/screens/discovery_runtime_section.dart` and the corresponding file diff — empty after the restore; no formatter-only source change remains.
+
+**Status: PASS — focused Desktop Unified Discovery validation.** The two relevant test suites pass and targeted analysis has no warning/error diagnostics. The 78 info-level lints are non-blocking and are not represented as errors. This evidence does not claim full-application/E2E acceptance, managed Runtime installation, activation, readiness or inference. Unrelated runtime/test data under `backend/data/` and `data/` was not part of this documentation update and must not be staged as part of T4.
+
 ## 2026-11-24 — T4 Desktop validation follow-up: UI contract mismatch found (FIX COMMITTED; REVALIDATION PENDING)
 
 **Developer-reported local evidence on the pre-follow-up source:**
