@@ -1,3 +1,26 @@
+## T5 — source-aware exact signed Runtime Candidate binding (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The candidate-review flow now joins T3's canonical model selector to the signed UMRP catalog without introducing a second resolver:
+
+```text
+Downloaded Model exact source selector
+  → Unified Model Inventory re-resolution
+  → approved-root artifact inspection + canonical task
+  → current verified signed Manifest v2 profiles + measured host target
+  → compatible candidates with adapter/installability facts
+  → exact (runtime_id, version, target, candidate_fingerprint) intersection
+      with current RuntimeConsentReview records
+  → short-lived server-owned review session
+  → explicit one-use consent + fresh signed-manifest/replay/candidate revalidation
+  → existing UMRP install operation + inactive dependency-closure publication
+```
+
+The review API accepts `source_kind`, source `model_id`, optional immutable `revision`, package-relative `artifact_id` and optional canonical `task`. It delegates to the existing T3 compatibility API implementation, never accepts a Desktop path or package metadata, and creates review sessions only for exact signed candidates that are both installable and backed by a registered inference adapter. The API echoes the full source selector and Desktop rejects identity drift; the pending approval scope includes source kind/model/revision/artifact/task.
+
+Legacy managed-GGUF callers remain backward-compatible. Ollama daemon-owned models remain outside managed UMRP installation. Upstream discovery and Homebrew system-managed installation remain separate from signed managed candidates. Runtime Extension's existing bridge still requires a publisher-signed descriptor and independently signed Manifest v2 closure; the current upstream connector has no descriptor signature envelope and the Release descriptor trust config is empty, so Extension discovery remains non-installable.
+
+No new trust root, signature, Manifest, artifact digest, dependency declaration, installer or consent store is introduced. Installation remains inactive; activation/readiness/inference are not part of T5.
+
 ## T3 — Source-aware model-to-runtime compatibility data flow (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The Local AI Setup integration path now preserves a strict separation between model discovery, compatibility, candidate trust and runtime lifecycle:
