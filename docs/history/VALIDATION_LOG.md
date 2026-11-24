@@ -5,7 +5,7 @@
 - Pre-repair `main`: 6,649 lines, repeated service methods and a truncated regular-expression literal inside Runtime Extension consent methods.
 - Reconstructed the service from the healthy baseline, reapplied the source-aware Runtime Discovery client and restored the Extension consent client methods required by the current screen.
 - Service commit: `d69438cb4a16edd9b8ab4dc14bc7f1254b008646`.
-- Added two Desktop regressions for task propagation and source-kind response mismatch: `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab`.
+- Added two Desktop regressions for task propagation and source-kind response mismatch: `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab`; formatting follow-up: `bce28a91013a25ef9735a73c720e33048abce0bd`.
 
 **Repository inspection (not runtime validation)**
 - One declaration per static service method; no duplicate declarations remain.
