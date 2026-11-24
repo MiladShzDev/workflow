@@ -1695,3 +1695,8 @@ The source-aware Hugging Face/Ollama model inventory contract and read-only aggr
 - Added Backend regressions for Hugging Face and Ollama handoff, provider outage, stale identity, ambiguous revisions and task mismatch; updated Desktop service tests for source-aware query construction.
 - No compatibility result, install authorization, managed installation, activation, inference or readiness is inferred. T3 remains open.
 - Backend and Desktop developer-local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-24 — T2 Ollama SHA-256 revision length correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer-reported Backend run passed Ruff and compileall but failed one of 30 tests: the Ollama-only Runtime Discovery request returned HTTP 422. The source contract permits `sha256:` plus 64 hexadecimal characters (71 total), while the T2 API query and Desktop validator capped revision at 64. Both bounds now accept the complete provider digest; no digest verification or trust promotion is implied. Backend and Desktop local revalidation is pending.
