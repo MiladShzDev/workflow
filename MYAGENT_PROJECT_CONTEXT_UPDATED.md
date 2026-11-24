@@ -1850,3 +1850,7 @@ Focused local Flutter tests, analyzer and `git diff --check` are pending; no T4 
 ## 2026-11-24 — T6 Backend validation follow-up (REVALIDATION PENDING)
 
 The developer reported 130 passing tests, 2 failures and 42 passing subtests in the focused Backend suite, plus one Ruff import-order error. Source follow-ups on main defer Wasmtime sandbox import until Runtime Extension host creation, stabilize the Ollama cancellation test's request-state fixture, and sort imports. Commits: b0ca87c629517ad3aeb953612650d997307e2079, 37768ab254c621afad500b5a08e21dc933e1a5b8, 08cae0ae49e57b6d67a505e48f35ca760bd5791f. The pinned Wasmtime dependency remains required when Runtime Extensions are composed. Local revalidation is pending; T6 remains OPEN and real signed-runtime/model inference evidence is still required.
+
+## 2026-11-24 — T6 Backend validation milestone
+
+Developer-local focused Backend validation is PASS: 132 pytest tests, 42 subtests, Ruff, compileall and git diff --check all passed. Desktop validation is the next pending gate. T6 remains operationally OPEN until genuine signed-candidate installation, activation/probes, restart recovery and real managed-adapter model inference are demonstrated.
