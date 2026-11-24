@@ -1,3 +1,12 @@
+## 2026-11-24 — T3 source-aware Compatibility-backed Runtime Recommendation
+
+- Extended the model-runtime compatibility API to re-resolve exact Hugging Face/Ollama/local-file source identity from Unified Model Inventory while retaining legacy managed-model callers.
+- Compatibility uses approved-root bounded inspection, explicit/canonical task metadata, measured host target and only freshly verified signed Manifest v2 runtime profiles.
+- Added four explicit recommendation outcomes: compatible, incompatible, unknown and requirements-incomplete. Ollama daemon-owned payloads remain unknown for UMRP-managed recommendations; no file path or installable candidate is fabricated.
+- Kept adapter availability, installability, trust, installation, activation and readiness separate.
+- Desktop now forwards source identity, displays recommendation status/reason, and leaves candidate review/install gated on an exact installable signed candidate.
+- Added Backend API, Desktop service and widget regressions. Source implementation is on `main`; developer-local validation is pending.
+
 ## 2026-11-24 — T2 source-aware model handoff validation accepted
 
 - Developer-local Desktop formatting passed; the focused Native Inference service suite passed **109/109**.
