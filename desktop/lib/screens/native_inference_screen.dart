@@ -375,8 +375,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       final result = await NativeInferenceService.searchRuntimeEngines(
         modelId: sourceModelId,
         sourceKind: sourceKind,
-        revision: revision,
-        artifactId: artifactId,
+        revision: _runtimeHandoffRevision,
+        artifactId: _runtimeHandoffArtifactId,
         task: _runtimeHandoffTask,
         query: query,
       );
