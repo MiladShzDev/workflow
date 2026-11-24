@@ -1633,3 +1633,7 @@ Corrected the remaining Ruff I001 by placing `collections.abc.Callable` before `
 - Added focused connector tests for descriptor parsing, unverified trust state, missing digest, query filtering, redirect rejection and duplicate JSON keys.
 - This is discovery only: upstream digest metadata is not locally verified artifact integrity or publisher signature. The only source catalog entry remains llama.cpp; no additional engines, signature trust, Manifest v2 mapping or UMRMP installation are implemented in this batch.
 - Developer-local Ruff, focused unittest and compileall are pending. Exact commands are in `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — Official llama.cpp Runtime Extension connector (LOCAL VALIDATION PENDING)
+
+The default Runtime Extension source registry now includes a trusted-core connector for the pinned official llama.cpp GitHub Releases source. It emits unverified Descriptor v1 records only for supported archive assets with an upstream-reported SHA-256, with bounded metadata handling, redirect/proxy restrictions, release/asset URL validation and explicit backend target markers. Focused tests cover parsing, missing digest behavior, query filtering, redirects, duplicate JSON keys and CPU/Metal classification. Ruff, focused tests and compileall must be run locally; no PASS is claimed yet.
