@@ -17,19 +17,7 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         self.app.include_router(router)
         self.app.dependency_overrides[require_local_desktop_client] = lambda: None
         self.client = TestClient(self.app)
-
-    def test_search_works_when_model_task_is_unknown(self):
-        inventory = {
-            "models": [{
-                "model_id": "gemma.gguf",
-                "path": "/managed/models/gemma.gguf",
-                "format": "gguf",
-                "source_kind": "managed_model_store",
-                "size_bytes": 4096,
-                "metadata": {"architecture": "gemma3"},
-            }]
-        }
-        result = RuntimeDiscoveryResult(
+        self.discovery_result = RuntimeDiscoveryResult(
             results=({
                 "runtime_id": "github:ollama/ollama",
                 "name": "Ollama",
@@ -39,20 +27,196 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             },),
             source_status={"github_official_projects": "available"},
         )
+
+    @staticmethod
+    def _inventory_item(
+        *,
+        source_kind="hugging_face",
+        model_id="org/gemma",
+        revision="a" * 40,
+        artifact_id="model.gguf",
+        task=None,
+        architecture="gemma3",
+        storage_kind="managed_model_store",
+        path=None,
+    ):
+        inventory_id = f"{source_kind}:{model_id}"
+        if revision:
+            inventory_id += f"@{revision}"
+        if artifact_id:
+            inventory_id += f"#{artifact_id}"
+        return {
+            "inventory_id": inventory_id,
+            "source": {
+                "kind": source_kind,
+                "model_id": model_id,
+                "revision": revision,
+                "artifact_id": artifact_id,
+                "trust_tier": "user_supplied",
+            },
+            "storage": {
+                "kind": storage_kind,
+                "artifact": {
+                    "kind": "ollama_daemon_model" if source_kind == "ollama" else "managed_file",
+                    "path": path,
+                    "model_name": model_id if source_kind == "ollama" else None,
+                },
+            },
+            "model": {
+                "format": "gguf",
+                "architecture": architecture,
+                "task": task,
+                "size_bytes": 4096,
+            },
+            "inspection": {
+                "status": "not_inspected",
+                "reason_code": "SOURCE_METADATA_ONLY",
+            },
+            "metadata": {"architecture": architecture} if architecture else {},
+            "lifecycle": {"present": True, "ready": False, "generation_enabled": False},
+        }
+
+    def _get_inventory(self, item, *, ollama_status="available"):
+        return {
+            "schema_version": 1,
+            "models": [item],
+            "providers": {
+                "hugging_face": {"status": "available"},
+                "ollama": {"status": ollama_status},
+            },
+            "generation_enabled": False,
+        }
+
+    def test_search_works_when_hugging_face_model_task_is_unknown(self):
+        item = self._inventory_item()
         with (
-            patch("api.native_inference.list_managed_gguf_models", new=AsyncMock(return_value=inventory)),
-            patch("api.runtime_discovery.RuntimeDiscoveryService.search", new=AsyncMock(return_value=result)),
+            patch(
+                "api.native_inference.list_unified_model_inventory",
+                new=AsyncMock(return_value=self._get_inventory(item)),
+            ),
+            patch(
+                "api.runtime_discovery.RuntimeDiscoveryService.search",
+                new=AsyncMock(return_value=self.discovery_result),
+            ),
         ):
             response = self.client.get(
                 "/api/v1/native-inference/runtime-discovery/search",
-                params={"model_id": "gemma.gguf"},
+                params={
+                    "model_id": "org/gemma",
+                    "source_kind": "hugging_face",
+                    "revision": "a" * 40,
+                    "artifact_id": "model.gguf",
+                },
             )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["model_context"]["task_status"], "unknown")
-        self.assertEqual(response.json()["model_context"]["architecture"], "gemma3")
-        self.assertEqual(response.json()["model_context"]["metadata"]["architecture"], "gemma3")
+        context = response.json()["model_context"]
+        self.assertEqual(context["source_kind"], "hugging_face")
+        self.assertEqual(context["model_id"], "org/gemma")
+        self.assertEqual(context["task_status"], "unknown")
+        self.assertEqual(context["architecture"], "gemma3")
+        self.assertEqual(context["metadata"]["architecture"], "gemma3")
         self.assertEqual(response.json()["results"][0]["name"], "Ollama")
         self.assertTrue(response.json()["installation_policy"]["discovery_is_read_only"])
+
+    def test_ollama_only_model_reaches_runtime_discovery_with_source_identity(self):
+        digest = "sha256:" + "b" * 64
+        item = self._inventory_item(
+            source_kind="ollama",
+            model_id="qwen2.5:7b",
+            revision=digest,
+            artifact_id=None,
+            task=None,
+            architecture=None,
+            storage_kind="ollama_daemon",
+        )
+        with (
+            patch(
+                "api.native_inference.list_unified_model_inventory",
+                new=AsyncMock(return_value=self._get_inventory(item)),
+            ),
+            patch(
+                "api.runtime_discovery.RuntimeDiscoveryService.search",
+                new=AsyncMock(return_value=self.discovery_result),
+            ),
+        ):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/search",
+                params={
+                    "model_id": "qwen2.5:7b",
+                    "source_kind": "ollama",
+                    "revision": digest,
+                },
+            )
+        self.assertEqual(response.status_code, 200)
+        context = response.json()["model_context"]
+        self.assertEqual(context["source_kind"], "ollama")
+        self.assertEqual(context["model_id"], "qwen2.5:7b")
+        self.assertEqual(context["revision"], digest)
+        self.assertIsNone(context["task"])
+        self.assertEqual(context["task_status"], "unknown")
+        self.assertEqual(context["format"], "gguf")
+
+    def test_unavailable_ollama_is_reported_without_hiding_as_stale_model(self):
+        with patch(
+            "api.native_inference.list_unified_model_inventory",
+            new=AsyncMock(return_value=self._get_inventory(
+                self._inventory_item(source_kind="hugging_face"),
+                ollama_status="unavailable",
+            )),
+        ):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/search",
+                params={"model_id": "qwen2.5:7b", "source_kind": "ollama"},
+            )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["code"], "OLLAMA_DISCOVERY_UNAVAILABLE")
+
+    def test_stale_model_reference_is_rejected(self):
+        with patch(
+            "api.native_inference.list_unified_model_inventory",
+            new=AsyncMock(return_value=self._get_inventory(self._inventory_item())),
+        ):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/search",
+                params={"model_id": "org/deleted-model", "source_kind": "hugging_face"},
+            )
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"]["code"], "MODEL_REFERENCE_STALE_OR_NOT_FOUND")
+
+    def test_task_must_match_canonical_inventory_metadata(self):
+        item = self._inventory_item(task="text-generation")
+        with patch(
+            "api.native_inference.list_unified_model_inventory",
+            new=AsyncMock(return_value=self._get_inventory(item)),
+        ):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/search",
+                params={
+                    "model_id": "org/gemma",
+                    "source_kind": "hugging_face",
+                    "revision": "a" * 40,
+                    "artifact_id": "model.gguf",
+                    "task": "image_generation",
+                },
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "MODEL_TASK_MISMATCH")
+
+    def test_ambiguous_model_reference_requires_revision_or_artifact(self):
+        first = self._inventory_item()
+        second = self._inventory_item(revision="c" * 40)
+        inventory = self._get_inventory(first)
+        inventory["models"].append(second)
+        with patch(
+            "api.native_inference.list_unified_model_inventory",
+            new=AsyncMock(return_value=inventory),
+        ):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/search",
+                params={"model_id": "org/gemma", "source_kind": "hugging_face"},
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "MODEL_REFERENCE_AMBIGUOUS")
 
     def test_main_app_registers_runtime_discovery_route(self):
         from main import app
@@ -62,18 +226,6 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             app.openapi()["paths"],
         )
 
-    def test_model_id_must_exist_in_managed_inventory(self):
-        with patch(
-            "api.native_inference.list_managed_gguf_models",
-            new=AsyncMock(return_value={"models": []}),
-        ):
-            response = self.client.get(
-                "/api/v1/native-inference/runtime-discovery/search",
-                params={"model_id": "missing.gguf"},
-            )
-        self.assertEqual(response.status_code, 404)
-        self.assertEqual(response.json()["detail"]["code"], "MANAGED_MODEL_NOT_FOUND")
-
     def test_query_length_is_bounded_by_api_contract(self):
         response = self.client.get(
             "/api/v1/native-inference/runtime-discovery/search",
@@ -81,7 +233,16 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 422)
 
-
+    def test_task_identifier_is_validated(self):
+        response = self.client.get(
+            "/api/v1/native-inference/runtime-discovery/search",
+            params={
+                "model_id": "org/gemma",
+                "source_kind": "hugging_face",
+                "task": "../text",
+            },
+        )
+        self.assertEqual(response.status_code, 422)
 
     def test_latest_release_endpoint_exposes_official_release_metadata(self):
         result = {
@@ -111,6 +272,7 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json()["detail"]["code"], "RUNTIME_DISCOVERY_REPOSITORY_INVALID")
+
 
 if __name__ == "__main__":
     unittest.main()
