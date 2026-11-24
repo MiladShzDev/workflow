@@ -1,3 +1,11 @@
+## 2026-11-24 — T6 managed Runtime → native adapter → inference (SOURCE WIRED; LOCAL VALIDATION PENDING)
+
+The Backend's managed generation path already revalidates startup activation recovery, resolves the exact active signed Runtime closure, verifies model compatibility and dispatches through the registered adapter. Desktop now has a prompt/result panel gated on `model_ready=true` for the supported `llama.cpp-cli` + GGUF + `text_generation` vertical. This reuses the existing installer, Registry, activation controller and managed generation API; no second installer, bundled-runtime fallback or Ollama daemon substitution is added.
+
+New Desktop panel/widget tests are committed. Developer-local Backend/Flutter validation is pending. T6 is not accepted until those suites pass and a real signed Development candidate is installed, activated and produces actual model output. Production release gates and Windows acceptance remain separate. See `docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-24 — T5 Real installable Candidate binding (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 T5 source now connects the exact Downloaded Models source selector to the current signed UMRP v2 candidate review path. The Backend reuses the T3 inventory resolver, approved-root inspector, signed compatibility profiles and measured host target; it creates a review session only when the exact signed Manifest sequence/digest plus runtime/version/target/candidate-fingerprint tuple matches a current signed catalog review and both installability and registered inference-adapter gates are true. Desktop forwards and verifies source kind/model/revision/artifact/task and binds approval to that complete selector. The existing one-time consent, fresh signed-manifest/replay/candidate revalidation and UMRP installer remain authoritative.
