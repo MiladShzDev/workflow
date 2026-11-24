@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict
 from collections.abc import Callable
+from dataclasses import asdict
 
 from agent.inference.runtime_extension_resolution import (
     RuntimePlanError,
