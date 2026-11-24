@@ -1,3 +1,13 @@
+## 2026-11-24 — T3 Compatibility-backed Runtime Recommendation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The Discovery Runtime compatibility check now carries the selected Downloaded Model's canonical source kind, source model ID, revision and artifact ID. Backend resolves that exact identity against the unified inventory, inspects only server-owned managed artifact paths, and matches inspected requirements against measured host target and profiles from the current verified signed Runtime Manifest v2 catalog.
+
+The UI displays four explicit outcomes: **Compatible**, **Incompatible**, **Unknown**, and **Requirements Incomplete**. A compatible profile remains distinct from adapter availability and installability. Ollama daemon-owned models are **Unknown** for UMRP managed-runtime recommendations; missing task or inspectable artifact returns **Requirements Incomplete**. No task or architecture is inferred. Candidate review and Install remain gated by an exact installable signed candidate; compatibility never implies Ready.
+
+Backend and Desktop regression tests have been added. Developer-local Ruff, unittest, compileall, Dart formatting, Flutter tests/analyzer and diff-check are pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-24 — T2 Downloaded Models handoff validation PASS
 
 Developer-local validation on `cb3f35e0384deabe881092f539fd168e27b3eb2d`: the four scoped Desktop files pass Dart formatting and clean dry-run; focused Native Inference service tests pass **109/109**; targeted analyzer reports **83 info-level lints, zero errors and zero warnings**. Backend focused validation passes 30/30 tests with Ruff and compileall clean. T2 is accepted for the source-aware handoff only; compatibility recommendation (T3), candidate trust, installation, activation, readiness and inference remain separate.
