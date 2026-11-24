@@ -4809,4 +4809,4 @@ Accepted direction and source implementation: authenticated explicit binding and
 
 **Consequences:** Desktop owns the composition and shared list. Extension records expose explicit discovery origin, publisher/source identity, trust state and host compatibility. The existing signed candidate review/consent and UMRMP lifecycle remain the only managed installation path. Local Desktop validation is required before T4 acceptance.
 
-See `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md` and `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`.
+See [ADR-115](../architecture/ADR-115-unified-runtime-discovery.md), `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md` and `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`.
