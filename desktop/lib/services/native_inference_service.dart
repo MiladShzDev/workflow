@@ -3721,7 +3721,7 @@ Fresh local AX evidence:
         modelId.length > 512 ||
         !const {'hugging_face', 'ollama', 'local_file'}.contains(sourceKind) ||
         (revision != null &&
-            (revision.trim().isEmpty || revision.length > 64 ||
+            (revision.trim().isEmpty || revision.length > 71 ||
                 !RegExp(r'^[a-zA-Z0-9:_-]+$').hasMatch(revision))) ||
         (artifactId != null &&
             (artifactId.trim().isEmpty || artifactId.length > 512 ||
