@@ -1,3 +1,10 @@
+## 2026-11-24 — T5 Desktop native-only discovery regression correction
+
+- Removed stale Homebrew/package-manager wording from Runtime Discovery cards. Catalog records are discovery-only and cannot authorize installation; managed installation remains gated by a trusted signed UMRP v2 candidate and explicit consent.
+- Updated widget regressions to assert source-specific discovery-only explanations and the absence of an Extension install action, replacing obsolete “Install unavailable” text expectations.
+- Developer-reported pre-correction validation: Native Inference service tests **115 PASS**; Discovery widget tests **2 FAIL** due to stale text assertions; analyzer reported **82 info-level findings** and no warning/error diagnostics in the supplied output (exit code not captured).
+- Source commits: UI `b05619909d0a3db58d67b91f8287868bf6f23296`; tests `9be3dbd3893f0862a81e8d59a320ae4ce5d99924`. Post-correction local revalidation is pending.
+
 ## 2026-11-24 — T5 source-aware exact signed Candidate binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Candidate review now accepts the exact Unified Model Inventory source selector and reuses the T3 compatibility boundary; no client path or package metadata is accepted.
