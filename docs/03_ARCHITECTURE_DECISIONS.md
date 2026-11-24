@@ -4830,3 +4830,7 @@ Accepted direction and source implementation: authenticated explicit binding and
 **Consequences:** Desktop owns the composition and shared list. Extension records expose explicit discovery origin, publisher/source identity, trust state and host compatibility. The existing signed candidate review/consent and UMRMP lifecycle remain the only managed installation path. Local Desktop validation is required before T4 acceptance.
 
 See [ADR-115](../architecture/ADR-115-unified-runtime-discovery.md), `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md` and `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`.
+
+## ADR-118 — Native-only federated Runtime discovery catalog
+
+Accepted direction and source implementation: use a versioned app-owned JSON catalog for exact official Runtime project identities, plus bounded unverified public GitHub search. Discovery and release metadata remain read-only; Homebrew formula discovery/install is removed from the active Runtime Discovery API. Native host packages only; Docker/containers and external package managers are outside the MYAGENT installation model. Existing signed UMRP v2 trust, review, consent and installer gates remain authoritative. See `docs/architecture/ADR-118-native-runtime-catalog.md` and `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`. Developer-local validation is pending.
