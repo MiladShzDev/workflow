@@ -212,7 +212,16 @@ class OfficialLlamaCppRuntimeExtensionConnector:
             for target in runtime["supported_targets"]:
                 if _target_label(name, target) is None:
                     continue
-                identity = (name, target["os"] + "-" + target["architecture"] + "-" + target["backend"])
+                backend = target["backend"]
+                if backend not in {"cpu", "metal"} or not re.search(
+                    rf"(?:^|[-_.]){re.escape(backend)}(?:[-_.]|$)",
+                    name,
+                    re.IGNORECASE,
+                ):
+                    # Require an explicit backend marker; architecture alone is
+                    # insufficient evidence for CPU vs accelerator builds.
+                    continue
+                identity = (name, target["os"] + "-" + target["architecture"] + "-" + backend)
                 if identity in seen_assets:
                     continue
                 seen_assets.add(identity)
