@@ -4746,3 +4746,7 @@ Extension publisher trust is a distinct release-owned trust domain, delivered on
 ## ADR-112 — Publisher-bound Runtime Descriptor signatures
 
 Accepted direction and source implementation: exact-byte Ed25519 verification for Descriptor v1, release-owned descriptor publisher bindings, and descriptor-ID revocation. See `docs/architecture/ADR-112-runtime-descriptor-signatures.md` and `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`. Local validation remains pending; current upstream GitHub discovery remains unverified because no signed descriptor envelope is supplied.
+
+## ADR-113 — Bind signed Runtime Extension plans to UMRMP v2 candidates
+
+Accepted direction and source implementation: never synthesize a Manifest v2 document from Descriptor v1. Verify the descriptor set and bind its exact artifact/dependency/target claims to one independently trust-verified current UMRMP v2 catalog candidate. Reuse existing consent, durable approval, operation tracking, downloader and installer. See `docs/architecture/ADR-113-runtime-extension-umrmp-candidate-binding.md`. Source implementation is committed; developer-local validation is pending. Current upstream connector and Release trust inputs still prevent live admission.
