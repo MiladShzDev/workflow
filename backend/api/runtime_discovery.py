@@ -135,3 +135,30 @@ async def latest_runtime_release(
         raise HTTPException(status_code=422, detail={"code": "RUNTIME_DISCOVERY_REPOSITORY_INVALID"}) from exc
     except RuntimeDiscoveryError as exc:
         raise HTTPException(status_code=502, detail={"code": "RUNTIME_RELEASE_SOURCE_UNAVAILABLE"}) from exc
+
+
+@router.post("/install")
+async def install_official_runtime(payload: dict):
+    """Install one explicitly consented Homebrew-core runtime on macOS."""
+    from agent.inference.runtime_source_install import (
+        OfficialRuntimeSourceInstallError,
+        OfficialRuntimeSourceInstaller,
+    )
+
+    if (
+        not isinstance(payload, dict)
+        or set(payload) != {"runtime_id", "consent_granted"}
+        or payload.get("consent_granted") is not True
+        or not isinstance(payload.get("runtime_id"), str)
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_RUNTIME_SOURCE_INSTALL_REQUEST"})
+    try:
+        return await OfficialRuntimeSourceInstaller().install(payload["runtime_id"])
+    except OfficialRuntimeSourceInstallError as exc:
+        code = str(exc)
+        status = 400 if code in {
+            "runtime_source_install_consent_required",
+            "runtime_source_not_allowlisted",
+            "runtime_source_platform_unsupported",
+        } else 409 if code == "runtime_source_already_installed" else 503
+        raise HTTPException(status_code=status, detail={"code": code.upper()}) from exc

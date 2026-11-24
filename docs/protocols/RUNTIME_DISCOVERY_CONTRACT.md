@@ -128,3 +128,24 @@ Developer-reported local validation on `d7a2cb0ead5d8af9aeb69b79a3e7f96e7ba2980a
 - Targeted compileall: **PASS**, no diagnostics.
 
 This closes only the focused Backend validation for the read-only Release metadata endpoint. The endpoint remains metadata-only; artifact download, local digest verification, target assessment, installer adapters, signed package acceptance and managed Runtime lifecycle are not validated or enabled.
+
+
+## 11. Explicit Homebrew-core installation adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The first source-specific installer supports macOS Homebrew core formulae only:
+- `homebrew:llama.cpp`
+- `homebrew:ollama`
+- `homebrew:whisper-cpp`
+- `homebrew:openvino`
+
+The API accepts only an exact runtime ID and `consent_granted=true`; it never accepts a formula name, URL, command, path or digest from the client. Before installation, Backend re-fetches the official Homebrew Formula API record and requires exact formula name, `homebrew/core` tap, stable version, and non-deprecated/non-disabled status. It invokes the locally installed Homebrew executable with a fixed argument vector and no shell. Homebrew performs bottle integrity validation, dependency resolution and package installation.
+
+This is a system-managed installation, not UMRMP managed installation. The response deliberately reports `managed_runtime_registered=false`, `active=false`, and `ready=false`. It does not claim inference support or readiness. The adapter is macOS-only and requires Homebrew to already be present. Other operating systems, GitHub release archives, runtime activation, model-specific readiness, and UI handoff remain separate implementation work.
+
+API:
+`POST /api/v1/native-inference/runtime-discovery/install`
+```json
+{"runtime_id":"homebrew:llama.cpp","consent_granted":true}
+```
+
+Local validation is pending; no installation success or runtime readiness is inferred from source changes alone.
