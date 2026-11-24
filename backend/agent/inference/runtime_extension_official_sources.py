@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
@@ -75,7 +74,7 @@ def _safe_asset(
     *,
     tag: str,
     repository: str,
-) -> tuple[str, str, int, str] | None:
+) -> tuple[str, str, int, str, str] | None:
     if not isinstance(asset, dict):
         return None
     name = asset.get("name")
