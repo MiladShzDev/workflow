@@ -493,56 +493,109 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(children: [
-                        Expanded(
-                          child: Text(
-                            runtime['name']?.toString() ?? 'Unknown Runtime',
-                            style: const TextStyle(color: MyAgentTokens.textPrimary, fontWeight: FontWeight.w800),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              runtime['name']?.toString() ?? 'Unknown Runtime',
+                              style: const TextStyle(
+                                color: MyAgentTokens.textPrimary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
+                          Text(
+                            runtime['discovery_origin'] == 'runtime_extension'
+                                ? 'EXTENSION DISCOVERY · UNVERIFIED'
+                                : runtime['source_verified'] == true
+                                    ? 'OFFICIAL SOURCE'
+                                    : 'UNVERIFIED SOURCE',
+                            style: const TextStyle(
+                              color: MyAgentTokens.textSecondary,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        runtime['vendor']?.toString() ?? 'Unknown publisher',
+                        style: const TextStyle(
+                          color: MyAgentTokens.textSecondary,
+                          fontSize: 11,
                         ),
-                        Text(
-                          runtime['discovery_origin'] == 'runtime_extension'
-                              ? 'EXTENSION DISCOVERY · UNVERIFIED'
-                              : runtime['source_verified'] == true
-                                  ? 'OFFICIAL SOURCE'
-                                  : 'UNVERIFIED SOURCE',
-                          style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 9, fontWeight: FontWeight.w900),
-                        ),
-                      ]),
-                      Text(runtime['vendor']?.toString() ?? 'Unknown publisher', style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),
+                      ),
                       if (runtime['discovery_origin'] == 'runtime_extension') ...[
                         Text(
-                          'Trust: ' + (runtime['trust_state']?.toString() ?? 'unknown') +
-                              ' · Host compatibility: ' +
-                              (runtime['compatibility_state']?.toString() ?? 'unknown'),
-                          style: const TextStyle(color: MyAgentTokens.warning, fontSize: 10),
+                          'Trust: ${runtime['trust_state']?.toString() ?? 'unknown'}'
+                          ' · Host compatibility: '
+                          '${runtime['compatibility_state']?.toString() ?? 'unknown'}',
+                          style: const TextStyle(
+                            color: MyAgentTokens.warning,
+                            fontSize: 10,
+                          ),
                         ),
                         if (runtime['plan'] is Map)
                           Text(
-                            'Plan: ' +
-                                ((runtime['plan'] as Map)['blocking_reasons'] is List
-                                    ? ((runtime['plan'] as Map)['blocking_reasons'] as List).join(' · ')
-                                    : 'No blocking reason reported'),
-                            style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10),
+                            'Plan: ${(runtime['plan'] as Map)['blocking_reasons'] is List ? ((runtime['plan'] as Map)['blocking_reasons'] as List).join(' · ') : 'No blocking reason reported'}',
+                            style: const TextStyle(
+                              color: MyAgentTokens.textMuted,
+                              fontSize: 10,
+                            ),
                           ),
                       ],
                       if (runtime['version'] is String)
-                        Text('Version: ' + runtime['version'].toString(), style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
-                      if (runtime['formats'] is List && (runtime['formats'] as List).isNotEmpty)
-                        Text('Formats: ' + (runtime['formats'] as List).join(', '), style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
-                      if (runtime['tasks'] is List && (runtime['tasks'] as List).isNotEmpty)
-                        Text('Tasks: ' + (runtime['tasks'] as List).join(', '), style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
+                        Text(
+                          'Version: ${runtime['version']}',
+                          style: const TextStyle(
+                            color: MyAgentTokens.textMuted,
+                            fontSize: 10,
+                          ),
+                        ),
+                      if (runtime['formats'] is List &&
+                          (runtime['formats'] as List).isNotEmpty)
+                        Text(
+                          'Formats: ${(runtime['formats'] as List).join(', ')}',
+                          style: const TextStyle(
+                            color: MyAgentTokens.textMuted,
+                            fontSize: 10,
+                          ),
+                        ),
+                      if (runtime['tasks'] is List &&
+                          (runtime['tasks'] as List).isNotEmpty)
+                        Text(
+                          'Tasks: ${(runtime['tasks'] as List).join(', ')}',
+                          style: const TextStyle(
+                            color: MyAgentTokens.textMuted,
+                            fontSize: 10,
+                          ),
+                        ),
                       if ((runtime['description']?.toString() ?? '').isNotEmpty)
-                        Text(runtime['description'].toString(), style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),
-                      SelectableText(runtime['source_url']?.toString() ?? '', style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
+                        Text(
+                          runtime['description'].toString(),
+                          style: const TextStyle(
+                            color: MyAgentTokens.textSecondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                      SelectableText(
+                        runtime['source_url']?.toString() ?? '',
+                        style: const TextStyle(
+                          color: MyAgentTokens.textMuted,
+                          fontSize: 10,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       Text(
                         runtime['installable'] == true
                             ? 'Official Homebrew formula. Installation uses the local Homebrew package manager; it remains system-managed and is not yet an active MYAGENT inference runtime.'
                             : runtime['discovery_origin'] == 'runtime_extension'
-                                ? 'Extension descriptor discovery only. Publisher trust and signed UMRMP candidate binding are separate; this record cannot authorize installation.'
-                                : 'Discovery only. ' + (runtime['installability_reason_code']?.toString() ?? 'No source-specific installer is available for this host.'),
-                        style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 10),
+                                ? 'Extension descriptor discovery only. Publisher trust and signed UMRP candidate binding are separate; this record cannot authorize installation.'
+                                : 'Discovery only. ${runtime['installability_reason_code']?.toString() ?? 'No source-specific installer is available for this host.'}',
+                        style: const TextStyle(
+                          color: MyAgentTokens.textSecondary,
+                          fontSize: 10,
+                        ),
                       ),
                       Align(
                         alignment: Alignment.centerLeft,
@@ -552,14 +605,25 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                                   runtime['source_verified'] == true &&
                                   runtime['runtime_id'] is String &&
                                   widget.installingOfficialRuntimeId == null
-                              ? () => widget.onInstallOfficialSource?.call(runtime['runtime_id'] as String)
+                              ? () => widget.onInstallOfficialSource
+                                  ?.call(runtime['runtime_id'] as String)
                               : null,
-                          icon: widget.installingOfficialRuntimeId == runtime['runtime_id']
-                              ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                          icon: widget.installingOfficialRuntimeId ==
+                                  runtime['runtime_id']
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
                               : const Icon(Icons.download_rounded, size: 14),
-                          label: Text(widget.installingOfficialRuntimeId == runtime['runtime_id']
-                              ? 'Installing…'
-                              : runtime['installable'] == true ? 'Install' : 'Install unavailable'),
+                          label: Text(
+                            widget.installingOfficialRuntimeId ==
+                                    runtime['runtime_id']
+                                ? 'Installing…'
+                                : runtime['installable'] == true
+                                    ? 'Install'
+                                    : 'Install unavailable',
+                          ),
                         ),
                       ),
                     ],
