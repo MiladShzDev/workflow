@@ -1,4 +1,4 @@
-## 2026-11-24 — Host collector / resolver application wiring (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-24 — Host collector / resolver application wiring (SOURCE COMMITTED; FOCUSED LOCAL VALIDATION PASS)
 
 Added a read-only Backend discovery endpoint at `GET /api/v1/runtime-extensions/discovery`. It composes measured `SystemProfiler` facts into `HostCapabilityInventory`, resolves an explicit platform target only when supported by the existing detector, queries the app-owned source connector registry and evaluates target/dependency/requirement plans. A pre-startup composition hook accepts trusted-core source connectors.
 
