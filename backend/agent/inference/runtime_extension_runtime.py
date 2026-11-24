@@ -598,9 +598,9 @@ class RuntimeExtensionProtocolDispatcher:
     ) -> RuntimeExtensionBinding:
         if not isinstance(extension, VerifiedRuntimeExtension):
             raise RuntimeExtensionStateError("verified_extension_required")
-        runtime = self._runtime_registry.get(runtime_id, runtime_version, target)
-        if runtime is None:
-            raise RuntimeExtensionStateError("extension_runtime_not_registered")
+        runtime = self._runtime_registry.active(runtime_id, target)
+        if runtime is None or runtime.version != runtime_version:
+            raise RuntimeExtensionStateError("extension_runtime_not_active")
         binding = RuntimeExtensionBinding(
             runtime_id=runtime_id, runtime_version=runtime_version, target=target,
             extension_id=extension.manifest.extension_id,
