@@ -128,8 +128,8 @@ For managed Hugging Face and local-file artifacts, the server-owned path is pass
 
 The public recommendation outcomes are:
 - `compatible`: at least one signed profile exactly matches inspected model requirements and measured host target; each candidate still carries its own adapter/installability facts.
-- `incompatible`: inspection requirements are complete but no signed profile matches.
-- `unknown`: compatibility evidence is unavailable or the source is outside this managed Runtime compatibility boundary (including Ollama daemon-owned payloads).
+\- `incompatible`: inspection requirements are complete, at least one signed Runtime compatibility profile is declared, and none matches the measured host/model requirements.
+- `unknown`: compatibility evidence is unavailable, no signed compatibility profiles are declared (`NO_RUNTIME_CANDIDATES`), or the source is outside this managed Runtime compatibility boundary (including Ollama daemon-owned payloads).
 - `requirements_incomplete`: the task, artifact path, format inspection or required model metadata is insufficient; no task or architecture is inferred.
 
 Ollama models remain owned by the external daemon and are returned as `unknown` for UMRP managed-runtime recommendations. This does not claim Ollama is unusable; it prevents treating a daemon model as a managed artifact or signed UMRP candidate. Compatibility never implies installation, activation, health or readiness.
