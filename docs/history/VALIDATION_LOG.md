@@ -2723,3 +2723,5 @@ git diff --check
 **Result:** NOT RUN in this environment. T2 remains implementation-complete at source level but is not validation-accepted. Do not infer Flutter/backend test success from commits. T3 compatibility integration remains separate.
 
 **Final source commit references:** Backend handoff `0cf6dcc06bf95add40ae68ee0719b7f859418ff3`, validation hardening `4afc6cfd8c39afd2fdf34b77e702d904b5bfcf3d`, required source-kind gate `0479cae4ad5a52fc86fdd3a4b3f9c790974e4018`, Backend regressions `d62166c484bc7d17c39eef3c2a5918205360c9eb`, Desktop handoff `c0e164a816176c0fb9b1c823a5283a1d45b3a95c`, Desktop service `67d3a21b69a1f054fcb83f3316cf18c270510dfe`, and Desktop service regressions `b2239cb9dfb37e9c6f15150c1c42a3d439b4f010`.
+
+T2 test-fixture follow-up: commit `b91fa7cfcc9750ba1b74f2600fef174535737276` keeps the query-length regression request otherwise valid by supplying the now-required source kind. The T2 local validation commands above remain pending.
