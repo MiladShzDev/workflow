@@ -182,7 +182,8 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         result = await RuntimeDiscoveryService(client=client).latest_release("ggml-org/llama.cpp")
         self.assertEqual(result["source_status"], "available")
         self.assertEqual(result["release"]["tag_name"], "b5000")
-        self.assertEqual(len(result["release"]["assets"]), 1)\n        self.assertEqual(result["release"]["assets"][0]["name"], "llama-macos-arm64.zip")
+        self.assertEqual(len(result["release"]["assets"]), 1)
+        self.assertEqual(result["release"]["assets"][0]["name"], "llama-macos-arm64.zip")
         asset = result["release"]["assets"][0]
         self.assertEqual(asset["target_assessment"], "not_assessed")
         self.assertEqual(asset["digest_status"], "publisher_declared_unverified")
