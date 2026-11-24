@@ -1,3 +1,25 @@
+## T3 — Source-aware model-to-runtime compatibility data flow (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The Local AI Setup integration path now preserves a strict separation between model discovery, compatibility, candidate trust and runtime lifecycle:
+
+```text
+Downloaded Models
+  → Unified Model Inventory (canonical source/model/revision/artifact/task)
+  → Runtime Discovery (read-only upstream source search)
+  → Runtime Compatibility API (re-resolve exact source selector)
+  → approved-root bounded model inspection
+  → verified signed Manifest v2 model-compatibility profiles
+  → measured host target (OS / CPU architecture / backend / ABI)
+  → compatible candidate set + independent adapter/installability facts
+  → existing signed candidate review / consent / UMRP lifecycle
+```
+
+The compatibility API never accepts a Desktop filesystem path or caller-supplied architecture/format metadata. Hugging Face/local-file artifacts are inspected only from the server-owned managed inventory path. Missing task/artifact/inspection evidence returns `requirements_incomplete`; a complete requirement set with a non-empty signed profile set and no exact match returns `incompatible`; no signed compatibility profiles or unavailable evidence returns `unknown`; exact matches return `compatible`. Ollama daemon-owned model data remains outside managed UMRP artifact inspection and is `unknown` for this recommendation path.
+
+Compatibility does not imply adapter support, installability, installation, activation, health or readiness. The existing lifecycle remains authoritative for those facts. T3 is source-implemented on `main`; developer-local validation is pending. See ADR-116 and `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`.
+
+---
+
 ### Batch 06 — atomic activation-closure Registry synchronization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Runtime activation and recovery now update active flags for the complete selected dependency closure with one Managed Runtime Registry atomic replacement. Exact installed record metadata is checked before publication; older versions for the same runtime/target are deactivated in that same write. Recovery with no valid active pointer clears all active flags in one publication. This prevents process termination between per-record Registry writes from leaving a partially synchronized closure and reduces redundant fsyncs. The active pointer and Registry remain separate files; startup recovery still reconciles them after an interruption between their commits. Focused local validation is pending; see `docs/history/VALIDATION_LOG.md`.
