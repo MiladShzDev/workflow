@@ -10,21 +10,7 @@ from agent.inference.runtime_discovery import RuntimeDiscoveryService
 class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_empty_query_returns_only_exact_official_upstream_repositories(self):
         def handler(request: httpx.Request):
-            if request.url.host == "formulae.brew.sh":
-                formula = request.url.path.rsplit("/", 1)[-1].removesuffix(".json")
-                return httpx.Response(200, json={
-                    "name": formula,
-                    "tap": "homebrew/core",
-                    "versions": {"stable": "1.2.3"},
-                    "desc": f"{formula} inference runtime",
-                    "homepage": "https://example.test",
-                    "license": "MIT",
-                    "dependencies": [],
-                    "executables": [formula],
-                    "deprecated": False,
-                    "disabled": False,
-                })
-            raise AssertionError(f"Unexpected source: {request.url}")
+            raise AssertionError(f"Native catalog must not query package managers: {request.url}")
 
         client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
         self.addAsyncCleanup(client.aclose)
@@ -37,19 +23,11 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
             item["verification_basis"] == "exact_official_repository_allowlist"
             for item in result.results
         ))
+        self.assertNotIn("homebrew_formulae", result.source_status)
+        self.assertTrue(all(item["source"] == "github" for item in result.results))
 
     async def test_query_combines_official_projects_and_unverified_github_results(self):
         def handler(request: httpx.Request):
-            if request.url.host == "formulae.brew.sh":
-                formula = request.url.path.rsplit("/", 1)[-1].removesuffix(".json")
-                return httpx.Response(200, json={
-                    "name": formula,
-                    "tap": "homebrew/core",
-                    "versions": {"stable": "1.2.3"},
-                    "desc": "Official runtime",
-                    "deprecated": False,
-                    "disabled": False,
-                })
             self.assertEqual(request.url.host, "api.github.com")
             return httpx.Response(200, json={
                 "items": [
