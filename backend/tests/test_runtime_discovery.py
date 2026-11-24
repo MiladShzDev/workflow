@@ -16,7 +16,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(client.aclose)
         service = RuntimeDiscoveryService(client=client)
         result = await service.search()
-        self.assertGreaterEqual(len(result.results), 8)
+        self.assertEqual(len(result.results), 9)
         self.assertTrue(all(item["source_verified"] for item in result.results))
         self.assertTrue(all(item["installable"] is False for item in result.results))
         self.assertTrue(all(
