@@ -381,7 +381,7 @@ Inventory does not infer a runnable artifact from file size. Only a bounded-insp
 The only concrete managed inference adapter remains GGUF text generation through llama.cpp-cli. Local Backend/Flutter tests and full Download-to-Inference acceptance remain pending.
 
 
-## 2026-11-24 — T1 Unified Model Inventory Contract (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-24 — T1 Unified Model Inventory Contract (ACCEPTED; DEVELOPER-LOCAL VALIDATION PASS)
 
 The additive canonical endpoint `GET /api/v1/native-inference/models/inventory` now aggregates:
 - Hugging Face-backed model packages already present in the managed model store, keyed by repository, immutable Hub revision and selected package artifact where applicable.
@@ -393,3 +393,14 @@ The response separates source identity from storage ownership, exposes provider 
 The previous `GET /models` and `GET /ollama/models` routes remain available. The T1 contract and schema are documented in `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`. Existing model handoff and Compatibility consumers have not yet migrated; that work belongs to T2/T3.
 
 **Validation:** developer-local Ruff, focused Backend unittest, compileall and `git diff --check` are pending on the current `main`. This is source implementation, not T1 acceptance.
+
+
+## 2026-11-24 — T2 Install engine entry flow (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The Downloaded Models → Discovery Runtime handoff now carries source-aware identity for Hugging Face and Ollama models. Desktop retains the card's provider model ID, source kind, immutable/provider revision, package-relative artifact ID and canonical task. Ollama's installed-model list is refreshed on screen initialization and on Downloaded Models refresh; the handoff represents the daemon as the storage owner and does not fabricate a managed model path.
+
+The Backend re-resolves the selection through `GET /api/v1/native-inference/models/inventory`, rejects ambiguous or stale references, checks task assertions against canonical inventory metadata, and returns the model's inspection and lifecycle facts with the Runtime Discovery response. An unavailable Ollama daemon has a distinct 503 result. Unknown task/architecture remain unknown and do not block read-only Runtime source search.
+
+This is a discovery handoff only. T2 does not implement Ollama compatibility profiles, install authorization, managed Runtime installation, activation, inference or readiness. T3 owns compatibility-backed recommendation integration.
+
+Focused Backend and Desktop validation is pending developer-local execution; commands are recorded in `docs/history/VALIDATION_LOG.md`.
