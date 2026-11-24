@@ -1,3 +1,23 @@
+## ADR-117 — Bind Runtime consent to the exact model source and signed candidate (2026-11-24; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Context:** T3 resolves an exact model source selector against Unified Model Inventory and returns compatibility facts from the current signed Manifest v2 catalog. The existing consent review route was still scoped to the legacy managed-GGUF inventory. Even after source-aware review is added, a short-lived candidate review must not be replayed against a different model source, source revision, task, or a newer signed Manifest that happens to contain a candidate with the same runtime/version/target/fingerprint.
+
+**Decision:**
+1. Extend the existing authenticated `POST /api/v1/native-inference/runtime-consent/review` with the canonical source selector (`source_kind`, source `model_id`, optional immutable `revision`, optional package-relative `artifact_id`, optional canonical `task`). Keep the legacy `model_id + task` route backward-compatible.
+2. Delegate source resolution, approved-root artifact inspection, signed model-profile matching, measured host-target matching and adapter/installability determination to the existing T3 compatibility API implementation. Do not create a second model selector/resolver and do not accept client paths, package metadata, URLs, digests or target claims.
+3. Create a consent review only when a compatibility candidate is explicitly `installable=true` and `inference_adapter_available=true`, and its exact `(manifest_sequence, manifest_sha256, runtime_id, version, target, candidate_fingerprint)` matches a current `RuntimeConsentReview` from the trusted catalog provider.
+4. Echo the selected source identity to Desktop and retain the exact source identity and task inside the server-owned, short-lived, one-use review session. Desktop verifies the echoed selector and binds its approval affordance to the complete selector tuple.
+5. On an Approve decision, re-resolve the source selector and require the same source identity and exact signed Manifest/candidate tuple to remain installable and adapter-backed before the durable one-time consent decision is consumed. Source removal, task conflict, revision/artifact drift, candidate/Manifest drift or loss of adapter/installability returns `review_required` and starts no install operation. Decline/Defer remain non-installing decisions and do not require model compatibility revalidation.
+6. Preserve the existing provider-owned signed Manifest v2 trust/replay, dependency-closure, signed review metadata/probe-policy, one-time consent, install-operation and inactive Registry publication boundaries. Activation and readiness remain separate.
+7. Do not promote unsigned Runtime Extension discovery records or Homebrew system-managed results into UMRP candidates. The Extension bridge still requires exact-byte publisher signature verification plus a separately trust-verified Manifest v2 closure; Ollama daemon-owned model payloads remain outside managed UMRP installation.
+
+**Rationale:** The candidate is not merely a runtime/version label. Its signed manifest sequence/digest, host target, immutable package/dependency closure and fingerprint are the authorization identity. Binding the review session to the exact model source prevents stale or cross-source consent while reusing the single existing trust and installer pipeline.
+
+**Consequences:** Source-aware model-specific review now produces only exact signed candidate sessions. Approval repeats compatibility/source validation before consuming consent and then uses the existing fresh Manifest v2/replay/candidate revalidation. The default Release acquisition/descriptor trust inputs remain empty, so this source implementation does not claim a real installable Release candidate or a successful real installation. Local Backend/Desktop validation is pending.
+
+**Contracts:** `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`, `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`.
+
+---
 ## ADR-116 — Source-aware compatibility-backed Runtime recommendation (2026-11-24; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 **Context:** T1/T2 provide a source-aware Unified Model Inventory and Downloaded Models → Runtime Discovery handoff. The existing compatibility endpoint was scoped to the legacy managed-model list, so a recommendation could not be bound to the exact Hugging Face/Ollama/local-file source identity. A recommendation must not trust a Desktop path or metadata claim, nor collapse compatibility into installability or readiness.
