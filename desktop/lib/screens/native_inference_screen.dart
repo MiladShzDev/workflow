@@ -3431,6 +3431,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         onBrowseDownloadedModels: () => setState(() => _selectedNavigationIndex = 4),
       ),
       if (_runtimeCompatibility?['model_ready'] == true &&
+          _runtimeCompatibility?['readiness'] == 'ready' &&
+          _runtimeCompatibility?['inference_adapter_available'] == true &&
           _runtimeHandoffTask == 'text_generation' &&
           _runtimeHandoffModelId != null &&
           _runtimeCompatibility?['model'] is Map &&
