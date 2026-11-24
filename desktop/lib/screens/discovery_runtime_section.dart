@@ -14,6 +14,7 @@ class DiscoveryRuntimeSection extends StatefulWidget {
     required this.compatibility,
     required this.discoveredRuntimes,
     required this.modelContext,
+    required this.sourceStatus,
     required this.searchingDiscovery,
     required this.checkingCompatibility,
     required this.reviewingCandidates,
@@ -30,6 +31,7 @@ class DiscoveryRuntimeSection extends StatefulWidget {
   final Map<String, dynamic>? compatibility;
   final List<Map<String, dynamic>> discoveredRuntimes;
   final Map<String, dynamic>? modelContext;
+  final Map<String, dynamic> sourceStatus;
   final bool searchingDiscovery;
   final bool checkingCompatibility;
   final bool reviewingCandidates;
@@ -445,6 +447,25 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                 style: TextStyle(color: MyAgentTokens.textMuted, fontSize: 10),
               ),
             ),
+          if (widget.sourceStatus.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 4,
+                children: widget.sourceStatus.entries
+                    .map(
+                      (entry) => Text(
+                        entry.key + ': ' + entry.value.toString(),
+                        style: const TextStyle(
+                          color: MyAgentTokens.textMuted,
+                          fontSize: 9,
+                        ),
+                      ),
+                    )
+                    .toList(growable: false),
+              ),
+            ),
           if (widget.discoveredRuntimes.isNotEmpty) ...[
             const Text(
               'Upstream Runtime results',
@@ -472,6 +493,12 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                         ),
                       ]),
                       Text(runtime['vendor']?.toString() ?? 'Unknown publisher', style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),
+                      if (runtime['version'] is String)
+                        Text('Version: ' + runtime['version'].toString(), style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
+                      if (runtime['formats'] is List && (runtime['formats'] as List).isNotEmpty)
+                        Text('Formats: ' + (runtime['formats'] as List).join(', '), style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
+                      if (runtime['tasks'] is List && (runtime['tasks'] as List).isNotEmpty)
+                        Text('Tasks: ' + (runtime['tasks'] as List).join(', '), style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
                       if ((runtime['description']?.toString() ?? '').isNotEmpty)
                         Text(runtime['description'].toString(), style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),
                       SelectableText(runtime['source_url']?.toString() ?? '', style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
