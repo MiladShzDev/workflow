@@ -1,6 +1,6 @@
 # Universal Runtime Extension & Management Platform
 
-**Status:** Batch 1 and Batch 2 focused validation PASS (developer-reported); Batch 3 source foundation committed, local validation pending, concrete WASM sandbox still open. This roadmap supersedes the assumption that the approved four engines form a fixed product catalog.
+**Status:** Batch 1 and Batch 2 focused validation PASS (developer-reported); Batch 3 Wasmtime sandbox source committed, local validation pending. This roadmap supersedes the assumption that the approved four engines form a fixed product catalog.
 
 ## Product objective
 

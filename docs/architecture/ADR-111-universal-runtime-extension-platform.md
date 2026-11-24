@@ -64,7 +64,7 @@ Files added:
 - `backend/tests/test_runtime_extension_host.py`
 - `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`
 
-**Still open before Batch 3 acceptance:** integrate a concrete maintained WASM runtime with enforceable fuel/memory/time limits and no WASI filesystem/network/process capabilities; persist consent-backed capability grants and extension revocations; connect extension identity and protocol dispatch to the runtime registry/adapter lifecycle; add real sandbox integration tests. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate. No local validation PASS is claimed.
+**Still open before Batch 3 acceptance:** complete developer-local validation and real sandbox integration review for the Wasmtime implementation; persist consent-backed capability grants and extension revocations; connect extension identity and protocol dispatch to the runtime registry/adapter lifecycle. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate. No local validation PASS is claimed.
 
 
 ## Implementation decision — concrete WASM execution engine
