@@ -149,3 +149,12 @@ API:
 ```
 
 Local validation is pending; no installation success or runtime readiness is inferred from source changes alone.
+
+
+## 12. Approved next Runtime adapter targets (2026-11-24)
+
+The next implementation targets are Ollama (`ollama/ollama`), whisper.cpp (`ggml-org/whisper.cpp`), OpenVINO (`openvinotoolkit/openvino`) and MLX-LM (`ml-explore/mlx-lm`). Their repository identities are already recognized by the app-owned official project list. Target selection does not make release assets or package metadata installable.
+
+Each source requires an exact distribution adapter, immutable version/artifact resolution, OS/architecture/ABI/accelerator assessment, dependency policy, signed Manifest v2 mapping, and dedicated inference adapter/probe. The runtime-specific constraints and acceptance gates are specified in `docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md`. All four must converge on the existing UMRMP consent and managed lifecycle; no parallel installer or direct registry mutation is permitted.
+
+No signed manifest, trust root, replay checkpoint, artifact digest, dependency closure or probe policy is supplied by this target-selection change. Until genuine release-owned trust inputs exist, these targets remain discovery-only or otherwise non-installable through UMRMP.

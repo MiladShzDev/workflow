@@ -1,3 +1,12 @@
+
+
+## 2026-11-24 — Approved next official Runtime targets
+
+The next four Runtime implementation targets are Ollama (`ollama/ollama`), whisper.cpp (`ggml-org/whisper.cpp`), OpenVINO (`openvinotoolkit/openvino`) and MLX-LM (`ml-explore/mlx-lm`). Exact upstream identities were already present in the read-only Runtime Discovery allowlist; this approval defines implementation priority, not install authorization.
+
+The source-specific adapters must converge on the existing signed UMRMP Manifest v2, consent, dependency closure, inactive Registry, activation, signed probe, rollback and recovery path. Each Runtime needs a real inference adapter with explicit model formats/tasks. MLX-LM requires an isolated pinned Python environment and Apple-Silicon/macOS target policy; whisper.cpp needs ASR-specific readiness; OpenVINO requires a concrete model/device plugin path; Ollama requires its complete service/native payload lifecycle. Homebrew system installs do not count as managed UMRMP installs.
+
+Detailed gates: `docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md`. No signed manifests, release trust roots, replay checkpoints, package artifacts or signed probes are fabricated. Production managed installation remains blocked until real release-owned trust inputs are provisioned.
 ## 2026-11-24 — First official Runtime source installer (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Universal Runtime Discovery flow now includes a first source-specific installation path for macOS Homebrew core:

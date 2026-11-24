@@ -1468,3 +1468,8 @@ The developer-reported 14/15 test run exposed that the valid GitHub asset was re
 ## 2026-11-24 — GitHub Release metadata discovery focused Backend validation PASS
 
 Developer-reported validation on `d7a2cb0ead5d8af9aeb69b79a3e7f96e7ba2980a`: targeted Ruff passed; Runtime Discovery service/API tests passed **15/15**; targeted compileall completed without diagnostics. This closes the focused read-only Release metadata discovery validation gate only. Artifact acquisition, verification, installer adapters and managed Runtime lifecycle remain out of scope.
+
+
+## 2026-11-24 — Approve four next official Runtime targets (ROADMAP; IMPLEMENTATION PENDING)
+
+Approved Ollama (`ollama/ollama`), whisper.cpp (`ggml-org/whisper.cpp`), OpenVINO (`openvinotoolkit/openvino`) and MLX-LM (`ml-explore/mlx-lm`) as the next Runtime targets after the existing llama.cpp baseline. Added a per-runtime adapter and acceptance roadmap. This is target selection and architecture planning only: it does not make upstream artifacts installable or close managed UMRMP installation, activation, readiness or inference. Real signed Manifest v2 packages, trust roots, replay state and signed probe policies remain required. Developer-local validation is pending because this commit changes documentation only.
