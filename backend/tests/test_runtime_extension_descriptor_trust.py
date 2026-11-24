@@ -130,15 +130,14 @@ class RuntimeExtensionDescriptorTrustTests(unittest.TestCase):
         ):
             policy.verify(self.payload, self.envelope)
 
-    def test_rejects_untrusted_or_revoked_signing_key(self):
-        policy = RuntimeExtensionDescriptorTrustPolicy(
-            trust_store=self.trust_store,
-            publisher_by_key_id={"other-key": "acme"},
-        )
+    def test_rejects_untrusted_signing_key_during_policy_construction(self):
         with self.assertRaisesRegex(
             RuntimeExtensionDescriptorTrustError, "descriptor_publisher_map_invalid"
         ):
-            policy.verify(self.payload, self.envelope)
+            RuntimeExtensionDescriptorTrustPolicy(
+                trust_store=self.trust_store,
+                publisher_by_key_id={"other-key": "acme"},
+            )
 
     def test_rejects_non_ed25519_and_malformed_envelopes(self):
         envelope = dict(self.envelope, algorithm="RSA")
