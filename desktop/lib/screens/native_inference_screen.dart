@@ -565,13 +565,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       await _checkRuntimeCompatibility();
       if (!mounted || _runtimeCompatibility?['installable'] != true) return;
     }
-    final reviewScope = [
+    final reviewScope = jsonEncode([
       sourceKind ?? 'legacy',
       reviewModelId,
       revision ?? '',
       artifactId ?? '',
       task ?? '',
-    ].let((scope) => jsonEncode(scope));
+    ]);
     setState(() {
       _reviewingRuntimeCandidates = true;
       _runtimeConsentError = null;
@@ -619,7 +619,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   ) async {
     final reviewId = candidate['review_id'];
     if (reviewId is! String || _runtimeConsentPending.contains(reviewId)) return;
-    final currentReviewScope = [
+    final currentReviewScope = jsonEncode([
       _runtimeHandoffSourceKind ?? 'legacy',
       (_runtimeHandoffSourceKind == null
               ? _runtimeHandoffModelId
@@ -628,7 +628,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeHandoffRevision ?? '',
       _runtimeHandoffArtifactId ?? '',
       _runtimeHandoffTask ?? '',
-    ].join('|');
+    ]);
     if (action == 'approve' &&
         (candidate['installable'] != true ||
             _runtimeConsentReviewModelId != currentReviewScope ||
