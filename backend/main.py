@@ -260,7 +260,16 @@ def configure_release_runtime_extensions():
     host = config.create_host()
     dispatcher = configure_runtime_extension_protocol_dispatch(extension_host=host)
     app.state.runtime_extension_host = host
+    app.state.runtime_extension_descriptor_trust_policy = (
+        config.create_descriptor_trust_policy()
+        if config.descriptor_publisher_by_key_id else None
+    )
     app.state.runtime_extension_trust_domain = config.trust_store.trust_domain
+    app.state.runtime_extension_descriptor_trust_status = (
+        "configured"
+        if app.state.runtime_extension_descriptor_trust_policy is not None
+        else "unprovisioned"
+    )
     app.state.runtime_extension_release_status = "configured"
     return dispatcher
 
