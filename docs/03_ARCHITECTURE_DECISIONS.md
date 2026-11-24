@@ -1,3 +1,24 @@
+## ADR-115 — Source-aware Unified Model Inventory across Hugging Face and Ollama (2026-11-24; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Context:** Local AI Setup exposed managed Hugging Face/local model artifacts through `GET /models` and models already present in the local Ollama daemon through a separate `GET /ollama/models`. The two inventories used different record shapes and model identity rules. The compatibility lookup consumed only the managed inventory, while Ollama model storage remained outside the managed model store. Treating source identity as storage identity would misrepresent Ollama models as managed files and could collide model IDs across providers.
+
+**Decision:**
+1. Add an additive canonical read-only inventory contract and `GET /api/v1/native-inference/models/inventory` while preserving the existing endpoints for backward compatibility.
+2. Keep `source.kind` and `storage.kind` independent. Hugging Face model identity is pinned to repository + immutable Hub revision and, for per-artifact rows, package-relative artifact identity. Ollama identity is the exact daemon model name/tag and may include a syntactically valid provider-reported SHA-256 digest.
+3. Keep Ollama payload ownership in the external loopback daemon; do not synthesize a managed filesystem path or UMRP installation record.
+4. Preserve unknown format, architecture and task values. A single source-declared Hugging Face architecture may be surfaced; ambiguous architecture lists remain unknown. Ollama family metadata is descriptive and is not architecture or task evidence.
+5. Report provider availability independently. An Ollama outage must not suppress valid managed inventory entries.
+6. Inventory presence and source trust tier are not inspection, compatibility, installability, installation, activation, generation or readiness evidence. The inventory endpoint remains read-only and reports generation/readiness as false.
+7. Migrate model handoff and Compatibility consumers to source-aware identity in the subsequent T2/T3 work; do not make the additive T1 endpoint silently change existing caller contracts.
+
+**Rationale:** A common contract should normalize identity and metadata while preserving provider ownership and security/lifecycle boundaries. It should make both sources consumable without conflating a daemon-managed model with a local file or treating metadata discovery as execution readiness.
+
+**Consequences:** Desktop and Compatibility consumers are not migrated by T1. Legacy files without pinned Hugging Face provenance remain `local_file`. Ollama models are visible in the unified inventory but are not thereby eligible for managed runtime installation or inference through a managed adapter. The contract is documented in `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`.
+
+**Status:** Source committed on `main`; developer-local Ruff, focused tests, compileall and `git diff --check` pending.
+
+---
+
 ## ADR-110 — Add source-specific official Runtime installation adapters (2026-11-24; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 **Context:** Universal Runtime Discovery identifies official upstream Runtime projects, but discovery records were non-installable and the UMRMP signed Manifest v2 installer cannot consume Homebrew formula records. The product needs in-app installation from official sources without accepting arbitrary client-supplied URLs, commands, or package identities.
