@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from typing import Callable
+from collections.abc import Callable
 
 from agent.inference.runtime_extension_resolution import (
     RuntimePlanError,
