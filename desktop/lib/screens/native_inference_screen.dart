@@ -13,6 +13,7 @@ import '../services/native_inference_tuning_settings.dart';
 import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
 import 'discovery_runtime_section.dart';
+import 'managed_runtime_inference_section.dart';
 import 'runtime_extension_consent_section.dart';
 
 class NativeInferenceScreen extends StatefulWidget {
@@ -46,6 +47,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _runtimeHandoffArtifactId;
   String? _runtimeHandoffTask;
   Map<String, dynamic>? _runtimeCompatibility;
+  bool _managedRuntimeInferenceBusy = false;
+  String? _managedRuntimeInferenceError;
+  String? _managedRuntimeInferenceResponse;
   List<Map<String, dynamic>> _runtimeDiscoveryResults = const [];
   Map<String, dynamic>? _runtimeDiscoveryModelContext;
   Map<String, dynamic> _runtimeDiscoverySourceStatus = const {};
@@ -351,6 +355,47 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }
     } finally {
       if (mounted) setState(() => _runtimeActivationBusy = false);
+    }
+  }
+
+  Future<void> _generateManagedRuntimeModel(String prompt) async {
+    final modelId = _runtimeHandoffSourceModelId ?? _runtimeHandoffModelId;
+    final task = _runtimeHandoffTask;
+    if (_managedRuntimeInferenceBusy ||
+        modelId == null ||
+        modelId.trim().isEmpty ||
+        task != 'text_generation' ||
+        _runtimeCompatibility?['model_ready'] != true ||
+        prompt.trim().isEmpty) {
+      return;
+    }
+    setState(() {
+      _managedRuntimeInferenceBusy = true;
+      _managedRuntimeInferenceError = null;
+      _managedRuntimeInferenceResponse = null;
+    });
+    try {
+      final result = await NativeInferenceService.generateManagedModel(
+        modelId: modelId,
+        task: task,
+        prompt: prompt.trim(),
+        maxTokens: 512,
+        threads: 4,
+        gpuLayers: _gpuLayers,
+        contextSize: _contextSize,
+      );
+      if (!mounted) return;
+      setState(() {
+        _managedRuntimeInferenceResponse = result['response'] as String;
+      });
+    } catch (exception) {
+      if (mounted) {
+        setState(() {
+          _managedRuntimeInferenceError = exception.toString();
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _managedRuntimeInferenceBusy = false);
     }
   }
 
@@ -764,6 +809,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   @override
   void dispose() {
+    // Managed Runtime inference panel owns its prompt controller.
     _repoController.dispose();
     _revisionController.dispose();
     _filenameController.dispose();
@@ -3382,6 +3428,28 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         onInstall: _reviewRuntimeCandidates,
         onBrowseDownloadedModels: () => setState(() => _selectedNavigationIndex = 4),
       ),
+      if (_runtimeCompatibility?['model_ready'] == true &&
+          _runtimeHandoffTask == 'text_generation' &&
+          _runtimeHandoffModelId != null &&
+          _runtimeCompatibility?['model'] is Map &&
+          (_runtimeCompatibility!['model'] as Map)['format'] == 'gguf' &&
+          _runtimeActivationStatus?['active_runtime'] is Map)
+        Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: ManagedRuntimeInferenceSection(
+            key: ValueKey(
+              'managed-runtime-inference-${_runtimeHandoffSourceModelId ?? _runtimeHandoffModelId}',
+            ),
+            modelId: _runtimeHandoffSourceModelId ?? _runtimeHandoffModelId!,
+            task: _runtimeHandoffTask!,
+            runtimeId: (_runtimeActivationStatus!['active_runtime'] as Map)['runtime_id'] as String,
+            runtimeVersion: (_runtimeActivationStatus!['active_runtime'] as Map)['version'] as String,
+            busy: _managedRuntimeInferenceBusy,
+            error: _managedRuntimeInferenceError,
+            response: _managedRuntimeInferenceResponse,
+            onGenerate: _generateManagedRuntimeModel,
+          ),
+        ),
       const SizedBox(height: 14),
       const RuntimeExtensionConsentSection(),
       const Divider(height: 28),
