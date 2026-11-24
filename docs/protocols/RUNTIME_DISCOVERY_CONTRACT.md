@@ -1,0 +1,95 @@
+# Universal Runtime Discovery Contract
+
+**Status:** Source implemented; local validation pending. This contract defines read-only discovery and its boundary with UMRMP installation.
+
+## 1. Purpose and separation
+
+Universal Runtime Discovery answers which upstream Runtime projects and package distributions can be inspected.
+
+UMRMP signed candidate review answers which exact, trusted, host-targeted immutable package MYAGENT may install after explicit consent.
+
+These are separate operations. A search result is never an install candidate.
+
+## 2. Current sources
+
+| Source | Role | Current behavior | Trust classification |
+|---|---|---|---|
+| GitHub public repository search | Broad upstream project discovery | Query-based public repository search, bounded to 20 records | Exact allowlisted repositories are recognized; all others are unverified |
+| GitHub exact upstream registry | Known project discovery | App-owned repository identity list for llama.cpp, Ollama, MLX-LM, MLC LLM, whisper.cpp, vLLM, OpenVINO, TensorRT-LLM and SGLang | Repository identity recognized; release artifact is not thereby trusted |
+| Homebrew Formula API | macOS package metadata | Exact formula lookup for llama.cpp, Ollama, whisper.cpp and OpenVINO; includes current stable version and bounded package metadata | Official only when formula name and homebrew/core tap match |
+| Hugging Face Hub | Model catalog / model metadata | Existing model download and metadata workflow | Not a universal Runtime binary catalog |
+| Ollama Library | Model catalog | Existing Ollama model workflow | Not a universal Runtime binary catalog |
+
+GitHub public repository search has upstream rate limits. Source status is returned separately so partial discovery remains visible.
+
+## 3. Model handoff
+
+Desktop sends only the stable managed model_id and search query. Backend re-resolves the ID from its managed model inventory and returns bounded context:
+- model ID
+- detected format
+- inspected architecture when available
+- trusted task metadata when available
+- task status (identified or unknown)
+- source kind and known artifact size
+
+The Backend never trusts a Desktop absolute path. GGUF architecture inspection uses the bounded metadata parser. Task is not inferred from a filename, model name, quantization, architecture or repository label.
+
+An unknown task does not block source discovery. It prevents a model compatibility claim until reliable task metadata exists.
+
+## 4. Result states
+
+- official source: exact repository identity is in the app-owned upstream list, or a Homebrew formula is returned by the official API with exact formula name and homebrew/core tap.
+- unverified source: a public GitHub repository matched the search but its publisher is not in the exact allowlist.
+- not assessed: model/runtime compatibility has not been established.
+- not installable: no registered installer adapter plus trusted signed candidate exists for this discovery record.
+
+The result schema may include descriptive source metadata and stable source URLs. It does not include an executable command to run.
+
+## 5. Installation security boundary
+
+No upstream discovery result may directly:
+- download or execute a release asset;
+- invoke shell scripts or package-manager commands;
+- add a Runtime to the managed registry;
+- activate a Runtime or mark a model ready;
+- bypass signed immutable manifest verification, artifact digest/signature checks, endpoint allowlists, dependency closure, signed probe policy, replay checkpoint validation or explicit consent.
+
+Installation requires:
+1. an app-owned installer adapter for the exact distribution type;
+2. a signed, immutable, host-targeted package declaration;
+3. verified package digest, provenance and dependency closure;
+4. a signed health/capability probe policy;
+5. trust-domain and replay validation;
+6. a fresh exact candidate review and explicit user consent;
+7. installation, activation and readiness as separately reported lifecycle states.
+
+A Homebrew formula version/checksum or a GitHub Release asset is upstream metadata, not a MYAGENT signed manifest.
+
+## 6. Extension policy
+
+Future sources may include official vendor registries, PyPI/Conda, OCI registries, Hugging Face Runtime distributions, custom user-provided repositories and additional package managers. Each source requires:
+- a fixed HTTPS origin allowlist and bounded query/response limits;
+- explicit source identity and publisher verification rules;
+- version and immutable artifact identity;
+- distribution-specific dependency/installation semantics;
+- no implicit shell execution;
+- source-specific tests and failure/rate-limit reporting.
+
+Do not represent Hugging Face model repositories or Ollama model tags as generic Runtime packages. Do not claim that every discovered Runtime supports the current host, model format, architecture or task.
+
+## 7. Current implementation limits
+
+- GitHub public search is broad but rate-limited and can return unrelated/unverified repositories.
+- The exact Homebrew formula list is currently bounded to four known Runtime formulae; this is not a full Homebrew formula search.
+- GitHub discovery currently identifies projects/repositories; it does not resolve every latest release asset.
+- No universal package-manager installer or generic installer adapter is implemented.
+- All upstream discovery results remain non-installable until an exact managed adapter and signed candidate are configured.
+- Production managed Runtime installation, activation, rollback, model readiness and inference remain separate acceptance gates.
+
+## 8. API
+
+GET /api/v1/native-inference/runtime-discovery/search?model_id=<managed-id>&q=<query>&limit=<1..20>
+
+Authentication: local Desktop client token.
+
+The response includes model_context, results, source_status and an explicit read-only installation_policy. The endpoint accepts no path, package URL, digest, command, task override, or install decision.

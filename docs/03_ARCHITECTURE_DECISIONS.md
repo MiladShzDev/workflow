@@ -1,3 +1,27 @@
+## ADR-109 — Separate Universal Runtime Discovery from Trusted Runtime Installation (2026-11-23; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Context:** The existing UMRMP candidate provider discovers only packages in the release-owned signed Runtime Manifest v2 catalog. That is an installation trust boundary, not a universal Runtime search engine. The Desktop search field previously filtered the already-loaded model compatibility candidates and therefore could not discover upstream engines. Model task metadata can also be unknown even when the user still needs to browse available Runtime projects.
+
+**Decision:**
+1. Add a separate authenticated, read-only Runtime Discovery API. It must not mutate model/runtime storage, fetch install artifacts, create consent sessions, publish registry records or execute binaries.
+2. Resolve the supplied model ID against the Backend managed inventory. Never accept a Desktop-supplied filesystem path or treat client-supplied architecture/task as trusted metadata. Return only bounded model context from the Backend inventory and bounded metadata inspection.
+3. Runtime discovery must proceed when model task metadata is unknown. In that state, report compatibility as not assessed; do not infer a task from model name, filename, quantization, architecture or repository slug.
+4. Current upstream discovery sources are GitHub public repository search, exact app-owned official GitHub repository identities, and the official Homebrew Formula API for explicitly allowlisted Runtime formulae. Public GitHub results outside the exact upstream allowlist remain visible as unverified.
+5. Hugging Face Hub and Ollama Library are model catalogs. They may supply model metadata or model packages through their own model workflows, but must not be presented as universal Runtime binary registries. Ollama itself is discovered as a Runtime project through its official repository and Homebrew formula.
+6. Every upstream result is non-installable by default. An official repository/formula identity is not proof that an exact release artifact is signed, host-compatible, dependency-closed or safe to execute.
+7. Runtime installation remains exclusively behind an app-owned installer adapter and the existing signed immutable Manifest v2 trust, endpoint allowlist, dependency closure, digest/signature, replay, probe-policy and explicit-consent gates. No arbitrary shell script, curl-pipe-shell command, repository workflow or package-manager post-install script may be executed merely because a search result was found.
+8. Discovery source failures and rate limits are reported independently. A failure in GitHub public search must not hide exact allowlisted official projects or successful Homebrew results.
+
+**Rationale:** Discovery and installation have different trust requirements. A broad search surface can make upstream engines discoverable without granting arbitrary public repositories execution authority. Separating model-task uncertainty from source discovery prevents missing task metadata from blocking browsing while preserving conservative compatibility and installation decisions.
+
+**Consequences:** The first source implementation provides GitHub search and a bounded Homebrew formula allowlist. It does not yet implement a generic adapter for every package distribution, a Hugging Face Runtime registry, an Ollama model-library-as-runtime shortcut, or installation of untrusted community results. New sources require explicit source contracts and bounded adapters; new install methods require separate installer/security acceptance.
+
+**Status:** Source implementation committed on main; local Backend/Flutter validation pending. Universal upstream discovery is partial, and universal Runtime installation remains OPEN.
+
+**Protocol:** docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md.
+
+---
+
 ## ADR-108 — Independent Model and Runtime Storage Roots (2026-11-23; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 **Context:** Managed Inference previously derived both `model_root` and `runtime_root` as children of one `app_state_root`. This coupled model capacity/location to Runtime installation and made Runtime placement impossible to change independently. Application state (including replay checkpoints, consent decisions and Runtime registry metadata) must remain distinct from both payload stores.

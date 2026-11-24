@@ -1,3 +1,10 @@
+
+## Universal Runtime Discovery
+
+The Discovery Runtime search now queries upstream Runtime project sources rather than filtering only the signed model-compatibility candidate list. Search is available whenever a Downloaded Models handoff supplies a valid managed model ID, even if Task is unknown. The Backend revalidates the model ID and reloads format/architecture/task context from its managed inventory.
+
+Results distinguish exact official project/formula identities from unverified public GitHub repositories. They are discovery-only; the UI does not enable Install unless a future MYAGENT adapter and trusted signed package are registered. Current sources and limitations are specified in the Runtime Discovery Contract.
+
 ## 2026-11-23 — Runtime root bootstrap and validation fixture follow-up
 
 Follow-up source commits:

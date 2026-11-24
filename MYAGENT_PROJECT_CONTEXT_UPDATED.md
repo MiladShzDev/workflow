@@ -1,3 +1,20 @@
+## 2026-11-23 — Universal Runtime Discovery (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+A new authenticated, read-only Runtime Discovery path is connected to Downloaded Models. The Backend revalidates the handed-off model ID against the managed model inventory and returns bounded model context (format, inspected architecture when available, trusted task metadata when available, source kind and size). Runtime discovery is not blocked when the model task is unknown; compatibility assessment remains unavailable until task metadata is reliable.
+
+Current upstream sources:
+- GitHub public repository search, with exact upstream repository allowlisting for recognized projects. Public community repositories remain visible but are explicitly marked unverified.
+- Homebrew Formula API for the currently allowlisted inference formulae: llama.cpp, Ollama, whisper.cpp and OpenVINO, including stable formula version and package metadata.
+- Hugging Face Hub and Ollama Library remain model-catalog sources, not general Runtime binary catalogs. They are not misrepresented as Runtime registries.
+
+Security boundary: all upstream discovery records are non-installable. Discovery does not download or execute binaries and does not create a trusted Runtime candidate. Installation still requires an app-owned installer adapter, exact signed immutable package/dependency closure, signed probe policy, trust/replay validation and explicit consent. GitHub public search rate limits and partial source availability are surfaced as source status.
+
+Source commits: 3cf5c62e9ec1cfea5fca7b22b826b11067452857, df66d014e801f8d1a5b0e43d4baec2540d07aa52, b2354141192d13a7308fb981c4d52b1531077636, 8e9af615873784c3e0e4098af648a2bc1d49eaf2, b050b114c3558d48e69568bedaa4e560781cd7c5, 752fef8f7e96070151948e771cf05d5f1f9d0c89, a6506bdb78eb96175f6f38b12fcfaca0c3971959, 100deb60ca36ebc4507859db9ff06962b869fd1b, b35c3ef74f562d6f7faaddd9f5e013499ac0648d, 2fbf81570b92510a57024190166d2b714fb0fd95, 0937dc1919f309e5ea5e5a73fc21f0dfd58ecc4b, 32dcbb4f05452239d3e8ae251337b53db17449b0, 6f07386889ab34a5048758906ec70f8435885649, 93c3264fcac70a637d9a150d4b6c72aa81a510a6.
+
+**Validation:** local Backend and Desktop validation pending. This batch does not implement generic installation adapters for every discovered Runtime and does not close UMRMP managed install/activation/inference acceptance. See docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md.
+
+---
+
 ## 2026-11-23 — Independent Runtime Storage focused validation correction
 
 Developer-reported first focused run on the preceding source HEAD:

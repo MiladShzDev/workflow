@@ -175,3 +175,17 @@ Developer-reported local focused validation:
 - Desktop: model presentation tests **15/15 PASS**; native inference service tests **95/95 PASS**; Dart formatter check reported **4 files, 0 changed** after applying formatting; Flutter analyze reported **69 info diagnostics, 0 warnings, 0 errors**.
 
 This closes the focused local regression-validation gate for the current ADR-107 source slice. It does not close operational or release acceptance. In particular, the only registered managed inference adapter remains `llama.cpp-cli` for GGUF `text_generation`; Safetensors inspection is not Safetensors inference. Signed production trust/replay inputs, real signed Runtime artifacts/probes, actual installation/activation/rollback/recovery, Darwin memory isolation, Windows-native acceptance and packaged real-model inference remain open. Batch 08 remains OPEN.
+
+## 11. 2026-11-23 — Universal Runtime Discovery source implementation (LOCAL VALIDATION PENDING)
+
+A separate read-only Runtime Discovery API and Desktop search flow are now source-committed. The search field queries upstream sources rather than filtering only the signed compatibility candidates. The Backend revalidates the model ID against managed inventory and returns bounded model metadata; task unknown no longer blocks source discovery.
+
+Current providers:
+- GitHub public repository search plus an exact app-owned upstream repository identity list.
+- Homebrew Formula API for the currently allowlisted llama.cpp, Ollama, whisper.cpp and OpenVINO formulae.
+
+Hugging Face Hub and Ollama Library remain model catalogs, not general Runtime binary registries. Runtime discovery results are always non-installable and do not enter UMRMP consent/install flows. Unknown GitHub publishers remain visible as unverified. The current Homebrew formula list is bounded and GitHub search is rate-limited. Generic installation adapters, custom sources, release asset verification and universal Runtime installation remain follow-up work.
+
+**Validation:** Backend and Desktop local test/analyzer commands are pending. No runtime install, activation, readiness or inference is claimed.
+See docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md and ADR-109.
+

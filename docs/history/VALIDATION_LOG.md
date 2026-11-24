@@ -1,3 +1,21 @@
+## 2026-11-23 — Universal Runtime Discovery source validation (PENDING)
+
+Source commits are recorded in MYAGENT_PROJECT_CONTEXT_UPDATED.md. No local tests or analyzer have been run by the assistant. Developer-local validation is required.
+
+From backend/:
+```bash
+.venv/bin/python -m unittest tests.test_runtime_discovery tests.test_runtime_discovery_api -v
+.venv/bin/python -m compileall -q agent/inference/runtime_discovery.py api/runtime_discovery.py main.py tests/test_runtime_discovery.py tests/test_runtime_discovery_api.py
+.venv/bin/ruff check agent/inference/runtime_discovery.py api/runtime_discovery.py main.py tests/test_runtime_discovery.py tests/test_runtime_discovery_api.py
+```
+
+From desktop/:
+```bash
+flutter test test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+flutter analyze lib/screens/discovery_runtime_section.dart lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+```
+
+Dart formatting is not a validation gate for this project batch. Record exact local outputs before marking PASS. No managed install, activation, rollback, model readiness or inference acceptance is claimed.
 ## 2026-11-23 — Independent Runtime Storage focused validation correction
 
 Developer-reported first focused run on the preceding source HEAD:

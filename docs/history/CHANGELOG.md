@@ -1,3 +1,12 @@
+## 2026-11-23 — Universal Runtime Discovery source implementation (LOCAL VALIDATION PENDING)
+
+- Added authenticated read-only Backend Runtime Discovery API with managed model ID revalidation and bounded model context.
+- Added GitHub public repository search, exact upstream project recognition, and official Homebrew formula metadata lookup for llama.cpp, Ollama, whisper.cpp and OpenVINO.
+- Connected Downloaded Models → Discovery Runtime search; task-unknown models can still browse upstream Runtime projects.
+- Kept all upstream results non-installable until a MYAGENT installer adapter and signed immutable package candidate exist.
+- Added Backend and Desktop regression source for unknown-task discovery, official/unverified source distinction, and read-only installation gating.
+- Local Backend/Flutter tests and analyzer are pending. This does not implement universal Runtime installation.
+
 ## 2026-11-23 — Independent Runtime Storage focused validation correction
 
 Developer-reported first focused run on the preceding source HEAD:
