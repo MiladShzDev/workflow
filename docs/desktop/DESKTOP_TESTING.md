@@ -1,3 +1,20 @@
+## 2026-11-24 — T2 Desktop validation follow-up (REVALIDATION REQUIRED)
+
+The developer-reported focused service suite passed **109/109** before two analyzer fixes. The previous formatter dry-run reported that the service and service test require formatting; because it used `--output=none`, it did not write either file. Analyzer errors were fixed in commits `0acf2679c193b1bd8a99e1039bd39d928d4e16ee` and `e3705aaa15834a65bdcdf71e841da37b223d88d6`.
+
+After pulling the latest `main`, run from `desktop/`:
+
+```bash
+dart format lib/screens/native_inference_screen.dart lib/screens/runtime_extension_consent_section.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/screens/runtime_extension_consent_section.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+flutter test test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/runtime_extension_consent_section.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+```
+
+Then from repository root run `git diff --check 0ce3db915148d4c7ba2896e7e21cb17910ea4b37..HEAD`. The 109-test result predates the fixes and is not post-fix evidence. Backend T2 checks are still required; do not mark T2 accepted until both Backend and Desktop validation pass.
+
+---
+
 ## 2026-11-24 — Local AI Setup T2 Native Inference service repair (VALIDATION PENDING)
 
 The focused `native_inference_service_test.dart` suite retains the source-aware Hugging Face/Ollama/Local File Runtime Discovery coverage and Runtime Extension consent API regressions. Two additional cases verify canonical task forwarding and rejection of a response whose source kind differs from the request. The service was reconstructed from healthy historical commit `67fd1792452106a8abf9e1ab9c0177cb677a24f3`, then the source-aware T2 method was reapplied.
