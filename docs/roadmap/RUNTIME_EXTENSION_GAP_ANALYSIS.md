@@ -61,3 +61,8 @@ backend/tests/test_runtime_extension_contract.py adds direct regression coverage
 ## 5. Acceptance evidence still required
 
 No local test command was executed by this change. Developer-local validation is required for the new parser/test module and the existing discovery/manifest regression suites. End-to-end acceptance requires a new Runtime that is absent from compiled source lists, a real trusted descriptor and signed Manifest v2 package, verified artifact/dependency closure, explicit consent, successful installation, inactive Registry publication, activation, signed probes, model readiness and inference, followed by update and rollback.
+
+
+## 2026-11-24 — Follow-up implementation checkpoint
+
+A small source slice now provides `build_host_capability_inventory(profile, abi=..., accelerator=...)` and tests measured SystemProfile mapping. It is intentionally a pure mapper: there is still no production live host collector feeding this inventory into descriptor discovery/planning. It also does not close trusted source connector registration, descriptor signature/publisher verification, executable plan-to-Manifest-v2 conversion, or inference-dispatch invocation from the real generation path. See `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`; local validation is pending.
