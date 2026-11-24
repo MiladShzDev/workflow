@@ -1,3 +1,11 @@
+## 2026-11-24 — Runtime Extension durable authorization and dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Batch 3 source now includes durable consent decisions, permanent Extension and capability revocation tombstones, exact package-identity capability grants, exact Runtime ID/version/target bindings, and a signed Extension protocol dispatcher. Dispatch requires the bound managed Runtime to be active and re-verifies the signed manifest and module digest before invoking the sandbox. The dispatcher is registerable through the app-owned ManagedRuntimeInferenceAdapterRegistry; no descriptor/model metadata can inject dispatcher code.
+
+The bounded state file lives under the existing Application State Root, uses the managed Runtime cross-process lock, private atomic writes and fsync, and stores authorization metadata only (never module bytes or secrets). Revocation blocks future dispatches but does not forcibly stop an in-flight guest call.
+
+Source commit: 47882611dc7bf0bab1cc4572f20c4fec398cdde2. Developer-local Ruff, focused tests and compileall are pending. The dispatcher still requires explicit application composition. No HTTP consent endpoint, automatic FastAPI startup wiring, Manifest v2 mapping or complete Batch 3 acceptance is claimed. See docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md, docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md and ADR-111.
+
 ## 2026-11-24 — First official Runtime source installer (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Universal Runtime Discovery flow now includes a first source-specific installation path for macOS Homebrew core:

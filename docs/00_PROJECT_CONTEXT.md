@@ -1,3 +1,14 @@
+## 2026-11-24 — Runtime Extension durable authorization and dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Batch 3 source now includes:
+- Durable Extension consent decisions, permanent Extension revocation tombstones and exact-package capability revocation tombstones in Application State Root.
+- Capability grants bound to exact Extension ID, version, publisher and module SHA-256.
+- Persistent Extension-to-Runtime bindings referencing exact installed Runtime ID/version/target and protocol ID.
+- Protocol dispatch through the existing Managed Runtime Registry and the app-owned inference adapter registry; the exact Runtime must be active and the signed Extension manifest/module are re-verified before sandbox invocation.
+- Bounded state schema, duplicate-key/unknown-field rejection, cross-process lock, private atomic writes and fsync.
+
+This is a source-only milestone (source commit 47882611dc7bf0bab1cc4572f20c4fec398cdde2). Developer-local Ruff/tests/compileall are pending. The dispatcher still requires explicit application composition; no HTTP consent endpoint, automatic FastAPI startup wiring, descriptor-to-Manifest-v2 mapping or full Batch 3 acceptance is claimed. See ADR-111, the Runtime Extension Host contract and the Universal Runtime Extension roadmap.
+
 
 
 ## 2026-11-24 — Approved next official Runtime targets

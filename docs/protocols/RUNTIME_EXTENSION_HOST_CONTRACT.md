@@ -17,7 +17,7 @@ Declared capabilities are restricted to:
 
 Admission verifies signature, publisher binding, module digest/size/format, ABI and the explicit grant subset. Admission is not execution authorization. Runtime execution requires an app-owned sandbox implementation that declares and enforces all of: no filesystem, no network, no subprocess, no environment access, bounded memory and bounded fuel. Missing or incomplete isolation fails closed. Input/output and resource policies are bounded. No in-process Python import, arbitrary shell, host path, environment inheritance or implicit network grant exists.
 
-**Current implementation limit:** this batch defines the signed admission and sandbox dispatch contract but does not ship a concrete WASM engine/runtime. Therefore extension modules can be verified and staged by a caller, but cannot execute until a reviewed sandbox backend is integrated. A fake sandbox in unit tests proves dispatch gating only, not OS/WASM isolation.
+**Current implementation:** the pinned Wasmtime 51.0.0 backend enforces the WASM isolation profile described below. The Extension Host itself remains stateless: durable user consent, revocation and Runtime/protocol bindings are owned by runtime_extension_runtime.py. The test-double sandbox validates dispatch wiring only; real WASM isolation evidence is provided by the Wasmtime integration suite.
 
 ## OpenAI-compatible inference protocol
 
@@ -28,7 +28,7 @@ The core adapter sends a bounded non-streaming Chat Completions request to the f
 - A descriptor or extension manifest is untrusted until exact-byte signature verification succeeds.
 - Extension signature trust is publisher-bound and separate from Runtime Manifest v2 signing/replay state.
 - Capability grants are explicit inputs and must be derived from user-reviewed consent by the caller.
-- This module does not provision trust roots, persist grants, fetch modules, map descriptors to Manifest v2, install packages, register runtimes, activate them, or assert readiness.
+- The Extension Host does not provision trust roots, fetch modules, map descriptors to Manifest v2, install packages, activate runtimes, or assert readiness. Durable Extension consent/revocation and protocol bindings are stored separately by RuntimeExtensionStateStore.
 - Batch 4 must integrate verified extension identity and grants with UMRMP review/consent and durable lifecycle state before production use.
 
 ## Validation commands
@@ -67,9 +67,24 @@ Compilation, validation and guest execution run in a worker thread so synchronou
 - This is a WebAssembly capability boundary, not a separate OS process or kernel sandbox. Native Wasmtime/library vulnerabilities remain in the Backend process threat model; keep Wasmtime patched and run the Backend under the application's normal OS account/sandbox policy.
 - Module compilation is bounded by the signed-admission module-size limit but is not covered by the guest execution fuel budget.
 - Cancellation of the awaiting coroutine does not forcibly terminate a native worker thread; the per-invocation epoch timer and fuel budget still bound guest execution.
-- Persistent consent records, revocation storage, runtime-registry dispatch and UMRMP Manifest v2 mapping remain outside this slice.
+- The dispatcher does not provision or activate a Runtime. It requires an exact installed Runtime Registry record and dispatches only when that exact version/target is active. UMRMP descriptor-to-Manifest-v2 mapping remains separate.
 
 
 ### Bounded concurrency
 
 The adapter uses an instance-local asynchronous semaphore with a default maximum of two active guest workers (configurable from one through eight). A cancelled caller waits for its bounded native worker to finish before releasing the slot; guest execution remains bounded by fuel and epoch interruption. This prevents request concurrency from creating an unbounded number of simultaneous Wasmtime Engines/Stores.
+
+
+## Durable Extension authorization and Runtime protocol dispatch
+
+RuntimeExtensionStateStore persists a bounded schema-v1 state document at runtime-extensions.json under the existing Application State Root. The store requires that root to pre-exist, rejects symlinks/duplicate JSON keys/unknown schema fields, uses the existing cross-process managed-runtime lock, publishes through a private temporary file plus atomic replace, and fsyncs the file and directory. It never stores module bytes, signing secrets or arbitrary paths.
+
+A consent event is bound to the exact Extension ID, version, publisher and module SHA-256. It records an explicit approved/declined decision, a unique consent ID, timestamp and the exact capability subset. The most recent decision for that exact package identity determines the effective grant. A different version, publisher or module digest receives no grant. A declined event clears the effective grant for that identity.
+
+Extension revocation is a durable, permanent tombstone keyed by Extension ID. It blocks subsequent consent, binding and dispatch, including after process restart. A separate capability-revocation tombstone is bound to exact Extension ID/version/publisher/module digest/capability; it subtracts only that capability from effective grants and prevents that exact package identity from re-granting it. Schema v1 intentionally has no un-revoke operation for either revocation type. Existing in-flight guest execution is not forcibly interrupted by a revocation; revocation prevents subsequent dispatches.
+
+RuntimeExtensionProtocolDispatcher binds a verified Extension to an exact installed Runtime ID/version/target and a trusted application-composed protocol ID. Binding requires persisted inference.custom_protocol consent. Dispatch resolves the exact active record from ManagedRuntimeRegistry, checks the persistent binding and revocation state, re-parses the signed manifest, compares all bound identity fields, obtains grants from durable consent, and re-runs publisher signature/module digest admission before invoking the Wasmtime-backed host. The caller cannot pass a grant set.
+
+The dispatcher is registered through ManagedRuntimeInferenceAdapterRegistry.register_protocol_dispatcher() and invoked through dispatch_protocol(). Dispatcher objects are trusted application-composition dependencies; descriptors and model metadata cannot register code. The API/startup composition must explicitly instantiate the state store/dispatcher and register it. No HTTP consent endpoint or automatic startup provisioning is introduced by this slice.
+
+The state file is authorization metadata, not the UMRMP Runtime Registry itself. It references exact Runtime Registry identities and never marks a Runtime installed, active or ready. Batch 4 descriptor/Manifest v2 mapping and the product-facing consent UI/API remain separate.

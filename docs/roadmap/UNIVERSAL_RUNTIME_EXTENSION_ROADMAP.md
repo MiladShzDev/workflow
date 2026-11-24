@@ -1,6 +1,6 @@
 # Universal Runtime Extension & Management Platform
 
-**Status:** Batch 1 and Batch 2 focused validation PASS (developer-reported); Batch 3 Wasmtime sandbox source committed, local validation pending. This roadmap supersedes the assumption that the approved four engines form a fixed product catalog.
+**Status:** Batch 1 and Batch 2 focused validation PASS (developer-reported); Batch 3 Wasmtime sandbox, durable consent/revocation and Runtime protocol-dispatch source committed, developer-local validation and app-composition integration pending. This roadmap supersedes the assumption that the approved four engines form a fixed product catalog.
 
 ## Product objective
 
@@ -138,3 +138,12 @@ Files added:
 - Concrete Wasmtime sandbox source is now locally validated: targeted Ruff PASS; combined Extension Host and Wasmtime sandbox tests **29/29 PASS**; targeted compileall completed without diagnostics; pinned Wasmtime 51.0.0 installation succeeded (developer-reported).
 - The epoch watchdog regression test explicitly triggers the watchdog to avoid nondeterministic competition with fuel exhaustion.
 - The validation closes the focused sandbox/host source gate only. Batch 3 remains OPEN pending durable consent-backed grants/revocations and runtime-registry/protocol dispatch integration. The sandbox provides WASM capability isolation inside the Backend process, not separate OS-process/kernel isolation. Batch 4 signed Manifest v2 mapping and managed lifecycle remain separate.
+
+
+## 2026-11-24 — Batch 3 durable authorization and Runtime dispatch source update
+
+Source now adds a bounded durable Extension state store, exact-package consent records, permanent Extension-ID and package-scoped capability revocation tombstones, exact Runtime Registry bindings, and an Extension protocol dispatcher. Dispatch requires the exact managed Runtime version/target to be active, reloads durable grants, re-verifies the signed manifest and module digest, and invokes the existing sandbox host. The application-owned inference adapter registry now accepts explicitly composed protocol dispatchers.
+
+The state store shares the managed Runtime cross-process lock and uses private atomic file publication. It does not store Extension binaries or provision trust. The dispatcher is not automatically wired into FastAPI startup; application composition must inject the existing Runtime Registry, state store and verified Extension Host, then register the dispatcher. No HTTP consent UI/API or Batch 4 descriptor-to-Manifest-v2 integration is included.
+
+Source commit: 47882611dc7bf0bab1cc4572f20c4fec398cdde2. Developer-local Ruff, focused tests and compileall are pending. Batch 3 remains OPEN until those checks pass and the app-composition path is connected and validated. Batch 4 remains separate.
