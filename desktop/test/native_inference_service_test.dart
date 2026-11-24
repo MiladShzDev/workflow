@@ -3223,6 +3223,80 @@ Return only the text actually captured by the trusted local observation mechanis
       expect((result['results'] as List).single['name'], 'Ollama');
     });
 
+    test('merges legacy and Extension discovery without promoting trust or installability', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        if (request.url.path ==
+            '/api/v1/native-inference/runtime-discovery/search') {
+          return http.Response(
+            jsonEncode({
+              'model_context': {
+                'model_id': 'org/gemma',
+                'source_kind': 'hugging_face',
+                'task': null,
+              },
+              'results': [
+                {
+                  'runtime_id': 'github:ollama/ollama',
+                  'name': 'Ollama',
+                  'source_url': 'https://github.com/ollama/ollama',
+                  'source_verified': true,
+                  'installable': false,
+                },
+              ],
+              'source_status': {'github_public_search': 'available'},
+            }),
+            200,
+          );
+        }
+        expect(request.url.path, '/api/v1/runtime-extensions/discovery');
+        expect(request.url.queryParameters['q'], 'ollama');
+        return http.Response(
+          jsonEncode({
+            'schema_version': 1,
+            'host': {'operating_system': 'macos', 'architecture': 'arm64'},
+            'candidates': [
+              {
+                'descriptor_id': 'descriptor-1',
+                'runtime_id': 'acme:engine',
+                'runtime_name': 'Acme Engine',
+                'version': '1.2.0',
+                'publisher_id': 'acme',
+                'publisher_name': 'Acme',
+                'source_kind': 'github_release',
+                'source_origin': 'https://github.com/acme/engine',
+                'trust_state': 'unverified',
+                'compatibility_state': 'compatible',
+                'plan': {
+                  'blocking_reasons': [],
+                  'warnings': [],
+                },
+                'installable': false,
+              },
+            ],
+            'discovery_is_read_only': true,
+            'installation_authorized': false,
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.searchUnifiedRuntimeEngines(
+        modelId: 'org/gemma',
+        sourceKind: 'hugging_face',
+        query: 'ollama',
+        client: client,
+      );
+      final results = result['results'] as List;
+      expect(results, hasLength(2));
+      expect(results.first['discovery_origin'], 'legacy_runtime_discovery');
+      final extension = results.last as Map;
+      expect(extension['discovery_origin'], 'runtime_extension');
+      expect(extension['trust_state'], 'unverified');
+      expect(extension['source_verified'], isFalse);
+      expect(extension['installable'], isFalse);
+      expect(result['source_status']['runtime_extension_discovery'], 'available');
+    });
+
     test('preserves Ollama daemon identity and digest without inventing a task', () async {
       await _initializeLocalBackendAuthForTest();
       final digest = 'sha256:' + 'b' * 64;
