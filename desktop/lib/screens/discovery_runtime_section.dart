@@ -568,7 +568,9 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                 style: TextStyle(
                   color: compatibility['recommendation_status'] == 'compatible'
                       ? MyAgentTokens.success
-                      : MyAgentTokens.warning,
+                      : compatibility['recommendation_status'] == 'incompatible'
+                          ? MyAgentTokens.danger
+                          : MyAgentTokens.warning,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
