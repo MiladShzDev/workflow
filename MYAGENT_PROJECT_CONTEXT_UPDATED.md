@@ -2,7 +2,7 @@
 
 Added the authenticated read-only Runtime Extension discovery endpoint. The existing SystemProfiler feeds the HostCapabilityInventory mapper and descriptor target/dependency/requirement resolver. The app-owned source registry now includes the first official connector for the pinned llama.cpp GitHub Releases source. The connector converts stable-release assets with upstream SHA-256 metadata into unverified Descriptor v1 records; it never promotes source metadata into signature trust or installability. The Host Collector/Discovery/Resolver slice passed developer-reported focused Backend validation (Ruff, 30/30 tests, compileall). The new connector slice is source-committed and local validation is pending.
 
-This closes only the application wiring slice for item 1. Official connector implementations, publisher-bound descriptor signatures, signed Manifest v2 conversion and installer execution, live inference dispatch, the four managed adapters, Desktop E2E and real Release trust provisioning remain open. See `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+This closes the Host Collector/Discovery application-wiring slice and adds the first official source connector only. Additional official connectors, publisher-bound descriptor signatures, signed Manifest v2 conversion and installer execution, live inference dispatch, the four managed adapters, Desktop E2E and real Release trust provisioning remain open. See `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
