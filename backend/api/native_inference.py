@@ -18,9 +18,12 @@ from agent.inference.model_inventory import (
     ModelInventoryContractError,
     build_unified_model_inventory,
 )
-from agent.inference.models import ModelFormat, ModelInspection
 from agent.inference.model_sources import ModelSourceValidationError
-from agent.inference.ollama_discovery import OllamaDiscoveryError, OllamaDiscoveryService
+from agent.inference.models import ModelFormat, ModelInspection
+from agent.inference.ollama_discovery import (
+    OllamaDiscoveryError,
+    OllamaDiscoveryService,
+)
 from agent.inference.runtime import RuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
 from api.local_client_auth import require_local_desktop_client
