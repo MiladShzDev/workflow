@@ -96,7 +96,7 @@ See docs/protocols/RUNTIME_EXTENSION_CONTRACT.md and docs/roadmap/RUNTIME_EXTENS
 
 - Batch 1 Descriptor v1 parser: developer-reported focused validation PASS (13/13 tests, Ruff, compileall).
 - Batch 2 source registry and host/dependency planning primitives: source committed; local validation pending.
-- Batch 2 is an interface/planning foundation. Production network connector implementations and third-party connector loading are not included; source connectors are trusted-core injected until the signed sandboxed Extension Host in Batch 3.
+- Batch 2 now includes the first trusted-core network connector: official llama.cpp GitHub Releases → Descriptor v1. The connector is read-only and unverified; no third-party connector loading is enabled. Other official sources and descriptor publisher-signature admission remain open.
 
  
 ## Implementation status update — 2026-11-24
