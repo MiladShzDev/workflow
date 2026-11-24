@@ -351,3 +351,19 @@ Files:
 ## 2026-11-24 — Local AI Setup T1 acceptance evidence
 
 T1 — Unified Model Inventory Contract has passed developer-local validation on corrected `main`: targeted Ruff clean, 89/89 focused/regression Backend tests passed, targeted compileall and `git diff --check` completed without diagnostics. The exact commands and tested pull base are recorded in `docs/history/VALIDATION_LOG.md`. This closes only T1's inventory-contract scope; it does not change the separate Batch 09–13 progress states or imply runtime package inspection, compatibility, installability, activation, readiness, Desktop E2E or real inference. T2 remains the next task in issue #339 and requires a fresh repository/context/source inspection before implementation.
+
+
+## 2026-11-24 — T2 Install engine entry flow (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Scope completed in source:
+- [x] Resolve Runtime Discovery selections through the canonical Unified Model Inventory instead of the legacy managed-GGUF-only list.
+- [x] Preserve Hugging Face repository identity, immutable revision, package-relative artifact ID and canonical task.
+- [x] Preserve Ollama daemon model name, source kind and provider-reported digest when syntactically valid; do not invent a task or managed filesystem path.
+- [x] Refresh Ollama installed-model inventory during Downloaded Models initialization and manual inventory refresh.
+- [x] Reject stale model references, ambiguous revision/artifact matches and task conflicts with explicit API codes.
+- [x] Report unavailable Ollama daemon separately from stale/missing model identity.
+- [x] Keep unknown/incomplete model metadata in an unknown state while allowing read-only Runtime Discovery.
+- [ ] Developer-local Backend Ruff, focused unittest, compileall and diff-check.
+- [ ] Developer-local Flutter formatting, focused service tests and targeted analyzer.
+
+**Boundary:** T2 wires model selection into Runtime Discovery only. Compatibility-backed recommendations remain T3; this does not authorize or perform Runtime installation, activation or inference. Exact validation commands are in `docs/history/VALIDATION_LOG.md`.
