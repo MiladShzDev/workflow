@@ -563,7 +563,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
     if (_runtimeCompatibility?['installable'] != true) {
       await _checkRuntimeCompatibility();
-      if (!mounted || _runtimeCompatibility?['installable'] != true) return;
+      if (!mounted ||
+          _runtimeHandoffModelId != modelId ||
+          _runtimeHandoffTask != task ||
+          _runtimeHandoffSourceModelId != sourceModelId ||
+          _runtimeHandoffSourceKind != sourceKind ||
+          _runtimeHandoffRevision != revision ||
+          _runtimeHandoffArtifactId != artifactId ||
+          _runtimeCompatibility?['installable'] != true) {
+        return;
+      }
     }
     final reviewScope = jsonEncode([
       sourceKind ?? 'legacy',
