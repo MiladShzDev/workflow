@@ -1842,3 +1842,7 @@ Developer-reported local results after service recovery commit `ecff222733005769
 ## 2026-11-24 — Runtime catalog lint correction
 
 - Corrected the invalid catalog source-type exception in `backend/agent/inference/runtime_discovery.py` from `RuntimeError` to `TypeError` to satisfy Ruff TRY004. Commit: `ddb8bd2087abab8ef81092ec7fc8c55ad6e9878a`. The developer's 19 focused Backend tests and `compileall` passed before this one-line correction; Ruff must be rerun after pulling the fix.
+
+## 2026-11-24 — Native-only Runtime catalog Desktop test assertion correction
+
+Corrected a stale Extension discovery widget-test expectation from the misspelled `UMRMP` to the canonical `UMRP` wording already rendered by the UI. No production behavior changed. Commit: `e7880b80d42a7a177e1e205154155674fefe2cfb`. Developer-local rerun of the two focused Flutter test files, targeted analyzer and root diff-check is pending.
