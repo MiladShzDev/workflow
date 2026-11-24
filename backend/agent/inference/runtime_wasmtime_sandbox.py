@@ -59,6 +59,15 @@ class WasmtimeRuntimeExtensionSandbox:
 
     isolation_guarantees = _ISOLATION_GUARANTEES
 
+    def __init__(self, *, max_concurrent_executions: int = 2) -> None:
+        if (
+            isinstance(max_concurrent_executions, bool)
+            or not isinstance(max_concurrent_executions, int)
+            or not 1 <= max_concurrent_executions <= 8
+        ):
+            raise RuntimeExtensionError("extension_sandbox_concurrency_limit_invalid")
+        self._slots = asyncio.Semaphore(max_concurrent_executions)
+
     async def execute(
         self,
         *,
@@ -77,13 +86,29 @@ class WasmtimeRuntimeExtensionSandbox:
             or len(input_payload) > policy.max_input_bytes
         ):
             raise RuntimeExtensionError("extension_sandbox_input_invalid")
-        try:
-            return await asyncio.to_thread(
-                self._execute_sync,
-                module,
-                input_payload,
-                policy,
+        async with self._slots:
+            worker = asyncio.create_task(
+                asyncio.to_thread(self._execute_guarded, module, input_payload, policy)
             )
+            try:
+                return await asyncio.shield(worker)
+            except asyncio.CancelledError:
+                # Retain the slot until the bounded native worker has stopped.
+                try:
+                    await asyncio.shield(worker)
+                except RuntimeExtensionError:
+                    pass
+                raise
+
+    @classmethod
+    def _execute_guarded(
+        cls,
+        module_bytes: bytes,
+        input_payload: bytes,
+        policy: RuntimeExtensionSandboxPolicy,
+    ) -> bytes:
+        try:
+            return cls._execute_sync(module_bytes, input_payload, policy)
         except RuntimeExtensionError:
             raise
         except (wasmtime.WasmtimeError, wasmtime.Trap, ValueError, TypeError, IndexError) as exc:

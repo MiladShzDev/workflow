@@ -68,3 +68,8 @@ Compilation, validation and guest execution run in a worker thread so synchronou
 - Module compilation is bounded by the signed-admission module-size limit but is not covered by the guest execution fuel budget.
 - Cancellation of the awaiting coroutine does not forcibly terminate a native worker thread; the per-invocation epoch timer and fuel budget still bound guest execution.
 - Persistent consent records, revocation storage, runtime-registry dispatch and UMRMP Manifest v2 mapping remain outside this slice.
+
+
+### Bounded concurrency
+
+The adapter uses an instance-local asynchronous semaphore with a default maximum of two active guest workers (configurable from one through eight). A cancelled caller waits for its bounded native worker to finish before releasing the slot; guest execution remains bounded by fuel and epoch interruption. This prevents request concurrency from creating an unbounded number of simultaneous Wasmtime Engines/Stores.

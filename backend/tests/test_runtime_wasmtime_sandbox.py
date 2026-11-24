@@ -216,6 +216,12 @@ class WasmtimeRuntimeExtensionSandboxTests(unittest.IsolatedAsyncioTestCase):
                 module=module, input_payload=b"", capabilities=frozenset(), policy=timeout_policy
             )
 
+    def test_rejects_invalid_concurrency_limit(self):
+        with self.assertRaisesRegex(
+            RuntimeExtensionError, "extension_sandbox_concurrency_limit_invalid"
+        ):
+            WasmtimeRuntimeExtensionSandbox(max_concurrent_executions=0)
+
     def test_declares_no_host_capability_isolation_profile(self):
         self.assertTrue({
             "no_filesystem", "no_network", "no_process", "no_environment",
