@@ -1,3 +1,20 @@
+## 2026-11-24 — Local AI Setup T2 Native Inference service repair (VALIDATION PENDING)
+
+The focused `native_inference_service_test.dart` suite retains the source-aware Hugging Face/Ollama/Local File Runtime Discovery coverage and Runtime Extension consent API regressions. Two additional cases verify canonical task forwarding and rejection of a response whose source kind differs from the request. The service was reconstructed from healthy historical commit `67fd1792452106a8abf9e1ab9c0177cb677a24f3`, then the source-aware T2 method was reapplied.
+
+Required commands from `desktop/`:
+
+```bash
+dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart test/native_inference_service_test.dart
+flutter test test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/runtime_extension_consent_section.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+git diff --check
+```
+
+No local execution is claimed. T2 remains open pending developer-provided output.
+
+---
+
 ## Runtime install operation UI/service validation (2026-10-25; TARGETED VALIDATION PASS, USER-REPORTED)
 
 The Native Inference service starts the independent runtime install API, validates the opaque operation UUID, polls sanitized stage/counters, and submits explicit cancellation requests. The screen displays progress/stage and offers cancellation while the backend operation is active. Focused service tests cover start, poll, cancel, and malformed operation IDs in `desktop/test/native_inference_service_test.dart`.
