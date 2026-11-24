@@ -1,8 +1,18 @@
-## 2026-11-24 — Local AI Setup T3 Compatibility-backed Runtime Recommendation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-24 — T5 Real installable Candidate binding (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+T5 source now connects the exact Downloaded Models source selector to the current signed UMRP v2 candidate review path. The Backend reuses the T3 inventory resolver, approved-root inspector, signed compatibility profiles and measured host target; it creates a review session only when the exact runtime/version/target/candidate-fingerprint tuple matches a current signed catalog review and both installability and registered inference-adapter gates are true. Desktop forwards and verifies source kind/model/revision/artifact/task and binds approval to that complete selector. The existing one-time consent, fresh signed-manifest/replay/candidate revalidation and UMRP installer remain authoritative.
+
+Ollama daemon-owned payloads remain outside managed UMRP installation. Homebrew remains system-managed. Extension discovery remains non-installable until real publisher-signed descriptor envelopes and release-owned descriptor trust are available; no trust material or signatures are fabricated. Installation remains inactive and does not imply activation or readiness.
+
+**Status:** source and regression additions are committed to `main`; developer-local Backend Ruff/unittest/compileall, Desktop Flutter tests/analyzer and root diff-check are pending. T5 is not validation-accepted yet. See `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-24 — Local AI Setup T3 Compatibility-backed Runtime Recommendation (FOCUSED SCOPE ACCEPTED)
 
 T1 Unified Model Inventory and T2 source-aware Downloaded Models → Runtime Discovery are accepted on the reported focused local evidence. T3 now connects that exact source identity to approved-root model inspection, the verified signed Manifest v2 compatibility profiles and measured host target. The API exposes compatible/incompatible/unknown/requirements-incomplete; no task or architecture is inferred. Ollama daemon-owned payloads and empty signed profile sets remain unknown. Adapter availability, installability, installation, activation and readiness remain separate. Desktop forwards source identity and displays the result; candidate review remains gated on exact installability.
 
-**T3 status:** source implementation committed on `main`; developer-local Ruff, unittest, compileall, Dart formatting, Flutter tests/analyzer and diff-check pending. No validation PASS is claimed. T4 Unified Discovery is the next bounded task after T3 validation.
+**T3 status:** accepted within its focused source-aware recommendation scope on developer-reported local evidence. T4 Unified Discovery is also accepted within its focused Desktop scope. T5 — Real installable Candidate binding is source-implemented on `main`; developer-local Backend/Desktop validation is pending. No T5 validation PASS or real signed installation is claimed.
 
 ---
 
@@ -23,7 +33,7 @@ T1 Unified Model Inventory and T2 source-aware Downloaded Models → Runtime Dis
 
 **Execution discipline:** repository/context and contract audit precedes implementation; each task receives focused regression tests; final acceptance requires local validation evidence. After validated milestones, sync domain docs, validation log, changelog, project context and this root index. Do not expand Connector/Adapter catalog work unless the integration audit proves it necessary.
 
-**Current status:** T1 and T2 accepted for their scoped contracts; T3 source-implemented with developer-local validation pending; T4 Unified Discovery is next after T3 validation. The wider UMRP connector/installer roadmap remains separately open.
+**Current status:** T1–T4 accepted within their documented focused scopes. T5 source-implemented with developer-local validation pending. The current release trust/acquisition configuration remains fail-closed; no real signed candidate is available from the default connector, and Extension discovery remains unverified until publisher signatures and release trust are provisioned. The wider UMRP connector/installer roadmap remains separately open.
 
 ---
 
