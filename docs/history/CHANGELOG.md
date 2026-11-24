@@ -1846,3 +1846,7 @@ Developer-reported local results after service recovery commit `ecff222733005769
 ## 2026-11-24 — Native-only Runtime catalog Desktop test assertion correction
 
 Corrected a stale Extension discovery widget-test expectation from the misspelled `UMRMP` to the canonical `UMRP` wording already rendered by the UI. No production behavior changed. Commit: `e7880b80d42a7a177e1e205154155674fefe2cfb`. Developer-local rerun of the two focused Flutter test files, targeted analyzer and root diff-check is pending.
+
+## 2026-11-24 — Native-only Runtime catalog focused validation
+
+Developer-local focused validation now passes: Backend Ruff and 19 tests; Desktop NativeInferenceService 115 tests and Discovery widget 10 tests; root `git diff --check`. Targeted Flutter analyzer completed with 82 info-level findings and no warning/error diagnostics in the supplied output; informational lint cleanup remains. This closes only the named focused validation scope, not real Runtime download, signed candidate review, installation, activation, readiness or inference.
