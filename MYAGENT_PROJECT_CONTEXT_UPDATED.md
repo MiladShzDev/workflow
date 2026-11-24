@@ -1,3 +1,9 @@
+## 2026-11-24 — Native-only Runtime catalog focused validation PASS
+
+Developer-local rerun after pulling the corrected assertion: `flutter test test/native_inference_service_test.dart` **115/115 PASS**; `flutter test test/discovery_runtime_section_test.dart` **10/10 PASS**; targeted Flutter analyzer reported 82 info-level diagnostics with no warning/error diagnostics in the supplied output (exit code not separately captured); root `git diff --check` **PASS**. Backend focused Ruff, 19 tests and compileall were previously reported PASS after the TypeError correction. Focused validation is closed for these scopes only. Runtime artifact download, publisher signature verification, signed UMRP candidate, install, activation, readiness and live inference remain unproven and out of scope.
+
+---
+
 ## 2026-11-24 — Native-only Runtime catalog Desktop validation correction (LOCAL REVALIDATION PENDING)
 
 The developer's NativeInferenceService Flutter suite passed 115/115. The Discovery widget suite exposed one stale test assertion: it expected `signed UMRMP candidate binding`, while the UI correctly renders `signed UMRP candidate binding`. The test-only typo was corrected in commit `e7880b80d42a7a177e1e205154155674fefe2cfb`; no production UI behavior changed. Targeted analyzer output contained 82 info-level findings and no warning/error diagnostics, but its exit code was not captured. Root `git diff --check` passed. Re-run both focused Flutter suites, analyzer and root diff-check on latest `main` before recording Desktop PASS.
