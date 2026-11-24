@@ -450,8 +450,8 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
             ),
           ),
           if (widget.modelContext != null)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 'Managed model metadata: $modelFormat · $modelArchitecture. Unknown task does not block upstream discovery.',
                 style: TextStyle(color: MyAgentTokens.textMuted, fontSize: 10),
@@ -521,7 +521,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                         alignment: Alignment.centerLeft,
                         child: Tooltip(
                           message: runtime['installability_reason_code']?.toString() ?? 'RUNTIME_INSTALL_ADAPTER_NOT_REGISTERED',
-                          child: const OutlinedButton.icon(
+                          child: OutlinedButton.icon(
                             onPressed: null,
                             icon: Icon(Icons.lock_outline_rounded, size: 14),
                             label: Text('Install unavailable'),
@@ -543,8 +543,8 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
             ),
           const SizedBox(height: 12),
           if (compatibility == null)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
                 widget.task == null
                     ? 'Compatibility cannot be assessed because the model task is unknown. Upstream Runtime discovery is still available above.'
