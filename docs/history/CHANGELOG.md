@@ -1624,3 +1624,12 @@ Corrected the remaining Ruff I001 by placing `collections.abc.Callable` before `
 - Focused Discovery/Resolution/API unittest suites passed **30/30**.
 - Targeted `compileall -q` completed without diagnostics.
 - This closes only the focused Backend lint/unit/compile gate. Official production connectors, descriptor publisher-signature verification, signed Manifest v2 mapping and installer execution, live inference dispatch, managed engine adapters, Desktop E2E and real Release trust provisioning remain open.
+
+## 2026-11-24 — First official Runtime Extension source connector (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `OfficialLlamaCppRuntimeExtensionConnector`, registered by default in the app-owned Runtime Extension source registry.
+- The connector reads only the pinned `ggml-org/llama.cpp` latest stable Release API entry from `runtime_source_catalog.json`; it uses a bounded response, rejects redirects/duplicate JSON keys, disables ambient proxy configuration, and validates release identity plus asset host/path.
+- Descriptor v1 records are emitted only for supported archive assets with a valid SHA-256 digest reported by GitHub. Missing digests are omitted, never synthesized. Target matching does not infer CPU support from an accelerator-named asset.
+- Added focused connector tests for descriptor parsing, unverified trust state, missing digest, query filtering, redirect rejection and duplicate JSON keys.
+- This is discovery only: upstream digest metadata is not locally verified artifact integrity or publisher signature. The only source catalog entry remains llama.cpp; no additional engines, signature trust, Manifest v2 mapping or UMRMP installation are implemented in this batch.
+- Developer-local Ruff, focused unittest and compileall are pending. Exact commands are in `docs/history/VALIDATION_LOG.md`.
