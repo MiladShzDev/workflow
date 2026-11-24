@@ -1,3 +1,14 @@
+## 2026-11-24 — T4 Unified Discovery Desktop rendering repair
+
+- Repaired the Unified Runtime result-card block in `desktop/lib/screens/discovery_runtime_section.dart`: 22 literal escaped-newline sequences had broken Dart syntax and generated cascading analyzer errors.
+- Preserved the shared legacy + Runtime Extension results list, explicit discovery provenance, separate trust/compatibility display, and the fail-closed non-installable Extension state.
+- Inspected existing regressions for unified merge/provenance, Legacy fallback on Extension discovery outage, and Extension UI provenance/non-installability.
+- Commits: `9d1fc062b21cae4f09c88d6d268ad63d79a8d637`, `c86d2dd26bad9c9303ab7efc6f15290af372d206`.
+- Local Dart formatting, focused Flutter tests, targeted analyzer and `git diff --check` remain pending. This source repair is not a T4 validation PASS.
+
+
+---
+
 ## 2026-11-24 — T3 source-aware Compatibility-backed Runtime Recommendation
 
 - Extended the model-runtime compatibility API to re-resolve exact Hugging Face/Ollama/local-file source identity from Unified Model Inventory while retaining legacy managed-model callers.
