@@ -95,7 +95,7 @@ Required query parameters:
 - `source_kind`: `hugging_face`, `ollama` or `local_file`.
 
 Optional identity/context parameters:
-- `revision`: exact canonical source revision/digest;
+- `revision`: exact canonical source revision/digest (up to 71 characters, including the `sha256:` prefix plus 64 hexadecimal digits used by Ollama);
 - `artifact_id`: exact package-relative artifact identity;
 - `task`: assertion that must exactly match the canonical inventory task;
 - `q`: bounded Runtime search query;
