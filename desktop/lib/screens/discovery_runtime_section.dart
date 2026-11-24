@@ -590,11 +590,9 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        runtime['installable'] == true
-                            ? 'Official Homebrew formula. Installation uses the local Homebrew package manager; it remains system-managed and is not yet an active MYAGENT inference runtime.'
-                            : runtime['discovery_origin'] == 'runtime_extension'
-                                ? 'Extension descriptor discovery only. Publisher trust and signed UMRMP candidate binding are separate; this record cannot authorize installation.'
-                                : 'Discovery only. ${runtime['installability_reason_code']?.toString() ?? 'No source-specific installer is available for this host.'}',
+                        runtime['discovery_origin'] == 'runtime_extension'
+                            ? 'Extension descriptor discovery only. Publisher trust and signed UMRP candidate binding are separate; this record cannot authorize installation.'
+                            : 'Discovery only. ${runtime['installability_reason_code']?.toString() ?? 'No source-specific installer is available for this host.'} A catalog result does not authorize installation; managed installation requires a trusted signed UMRP v2 candidate and explicit consent.',
                         style: const TextStyle(
                           color: MyAgentTokens.textSecondary,
                           fontSize: 10,
