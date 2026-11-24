@@ -8,9 +8,9 @@ import stat
 import tempfile
 import unittest
 import zipfile
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
-from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -23,8 +23,8 @@ from agent.inference.runtime_extension_host import (
     RuntimeExtensionTrustPolicy,
 )
 from agent.inference.runtime_extension_runtime import RuntimeExtensionStateStore
-from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
+from agent.inference.runtime_packages import PlatformTarget
 from api.local_client_auth import require_local_desktop_client
 from api.runtime_extensions import router
 
