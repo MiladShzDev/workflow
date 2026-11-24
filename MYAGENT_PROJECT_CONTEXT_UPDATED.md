@@ -1,3 +1,9 @@
+## 2026-11-24 — T6 source follow-up commit
+
+The Desktop managed-inference visibility gate was tightened to require `model_ready=true`, `readiness=ready`, `inference_adapter_available=true`, GGUF and `text_generation` before showing the prompt panel. Source commit: `785d9f240c5ab843ca6ff8ffdeefcd23469192aa`. Local validation remains pending; see the T6 commands in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-24 — T6 managed Runtime → adapter → inference (SOURCE WIRED; LOCAL VALIDATION PENDING)
 
 The existing Backend managed generation route revalidates startup recovery, the exact active signed Runtime candidate, model compatibility and the app-registered adapter. Desktop now exposes a prompt/result panel only when `model_ready=true` for the supported `llama.cpp-cli` + GGUF + `text_generation` vertical, calling the existing managed inference service. No bundled or external-daemon fallback is introduced. Widget tests and docs are committed; developer-local Backend/Flutter validation remains pending. Real signed Development trust/replay, actual install/activation and model-backed inference evidence are still required; T6 is OPEN. See `docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md`, `docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md` and `docs/history/VALIDATION_LOG.md`.
