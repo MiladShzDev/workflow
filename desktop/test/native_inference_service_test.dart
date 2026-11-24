@@ -124,6 +124,80 @@ void main() {
       expect(result.single['runtime_id'], 'runtime.test');
     });
 
+    test('reviews candidates using the exact Hugging Face source selector', () async {
+      await _initializeLocalBackendAuthForTest();
+      final revision = 'b' * 40;
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/native-inference/runtime-consent/review');
+        expect(request.url.queryParameters, {
+          'model_id': 'org/model',
+          'source_kind': 'hugging_face',
+          'revision': revision,
+          'artifact_id': 'model.gguf',
+        });
+        return http.Response(jsonEncode({
+          'consent_required': true,
+          'download_started': false,
+          'install_started': false,
+          'source_identity': {
+            'source_kind': 'hugging_face',
+            'model_id': 'org/model',
+            'revision': revision,
+            'artifact_id': 'model.gguf',
+          },
+          'candidates': [candidate],
+        }), 200);
+      });
+      final result = await NativeInferenceService.reviewRuntimeCandidates(
+        modelId: 'org/model',
+        sourceKind: 'hugging_face',
+        revision: revision,
+        artifactId: 'model.gguf',
+        client: client,
+      );
+      expect(result, hasLength(1));
+      expect(result.single['candidate_fingerprint'], 'c' * 64);
+    });
+
+    test('rejects a candidate review response bound to another source revision', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((_) async => http.Response(jsonEncode({
+        'consent_required': true,
+        'download_started': false,
+        'install_started': false,
+        'source_identity': {
+          'source_kind': 'hugging_face',
+          'model_id': 'org/model',
+          'revision': 'c' * 40,
+          'artifact_id': 'model.gguf',
+        },
+        'candidates': [candidate],
+      }), 200));
+
+      await expectLater(
+        NativeInferenceService.reviewRuntimeCandidates(
+          modelId: 'org/model',
+          sourceKind: 'hugging_face',
+          revision: 'b' * 40,
+          artifactId: 'model.gguf',
+          client: client,
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('rejects invalid source selectors before candidate review', () async {
+      await expectLater(
+        NativeInferenceService.reviewRuntimeCandidates(
+          modelId: 'org/model',
+          sourceKind: 'local_file',
+          revision: 'a' * 40,
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('rejects a review response without an installable signed candidate', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((_) async => http.Response(jsonEncode({
