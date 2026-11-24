@@ -1641,3 +1641,9 @@ The latest developer run passed the focused Discovery/Resolution/API tests (30/3
 ## 2026-11-24 — Host Collector / Runtime Extension Discovery focused validation PASS
 
 Developer-reported local validation on corrected `main`: targeted Ruff passed (`All checks passed!`), focused Discovery/Resolution/API unittest suites passed **30/30**, and targeted `compileall -q` completed without diagnostics. This closes only the focused Backend lint/unit/compile gate for Host Collector → Discovery → Requirement Resolver integration. Official production connectors, publisher-bound descriptor signatures, signed Manifest v2 conversion and installer execution, live inference dispatch, managed engine adapters, Desktop E2E and real Release trust provisioning remain open. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — First official Runtime Extension source connector (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the default trusted-core connector for the exact official `ggml-org/llama.cpp` GitHub Releases source. It reads only the pinned source catalog entry, rejects redirects and malformed/oversized metadata, disables ambient proxies, checks release/asset identity and emits Descriptor v1 only for supported archive assets with an upstream-reported SHA-256. Missing digests are not fabricated. CPU support is not inferred from accelerator asset names.
+
+The connector remains discovery-only: the upstream digest is not local artifact verification or publisher signature, and every result remains unverified/non-installable. The source catalog still has only one runtime. Additional official connectors, publisher-bound descriptor trust, signed Manifest v2 conversion, UMRMP installation and end-to-end inference remain open. Local Ruff, focused tests and compileall are pending.
