@@ -1611,3 +1611,8 @@ Developer-reported local validation on `d865afbdb89a5129163bea2abf2727b801619acb
 ## 2026-11-24 — Runtime Extension Discovery lint corrections
 
 Applied the developer-reported Ruff corrections to the live Host Collector / Discovery / Requirement Resolver slice: use `collections.abc.Callable` and declare FastAPI query constraints through `Annotated` metadata to avoid B008. Source commits: `7db02e8dcfa13f9ff9fdf7e4712cf245f4b7ea65`, `c0255dfd4f98cac0e122a7cdedb064f265e1adff`. Pre-correction evidence: focused tests 30/30 PASS; Ruff failed on the two corrected findings; targeted compileall completed without diagnostics. Corrected-HEAD local revalidation remains pending.
+
+
+## 2026-11-24 — Runtime Extension Discovery import sorting
+
+Corrected the remaining Ruff I001 by placing `collections.abc.Callable` before `dataclasses.asdict` in `runtime_extension_discovery.py`. Commit: `ba3731d9b847d1740ee5697afa64a4fa3a386ec3`. Latest developer evidence before this correction: focused tests 30/30 PASS; compileall completed without diagnostics; Ruff reported only this I001. Corrected-HEAD revalidation pending.
