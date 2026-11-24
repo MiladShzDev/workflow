@@ -136,7 +136,7 @@ The authenticated endpoint `POST /api/v1/native-inference/runtime-consent/extens
 - `root_descriptor_id`;
 - a bounded set of Descriptor v1 payloads, each as canonical unpadded base64url `payload_base64url` plus detached `signature` envelope (`algorithm`, `key_id`, `signature`).
 
-Admission verifies every descriptor using the configured release-owned descriptor policy, checks each descriptor source kind/origin against an app-owned registered connector, rejects duplicate descriptor/runtime identities, and caps the descriptor set at 32 records / 4 MiB decoded total / 512 KiB per descriptor. The measured-host Requirement Resolver compiles the exact dependency plan.
+Admission verifies every descriptor using the configured release-owned descriptor policy, checks each descriptor source kind/origin and any connector-pinned repository against an app-owned registered connector, rejects duplicate descriptor/runtime identities, and caps the descriptor set at 32 records / 4 MiB decoded total / 512 KiB per descriptor. The measured-host Requirement Resolver compiles the exact dependency plan.
 
 `RuntimeExtensionUMRMPBridge` then resolves the current trust-verified Manifest v2 catalog and requires one exact root candidate. It binds every required dependency package to its verified descriptor and checks exact runtime/version, target, dependency metadata, source repository, artifact URL, upstream-declared SHA-256, size and supported archive media type. Only the existing `archive-installer.v1` operation sequence (`download_artifact`, `verify_sha256`, `extract_archive`, `register_runtime`) is admitted. Complete signed review metadata and signed probe policies are mandatory. Any mismatch or missing trust/catalog/replay state fails closed.
 
