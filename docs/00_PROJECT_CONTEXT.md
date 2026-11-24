@@ -2,12 +2,12 @@
 
 Batch 3 source now includes:
 - Durable Extension consent decisions, permanent Extension revocation tombstones and exact-package capability revocation tombstones in Application State Root.
-- Capability grants bound to exact Extension ID, version, publisher and module SHA-256.
+- Capability grants bound to exact Extension ID, version, publisher, signing-key ID and module SHA-256.
 - Persistent Extension-to-Runtime bindings referencing exact installed Runtime ID/version/target and protocol ID.
 - Protocol dispatch through the existing Managed Runtime Registry and the app-owned inference adapter registry; the exact Runtime must be active and the signed Extension manifest/module are re-verified before sandbox invocation.
 - Bounded state schema, duplicate-key/unknown-field rejection, cross-process lock, private atomic writes and fsync.
 
-This is a source-only milestone (source commits 47882611dc7bf0bab1cc4572f20c4fec398cdde2 and cd415134a16fc470930e2f511a0b5c7ab2998c24). Developer-local Ruff/tests/compileall are pending. The dispatcher still requires explicit application composition; no HTTP consent endpoint, automatic FastAPI startup wiring, descriptor-to-Manifest-v2 mapping or full Batch 3 acceptance is claimed. See ADR-111, the Runtime Extension Host contract and the Universal Runtime Extension roadmap.
+This is a source-only milestone (source commits 47882611dc7bf0bab1cc4572f20c4fec398cdde2, cd415134a16fc470930e2f511a0b5c7ab2998c24 and 05fc6cadf5f876a7b6a6a9481ac33927a65acac7). Developer-local Ruff/tests/compileall are pending. The dispatcher still requires explicit application composition; no HTTP consent endpoint, automatic FastAPI startup wiring, descriptor-to-Manifest-v2 mapping or full Batch 3 acceptance is claimed. See ADR-111, the Runtime Extension Host contract and the Universal Runtime Extension roadmap.
 
 
 

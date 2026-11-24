@@ -1,11 +1,11 @@
 ## 2026-11-24 — Durable Runtime Extension authorization and protocol dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Persisted Extension consent decisions, permanent Extension revocations and package-scoped capability revocations in a bounded Application State Root document with cross-process locking and atomic durable publication.
-- Bound capability grants to exact Extension ID/version/publisher/module SHA-256 and bound protocol registrations to exact installed Runtime ID/version/target.
+- Bound capability grants to exact Extension ID/version/publisher/signing-key ID/module SHA-256 and bound protocol registrations to exact installed Runtime ID/version/target.
 - Connected a signed Extension protocol dispatcher to the managed Runtime Registry and the app-owned inference protocol dispatch registry. Invocation requires the exact Runtime to be active and re-verifies the manifest signature and module digest before sandbox execution.
 - Added an explicit FastAPI composition hook that uses the validated managed Application State Root and requires a release-composed Extension Host; it does not create trust roots or auto-enable Extensions.
 - Added focused source regression tests for persistence/restart, consent decline, revocation, identity drift, inactive Runtime rejection and protocol dispatch registration.
-- Source commit: 47882611dc7bf0bab1cc4572f20c4fec398cdde2.
+- Source commits: 47882611dc7bf0bab1cc4572f20c4fec398cdde2, cd415134a16fc470930e2f511a0b5c7ab2998c24 and 05fc6cadf5f876a7b6a6a9481ac33927a65acac7.
 - Developer-local Ruff, unit tests and compileall are pending; no local validation PASS or complete Batch 3 acceptance is claimed.
 
 ## 2026-11-24 — In-app official Homebrew Runtime installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)

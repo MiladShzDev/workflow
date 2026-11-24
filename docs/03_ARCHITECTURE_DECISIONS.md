@@ -4728,7 +4728,7 @@ The concrete WASM sandbox engine is not yet shipped. The dispatch interface alon
 
 The Batch 3 follow-up connects signed Extension identity to the installed/active Runtime lifecycle without changing the UMRP RuntimeRecord schema:
 
-1. Durable Extension state is a bounded sidecar under Application State Root. Consent records bind the package identity (Extension ID, version, publisher, module digest) and exact granted capability subset.
+1. Durable Extension state is a bounded sidecar under Application State Root. Consent records bind the package identity (Extension ID, version, publisher, signing-key ID, module digest) and exact granted capability subset.
 2. Extension-ID revocation is a persistent tombstone; capability revocation is a separate tombstone bound to exact package identity and capability. Neither can be cleared in schema v1; both block future authorization for their scope.
 3. A binding references an exact Runtime ID/version/target and trusted protocol identifier. The existing ManagedRuntimeRegistry remains authoritative for installation and active state; the sidecar cannot publish or activate runtimes.
 4. RuntimeExtensionProtocolDispatcher re-verifies the manifest/signature and module digest on every invocation and requires the exact bound Runtime to be active before invoking the sandbox.
@@ -4736,4 +4736,4 @@ The Batch 3 follow-up connects signed Extension identity to the installed/active
 
 The state store and dispatcher do not provision trust roots, expose an HTTP consent endpoint, automatically wire FastAPI startup, or map descriptors to Manifest v2. Revocation prevents subsequent dispatch; an already-running bounded guest invocation may complete.
 
-**Status:** source implementation committed in 47882611dc7bf0bab1cc4572f20c4fec398cdde2 and cd415134a16fc470930e2f511a0b5c7ab2998c24; developer-local Ruff, focused unit tests and compileall pending. Batch 3 remains OPEN pending validation and application-composition integration. Batch 4 remains separate.
+**Status:** source implementation committed in 47882611dc7bf0bab1cc4572f20c4fec398cdde2, cd415134a16fc470930e2f511a0b5c7ab2998c24 and 05fc6cadf5f876a7b6a6a9481ac33927a65acac7; developer-local Ruff, focused unit tests and compileall pending. Batch 3 remains OPEN pending validation and application-composition integration. Batch 4 remains separate.

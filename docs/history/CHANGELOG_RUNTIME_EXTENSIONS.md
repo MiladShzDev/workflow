@@ -1,13 +1,13 @@
 ## 2026-11-24 — Durable Extension consent/revocation and Runtime protocol dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-- Added runtime_extension_runtime.py: bounded durable consent events, exact package identity grants, permanent Extension-ID revocation tombstones, and exact installed Runtime binding records under Application State Root.
+- Added runtime_extension_runtime.py: bounded durable consent events, exact package identity grants including the publisher signing-key ID, permanent Extension-ID revocation tombstones, and exact installed Runtime binding records under Application State Root.
 - Consent is bound to Extension ID/version/publisher/module SHA-256. The latest decision for the exact package identity determines the effective capability set; decline clears it. Individual capability revocations are durable package-scoped tombstones and cannot be re-granted for the same package identity.
 - Added an Extension protocol dispatcher that requires an exact installed Runtime Registry identity and exact active version/target, then re-verifies signed manifest, publisher signature and module digest before Wasmtime invocation.
 - Added explicit protocol dispatcher registration and dispatch methods to ManagedRuntimeInferenceAdapterRegistry; dispatchers remain trusted application-composition objects and cannot be injected by model metadata.
 - Added runtime_extension_composition.py and main.configure_runtime_extension_protocol_dispatch(...), an explicit pre-startup composition hook using the existing managed storage root. No default Extension trust configuration is invented or enabled.
 - Durable writes reuse the managed Runtime cross-process lock, private temporary files, atomic replace and fsync. Revocation is a permanent tombstone; it blocks future dispatches but does not forcibly terminate an in-flight guest invocation.
 - No module bytes, secrets, arbitrary paths, HTTP consent endpoint, automatic FastAPI startup wiring or Manifest v2 mapping were added.
-- Source commit: 47882611dc7bf0bab1cc4572f20c4fec398cdde2.
+- Source commits: 47882611dc7bf0bab1cc4572f20c4fec398cdde2, cd415134a16fc470930e2f511a0b5c7ab2998c24 and 05fc6cadf5f876a7b6a6a9481ac33927a65acac7.
 - Local Ruff, focused tests and compileall are pending. Batch 3 remains OPEN.
 
 # Runtime Extension Platform — Change History
