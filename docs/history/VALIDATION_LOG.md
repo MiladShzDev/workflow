@@ -2534,3 +2534,17 @@ Developer-reported local validation from `backend/` on `main` at `a8475702a09b4b
 - `python -m compileall -q agent/inference/runtime_extension_official_sources.py agent/inference/runtime_extension_resolution.py main.py tests/test_runtime_extension_official_sources.py tests/test_runtime_extension_resolution.py tests/test_runtime_extension_discovery.py` — completed without diagnostics and returned to the shell prompt.
 
 This closes the focused Backend lint/unit/compile validation gate for the first official llama.cpp Runtime Extension connector, multi-connector source registry behavior, Host Collector discovery/resolution regressions, Descriptor v1 contract and official runtime catalog tests. It does **not** establish publisher signature verification, locally verified artifact integrity, additional official connectors, signed Manifest v2 conversion, UMRMP installation/activation, managed engine adapters, live inference dispatch, Desktop E2E or production Release trust provisioning. Discovery records remain unverified and non-installable.
+
+## 2026-11-24 — Runtime Descriptor signature admission (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Implementation scope: new `RuntimeExtensionDescriptorTrustPolicy` verifies the original Descriptor v1 byte sequence with detached Ed25519, validates strict bounded envelope encoding, checks the release-owned active key and exact publisher binding, rejects revoked descriptor IDs, and returns a typed verified descriptor plus signed-payload fingerprint. `RuntimeExtensionReleaseConfig` accepts optional descriptor-specific publisher bindings/revocations and Backend composition exposes the policy only when bindings are explicitly configured. The live GitHub connector remains unverified because it supplies no signed descriptor envelope; Release trust remains `{}`.
+
+Run from `backend/`:
+
+```bash
+ruff check agent/inference/runtime_extension_descriptor_trust.py agent/inference/runtime_extension_release.py main.py tests/test_runtime_extension_descriptor_trust.py tests/test_runtime_extension_release.py
+python -m unittest tests.test_runtime_extension_descriptor_trust tests.test_runtime_extension_release tests.test_runtime_extension_contract tests.test_runtime_extension_official_sources
+python -m compileall -q agent/inference/runtime_extension_descriptor_trust.py agent/inference/runtime_extension_release.py main.py tests/test_runtime_extension_descriptor_trust.py tests/test_runtime_extension_release.py
+```
+
+**Status:** pending developer-local evidence. Do not treat source commits or CI as local validation.
