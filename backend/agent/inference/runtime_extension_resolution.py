@@ -189,6 +189,17 @@ def build_host_capability_inventory(
     for kind, name, value in measurements:
         if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
             capabilities.append(HostCapability(kind, name, value))
+            if kind in {"memory", "storage", "gpu"}:
+                gib_name = {
+                    ("memory", "total_bytes"): "ram_gib",
+                    ("memory", "available_bytes"): "available_ram_gib",
+                    ("storage", "available_bytes"): "available_storage_gib",
+                    ("gpu", "memory_bytes"): "memory_gib",
+                    ("gpu", "available_memory_bytes"): "available_memory_gib",
+                }[(kind, name)]
+                capabilities.append(HostCapability(
+                    kind, gib_name, round(value / (1024 ** 3), 3)
+                ))
     accelerator_name = getattr(profile, "accelerator", None)
     if isinstance(accelerator_name, str) and accelerator_name.strip():
         capabilities.append(HostCapability("gpu", "device_name", " ".join(accelerator_name.split())[:160]))
