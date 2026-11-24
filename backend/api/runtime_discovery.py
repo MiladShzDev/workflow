@@ -20,7 +20,7 @@ router = APIRouter(
 async def search_runtime_engines(
     q: str = Query(default="", max_length=100),
     model_id: str = Query(min_length=1, max_length=512),
-    limit: int = Query(default=12, ge=1, le=20),
+    limit: int = Query(default=20, ge=1, le=20),
 ):
     """Search upstream runtime projects without authorizing package installation."""
     if model_id.strip() != model_id or not re.fullmatch(r"[^\x00-\x1f]{1,512}", model_id):

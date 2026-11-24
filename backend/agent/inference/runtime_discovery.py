@@ -288,7 +288,7 @@ class RuntimeDiscoveryService:
         status = "available" if results else ("not_requested" if not targets else "unavailable")
         return results, status
 
-    async def search(self, query: str = "", *, limit: int = 12) -> RuntimeDiscoveryResult:
+    async def search(self, query: str = "", *, limit: int = 20) -> RuntimeDiscoveryResult:
         normalized = self._validate_query(query, limit)
         results: dict[str, dict[str, Any]] = {}
         needle = normalized.casefold()

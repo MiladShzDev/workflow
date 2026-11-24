@@ -3587,7 +3587,7 @@ Fresh local AX evidence:
               queryParameters: {
                 'model_id': modelId,
                 'q': query.trim(),
-                'limit': '12',
+                'limit': '20',
               },
             ),
             headers: LocalBackendAuth.headers(),
