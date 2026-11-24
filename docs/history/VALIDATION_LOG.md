@@ -2874,3 +2874,24 @@ flutter analyze lib/screens/native_inference_screen.dart lib/screens/discovery_r
 
 **Result:** **T3 focused local validation PASS** for the compatibility recommendation API and the named Desktop screens/service/widget tests. This does not imply full Flutter/backend suite coverage, end-to-end inference, runtime installation/activation, runtime readiness, or production engine-adapter acceptance. T4 is not started by this validation record.
 
+## T4 — Unified Discovery (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Desktop composition of the existing Legacy Runtime Discovery endpoint and Runtime Extension Discovery endpoint. Backend endpoint implementations are unchanged in this milestone.
+
+**Changed source/tests:** `desktop/lib/services/native_inference_service.dart`, `desktop/lib/screens/native_inference_screen.dart`, `desktop/lib/screens/discovery_runtime_section.dart`, `desktop/test/native_inference_service_test.dart`, `desktop/test/discovery_runtime_section_test.dart`.
+
+**Added regression coverage:**
+- Legacy and Extension responses are composed into one result list.
+- Extension descriptor trust state and provenance survive normalization.
+- Extension records remain `source_verified=false` and `installable=false`.
+- UI identifies Extension discovery and does not expose an install-authorized state.
+
+**Required developer-local validation from `desktop/`:**
+
+```bash
+flutter test test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/discovery_runtime_section.dart lib/services/native_inference_service.dart test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+git diff --check
+```
+
+**Evidence/status:** source and regression tests are committed to `main`; these commands have not been executed in the developer-local environment in this session. Result: **PENDING — do not mark T4 accepted until the local output is reviewed**. This is not full Desktop, E2E, signed descriptor admission, UMRMP installation, activation, readiness or inference validation.
