@@ -5,7 +5,9 @@ import unittest
 
 import httpx
 
-from agent.inference.runtime_extension_contract import parse_runtime_extension_descriptor
+from agent.inference.runtime_extension_contract import (
+    parse_runtime_extension_descriptor,
+)
 from agent.inference.runtime_extension_official_sources import (
     OfficialLlamaCppRuntimeExtensionConnector,
     OfficialRuntimeConnectorError,
@@ -74,7 +76,8 @@ class OfficialLlamaCppConnectorTests(unittest.TestCase):
         connector = self._connector(payload)
         descriptors = connector.discover("", 20)
         parsed = [parse_runtime_extension_descriptor(item) for item in descriptors]
-        self.assertEqual([target.accelerator for item in parsed for target in item.targets], ["metal"])
+        accelerators = [target.accelerator for item in parsed for target in item.targets]
+        self.assertEqual(accelerators, ["metal"])
 
     def test_explicit_cpu_asset_does_not_become_metal_target(self):
         payload = release_payload()
@@ -86,7 +89,8 @@ class OfficialLlamaCppConnectorTests(unittest.TestCase):
         connector = self._connector(payload)
         descriptors = connector.discover("", 20)
         parsed = [parse_runtime_extension_descriptor(item) for item in descriptors]
-        self.assertEqual([target.accelerator for item in parsed for target in item.targets], ["cpu"])
+        accelerators = [target.accelerator for item in parsed for target in item.targets]
+        self.assertEqual(accelerators, ["cpu"])
 
     def test_missing_upstream_digest_is_not_synthesized(self):
         connector = self._connector(release_payload(digest=None))
