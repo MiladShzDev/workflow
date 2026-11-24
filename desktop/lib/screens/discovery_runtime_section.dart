@@ -14,9 +14,13 @@ class DiscoveryRuntimeSection extends StatefulWidget {
     required this.modelId,
     required this.task,
     required this.compatibility,
+    required this.discoveredRuntimes,
+    required this.modelContext,
+    required this.searchingDiscovery,
     required this.checkingCompatibility,
     required this.reviewingCandidates,
     required this.onCheckCompatibility,
+    required this.onSearch,
     required this.onInstall,
     this.error,
     this.message,
@@ -26,9 +30,13 @@ class DiscoveryRuntimeSection extends StatefulWidget {
   final String? modelId;
   final String? task;
   final Map<String, dynamic>? compatibility;
+  final List<Map<String, dynamic>> discoveredRuntimes;
+  final Map<String, dynamic>? modelContext;
+  final bool searchingDiscovery;
   final bool checkingCompatibility;
   final bool reviewingCandidates;
   final VoidCallback? onCheckCompatibility;
+  final ValueChanged<String>? onSearch;
   final VoidCallback? onInstall;
   final String? error;
   final String? message;
@@ -334,7 +342,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                         child: TextField(
                           key: const ValueKey('discovery-runtime-search-field'),
                           controller: _searchController,
-                          enabled: hasModel && compatibility != null,
+                          enabled: hasModel && !widget.searchingDiscovery,
                           decoration: const InputDecoration(
                             labelText: 'Search runtime engines',
                             hintText: 'Engine name, version or target',
@@ -342,28 +350,30 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
-                          onSubmitted: (value) => setState(
-                            () => _appliedQuery = value.trim().toLowerCase(),
-                          ),
+                          onSubmitted: (value) {
+                            setState(() => _appliedQuery = value.trim().toLowerCase());
+                            widget.onSearch?.call(value.trim());
+                          },
                         ),
                       ),
                       const SizedBox(width: 8),
                       OutlinedButton(
                         key: const ValueKey('discovery-runtime-search'),
-                        onPressed: hasModel && compatibility != null
-                            ? () => setState(
-                                  () => _appliedQuery = _searchController.text
-                                      .trim()
-                                      .toLowerCase(),
-                                )
+                        onPressed: hasModel && !widget.searchingDiscovery
+                            ? () {
+                                setState(() => _appliedQuery = _searchController.text.trim().toLowerCase());
+                                widget.onSearch?.call(_searchController.text.trim());
+                              }
                             : null,
-                        child: const Text('Search'),
+                        child: widget.searchingDiscovery
+                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Text('Search'),
                       ),
                     ],
                   ),
                   const SizedBox(height: 7),
                   const Text(
-                    'Search filters the compatibility candidates returned for this model. A global upstream runtime catalog search is not connected in this preview.',
+                    'Searches upstream runtime projects. Results are discovery records only; installation still requires a MYAGENT adapter and a trusted package.',
                     style: TextStyle(
                       color: MyAgentTokens.textMuted,
                       fontSize: 10,
@@ -393,7 +403,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                     const Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text(
-                        "Task could not be verified from this model's metadata. Runtime discovery is unavailable until reliable task metadata exists.",
+                        "Task is not identified. Runtime discovery remains available; model compatibility cannot be assessed until reliable task metadata exists.",
                         style: TextStyle(color: MyAgentTokens.warning, fontSize: 11),
                       ),
                     ),
