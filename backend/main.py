@@ -17,8 +17,8 @@ from agent.inference.runtime_activation_startup import (
 )
 from agent.inference.runtime_bootstrap import build_runtime_registry
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
-from agent.inference.runtime_extension_release import RuntimeExtensionReleaseConfig
 from agent.inference.runtime_extension_discovery import RuntimeExtensionDiscoveryService
+from agent.inference.runtime_extension_release import RuntimeExtensionReleaseConfig
 from agent.inference.runtime_extension_resolution import RuntimeSourceConnectorRegistry
 from agent.inference.runtime_inference_adapters import (
     GGUFManagedRuntimeInferenceAdapter,
