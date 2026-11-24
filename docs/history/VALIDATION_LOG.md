@@ -3091,3 +3091,5 @@ flutter analyze lib/screens/native_inference_screen.dart lib/screens/discovery_r
 From repository root: `git diff --check`.
 
 **Status:** SOURCE COMMITTED / VALIDATION PENDING. No runtime artifact download, signature verification, managed installation, activation, readiness or inference is claimed.
+
+**Native-only follow-up source changes:** removed `backend/agent/inference/runtime_source_install.py` and its test module; removed the corresponding Backend route, Desktop service method, screen confirmation flow and discovery-card action. The Runtime Discovery section now has no package-manager installation action. These follow-up changes are included in current source HEAD but are not locally validated yet.
