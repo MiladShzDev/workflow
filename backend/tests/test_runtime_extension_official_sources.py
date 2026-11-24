@@ -76,6 +76,18 @@ class OfficialLlamaCppConnectorTests(unittest.TestCase):
         parsed = [parse_runtime_extension_descriptor(item) for item in descriptors]
         self.assertEqual([target.accelerator for item in parsed for target in item.targets], ["metal"])
 
+    def test_explicit_cpu_asset_does_not_become_metal_target(self):
+        payload = release_payload()
+        payload["assets"][0]["name"] = "llama-macos-arm64-cpu.zip"
+        payload["assets"][0]["browser_download_url"] = (
+            "https://github.com/ggml-org/llama.cpp/releases/download/b9999/"
+            "llama-macos-arm64-cpu.zip"
+        )
+        connector = self._connector(payload)
+        descriptors = connector.discover("", 20)
+        parsed = [parse_runtime_extension_descriptor(item) for item in descriptors]
+        self.assertEqual([target.accelerator for item in parsed for target in item.targets], ["cpu"])
+
     def test_missing_upstream_digest_is_not_synthesized(self):
         connector = self._connector(release_payload(digest=None))
         self.assertEqual(connector.discover("", 20), ())
