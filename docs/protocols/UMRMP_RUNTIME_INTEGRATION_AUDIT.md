@@ -189,3 +189,17 @@ Hugging Face Hub and Ollama Library remain model catalogs, not general Runtime b
 **Validation:** Backend and Desktop local test/analyzer commands are pending. No runtime install, activation, readiness or inference is claimed.
 See docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md and ADR-109.
 
+## 2026-11-24 — T6 managed Runtime → adapter → inference Desktop handoff (SOURCE WIRED; LOCAL VALIDATION PENDING)
+
+Repository audit confirmed the Backend already contains the authoritative managed generation route `POST /api/v1/native-inference/models/generate-managed`, the app-composed `llama.cpp-cli` GGUF/text-generation adapter, and the activation controller's exact active-candidate/probe lifecycle. The Desktop service method existed but was not invoked by `NativeInferenceScreen`.
+
+This source batch adds a prompt/result panel that is rendered only when the current model compatibility response reports `model_ready=true`, the model is GGUF `text_generation`, and the active managed Runtime identity is present. The UI calls the existing managed-generation service with the canonical model identity and task. Backend remains authoritative and revalidates startup recovery, the exact active signed candidate, model compatibility and registered adapter before dispatch. No fallback to the bundled engine or external Ollama daemon is introduced. Prompt/output state is reset on model compatibility re-check.
+
+Files:
+- `desktop/lib/screens/managed_runtime_inference_section.dart` (new)
+- `desktop/test/managed_runtime_inference_section_test.dart` (new)
+- `desktop/lib/screens/native_inference_screen.dart`
+
+Source commits: panel `81f6e1226b13d0cd96a794e8f641381431250399`; widget tests `f58a353bb8888b1217cb00b19c5d7ccaa5edd832`; screen wiring `fc37edad56e3c62d3848f8a325c87988b1c61937`; stale-output reset `e6b419873da008457551258841871cb261d9724a`; prompt-button refresh `3934c899814d7e449f8de08a637816b101294d8b`.
+
+**Validation:** developer-local Backend/Flutter validation is pending. This source change does not provide signed trust/replay inputs, a genuine managed Runtime candidate, a real installed/active Runtime or model-backed inference evidence. T6 remains OPEN until focused local suites and an opt-in real signed-candidate/model smoke test pass. Only the existing `llama.cpp-cli` + GGUF + `text_generation` vertical is in scope; Safetensors inspection, Ollama daemon execution, image/audio/video tasks and additional Runtime adapters are not promoted by this batch.
