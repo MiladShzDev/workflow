@@ -3189,3 +3189,17 @@ Developer-local validation after pulling main reported:
 - git diff --check: completed without errors.
 
 This closes the previously reported focused Backend test/lint/compile failures for this T6 batch. Desktop validation remains pending. Operational acceptance remains OPEN pending genuine signed development candidate, actual UMRP installation, activation and signed probes, backend restart/startup recovery, and inference output from a real model artifact through the managed adapter.
+
+
+## 2026-11-24 — T6 Desktop focused validation PASS
+
+Developer-reported local macOS validation after `git pull --ff-only origin main`, which fast-forwarded the working tree from `5858741b5` to validated source HEAD `191ebc2d66988406fb8856993200982fbb8ad9fb`:
+
+- `flutter test test/managed_runtime_inference_section_test.dart test/native_inference_service_test.dart` — **PASS, 118 tests** (`00:01 +118: All tests passed!`).
+- Targeted `flutter analyze` on the five scoped source/test files — completed successfully with **79 info-level lint findings and no warning/error diagnostics**. Informational findings are non-blocking; no broad lint cleanup is included in this batch.
+- Repository-root `git diff --check` — completed with no diagnostics (**PASS**).
+- Dart formatting was explicitly not run and is not an acceptance gate for T6.
+
+Combined with the developer-reported T6 Backend focused validation already recorded above (132 pytest tests + 42 subtests passed, Ruff clean, compileall and diff-check without diagnostics), **the focused T6 Backend and Desktop validation slices are PASS**.
+
+**Evidence boundary:** this is focused local validation only. T6 remains **OPEN / NOT OPERATIONALLY ACCEPTED** until a genuine signed Development Candidate and provisioned replay checkpoint are available and the actual UMRP install, activation, signed probes, Backend restart/startup recovery, real model artifact execution through the managed adapter, and non-mocked inference output are demonstrated. No bundled-runtime/Ollama fallback is implied.
