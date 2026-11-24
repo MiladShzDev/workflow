@@ -1856,3 +1856,7 @@ Developer-local focused validation now passes: Backend Ruff and 19 tests; Deskto
 Added a model-specific managed inference panel to NativeInferenceScreen. It is exposed only for an active, compatibility-ready managed GGUF text-generation model and calls the existing authenticated managed inference service. Backend retains exact active-candidate and adapter checks. Added widget tests for prompt dispatch, busy-state and response/error rendering. Local Backend/Flutter validation and real signed-candidate/model smoke remain pending. See `docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md`.
 
 T6 follow-up: the Desktop inference panel now additionally requires explicit `readiness=ready` and `inference_adapter_available=true` alongside `model_ready=true`, GGUF and `text_generation`. Source commit: `785d9f240c5ab843ca6ff8ffdeefcd23469192aa`.
+
+## 2026-11-24 — T6 Backend validation follow-up
+
+The developer-reported T6 Backend run exposed a missing local Wasmtime wheel at application import, a brittle finite request-state mock in the Ollama image cancellation regression, and one Ruff import-order error. Source follow-ups defer the Wasmtime sandbox import until Extension host creation, make the cancellation fixture stable across lifecycle reads, and sort imports. Commits: b0ca87c629517ad3aeb953612650d997307e2079, 37768ab254c621afad500b5a08e21dc933e1a5b8, 08cae0ae49e57b6d67a505e48f35ca760bd5791f. Local revalidation is pending; T6 remains OPEN.
