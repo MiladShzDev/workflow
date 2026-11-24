@@ -823,6 +823,10 @@ async def inspect_managed_model_runtime_compatibility(
         if payload.task is not None and payload.task != source_task:
             raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_SOURCE_MISMATCH"})
         selected_task = source_task
+    elif payload.source_kind == "hugging_face":
+        # Hub metadata is the canonical task source. A caller assertion cannot
+        # turn an unknown source task into an inspected compatibility claim.
+        selected_task = None
     else:
         selected_task = payload.task
     if selected_task is None:
