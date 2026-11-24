@@ -660,6 +660,9 @@ class ModelRuntimeCompatibilityPayload(BaseModel):
 
     model_id: StrictStr
     task: StrictStr | None = None
+    source_kind: StrictStr | None = None
+    revision: StrictStr | None = None
+    artifact_id: StrictStr | None = None
 
 
 @router.post(
@@ -675,28 +678,125 @@ async def inspect_managed_model_runtime_compatibility(
         raise HTTPException(status_code=422, detail={"code": "MODEL_ID_INVALID"})
     if payload.task is not None and not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", payload.task):
         raise HTTPException(status_code=422, detail={"code": "MODEL_TASK_INVALID"})
-    inventory = await list_managed_gguf_models()
-    models = inventory.get("models") if isinstance(inventory, dict) else None
-    selected = next(
-        (
-            item for item in models
-            if isinstance(item, dict) and item.get("model_id") == payload.model_id
-        ),
-        None,
-    ) if isinstance(models, list) else None
+    if payload.source_kind is not None:
+        if payload.source_kind not in {"hugging_face", "ollama", "local_file"}:
+            raise HTTPException(status_code=422, detail={"code": "MODEL_SOURCE_KIND_INVALID"})
+        if payload.revision is not None and (
+            payload.revision.strip() != payload.revision
+            or not re.fullmatch(r"[A-Za-z0-9:_-]{1,71}", payload.revision)
+        ):
+            raise HTTPException(status_code=422, detail={"code": "MODEL_REVISION_INVALID"})
+        if payload.artifact_id is not None and (
+            payload.artifact_id.strip() != payload.artifact_id
+            or payload.artifact_id.startswith("/")
+            or "\\" in payload.artifact_id
+            or any(part in {"", ".", ".."} for part in payload.artifact_id.split("/"))
+        ):
+            raise HTTPException(status_code=422, detail={"code": "MODEL_ARTIFACT_ID_INVALID"})
+        if payload.source_kind == "hugging_face" and payload.revision is None:
+            raise HTTPException(status_code=422, detail={"code": "MODEL_REVISION_REQUIRED"})
+        if payload.source_kind == "local_file" and (
+            payload.revision is not None or payload.artifact_id is not None
+        ):
+            raise HTTPException(status_code=422, detail={"code": "LOCAL_FILE_SOURCE_IDENTITY_INVALID"})
+
+        inventory = await list_unified_model_inventory()
+        inventory_models = inventory.get("models") if isinstance(inventory, dict) else None
+        matches = []
+        if isinstance(inventory_models, list):
+            for item in inventory_models:
+                if not isinstance(item, dict):
+                    continue
+                source = item.get("source")
+                if not isinstance(source, dict):
+                    continue
+                if (
+                    source.get("kind") == payload.source_kind
+                    and source.get("model_id") == payload.model_id
+                    and source.get("revision") == payload.revision
+                    and source.get("artifact_id") == payload.artifact_id
+                ):
+                    matches.append(item)
+        if not matches:
+            raise HTTPException(status_code=404, detail={"code": "MODEL_SOURCE_REFERENCE_STALE_OR_NOT_FOUND"})
+        if len(matches) != 1:
+            raise HTTPException(status_code=409, detail={"code": "MODEL_SOURCE_REFERENCE_AMBIGUOUS"})
+
+        inventory_item = matches[0]
+        source = inventory_item.get("source")
+        storage = inventory_item.get("storage")
+        storage = storage if isinstance(storage, dict) else {}
+        artifact = storage.get("artifact")
+        artifact = artifact if isinstance(artifact, dict) else {}
+        model = inventory_item.get("model")
+        model = model if isinstance(model, dict) else {}
+        metadata = inventory_item.get("metadata")
+        metadata = metadata if isinstance(metadata, dict) else {}
+        model_metadata = metadata.get("model")
+        model_metadata = model_metadata if isinstance(model_metadata, dict) else {}
+        selected = {
+            "model_id": payload.model_id,
+            "path": artifact.get("path"),
+            "format": model.get("format", "unknown"),
+            "architecture": model.get("architecture"),
+            "task": model.get("task"),
+            "model_metadata": model_metadata,
+            "source": source,
+            "storage_kind": storage.get("kind"),
+        }
+        if payload.source_kind == "ollama":
+            return {
+                "model_id": payload.model_id,
+                "source_identity": {
+                    "source_kind": payload.source_kind,
+                    "revision": payload.revision,
+                    "artifact_id": payload.artifact_id,
+                },
+                "model": {
+                    "format": selected.get("format", "unknown"),
+                    "architecture": None,
+                    "task": selected.get("task"),
+                    "reason_code": "OLLAMA_MODEL_METADATA_NOT_INSPECTABLE",
+                    "requirements_complete": False,
+                },
+                "compatibility": "unknown",
+                "recommendation_status": "unknown",
+                "reason_code": "OLLAMA_EXTERNAL_RUNTIME_NOT_MANAGED",
+                "candidates": [],
+                "installable": False,
+                "inference_adapter_available": False,
+                "model_ready": False,
+                "readiness": "unknown",
+            }
+    else:
+        inventory = await list_managed_gguf_models()
+        models = inventory.get("models") if isinstance(inventory, dict) else None
+        selected = next(
+            (
+                item for item in models
+                if isinstance(item, dict) and item.get("model_id") == payload.model_id
+            ),
+            None,
+        ) if isinstance(models, list) else None
     if selected is None:
         raise HTTPException(status_code=404, detail={"code": "MANAGED_MODEL_NOT_FOUND"})
     if not isinstance(selected.get("path"), str):
         return {
             "model_id": payload.model_id,
+            "source_identity": {
+                "source_kind": payload.source_kind,
+                "revision": payload.revision,
+                "artifact_id": payload.artifact_id,
+            } if payload.source_kind is not None else None,
             "model": {
                 "format": selected.get("format", "unknown"),
-                "architecture": None,
+                "architecture": selected.get("architecture"),
                 "task": selected.get("task"),
                 "reason_code": "MODEL_PRIMARY_ARTIFACT_UNRESOLVED",
                 "requirements_complete": False,
             },
             "compatibility": "requirements_incomplete",
+            "recommendation_status": "requirements_incomplete",
             "reason_code": "MODEL_PRIMARY_ARTIFACT_UNRESOLVED",
             "candidates": [],
             "installable": False,
@@ -724,14 +824,20 @@ async def inspect_managed_model_runtime_compatibility(
     if selected_task is None:
         return {
             "model_id": payload.model_id,
+            "source_identity": {
+                "source_kind": payload.source_kind,
+                "revision": payload.revision,
+                "artifact_id": payload.artifact_id,
+            } if payload.source_kind is not None else None,
             "model": {
                 "format": selected.get("format", "unknown"),
-                "architecture": None,
+                "architecture": selected.get("architecture"),
                 "task": None,
                 "reason_code": "MODEL_TASK_METADATA_UNAVAILABLE",
                 "requirements_complete": False,
             },
             "compatibility": "requirements_incomplete",
+            "recommendation_status": "requirements_incomplete",
             "reason_code": "MODEL_TASK_METADATA_UNAVAILABLE",
             "candidates": [],
             "installable": False,
@@ -865,6 +971,21 @@ async def inspect_managed_model_runtime_compatibility(
         result["readiness"] = "runtime_installation_or_activation_required"
     else:
         result["readiness"] = result.get("compatibility", "requirements_incomplete")
+    compatibility_status = result.get("compatibility")
+    recommendation_status = (
+        "compatible" if compatibility_status == "compatible"
+        else "incompatible" if compatibility_status == "no_compatible_runtime"
+        else "requirements_incomplete" if compatibility_status in {
+            "requirements_incomplete", "unsupported_model"
+        }
+        else "unknown"
+    )
+    result["recommendation_status"] = recommendation_status
+    result["source_identity"] = {
+        "source_kind": payload.source_kind,
+        "revision": payload.revision,
+        "artifact_id": payload.artifact_id,
+    } if payload.source_kind is not None else None
     return {"model_id": payload.model_id, **result}
 
 
