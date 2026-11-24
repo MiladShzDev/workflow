@@ -4715,3 +4715,10 @@ Developer-reported local validation for source baseline `425ade9e4e5aedf37f23aaf
 **Status:** Batch 1 source committed in d3c3a50453f6018303199516ceed312967269c05. Local validation pending. Descriptor signature verification, remote catalog, host resolver, sandbox and installation are not implemented by Batch 1.
 
 **Protocol and roadmap:** docs/protocols/RUNTIME_EXTENSION_CONTRACT.md; docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md; docs/roadmap/RUNTIME_EXTENSION_GAP_ANALYSIS.md.
+
+ 
+## ADR-111 implementation progress — Batch 3 source update (2026-11-24)
+
+The source foundation adds signed Extension Manifest v1 admission, Ed25519 verification under a dedicated extension trust domain, publisher/key binding, extension revocation checks, bounded WASM module digest validation, explicit capability grants and a fail-closed sandbox dispatch interface. It also adds a bounded OpenAI-compatible HTTP protocol adapter. Local validation is pending.
+
+The concrete WASM sandbox engine is not yet shipped. The dispatch interface alone is not a security sandbox; no extension module executes unless a trusted application-owned implementation enforces every declared isolation guarantee. Durable consent-backed grants and runtime registry/adapter integration remain open. ADR-111 remains in progress; Batch 3 is not accepted yet.

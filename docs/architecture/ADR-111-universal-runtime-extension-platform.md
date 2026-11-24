@@ -47,3 +47,21 @@ The Descriptor v1 contract parser and tests have developer-reported focused vali
 - **Batch 2:** Developer-reported focused validation PASS: 24/24 combined Descriptor v1 and resolution tests; targeted Ruff reported `All checks passed!`; targeted compileall completed without diagnostics.
 - The evidence is limited to focused parser/resolver unit, lint and compile checks. No production source, signature verification, sandbox, artifact, Manifest v2 installation, activation, readiness or inference E2E is claimed.
 - **Next:** Batch 3 signed sandboxed Extension Host and standard inference protocol host.
+
+ 
+## 2026-11-24 — Batch 3 implementation source update (LOCAL VALIDATION PENDING)
+
+Implemented source foundations:
+- Signed Extension Manifest v1 with strict bounded JSON parsing, duplicate-key rejection, ABI and capability validation.
+- Detached Ed25519 signature verification against the existing release-owned Runtime Manifest Trust Store, using a separate `runtime-extension-*` trust domain, explicit signing-key-to-publisher binding and extension-ID revocation policy.
+- Bounded raw WebAssembly package admission with exact module size/SHA-256 checks and an explicit capability-grant subset. Admission never imports or executes module code.
+- A fail-closed sandbox dispatch boundary. Execution is denied unless an application-owned sandbox declares the complete isolation profile (no filesystem/network/process/environment plus bounded memory/fuel). The repository does not yet ship a concrete WASM sandbox engine; test doubles validate gating only and are not isolation evidence.
+- A bounded OpenAI-compatible Chat Completions adapter with exact origin allowlisting, loopback-only cleartext HTTP, redirects and ambient proxy environment disabled, fixed request path, and prompt/token/timeout/response bounds.
+
+Files added:
+- `backend/agent/inference/runtime_extension_host.py`
+- `backend/agent/inference/runtime_openai_protocol.py`
+- `backend/tests/test_runtime_extension_host.py`
+- `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`
+
+**Still open before Batch 3 acceptance:** integrate a concrete maintained WASM runtime with enforceable fuel/memory/time limits and no WASI filesystem/network/process capabilities; persist consent-backed capability grants and extension revocations; connect extension identity and protocol dispatch to the runtime registry/adapter lifecycle; add real sandbox integration tests. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate. No local validation PASS is claimed.

@@ -1,6 +1,6 @@
 # Universal Runtime Extension & Management Platform
 
-**Status:** Batch 1 and Batch 2 source implemented; focused local validation PASS (developer-reported). This roadmap supersedes the assumption that the approved four engines form a fixed product catalog.
+**Status:** Batch 1 and Batch 2 focused validation PASS (developer-reported); Batch 3 source foundation committed, local validation pending, concrete WASM sandbox still open. This roadmap supersedes the assumption that the approved four engines form a fixed product catalog.
 
 ## Product objective
 
@@ -95,4 +95,22 @@ See docs/protocols/RUNTIME_EXTENSION_CONTRACT.md and docs/roadmap/RUNTIME_EXTENS
 
 - Batch 1 Descriptor v1 parser: focused local validation PASS (13/13 tests; targeted Ruff and compileall).
 - Batch 2 dynamic source registry and host/dependency planning: focused local validation PASS (combined 24/24 tests; targeted Ruff and compileall).
-- Batch 3 is the next implementation phase: signed Extension package verification, trust/revocation policy, capability grants and sandbox boundary, lifecycle management, and standard inference protocol host. It must not enable arbitrary shell execution or bypass the existing signed UMRMP v2 lifecycle.
+- Batch 3 source foundations are now committed: signed Extension manifest/package admission, publisher-bound Ed25519 trust, extension/key revocation checks, capability grant validation, a fail-closed sandbox dispatch contract, and a bounded OpenAI-compatible HTTP adapter. Local validation is pending. A concrete WASM sandbox engine, durable consent-backed grants, runtime registry dispatch integration and real sandbox tests remain required before Batch 3 acceptance.
+
+ 
+## 2026-11-24 — Batch 3 implementation source update (LOCAL VALIDATION PENDING)
+
+Implemented source foundations:
+- Signed Extension Manifest v1 with strict bounded JSON parsing, duplicate-key rejection, ABI and capability validation.
+- Detached Ed25519 signature verification against the existing release-owned Runtime Manifest Trust Store, using a separate `runtime-extension-*` trust domain, explicit signing-key-to-publisher binding and extension-ID revocation policy.
+- Bounded raw WebAssembly package admission with exact module size/SHA-256 checks and an explicit capability-grant subset. Admission never imports or executes module code.
+- A fail-closed sandbox dispatch boundary. Execution is denied unless an application-owned sandbox declares the complete isolation profile (no filesystem/network/process/environment plus bounded memory/fuel). The repository does not yet ship a concrete WASM sandbox engine; test doubles validate gating only and are not isolation evidence.
+- A bounded OpenAI-compatible Chat Completions adapter with exact origin allowlisting, loopback-only cleartext HTTP, redirects and ambient proxy environment disabled, fixed request path, and prompt/token/timeout/response bounds.
+
+Files added:
+- `backend/agent/inference/runtime_extension_host.py`
+- `backend/agent/inference/runtime_openai_protocol.py`
+- `backend/tests/test_runtime_extension_host.py`
+- `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`
+
+**Still open before Batch 3 acceptance:** integrate a concrete maintained WASM runtime with enforceable fuel/memory/time limits and no WASI filesystem/network/process capabilities; persist consent-backed capability grants and extension revocations; connect extension identity and protocol dispatch to the runtime registry/adapter lifecycle; add real sandbox integration tests. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate. No local validation PASS is claimed.

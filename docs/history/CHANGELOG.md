@@ -1491,3 +1491,12 @@ Approved Ollama (`ollama/ollama`), whisper.cpp (`ggml-org/whisper.cpp`), OpenVIN
 - Added a Runtime-ID-independent connector registry with bounded registration/query/results, HTTPS origin policy and explicit unverified discovery state.
 - Added host target/requirement evaluation and deterministic dependency-first planning, with required dependency failures/cycles failing closed and optional missing dependencies surfaced as warnings.
 - Batch 2 local validation is pending. No production network connectors, signature verification, signed Extension loading, artifact download, Manifest v2 integration, installation, activation, inference or Desktop integration are claimed.
+
+ 
+## 2026-11-24 — Runtime Extension Platform Batch 3 source foundation
+
+- Added signed Extension Manifest v1 admission, strict bounded parsing, publisher-bound Ed25519 verification, dedicated extension trust-domain enforcement, signing-key and extension-ID revocation checks, and bounded WebAssembly module digest validation.
+- Added explicit capability grant checks and a fail-closed sandbox dispatch boundary. No concrete WASM runtime is included; no extension execution or OS/WASM isolation acceptance is claimed.
+- Added a bounded OpenAI-compatible Chat Completions adapter with configured origin allowlisting, loopback-only HTTP, disabled redirects/ambient proxies and bounded request/response resources.
+- Added focused tests and `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`.
+- Local validation is pending. Durable consent-backed capability grants, a concrete sandbox runtime, runtime-registry dispatch integration and Batch 4 UMRMP mapping remain open.

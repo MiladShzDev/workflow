@@ -736,3 +736,12 @@ This is not a production network connector implementation and does not grant tru
 ## Runtime Extension Platform — Batch 2 validation update
 
 Batch 2 source and focused validation are complete. Developer-reported evidence: 24/24 combined focused unit tests PASS, targeted Ruff PASS, and targeted compileall completed without diagnostics. This does not validate production connectors, signatures, sandboxing, artifact acquisition, Manifest v2 installation, activation, readiness or inference. Batch 3 addresses the signed Extension Host and standard inference protocol host.
+
+ 
+## Runtime Extension Platform — Batch 3 source boundary (LOCAL VALIDATION PENDING)
+
+The Backend now contains a signed Extension package admission boundary and an OpenAI-compatible HTTP inference adapter. Extension manifests are strictly parsed and signature-checked against a dedicated release-owned extension trust domain with publisher-bound keys and extension revocation IDs. Raw WASM modules are admitted only after size, SHA-256 and format checks; declared capabilities are intersected with explicit grants.
+
+Admission does not execute code. The dispatch boundary requires an injected application-owned sandbox that attests the required no-filesystem/no-network/no-process/no-environment and bounded memory/fuel profile; without it, execution fails closed. No concrete WASM sandbox engine is included yet, so this is not a claim of operational sandboxed extension execution. Capability grants are not yet persisted or wired to the UMRMP consent workflow.
+
+The standard OpenAI-compatible adapter uses a fixed Chat Completions route, exact configured origin allowlists, loopback-only HTTP, no redirects/ambient proxies and bounded request/response resources. Extension-to-runtime registry dispatch and real sandbox integration remain open. See `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`.

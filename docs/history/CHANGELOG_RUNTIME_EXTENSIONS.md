@@ -25,3 +25,14 @@
 - Developer-reported local validation: targeted Ruff **PASS** (`All checks passed!`); combined focused unit suite **24/24 PASS**; targeted compileall completed without diagnostics.
 - The validation covers Descriptor v1 and Runtime resolution modules/tests only. It is not evidence of production source networking, signature verification, signed Extension loading, artifact download, Manifest v2 integration, managed installation, activation, readiness or end-to-end inference.
 - Batch 2 source and focused validation are complete. Proceed to Batch 3: signed sandboxed Extension Host and standard inference protocol host.
+
+ 
+## Batch 3 — Signed Extension admission and standard inference protocol source
+
+- Added strict bounded Extension Manifest v1 parsing with duplicate-key rejection, ABI/capability validation and immutable typed records.
+- Added publisher-bound Ed25519 verification using the existing release-owned trust-store format under a dedicated `runtime-extension-*` trust domain; active key revocation and explicit extension-ID revocation fail closed.
+- Added bounded raw WebAssembly module admission with exact size and SHA-256 verification. Signature/admission never executes code.
+- Added a fail-closed sandbox dispatch boundary requiring no filesystem/network/process/environment and bounded memory/fuel guarantees. No concrete WASM runtime is shipped in this slice; execution remains unavailable unless a reviewed sandbox implementation is injected.
+- Added an OpenAI-compatible Chat Completions adapter with exact origin allowlisting, loopback-only HTTP, disabled redirects/ambient proxies and bounded inputs, timeout and response.
+- Added focused unit tests and the protocol contract. Local Ruff, unittest and compileall validation are pending.
+- Remaining Batch 3 gates: concrete sandbox engine and real isolation tests, durable consent-backed grants/revocations, and runtime registry/adapter dispatch integration.
