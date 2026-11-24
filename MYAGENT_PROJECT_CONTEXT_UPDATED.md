@@ -2,7 +2,7 @@
 
 T3 source changes are committed on `main`: model compatibility requests now preserve exact Hugging Face/Ollama/local-file source identity and resolve it against Unified Model Inventory; managed artifacts are inspected through the approved-root bounded inspector; runtime profiles come only from the current verified signed Manifest v2 catalog and are matched against the measured host target. The API exposes `compatible`, `incompatible`, `unknown`, and `requirements_incomplete`. Ollama daemon-owned models remain `unknown` for UMRP managed-runtime recommendation. Adapter availability, installability, installation, activation and readiness remain separate. Desktop sends source identity and displays the recommendation outcome while keeping install review gated on an exact installable signed candidate.
 
-**T3 implementation source snapshot:** `main` at `1bf881ec3d3f5be0dc278b0fbd958171f21f85b6` before the documentation-only sync; this is not a validation PASS. The focused developer-local validation suite is recorded as pending in `docs/history/VALIDATION_LOG.md`.
+**T3 implementation source snapshot:** `main` at `ae455d57797b9e9f052ff8de774a7ef3ff74f310` before the documentation-only sync; this is not a validation PASS. The focused developer-local validation suite is recorded as pending in `docs/history/VALIDATION_LOG.md`.
 
 **Status:** implementation committed; developer-local Backend Ruff/unit/compileall and Desktop format/Flutter tests/analyzer/diff-check remain pending. No T3 validation PASS is claimed. See `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`, and `docs/history/VALIDATION_LOG.md`. T4 remains next after T3 local validation passes.
 
