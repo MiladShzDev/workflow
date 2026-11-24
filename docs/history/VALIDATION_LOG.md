@@ -10,7 +10,7 @@
 - `desktop/test/native_inference_service_test.dart`: add exact source forwarding, response drift and invalid selector regressions.
 - `docs/03_ARCHITECTURE_DECISIONS.md`: add ADR-117 for exact model-source/signed-candidate-bound consent and decision-time revalidation.
 
-**Latest source commits:** `e137cf96898b9f326f98bb6579b06ae49c57cb7c`, `489174d032e7d6efb8e1794ccab0f694ff069dd5`, `89f35cde475b29c7c0fc074b0959ddd032139440`, `e39972e7c497fd17874b8786639a63bd0fbcf32c`, `558770664bab249cbba09caa17f788b96982f427`, `5620a3726fad8bacada3547ad364c745caf9082d`.
+**Latest source commits:** `e137cf96898b9f326f98bb6579b06ae49c57cb7c`, `489174d032e7d6efb8e1794ccab0f694ff069dd5`, `89f35cde475b29c7c0fc074b0959ddd032139440`, `e39972e7c497fd17874b8786639a63bd0fbcf32c`, `558770664bab249cbba09caa17f788b96982f427`, `5620a3726fad8bacada3547ad364c745caf9082d`, `aad23fc4f4466d924ad672e0fa90ede2c33c7708`.
 
 **Existing trust boundary reused:** current signed Manifest v2 loader/replay checkpoint, deterministic target/dependency-closure resolver, candidate fingerprint, signed review metadata/probe policy, server-owned 15-minute review session, fresh decision revalidation and an additional approval-time recheck of the exact model source selector plus Manifest sequence/digest/runtime/version/target/fingerprint tuple, one-time durable consent, install-operation manager and `RuntimeManifestV2Installer`. No client path, URL, digest, target or package metadata is accepted.
 
