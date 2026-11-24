@@ -40,6 +40,7 @@ class ManagedRuntimeInferenceAdapterRegistry:
 
     def __init__(self) -> None:
         self._adapters: dict[str, ManagedRuntimeInferenceAdapter] = {}
+        self._protocol_dispatchers: dict[str, object] = {}
 
     def register(self, adapter: ManagedRuntimeInferenceAdapter) -> None:
         runtime_id = getattr(adapter, "runtime_id", None)
@@ -88,6 +89,41 @@ class ManagedRuntimeInferenceAdapterRegistry:
                 capabilities=adapter.runtime_capabilities,
             ))
         return tuple(sorted(descriptors, key=lambda item: item.runtime_id))
+
+    def register_protocol_dispatcher(self, protocol_id: str, dispatcher: object) -> None:
+        """Register a trusted application-composed dispatcher for a non-core protocol.
+
+        This is composition-only. Model metadata and Runtime descriptors cannot
+        inject dispatcher objects or executable behavior.
+        """
+        if (
+            not isinstance(protocol_id, str)
+            or not re.fullmatch(r"[a-z][a-z0-9._-]{0,63}", protocol_id)
+            or not callable(getattr(dispatcher, "dispatch", None))
+            or protocol_id in self._protocol_dispatchers
+        ):
+            raise ValueError("runtime_protocol_dispatcher_invalid_or_duplicate")
+        self._protocol_dispatchers[protocol_id] = dispatcher
+
+    @property
+    def protocol_ids(self) -> tuple[str, ...]:
+        return tuple(sorted(self._protocol_dispatchers))
+
+    async def dispatch_protocol(self, protocol_id: str, **kwargs: Any) -> bytes:
+        """Route a protocol call through its trusted dispatcher.
+
+        The dispatcher owns exact Runtime identity, active-state, consent,
+        revocation, signature and module-integrity checks.
+        """
+        if not isinstance(protocol_id, str):
+            raise ValueError("runtime_protocol_id_invalid")
+        dispatcher = self._protocol_dispatchers.get(protocol_id)
+        if dispatcher is None:
+            raise LookupError("runtime_protocol_dispatcher_not_registered")
+        result = await dispatcher.dispatch(**kwargs)
+        if not isinstance(result, bytes):
+            raise ValueError("runtime_protocol_dispatch_result_invalid")
+        return result
 
     def resolve(
         self,

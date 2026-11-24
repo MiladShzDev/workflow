@@ -1,0 +1,294 @@
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from agent.inference.runtime_extension_host import (
+    EXTENSION_ABI,
+    RuntimeExtensionHost,
+    RuntimeExtensionTrustPolicy,
+)
+from agent.inference.runtime_extension_runtime import (
+    RuntimeExtensionProtocolDispatcher,
+    RuntimeExtensionStateError,
+    RuntimeExtensionStateStore,
+)
+from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
+from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
+
+
+class _Sandbox:
+    isolation_guarantees = frozenset({
+        "no_filesystem", "no_network", "no_process", "no_environment",
+        "bounded_memory", "bounded_fuel", "no_wasi", "no_host_imports",
+    })
+
+    async def execute(self, *, module, input_payload, capabilities, policy):
+        self.received = (module, input_payload, capabilities)
+        return b"extension-result"
+
+
+class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        self.runtime_registry = ManagedRuntimeRegistry(self.root)
+        self.runtime_record = RuntimeRecord(
+            runtime_id="llama.cpp-cli",
+            version="1.2.3",
+            target=self.target,
+            package_sha256="a" * 64,
+            manifest_sequence=7,
+            manifest_sha256="b" * 64,
+            candidate_fingerprint="c" * 64,
+            package_directory="llama.cpp-cli/1.2.3",
+            entrypoint="bin/llama-cli",
+            installed_at="2026-11-20T10:30:00+00:00",
+            active=True,
+        )
+        self.runtime_registry.register(self.runtime_record)
+        self.state = RuntimeExtensionStateStore(self.root)
+        self.private_key = Ed25519PrivateKey.generate()
+        public_key = self.private_key.public_key().public_bytes(
+            encoding=serialization.Encoding.Raw,
+            format=serialization.PublicFormat.Raw,
+        )
+        encoded_key = base64.urlsafe_b64encode(public_key).decode().rstrip("=")
+        trust_store = RuntimeManifestTrustStore.from_mapping({
+            "schema_version": 1,
+            "trust_domain": "runtime-extension-test",
+            "keys": [{
+                "key_id": "publisher-key",
+                "algorithm": "Ed25519",
+                "public_key": encoded_key,
+            }],
+            "revoked_key_ids": [],
+        })
+        trust_policy = RuntimeExtensionTrustPolicy(
+            trust_store=trust_store,
+            publisher_by_key_id={"publisher-key": "acme"},
+        )
+        self.host = RuntimeExtensionHost(trust_policy=trust_policy, sandbox=_Sandbox())
+        self.module = b"\x00asm\x01\x00\x00\x00module"
+        self.manifest = {
+            "schema_version": 1,
+            "extension_id": "acme.protocol",
+            "version": "1.0.0",
+            "publisher_id": "acme",
+            "abi": EXTENSION_ABI,
+            "module_size_bytes": len(self.module),
+            "module_sha256": hashlib.sha256(self.module).hexdigest(),
+            "capabilities": ["inference.custom_protocol"],
+        }
+        self.payload = json.dumps(self.manifest, separators=(",", ":")).encode()
+        self.envelope = {
+            "algorithm": "Ed25519",
+            "key_id": "publisher-key",
+            "signature": base64.urlsafe_b64encode(
+                self.private_key.sign(self.payload)
+            ).decode().rstrip("="),
+        }
+        self.extension = self.host.admit(
+            manifest_payload=self.payload,
+            signature_envelope=self.envelope,
+            module=self.module,
+            granted_capabilities=frozenset({"inference.custom_protocol"}),
+        )
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def _grant(self):
+        self.state.record_consent(
+            self.extension,
+            consent_id="consent-001",
+            approved=True,
+            capabilities=frozenset({"inference.custom_protocol"}),
+        )
+
+    def _dispatcher(self, state=None):
+        return RuntimeExtensionProtocolDispatcher(
+            runtime_registry=self.runtime_registry,
+            state_store=state or self.state,
+            extension_host=self.host,
+        )
+
+    async def test_durable_consent_binds_exact_extension_digest_and_survives_restart(self):
+        self._grant()
+        reopened = RuntimeExtensionStateStore(self.root)
+        self.assertEqual(
+            reopened.granted_capabilities(
+                "acme.protocol", "1.0.0", "acme", hashlib.sha256(self.module).hexdigest()
+            ),
+            frozenset({"inference.custom_protocol"}),
+        )
+        self.assertEqual(
+            reopened.granted_capabilities(
+                "acme.protocol", "1.0.0", "acme", "d" * 64
+            ),
+            frozenset(),
+        )
+
+    async def test_capability_revocation_is_durable_and_cannot_be_regranted(self):
+        self._grant()
+        digest = hashlib.sha256(self.module).hexdigest()
+        self.state.revoke_capability(
+            "acme.protocol", "1.0.0", "acme", digest,
+            "inference.custom_protocol", reason="user withdrew permission",
+        )
+        reopened = RuntimeExtensionStateStore(self.root)
+        self.assertEqual(
+            reopened.granted_capabilities("acme.protocol", "1.0.0", "acme", digest),
+            frozenset(),
+        )
+        with self.assertRaisesRegex(RuntimeExtensionStateError, "extension_capability_revoked"):
+            reopened.record_consent(
+                self.extension,
+                consent_id="consent-after-revoke",
+                approved=True,
+                capabilities=frozenset({"inference.custom_protocol"}),
+            )
+
+    async def test_latest_declined_consent_removes_effective_grant(self):
+        self._grant()
+        self.state.record_consent(
+            self.extension,
+            consent_id="consent-002",
+            approved=False,
+            capabilities=frozenset(),
+        )
+        self.assertEqual(
+            self.state.granted_capabilities(
+                "acme.protocol", "1.0.0", "acme", hashlib.sha256(self.module).hexdigest()
+            ),
+            frozenset(),
+        )
+
+    async def test_protocol_dispatch_requires_active_runtime_and_persisted_consent(self):
+        dispatcher = self._dispatcher()
+        with self.assertRaisesRegex(
+            RuntimeExtensionStateError, "extension_protocol_consent_required"
+        ):
+            dispatcher.bind_verified_extension(
+                self.extension,
+                runtime_id="llama.cpp-cli",
+                runtime_version="1.2.3",
+                target=self.target,
+                protocol_id="extension",
+            )
+
+        self._grant()
+        dispatcher.bind_verified_extension(
+            self.extension,
+            runtime_id="llama.cpp-cli",
+            runtime_version="1.2.3",
+            target=self.target,
+            protocol_id="extension",
+        )
+        adapter_registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter_registry.register_protocol_dispatcher("extension", dispatcher)
+        result = await adapter_registry.dispatch_protocol(
+            "extension",
+            runtime_id="llama.cpp-cli",
+            target=self.target,
+            protocol_id="extension",
+            manifest_payload=self.payload,
+            signature_envelope=self.envelope,
+            module=self.module,
+            input_payload=b'{"prompt":"hello"}',
+        )
+        self.assertEqual(result, b"extension-result")
+
+    async def test_revocation_is_durable_and_blocks_existing_binding(self):
+        self._grant()
+        dispatcher = self._dispatcher()
+        dispatcher.bind_verified_extension(
+            self.extension,
+            runtime_id="llama.cpp-cli",
+            runtime_version="1.2.3",
+            target=self.target,
+            protocol_id="extension",
+        )
+        self.state.revoke_extension("acme.protocol", reason="publisher compromise")
+        reopened = RuntimeExtensionStateStore(self.root)
+        self.assertTrue(reopened.is_revoked("acme.protocol"))
+        with self.assertRaisesRegex(RuntimeExtensionStateError, "extension_revoked"):
+            await self._dispatcher(reopened).dispatch(
+                runtime_id="llama.cpp-cli",
+                target=self.target,
+                protocol_id="extension",
+                manifest_payload=self.payload,
+                signature_envelope=self.envelope,
+                module=self.module,
+                input_payload=b"request",
+            )
+
+    async def test_dispatch_rejects_manifest_identity_drift(self):
+        self._grant()
+        dispatcher = self._dispatcher()
+        dispatcher.bind_verified_extension(
+            self.extension,
+            runtime_id="llama.cpp-cli",
+            runtime_version="1.2.3",
+            target=self.target,
+            protocol_id="extension",
+        )
+        changed = dict(self.manifest, version="2.0.0")
+        changed_payload = json.dumps(changed, separators=(",", ":")).encode()
+        changed_envelope = {
+            "algorithm": "Ed25519",
+            "key_id": "publisher-key",
+            "signature": base64.urlsafe_b64encode(
+                self.private_key.sign(changed_payload)
+            ).decode().rstrip("="),
+        }
+        with self.assertRaisesRegex(RuntimeExtensionStateError, "extension_identity_mismatch"):
+            await dispatcher.dispatch(
+                runtime_id="llama.cpp-cli",
+                target=self.target,
+                protocol_id="extension",
+                manifest_payload=changed_payload,
+                signature_envelope=changed_envelope,
+                module=self.module,
+                input_payload=b"request",
+            )
+
+    async def test_inactive_runtime_cannot_dispatch_extension(self):
+        inactive = RuntimeRecord(
+            runtime_id="inactive.runtime",
+            version="1.0.0",
+            target=self.target,
+            package_sha256="d" * 64,
+            manifest_sequence=8,
+            manifest_sha256="e" * 64,
+            candidate_fingerprint="f" * 64,
+            package_directory="inactive.runtime/1.0.0",
+            entrypoint="bin/runtime",
+            installed_at="2026-11-20T10:30:00+00:00",
+            active=False,
+        )
+        self.runtime_registry.register(inactive)
+        with self.assertRaisesRegex(RuntimeExtensionStateError, "extension_runtime_not_active"):
+            await self._dispatcher().dispatch(
+                runtime_id="inactive.runtime",
+                target=self.target,
+                protocol_id="extension",
+                manifest_payload=self.payload,
+                signature_envelope=self.envelope,
+                module=self.module,
+                input_payload=b"request",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

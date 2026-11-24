@@ -66,5 +66,45 @@ class RuntimeInferenceAdapterRegistryTests(unittest.TestCase):
             registry.register(InvalidAdapter())
 
 
+class RuntimeProtocolDispatchRegistryTests(unittest.IsolatedAsyncioTestCase):
+    async def test_dispatches_only_through_explicitly_registered_protocol(self):
+        class Dispatcher:
+            async def dispatch(self, **kwargs):
+                self.received = kwargs
+                return b"ok"
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        dispatcher = Dispatcher()
+        registry.register_protocol_dispatcher("extension", dispatcher)
+        self.assertEqual(registry.protocol_ids, ("extension",))
+        self.assertEqual(
+            await registry.dispatch_protocol("extension", runtime_id="runtime.test"),
+            b"ok",
+        )
+        self.assertEqual(dispatcher.received, {"runtime_id": "runtime.test"})
+
+    async def test_rejects_unregistered_protocol_and_duplicate_dispatcher(self):
+        class Dispatcher:
+            async def dispatch(self, **kwargs):
+                return b"ok"
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        with self.assertRaisesRegex(LookupError, "runtime_protocol_dispatcher_not_registered"):
+            await registry.dispatch_protocol("extension")
+        registry.register_protocol_dispatcher("extension", Dispatcher())
+        with self.assertRaisesRegex(ValueError, "runtime_protocol_dispatcher_invalid_or_duplicate"):
+            registry.register_protocol_dispatcher("extension", Dispatcher())
+
+    async def test_rejects_non_bytes_protocol_result(self):
+        class Dispatcher:
+            async def dispatch(self, **kwargs):
+                return "not-bytes"
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        registry.register_protocol_dispatcher("extension", Dispatcher())
+        with self.assertRaisesRegex(ValueError, "runtime_protocol_dispatch_result_invalid"):
+            await registry.dispatch_protocol("extension")
+
+
 if __name__ == "__main__":
     unittest.main()
