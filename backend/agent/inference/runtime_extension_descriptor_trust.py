@@ -19,8 +19,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from agent.inference.runtime_extension_contract import (
     MAX_DESCRIPTOR_BYTES,
-    RuntimeExtensionDescriptor,
     RuntimeExtensionContractError,
+    RuntimeExtensionDescriptor,
     parse_runtime_extension_descriptor,
 )
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
