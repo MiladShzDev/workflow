@@ -1,5 +1,10 @@
 
 
+## 2026-11-23 — Universal Runtime Discovery Desktop focused validation PASS
+
+Developer-reported local validation on `88b83f02b3615fb0e0b69ffe679a5e985430b0e6`: the focused Flutter suites `test/native_inference_service_test.dart` and `test/discovery_runtime_section_test.dart` passed **108/108**. Targeted analysis of `native_inference_screen.dart`, `native_inference_service.dart` and `discovery_runtime_section.dart` reported **62 info-level diagnostics, with no warnings or errors**. The two prior widget-test failures were addressed by scrolling the install button into view before tapping and accounting for the intentional project-name/vendor duplicate label. Dart formatting is not a gate. This PASS is limited to the reported focused Desktop checks; signed Runtime acquisition, installation, activation, model readiness and end-to-end inference remain unaccepted/open.
+
+
 ### Universal Runtime Discovery Ruff whitespace correction (2026-11-24)
 
 Developer-provided Ruff `--select I --diff` output identified the remaining I001 cause precisely: one excess blank line after the third-party `httpx` import. The source now removes only that blank line. Focused tests previously passed 10/10; Ruff recheck after this correction is pending.

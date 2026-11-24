@@ -1,3 +1,10 @@
+## 2026-11-23 — Universal Runtime Discovery Desktop focused validation
+
+- Developer-reported focused Flutter tests passed **108/108** across the native inference service and Runtime Discovery widget suites.
+- Targeted Flutter analysis reported **62 info-level diagnostics and zero warning/error diagnostics**; no analyzer errors remain in the three inspected files.
+- The widget-test viewport and duplicate Ollama project/vendor label expectations were corrected in commit `88b83f02b3615fb0e0b69ffe679a5e985430b0e6`.
+- This is focused Desktop validation only; universal runtime installation and full managed inference acceptance remain open.
+
 
 
 ### Universal Runtime Discovery Ruff whitespace correction (2026-11-24)

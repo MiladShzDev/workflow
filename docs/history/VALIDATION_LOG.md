@@ -1,3 +1,13 @@
+## 2026-11-23 — Universal Runtime Discovery Desktop focused validation PASS
+
+Developer-reported local validation on commit `88b83f02b3615fb0e0b69ffe679a5e985430b0e6`:
+- Command: `flutter test test/native_inference_service_test.dart test/discovery_runtime_section_test.dart` — **108 tests passed; no failures**.
+- Command: `flutter analyze lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart lib/screens/discovery_runtime_section.dart` — **62 info-level diagnostics; no warning or error diagnostics**.
+- The preceding 106-pass/2-fail run was corrected by making the widget test scroll the install button into view and by asserting the two intentional Ollama project/vendor labels.
+- Dart formatting is not a gate for this batch.
+
+Status: **Focused Desktop Runtime Discovery validation PASS** for the commands and files above. This is not full-app validation and does not establish signed Runtime installation, activation, model readiness, or end-to-end inference acceptance; those gates remain OPEN.
+
 ## 2026-11-24 — Universal Runtime Discovery Desktop widget-test corrections (REVALIDATION PENDING)
 
 Developer-reported local validation on commit `f06ec469616bc3177c90f1e7ef410cb1b4b3aaec`:
