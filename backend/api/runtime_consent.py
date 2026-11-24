@@ -373,6 +373,12 @@ async def review_signed_runtime_extension_candidate(
             runtime_id=root_descriptor.descriptor.runtime_id,
             version=root_descriptor.descriptor.version,
         )
+        planned_identities = {
+            (item.descriptor.runtime_id, item.descriptor.version)
+            for item in plan.runtimes
+        }
+        if planned_identities != identities:
+            raise RuntimePlanError("runtime_extension_descriptor_set_unreferenced")
         if not plan.installable:
             raise RuntimePlanError("runtime_extension_plan_not_installable")
         review = await asyncio.to_thread(
