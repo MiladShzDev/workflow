@@ -5,7 +5,7 @@
 - Reapplied source-aware Runtime Discovery parameters and validation: required source kind; optional revision (maximum 71 characters), artifact ID and canonical task; exact response identity checks.
 - Restored the Runtime Extension consent service API used by the current Desktop screen and tests.
 - Added regressions for canonical task forwarding and rejection of a response with a different source kind.
-- Commits: `d69438cb4a16edd9b8ab4dc14bc7f1254b008646`, `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab`.
+- Commits: `d69438cb4a16edd9b8ab4dc14bc7f1254b008646`, `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab`; formatting follow-up: `bce28a91013a25ef9735a73c720e33048abce0bd`.
 - Flutter tests, analyzer, formatting and `git diff --check` have not yet been run locally; no PASS is claimed.
 
 ## 2026-11-24 — Unified Hugging Face and Ollama Model Inventory (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
