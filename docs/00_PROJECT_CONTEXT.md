@@ -7277,3 +7277,7 @@ Source is committed on `main`; focused local Ruff, unittest and compileall remai
 ## 2026-11-24 — Runtime Extension active Runtime protocol API (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Backend now exposes explicit authenticated binding and dispatch routes for consented signed Runtime Extensions. Binding is limited to the exact active managed Runtime; invocation re-admits the signed package and durable grants and uses the existing app-owned protocol dispatcher, which rechecks active identity, binding, revocation, publisher signature and module digest before Wasmtime execution. Package bytes are re-supplied per request and not persisted. The standard managed GGUF generation path is unchanged. Developer-local validation is confirmed: Ruff clean, 62 focused tests passed, compileall and `git diff --check` clean (2026-11-24). Real signed package/active Runtime smoke testing and production trust provisioning remain open.
+
+## 2026-11-24 — Unified Model Inventory T1 accepted
+
+T1 of the Local AI Setup model-to-runtime integration sequence is accepted for the source-aware Hugging Face/Ollama inventory contract and read-only aggregate inventory API. Developer-local validation on the corrected `main` source passed: targeted Ruff, 89/89 focused/regression Backend tests, targeted compileall and `git diff --check`. Exact commands, pull base and evidence are recorded in `docs/history/VALIDATION_LOG.md`. This acceptance does not imply compatibility, runtime installability, Desktop handoff, activation/readiness or inference; those remain downstream tasks.
