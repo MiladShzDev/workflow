@@ -136,6 +136,13 @@ class RuntimeExtensionDiscoveryTests(unittest.TestCase):
         from main import app
 
         self.assertIn("/api/v1/runtime-extensions/discovery", app.openapi()["paths"])
+        self.assertEqual(
+            app.state.runtime_extension_source_connectors.discover(
+                query="no-matching-runtime",
+                source_kinds=("github_release",),
+            ),
+            (),
+        )
 
     def test_api_fails_closed_without_composed_discovery_service(self):
         app = FastAPI()
