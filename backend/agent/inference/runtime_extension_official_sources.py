@@ -128,6 +128,7 @@ class OfficialLlamaCppRuntimeExtensionConnector:
     """Adapt the exact embedded llama.cpp source to Runtime Extension Descriptor v1."""
 
     source_kind = "github_release"
+    connector_id = "ggml_org_llama_cpp"
     allowed_origins = ("https://github.com",)
 
     def __init__(self, *, client_factory=httpx.Client) -> None:
