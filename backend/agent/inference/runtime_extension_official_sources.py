@@ -106,7 +106,7 @@ def _safe_asset(
         or parsed.fragment
         or not parsed.path.startswith(expected_prefix)
         or "/" in name
-        or "\\\\" in name
+        or "\\" in name
         or unquote(parsed.path.rsplit("/", 1)[-1]) != name
     ):
         return None
