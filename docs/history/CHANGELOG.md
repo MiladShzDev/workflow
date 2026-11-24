@@ -1,3 +1,12 @@
+## 2026-11-24 — T2 Desktop validation follow-up
+
+- Developer-reported focused Desktop service tests passed **109/109** on the revision before the two follow-up fixes.
+- The formatter dry-run identified the service and service test as needing formatting; no files were rewritten because `--output=none` was specified.
+- Targeted analyzer exposed two errors: a stale reference to the child section's private search controller and use of the removed `FilePicker.platform` API.
+- Fixed the discovery refresh to use an empty query in commit `0acf2679c193b1bd8a99e1039bd39d928d4e16ee`.
+- Migrated Extension ZIP selection to `FilePicker.pickFile()` in commit `e3705aaa15834a65bdcdf71e841da37b223d88d6`.
+- Revalidation after these fixes and Backend T2 validation remain pending; the earlier 109-test result does not validate the follow-up commits.
+
 ## 2026-11-24 — Restore Desktop Native Inference service and reapply source-aware T2 client (LOCAL VALIDATION PENDING)
 
 - Identified healthy historical baseline `67fd1792452106a8abf9e1ab9c0177cb677a24f3`; the later service file had a truncated Extension consent method and repeated method blocks.
