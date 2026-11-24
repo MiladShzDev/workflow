@@ -3116,3 +3116,16 @@ From repository root: `git diff --check`.
 ## 2026-11-24 — Developer validation feedback and Ruff correction
 
 Developer-reported results at the preceding source revision: `python -m unittest tests.test_runtime_discovery tests.test_runtime_discovery_api` — PASS (19 tests); `python -m compileall -q agent/inference/runtime_discovery.py api/runtime_discovery.py tests/test_runtime_discovery.py` — PASS; Ruff — FAIL with one TRY004 diagnostic at `runtime_discovery.py:43` (invalid type raised `RuntimeError`). Corrected that branch to raise `TypeError` in commit `ddb8bd2087abab8ef81092ec7fc8c55ad6e9878a`. Post-fix Ruff and regression rerun are pending developer confirmation; no post-fix validation PASS is claimed.
+
+## 2026-11-24 — Native-only Runtime catalog Desktop validation feedback and assertion correction
+
+Developer-local macOS evidence after pulling `bc354fe8d`:
+
+- `flutter test test/native_inference_service_test.dart`: **PASS — 115 tests**.
+- `flutter test test/discovery_runtime_section_test.dart`: **FAIL — 1 of 9 tests**. The failing Extension discovery provenance test expected the misspelled UI phrase `signed UMRMP candidate binding`; the actual UI correctly renders `signed UMRP candidate binding`. This is a stale test assertion, not a missing UI trust explanation.
+- Targeted `flutter analyze`: **82 info-level diagnostics**; no warning/error diagnostics appeared in the supplied output. Process exit code was not captured, so this is not recorded as analyzer PASS.
+- Root `git diff --check`: **PASS**, no diagnostics.
+
+**Test-only correction committed:** `e7880b80d42a7a177e1e205154155674fefe2cfb` changes the stale assertion from `UMRMP` to the canonical `UMRP`. No production UI or trust/installability behavior changed.
+
+**Status:** Desktop focused validation remains **PENDING REVALIDATION**. Re-run both focused Flutter test files, targeted analyzer and root `git diff --check` after pulling the assertion correction. Do not claim the Discovery widget suite PASS until that rerun succeeds.
