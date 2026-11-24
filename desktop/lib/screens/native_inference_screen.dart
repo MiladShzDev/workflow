@@ -345,6 +345,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  Future<void> _searchRuntimeEngines(String query) async {
+    final modelId = _runtimeHandoffModelId;
+    if (modelId == null || modelId.trim().isEmpty || _searchingRuntimeDiscovery) {
+      return;
+    }
+    setState(() {
+      _searchingRuntimeDiscovery = true;
+      _runtimeDiscoveryError = null;
+    });
+    try {
+      final result = await NativeInferenceService.searchRuntimeEngines(
+        modelId: modelId,
+        query: query,
+      );
+      if (!mounted || _runtimeHandoffModelId != modelId) return;
+      setState(() {
+        _runtimeDiscoveryResults = List<Map<String, dynamic>>.from(result['results'] as List);
+        _runtimeDiscoveryModelContext = Map<String, dynamic>.from(result['model_context'] as Map);
+      });
+    } catch (exception) {
+      if (!mounted || _runtimeHandoffModelId != modelId) return;
+      setState(() => _runtimeDiscoveryError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _searchingRuntimeDiscovery = false);
+    }
+  }
   Future<void> _checkRuntimeCompatibility() async {
     final modelId = _runtimeHandoffModelId;
     final task = _runtimeHandoffTask;
