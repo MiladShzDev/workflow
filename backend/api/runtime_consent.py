@@ -247,6 +247,10 @@ async def review_runtime_candidates(
                     not isinstance(item, dict)
                     or item.get("installable") is not True
                     or item.get("inference_adapter_available") is not True
+                    or type(item.get("manifest_sequence")) is not int
+                    or item["manifest_sequence"] <= 0
+                    or not isinstance(item.get("manifest_sha256"), str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", item["manifest_sha256"])
                     or not isinstance(item.get("runtime_id"), str)
                     or not isinstance(item.get("version"), str)
                     or not isinstance(item.get("target"), list)
@@ -257,6 +261,8 @@ async def review_runtime_candidates(
                 ):
                     continue
                 compatible_identities.add((
+                    item["manifest_sequence"],
+                    item["manifest_sha256"],
                     item["runtime_id"],
                     item["version"],
                     tuple(item["target"]),
@@ -265,6 +271,8 @@ async def review_runtime_candidates(
             reviews = tuple(
                 review for review in reviews
                 if (
+                    review.identity.manifest_sequence,
+                    review.identity.manifest_sha256,
                     review.identity.runtime_id,
                     review.identity.version,
                     review.identity.target,
@@ -575,6 +583,8 @@ async def decide_runtime_candidate(
                     isinstance(item, dict)
                     and item.get("installable") is True
                     and item.get("inference_adapter_available") is True
+                    and item.get("manifest_sequence") == session.review.identity.manifest_sequence
+                    and item.get("manifest_sha256") == session.review.identity.manifest_sha256
                     and item.get("runtime_id") == session.review.identity.runtime_id
                     and item.get("version") == session.review.identity.version
                     and item.get("target") == list(session.review.identity.target)
