@@ -83,6 +83,46 @@ class RuntimeExtensionReleaseConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeExtensionReleaseConfigError, "revocation_id_duplicate"):
             RuntimeExtensionReleaseConfig.from_json(json.dumps(self.document))
 
+    def test_descriptor_publisher_map_is_optional_but_strict_when_configured(self):
+        config = RuntimeExtensionReleaseConfig.from_json(json.dumps(self.document))
+        with self.assertRaisesRegex(
+            RuntimeExtensionReleaseConfigError,
+            "extension_descriptor_publisher_map_required",
+        ):
+            config.create_descriptor_trust_policy()
+
+        self.document["descriptor_publisher_by_key_id"] = {"publisher-key": "acme"}
+        self.document["revoked_descriptor_ids"] = ["acme.runtime.v1"]
+        configured = RuntimeExtensionReleaseConfig.from_json(json.dumps(self.document))
+        policy = configured.create_descriptor_trust_policy()
+        self.assertEqual(configured.descriptor_publisher_by_key_id["publisher-key"], "acme")
+        self.assertTrue(policy)
+
+    def test_descriptor_publisher_map_rejects_unknown_keys_and_bad_publishers(self):
+        self.document["descriptor_publisher_by_key_id"] = {"unknown-key": "acme"}
+        with self.assertRaisesRegex(
+            RuntimeExtensionReleaseConfigError,
+            "extension_descriptor_publisher_map_invalid",
+        ):
+            RuntimeExtensionReleaseConfig.from_json(json.dumps(self.document))
+
+        self.document["descriptor_publisher_by_key_id"] = {"publisher-key": "Bad Publisher"}
+        with self.assertRaisesRegex(
+            RuntimeExtensionReleaseConfigError,
+            "extension_descriptor_publisher_map_invalid",
+        ):
+            RuntimeExtensionReleaseConfig.from_json(json.dumps(self.document))
+
+    def test_descriptor_revocation_ids_must_be_unique_and_valid(self):
+        self.document["revoked_descriptor_ids"] = [
+            "acme.runtime.v1", "acme.runtime.v1"
+        ]
+        with self.assertRaisesRegex(
+            RuntimeExtensionReleaseConfigError,
+            "extension_descriptor_revocation_id_duplicate",
+        ):
+            RuntimeExtensionReleaseConfig.from_json(json.dumps(self.document))
+
 
 if __name__ == "__main__":
     unittest.main()
