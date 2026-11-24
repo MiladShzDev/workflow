@@ -1637,3 +1637,5 @@ Corrected the remaining Ruff I001 by placing `collections.abc.Callable` before `
 ## 2026-11-24 — Official llama.cpp Runtime Extension connector (LOCAL VALIDATION PENDING)
 
 The default Runtime Extension source registry now includes a trusted-core connector for the pinned official llama.cpp GitHub Releases source. It emits unverified Descriptor v1 records only for supported archive assets with an upstream-reported SHA-256, with bounded metadata handling, redirect/proxy restrictions, release/asset URL validation and explicit backend target markers. Focused tests cover parsing, missing digest behavior, query filtering, redirects, duplicate JSON keys and CPU/Metal classification. Ruff, focused tests and compileall must be run locally; no PASS is claimed yet.
+
+The connector registry now supports multiple trusted-core connectors per `source_kind`, keyed by stable `connector_id`, with one aggregate result cap per source kind. Regression coverage verifies that two GitHub Release connectors can be selected together without changing the Descriptor v1 trust boundary.
