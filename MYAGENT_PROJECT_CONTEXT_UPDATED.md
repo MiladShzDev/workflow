@@ -1,3 +1,19 @@
+## 2026-11-24 — Repair Desktop Native Inference service for Local AI Setup T2 (SOURCE COMMITTED; DESKTOP VALIDATION PENDING)
+
+The historical healthy Desktop service baseline was identified at commit `67fd1792452106a8abf9e1ab9c0177cb677a24f3` (3,691 lines; unique method declarations). The later Runtime Extension consent insertion left a truncated regular expression and repeated service method blocks; the pre-repair `main` file contained 6,649 lines and duplicate declarations.
+
+Restored the service from the healthy historical baseline, then reapplied only the source-aware Runtime Discovery client contract: required `source_kind`, optional exact `revision` (up to 71 characters for Ollama SHA-256), `artifact_id` and canonical `task`, plus response identity checks. Reconstructed the Runtime Extension consent service methods required by the existing Desktop consent screen and regression suite, without retaining duplicated service tails.
+
+Commits:
+- `d69438cb4a16edd9b8ab4dc14bc7f1254b008646` — restore healthy Native Inference service and reapply source-aware T2 client.
+- `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab` — add task-forwarding and source-kind response-mismatch Desktop regressions.
+
+Static repository review confirms one declaration per service method, all NativeInferenceService references in the two affected screens and focused test file resolve, and the test file contains seven source-aware Runtime Discovery cases plus six Runtime Extension consent cases. These are source inspections, not executed Flutter validation.
+
+**Status:** T2 remains OPEN. Developer-local Flutter test, analyzer, formatter and diff checks are required before acceptance. T3 must not start until those checks pass.
+
+---
+
 ## 2026-11-24 — PRIORITY BATCH REGISTERED: Local AI Setup — Model-to-Runtime Integration Audit & Completion
 
 **Priority:** Current Local AI Setup integration priority. Track: [GitHub issue #339](https://github.com/MiladShzDev/workflow/issues/339).
