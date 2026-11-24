@@ -7,6 +7,8 @@ import json
 import stat
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 import zipfile
 from pathlib import Path
 
@@ -21,6 +23,7 @@ from agent.inference.runtime_extension_host import (
     RuntimeExtensionTrustPolicy,
 )
 from agent.inference.runtime_extension_runtime import RuntimeExtensionStateStore
+from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
 from api.local_client_auth import require_local_desktop_client
 from api.runtime_extensions import router
@@ -332,6 +335,147 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
             "/api/v1/runtime-extensions/consent/review",
             content=buffer.getvalue(),
             headers={"content-type": "application/vnd.myagent.runtime-extension+zip"},
+        )
+        self.assertEqual(response.status_code, 422)
+
+    def _approve_protocol_consent(self):
+        review = self._review().json()
+        response = self.client.post(
+            "/api/v1/runtime-extensions/consent/decisions",
+            json={
+                "review_id": review["review_id"],
+                "action": "approve",
+                "capabilities": ["inference.custom_protocol"],
+                "acknowledged_identity": True,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def _configure_active_runtime_dispatch(self, *, dispatch_result=b"wasm-output"):
+        target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        runtime = SimpleNamespace(
+            runtime_id="llama.cpp-cli",
+            version="1.2.3",
+            target=target,
+        )
+        self.app.state.runtime_activation_recovery_status = "active"
+        self.app.state.runtime_activation_controller = SimpleNamespace(
+            active_runtime=lambda: (runtime, self.root),
+        )
+
+        class Dispatcher:
+            def __init__(self):
+                self.binding = None
+
+            def bind_verified_extension(self, extension, **kwargs):
+                self.binding = (extension, kwargs)
+                return SimpleNamespace(
+                    runtime_id=kwargs["runtime_id"],
+                    runtime_version=kwargs["runtime_version"],
+                    target=kwargs["target"],
+                    extension_id=extension.manifest.extension_id,
+                    extension_version=extension.manifest.version,
+                    publisher_id=extension.manifest.publisher_id,
+                    module_sha256=extension.manifest.module_sha256,
+                    protocol_id=kwargs["protocol_id"],
+                )
+
+        dispatcher = Dispatcher()
+        adapters = SimpleNamespace(
+            protocol_ids=("extension",),
+            dispatch_protocol=AsyncMock(return_value=dispatch_result),
+        )
+        self.app.state.runtime_extension_protocol_dispatcher = dispatcher
+        self.app.state.managed_runtime_inference_adapters = adapters
+        return runtime, dispatcher, adapters
+
+    def test_explicit_binding_requires_consent_and_uses_only_active_runtime(self):
+        runtime, dispatcher, _adapters = self._configure_active_runtime_dispatch()
+        response = self.client.post(
+            "/api/v1/runtime-extensions/bindings",
+            json={
+                "protocol_id": "openai.chat.completions",
+                "package_base64": base64.b64encode(self._archive()).decode("ascii"),
+            },
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "EXTENSION_PROTOCOL_CONSENT_REQUIRED",
+        )
+        self.assertIsNone(dispatcher.binding)
+
+        self._approve_protocol_consent()
+        response = self.client.post(
+            "/api/v1/runtime-extensions/bindings",
+            json={
+                "protocol_id": "openai.chat.completions",
+                "package_base64": base64.b64encode(self._archive()).decode("ascii"),
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["bound"])
+        self.assertEqual(response.json()["runtime_id"], runtime.runtime_id)
+        self.assertEqual(response.json()["protocol_id"], "openai.chat.completions")
+        self.assertEqual(dispatcher.binding[1]["runtime_version"], runtime.version)
+
+    def test_protocol_dispatch_routes_only_through_registered_extension_dispatcher(self):
+        runtime, _dispatcher, adapters = self._configure_active_runtime_dispatch()
+        self._approve_protocol_consent()
+        package = base64.b64encode(self._archive()).decode("ascii")
+        input_payload = base64.b64encode(b'{"prompt":"hello"}').decode("ascii")
+        response = self.client.post(
+            "/api/v1/runtime-extensions/dispatch",
+            json={
+                "protocol_id": "openai.chat.completions",
+                "package_base64": package,
+                "input_base64": input_payload,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "completed")
+        self.assertEqual(body["runtime_id"], runtime.runtime_id)
+        self.assertEqual(body["output_base64"], base64.b64encode(b"wasm-output").decode("ascii"))
+        adapters.dispatch_protocol.assert_awaited_once()
+        args = adapters.dispatch_protocol.await_args.kwargs
+        self.assertEqual(args["runtime_id"], runtime.runtime_id)
+        self.assertEqual(args["protocol_id"], "openai.chat.completions")
+        self.assertEqual(args["input_payload"], b'{"prompt":"hello"}')
+
+    def test_protocol_dispatch_rejects_missing_consent_before_dispatch(self):
+        _runtime, _dispatcher, adapters = self._configure_active_runtime_dispatch()
+        response = self.client.post(
+            "/api/v1/runtime-extensions/dispatch",
+            json={
+                "protocol_id": "openai.chat.completions",
+                "package_base64": base64.b64encode(self._archive()).decode("ascii"),
+                "input_base64": base64.b64encode(b"request").decode("ascii"),
+            },
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "EXTENSION_PROTOCOL_CONSENT_REQUIRED",
+        )
+        adapters.dispatch_protocol.assert_not_awaited()
+
+    def test_dispatch_rejects_unknown_fields_and_invalid_protocol_id(self):
+        self._approve_protocol_consent()
+        self._configure_active_runtime_dispatch()
+        base = {
+            "protocol_id": "OpenAI/invalid",
+            "package_base64": base64.b64encode(self._archive()).decode("ascii"),
+            "input_base64": base64.b64encode(b"request").decode("ascii"),
+        }
+        response = self.client.post(
+            "/api/v1/runtime-extensions/dispatch",
+            json={**base, "runtime_id": "caller-selected"},
+        )
+        self.assertEqual(response.status_code, 422)
+        response = self.client.post(
+            "/api/v1/runtime-extensions/dispatch",
+            json=base,
         )
         self.assertEqual(response.status_code, 422)
 
