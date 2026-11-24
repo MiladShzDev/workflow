@@ -1,3 +1,13 @@
+## 2026-11-24 — Unified Hugging Face and Ollama Model Inventory (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a typed, source-aware inventory contract separating provider identity, storage ownership, model metadata, inspection state and lifecycle facts.
+- Added stable Hugging Face repository/revision/artifact identities and Ollama name/tag identities, optionally bound to syntactically valid provider-reported SHA-256 digests.
+- Added authenticated-surface-compatible read-only `GET /api/v1/native-inference/models/inventory` aggregation of managed models and local Ollama daemon models; Ollama unavailability no longer hides managed inventory.
+- Preserved legacy `/models` and `/ollama/models` endpoints. No task or architecture is inferred from Ollama family/name metadata; no inference/readiness is enabled.
+- Added contract and API regression tests plus `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`.
+- Existing compatibility and Desktop consumers remain unchanged and are scheduled for T2/T3.
+- Developer-local Ruff, focused unittest, compileall and `git diff --check` are pending; no validation PASS is claimed.
+
 ## 2026-11-24 — Connect Host Collector to Runtime Extension Discovery and Resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `RuntimeExtensionDiscoveryService` to collect measured local host facts through the existing `SystemProfiler`, map them into `HostCapabilityInventory`, and evaluate discovered descriptor target/dependency/requirement plans.
