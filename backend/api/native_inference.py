@@ -19,7 +19,8 @@ from agent.inference.model_inventory import (
     build_unified_model_inventory,
 )
 from agent.inference.models import ModelFormat, ModelInspection
-from agent.inference.ollama_discovery import OllamaDiscoveryService
+from agent.inference.model_sources import ModelSourceValidationError
+from agent.inference.ollama_discovery import OllamaDiscoveryError, OllamaDiscoveryService
 from agent.inference.runtime import RuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
 from api.local_client_auth import require_local_desktop_client
@@ -101,17 +102,13 @@ async def native_inference_status(
         "trust_domain": None,
     }
     if callable(acquisition_status_method):
-        try:
-            candidate_status = acquisition_status_method()
-            if isinstance(candidate_status, dict) and type(candidate_status.get("enabled")) is bool:
-                acquisition_status = {
-                    "enabled": candidate_status["enabled"],
-                    "reason_code": candidate_status.get("reason_code"),
-                    "trust_domain": candidate_status.get("trust_domain"),
-                }
-        except Exception:
-            # Status is diagnostic only; acquisition APIs remain independently fail-closed.
-            pass
+        candidate_status = acquisition_status_method()
+        if isinstance(candidate_status, dict) and type(candidate_status.get("enabled")) is bool:
+            acquisition_status = {
+                "enabled": candidate_status["enabled"],
+                "reason_code": candidate_status.get("reason_code"),
+                "trust_domain": candidate_status.get("trust_domain"),
+            }
     acquisition_enabled = acquisition_status["enabled"] is True
     return {
         "runtime": {
@@ -1175,7 +1172,7 @@ async def list_unified_model_inventory():
     ollama_available = True
     try:
         ollama_models = await OllamaDiscoveryService().list_models()
-    except Exception:
+    except (OllamaDiscoveryError, ModelSourceValidationError):
         # An unavailable external daemon must not hide the managed Hugging Face
         # inventory. The provider state carries the failure without inventing rows.
         ollama_models = []
