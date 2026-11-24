@@ -998,3 +998,8 @@ Changed Desktop source/tests:
 - `test/discovery_runtime_section_test.dart`
 
 Focused local Flutter validation and targeted analyzer are pending.
+
+
+## T5 Desktop candidate-review service recovery
+
+The Desktop Native Inference service was reconstructed from the clean T4 baseline and the T5 source-scoped candidate-review method was reapplied in commit `ecff22273300576949a79b8ad6e0e88b2bcaeb25`. Candidate review forwards and verifies the exact source selector (source kind, model ID, revision and artifact ID); approval-time stale-selector checks remain in the screen and Backend review-session revalidation remains authoritative. Local formatter, focused Flutter tests, analyzer and root diff-check are pending; this source repair is not yet Desktop validation acceptance.
