@@ -16,7 +16,6 @@ from typing import Any
 
 import httpx
 
-
 _FORMULAE: dict[str, str] = {
     "homebrew:llama.cpp": "llama.cpp",
     "homebrew:ollama": "ollama",
