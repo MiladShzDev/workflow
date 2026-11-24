@@ -40,7 +40,7 @@ def _load_official_projects() -> tuple[dict[str, Any], ...]:
     seen: set[str] = set()
     for source in sources:
         if not isinstance(source, dict):
-            raise RuntimeError("runtime_discovery_catalog_invalid")
+            raise TypeError("runtime_discovery_catalog_invalid")
         repository = source.get("repository")
         if (
             not isinstance(repository, str)
