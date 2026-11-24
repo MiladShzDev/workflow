@@ -255,8 +255,16 @@ void main() {
     expect(find.text('Ollama'), findsNWidgets(2));
     expect(find.text('OFFICIAL SOURCE'), findsOneWidget);
     expect(find.text('UNVERIFIED SOURCE'), findsOneWidget);
-    expect(find.text('Install unavailable'), findsNWidgets(2));
+    expect(
+      find.textContaining('Discovery only. RUNTIME_RELEASE_ADAPTER_NOT_REGISTERED'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Discovery only. UPSTREAM_PUBLISHER_NOT_VERIFIED'),
+      findsOneWidget,
+    );
     expect(find.textContaining('gemma3'), findsOneWidget);
+    expect(find.textContaining('Homebrew'), findsNothing);
   });
 
   testWidgets('renders Extension discovery provenance without install authorization',
@@ -284,7 +292,14 @@ void main() {
     expect(find.text('EXTENSION DISCOVERY · UNVERIFIED'), findsOneWidget);
     expect(find.textContaining('Trust: unverified'), findsOneWidget);
     expect(find.textContaining('signed UMRMP candidate binding'), findsOneWidget);
-    expect(find.text('Install unavailable'), findsOneWidget);
+    expect(
+      find.text(
+        'Extension descriptor discovery only. Publisher trust and signed UMRP candidate binding are separate; this record cannot authorize installation.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('discovery-runtime-install-acme:engine')),
+        findsNothing);
   });
 
   testWidgets('does not enable install without a registered adapter',
