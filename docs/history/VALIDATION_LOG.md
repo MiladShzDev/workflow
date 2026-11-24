@@ -1,3 +1,20 @@
+## 2026-11-24 — T5 Desktop native-only discovery regression correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+Developer-reported local validation on the pre-correction Desktop source:
+- `flutter test test/native_inference_service_test.dart`: **PASS, 115 tests**.
+- `flutter test test/discovery_runtime_section_test.dart`: **FAIL, 2 widget assertions** (the upstream and Extension discovery cards expected the obsolete literal “Install unavailable”; the current cards render source-specific discovery-only explanations instead).
+- Targeted `flutter analyze`: **82 info-level findings**; the supplied output contains no warning/error diagnostics. The command exit code was not captured, so no analyzer PASS is claimed.
+
+Source correction committed on `main`:
+- `desktop/lib/screens/discovery_runtime_section.dart`: removed stale Homebrew/package-manager copy from discovery records and clarified that catalog metadata does not authorize installation; managed installation still requires a trusted signed UMRP v2 candidate and explicit consent.
+- `desktop/test/discovery_runtime_section_test.dart`: replaced obsolete “Install unavailable” assertions with the actual source-specific discovery-only reason/provenance text and an assertion that Extension discovery has no install action.
+
+Commits: UI `b05619909d0a3db58d67b91f8287868bf6f23296`; widget regression `9be3dbd3893f0862a81e8d59a320ae4ce5d99924`.
+
+**Required revalidation after pulling latest `main`:** rerun both focused Flutter test commands, the targeted analyzer command, and repository-root `git diff --check`. No post-correction local PASS is claimed. This correction does not add an installer or authorize installation; catalog discovery remains read-only.
+
+---
+
 ## 2026-11-24 — T5 source-aware exact signed Candidate binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** connect source-aware model compatibility to the exact current trust-verified UMRP v2 candidate review path.
