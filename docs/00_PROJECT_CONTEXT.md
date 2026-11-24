@@ -7143,3 +7143,10 @@ Files added:
 ## 2026-11-24 — Runtime Extension Host Batch 3 focused validation checkpoint
 
 Developer-reported local validation on corrective commit `5fb1bc04f8cbc4d77da3c8216c1f3c79838dde13`: targeted Ruff passed, `tests.test_runtime_extension_host` passed **18/18**, and targeted compileall for the two implementation modules completed without diagnostics. This closes the focused source lint/unit/compile gate only. Batch 3 remains OPEN: a concrete WASM sandbox and real isolation tests, durable consent-backed grants/revocations, and runtime-registry/protocol dispatch integration are still required. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate.
+
+
+## 2026-11-24 — Concrete Runtime Extension sandbox source update (LOCAL VALIDATION PENDING)
+
+Added a Wasmtime-backed sandbox adapter using pinned `wasmtime==51.0.0`. It links no host imports and configures no WASI, creates a fresh Store/Instance per invocation, enforces memory/table/instance limits, fuel and epoch-based interruption, and validates the Extension ABI v1 input/output memory ranges. Real-WASM integration tests cover signed-host dispatch, success, forbidden imports, ABI failures, output bounds and fuel exhaustion.
+
+This source implementation is not locally validated yet. The boundary is Wasmtime/WASM isolation, not a separate OS process; native runtime vulnerabilities remain in the Backend process threat model. Durable consent-backed grants/revocations, runtime-registry dispatch and Batch 4 Manifest v2 mapping remain open.

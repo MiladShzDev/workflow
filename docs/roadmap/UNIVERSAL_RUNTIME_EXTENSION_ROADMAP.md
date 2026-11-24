@@ -122,3 +122,12 @@ Files added:
 - This closes the focused source-validation gate only; **Batch 3 is not accepted**.
 - Remaining Batch 3 acceptance: integrate a concrete maintained WASM engine with enforceable memory/fuel/time limits and no filesystem/network/process/WASI capabilities; persist consent-backed capability grants and extension revocations; integrate extension identity and protocol dispatch with the runtime registry/adapter lifecycle; add real sandbox integration tests.
 - Batch 4 descriptor-to-signed-Manifest-v2 mapping and managed lifecycle remain not started by this validation checkpoint.
+
+
+## 2026-11-24 — Concrete Wasmtime sandbox implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a Wasmtime-backed sandbox adapter with zero imported host APIs/WASI, fresh Store/Instance per invocation, bounded memory/tables/instances, fuel accounting and epoch interruption.
+- Defined Extension ABI v1 (`memory`, `alloc(i32)->i32`, `invoke(i32,i32)->i64`) with host-side pointer, output-size and function-signature checks.
+- Added real-WASM integration tests for signed-host dispatch, successful execution, forbidden WASI import, invalid ABI, output bounds and fuel exhaustion.
+- Added the pinned `wasmtime==51.0.0` dependency.
+- Local Ruff, focused unit tests and compileall are pending. This source slice does not close durable consent/revocation, runtime-registry dispatch, separate OS-process isolation or Batch 4 Manifest v2 mapping.

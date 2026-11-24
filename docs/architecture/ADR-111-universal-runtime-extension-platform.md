@@ -65,3 +65,10 @@ Files added:
 - `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`
 
 **Still open before Batch 3 acceptance:** integrate a concrete maintained WASM runtime with enforceable fuel/memory/time limits and no WASI filesystem/network/process capabilities; persist consent-backed capability grants and extension revocations; connect extension identity and protocol dispatch to the runtime registry/adapter lifecycle; add real sandbox integration tests. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate. No local validation PASS is claimed.
+
+
+## Implementation decision — concrete WASM execution engine
+
+For the first concrete sandbox backend, use the Bytecode Alliance Wasmtime Python embedding with a pinned dependency. The core instantiates each extension in a fresh Store with bounded linear memory, table/instance counts, fuel and epoch-based wall-clock interruption. The module ABI is fixed and versioned; no imports are linked and no WASI context is supplied. This deliberately exposes no host filesystem, network, process, environment or other host API surface.
+
+This is a WebAssembly sandbox boundary, not an OS-process isolation boundary. Native Wasmtime/library vulnerabilities remain in the Backend process threat model. Persistent capability grants, revocations and runtime-registry dispatch remain separate lifecycle work.

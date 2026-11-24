@@ -1515,3 +1515,12 @@ Approved Ollama (`ollama/ollama`), whisper.cpp (`ggml-org/whisper.cpp`), OpenVIN
 - The focused `tests.test_runtime_extension_host` suite passed **18/18**.
 - Targeted `compileall` for both implementation modules completed without diagnostics.
 - This validates only the listed source/test slice. A concrete WASM sandbox, real isolation evidence, durable consent-backed grants/revocations, runtime-registry dispatch and real sandbox integration tests remain open; Batch 3 is not fully accepted.
+
+
+## 2026-11-24 — Add concrete Wasmtime Runtime Extension sandbox (LOCAL VALIDATION PENDING)
+
+- Added a pinned Wasmtime 51.0.0 backend for executing admitted WebAssembly modules without linking host imports or configuring WASI.
+- Added per-invocation Engine/Store/Instance, memory/table/instance limits, fuel budget and epoch-based execution interruption.
+- Defined a checked Extension ABI v1 and bounded input/output memory transfers.
+- Added real-WASM integration coverage for signed-host dispatch, forbidden imports, ABI validation, output bounds and fuel exhaustion.
+- Local Ruff, focused tests and compileall are pending. This does not claim OS-process isolation or complete Batch 3 acceptance.

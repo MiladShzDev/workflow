@@ -1547,3 +1547,17 @@ Developer-reported local validation on corrective source commit `5fb1bc04f8cbc4d
 - Targeted compileall for both implementation modules: completed without diagnostics.
 
 This closes the focused lint/unit/compile gate only. Batch 3 remains OPEN pending a concrete maintained WASM sandbox with real isolation tests, durable consent-backed grants/revocations, and runtime-registry/protocol dispatch integration. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate. See `docs/history/VALIDATION_LOG.md`, `docs/history/CHANGELOG_RUNTIME_EXTENSIONS.md` and `docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md`.
+
+
+## 2026-11-24 — Concrete Wasmtime sandbox source implementation (LOCAL VALIDATION PENDING)
+
+Implemented the next Batch 3 source slice:
+- Added `backend/agent/inference/runtime_wasmtime_sandbox.py` backed by pinned Bytecode Alliance `wasmtime==51.0.0`.
+- All module imports are rejected; no WASI context or host functions are linked.
+- Each invocation receives a fresh Engine, Store and Instance. Store limits bound linear memory, tables, memories and instances; Wasmtime fuel and epoch interruption bound guest execution.
+- Defined Extension ABI v1: exported `memory`, `alloc(i32)->i32`, and `invoke(i32,i32)->i64`. Host validates signatures and input/output memory ranges.
+- Added real-WASM tests for signed Extension Host dispatch, success, WASI import rejection, ABI validation, output bounds and fuel exhaustion.
+
+Changed files: `backend/agent/inference/runtime_wasmtime_sandbox.py`, `backend/tests/test_runtime_wasmtime_sandbox.py`, `backend/requirements.txt`, and the Runtime Extension contract/ADR/roadmap/changelogs/context.
+
+**Local validation pending:** run targeted Ruff, both sandbox/host unittest modules, and compileall from `backend/`. Do not record PASS until the developer supplies local output. This does not establish OS-process isolation, durable consent/revocation, runtime-registry dispatch, or Batch 4 Manifest v2 integration.

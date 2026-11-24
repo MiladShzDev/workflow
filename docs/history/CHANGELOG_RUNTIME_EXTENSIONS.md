@@ -51,3 +51,12 @@
 - `tests.test_runtime_extension_host`: **18/18 PASS**.
 - Targeted compileall for both implementation modules completed without diagnostics.
 - This closes the focused source lint/unit/compile gate only. Batch 3 remains OPEN until a concrete maintained WASM sandbox with enforceable isolation and real integration tests, durable consent-backed capability grants/revocations, and runtime-registry/protocol dispatch integration are implemented and validated. Batch 4 remains separate.
+
+
+## Batch 3 follow-up — concrete Wasmtime sandbox source (LOCAL VALIDATION PENDING)
+
+- Added the pinned Wasmtime 51.0.0 Python runtime and a no-import/no-WASI sandbox adapter.
+- Enforced per-invocation Store memory/table/instance limits, fuel and epoch interruption.
+- Defined and validated Extension ABI v1; input/output pointer ranges and output size are checked.
+- Added real-WASM integration tests, including signed Extension Host dispatch, forbidden WASI imports and fuel exhaustion.
+- Local validation is pending. Persistent consent/revocation and runtime-registry dispatch remain open; this is not full Batch 3 acceptance.
