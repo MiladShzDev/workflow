@@ -2518,9 +2518,9 @@ The emitted digest is not locally verified artifact integrity or a publisher sig
 Developer-local validation is pending. Run from `backend/`:
 
 ```bash
-ruff check agent/inference/runtime_extension_official_sources.py agent/inference/runtime_extension_resolution.py main.py tests/test_runtime_extension_official_sources.py tests/test_runtime_extension_resolution.py
+ruff check agent/inference/runtime_extension_official_sources.py agent/inference/runtime_extension_resolution.py main.py tests/test_runtime_extension_official_sources.py tests/test_runtime_extension_resolution.py tests/test_runtime_extension_discovery.py
 python -m unittest tests.test_runtime_extension_official_sources tests.test_runtime_extension_resolution tests.test_runtime_extension_discovery tests.test_runtime_extension_contract tests.test_official_runtime_catalog
-python -m compileall -q agent/inference/runtime_extension_official_sources.py agent/inference/runtime_extension_resolution.py main.py tests/test_runtime_extension_official_sources.py tests/test_runtime_extension_resolution.py
+python -m compileall -q agent/inference/runtime_extension_official_sources.py agent/inference/runtime_extension_resolution.py main.py tests/test_runtime_extension_official_sources.py tests/test_runtime_extension_resolution.py tests/test_runtime_extension_discovery.py
 ```
 
 No local PASS is claimed for this connector batch.
