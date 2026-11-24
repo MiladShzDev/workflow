@@ -3166,6 +3166,32 @@ Return only the text actually captured by the trusted local observation mechanis
       expect((result['results'] as List).single['name'], 'Ollama');
     });
 
+    test('accepts official Homebrew formula metadata without enabling install', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((_) async => http.Response(
+        jsonEncode({
+          'model_context': {'model_id': 'model.gguf', 'task_status': 'unknown'},
+          'results': [
+            {
+              'runtime_id': 'homebrew:ollama',
+              'name': 'Ollama',
+              'source_url': 'https://formulae.brew.sh/formula/ollama',
+              'source_verified': true,
+              'installable': false,
+              'version': '0.32.7',
+            },
+          ],
+          'source_status': {'homebrew_formulae': 'available'},
+        }),
+        200,
+      ));
+      final result = await NativeInferenceService.searchRuntimeEngines(
+        modelId: 'model.gguf',
+        client: client,
+      );
+      expect((result['results'] as List).single['version'], '0.32.7');
+    });
+
     test('rejects malformed or install-authorized upstream search records', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((_) async => http.Response(

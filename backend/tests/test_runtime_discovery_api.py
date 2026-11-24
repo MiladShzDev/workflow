@@ -53,6 +53,14 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         self.assertEqual(response.json()["results"][0]["name"], "Ollama")
         self.assertTrue(response.json()["installation_policy"]["discovery_is_read_only"])
 
+    def test_main_app_registers_runtime_discovery_route(self):
+        from main import app
+
+        self.assertIn(
+            "/api/v1/native-inference/runtime-discovery/search",
+            app.openapi()["paths"],
+        )
+
     def test_model_id_must_exist_in_managed_inventory(self):
         with patch(
             "api.native_inference.list_managed_gguf_models",
