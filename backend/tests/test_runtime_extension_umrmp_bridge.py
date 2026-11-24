@@ -167,6 +167,26 @@ class RuntimeExtensionUMRMPBridgeTests(unittest.TestCase):
                 candidate=candidate,
             )
 
+    def test_rejects_manifest_source_repository_mismatch(self):
+        package = replace(
+            self.package,
+            source_url="https://github.com/other/runtime",
+        )
+        candidate = replace(
+            self.candidate,
+            package=package,
+            dependency_closure=(package,),
+        )
+        with self.assertRaisesRegex(
+            RuntimeExtensionUMRMPBridgeError,
+            "signed_candidate_source_binding_mismatch",
+        ):
+            validate_runtime_extension_candidate_binding(
+                verified_descriptor=self.verified,
+                plan=self.plan,
+                candidate=candidate,
+            )
+
     def test_rejects_unsupported_installer_operations(self):
         descriptor = replace(
             self.descriptor,
