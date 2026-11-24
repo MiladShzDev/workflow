@@ -6,8 +6,6 @@ that its signed package closure matches the publisher-signed descriptor plan.
 """
 from __future__ import annotations
 
-from urllib.parse import urlsplit
-
 from agent.inference.runtime_catalog import (
     RuntimeCatalogCandidate,
     TrustedRuntimeCatalogResolver,
