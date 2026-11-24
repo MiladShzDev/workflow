@@ -7244,3 +7244,11 @@ Developer-reported local validation on `main` commit `a8475702a09b4baf7e3695249f
 ## 2026-11-24 — Runtime Descriptor publisher-signature admission foundation (LOCAL VALIDATION PENDING)
 
 Added bounded exact-byte Ed25519 verification for Descriptor v1, publisher-key binding, descriptor-ID revocation and optional release-owned descriptor trust configuration. Backend composition exposes the descriptor policy only when explicit descriptor publisher bindings exist. The existing release trust resource remains `{}`; no production key or publisher identity was invented. The llama.cpp connector still supplies no signed descriptor envelope, so live discovery remains unverified and non-installable. Local Ruff, focused tests and compileall are pending; see `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`, ADR-112 and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — Runtime Extension to UMRMP v2 candidate binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The signed Descriptor v1 plan now has an authenticated review path into the existing UMRMP v2 candidate/consent/install lifecycle. The bridge never synthesizes a Manifest or signature. It verifies publisher-signed descriptors, registered source origins and measured host requirements, then binds exact package identity, target, dependency metadata, artifact URL/digest/size/archive format and supported installer operations to a separately signature/freshness/replay-verified Manifest v2 candidate. Complete signed review metadata and signed probe policies are mandatory.
+
+A successful review creates the existing server-owned candidate consent session. The existing decision endpoint performs fresh revalidation and routes approval through the existing operation manager, downloader and Manifest v2 installer. Review itself does not install, activate or execute. ADR-113 and the protocol contract describe the binding.
+
+Source is committed on `main`; focused local Ruff, unittest and compileall remain pending. The default llama.cpp connector still supplies no signed Descriptor envelope and Release trust remains `{}`, so live extension review remains unavailable. This closes the implementation foundation for Descriptor→UMRMP candidate binding, not Batch 4 acceptance. See `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`, ADR-113 and `docs/history/VALIDATION_LOG.md`.
