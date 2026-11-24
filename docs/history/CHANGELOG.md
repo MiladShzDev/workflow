@@ -1824,3 +1824,10 @@ Developer-reported local results after service recovery commit `ecff222733005769
 - Removed Homebrew formula discovery from the active Runtime Discovery service and removed the Homebrew installation endpoint. Runtime discovery is native-source-only; no package manager or container engine is invoked.
 - Preserved the authenticated model-scoped Desktop API and exact-repository read-only GitHub Release metadata endpoint. Release assets remain unassessed and non-installable until the existing signed UMRP v2 gates pass.
 - Added ADR-118 and updated the Runtime Discovery contract. Developer-local Ruff, Backend unit tests, compileall, focused Flutter tests/analyzer and root diff-check are pending; no validation PASS is claimed.
+
+### Native-only Runtime catalog follow-up
+
+- Removed the obsolete Homebrew installer implementation and its dedicated tests.
+- Removed the Homebrew install client, confirmation flow and discovery-card action from Desktop; Runtime discovery cards are now discovery-only and managed installation remains on the signed-candidate review path.
+- Updated the Desktop service fixture to use the official GitHub Runtime identity.
+- Follow-up source commits: `12925f6498993b21cb23222b3eb406488f5c5df6`, `8ccf43ffb40562fd5ebfaba15eed5aaa08ad5575`, `ec330706722ba5a4cb4351ade64c2b8ab150d2b6`, `42813f9f920500be92079eef99cec54f9e035e9c`, `f06668cc4c3b7917fab340b37783d2120b0811ff`, `35a5e97acd69d12044a3bab0addab9d09dd0acee`. Local Flutter/Backend validation remains pending.
