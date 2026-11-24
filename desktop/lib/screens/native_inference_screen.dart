@@ -40,6 +40,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _runtimeHandoffModelId;
   String? _runtimeHandoffTask;
   Map<String, dynamic>? _runtimeCompatibility;
+  List<Map<String, dynamic>> _runtimeDiscoveryResults = const [];
+  Map<String, dynamic>? _runtimeDiscoveryModelContext;
+  bool _searchingRuntimeDiscovery = false;
+  String? _runtimeDiscoveryError;
   String? _runtimeConsentReviewModelId;
   String? _runtimeConsentReviewTask;
   bool _checkingRuntimeCompatibility = false;
