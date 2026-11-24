@@ -151,7 +151,6 @@ class RuntimeExtensionDiscoveryService:
                 "capabilities": [asdict(item) for item in host.capabilities],
             },
             "candidates": candidates,
-            "source_count": len(source_kinds) if source_kinds is not None else None,
             "discovery_is_read_only": True,
             "installation_authorized": False,
         }
