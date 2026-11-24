@@ -1685,3 +1685,13 @@ The developer-local focused Backend validation on commit `a8475702a09b4baf7e3695
 ## 2026-11-24 — Unified Model Inventory T1 validation accepted
 
 The source-aware Hugging Face/Ollama model inventory contract and read-only aggregate inventory endpoint passed corrected-main developer-local validation: Ruff clean, 89 focused/regression tests passed, targeted compileall and `git diff --check` completed without diagnostics. The earlier Ruff import-order issue and test mock contract mismatch were corrected before this final run. T1 is accepted within its stated inventory scope; downstream compatibility, Desktop workflow, managed runtime lifecycle and real inference remain separate open work.
+
+
+## 2026-11-24 — T2 source-aware Install engine entry flow (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Runtime Discovery now resolves model selections through the canonical Unified Model Inventory, covering Hugging Face-managed packages and models present only in the local Ollama daemon.
+- Desktop preserves source kind, canonical source model ID, immutable/provider revision, artifact ID and canonical task; Ollama inventory is refreshed during Downloaded Models initialization and manual refresh.
+- Backend rejects stale and ambiguous references, validates task consistency, and reports Ollama daemon unavailability distinctly. Unknown task/architecture remain unknown while read-only discovery continues.
+- Added Backend regressions for Hugging Face and Ollama handoff, provider outage, stale identity, ambiguous revisions and task mismatch; updated Desktop service tests for source-aware query construction.
+- No compatibility result, install authorization, managed installation, activation, inference or readiness is inferred. T3 remains open.
+- Backend and Desktop developer-local validation is pending; see `docs/history/VALIDATION_LOG.md`.
