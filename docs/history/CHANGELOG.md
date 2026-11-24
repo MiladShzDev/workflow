@@ -1,3 +1,13 @@
+## 2026-11-24 — In-app official Homebrew Runtime installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a source-specific Backend installer for the exact Homebrew core formula IDs: llama.cpp, Ollama, whisper.cpp and OpenVINO.
+- The installer revalidates formula identity against the official Homebrew Formula API and requires the `homebrew/core` tap; clients cannot submit formula names, URLs, paths or commands.
+- Installation is invoked with a fixed argument vector through a bounded Homebrew executable path; no shell command is constructed by MYAGENT.
+- Connected macOS Homebrew discovery results to a user-confirmed Install action in Discovery Runtime.
+- The result is explicitly system-managed and remains `managed_runtime_registered=false`, `active=false`, and `ready=false`. No model compatibility or inference readiness is inferred.
+- Backend and Desktop validation remain pending. This first adapter does not yet cover Windows/Linux, direct GitHub release packages, UMRMP-managed registration/activation or other discovered engines.
+- Source commits: `8df3f98968b829a167783bb5eace4a3e0ccd5559`, `f7795b42783975d8e41ef5a8fb9af0f2fa5713a8`, `0163ec4a50dd4891117e0a18b5cdfa704b7d3e71`, `99668aecbd0c670a33cea6a424b9a2c89362dd38`.
+
 ## 2026-11-24 — Reuse the existing UMRMP install path from macOS Debug (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a Debug-only external acquisition-config handoff through the existing macOS Runner. Debug accepts only a bounded regular non-symlink config outside the app bundle with a `myagent-debug-` trust-domain prefix; Release continues to use only its bundled trust resource.

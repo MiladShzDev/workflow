@@ -1,3 +1,25 @@
+## ADR-110 — Add source-specific official Runtime installation adapters (2026-11-24; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Context:** Universal Runtime Discovery identifies official upstream Runtime projects, but discovery records were non-installable and the UMRMP signed Manifest v2 installer cannot consume Homebrew formula records. The product needs in-app installation from official sources without accepting arbitrary client-supplied URLs, commands, or package identities.
+
+**Decision:**
+1. Introduce source-specific installation adapters that accept only app-owned stable runtime IDs and re-resolve the upstream package identity from the official source before installation.
+2. First adapter: macOS Homebrew core for the exact allowlisted formula IDs `homebrew:llama.cpp`, `homebrew:ollama`, `homebrew:whisper-cpp`, and `homebrew:openvino`.
+3. Require an explicit Desktop confirmation. Backend accepts only the stable runtime ID and a literal consent flag; formula names, URLs, paths, commands and digests are never client inputs.
+4. Revalidate the exact formula name, `homebrew/core` tap, stable version, and enabled/non-deprecated state through the official Formula API. Invoke only the known local Homebrew executable using an argument vector and `shell=False`; Homebrew owns bottle integrity and dependency handling.
+5. This first adapter is system-managed and separate from UMRMP. Its result must not be reported as registered in MYAGENT's managed Runtime Registry, active, inference-ready, or compatible with a particular model. Those states require the existing adapter, activation, probe and model-readiness evidence.
+6. Do not infer that GitHub release checksums, project names or arbitrary repository assets authorize execution. Other sources/platforms require their own adapters and trust contracts.
+
+**Rationale:** A trusted package manager is a source-specific installer with its own package verification and dependency semantics. It is safer and more accurate to expose that capability as system-managed installation than to forge UMRMP signed-manifest fields or claim managed readiness.
+
+**Consequences:** The first implementation enables in-app Homebrew installation on macOS only, when Homebrew is already installed. Windows, Linux, direct GitHub release archives, managed Runtime registration/activation and inference readiness remain open. Homebrew formula installation may execute upstream formula steps; this is disclosed in the Desktop confirmation and occurs only after explicit user approval.
+
+**Status:** Source committed on main; developer-local Backend and Desktop validation pending.
+
+**Protocol:** docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md.
+
+---
+
 ## ADR-109 — Separate Universal Runtime Discovery from Trusted Runtime Installation (2026-11-23; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 **Context:** The existing UMRMP candidate provider discovers only packages in the release-owned signed Runtime Manifest v2 catalog. That is an installation trust boundary, not a universal Runtime search engine. The Desktop search field previously filtered the already-loaded model compatibility candidates and therefore could not discover upstream engines. Model task metadata can also be unknown even when the user still needs to browse available Runtime projects.

@@ -1,3 +1,17 @@
+## 2026-11-24 — First official Runtime source installer (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Universal Runtime Discovery flow now includes a first source-specific installation path for macOS Homebrew core:
+- Exact app-owned runtime IDs: `homebrew:llama.cpp`, `homebrew:ollama`, `homebrew:whisper-cpp`, `homebrew:openvino`.
+- Backend revalidates formula name, tap, stable version and enabled/deprecated state through the official Homebrew Formula API.
+- Desktop presents an explicit installation confirmation and calls the authenticated local Backend endpoint. The Backend invokes the bounded Homebrew executable with a fixed argument vector; no client-supplied URL, formula, filesystem path or command is accepted.
+- Homebrew handles its own package integrity and dependency installation.
+
+This is a **system-managed installation**, not a UMRMP-managed Runtime. The result is deliberately not registered in the managed Runtime Registry and is not marked active, model-compatible or inference-ready. Homebrew must already be installed. Windows/Linux, direct GitHub Release adapters, managed Runtime registration/activation, and additional Runtime sources remain open.
+
+Source commits: `8df3f98968b829a167783bb5eace4a3e0ccd5559`, `f7795b42783975d8e41ef5a8fb9af0f2fa5713a8`, `0163ec4a50dd4891117e0a18b5cdfa704b7d3e71`, `99668aecbd0c670a33cea6a424b9a2c89362dd38`.
+
+**Validation:** developer-local Backend tests, Ruff, compileall, Flutter tests and targeted analyzer are pending. No local PASS or real installation/activation/inference acceptance is claimed.
+
 ## 2026-11-24 — Existing UMRMP install path: Debug configuration handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Repository audit confirmed that the existing model-scoped review, explicit consent, durable install operation, Runtime Manifest v2 downloader/installer, inactive Registry publication, activation, signed probes and rollback are already connected. The missing Debug integration was the trust-config handoff: macOS Runner previously read only the bundled resource, which is intentionally `{}`.
