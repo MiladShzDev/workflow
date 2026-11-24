@@ -24,7 +24,7 @@ async def search_runtime_engines(
     q: str = Query(default="", max_length=100),
     model_id: str = Query(min_length=1, max_length=512),
     source_kind: str = Query(min_length=1, max_length=32),
-    revision: str | None = Query(default=None, max_length=64),
+    revision: str | None = Query(default=None, max_length=71),
     artifact_id: str | None = Query(default=None, max_length=512),
     task: str | None = Query(default=None, max_length=128),
     limit: int = Query(default=20, ge=1, le=20),
@@ -35,7 +35,7 @@ async def search_runtime_engines(
     if source_kind not in {"hugging_face", "ollama", "local_file"}:
         raise HTTPException(status_code=422, detail={"code": "MODEL_SOURCE_KIND_INVALID"})
     if revision is not None and (
-        revision.strip() != revision or not re.fullmatch(r"[A-Za-z0-9:_-]{1,64}", revision)
+        revision.strip() != revision or not re.fullmatch(r"[A-Za-z0-9:_-]{1,71}", revision)
     ):
         raise HTTPException(status_code=422, detail={"code": "MODEL_REVISION_INVALID"})
     if artifact_id is not None and (
