@@ -454,7 +454,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 'Managed model metadata: $modelFormat · $modelArchitecture. Unknown task does not block upstream discovery.',
-                style: TextStyle(color: MyAgentTokens.textMuted, fontSize: 10),
+                style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10),
               ),
             ),
           if (widget.sourceStatus.isNotEmpty)
@@ -523,8 +523,8 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                           message: runtime['installability_reason_code']?.toString() ?? 'RUNTIME_INSTALL_ADAPTER_NOT_REGISTERED',
                           child: OutlinedButton.icon(
                             onPressed: null,
-                            icon: Icon(Icons.lock_outline_rounded, size: 14),
-                            label: Text('Install unavailable'),
+                            icon: const Icon(Icons.lock_outline_rounded, size: 14),
+                            label: const Text('Install unavailable'),
                           ),
                         ),
                       ),
@@ -549,7 +549,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                 widget.task == null
                     ? 'Compatibility cannot be assessed because the model task is unknown. Upstream Runtime discovery is still available above.'
                     : 'Compatibility has not been checked yet. Choose Find compatible engines to inspect candidates for this model.',
-                style: TextStyle(color: MyAgentTokens.textSecondary),
+                style: const TextStyle(color: MyAgentTokens.textSecondary),
               ),
             )
           else if (candidates.isEmpty)
