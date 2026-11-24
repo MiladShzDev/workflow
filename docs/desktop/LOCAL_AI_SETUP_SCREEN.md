@@ -4,7 +4,7 @@ The Desktop service was reconstructed from the last inspected healthy historical
 
 Two focused regressions were added for canonical task propagation and mismatched response source kind. The existing source-aware inventory, Ollama digest, Homebrew discovery and Extension consent tests remain in `desktop/test/native_inference_service_test.dart`.
 
-Source commits: `d69438cb4a16edd9b8ab4dc14bc7f1254b008646` and `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab`.
+Source commits: `d69438cb4a16edd9b8ab4dc14bc7f1254b008646` and `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab`; formatting follow-up: `bce28a91013a25ef9735a73c720e33048abce0bd`.
 
 Local Flutter test, analyzer, formatter and diff validation remain pending. T2 is not accepted until those checks pass.
 
