@@ -182,3 +182,9 @@ A pure `SystemProfile` → `HostCapabilityInventory` mapper has been committed a
 
 
 The Batch 2 source registry has been extended to support multiple trusted-core connector IDs per source kind with aggregate result limits. The first registered network implementation is the read-only llama.cpp GitHub Releases → Descriptor v1 connector; local validation remains pending.
+
+## 2026-11-24 — Descriptor signature admission foundation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a bounded detached Ed25519 verifier for exact Descriptor v1 bytes. Admission requires structural parser success, an active release-owned key, an exact signing-key-to-publisher binding and a non-revoked descriptor ID. The existing Runtime Extension release trust document accepts optional descriptor-specific publisher bindings and descriptor revocations; app composition exposes the policy only when explicit bindings are provisioned. Extension package publisher bindings and Extension revocation remain separate.
+
+This is a trust/admission primitive, not live source verification. The checked-in Release trust resource is still `{}` and the llama.cpp GitHub connector does not receive a publisher-signed descriptor envelope. Its results therefore remain unverified and non-installable. No key or publisher mapping was fabricated. Local Ruff, focused tests and compileall are pending; see `docs/history/VALIDATION_LOG.md`.
