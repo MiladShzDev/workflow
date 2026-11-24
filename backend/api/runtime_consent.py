@@ -306,6 +306,8 @@ async def review_signed_runtime_extension_candidate(
 
     verified = []
     identities = set()
+    descriptor_ids = set()
+    total_payload_bytes = 0
     root_descriptor = None
     try:
         for item in payload.descriptors:
@@ -324,9 +326,11 @@ async def review_signed_runtime_extension_candidate(
                 raise RuntimeExtensionDescriptorTrustError(
                     "descriptor_payload_encoding_invalid"
                 ) from exc
+            total_payload_bytes += len(raw)
             if (
                 not raw
                 or len(raw) > MAX_DESCRIPTOR_BYTES
+                or total_payload_bytes > 4 * 1024 * 1024
                 or base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=") != encoded
             ):
                 raise RuntimeExtensionDescriptorTrustError(
@@ -335,6 +339,11 @@ async def review_signed_runtime_extension_candidate(
             signed = policy.verify(raw, item.signature.model_dump())
             descriptor = signed.descriptor
             identity = (descriptor.runtime_id, descriptor.version)
+            if descriptor.descriptor_id in descriptor_ids:
+                raise RuntimeExtensionDescriptorTrustError(
+                    "descriptor_id_ambiguous"
+                )
+            descriptor_ids.add(descriptor.descriptor_id)
             if identity in identities:
                 raise RuntimeExtensionDescriptorTrustError(
                     "descriptor_dependency_identity_ambiguous"
