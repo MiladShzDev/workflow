@@ -420,7 +420,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                     const Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text(
-                        "Task is not identified. Runtime discovery remains available; model compatibility cannot be assessed until reliable task metadata exists.",
+                        "Task is not identified. You can still check the model; the result will remain requirements-incomplete and MYAGENT will not infer a task.",
                         style: TextStyle(color: MyAgentTokens.warning, fontSize: 11),
                       ),
                     ),
@@ -431,8 +431,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                       key: const ValueKey(
                         'discovery-runtime-check-compatibility',
                       ),
-                      onPressed: widget.task != null &&
-                              !widget.checkingCompatibility
+                      onPressed: hasModel && !widget.checkingCompatibility
                           ? widget.onCheckCompatibility
                           : null,
                       icon: widget.checkingCompatibility
@@ -555,6 +554,26 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
               ),
             ),
           const SizedBox(height: 12),
+          if (compatibility != null)
+            Padding(
+              key: const ValueKey('discovery-runtime-compatibility-status'),
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                'Compatibility recommendation: ' +
+                    (compatibility['recommendation_status']?.toString() ??
+                        compatibility['compatibility']?.toString() ??
+                        'unknown').replaceAll('_', ' ').toUpperCase() +
+                    ' · ' +
+                    (compatibility['reason_code']?.toString() ?? 'REASON_NOT_REPORTED'),
+                style: TextStyle(
+                  color: compatibility['recommendation_status'] == 'compatible'
+                      ? MyAgentTokens.success
+                      : MyAgentTokens.warning,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
           if (compatibility == null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
