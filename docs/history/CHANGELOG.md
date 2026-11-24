@@ -1473,3 +1473,13 @@ Developer-reported validation on `d7a2cb0ead5d8af9aeb69b79a3e7f96e7ba2980a`: tar
 ## 2026-11-24 — Approve four next official Runtime targets (ROADMAP; IMPLEMENTATION PENDING)
 
 Approved Ollama (`ollama/ollama`), whisper.cpp (`ggml-org/whisper.cpp`), OpenVINO (`openvinotoolkit/openvino`) and MLX-LM (`ml-explore/mlx-lm`) as the next Runtime targets after the existing llama.cpp baseline. Added a per-runtime adapter and acceptance roadmap. This is target selection and architecture planning only: it does not make upstream artifacts installable or close managed UMRMP installation, activation, readiness or inference. Real signed Manifest v2 packages, trust roots, replay state and signed probe policies remain required. Developer-local validation is pending because this commit changes documentation only.
+
+
+## 2026-11-24 — Universal Runtime Extension Platform foundation (BATCH 1 SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Reframed Runtime support from a finite engine allowlist to a data-driven extension platform; the four previously approved engines are acceptance examples, not product limits.
+- Recorded ADR-111, Runtime Extension Descriptor v1, code gap analysis and the four-batch implementation roadmap.
+- Added strict bounded JSON parsing with duplicate-key/unknown-field rejection, immutable typed descriptor records, publisher/source origin validation, target-bound artifacts, digest/size limits, requirement and Runtime dependency declarations, allowlisted install operations, inference protocols and probe types.
+- Added focused parser regression tests. Local Ruff, unittest and compileall validation remain pending.
+- This batch does not implement remote catalog synchronization, descriptor signature verification, host/dependency resolution, generic artifact download, plugin sandboxing, UMRMP mapping or Desktop integration.
+- Source commit: d3c3a50453f6018303199516ceed312967269c05.

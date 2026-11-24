@@ -15,6 +15,7 @@ MAX_DESCRIPTOR_BYTES = 512 * 1024
 MAX_TARGETS = 64
 MAX_ARTIFACTS = 128
 MAX_REQUIREMENTS = 256
+MAX_DEPENDENCIES = 128
 MAX_PROBES = 64
 MAX_ARTIFACT_BYTES = 8 * 1024**3
 MAX_PROBE_TIMEOUT_SECONDS = 120
@@ -69,6 +70,13 @@ class RuntimeExtensionArtifact:
 
 
 @dataclass(frozen=True, slots=True)
+class RuntimeExtensionDependency:
+    runtime_id: str
+    version: str
+    required: bool
+
+
+@dataclass(frozen=True, slots=True)
 class RuntimeExtensionRequirement:
     requirement_id: str
     kind: str
@@ -100,6 +108,7 @@ class RuntimeExtensionDescriptor:
     targets: tuple[RuntimeExtensionTarget, ...]
     artifacts: tuple[RuntimeExtensionArtifact, ...]
     requirements: tuple[RuntimeExtensionRequirement, ...]
+    dependencies: tuple[RuntimeExtensionDependency, ...]
     installer_adapter_id: str
     install_operations: tuple[str, ...]
     inference_protocol: str
@@ -202,12 +211,12 @@ def parse_runtime_extension_descriptor(
                 RuntimeExtensionContractError("non_finite_json_number")
             ),
         )
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
         raise RuntimeExtensionContractError("descriptor_json_invalid") from exc
 
     root = _object(raw, "descriptor", {
         "schema_version", "descriptor_id", "publisher", "runtime", "source",
-        "targets", "artifacts", "requirements", "installation", "inference", "probes",
+        "targets", "artifacts", "requirements", "dependencies", "installation", "inference", "probes",
     }, {
         "schema_version", "descriptor_id", "publisher", "runtime", "source",
         "targets", "artifacts", "requirements", "installation", "inference", "probes",
@@ -328,6 +337,27 @@ def parse_runtime_extension_descriptor(
             required=item["required"],
         ))
 
+    raw_dependencies = root["dependencies"]
+    if not isinstance(raw_dependencies, list) or len(raw_dependencies) > MAX_DEPENDENCIES:
+        raise RuntimeExtensionContractError("invalid_descriptor_dependencies")
+    dependencies: list[RuntimeExtensionDependency] = []
+    dependency_ids: set[str] = set()
+    for item in raw_dependencies:
+        item = _object(item, "dependency", {
+            "runtime_id", "version", "required",
+        }, {"runtime_id", "version", "required"})
+        dependency_runtime_id = _identifier(item["runtime_id"], "dependency_runtime_id")
+        if dependency_runtime_id in dependency_ids or dependency_runtime_id == runtime_id:
+            raise RuntimeExtensionContractError("duplicate_or_recursive_runtime_dependency")
+        dependency_ids.add(dependency_runtime_id)
+        if not isinstance(item["required"], bool):
+            raise RuntimeExtensionContractError("invalid_dependency_required")
+        dependencies.append(RuntimeExtensionDependency(
+            runtime_id=dependency_runtime_id,
+            version=_text(item["version"], "dependency_version", maximum=128),
+            required=item["required"],
+        ))
+
     installation = _object(root["installation"], "installation", {
         "adapter_id", "operations",
     }, {"adapter_id", "operations"})
@@ -390,6 +420,7 @@ def parse_runtime_extension_descriptor(
         targets=tuple(targets),
         artifacts=tuple(artifacts),
         requirements=tuple(requirements),
+        dependencies=tuple(dependencies),
         installer_adapter_id=adapter_id,
         install_operations=operations,
         inference_protocol=protocol,

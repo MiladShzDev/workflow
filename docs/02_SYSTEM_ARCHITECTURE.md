@@ -705,3 +705,22 @@ Backend consent sessions are server-owned, random, bounded and expire after 15 m
 ### Managed runtime activation candidate resolution
 
 The activation controller's trusted-candidate lookup adapter is implemented through `RuntimeConsentCandidateProvider`, sharing the signed-manifest verification and catalog-resolution path with consent review. Exact runtime ID/version matching and complete review metadata are required; missing release config or replay checkpoint fails closed. Focused local Backend validation passed (41 tests, 11 subtests, compileall and Ruff). The controller is not thereby enabled in release composition, and this path does not supersede the signed app-bundle inference runtime.
+
+
+## Universal Runtime Extension & Management Platform — target architecture
+
+Runtime support is modeled as a dynamic extension domain rather than a compiled list of engines. A trusted Runtime Descriptor declares publisher/source identity, target artifacts, requirements, Runtime dependencies, installer operation needs, inference protocol/capabilities and probe requirements. Descriptor parsing is untrusted structural validation only.
+
+The platform is decomposed into:
+1. Runtime Catalog and Source Registry for bounded metadata discovery.
+2. Descriptor Trust and Provenance for publisher identity, origin policy and artifact binding.
+3. Host Capability Inventory and Requirement/Dependency Resolver.
+4. Declarative Install Plan Compiler with explicit operation capabilities and consent.
+5. Sandboxed signed Extension Host for behavior not expressible through core operations or standard protocols.
+6. Standard Inference Protocol Host.
+7. Existing UMRMP signed Manifest v2, installer, Registry, activation, signed probes, rollback and recovery as the sole managed lifecycle.
+8. Dynamic Desktop presentation of requirements, dependency plans, extension grants and lifecycle states.
+
+No descriptor or extension may inject arbitrary shell commands, scripts, unrestricted URLs, paths or dynamic imports. Discovery, verification, compatibility, installability, installation, activation and readiness remain distinct states.
+
+Implementation is phased under docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md. Batch 1 currently provides the strict Descriptor v1 parser only; dynamic discovery, source connectors, host/dependency planning, Extension sandboxing, UMRMP mapping and Desktop integration remain open. Local validation is pending.

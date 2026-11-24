@@ -22,6 +22,7 @@ A descriptor is bounded UTF-8 JSON (maximum 512 KiB) with duplicate-key rejectio
 | targets | OS, architecture, ABI and accelerator target tuples |
 | artifacts | Target-bound opaque source references, media type, size and SHA-256 |
 | requirements | Declarative OS, CPU, GPU, driver, library, Python, ABI, package manager, memory or storage requirements |
+| dependencies | Exact Runtime ID, version and required/optional edge declarations |
 | installation | Registered installer adapter ID and allowlisted declarative operations |
 | inference | Protocol, model formats and task identifiers |
 | probes | Allowlisted probe kind, bounded timeout and optional capability |
@@ -73,7 +74,7 @@ No descriptor parser, source connector or plugin may bypass the existing signed 
 
 Implemented in Batch 1:
 - strict bounded JSON parser;
-- typed immutable descriptor, target, artifact, requirement and probe records;
+- typed immutable descriptor, target, artifact, requirement, dependency and probe records;
 - duplicate-key and unknown-field rejection;
 - fixed operation/protocol/probe/source vocabularies;
 - HTTPS origin validation, target/artifact binding and resource bounds.

@@ -1492,3 +1492,16 @@ The developer-reported 14/15 test run exposed that the valid GitHub asset was re
 ## 2026-11-24 — GitHub Release metadata discovery focused Backend validation PASS
 
 Developer-reported local validation on `d7a2cb0ead5d8af9aeb69b79a3e7f96e7ba2980a`: targeted Ruff passed, Runtime Discovery service/API tests passed **15/15**, and targeted compileall completed without diagnostics. This closes focused Backend validation for the read-only latest Release metadata endpoint only. No artifact acquisition/verification, installability, managed Runtime lifecycle, model readiness or end-to-end inference is claimed.
+
+
+## 2026-11-24 — Universal Runtime Extension Platform foundation (BATCH 1 SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The product direction is no longer a fixed list of Runtime engines. ADR-111 defines a Universal Runtime Extension & Management Platform: signed versioned Runtime Descriptors, dynamic source connectors, host/dependency resolution, declarative installation plans, signed sandboxed Extensions for unsupported behaviors, standard inference protocols and the existing UMRMP Manifest v2 lifecycle as the sole managed installation/activation boundary.
+
+Repository gap analysis and the four-batch plan:
+- docs/architecture/ADR-111-universal-runtime-extension-platform.md
+- docs/protocols/RUNTIME_EXTENSION_CONTRACT.md
+- docs/roadmap/RUNTIME_EXTENSION_GAP_ANALYSIS.md
+- docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md
+
+Batch 1 adds a strict bounded Descriptor v1 parser and regression tests. It is structural parsing only: it does not verify publisher signatures, fetch artifacts, execute adapters, install packages or establish readiness. Local Ruff, focused tests and compileall are pending developer execution. Main source commit: d3c3a50453f6018303199516ceed312967269c05.

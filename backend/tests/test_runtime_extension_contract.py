@@ -52,6 +52,7 @@ def descriptor() -> dict:
             "constraint": ">=3.11,<3.13",
             "required": True,
         }],
+        "dependencies": [],
         "installation": {
             "adapter_id": "archive-installer.v1",
             "operations": ["download_artifact", "verify_sha256", "extract_archive", "register_runtime"],
@@ -77,6 +78,7 @@ class RuntimeExtensionContractTests(unittest.TestCase):
         self.assertEqual(result.targets[0].architecture, "arm64")
         self.assertEqual(result.artifacts[0].sha256, "a" * 64)
         self.assertEqual(result.install_operations[-1], "register_runtime")
+        self.assertEqual(result.dependencies, ())
 
     def test_rejects_unknown_fields(self):
         payload = descriptor()
@@ -123,6 +125,26 @@ class RuntimeExtensionContractTests(unittest.TestCase):
         payload = descriptor()
         payload["targets"].append(dict(payload["targets"][0]))
         with self.assertRaisesRegex(RuntimeExtensionContractError, "duplicate_target_id"):
+            parse_runtime_extension_descriptor(json.dumps(payload))
+
+
+    def test_parses_declared_runtime_dependencies(self):
+        payload = descriptor()
+        payload["dependencies"] = [{
+            "runtime_id": "acme-helper",
+            "version": "2.0.0",
+            "required": True,
+        }]
+        result = parse_runtime_extension_descriptor(json.dumps(payload))
+        self.assertEqual(result.dependencies[0].runtime_id, "acme-helper")
+        self.assertTrue(result.dependencies[0].required)
+
+    def test_rejects_self_or_duplicate_runtime_dependencies(self):
+        payload = descriptor()
+        payload["dependencies"] = [
+            {"runtime_id": "acme-runtime", "version": "1.0.0", "required": True},
+        ]
+        with self.assertRaisesRegex(RuntimeExtensionContractError, "duplicate_or_recursive_runtime_dependency"):
             parse_runtime_extension_descriptor(json.dumps(payload))
 
     def test_rejects_missing_inference_capabilities(self):

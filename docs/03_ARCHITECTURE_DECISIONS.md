@@ -4688,3 +4688,30 @@ This is a connected source implementation for the registered adapter set, not un
 ### ADR-107 — 2026-11-23 focused validation status update
 
 Developer-reported local validation for source baseline `425ade9e4e5aedf37f23aaf51e3cdc5172294862` passed the focused regression matrix: Backend **227 tests**, compileall over 23 files, Ruff over 15 files; Desktop model-presentation tests **15/15**, native-inference-service tests **95/95**, formatter check **4 files / 0 changed** after formatting, and Flutter analysis **69 infos / 0 warnings / 0 errors**. This updates the local regression-validation status only. It does not change ADR-107’s implementation boundary or claim arbitrary model execution, production Runtime acquisition, platform security acceptance or end-to-end operational readiness. Batch 08 remains OPEN.
+
+
+## ADR-111 — Universal Runtime Extension & Management Platform (2026-11-24; ACCEPTED DIRECTION; BATCH 1 SOURCE COMMITTED)
+
+**Context:** Current Runtime discovery uses app-owned static upstream repository and Homebrew formula collections. runtime_source_catalog.json contains one static llama.cpp-cli record. ManagedRuntimeInferenceAdapterRegistry is an in-process registry with only the llama.cpp-cli GGUF/text_generation adapter. Homebrew installation is macOS-only and system-managed. Existing Manifest v2 dependency closure resolves Runtime package dependencies but not arbitrary host requirements declared by a Runtime. This does not meet the requirement to add Runtime engines without adding a hardcoded core entry for each engine.
+
+**Decision:**
+1. Adopt a Universal Runtime Extension & Management Platform based on signed, versioned declarative Runtime Descriptors.
+2. Descriptors declare publisher/source identity, OS/architecture/ABI/accelerator targets, immutable artifacts, host requirements, Runtime dependencies, installer operations, inference protocol/capabilities and probes.
+3. Add a dynamic Source Registry, host capability inventory, deterministic requirement/dependency resolver and declarative install-plan compiler.
+4. Use trusted core operation implementations for common install semantics. Runtime-specific behavior that cannot be represented by supported operations or standard inference protocols requires a separately signed, versioned, ABI-compatible sandboxed Extension with explicit capability grants.
+5. Reuse existing UMRMP signed Manifest v2, consent, installer, inactive Registry publication, activation, signed probes, rollback and recovery as the only managed lifecycle. No parallel install/Registry path is permitted.
+6. Descriptors cannot supply arbitrary commands, scripts, unrestricted URLs/paths, environment mutation or dynamic imports. Structural parsing never grants publisher trust or install authorization.
+
+**Rationale:** Runtime identity and package facts should be data-driven; only genuinely new behavior should require a signed Extension. This removes fixed engine catalogs without creating an unrestricted code execution surface.
+
+**Consequences:** A new Runtime using existing source, installation and inference contracts can be added through trusted catalog data without a core release. New source kinds, operation kinds, protocols or probes still require explicit reviewed implementations. Unsupported requirements fail closed. The four previously approved engines are acceptance examples, not a fixed product list.
+
+**Implementation batches:**
+- Batch 1: Descriptor v1, strict parser, trust-state separation and code gap audit.
+- Batch 2: dynamic source connectors, host inventory, requirement/dependency resolver and deterministic install plans.
+- Batch 3: signed sandboxed Extension Host and standard inference protocol adapters.
+- Batch 4: descriptor-to-Manifest-v2 mapping, full UMRMP lifecycle integration and dynamic Desktop UI.
+
+**Status:** Batch 1 source committed in d3c3a50453f6018303199516ceed312967269c05. Local validation pending. Descriptor signature verification, remote catalog, host resolver, sandbox and installation are not implemented by Batch 1.
+
+**Protocol and roadmap:** docs/protocols/RUNTIME_EXTENSION_CONTRACT.md; docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md; docs/roadmap/RUNTIME_EXTENSION_GAP_ANALYSIS.md.
