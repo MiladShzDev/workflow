@@ -1,3 +1,12 @@
+## 2026-11-24 — Connect Host Collector to Runtime Extension Discovery and Resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `RuntimeExtensionDiscoveryService` to collect measured local host facts through the existing `SystemProfiler`, map them into `HostCapabilityInventory`, and evaluate discovered descriptor target/dependency/requirement plans.
+- Added authenticated `GET /api/v1/runtime-extensions/discovery`; blocking host profiling and connector discovery run off the event loop.
+- Composed an app-owned `RuntimeSourceConnectorRegistry` and a pre-startup registration hook for trusted-core connectors.
+- Added regression coverage for measured host facts, requirement resolution, explicit unverified/non-installable status, API behavior and route registration.
+- No connector is registered by default. This batch does not claim official network connectors, descriptor signature verification, UMRMP Manifest v2 mapping, installation, activation or inference.
+- Developer-local Ruff, unittest and compileall validation are pending.
+
 ## 2026-11-24 — Runtime Extension resolution Batch 2 focused validation PASS
 
 - Developer-reported targeted Ruff check passed: `All checks passed!`.
