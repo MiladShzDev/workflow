@@ -7,6 +7,8 @@ Missing provider/configuration is an explicit unavailable response.
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import re
 import threading
 import uuid
@@ -14,7 +16,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentDecisionStore,
@@ -29,6 +31,30 @@ router = APIRouter(
     tags=["native-inference-runtime-consent"],
     dependencies=[Depends(require_local_desktop_client)],
 )
+
+
+class RuntimeExtensionSignatureEnvelopePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    algorithm: Literal["Ed25519"]
+    key_id: StrictStr = Field(min_length=1, max_length=128)
+    signature: StrictStr = Field(min_length=86, max_length=86)
+
+
+class RuntimeExtensionSignedDescriptorPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    payload_base64url: StrictStr = Field(min_length=1, max_length=699052)
+    signature: RuntimeExtensionSignatureEnvelopePayload
+
+
+class RuntimeExtensionCandidateReviewPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    root_descriptor_id: StrictStr = Field(min_length=1, max_length=128)
+    descriptors: list[RuntimeExtensionSignedDescriptorPayload] = Field(
+        min_length=1, max_length=32
+    )
 
 
 class RuntimeConsentDecisionPayload(BaseModel):
@@ -233,6 +259,151 @@ async def review_runtime_candidates(
         "consent_required": True,
         "download_started": False,
         "install_started": False,
+    }
+
+
+@router.post("/extension-review")
+async def review_signed_runtime_extension_candidate(
+    payload: RuntimeExtensionCandidateReviewPayload,
+    request: Request,
+):
+    """Bind publisher-signed descriptors to one current signed UMRMP v2 candidate."""
+    import re as _re
+
+    from agent.inference.runtime_extension_contract import MAX_DESCRIPTOR_BYTES
+    from agent.inference.runtime_extension_descriptor_trust import (
+        RuntimeExtensionDescriptorTrustError,
+    )
+    from agent.inference.runtime_extension_discovery import (
+        RuntimeExtensionDiscoveryError,
+        RuntimeExtensionDiscoveryService,
+    )
+    from agent.inference.runtime_extension_resolution import RuntimePlanError
+    from agent.inference.runtime_consent_provider import (
+        RuntimeConsentCandidateProviderError,
+    )
+    from agent.inference.runtime_extension_umrmp_bridge import (
+        RuntimeExtensionUMRMPBridgeError,
+    )
+
+    provider = _candidate_provider(request)
+    policy = getattr(
+        request.app.state, "runtime_extension_descriptor_trust_policy", None
+    )
+    registry = getattr(request.app.state, "runtime_extension_source_connectors", None)
+    discovery = getattr(request.app.state, "runtime_extension_discovery_service", None)
+    if (
+        policy is None
+        or not callable(getattr(policy, "verify", None))
+        or registry is None
+        or not callable(getattr(registry, "allows_origin", None))
+        or not isinstance(discovery, RuntimeExtensionDiscoveryService)
+        or not callable(getattr(provider, "resolve_extension_candidate", None))
+    ):
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "RUNTIME_EXTENSION_UMRMP_BRIDGE_UNAVAILABLE"},
+        )
+
+    verified = []
+    identities = set()
+    root_descriptor = None
+    try:
+        for item in payload.descriptors:
+            encoded = item.payload_base64url
+            if not _re.fullmatch(r"[A-Za-z0-9_-]+", encoded):
+                raise RuntimeExtensionDescriptorTrustError(
+                    "descriptor_payload_encoding_invalid"
+                )
+            try:
+                raw = base64.b64decode(
+                    encoded + "=" * (-len(encoded) % 4),
+                    altchars=b"-_",
+                    validate=True,
+                )
+            except (binascii.Error, ValueError) as exc:
+                raise RuntimeExtensionDescriptorTrustError(
+                    "descriptor_payload_encoding_invalid"
+                ) from exc
+            if (
+                not raw
+                or len(raw) > MAX_DESCRIPTOR_BYTES
+                or base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=") != encoded
+            ):
+                raise RuntimeExtensionDescriptorTrustError(
+                    "descriptor_payload_encoding_invalid"
+                )
+            signed = policy.verify(raw, item.signature.model_dump())
+            descriptor = signed.descriptor
+            identity = (descriptor.runtime_id, descriptor.version)
+            if identity in identities:
+                raise RuntimeExtensionDescriptorTrustError(
+                    "descriptor_dependency_identity_ambiguous"
+                )
+            identities.add(identity)
+            if not registry.allows_origin(
+                descriptor.source_kind, descriptor.source_origin
+            ):
+                raise RuntimeExtensionDescriptorTrustError(
+                    "descriptor_source_origin_not_registered"
+                )
+            verified.append(signed)
+            if descriptor.descriptor_id == payload.root_descriptor_id:
+                root_descriptor = signed
+
+        if root_descriptor is None:
+            raise RuntimeExtensionDescriptorTrustError(
+                "root_descriptor_not_in_signed_set"
+            )
+        plan = discovery.compile_plan(
+            [item.descriptor for item in verified],
+            runtime_id=root_descriptor.descriptor.runtime_id,
+            version=root_descriptor.descriptor.version,
+        )
+        if not plan.installable:
+            raise RuntimePlanError("runtime_extension_plan_not_installable")
+        review = await asyncio.to_thread(
+            provider.resolve_extension_candidate,
+            root_descriptor,
+            plan,
+        )
+        candidates = _session_manager(request).create((review,))
+    except HTTPException:
+        raise
+    except (
+        RuntimeExtensionDescriptorTrustError,
+        RuntimeExtensionDiscoveryError,
+        RuntimePlanError,
+        RuntimeExtensionUMRMPBridgeError,
+    ) as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": str(exc).upper()},
+        ) from exc
+    except RuntimeConsentCandidateProviderError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": str(exc).upper()},
+        ) from exc
+    except RuntimeConsentWorkflowError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": str(exc).upper()},
+        ) from exc
+    return {
+        "candidates": candidates,
+        "descriptor_id": root_descriptor.descriptor.descriptor_id,
+        "publisher_id": root_descriptor.descriptor.publisher_id,
+        "signing_key_id": root_descriptor.signing_key_id,
+        "descriptor_sha256": root_descriptor.payload_sha256,
+        "descriptor_signature_verified": True,
+        "manifest_signature_verified": True,
+        "manifest_replay_checked": True,
+        "candidate_binding_verified": True,
+        "consent_required": True,
+        "download_started": False,
+        "install_started": False,
+        "activation_started": False,
     }
 
 
