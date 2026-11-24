@@ -2690,3 +2690,34 @@ git diff --check
 **Result:** Ruff PASS; focused/regression unittest suite **89/89 PASS**; compileall PASS (no diagnostics); `git diff --check` PASS (no diagnostics). This is the developer's corrected-HEAD local evidence for the T1 source slice. The exact tested implementation base includes `e806433c416159d1ec463527b2d3f3451b7e7761`, `31f12e07bfdb13a0ccfee12c96fd244feca5794f` and validation-history correction `8ac5fa953c3d7990ab4d8a9ad6e98183977f302d`.
 
 **Acceptance boundary:** T1 — Unified Model Inventory Contract is accepted for the scoped inventory contract and read-only aggregation endpoint. This does not close the broader UMRMP Batch 09–13 work, compatibility integration, Desktop handoff, runtime installation/activation, adapter-backed inference or E2E acceptance. Proceed to T2 only as a separately scoped task after re-inspecting current `main` and the relevant contract/source.
+
+
+## 2026-11-24 — T2 Install engine entry flow (SOURCE IMPLEMENTED; DEVELOPER-LOCAL VALIDATION PENDING)
+
+**Scope:** source-aware Downloaded Models → Runtime Discovery handoff for Hugging Face and Ollama, including stale references, unavailable Ollama daemon and incomplete task metadata. Source commits are recorded in the repository history; no local execution result has been supplied for this T2 revision.
+
+**Backend — run from `backend/`:**
+
+```bash
+ruff check api/runtime_discovery.py tests/test_runtime_discovery_api.py
+python -m unittest tests.test_runtime_discovery tests.test_runtime_discovery_api tests.test_model_inventory tests.test_model_inventory_api
+python -m compileall -q api/runtime_discovery.py tests/test_runtime_discovery_api.py
+```
+
+**Desktop — run from `desktop/`:**
+
+```bash
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+flutter test test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+```
+
+**Repository root:**
+
+```bash
+git diff --check
+```
+
+**Expected coverage:** exact Hugging Face revision/artifact handoff; Ollama name/digest handoff; no inferred Ollama task; Ollama unavailable response; stale and ambiguous model references; canonical task mismatch; bounded source identity validation. The Desktop service tests verify that source identity fields are transmitted and echoed by the response.
+
+**Result:** NOT RUN in this environment. T2 remains implementation-complete at source level but is not validation-accepted. Do not infer Flutter/backend test success from commits. T3 compatibility integration remains separate.
