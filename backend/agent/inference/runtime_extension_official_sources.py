@@ -26,7 +26,7 @@ _ASSET_HOSTS = frozenset({
     "release-assets.githubusercontent.com",
 })
 _SHA256 = re.compile(r"^sha256:([0-9a-fA-F]{64})$")
-_RELEASE_TAG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+_RELEASE_TAG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
 class OfficialRuntimeConnectorError(RuntimeError):
