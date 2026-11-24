@@ -130,6 +130,7 @@ class OfficialLlamaCppRuntimeExtensionConnector:
     source_kind = "github_release"
     connector_id = "ggml_org_llama_cpp"
     allowed_origins = ("https://github.com",)
+    allowed_repositories = ("ggml-org/llama.cpp",)
 
     def __init__(self, *, client_factory=httpx.Client) -> None:
         self._client_factory = client_factory
