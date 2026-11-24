@@ -147,3 +147,14 @@ Descriptor Publisher trust and Manifest trust remain separate cryptographic deci
 **Current release limitation:** the default llama.cpp connector still emits no signed descriptor envelope and the checked-in Release trust configuration remains `{}`. Therefore live upstream records remain unverified/non-installable, and this endpoint returns unavailable until a release-owned descriptor policy is provisioned and signed descriptors are supplied. No keys, signatures, manifests or missing installer metadata are fabricated.
 
 Focused Backend validation is pending. Exact Ruff, unittest and compileall commands are recorded in `docs/history/VALIDATION_LOG.md`.
+
+## Active Runtime protocol binding and invocation API
+
+The authenticated local Desktop API now exposes two explicit operations:
+
+- `POST /api/v1/runtime-extensions/bindings`: accepts the signed ZIP package and a bounded protocol ID. The Backend re-admits the package, requires the exact package-scoped durable `inference.custom_protocol` grant, resolves the currently active Runtime from the managed activation controller, and persists an immutable binding for that exact Runtime ID/version/target. The dispatcher independently requires that exact Runtime to be active when creating the binding.
+- `POST /api/v1/runtime-extensions/dispatch`: accepts the signed ZIP package, protocol ID and a bounded base64 input payload. The Backend re-admits the package against current trust and durable grants, resolves the current active Runtime, then routes only through `ManagedRuntimeInferenceAdapterRegistry.dispatch_protocol("extension", ...)`. The dispatcher rechecks the durable binding, active Runtime identity, revocation, publisher signature and module digest before Wasmtime invocation.
+
+Both routes are local-client authenticated. The request cannot select a Runtime ID, target, executable, grant set or module path. The ZIP package is re-supplied on each call; it is not persisted by these endpoints. This deliberately bounded first invocation surface avoids introducing a new package installation/storage lifecycle. The API is a protocol-extension execution boundary, not a claim that the Extension itself is a native model engine or that an inference-ready Runtime exists. The standard managed GGUF generation route remains unchanged and does not silently fall back to Extension dispatch.
+
+Limits: the existing 65 MiB package archive cap remains in force; protocol input is capped at 256 KiB; protocol ID is a strict lowercase token. Unknown fields, duplicate JSON keys, malformed/non-canonical base64, missing consent, missing dispatcher, inactive Runtime and identity drift fail closed. Binding is a separate explicit operation; dispatch never creates a binding implicitly.
