@@ -1,3 +1,10 @@
+## 2026-11-24 — Runtime Extension resolution test import-order correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+- Developer-local validation of the host-inventory mapper reported one Ruff I001 import-order issue; the focused resolution suite passed **13/13**, and targeted `compileall` completed without diagnostics on the pre-correction revision.
+- Corrected the import order in `tests/test_runtime_extension_resolution.py` only. No runtime behavior changed.
+- Correction commit: `b7ee93dd021d8665cd03a78ee388dd9ec4a2b89c`.
+- Re-run targeted Ruff, unittest and compileall on the corrected HEAD. The earlier test/compile results do not validate the correction.
+
 ## 2026-11-24 — Runtime Extension host-inventory mapping foundation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `build_host_capability_inventory()` to translate measured `SystemProfile` values into the existing `HostCapabilityInventory` contract.
