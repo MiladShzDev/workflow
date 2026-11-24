@@ -8,11 +8,11 @@ from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentIdentity,
     RuntimeConsentReview,
 )
-from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.runtime_install_operations import RuntimeInstallOperationManager
 from api.local_client_auth import require_local_desktop_client
 from api.runtime_consent import RuntimeConsentSessionManager, router
