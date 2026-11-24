@@ -193,7 +193,7 @@ void main() {
     );
     expect(
       find.textContaining('OLLAMA_EXTERNAL_RUNTIME_NOT_MANAGED'),
-      findsOneWidget,
+      findsNWidgets(2),
     );
   });
 
@@ -298,7 +298,7 @@ void main() {
       onInstall: () {},
     ));
 
-    expect(find.textContaining('NO_COMPATIBLE_RUNTIME'), findsOneWidget);
+    expect(find.textContaining('NO_COMPATIBLE_RUNTIME'), findsNWidgets(2));
     expect(find.byKey(const ValueKey('discovery-runtime-install-llama.cpp-cli')),
         findsNothing);
   });
