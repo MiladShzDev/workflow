@@ -372,7 +372,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeDiscoverySourceStatus = const {};
     });
     try {
-      final result = await NativeInferenceService.searchRuntimeEngines(
+      final result = await NativeInferenceService.searchUnifiedRuntimeEngines(
         modelId: sourceModelId,
         sourceKind: sourceKind,
         revision: _runtimeHandoffRevision,
