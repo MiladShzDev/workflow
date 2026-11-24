@@ -3218,7 +3218,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         searchingDiscovery: _searchingRuntimeDiscovery,
         checkingCompatibility: _checkingRuntimeCompatibility,
         reviewingCandidates: _reviewingRuntimeCandidates,
-        error: _runtimeConsentError,
+        error: _runtimeConsentError ?? _runtimeDiscoveryError,
         message: _runtimeConsentMessage,
         onCheckCompatibility: _checkRuntimeCompatibility,
         onSearch: _searchRuntimeEngines,
