@@ -3462,15 +3462,15 @@ Return only the text actually captured by the trusted local observation mechanis
           },
           'results': [
             {
-              'runtime_id': 'homebrew:ollama',
+              'runtime_id': 'github:ollama/ollama',
               'name': 'Ollama',
-              'source_url': 'https://formulae.brew.sh/formula/ollama',
+              'source_url': 'https://github.com/ollama/ollama',
               'source_verified': true,
               'installable': false,
               'version': '0.32.7',
             },
           ],
-          'source_status': {'homebrew_formulae': 'available'},
+          'source_status': {'github_official_projects': 'available'},
         }),
         200,
       ));
