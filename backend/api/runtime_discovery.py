@@ -30,7 +30,7 @@ async def search_runtime_engines(
     limit: int = Query(default=20, ge=1, le=20),
 ):
     """Search Runtime sources for one exact, current source-aware model identity."""
-    if model_id.strip() != model_id or not re.fullmatch(r"[^\\x00-\\x1f]{1,512}", model_id):
+    if model_id.strip() != model_id or not re.fullmatch(r"[^\x00-\x1f]{1,512}", model_id):
         raise HTTPException(status_code=422, detail={"code": "MODEL_ID_INVALID"})
     if source_kind is not None and source_kind not in {"hugging_face", "ollama", "local_file"}:
         raise HTTPException(status_code=422, detail={"code": "MODEL_SOURCE_KIND_INVALID"})
@@ -41,7 +41,7 @@ async def search_runtime_engines(
     if artifact_id is not None and (
         artifact_id.strip() != artifact_id
         or artifact_id.startswith("/")
-        or "\\\\" in artifact_id
+        or "\\" in artifact_id
         or any(part in {"", ".", ".."} for part in artifact_id.split("/"))
     ):
         raise HTTPException(status_code=422, detail={"code": "MODEL_ARTIFACT_ID_INVALID"})
