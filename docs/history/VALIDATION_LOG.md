@@ -1,3 +1,16 @@
+## 2026-11-24 — Runtime Extension host-inventory mapping (LOCAL VALIDATION PENDING)
+
+Source commits: `f1a29a75d3325d0fff950906f9fa919947424039`, `a073f457ada1b8a0ba137f9f4c6cc5ec1714e877`, `7988caa4f60607482f193aac197bf3ebb57d5766`.
+
+The new mapper converts a supplied measured system profile into the Extension resolver's host inventory. It normalizes `Darwin`/`aarch64` aliases, publishes RAM/storage/GPU-memory measurements in bytes and GiB, and requires explicit ABI and accelerator/backend inputs. It does not collect hardware facts itself or wire the result into the live Extension discovery/API path.
+
+**Required developer-local validation after pulling `main`:**
+- `ruff check agent/inference/runtime_extension_resolution.py tests/test_runtime_extension_resolution.py`
+- `python -m unittest tests.test_runtime_extension_resolution`
+- `python -m compileall -q agent/inference/runtime_extension_resolution.py tests/test_runtime_extension_resolution.py`
+
+**Status:** not run by the assistant; local validation pending. No PASS is claimed.
+
 ## 2026-11-24 — Runtime Extension release/API focused Backend validation PASS
 
 Developer-reported local validation after fast-forwarding `main` to source commit `fe39ca8a4e07ff4be13a699eb82b47a45e46d932`:
