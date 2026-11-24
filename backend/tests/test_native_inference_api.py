@@ -2163,6 +2163,12 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             "provider": "local-provider-1", "computer_use_model_id": "llava:latest",
         }
         cancelled = {**active, "status": "cancelled"}
+        request_states = iter(({"status": "queued"}, active))
+
+        def get_request_state(_request_id):
+            # Any state read after dispatch must observe cancellation. Keep this
+            # deterministic if lifecycle code adds another harmless read.
+            return next(request_states, cancelled)
 
         async def invoke_authorization(**kwargs):
             kwargs["before_image_send"]()
@@ -2179,7 +2185,7 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             return_value=True,
         ), patch(
             "core.agent_container.container.request_manager.get",
-            side_effect=[{"status": "queued"}, active, cancelled],
+            side_effect=get_request_state,
         ), patch(
             "core.agent_container.container.request_manager.update_status",
             side_effect=[True, True, False],
