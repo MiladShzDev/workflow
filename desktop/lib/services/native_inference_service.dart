@@ -3617,7 +3617,15 @@ Fresh local AX evidence:
                 (raw['source_url'] as String).startsWith('https://formulae.brew.sh/formula/')) ||
             raw['source_verified'] is! bool ||
             raw['installable'] is! bool ||
-            raw['installable'] == true) {
+            (raw['installable'] == true &&
+                !(raw['source'] == 'homebrew' &&
+                    raw['source_verified'] == true &&
+                    const {
+                      'homebrew:llama.cpp',
+                      'homebrew:ollama',
+                      'homebrew:whisper-cpp',
+                      'homebrew:openvino',
+                    }.contains(raw['runtime_id'])))) {
           throw const FormatException('Runtime discovery result is invalid.');
         }
         results.add(raw);
