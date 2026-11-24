@@ -1,3 +1,24 @@
+## 2026-11-24 — Runtime Extension Host Collector / Discovery integration (SOURCE COMMITTED; VALIDATION PENDING)
+
+Implementation scope:
+- `backend/agent/inference/runtime_extension_discovery.py`
+- `backend/api/runtime_extensions.py`
+- `backend/main.py`
+- `backend/tests/test_runtime_extension_discovery.py`
+- `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`
+- `docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md`
+
+Added an authenticated read-only discovery route that composes measured SystemProfiler output with the HostCapabilityInventory mapper and existing descriptor requirement/dependency resolver. Discovery results remain explicitly unverified and non-installable; the default app-owned connector registry is empty. This is not evidence of official connector networking or signed descriptor trust.
+
+**Validation commands to run from `backend/`:**
+```bash
+ruff check agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py api/runtime_extensions.py main.py tests/test_runtime_extension_discovery.py tests/test_runtime_extension_resolution.py
+python -m unittest tests.test_runtime_extension_discovery tests.test_runtime_extension_resolution tests.test_runtime_extension_api
+python -m compileall -q agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py api/runtime_extensions.py main.py tests/test_runtime_extension_discovery.py tests/test_runtime_extension_resolution.py tests/test_runtime_extension_api.py
+```
+
+**Result:** pending developer-local execution. No PASS is claimed.
+
 ## 2026-11-24 — Runtime Extension resolution Batch 2 focused validation PASS
 
 Developer-reported local validation from `backend/` on the corrected `main` revision:
