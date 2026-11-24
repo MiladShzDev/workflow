@@ -7,6 +7,7 @@ from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 from agent.inference.runtime_extension_contract import (
     RuntimeExtensionArtifact,
     RuntimeExtensionDescriptor,
+    RuntimeExtensionDependency,
     RuntimeExtensionTarget,
 )
 from agent.inference.runtime_extension_descriptor_trust import (
@@ -190,10 +191,7 @@ class RuntimeExtensionUMRMPBridgeTests(unittest.TestCase):
         descriptor = replace(
             self.descriptor,
             dependencies=(
-                replace(
-                    self.descriptor.dependencies[0]
-                    if self.descriptor.dependencies
-                    else type("Dependency", (), {})(),
+                RuntimeExtensionDependency(
                     runtime_id="helper-runtime",
                     version="2.0.0",
                     required=True,
