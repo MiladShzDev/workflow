@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "catalog_id": "myagent.native-runtime-discovery",
+  "distribution_policy": "native_host_packages_only",
+  "sources": [
+    {
+      "repository": "ggml-org/llama.cpp",
+      "name": "llama.cpp",
+      "vendor": "ggml-org",
+      "description": "LLM inference in C/C++",
+      "formats": ["gguf"],
+      "tasks": ["text_generation"]
+    },
+    {
+      "repository": "ollama/ollama",
+      "name": "Ollama",
+      "vendor": "Ollama",
+      "description": "Local model runner and model-serving application",
+      "formats": ["ollama"],
+      "tasks": ["text_generation", "vision", "embeddings"]
+    },
+    {
+      "repository": "ml-explore/mlx-lm",
+      "name": "MLX-LM",
+      "vendor": "Apple MLX community",
+      "description": "Run language models with MLX",
+      "formats": ["mlx"],
+      "tasks": ["text_generation"]
+    },
+    {
+      "repository": "mlc-ai/mlc-llm",
+      "name": "MLC LLM",
+      "vendor": "MLC AI",
+      "description": "Universal LLM deployment engine with machine-learning compilation",
+      "formats": ["mlc"],
+      "tasks": ["text_generation"]
+    },
+    {
+      "repository": "ggml-org/whisper.cpp",
+      "name": "whisper.cpp",
+      "vendor": "ggml-org",
+      "description": "Whisper inference in C/C++",
+      "formats": ["whisper"],
+      "tasks": ["automatic_speech_recognition"]
+    },
+    {
+      "repository": "vllm-project/vllm",
+      "name": "vLLM",
+      "vendor": "vLLM project",
+      "description": "High-throughput LLM inference and serving engine",
+      "formats": [],
+      "tasks": ["text_generation"]
+    },
+    {
+      "repository": "openvinotoolkit/openvino",
+      "name": "OpenVINO",
+      "vendor": "Intel OpenVINO",
+      "description": "Toolkit for optimizing and deploying AI inference",
+      "formats": ["onnx", "openvino"],
+      "tasks": []
+    },
+    {
+      "repository": "NVIDIA/TensorRT-LLM",
+      "name": "TensorRT-LLM",
+      "vendor": "NVIDIA",
+      "description": "LLM inference runtime optimized for NVIDIA GPUs",
+      "formats": ["tensorrt"],
+      "tasks": ["text_generation"]
+    },
+    {
+      "repository": "sgl-project/sglang",
+      "name": "SGLang",
+      "vendor": "SGLang project",
+      "description": "Serving framework for LLMs and multimodal models",
+      "formats": [],
+      "tasks": ["text_generation"]
+    }
+  ]
+}
