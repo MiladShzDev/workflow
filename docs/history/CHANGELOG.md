@@ -1860,3 +1860,7 @@ T6 follow-up: the Desktop inference panel now additionally requires explicit `re
 ## 2026-11-24 — T6 Backend validation follow-up
 
 The developer-reported T6 Backend run exposed a missing local Wasmtime wheel at application import, a brittle finite request-state mock in the Ollama image cancellation regression, and one Ruff import-order error. Source follow-ups defer the Wasmtime sandbox import until Extension host creation, make the cancellation fixture stable across lifecycle reads, and sort imports. Commits: b0ca87c629517ad3aeb953612650d997307e2079, 37768ab254c621afad500b5a08e21dc933e1a5b8, 08cae0ae49e57b6d67a505e48f35ca760bd5791f. Local revalidation is pending; T6 remains OPEN.
+
+## 2026-11-24 — T6 Backend validation PASS
+
+Developer-local focused Backend validation passed: 132 pytest tests and 42 subtests, Ruff clean, compileall clean, and git diff --check clean. Desktop validation and genuine signed-runtime/real-model operational acceptance remain pending.
