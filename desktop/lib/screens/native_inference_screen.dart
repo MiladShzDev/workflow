@@ -1166,7 +1166,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           : const <String, dynamic>{};
       setState(() {
         _localModelImportMessage =
-            'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. The Runtime discovery page will open for this model; compatibility is checked only when reliable task metadata is available.';
+            'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. Runtime compatibility will be checked from inspected metadata; missing task metadata remains requirements-incomplete.';
         _selectedNavigationIndex = 0;
       });
       await _refreshManagedModels();
