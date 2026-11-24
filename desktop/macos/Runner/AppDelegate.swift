@@ -420,7 +420,7 @@ class AppDelegate: FlutterAppDelegate {
       childEnvironment["MYAGENT_RUNTIME_DEBUG_MODE"] = "1"
       if let debugConfigPath = ProcessInfo.processInfo.environment[
         "MYAGENT_DEBUG_RUNTIME_ACQUISITION_CONFIG_PATH"
-      ], debugConfigPath.hasPrefix("/"), !debugConfigPath.contains("\\0") {
+      ], debugConfigPath.hasPrefix("/"), !debugConfigPath.contains("\0") {
         let debugConfigURL = URL(fileURLWithPath: debugConfigPath, isDirectory: false)
         if let acquisitionConfig = RuntimeAcquisitionConfigResource.readDebug(
           from: debugConfigURL,
