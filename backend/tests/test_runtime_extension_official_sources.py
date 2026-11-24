@@ -14,7 +14,6 @@ from agent.inference.runtime_extension_official_sources import (
 )
 from agent.inference.runtime_extension_resolution import RuntimeSourceConnectorRegistry
 
-
 _RELEASE_URL = "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest"
 
 
