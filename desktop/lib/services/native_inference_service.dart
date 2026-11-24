@@ -2703,10 +2703,21 @@ Fresh local AX evidence:
         (task != null &&
             (task.trim().isEmpty ||
                 task.length > 128 ||
-                !RegExp(r'^[a-z][a-z0-9._-]{0,127}$').hasMatch(task)))) {
-      throw ArgumentError(
-        'A valid model ID and explicit task are required together.',
-      );
+                !RegExp(r'^[a-z][a-z0-9._-]{0,127}$').hasMatch(task))) ||
+        (sourceKind != null &&
+            !const {'hugging_face', 'ollama', 'local_file'}.contains(sourceKind)) ||
+        (revision != null &&
+            (revision.trim().isEmpty || revision.length > 71 ||
+                !RegExp(r'^[A-Za-z0-9:_-]{1,71}$').hasMatch(revision))) ||
+        (artifactId != null &&
+            (artifactId.trim().isEmpty || artifactId.startsWith('/') ||
+                artifactId.contains('\\') ||
+                artifactId.split('/').any((part) =>
+                    part.isEmpty || part == '.' || part == '..'))) ||
+        (sourceKind == 'hugging_face' && revision == null) ||
+        (sourceKind == 'local_file' &&
+            (revision != null || artifactId != null))) {
+      throw ArgumentError('A valid model source identity and optional task are required.');
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
