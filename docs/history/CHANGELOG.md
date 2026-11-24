@@ -1850,3 +1850,7 @@ Corrected a stale Extension discovery widget-test expectation from the misspelle
 ## 2026-11-24 — Native-only Runtime catalog focused validation
 
 Developer-local focused validation now passes: Backend Ruff and 19 tests; Desktop NativeInferenceService 115 tests and Discovery widget 10 tests; root `git diff --check`. Targeted Flutter analyzer completed with 82 info-level findings and no warning/error diagnostics in the supplied output; informational lint cleanup remains. This closes only the named focused validation scope, not real Runtime download, signed candidate review, installation, activation, readiness or inference.
+
+## 2026-11-24 — T6 managed Runtime inference UI wiring
+
+Added a model-specific managed inference panel to NativeInferenceScreen. It is exposed only for an active, compatibility-ready managed GGUF text-generation model and calls the existing authenticated managed inference service. Backend retains exact active-candidate and adapter checks. Added widget tests for prompt dispatch, busy-state and response/error rendering. Local Backend/Flutter validation and real signed-candidate/model smoke remain pending. See `docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md`.
