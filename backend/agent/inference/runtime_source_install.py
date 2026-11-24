@@ -9,8 +9,8 @@ from __future__ import annotations
 import asyncio
 import json
 import platform
-import re
 import shutil
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -121,9 +121,21 @@ class OfficialRuntimeSourceInstaller:
         formula = self._resolve_formula(runtime_id)
         if platform.system() != "Darwin":
             raise OfficialRuntimeSourceInstallError("runtime_source_platform_unsupported")
-        brew = shutil.which("brew")
-        if not brew:
+        discovered_brew = shutil.which("brew")
+        if not discovered_brew:
             raise OfficialRuntimeSourceInstallError("homebrew_not_installed")
+        brew_path = Path(discovered_brew)
+        if (
+            brew_path.is_symlink()
+            or not brew_path.is_file()
+            or not brew_path.is_absolute()
+            or brew_path.parent not in {
+                Path("/opt/homebrew/bin"),
+                Path("/usr/local/bin"),
+            }
+        ):
+            raise OfficialRuntimeSourceInstallError("homebrew_executable_path_rejected")
+        brew = str(brew_path)
         reviewed = await self._verify_formula(formula)
 
         # The exact formula is app-allowlisted and revalidated as Homebrew core.

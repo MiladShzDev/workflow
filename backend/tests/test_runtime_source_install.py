@@ -25,7 +25,7 @@ class OfficialRuntimeSourceInstallerTests(unittest.IsolatedAsyncioTestCase):
                 await installer.install("homebrew:llama.cpp")
 
     async def test_installs_only_fixed_formula_after_official_metadata_check(self):
-        async def handler(request: httpx.Request):
+        def handler(request: httpx.Request):
             self.assertEqual(request.url.host, "formulae.brew.sh")
             self.assertEqual(request.url.path, "/api/formula/llama.cpp.json")
             return httpx.Response(200, json={
