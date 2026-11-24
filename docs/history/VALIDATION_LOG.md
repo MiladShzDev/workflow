@@ -2843,3 +2843,34 @@ T2 test-fixture follow-up: commit `b91fa7cfcc9750ba1b74f2600fef174535737276` kee
 **Source correction:** Backend query maximum and regex bound now allow 71 characters (`a7c8d091b1ff739a62f998713e42a25e9007cd6b`); Desktop revision length validation now allows 71 (`0ce3db915148d4c7ba2896e7e21cb17910ea4b37`). Runtime Discovery contract documents the bound. The existing Ollama API and Desktop service regression cases carry the 71-character digest and should verify the fix.
 
 **Revalidation:** NOT RUN in this environment. T2 remains unaccepted pending developer-local rerun of the Backend and Desktop commands in the T2 section above, plus `git diff --check`.
+
+## 2026-11-24 — T3 Compatibility-backed Recommendation local validation PASS
+
+**Validated source HEAD:** `4b48e617d312dc0803a6fcd2d0a5655491b9a485` (includes the source identity reference correction from `c5b7681607e2fe7e2c1ce49d87b8f587a6daea2d` and the focused widget-test assertion correction).
+
+**Backend — developer-reported local macOS validation from `backend/`:**
+
+```bash
+ruff check api/native_inference.py tests/test_native_inference_api.py
+python -m unittest tests.test_native_inference_api tests.test_runtime_consent_provider tests.test_model_runtime_compatibility tests.test_runtime_discovery tests.test_runtime_discovery_api tests.test_model_inventory tests.test_model_inventory_api
+python -m compileall -q api/native_inference.py tests/test_native_inference_api.py
+```
+
+- Ruff: **PASS** — `All checks passed!`
+- unittest: **PASS — 152 tests** (`Ran 152 tests ... OK`)
+- compileall: completed without diagnostics.
+
+**Desktop — developer-reported local macOS validation from `desktop/`:**
+
+```bash
+flutter test test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/discovery_runtime_section.dart lib/services/native_inference_service.dart test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+```
+
+- Widget/service tests: **PASS — 119 tests** (`All tests passed!`)
+- Targeted analyzer: **no errors**; 82 info-level lint findings remain. These are informational diagnostics, not analyzer errors.
+- `git diff --check`: **PASS**, no diagnostics.
+- Formatter was not rerun after the final source/test corrections; formatting is not claimed as a validation gate for this result.
+
+**Result:** **T3 focused local validation PASS** for the compatibility recommendation API and the named Desktop screens/service/widget tests. This does not imply full Flutter/backend suite coverage, end-to-end inference, runtime installation/activation, runtime readiness, or production engine-adapter acceptance. T4 is not started by this validation record.
+
