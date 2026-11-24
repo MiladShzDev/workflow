@@ -1,3 +1,28 @@
+## 2026-11-24 — T4 Unified Discovery Desktop rendering repair (SOURCE COMMITTED; DEVELOPER-LOCAL VALIDATION PENDING)
+
+**Scope:** repair the malformed unified Runtime result-card block in `desktop/lib/screens/discovery_runtime_section.dart`. The previous source contained 22 literal backslash-n sequences inside Dart expressions, which caused the reported parser cascade and secondary type errors.
+
+**Source change:** replaced those escaped sequences with actual Dart line breaks and reformatted the unified result card. The shared list continues to render legacy Runtime Discovery and Runtime Extension Discovery records. Extension provenance remains explicit (`runtime_extension`), trust and host compatibility are displayed separately, and Extension records remain non-installable. The existing Homebrew installation action remains restricted to the exact allowlisted Homebrew source records.
+
+**Existing regression coverage inspected:** `native_inference_service_test.dart` covers merge/provenance and retaining Legacy results when Extension discovery is unavailable; `discovery_runtime_section_test.dart` covers Extension provenance and the non-installable UI state.
+
+**Source commits:** `9d1fc062b21cae4f09c88d6d268ad63d79a8d637` (syntax repair), `c86d2dd26bad9c9303ab7efc6f15290af372d206` (result-card formatting).
+
+**Developer-reported pre-fix evidence:** targeted `flutter analyze` reported parser/type errors concentrated at lines 504–522, including the bool-to-String error and cascading parser diagnostics. This is pre-fix evidence only.
+
+**Required local validation from `desktop/`:**
+```bash
+dart format lib/screens/discovery_runtime_section.dart
+dart format --output=none --set-exit-if-changed lib/screens/discovery_runtime_section.dart
+flutter test test/discovery_runtime_section_test.dart
+flutter test test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/discovery_runtime_section.dart lib/services/native_inference_service.dart test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+```
+Then run `git diff --check` from the repository root.
+
+**Status:** source fix is committed to `main`; local formatter, Flutter tests, analyzer and diff-check have not been executed by the assistant. No T4 validation PASS is claimed. T4 remains OPEN pending developer-local evidence.
+---
+
 ## 2026-11-24 — T3 Compatibility-backed Runtime Recommendation (SOURCE IMPLEMENTED; DEVELOPER-LOCAL VALIDATION PENDING)
 
 **Scope:** connect the source-aware Downloaded Models handoff to exact model inspection, measured host target and profiles from the current verified signed Runtime Manifest v2 catalog. The legacy managed-model compatibility request remains supported.
