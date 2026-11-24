@@ -1656,7 +1656,7 @@ The developer-local focused Backend validation on commit `a8475702a09b4baf7e3695
 
 - Added `RuntimeExtensionUMRMPBridge` to bind publisher-verified Descriptor v1 dependency plans to an exact candidate from the independently trust-verified current Manifest v2 catalog. No Manifest or signature is synthesized from Descriptor data.
 - The bridge checks exact root identity, target, required dependency closure, per-package dependency metadata, artifact URL/SHA-256/size/archive format, supported archive-installer operations, complete review metadata and signed probe policies.
-- Added measured-host plan compilation and registered source-origin admission to the existing discovery/source registry.
+- Added measured-host plan compilation and registered source-origin/repository-pin admission to the existing discovery/source registry; the llama.cpp connector is pinned to `ggml-org/llama.cpp`.
 - Added authenticated `POST /api/v1/native-inference/runtime-consent/extension-review`. It verifies a bounded signed descriptor set and creates a normal existing UMRMP consent review session. Existing decisions, durable one-time approval, install operation manager, downloader and `RuntimeManifestV2Installer` remain the only install path.
 - Review does not download/install/activate. Approval remains subject to fresh signed Manifest/replay/candidate revalidation and existing installer safeguards.
 - Added focused bridge tests and ADR-113. Current llama.cpp discovery still has no descriptor signature envelope and Release trust remains `{}`; live extension review therefore remains unavailable until valid release trust and signed source data are supplied.
