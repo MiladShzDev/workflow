@@ -191,6 +191,34 @@ class RuntimeExtensionHostTests(unittest.IsolatedAsyncioTestCase):
             )
 
 
+    def test_rejects_revoked_extension_id(self):
+        policy = RuntimeExtensionTrustPolicy(
+            trust_store=self.trust_store,
+            publisher_by_key_id={"publisher-key": "acme"},
+            revoked_extension_ids=frozenset({"acme.protocol"}),
+        )
+        with self.assertRaisesRegex(RuntimeExtensionError, "extension_revoked"):
+            RuntimeExtensionHost(trust_policy=policy).admit(
+                manifest_payload=self.payload,
+                signature_envelope=self.envelope,
+                module=self.module,
+                granted_capabilities=frozenset(),
+            )
+
+    def test_rejects_duplicate_manifest_keys(self):
+        duplicate = self.payload.replace(
+            b'"schema_version":1,',
+            b'"schema_version":1,"schema_version":1,',
+            1,
+        )
+        with self.assertRaisesRegex(RuntimeExtensionError, "extension_manifest_duplicate_key"):
+            self._host().admit(
+                manifest_payload=duplicate,
+                signature_envelope=self.envelope,
+                module=self.module,
+                granted_capabilities=frozenset(),
+            )
+
 class OpenAICompatibleInferenceTests(unittest.IsolatedAsyncioTestCase):
     async def test_generates_from_allowlisted_openai_compatible_endpoint(self):
         async def handler(request):
@@ -249,33 +277,7 @@ class OpenAICompatibleInferenceTests(unittest.IsolatedAsyncioTestCase):
                 endpoint_origin="http://127.0.0.1:8080", model="local", prompt="hi"
             )
 
-    def test_rejects_revoked_extension_id(self):
-        policy = RuntimeExtensionTrustPolicy(
-            trust_store=self.trust_store,
-            publisher_by_key_id={"publisher-key": "acme"},
-            revoked_extension_ids=frozenset({"acme.protocol"}),
-        )
-        with self.assertRaisesRegex(RuntimeExtensionError, "extension_revoked"):
-            RuntimeExtensionHost(trust_policy=policy).admit(
-                manifest_payload=self.payload,
-                signature_envelope=self.envelope,
-                module=self.module,
-                granted_capabilities=frozenset(),
-            )
 
-    def test_rejects_duplicate_manifest_keys(self):
-        duplicate = self.payload.replace(
-            b'"schema_version":1,',
-            b'"schema_version":1,"schema_version":1,',
-            1,
-        )
-        with self.assertRaisesRegex(RuntimeExtensionError, "extension_manifest_duplicate_key"):
-            self._host().admit(
-                manifest_payload=duplicate,
-                signature_envelope=self.envelope,
-                module=self.module,
-                granted_capabilities=frozenset(),
-            )
 
 
 if __name__ == "__main__":

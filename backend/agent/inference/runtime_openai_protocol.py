@@ -104,27 +104,29 @@ class OpenAICompatibleInferenceAdapter:
         }
         timeout = httpx.Timeout(float(timeout_seconds))
         try:
-            async with httpx.AsyncClient(
-                timeout=timeout,
-                follow_redirects=False,
-                trust_env=False,
-                transport=self._transport,
-            ) as client:
-                async with client.stream(
+            async with (
+                httpx.AsyncClient(
+                    timeout=timeout,
+                    follow_redirects=False,
+                    trust_env=False,
+                    transport=self._transport,
+                ) as client,
+                client.stream(
                     "POST",
                     f"{origin}/v1/chat/completions",
                     json=request,
                     headers={"accept": "application/json", "content-type": "application/json"},
-                ) as response:
-                    response.raise_for_status()
-                    content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-                    if content_type != "application/json":
-                        raise OpenAIProtocolError("inference_response_content_type_invalid")
-                    chunks = bytearray()
-                    async for chunk in response.aiter_bytes():
-                        chunks.extend(chunk)
-                        if len(chunks) > _MAX_RESPONSE_BYTES:
-                            raise OpenAIProtocolError("inference_response_too_large")
+                ) as response,
+            ):
+                response.raise_for_status()
+                content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+                if content_type != "application/json":
+                    raise OpenAIProtocolError("inference_response_content_type_invalid")
+                chunks = bytearray()
+                async for chunk in response.aiter_bytes():
+                    chunks.extend(chunk)
+                    if len(chunks) > _MAX_RESPONSE_BYTES:
+                        raise OpenAIProtocolError("inference_response_too_large")
         except OpenAIProtocolError:
             raise
         except httpx.HTTPError as exc:

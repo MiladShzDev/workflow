@@ -1500,3 +1500,10 @@ Approved Ollama (`ollama/ollama`), whisper.cpp (`ggml-org/whisper.cpp`), OpenVIN
 - Added a bounded OpenAI-compatible Chat Completions adapter with configured origin allowlisting, loopback-only HTTP, disabled redirects/ambient proxies and bounded request/response resources.
 - Added focused tests and `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`.
 - Local validation is pending. Durable consent-backed capability grants, a concrete sandbox runtime, runtime-registry dispatch integration and Batch 4 UMRMP mapping remain open.
+
+
+## Batch 3 validation-feedback corrections (SOURCE FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer-local validation identified two misplaced Extension admission regression tests under the OpenAI protocol test class; moved them into `RuntimeExtensionHostTests`, where their fixture state is initialized.
+- Applied Ruff SIM117 by combining the HTTP client and streaming response async context managers into one parenthesized `async with` statement.
+- No behavior or acceptance scope was expanded. Re-run targeted Ruff, the focused unittest module and compileall on the corrective HEAD. Batch 3 remains unaccepted pending local validation and the documented concrete sandbox/lifecycle integration gates.
