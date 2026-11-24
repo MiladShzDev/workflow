@@ -1,3 +1,11 @@
+## 2026-11-24 — Runtime Extension release/API lint correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- Corrected Ruff UP035 by importing `Mapping` from `collections.abc` rather than `typing`.
+- Corrected Ruff I001 by formatting the Runtime Extension API test import block according to Ruff/isort ordering.
+- These are import-only changes; no runtime behavior or API contract is intentionally changed.
+- Developer-provided pre-correction evidence: focused Backend suite 57/57 PASS and targeted compileall completed without diagnostics; Ruff reported the two findings above.
+- Revalidation of Ruff, the focused unittest suite and compileall on the corrected HEAD remains pending. No corrected-HEAD validation PASS is claimed.
+
 ## 2026-11-24 — Durable Runtime Extension authorization and protocol dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Persisted Extension consent decisions, permanent Extension revocations and package-scoped capability revocations in a bounded Application State Root document with cross-process locking and atomic durable publication.
