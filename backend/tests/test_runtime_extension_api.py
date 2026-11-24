@@ -7,9 +7,9 @@ import json
 import stat
 import tempfile
 import unittest
+import zipfile
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
-import zipfile
 from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
@@ -108,6 +108,8 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
         self.assertIn("/api/v1/runtime-extensions/consent/decisions", paths)
         self.assertIn("/api/v1/runtime-extensions/consent/grants", paths)
         self.assertIn("/api/v1/runtime-extensions/consent/revoke-capability", paths)
+        self.assertIn("/api/v1/runtime-extensions/bindings", paths)
+        self.assertIn("/api/v1/runtime-extensions/dispatch", paths)
 
     def test_missing_release_host_fails_closed(self):
         app = FastAPI()
