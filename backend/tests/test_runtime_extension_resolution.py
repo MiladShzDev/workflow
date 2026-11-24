@@ -9,6 +9,7 @@ from agent.inference.runtime_extension_contract import (
 from agent.inference.runtime_extension_resolution import (
     HostCapability,
     HostCapabilityInventory,
+    build_host_capability_inventory,
     RuntimePlanError,
     RuntimeSourceConnectorRegistry,
     RuntimeSourceRegistryError,
@@ -52,6 +53,35 @@ class RuntimeExtensionResolutionTests(unittest.TestCase):
             operating_system="linux", architecture="x86_64", abi="gnu",
             accelerator=None, capabilities=(HostCapability("memory", "ram_gib", 16),),
         )
+
+    def test_host_inventory_uses_measured_profile_without_guessing(self):
+        from types import SimpleNamespace
+
+        profile = SimpleNamespace(
+            os_name="Darwin", architecture="aarch64",
+            total_ram_bytes=16 * 1024**3, available_ram_bytes=8 * 1024**3,
+            available_storage_bytes=100 * 1024**3, accelerator="Apple M-series",
+            accelerator_memory_bytes=8 * 1024**3, available_device_memory_bytes=None,
+        )
+        inventory = build_host_capability_inventory(
+            profile, abi="macos-arm64", accelerator="metal"
+        )
+        self.assertEqual(inventory.operating_system, "darwin")
+        self.assertEqual(inventory.architecture, "arm64")
+        self.assertEqual(inventory.accelerator, "metal")
+        values = {(item.kind, item.name): item.value for item in inventory.capabilities}
+        self.assertEqual(values[("memory", "total_bytes")], 16 * 1024**3)
+        self.assertEqual(values[("storage", "available_bytes")], 100 * 1024**3)
+        self.assertEqual(values[("gpu", "device_name")], "Apple M-series")
+
+    def test_host_inventory_rejects_unsupported_architecture(self):
+        from types import SimpleNamespace
+
+        with self.assertRaisesRegex(RuntimePlanError, "host_architecture_unsupported"):
+            build_host_capability_inventory(
+                SimpleNamespace(os_name="linux", architecture="riscv64"),
+                abi="gnu", accelerator="cpu",
+            )
 
     def test_dynamic_connector_discovers_runtime_not_in_compiled_catalog(self):
         registry = RuntimeSourceConnectorRegistry()
