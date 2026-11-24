@@ -77,3 +77,16 @@ UI overflow، Material isolation و Task/History/Workspace surfaces قبلاً h
 
 ## Rule
 هیچ موفقیت UI یا E2E بدون اجرای واقعی command و evidence ثبت نشود.
+
+## 2026-11-24 — T3 compatibility recommendation focused Desktop validation PASS
+
+Developer-reported local macOS validation on `4b48e617d312dc0803a6fcd2d0a5655491b9a485`:
+
+```bash
+flutter test test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/discovery_runtime_section.dart lib/services/native_inference_service.dart test/discovery_runtime_section_test.dart test/native_inference_service_test.dart
+git diff --check
+```
+
+The focused widget/service suite passed **119/119**. Targeted analyzer completed with **no errors** and 82 info-level lint findings. `git diff --check` emitted no diagnostics. The earlier two undefined-identifier errors and two widget-test expectation failures were corrected before this run. This is focused Desktop validation, not full Flutter or end-to-end acceptance. Formatter was not rerun after the final corrections and is not claimed here.
+
