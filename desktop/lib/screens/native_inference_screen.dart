@@ -474,11 +474,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Future<void> _checkRuntimeCompatibility() async {
     final modelId = _runtimeHandoffModelId;
     final task = _runtimeHandoffTask;
-    if (modelId == null || modelId.trim().isEmpty || task == null ||
-        _checkingRuntimeCompatibility) {
-      if (mounted && task == null) {
-        setState(() => _runtimeConsentError = 'Select the model task before checking Runtime compatibility.');
-      }
+    final sourceModelId = _runtimeHandoffSourceModelId;
+    final sourceKind = _runtimeHandoffSourceKind;
+    if (modelId == null || modelId.trim().isEmpty ||
+        sourceModelId == null || sourceModelId.trim().isEmpty ||
+        sourceKind == null || _checkingRuntimeCompatibility) {
       return;
     }
     setState(() {
@@ -498,8 +498,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     });
     try {
       final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
-        modelId: modelId,
+        modelId: sourceModelId,
         task: task,
+        sourceKind: sourceKind,
+        revision: _runtimeHandoffRevision,
+        artifactId: _runtimeHandoffArtifactId,
       );
       if (!mounted ||
           _runtimeHandoffModelId != modelId ||
@@ -510,11 +513,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeCompatibility = result;
         _runtimeConsentMessage = result['model_ready'] == true
             ? 'Model Ready: the active Runtime, signed candidate identity, host target and registered inference adapter match this model.'
-            : result['installable'] == true
+            : result['recommendation_status'] == 'compatible' &&
+                    result['installable'] == true
                 ? 'A signed Runtime candidate and registered inference adapter match this model. Review its exact package, install it and activate it to make the model ready.'
-                : result['readiness'] == 'runtime_inference_adapter_unavailable'
-                    ? 'A signed Runtime may match the model, but this application has no trusted inference adapter registered for it. Installation is withheld.'
-                    : 'No compatible installable signed Runtime is verified for this model and task. Installation is disabled.';
+                : result['recommendation_status'] == 'incompatible'
+                    ? 'The inspected model requirements do not match any signed Runtime candidate for this host. Installation is disabled.'
+                    : result['recommendation_status'] == 'unknown'
+                        ? 'Runtime compatibility is unknown because the trusted catalog or supported source evidence is unavailable. No recommendation is made.'
+                        : result['recommendation_status'] == 'requirements_incomplete'
+                            ? 'Model requirements are incomplete. MYAGENT will not infer a task, architecture or runtime requirement.'
+                            : result['readiness'] == 'runtime_inference_adapter_unavailable'
+                                ? 'A signed Runtime may match the model, but this application has no trusted inference adapter registered for it. Installation is withheld.'
+                                : 'No compatible installable signed Runtime is verified for this model. Installation is disabled.';
       });
     } catch (exception) {
       if (!mounted) return;
@@ -2169,11 +2179,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _selectedNavigationIndex = 0;
     });
     await _searchRuntimeEngines('');
-    if (_runtimeHandoffTask != null &&
-        sourceKind == 'hugging_face' &&
-        model['format'] == 'gguf') {
-      await _checkRuntimeCompatibility();
-    }
+    await _checkRuntimeCompatibility();
   }
 
   Widget _downloadedModelsSection() {
