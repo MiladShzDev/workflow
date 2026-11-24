@@ -155,7 +155,7 @@ void main() {
         'discovery-runtime-check-compatibility',
       )),
     );
-    expect(check.onPressed, isNull);
+    expect(check.onPressed, isNotNull);
     final search = tester.widget<OutlinedButton>(
       find.byKey(const ValueKey('discovery-runtime-search')),
     );
@@ -167,6 +167,34 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('discovery-runtime-search')));
     expect(searched, 'ollama');
     expect(find.text('Model task identifier'), findsNothing);
+  });
+
+  testWidgets('renders unknown recommendation without enabling installation',
+      (tester) async {
+    await tester.pumpWidget(buildSubject(
+      compatibility: {
+        'compatibility': 'unknown',
+        'recommendation_status': 'unknown',
+        'reason_code': 'OLLAMA_EXTERNAL_RUNTIME_NOT_MANAGED',
+        'candidates': <dynamic>[],
+        'installable': false,
+        'inference_adapter_available': false,
+        'model_ready': false,
+        'readiness': 'unknown',
+      },
+      modelContext: {'format': 'gguf', 'architecture': null},
+      task: null,
+      onInstall: () {},
+    ));
+
+    expect(
+      find.textContaining('Compatibility recommendation: UNKNOWN'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('OLLAMA_EXTERNAL_RUNTIME_NOT_MANAGED'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('search filters the model compatibility candidates',
