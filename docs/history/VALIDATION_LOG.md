@@ -3095,3 +3095,7 @@ From repository root: `git diff --check`.
 **Native-only follow-up source changes:** removed `backend/agent/inference/runtime_source_install.py` and its test module; removed the corresponding Backend route, Desktop service method, screen confirmation flow and discovery-card action. The Runtime Discovery section now has no package-manager installation action. These follow-up changes are included in current source HEAD but are not locally validated yet.
 
 **Current repository baseline for the pending local validation:** `e40fe356c61f3f48ab6982773663d7700b7d4ac7` (main).
+
+## 2026-11-24 — Developer validation feedback and Ruff correction
+
+Developer-reported results at the preceding source revision: `python -m unittest tests.test_runtime_discovery tests.test_runtime_discovery_api` — PASS (19 tests); `python -m compileall -q agent/inference/runtime_discovery.py api/runtime_discovery.py tests/test_runtime_discovery.py` — PASS; Ruff — FAIL with one TRY004 diagnostic at `runtime_discovery.py:43` (invalid type raised `RuntimeError`). Corrected that branch to raise `TypeError` in commit `ddb8bd2087abab8ef81092ec7fc8c55ad6e9878a`. Post-fix Ruff and regression rerun are pending developer confirmation; no post-fix validation PASS is claimed.
