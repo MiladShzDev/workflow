@@ -1,6 +1,6 @@
 # Unified Model Inventory Contract v1
 
-**Status:** SOURCE IMPLEMENTED ON main; DEVELOPER-LOCAL VALIDATION PENDING  
+**Status:** T1 ACCEPTED; developer-local validation PASS (2026-11-24)  
 **Scope:** T1 of Local AI Setup — Model-to-Runtime Integration Audit & Completion  
 **Canonical API:** GET /api/v1/native-inference/models/inventory
 
@@ -166,7 +166,7 @@ source.kind identifies where the model comes from; storage.kind identifies who o
 
 ## 7. Compatibility and migration
 
-The canonical route is additive. Existing callers of /models and /ollama/models are not migrated in T1. T2/T3 will update model handoff and compatibility resolution to consume inventory_id plus the source-aware identity rather than assuming that every model has a managed filesystem path.
+The canonical route is additive. Existing callers of /models and /ollama/models remain backward compatible. T2 now routes Downloaded Models Runtime Discovery through this inventory and validates source kind, canonical model ID, revision, artifact ID and task. T3 remains responsible for compatibility resolution and recommendations; it must continue to consume the source-aware identity rather than assuming that every model has a managed filesystem path.
 
 ## 8. T1 implementation status
 
@@ -176,4 +176,4 @@ Implemented source:
 - Aggregated read-only inventory endpoint with independent Ollama availability.
 - Regression tests for normalization, unknown task/architecture preservation, duplicate identity, provider outage and API aggregation.
 
-**Validation:** developer-local Ruff, focused unittest, compileall and git diff --check have not yet been run on this source revision. T1 is source-implemented but not accepted until those checks are reported on the current main.
+**Validation:** developer-local Ruff passed; the focused/regression Backend suite passed 89/89; targeted compileall and git diff --check completed without diagnostics on corrected main. T1 is accepted within the inventory contract and read-only aggregation scope. See docs/history/VALIDATION_LOG.md.
