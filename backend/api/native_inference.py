@@ -688,6 +688,7 @@ async def inspect_managed_model_runtime_compatibility(
             raise HTTPException(status_code=422, detail={"code": "MODEL_REVISION_INVALID"})
         if payload.artifact_id is not None and (
             payload.artifact_id.strip() != payload.artifact_id
+            or len(payload.artifact_id) > 512
             or payload.artifact_id.startswith("/")
             or "\\" in payload.artifact_id
             or any(part in {"", ".", ".."} for part in payload.artifact_id.split("/"))
@@ -745,6 +746,9 @@ async def inspect_managed_model_runtime_compatibility(
             "storage_kind": storage.get("kind"),
         }
         if payload.source_kind == "ollama":
+            source_task = selected.get("task")
+            if source_task is not None and payload.task is not None and payload.task != source_task:
+                raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_SOURCE_MISMATCH"})
             return {
                 "model_id": payload.model_id,
                 "source_identity": {
