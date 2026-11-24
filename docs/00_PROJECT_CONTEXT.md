@@ -7138,3 +7138,8 @@ Files added:
 - `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`
 
 **Still open before Batch 3 acceptance:** integrate a concrete maintained WASM runtime with enforceable fuel/memory/time limits and no WASI filesystem/network/process capabilities; persist consent-backed capability grants and extension revocations; connect extension identity and protocol dispatch to the runtime registry/adapter lifecycle; add real sandbox integration tests. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate. No local validation PASS is claimed.
+
+
+## 2026-11-24 — Runtime Extension Host Batch 3 focused validation checkpoint
+
+Developer-reported local validation on corrective commit `5fb1bc04f8cbc4d77da3c8216c1f3c79838dde13`: targeted Ruff passed, `tests.test_runtime_extension_host` passed **18/18**, and targeted compileall for the two implementation modules completed without diagnostics. This closes the focused source lint/unit/compile gate only. Batch 3 remains OPEN: a concrete WASM sandbox and real isolation tests, durable consent-backed grants/revocations, and runtime-registry/protocol dispatch integration are still required. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate.

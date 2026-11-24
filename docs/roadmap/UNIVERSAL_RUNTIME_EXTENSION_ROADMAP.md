@@ -114,3 +114,11 @@ Files added:
 - `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`
 
 **Still open before Batch 3 acceptance:** integrate a concrete maintained WASM runtime with enforceable fuel/memory/time limits and no WASI filesystem/network/process capabilities; persist consent-backed capability grants and extension revocations; connect extension identity and protocol dispatch to the runtime registry/adapter lifecycle; add real sandbox integration tests. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate. No local validation PASS is claimed.
+
+
+## 2026-11-24 — Batch 3 focused validation status
+
+- Signed Extension admission and bounded OpenAI-compatible protocol host source: focused local Ruff **PASS**, unit tests **18/18 PASS**, targeted compileall completed without diagnostics (developer-reported on corrective commit `5fb1bc04f8cbc4d77da3c8216c1f3c79838dde13`).
+- This closes the focused source-validation gate only; **Batch 3 is not accepted**.
+- Remaining Batch 3 acceptance: integrate a concrete maintained WASM engine with enforceable memory/fuel/time limits and no filesystem/network/process/WASI capabilities; persist consent-backed capability grants and extension revocations; integrate extension identity and protocol dispatch with the runtime registry/adapter lifecycle; add real sandbox integration tests.
+- Batch 4 descriptor-to-signed-Manifest-v2 mapping and managed lifecycle remain not started by this validation checkpoint.

@@ -1507,3 +1507,11 @@ Approved Ollama (`ollama/ollama`), whisper.cpp (`ggml-org/whisper.cpp`), OpenVIN
 - Developer-local validation identified two misplaced Extension admission regression tests under the OpenAI protocol test class; moved them into `RuntimeExtensionHostTests`, where their fixture state is initialized.
 - Applied Ruff SIM117 by combining the HTTP client and streaming response async context managers into one parenthesized `async with` statement.
 - No behavior or acceptance scope was expanded. Re-run targeted Ruff, the focused unittest module and compileall on the corrective HEAD. Batch 3 remains unaccepted pending local validation and the documented concrete sandbox/lifecycle integration gates.
+
+
+## 2026-11-24 — Runtime Extension Host Batch 3 focused validation PASS
+
+- Developer-reported local Ruff validation passed for `runtime_extension_host.py`, `runtime_openai_protocol.py` and `test_runtime_extension_host.py` (`All checks passed!`).
+- The focused `tests.test_runtime_extension_host` suite passed **18/18**.
+- Targeted `compileall` for both implementation modules completed without diagnostics.
+- This validates only the listed source/test slice. A concrete WASM sandbox, real isolation evidence, durable consent-backed grants/revocations, runtime-registry dispatch and real sandbox integration tests remain open; Batch 3 is not fully accepted.

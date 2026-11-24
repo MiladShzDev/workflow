@@ -1537,3 +1537,13 @@ Files added:
 - `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`
 
 **Still open before Batch 3 acceptance:** integrate a concrete maintained WASM runtime with enforceable fuel/memory/time limits and no WASI filesystem/network/process capabilities; persist consent-backed capability grants and extension revocations; connect extension identity and protocol dispatch to the runtime registry/adapter lifecycle; add real sandbox integration tests. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate. No local validation PASS is claimed.
+
+
+## 2026-11-24 — Runtime Extension Host Batch 3 focused validation PASS
+
+Developer-reported local validation on corrective source commit `5fb1bc04f8cbc4d77da3c8216c1f3c79838dde13`:
+- Targeted Ruff for `runtime_extension_host.py`, `runtime_openai_protocol.py` and `test_runtime_extension_host.py`: PASS (`All checks passed!`).
+- `python -m unittest tests.test_runtime_extension_host`: **18/18 PASS**.
+- Targeted compileall for both implementation modules: completed without diagnostics.
+
+This closes the focused lint/unit/compile gate only. Batch 3 remains OPEN pending a concrete maintained WASM sandbox with real isolation tests, durable consent-backed grants/revocations, and runtime-registry/protocol dispatch integration. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate. See `docs/history/VALIDATION_LOG.md`, `docs/history/CHANGELOG_RUNTIME_EXTENSIONS.md` and `docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md`.

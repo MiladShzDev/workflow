@@ -43,3 +43,11 @@
 - Developer-local validation identified two misplaced Extension admission regression tests under the OpenAI protocol test class; moved them into `RuntimeExtensionHostTests`, where their fixture state is initialized.
 - Applied Ruff SIM117 by combining the HTTP client and streaming response async context managers into one parenthesized `async with` statement.
 - No behavior or acceptance scope was expanded. Re-run targeted Ruff, the focused unittest module and compileall on the corrective HEAD. Batch 3 remains unaccepted pending local validation and the documented concrete sandbox/lifecycle integration gates.
+
+
+## Batch 3 — focused local validation PASS (2026-11-24)
+
+- Developer-reported targeted Ruff passed for the Extension Host, OpenAI-compatible protocol adapter and focused test module.
+- `tests.test_runtime_extension_host`: **18/18 PASS**.
+- Targeted compileall for both implementation modules completed without diagnostics.
+- This closes the focused source lint/unit/compile gate only. Batch 3 remains OPEN until a concrete maintained WASM sandbox with enforceable isolation and real integration tests, durable consent-backed capability grants/revocations, and runtime-registry/protocol dispatch integration are implemented and validated. Batch 4 remains separate.

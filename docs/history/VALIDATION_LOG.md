@@ -2360,3 +2360,14 @@ Developer-reported local commands executed from `backend/`:
 - `python -m compileall agent/inference/runtime_extension_contract.py agent/inference/runtime_extension_resolution.py` — completed without diagnostics; command returned normally.
 
 This validates the focused Descriptor v1 and Batch 2 resolution test suites and the two Python modules only. It does not validate production network connectors, publisher signature verification, signed Extension sandboxing, artifact acquisition, Manifest v2 integration, installation, activation, readiness, inference execution or Desktop integration.
+
+
+## 2026-11-24 — Runtime Extension Host Batch 3 focused validation PASS
+
+Developer-reported local validation from `backend/` on corrective source commit `5fb1bc04f8cbc4d77da3c8216c1f3c79838dde13`:
+
+- `ruff check agent/inference/runtime_extension_host.py agent/inference/runtime_openai_protocol.py tests/test_runtime_extension_host.py` — **PASS**, output: `All checks passed!`.
+- `python -m unittest tests.test_runtime_extension_host` — **PASS**, 18 tests, `OK`.
+- `python -m compileall agent/inference/runtime_extension_host.py agent/inference/runtime_openai_protocol.py` — completed without diagnostics; terminal returned to the prompt.
+
+This closes the focused source lint, unit-test and compilation validation for the Extension Host and OpenAI-compatible protocol adapter files listed above. It does **not** establish a concrete WASM sandbox, enforceable runtime isolation, durable consent-backed grants/revocations, runtime-registry dispatch integration, real sandbox integration tests, Batch 4 Manifest v2 mapping, managed installation/activation, readiness or end-to-end inference. Batch 3 remains **OPEN** pending those acceptance gates.
