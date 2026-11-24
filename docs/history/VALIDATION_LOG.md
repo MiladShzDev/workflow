@@ -1,3 +1,21 @@
+## 2026-11-24 — T2 source-aware Downloaded Models → Runtime Discovery validation PASS
+
+Developer-reported local validation after pulling `main` at cb3f35e0384deabe881092f539fd168e27b3eb2d:
+
+- `dart format` rewrote the four scoped Desktop files; the subsequent `--output=none --set-exit-if-changed` check passed with **0 files changed**.
+- `flutter test test/native_inference_service_test.dart` — **109/109 PASS**.
+- Targeted `flutter analyze` on the four scoped files — **83 info-level lints, 0 errors and 0 warnings**. The prior undefined `_searchController` and obsolete `FilePicker.platform` errors are no longer present.
+- Backend targeted Ruff — **PASS** (`All checks passed!`).
+- Backend focused unittest suite (`test_runtime_discovery`, `test_runtime_discovery_api`, `test_model_inventory`, `test_model_inventory_api`) — **30/30 PASS**.
+- Targeted Backend `compileall` — **PASS**, no diagnostics.
+- Both repository-root `git diff --check` invocations — **PASS**, no diagnostics.
+
+Backend commands were run from `backend/`; Desktop commands were run from `desktop/`. Evidence was supplied by the developer in the conversation on 2026-11-24. This is focused local validation, not a full Flutter/Backend suite or end-to-end install/activation/inference acceptance.
+
+**Result:** T2 — source-aware model handoff is validation-accepted for the scoped Hugging Face/Ollama/Local File → Runtime Discovery entry flow. T3 compatibility-backed Runtime Recommendation is unblocked as the next bounded task. This does not imply compatibility, candidate trust, installability, installation, activation, readiness or real inference acceptance.
+
+**Tested source baseline:** cb3f35e0384deabe881092f539fd168e27b3eb2d.
+
 ## 2026-11-24 — T2 Desktop developer validation findings (FOLLOW-UP REVALIDATION PENDING)
 
 Developer-provided output from `desktop/` on the revision before commits `0acf2679c193b1bd8a99e1039bd39d928d4e16ee` and `e3705aaa15834a65bdcdf71e841da37b223d88d6`:
