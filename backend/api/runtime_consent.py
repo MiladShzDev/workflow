@@ -67,9 +67,18 @@ class RuntimeConsentDecisionPayload(BaseModel):
 
 
 class _ReviewSession:
-    def __init__(self, review: RuntimeConsentReview, expires_at: datetime) -> None:
+    def __init__(
+        self,
+        review: RuntimeConsentReview,
+        expires_at: datetime,
+        *,
+        source_identity: dict[str, str | None] | None = None,
+        task: str | None = None,
+    ) -> None:
         self.review = review
         self.expires_at = expires_at
+        self.source_identity = dict(source_identity) if source_identity is not None else None
+        self.task = task
 
 
 class RuntimeConsentSessionManager:
@@ -82,7 +91,13 @@ class RuntimeConsentSessionManager:
         self._sessions: dict[str, _ReviewSession] = {}
         self._lock = threading.RLock()
 
-    def create(self, reviews: tuple[RuntimeConsentReview, ...]) -> list[dict]:
+    def create(
+        self,
+        reviews: tuple[RuntimeConsentReview, ...],
+        *,
+        source_identity: dict[str, str | None] | None = None,
+        task: str | None = None,
+    ) -> list[dict]:
         now = datetime.now(UTC)
         results = []
         with self._lock:
@@ -94,7 +109,12 @@ class RuntimeConsentSessionManager:
             for review in reviews:
                 review_id = uuid.uuid4().hex
                 expires = now + self._ttl
-                self._sessions[review_id] = _ReviewSession(review, expires)
+                self._sessions[review_id] = _ReviewSession(
+                    review,
+                    expires,
+                    source_identity=source_identity,
+                    task=task,
+                )
                 identity = review.identity
                 results.append({
                     "review_id": review_id,
@@ -321,7 +341,11 @@ async def review_runtime_candidates(
                     review.identity.candidate_fingerprint,
                 ) in compatible_identities
             )
-        candidates = _session_manager(request).create(reviews)
+        candidates = _session_manager(request).create(
+            reviews,
+            source_identity=source_identity,
+            task=task if source_identity is not None else None,
+        )
     except HTTPException:
         raise
     except Exception as exc:
@@ -514,6 +538,55 @@ async def decide_runtime_candidate(
         current = await provider.resolve_current(session.review.identity)
         if current is not None and not isinstance(current, RuntimeConsentReview):
             raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
+        if current is not None and session.source_identity is not None:
+            # Recheck the exact model/source compatibility at decision time. A
+            # valid runtime candidate cannot be approved through a stale or
+            # substituted Downloaded Models source selector.
+            from api.native_inference import (
+                ModelRuntimeCompatibilityPayload,
+                inspect_managed_model_runtime_compatibility,
+            )
+
+            source = session.source_identity
+            try:
+                compatibility = await inspect_managed_model_runtime_compatibility(
+                    ModelRuntimeCompatibilityPayload(
+                        model_id=source["model_id"],
+                        source_kind=source["source_kind"],
+                        revision=source["revision"],
+                        artifact_id=source["artifact_id"],
+                        task=session.task,
+                    ),
+                    request,
+                )
+            except HTTPException as exc:
+                if exc.status_code in {404, 409, 422}:
+                    current = None
+                else:
+                    raise
+            else:
+                expected_source_identity = {
+                    "source_kind": source["source_kind"],
+                    "revision": source["revision"],
+                    "artifact_id": source["artifact_id"],
+                }
+                matching_candidate = any(
+                    isinstance(item, dict)
+                    and item.get("installable") is True
+                    and item.get("inference_adapter_available") is True
+                    and item.get("runtime_id") == session.review.identity.runtime_id
+                    and item.get("version") == session.review.identity.version
+                    and item.get("target") == list(session.review.identity.target)
+                    and item.get("candidate_fingerprint")
+                    == session.review.identity.candidate_fingerprint
+                    for item in compatibility.get("candidates", [])
+                    if isinstance(compatibility.get("candidates"), list)
+                )
+                if (
+                    compatibility.get("source_identity") != expected_source_identity
+                    or not matching_candidate
+                ):
+                    current = None
         store = _decision_store()
         decision = store.decide(
             reviewed=session.review,
