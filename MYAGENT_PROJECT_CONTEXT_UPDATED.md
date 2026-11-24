@@ -1756,3 +1756,17 @@ T3 is locally validated within its focused scope on `main` source HEAD `4b48e617
 
 Acceptance is limited to the compatibility recommendation API and named Backend/Desktop validation scope. It does not imply full-suite/E2E acceptance, runtime installation/activation/readiness or live inference. T4 remains the next separate milestone and is not started. Exact commands/evidence: `docs/history/VALIDATION_LOG.md`; Desktop evidence: `docs/desktop/DESKTOP_TESTING.md`.
 
+## 2026-11-24 — T4 Unified Discovery (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+T4 source implementation now converges Legacy Runtime Discovery and Runtime Extension Discovery into one Desktop-consumable search/result flow. The Desktop service preserves the source-aware model context from Legacy Discovery and independently queries the measured-host Extension descriptor endpoint. Both result families appear in one list with explicit discovery provenance.
+
+Extension descriptors remain unverified and non-installable in the shared flow; trust state and host compatibility are displayed separately. Extension discovery failure is isolated from Legacy results. No discovery result authorizes installation or bypasses publisher-signature admission, exact signed UMRMP candidate binding, consent or the existing lifecycle.
+
+Changed Desktop source/tests: `desktop/lib/services/native_inference_service.dart`, `desktop/lib/screens/native_inference_screen.dart`, `desktop/lib/screens/discovery_runtime_section.dart`, `desktop/test/native_inference_service_test.dart`, `desktop/test/discovery_runtime_section_test.dart`.
+
+Implementation commits: `ff78d533597a8ee2854227c7d8b65b21867ff890`, `34fc0fe2806e53473cdc7fd391f8e76262067801`, `4bdfa959a4e4d3fe077fafa041d13fe7c8750389`, `200d4652878ecbdca68c7f0048464675adc49b8e`, `f4e44d5332576b3966deb1d29fed5f54399621fa`. Documentation synchronization follows in the commits after source changes.
+
+Focused local Flutter tests, analyzer and `git diff --check` are pending; no T4 validation PASS is claimed. See `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`, `docs/architecture/ADR-115-unified-runtime-discovery.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
