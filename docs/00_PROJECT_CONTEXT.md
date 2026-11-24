@@ -8,7 +8,7 @@ The Universal Runtime Discovery flow now includes a first source-specific instal
 
 This is a **system-managed installation**, not a UMRMP-managed Runtime. The result is deliberately not registered in the managed Runtime Registry and is not marked active, model-compatible or inference-ready. Homebrew must already be installed. Windows/Linux, direct GitHub Release adapters, managed Runtime registration/activation, and additional Runtime sources remain open.
 
-Source commits: `8df3f98968b829a167783bb5eace4a3e0ccd5559`, `f7795b42783975d8e41ef5a8fb9af0f2fa5713a8`, `0163ec4a50dd4891117e0a18b5cdfa704b7d3e71`, `99668aecbd0c670a33cea6a424b9a2c89362dd38`.
+Source commits: `8df3f98968b829a167783bb5eace4a3e0ccd5559`, `f7795b42783975d8e41ef5a8fb9af0f2fa5713a8`, `0163ec4a50dd4891117e0a18b5cdfa704b7d3e71`, `99668aecbd0c670a33cea6a424b9a2c89362dd38`, `8ddead648b353c6a4e648648f151405e07986601`.
 
 **Validation:** developer-local Backend tests, Ruff, compileall, Flutter tests and targeted analyzer are pending. No local PASS or real installation/activation/inference acceptance is claimed.
 

@@ -6,7 +6,7 @@
 - Connected macOS Homebrew discovery results to a user-confirmed Install action in Discovery Runtime.
 - The result is explicitly system-managed and remains `managed_runtime_registered=false`, `active=false`, and `ready=false`. No model compatibility or inference readiness is inferred.
 - Backend and Desktop validation remain pending. This first adapter does not yet cover Windows/Linux, direct GitHub release packages, UMRMP-managed registration/activation or other discovered engines.
-- Source commits: `8df3f98968b829a167783bb5eace4a3e0ccd5559`, `f7795b42783975d8e41ef5a8fb9af0f2fa5713a8`, `0163ec4a50dd4891117e0a18b5cdfa704b7d3e71`, `99668aecbd0c670a33cea6a424b9a2c89362dd38`.
+- Source commits: `8df3f98968b829a167783bb5eace4a3e0ccd5559`, `f7795b42783975d8e41ef5a8fb9af0f2fa5713a8`, `0163ec4a50dd4891117e0a18b5cdfa704b7d3e71`, `99668aecbd0c670a33cea6a424b9a2c89362dd38`, `8ddead648b353c6a4e648648f151405e07986601`.
 
 ## 2026-11-24 — Reuse the existing UMRMP install path from macOS Debug (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
