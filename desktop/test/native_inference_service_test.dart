@@ -3125,4 +3125,87 @@ Return only the text actually captured by the trusted local observation mechanis
       expect((result['asset'] as Map)['asset_id'], 'edited-asset');
     },
   );
+
+  group('Universal Runtime Discovery API', () {
+    test('searches upstream runtimes with model context even when task is unknown', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/native-inference/runtime-discovery/search');
+        expect(request.url.queryParameters['model_id'], 'gemma.gguf');
+        expect(request.url.queryParameters['q'], 'ollama');
+        return http.Response(
+          jsonEncode({
+            'model_context': {
+              'model_id': 'gemma.gguf',
+              'format': 'gguf',
+              'architecture': 'gemma3',
+              'task': null,
+              'task_status': 'unknown',
+            },
+            'results': [
+              {
+                'runtime_id': 'github:ollama/ollama',
+                'name': 'Ollama',
+                'source_url': 'https://github.com/ollama/ollama',
+                'source_verified': true,
+                'installable': false,
+              },
+            ],
+            'source_status': {'github_public_search': 'available'},
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.searchRuntimeEngines(
+        modelId: 'gemma.gguf',
+        query: 'ollama',
+        client: client,
+      );
+      expect((result['model_context'] as Map)['task_status'], 'unknown');
+      expect((result['results'] as List).single['name'], 'Ollama');
+    });
+
+    test('rejects malformed or install-authorized upstream search records', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((_) async => http.Response(
+        jsonEncode({
+          'model_context': {'model_id': 'gemma.gguf'},
+          'results': [
+            {
+              'runtime_id': 'github:bad/runtime',
+              'name': 'Bad',
+              'source_url': 'https://github.com/bad/runtime',
+              'source_verified': true,
+              'installable': true,
+            },
+          ],
+          'source_status': {},
+        }),
+        200,
+      ));
+      await expectLater(
+        NativeInferenceService.searchRuntimeEngines(
+          modelId: 'gemma.gguf',
+          client: client,
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('rejects invalid model IDs and oversized search terms', () async {
+      expect(
+        () => NativeInferenceService.searchRuntimeEngines(modelId: ' '),
+        throwsArgumentError,
+      );
+      expect(
+        () => NativeInferenceService.searchRuntimeEngines(
+          modelId: 'model.gguf',
+          query: 'x' * 101,
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
 }
