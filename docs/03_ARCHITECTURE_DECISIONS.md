@@ -4742,3 +4742,7 @@ The state store and dispatcher do not provision trust roots, expose an HTTP cons
 ## ADR-111 implementation addendum — Release-owned Extension trust and capability consent (2026-11-24)
 
 Extension publisher trust is a distinct release-owned trust domain, delivered only by the signed app bundle in Release builds; Debug trust is external and isolated. Extension package consent is a separate authenticated user decision bound to the exact signed package identity and a supported capability subset. Consent never installs, binds, activates or executes an Extension. Detailed schema, API and lifecycle contract: `docs/protocols/RUNTIME_EXTENSION_CONSENT_CONTRACT.md`. The checked-in Release trust resource remains empty until reviewed production public-key and publisher-binding values are supplied.
+
+## ADR-112 — Publisher-bound Runtime Descriptor signatures
+
+Accepted direction and source implementation: exact-byte Ed25519 verification for Descriptor v1, release-owned descriptor publisher bindings, and descriptor-ID revocation. See `docs/architecture/ADR-112-runtime-descriptor-signatures.md` and `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`. Local validation remains pending; current upstream GitHub discovery remains unverified because no signed descriptor envelope is supplied.
