@@ -6,7 +6,7 @@ Restored the service from that baseline and reapplied the source-aware Runtime D
 
 Commits:
 - `d69438cb4a16edd9b8ab4dc14bc7f1254b008646` — service restoration and source-aware T2 client.
-- `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab` — two source-aware Desktop regression tests.
+- `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab`; formatting follow-up: `bce28a91013a25ef9735a73c720e33048abce0bd` — two source-aware Desktop regression tests.
 
 Repository inspection found one declaration per service method and no unresolved `NativeInferenceService` references in the affected screens and focused test file. Seven source-aware Runtime Discovery cases and six Runtime Extension consent cases are present. No Flutter command has been executed by the assistant.
 
