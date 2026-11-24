@@ -1,3 +1,25 @@
+## 2026-11-24 — Local AI Setup T1 Unified Model Inventory (SOURCE IMPLEMENTED; DEVELOPER VALIDATION PENDING)
+
+Implementation scope:
+- `backend/agent/inference/model_inventory.py`
+- `backend/api/native_inference.py`
+- `backend/tests/test_model_inventory.py`
+- `backend/tests/test_model_inventory_api.py`
+- `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`
+- `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`
+
+The source adds a typed source-aware inventory contract, deterministic Hugging Face repository/revision/artifact and Ollama name/digest identities, and an additive read-only aggregation endpoint. Provider availability is independent: Ollama outage must not suppress managed model inventory. Existing endpoints are retained. This source slice does not migrate compatibility or Desktop consumers.
+
+**Required developer-local commands from `backend/`:**
+```bash
+ruff check agent/inference/model_inventory.py api/native_inference.py tests/test_model_inventory.py tests/test_model_inventory_api.py
+python -m unittest tests.test_model_inventory tests.test_model_inventory_api tests.test_ollama_discovery tests.test_native_inference_api
+python -m compileall -q agent/inference/model_inventory.py api/native_inference.py tests/test_model_inventory.py tests/test_model_inventory_api.py
+git diff --check
+```
+
+**Result:** NOT RUN BY ASSISTANT; developer-local execution is pending. No PASS is claimed. After execution, report exact output and any failures against the current `main` before accepting T1.
+
 ## 2026-11-24 — Runtime Extension Host Collector / Discovery integration (SOURCE COMMITTED; VALIDATION PENDING)
 
 Implementation scope:
