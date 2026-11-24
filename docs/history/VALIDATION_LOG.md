@@ -2350,3 +2350,13 @@ Developer-reported local validation from backend/:
 - Command: python -m compileall agent/inference/runtime_extension_contract.py — **completed without diagnostics**.
 
 This closes focused structural Descriptor v1 parser validation only. It does not establish publisher trust, descriptor signature verification, source connector networking, host compatibility, artifact acquisition, installation, activation, readiness or end-to-end inference.
+
+## 2026-11-24 — Runtime Extension Resolution — Batch 2 focused validation PASS
+
+Developer-reported local commands executed from `backend/`:
+
+- `ruff check agent/inference/runtime_extension_contract.py agent/inference/runtime_extension_resolution.py tests/test_runtime_extension_contract.py tests/test_runtime_extension_resolution.py` — **PASS**, output: `All checks passed!`.
+- `python -m unittest tests.test_runtime_extension_contract tests.test_runtime_extension_resolution` — **PASS**, 24 tests, `OK`.
+- `python -m compileall agent/inference/runtime_extension_contract.py agent/inference/runtime_extension_resolution.py` — completed without diagnostics; command returned normally.
+
+This validates the focused Descriptor v1 and Batch 2 resolution test suites and the two Python modules only. It does not validate production network connectors, publisher signature verification, signed Extension sandboxing, artifact acquisition, Manifest v2 integration, installation, activation, readiness, inference execution or Desktop integration.

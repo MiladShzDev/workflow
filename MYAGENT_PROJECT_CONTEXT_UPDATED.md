@@ -1514,3 +1514,8 @@ Developer-reported local validation for Descriptor v1 Batch 1 passed: 13/13 focu
 Batch 2 source adds a Runtime-ID-independent registry for explicitly injected trusted-core source connectors, bounded query/result limits, source-kind and HTTPS-origin binding, explicit unverified/not-assessed discovery state, host capability requirement evaluation, exact target matching, and deterministic dependency-first planning. Required missing dependencies and cycles fail closed; optional missing dependencies are warnings. The implementation does not yet provide network connector implementations, signature verification, signed Extension loading, artifact download, Manifest v2 candidate mapping, install execution, activation, inference dispatch or Desktop integration.
 
 Batch 2 local validation is pending developer execution. See docs/protocols/RUNTIME_EXTENSION_RESOLUTION_CONTRACT.md and docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md.
+
+ 
+## 2026-11-24 — Batch 2 local validation confirmed
+
+Developer-reported commands from `backend/`: targeted Ruff across Descriptor v1 and resolution modules/tests PASS (`All checks passed!`); combined unittest suite PASS (24/24); targeted compileall completed without diagnostics. Batch 2 is validated for its focused unit/lint/compile scope. This is not production connector, signature, sandbox, artifact, Manifest v2, install, activation, readiness or inference E2E evidence. Next planned phase: Batch 3 signed sandboxed Extension Host and standard inference protocol host.

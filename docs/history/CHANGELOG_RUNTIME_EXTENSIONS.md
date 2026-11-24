@@ -18,3 +18,10 @@
 - Added host capability and target matching, requirement evaluation, exact required dependency resolution, optional dependency warnings, cycle detection and deterministic dependency-first plans.
 - No production network connector, signature verifier, installer, Manifest v2 bridge, extension loader or Desktop path is enabled by Batch 2.
 - Batch 2 local validation is pending. No PASS is claimed.
+
+ 
+## Batch 2 — Dynamic source registry and host/dependency planning — validation PASS
+
+- Developer-reported local validation: targeted Ruff **PASS** (`All checks passed!`); combined focused unit suite **24/24 PASS**; targeted compileall completed without diagnostics.
+- The validation covers Descriptor v1 and Runtime resolution modules/tests only. It is not evidence of production source networking, signature verification, signed Extension loading, artifact download, Manifest v2 integration, managed installation, activation, readiness or end-to-end inference.
+- Batch 2 source and focused validation are complete. Proceed to Batch 3: signed sandboxed Extension Host and standard inference protocol host.

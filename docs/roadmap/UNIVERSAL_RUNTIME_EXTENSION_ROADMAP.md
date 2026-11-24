@@ -1,6 +1,6 @@
 # Universal Runtime Extension & Management Platform
 
-**Status:** Architecture direction recorded; Batch 1 source implemented with local validation pending. This roadmap supersedes the assumption that the approved four engines form a fixed product catalog.
+**Status:** Batch 1 and Batch 2 source implemented; focused local validation PASS (developer-reported). This roadmap supersedes the assumption that the approved four engines form a fixed product catalog.
 
 ## Product objective
 
@@ -89,3 +89,10 @@ See docs/protocols/RUNTIME_EXTENSION_CONTRACT.md and docs/roadmap/RUNTIME_EXTENS
 - Batch 1 Descriptor v1 parser: developer-reported focused validation PASS (13/13 tests, Ruff, compileall).
 - Batch 2 source registry and host/dependency planning primitives: source committed; local validation pending.
 - Batch 2 is an interface/planning foundation. Production network connector implementations and third-party connector loading are not included; source connectors are trusted-core injected until the signed sandboxed Extension Host in Batch 3.
+
+ 
+## Implementation status update — 2026-11-24
+
+- Batch 1 Descriptor v1 parser: focused local validation PASS (13/13 tests; targeted Ruff and compileall).
+- Batch 2 dynamic source registry and host/dependency planning: focused local validation PASS (combined 24/24 tests; targeted Ruff and compileall).
+- Batch 3 is the next implementation phase: signed Extension package verification, trust/revocation policy, capability grants and sandbox boundary, lifecycle management, and standard inference protocol host. It must not enable arbitrary shell execution or bypass the existing signed UMRMP v2 lifecycle.

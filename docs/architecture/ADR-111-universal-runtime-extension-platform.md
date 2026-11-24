@@ -40,3 +40,10 @@ The Descriptor v1 contract parser and tests have developer-reported focused vali
 - **Batch 1:** Descriptor v1 structural parser and regression tests implemented. Developer-reported local validation: 13/13 tests, Ruff PASS, compileall completed without diagnostics.
 - **Batch 2:** Source registry and host/dependency planning primitives implemented in source. The registry is Runtime-ID-independent and accepts only explicitly injected trusted-core connectors; discovered descriptors remain unverified/not assessed. Local validation is pending.
 - **Still open:** production source connectors, descriptor/catalog signature verification, signed sandboxed Extension Host, standard inference protocol host, descriptor-to-Manifest-v2 mapping, artifact acquisition, dynamic Desktop and end-to-end managed Runtime acceptance.
+
+ 
+## Implementation progress — Batch 2 validation update — 2026-11-24
+
+- **Batch 2:** Developer-reported focused validation PASS: 24/24 combined Descriptor v1 and resolution tests; targeted Ruff reported `All checks passed!`; targeted compileall completed without diagnostics.
+- The evidence is limited to focused parser/resolver unit, lint and compile checks. No production source, signature verification, sandbox, artifact, Manifest v2 installation, activation, readiness or inference E2E is claimed.
+- **Next:** Batch 3 signed sandboxed Extension Host and standard inference protocol host.

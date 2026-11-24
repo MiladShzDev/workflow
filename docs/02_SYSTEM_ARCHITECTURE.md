@@ -731,3 +731,8 @@ Implementation is phased under docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.
 The source layer now has an explicit registry for trusted-core injected connectors, independent of Runtime IDs. Connector output is parsed by Descriptor v1 and bound to the registered source kind and HTTPS origin policy. Discovery remains unverified and compatibility remains not assessed. Host planning evaluates declared requirements, exact target dimensions and exact Runtime dependency versions, producing deterministic dependency-first plans. Required unsatisfied requirements block the plan; optional missing dependencies are warnings.
 
 This is not a production network connector implementation and does not grant trust or install authority. Signature verification, sandboxed signed connectors, generic artifact acquisition, signed Manifest v2 mapping, install/activation, inference protocol host and dynamic Desktop integration remain subsequent work. See docs/protocols/RUNTIME_EXTENSION_RESOLUTION_CONTRACT.md.
+
+ 
+## Runtime Extension Platform — Batch 2 validation update
+
+Batch 2 source and focused validation are complete. Developer-reported evidence: 24/24 combined focused unit tests PASS, targeted Ruff PASS, and targeted compileall completed without diagnostics. This does not validate production connectors, signatures, sandboxing, artifact acquisition, Manifest v2 installation, activation, readiness or inference. Batch 3 addresses the signed Extension Host and standard inference protocol host.
