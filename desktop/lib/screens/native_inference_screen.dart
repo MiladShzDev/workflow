@@ -2162,8 +2162,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         (metadata is Map ? metadata['pipeline_tag'] : null);
     final sourceKind = source['kind'] is String
         ? source['kind'] as String
-        : model['source_kind'] == 'ollama'
-            ? 'ollama'
+        : const {'hugging_face', 'ollama', 'local_file'}
+                .contains(model['source_kind'])
+            ? model['source_kind'] as String
             : 'local_file';
     final sourceModelId = source['model_id'] is String
         ? source['model_id'] as String
