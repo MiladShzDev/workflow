@@ -3141,3 +3141,25 @@ Developer-local macOS validation after pulling corrected source HEAD `f9a903c30`
 - Backend focused validation previously reported on the corrected catalog implementation: Ruff **PASS**, 19/19 focused tests **PASS**, and targeted compileall **PASS**.
 
 **Focused native-only Runtime catalog validation: PASS for the named Backend and Desktop test scopes and diff-check.** Analyzer informational cleanup remains. This does not establish full-suite/E2E behavior, actual Runtime artifact download, publisher signature verification, signed UMRP candidate availability, installation, activation, readiness or live inference. Those remain separate gates.
+
+## 2026-11-24 — T6 managed Runtime → adapter → inference source validation pending
+
+Source wiring adds a Desktop managed-inference prompt panel gated on the exact compatibility response's `model_ready=true`, GGUF format, `text_generation` task and active managed Runtime identity. It invokes the existing `NativeInferenceService.generateManagedModel` route; Backend still revalidates startup recovery, active signed candidate identity, model compatibility and registered adapter. No bundled/Ollama fallback exists.
+
+**Commands to run locally from `backend/`:**
+```bash
+.venv/bin/pytest -q tests/test_native_inference_api.py tests/test_runtime_inference_adapters.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_startup.py tests/test_runtime_probe_callbacks.py
+.venv/bin/ruff check main.py api/native_inference.py agent/inference/runtime_inference_adapters.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation_composition.py agent/inference/runtime_activation_startup.py tests/test_native_inference_api.py tests/test_runtime_inference_adapters.py tests/test_runtime_activation_controller.py tests/test_runtime_activation_composition.py tests/test_runtime_activation_startup.py tests/test_runtime_probe_callbacks.py
+.venv/bin/python -m compileall -q main.py api/native_inference.py agent/inference/runtime_inference_adapters.py agent/inference/runtime_activation_controller.py agent/inference/runtime_activation_composition.py agent/inference/runtime_activation_startup.py
+git diff --check
+```
+
+**Commands to run locally from `desktop/`:**
+```bash
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/screens/managed_runtime_inference_section.dart lib/services/native_inference_service.dart test/managed_runtime_inference_section_test.dart test/native_inference_service_test.dart
+flutter test test/managed_runtime_inference_section_test.dart test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/managed_runtime_inference_section.dart lib/services/native_inference_service.dart test/managed_runtime_inference_section_test.dart test/native_inference_service_test.dart
+git diff --check
+```
+
+No local command has been executed by the developer for this source batch yet. No test PASS is claimed. A genuine signed Development candidate, provisioned replay checkpoint, actual installation/activation and real model output remain required for operational T6 acceptance; do not use fabricated trust material or claim acceptance from mocked adapter tests.
