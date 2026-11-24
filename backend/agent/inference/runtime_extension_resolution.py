@@ -45,7 +45,7 @@ class RuntimeSourceConnectorRegistry:
         if isinstance(maximum_connectors, bool) or not 1 <= maximum_connectors <= 128:
             raise ValueError("runtime_source_connector_limit_invalid")
         self._maximum = maximum_connectors
-        self._connectors: dict[str, RuntimeSourceConnector] = {}
+        self._connectors: dict[tuple[str, str], RuntimeSourceConnector] = {}
 
     @staticmethod
     def _origin(value: str) -> str:
@@ -73,11 +73,18 @@ class RuntimeSourceConnectorRegistry:
         normalized = tuple(sorted({self._origin(item) for item in origins}))
         if len(normalized) != len(origins):
             raise RuntimeSourceRegistryError("runtime_source_origins_duplicate")
-        if kind in self._connectors:
+        connector_id = getattr(connector, "connector_id", kind)
+        if (
+            not isinstance(connector_id, str)
+            or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", connector_id)
+        ):
+            raise RuntimeSourceRegistryError("runtime_source_connector_id_invalid")
+        key = (kind, connector_id)
+        if key in self._connectors:
             raise RuntimeSourceRegistryError("runtime_source_connector_duplicate")
         if len(self._connectors) >= self._maximum:
             raise RuntimeSourceRegistryError("runtime_source_connector_capacity")
-        self._connectors[kind] = connector
+        self._connectors[key] = connector
 
     def discover(self, *, query: str = "", source_kinds: tuple[str, ...] | None = None,
                  limit_per_source: int = 20) -> tuple[DiscoveredRuntimeDescriptor, ...]:
@@ -87,25 +94,36 @@ class RuntimeSourceConnectorRegistry:
                 or not isinstance(limit_per_source, int)
                 or not 1 <= limit_per_source <= 50):
             raise RuntimeSourceRegistryError("runtime_source_query_invalid")
+        available_kinds = {kind for kind, _connector_id in self._connectors}
         if source_kinds is None:
-            selected = tuple(sorted(self._connectors))
+            selected = available_kinds
         else:
-            if (not isinstance(source_kinds, tuple) or len(source_kinds) > self._maximum
-                    or any(not isinstance(kind, str) or kind not in self._connectors
-                           for kind in source_kinds)
-                    or len(set(source_kinds)) != len(source_kinds)):
+            if (
+                not isinstance(source_kinds, tuple)
+                or len(source_kinds) > self._maximum
+                or any(
+                    not isinstance(kind, str) or kind not in available_kinds
+                    for kind in source_kinds
+                )
+                or len(set(source_kinds)) != len(source_kinds)
+            ):
                 raise RuntimeSourceRegistryError("runtime_source_selection_invalid")
-            selected = tuple(sorted(source_kinds))
+            selected = set(source_kinds)
 
         discovered: list[DiscoveredRuntimeDescriptor] = []
         identities: set[tuple[str, str, str]] = set()
-        for kind in selected:
-            connector = self._connectors[kind]
+        counts: dict[str, int] = {}
+        for (kind, _connector_id), connector in sorted(self._connectors.items()):
+            if kind not in selected:
+                continue
+            remaining = limit_per_source - counts.get(kind, 0)
+            if remaining <= 0:
+                continue
             allowed = {self._origin(item) for item in connector.allowed_origins}
             count = 0
-            for raw in connector.discover(query, limit_per_source):
+            for raw in connector.discover(query, remaining):
                 count += 1
-                if count > limit_per_source:
+                if count > remaining:
                     raise RuntimeSourceRegistryError("runtime_source_result_limit_exceeded")
                 descriptor = parse_runtime_extension_descriptor(raw)
                 if descriptor.source_kind != kind:
@@ -117,6 +135,7 @@ class RuntimeSourceConnectorRegistry:
                     continue
                 identities.add(identity)
                 discovered.append(DiscoveredRuntimeDescriptor(descriptor))
+            counts[kind] = counts.get(kind, 0) + count
         return tuple(discovered)
 
 
