@@ -6,8 +6,8 @@ discovering a repository never authorizes download, installation or execution.
 from __future__ import annotations
 
 import asyncio
-import re
 from dataclasses import dataclass
+import re
 from typing import Any
 
 import httpx

@@ -1,12 +1,15 @@
 """Authenticated, read-only Universal Runtime Discovery API."""
 from __future__ import annotations
 
-import re
 from pathlib import Path
+import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from agent.inference.runtime_discovery import RuntimeDiscoveryError, RuntimeDiscoveryService
+from agent.inference.runtime_discovery import (
+    RuntimeDiscoveryError,
+    RuntimeDiscoveryService,
+)
 from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(

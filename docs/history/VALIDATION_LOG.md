@@ -1,3 +1,15 @@
+## 2026-11-24 — Universal Runtime Discovery focused Backend validation (PARTIAL PASS; Ruff FAIL)
+
+Developer-reported command results:
+- `tests.test_runtime_discovery` and `tests.test_runtime_discovery_api`: **10/10 PASS**.
+- `compileall` for the Runtime Discovery implementation, API, app entrypoint and tests: command completed without diagnostics before the next shell command; treated as PASS based on the supplied terminal sequence.
+- Ruff: **FAIL**, three findings:
+  - I001 import ordering in `agent/inference/runtime_discovery.py`.
+  - I001 import formatting in `api/runtime_discovery.py`.
+  - SIM117 nested context managers in `tests/test_runtime_discovery.py`.
+
+The three reported lint findings have been corrected in source on main. Re-run Ruff and focused tests after pulling the correction before recording final PASS. No Desktop validation or Runtime installation acceptance is implied.
+
 ## 2026-11-23 — Universal Runtime Discovery source validation (PENDING)
 
 Source commits are recorded in MYAGENT_PROJECT_CONTEXT_UPDATED.md. No local tests or analyzer have been run by the assistant. Developer-local validation is required.

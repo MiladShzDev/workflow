@@ -104,9 +104,8 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_invalid_query_and_limit_are_rejected(self):
         service = RuntimeDiscoveryService()
         for query, limit in (("\x00", 10), ("x" * 101, 10), ("test", 21), ("test", True)):
-            with self.subTest(query=query, limit=limit):
-                with self.assertRaises(ValueError):
-                    await service.search(query, limit=limit)
+            with self.subTest(query=query, limit=limit), self.assertRaises(ValueError):
+                await service.search(query, limit=limit)
 
     async def test_untrusted_or_malformed_github_urls_are_not_returned(self):
         result = RuntimeDiscoveryService._community_result({

@@ -1,3 +1,8 @@
+
+
+### Universal Runtime Discovery lint correction (2026-11-24)
+
+Developer reported focused Backend tests passed 10/10 and compileall completed without diagnostics. Ruff initially failed with two I001 findings and one SIM117 finding. The three exact findings have been corrected in source; re-run focused tests and Ruff after pulling the correction. Final lint PASS is pending. No Desktop validation or Runtime installation acceptance is claimed.
 ## 2026-11-23 — Universal Runtime Discovery (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 A new authenticated, read-only Runtime Discovery path is connected to Downloaded Models. The Backend revalidates the handed-off model ID against the managed model inventory and returns bounded model context (format, inspected architecture when available, trusted task metadata when available, source kind and size). Runtime discovery is not blocked when the model task is unknown; compatibility assessment remains unavailable until task metadata is reliable.
