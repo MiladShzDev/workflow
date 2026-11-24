@@ -16,6 +16,10 @@ from pydantic import BaseModel, ConfigDict, StrictStr
 from agent.inference.gguf_artifacts import is_auxiliary_gguf_artifact
 from agent.inference.models import ModelFormat, ModelInspection
 from agent.inference.ollama_discovery import OllamaDiscoveryService
+from agent.inference.model_inventory import (
+    ModelInventoryContractError,
+    build_unified_model_inventory,
+)
 from agent.inference.runtime import RuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
 from api.local_client_auth import require_local_desktop_client
@@ -404,6 +408,15 @@ async def list_managed_gguf_models():
                     if isinstance(repo_id, str) and isinstance(revision, str):
                         model_entry = {
                             "model_id": f"{repo_id}@{revision}",
+                            "source": {
+                                "kind": "hugging_face",
+                                "model_id": repo_id,
+                                "revision": revision,
+                                "trust_tier": "user_supplied",
+                                "artifact_id": (
+                                    selected_artifact[0] if selected_artifact is not None else None
+                                ),
+                            },
                             "source_kind": "managed_model_package",
                             "package_id": package_root.name,
                             "package_status": manifest.get("status"),
@@ -472,6 +485,13 @@ async def list_managed_gguf_models():
                         "model_id": model_id,
                         "path": str(resolved), "size_bytes": resolved.stat().st_size,
                         "source_kind": "managed_model_store",
+                        "source": {
+                            "kind": "hugging_face",
+                            "model_id": manifest.get("repo_id"),
+                            "revision": manifest.get("revision"),
+                            "trust_tier": "user_supplied",
+                            "artifact_id": relative.as_posix(),
+                        },
                         "package_status": manifest.get("status"),
                         "format": "gguf",
                         "model_metadata": manifest.get("model_metadata", {}),
@@ -1138,6 +1158,40 @@ async def list_local_ollama_models():
     }
 
 
+
+
+@router.get("/models/inventory")
+async def list_unified_model_inventory():
+    """Return one source-aware inventory for managed models and the local Ollama daemon."""
+    managed_inventory = await list_managed_gguf_models()
+    managed_models = (
+        managed_inventory.get("models")
+        if isinstance(managed_inventory, dict)
+        else None
+    )
+    if not isinstance(managed_models, list):
+        managed_models = []
+
+    ollama_available = True
+    try:
+        ollama_models = await OllamaDiscoveryService().list_models()
+    except Exception:
+        # An unavailable external daemon must not hide the managed Hugging Face
+        # inventory. The provider state carries the failure without inventing rows.
+        ollama_models = []
+        ollama_available = False
+
+    try:
+        return build_unified_model_inventory(
+            managed_models,
+            ollama_models,
+            ollama_available=ollama_available,
+        )
+    except ModelInventoryContractError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail={"code": "MODEL_INVENTORY_CONTRACT_INVALID"},
+        ) from exc
 
 
 @router.get("/hugging-face/catalog/search")
