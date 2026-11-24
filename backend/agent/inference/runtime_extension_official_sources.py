@@ -170,28 +170,30 @@ class OfficialLlamaCppRuntimeExtensionConnector:
             raise OfficialRuntimeConnectorError("official_release_api_policy_rejected")
 
         try:
-            with self._client_factory(
-                timeout=8,
-                trust_env=False,
-                follow_redirects=False,
-            ) as client:
-                with client.stream(
+            with (
+                self._client_factory(
+                    timeout=8,
+                    trust_env=False,
+                    follow_redirects=False,
+                ) as client,
+                client.stream(
                     "GET",
                     release_api_url,
                     headers={
                         "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28",
                     },
-                ) as response:
-                    if (
-                        response.url.host != _API_HOST
-                        or str(response.url) != release_api_url
-                        or response.status_code in {301, 302, 303, 307, 308}
-                    ):
-                        raise OfficialRuntimeConnectorError(
-                            "official_release_redirect_or_origin_rejected"
-                        )
-                    payload = _read_release_json(response)
+                ) as response,
+            ):
+                if (
+                    response.url.host != _API_HOST
+                    or str(response.url) != release_api_url
+                    or response.status_code in {301, 302, 303, 307, 308}
+                ):
+                    raise OfficialRuntimeConnectorError(
+                        "official_release_redirect_or_origin_rejected"
+                    )
+                payload = _read_release_json(response)
         except OfficialRuntimeConnectorError:
             raise
         except (httpx.HTTPError, OSError, ValueError) as exc:
