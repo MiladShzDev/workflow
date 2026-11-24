@@ -203,3 +203,7 @@ Files:
 Source commits: panel `81f6e1226b13d0cd96a794e8f641381431250399`; widget tests `f58a353bb8888b1217cb00b19c5d7ccaa5edd832`; screen wiring `fc37edad56e3c62d3848f8a325c87988b1c61937`; stale-output reset `e6b419873da008457551258841871cb261d9724a`; prompt-button refresh `3934c899814d7e449f8de08a637816b101294d8b`.
 
 **Validation:** developer-local Backend/Flutter validation is pending. This source change does not provide signed trust/replay inputs, a genuine managed Runtime candidate, a real installed/active Runtime or model-backed inference evidence. T6 remains OPEN until focused local suites and an opt-in real signed-candidate/model smoke test pass. Only the existing `llama.cpp-cli` + GGUF + `text_generation` vertical is in scope; Safetensors inspection, Ollama daemon execution, image/audio/video tasks and additional Runtime adapters are not promoted by this batch.
+
+## 2026-11-24 — T6 Backend validation correction (REVALIDATION PENDING)
+
+Developer-local focused Backend validation reported 130 passed, 2 failed and 42 passing subtests. Follow-up source commits defer the Wasmtime sandbox import until Extension host creation, stabilize the request-state sequence in the Ollama image-dispatch cancellation test, and sort the Runtime Activation startup test imports. The pinned wasmtime==51.0.0 dependency remains in backend/requirements.txt; environments that compose the Runtime Extension host must install backend requirements. These changes have not yet been revalidated locally. T6 remains OPEN; no operational inference acceptance is implied.
