@@ -147,6 +147,13 @@ class RuntimeExtensionContractTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeExtensionContractError, "duplicate_or_recursive_runtime_dependency"):
             parse_runtime_extension_descriptor(json.dumps(payload))
 
+
+    def test_requires_dependency_declarations_even_when_empty(self):
+        payload = descriptor()
+        del payload["dependencies"]
+        with self.assertRaisesRegex(RuntimeExtensionContractError, "missing_descriptor_fields"):
+            parse_runtime_extension_descriptor(json.dumps(payload))
+
     def test_rejects_missing_inference_capabilities(self):
         payload = descriptor()
         payload["inference"]["tasks"] = []

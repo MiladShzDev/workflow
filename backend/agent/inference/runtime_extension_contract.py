@@ -219,7 +219,7 @@ def parse_runtime_extension_descriptor(
         "targets", "artifacts", "requirements", "dependencies", "installation", "inference", "probes",
     }, {
         "schema_version", "descriptor_id", "publisher", "runtime", "source",
-        "targets", "artifacts", "requirements", "installation", "inference", "probes",
+        "targets", "artifacts", "requirements", "dependencies", "installation", "inference", "probes",
     })
     if root["schema_version"] != 1 or isinstance(root["schema_version"], bool):
         raise RuntimeExtensionContractError("unsupported_descriptor_schema_version")
