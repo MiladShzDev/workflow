@@ -140,7 +140,11 @@ class OfficialLlamaCppRuntimeExtensionConnector:
         runtime_id = runtime["runtime_id"]
         runtime_name = runtime["display_name"]
         search = query.strip().casefold()
-        if search and search not in runtime_id.casefold() and search not in runtime_name.casefold():
+        if (
+            search
+            and search not in runtime_id.casefold()
+            and search not in runtime_name.casefold()
+        ):
             return ()
 
         release_api_url = runtime["release_api_url"]
@@ -222,7 +226,8 @@ class OfficialLlamaCppRuntimeExtensionConnector:
                     # Require an explicit backend marker; architecture alone is
                     # insufficient evidence for CPU vs accelerator builds.
                     continue
-                identity = (name, target["os"] + "-" + target["architecture"] + "-" + backend)
+                target_identity = "-".join((target["os"], target["architecture"], backend))
+                identity = (name, target_identity)
                 if identity in seen_assets:
                     continue
                 seen_assets.add(identity)
