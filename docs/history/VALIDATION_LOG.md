@@ -2639,3 +2639,18 @@ git diff --check
 Source commits: API `b61cda518c55b36fbf09a9eb0273b27f40cf6f41`, active-binding guard `dbe4b84c98ec18e876b60b0f2c2e4c330b78d6f4`, API regression tests `e3e81c5d3fc4dca382c27f5c330a451a26acb947`, bounded dispatch concurrency `f2b744fde4919677787e3f67de16a8d767382abb`, inactive-binding regression `d67c0b1d3cfcdac2e8ff35fcab913068ddfdbcb9`, final test-import/OpenAPI correction `b022bd45bb506fb10b0d336c316b8f2be289c804`.
 
 **Acceptance still open:** a real signed Extension package + active managed Runtime smoke test is outstanding. The package ZIP is re-supplied on each API call and is not persisted by this slice. Production Release trust remains unprovisioned.
+
+
+## 2026-11-24 — Unified Model Inventory initial local validation and Ruff correction
+
+Developer-local validation was reported from `backend/` against the T1 source before the Ruff correction:
+- `ruff check agent/inference/model_inventory.py api/native_inference.py tests/test_model_inventory.py tests/test_model_inventory_api.py` — **FAIL**, three findings in `api/native_inference.py`: S110 and BLE001 for the broad diagnostic `try/except/pass` around `acquisition_status()`, plus BLE001 for catching every `Exception` around Ollama discovery.
+- `python -m unittest tests.test_model_inventory tests.test_model_inventory_api tests.test_ollama_discovery tests.test_native_inference_api` — **PASS, 89 tests**, output: `Ran 89 tests ... OK`.
+- `python -m compileall -q agent/inference/model_inventory.py api/native_inference.py tests/test_model_inventory.py tests/test_model_inventory_api.py` — completed without diagnostics in the supplied terminal output.
+- `git diff --check` — completed without diagnostics in the supplied terminal output.
+
+Corrected on `main` in commit `9aa8a947fed3115a9a8b92c67beb2b4ea145413f`:
+- Removed the redundant broad exception suppression around `RuntimeConsentCandidateProvider.acquisition_status()`; that method already converts its expected configuration/storage/trust failures into a typed status result. Unexpected programming errors are no longer silently swallowed.
+- Narrowed Ollama inventory fallback to `OllamaDiscoveryError` and `ModelSourceValidationError`, the expected daemon/endpoint configuration failures. Other unexpected exceptions are no longer hidden as daemon unavailability.
+
+**Status:** the 89-test, compileall and diff-check evidence above applies to the pre-correction source. Re-run all four commands on the corrected `main` HEAD before accepting T1. No corrected-HEAD Ruff or regression PASS is claimed yet.
