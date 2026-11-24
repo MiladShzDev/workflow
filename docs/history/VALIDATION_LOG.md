@@ -3165,3 +3165,17 @@ git diff --check
 No local command has been executed by the developer for this source batch yet. No test PASS is claimed. A genuine signed Development candidate, provisioned replay checkpoint, actual installation/activation and real model output remain required for operational T6 acceptance; do not use fabricated trust material or claim acceptance from mocked adapter tests.
 
 T6 source follow-up commit `785d9f240c5ab843ca6ff8ffdeefcd23469192aa` tightened the Desktop render gate to require explicit `readiness=ready` and `inference_adapter_available=true` in addition to model_ready, GGUF and text_generation. Local validation remains pending; commands above apply to this latest source.
+
+## 2026-11-24 — T6 Backend validation feedback and corrective source follow-up
+
+Developer-local focused Backend run on the T6 source reported **130 passed, 2 failed, 42 subtests passed**. Failures:
+- Application import failed because the local virtualenv did not contain wasmtime, although backend/requirements.txt already pins wasmtime==51.0.0.
+- Ollama image-dispatch cancellation regression test exhausted a finite request_manager.get mock sequence (StopIteration).
+- Ruff reported one unsorted import block in tests/test_runtime_activation_startup.py.
+
+Corrective commits on main:
+- b0ca87c629517ad3aeb953612650d997307e2079: defer importing the Wasmtime sandbox until Runtime Extension host creation. This keeps ordinary application import/tests independent of loading the native Wasmtime module when Runtime Extensions are not composed; Wasmtime remains a declared runtime dependency.
+- 08cae0ae49e57b6d67a505e48f35ca760bd5791f: sort the startup test imports.
+- 37768ab254c621afad500b5a08e21dc933e1a5b8: make the cancellation test fixture return a stable cancelled request state for all post-running reads, rather than relying on a brittle fixed-length sequence.
+
+**Status: REVALIDATION PENDING.** The developer must pull the latest main and rerun the same focused Backend pytest, Ruff and compileall commands. No PASS is claimed for these corrections yet. If the local environment will execute Runtime Extension host creation, install the pinned backend requirements so wasmtime==51.0.0 is present. T6 remains OPEN; signed candidate, installation, activation/recovery and real model inference evidence remain separate operational acceptance gates.
