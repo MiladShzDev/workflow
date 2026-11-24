@@ -2548,3 +2548,11 @@ python -m compileall -q agent/inference/runtime_extension_descriptor_trust.py ag
 ```
 
 **Status:** pending developer-local evidence. Do not treat source commits or CI as local validation.
+
+### Follow-up correction after developer-local validation attempt
+
+The first local validation on the descriptor-signature slice exposed two issues:
+- Ruff `I001`: `RuntimeExtensionContractError` and `RuntimeExtensionDescriptor` imports were alphabetically reversed. Corrected in source commit `d71fdf94f423643b67919ac90e11db84bc28fde8`.
+- One unit test expected an untrusted key to survive policy construction and fail later during verification. The implementation correctly rejects a publisher binding to a key absent from the active trust store at policy construction, so the test expectation was incorrect. Corrected to assert fail-closed construction in `fb5d5613d836ed25b72e08f7ba9cfdc36088dceb`.
+
+The original local run reported **35 passed, 1 failed** and Ruff **1 error**. The corrected revision has not yet been locally revalidated. Re-run the commands above; do not mark this validation gate PASS until the developer confirms the new output.
