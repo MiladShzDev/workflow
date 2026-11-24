@@ -3024,3 +3024,12 @@ python -m compileall -q \
 - Completed the approval-revalidation test fixture with the same Manifest sequence and SHA-256 as its trusted review Candidate. The second compatibility response still intentionally removes all candidates, preserving the assertion that approval returns `review_required` without consuming consent or invoking installation.
 
 **Revalidation:** NOT RUN here. Re-run the command block above from `backend/` against the corrected `main` HEAD. T5 remains **OPEN / LOCAL REVALIDATION PENDING**; the earlier 125-pass result does not validate this correction.
+
+## 2026-11-24 — T5 corrected-HEAD local validation feedback
+
+Developer-local run after pulling `185465eb2`:
+
+- Ruff: **FAIL — 1 fixable I001 import-order diagnostic** in `backend/tests/test_runtime_consent_api.py`. The import ordering was corrected on `main` in commit `f74641b98cdb781ec5b2c71894cf1afac9d3b069`.
+- Focused Backend unittest suite: **PASS — 127 tests**.
+- `compileall`: command completed without diagnostics.
+- Ruff must be rerun after pulling the import-order correction. The 127-test pass is valid for the code/test state before this import-only style correction; T5 remains pending final local validation on the latest `main` HEAD.
