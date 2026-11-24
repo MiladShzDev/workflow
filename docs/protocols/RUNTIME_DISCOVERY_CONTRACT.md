@@ -22,19 +22,19 @@ These are separate operations. A search result is never an install candidate.
 
 GitHub public repository search has upstream rate limits. Source status is returned separately so partial discovery remains visible.
 
-## 3. Model handoff
+## 3. Source-aware model handoff
 
-Desktop sends only the stable managed model_id and search query. Backend re-resolves the ID from its managed model inventory and returns bounded context:
-- model ID
-- detected format
-- inspected architecture when available
-- trusted task metadata when available
-- task status (identified or unknown)
-- source kind and known artifact size
+Desktop preserves the selected model's canonical source identity from Downloaded Models:
+- source_kind: `hugging_face`, `ollama` or `local_file`;
+- model_id: exact provider model/repository identity (not a display label);
+- optional immutable/provider revision and package-relative artifact ID;
+- task only when present in the canonical inventory.
 
-The Backend never trusts a Desktop absolute path. GGUF architecture inspection uses the bounded metadata parser. Task is not inferred from a filename, model name, quantization, architecture or repository label.
+Backend re-resolves the complete selector against `GET /api/v1/native-inference/models/inventory`. It never trusts a Desktop absolute path or client-supplied model metadata. A selector that resolves to multiple revisions/artifacts is rejected as ambiguous; a missing or changed reference is rejected as stale. An unavailable Ollama daemon is reported as `OLLAMA_DISCOVERY_UNAVAILABLE`, rather than being collapsed into a missing-model response.
 
-An unknown task does not block source discovery. It prevents a model compatibility claim until reliable task metadata exists.
+The response returns `inventory_id`, source kind, canonical model ID, revision, artifact ID, format, architecture, task, inspection status, size and bounded metadata. GGUF architecture inspection may use the bounded metadata parser only when a managed artifact path is present; Ollama daemon metadata is not treated as a managed file.
+
+Task remains canonical inventory metadata. A client task that conflicts with the inventory is rejected; unknown task remains unknown and does not block upstream Runtime discovery. Unknown/incomplete metadata never becomes a compatibility, installability or readiness claim.
 
 ## 4. Result states
 
@@ -88,11 +88,22 @@ Do not represent Hugging Face model repositories or Ollama model tags as generic
 
 ## 8. API
 
-GET /api/v1/native-inference/runtime-discovery/search?model_id=<managed-id>&q=<query>&limit=<1..20>
+`GET /api/v1/native-inference/runtime-discovery/search`
+
+Required query parameters:
+- `model_id`: canonical source model/repository identity;
+- `source_kind`: `hugging_face`, `ollama` or `local_file`.
+
+Optional identity/context parameters:
+- `revision`: exact canonical source revision/digest;
+- `artifact_id`: exact package-relative artifact identity;
+- `task`: assertion that must exactly match the canonical inventory task;
+- `q`: bounded Runtime search query;
+- `limit`: 1–20.
 
 Authentication: local Desktop client token.
 
-The response includes model_context, results, source_status and an explicit read-only installation_policy. The endpoint accepts no path, package URL, digest, command, task override, or install decision.
+The response includes source-aware `model_context`, results, source_status and an explicit read-only installation_policy. The endpoint accepts no path, package URL, command, metadata override or install decision. Stale references return 404, ambiguous source identities and task conflicts return 409, and an unavailable selected Ollama provider returns 503.
 
 
 ## 9. Focused Backend validation evidence (2026-11-24)
@@ -158,3 +169,17 @@ The next implementation targets are Ollama (`ollama/ollama`), whisper.cpp (`ggml
 Each source requires an exact distribution adapter, immutable version/artifact resolution, OS/architecture/ABI/accelerator assessment, dependency policy, signed Manifest v2 mapping, and dedicated inference adapter/probe. The runtime-specific constraints and acceptance gates are specified in `docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md`. All four must converge on the existing UMRMP consent and managed lifecycle; no parallel installer or direct registry mutation is permitted.
 
 No signed manifest, trust root, replay checkpoint, artifact digest, dependency closure or probe policy is supplied by this target-selection change. Until genuine release-owned trust inputs exist, these targets remain discovery-only or otherwise non-installable through UMRMP.
+
+
+## 13. T2 — Downloaded Models source-aware handoff (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The Runtime Discovery API now resolves the selected model through the canonical Unified Model Inventory instead of the legacy managed-GGUF-only list. Hugging Face entries are selected by exact repository identity plus optional immutable revision/artifact identity. Ollama entries are selected by exact daemon model name and optional provider-reported digest. Desktop sends source kind and canonical task alongside the identity; it refreshes local Ollama inventory when Downloaded Models is refreshed.
+
+Failure behavior is explicit:
+- unavailable Ollama daemon: 503 `OLLAMA_DISCOVERY_UNAVAILABLE`;
+- missing/stale model identity: 404 `MODEL_REFERENCE_STALE_OR_NOT_FOUND`;
+- multiple matching revisions/artifacts: 409 `MODEL_REFERENCE_AMBIGUOUS`;
+- client task differing from canonical inventory: 409 `MODEL_TASK_MISMATCH`;
+- incomplete task metadata remains `unknown` and still permits read-only Runtime source discovery.
+
+This change does not add compatibility resolution for Ollama, infer a task, create a Runtime candidate, or authorize installation. T3 owns compatibility-backed recommendations. Focused Backend and Desktop local validation is pending developer execution.
