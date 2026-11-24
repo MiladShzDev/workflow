@@ -1449,3 +1449,8 @@ Developer-reported validation on `f06ec469616bc3177c90f1e7ef410cb1b4b3aaec`: tar
 ### Universal Runtime Discovery — Backend focused validation PASS (2026-11-24)
 
 Developer-reported validation on `main` baseline `cadd470321a985d9b3b58927f9baeb772752db64`: targeted Ruff passed (`All checks passed!`), the two Runtime Discovery unittest modules passed **10/10**, and targeted compileall completed without diagnostics. This closes only the focused Backend discovery validation gate. It does not establish GitHub Release asset acquisition, generic installer adapters, signed package installation, activation, model readiness or end-to-end inference.
+
+
+### Universal Runtime Discovery — GitHub Release metadata endpoint (SOURCE COMMITTED; LOCAL VALIDATION PENDING, 2026-11-24)
+
+Added `GET /api/v1/native-inference/runtime-discovery/releases/latest?repository=...` for exact official upstream repositories. The endpoint exposes latest stable release identity and bounded asset metadata, filters URLs to the exact repository's HTTPS GitHub release-download path, and labels publisher-provided SHA-256 as unverified. It does not infer platform/architecture, download artifacts, or authorize installation. Focused tests were added; local validation is pending.

@@ -81,7 +81,7 @@ Do not represent Hugging Face model repositories or Ollama model tags as generic
 
 - GitHub public search is broad but rate-limited and can return unrelated/unverified repositories.
 - The exact Homebrew formula list is currently bounded to four known Runtime formulae; this is not a full Homebrew formula search.
-- GitHub discovery currently identifies projects/repositories; it does not resolve every latest release asset.
+- A separate read-only endpoint resolves the latest stable GitHub Release for one exact allowlisted upstream repository and returns bounded asset metadata; arbitrary community repositories are not accepted.
 - No universal package-manager installer or generic installer adapter is implemented.
 - All upstream discovery results remain non-installable until an exact managed adapter and signed candidate are configured.
 - Production managed Runtime installation, activation, rollback, model readiness and inference remain separate acceptance gates.
@@ -98,3 +98,18 @@ The response includes model_context, results, source_status and an explicit read
 ## 9. Focused Backend validation evidence (2026-11-24)
 
 Developer-reported checks on the current `main` baseline: targeted Ruff passed for the Runtime Discovery service/API and associated files; `tests.test_runtime_discovery` plus `tests.test_runtime_discovery_api` passed **10/10**; targeted compileall completed without diagnostics. This validates the bounded read-only discovery implementation only. It does not validate release-asset resolution, any installer adapter, signed package acquisition, managed lifecycle or inference.
+
+
+## 9. Latest stable GitHub Release metadata endpoint (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+`GET /api/v1/native-inference/runtime-discovery/releases/latest?repository=<exact-official-repository>`
+
+- Repository identity must exactly match the app-owned official upstream allowlist.
+- Returns latest stable release identity and at most 50 bounded asset records.
+- Asset URLs are retained only for HTTPS github.com paths belonging to that exact repository's release-download endpoint.
+- Asset OS/architecture remains `not_assessed`; filenames are not used to infer compatibility.
+- Publisher-provided SHA-256 is labeled `publisher_declared_unverified`; MYAGENT has not downloaded or verified the artifact.
+- Missing stable release and rate-limit responses are explicit.
+- No download, execution, trust promotion, registration, installation, activation or probe is performed.
+
+Local Ruff, unit-test and compileall validation is pending developer execution.

@@ -7045,3 +7045,8 @@ Developer-reported local validation on `main` baseline `cadd470321a985d9b3b58927
 - Runtime Discovery service/API unittest modules: **10/10 PASS**.
 - Targeted compileall: **PASS**, no diagnostics.
 The focused Backend discovery gate is closed. Discovery remains read-only: GitHub repository results and Homebrew formula metadata are not installable candidates. GitHub Release asset resolution, distribution-specific installer adapters, signed immutable package/dependency verification, managed lifecycle and real model inference remain open.
+
+
+## 2026-11-24 — GitHub Release asset discovery source slice (VALIDATION PENDING)
+
+Universal Runtime Discovery now has a separate read-only latest-stable-release lookup for exact app-allowlisted GitHub upstream repositories. It returns release tag/date/URL and bounded asset metadata, filters URLs to the exact repository's HTTPS GitHub release-download path, and labels publisher-declared digests as unverified. Platform/architecture remains unassessed. No artifact is downloaded, trusted or made installable. Focused regression tests are committed; developer-local validation is pending.

@@ -1430,3 +1430,12 @@ Developer-reported focused Desktop validation after the Native Inference screen 
 - Developer-reported focused unittest suite passed **10/10**.
 - Developer-reported targeted compileall completed without diagnostics.
 - This closes the focused Backend validation gate for the current Runtime Discovery implementation. It does not claim generic Runtime installation, signed artifact acceptance, activation, readiness or end-to-end inference; those remain open.
+
+
+## 2026-11-24 — Add read-only GitHub latest Release asset discovery (VALIDATION PENDING)
+
+- Added a local API for latest stable Release metadata for exact official upstream repositories.
+- Returns bounded release identity and asset metadata; filters asset URLs to HTTPS github.com release-download paths belonging to the exact repository.
+- Publisher-provided SHA-256 is explicitly unverified; asset OS/architecture remains not assessed.
+- No download, execution, installability, trust promotion or managed Runtime lifecycle is enabled.
+- Focused service/API regression tests added. Developer-local Ruff, unittest and compileall validation pending.

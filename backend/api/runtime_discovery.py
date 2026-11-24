@@ -121,3 +121,17 @@ async def search_runtime_engines(
             "install_requires_registered_adapter_and_signed_candidate": True,
         },
     }
+
+
+
+@router.get("/releases/latest")
+async def latest_runtime_release(
+    repository: str = Query(min_length=3, max_length=201),
+):
+    """Inspect release metadata for an exact official runtime repository."""
+    try:
+        return await RuntimeDiscoveryService().latest_release(repository)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"code": "RUNTIME_DISCOVERY_REPOSITORY_INVALID"}) from exc
+    except RuntimeDiscoveryError as exc:
+        raise HTTPException(status_code=502, detail={"code": "RUNTIME_RELEASE_SOURCE_UNAVAILABLE"}) from exc

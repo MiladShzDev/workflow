@@ -2318,3 +2318,10 @@ Developer-reported focused Desktop validation after the Native Inference screen 
 - `.venv/bin/python -m compileall -q agent/inference/runtime_discovery.py api/runtime_discovery.py main.py tests/test_runtime_discovery.py tests/test_runtime_discovery_api.py`: **PASS** — completed without diagnostics.
 
 **Evidence boundary:** These are developer-reported local results, not commands executed by the assistant. This closes the focused Runtime Discovery Backend lint, unit-test and compilation gate for the listed files. It does not establish full Backend regression coverage, global runtime-catalog completeness, signed artifact acquisition, installer-adapter coverage, managed installation/activation/rollback, model readiness or end-to-end inference. Those remain separate open acceptance gates.
+
+
+## 2026-11-24 — GitHub latest stable Release metadata discovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added authenticated local API `GET /api/v1/native-inference/runtime-discovery/releases/latest?repository=<exact-official-repository>`. The endpoint accepts only exact app-allowlisted upstream identities and reads GitHub's latest stable release. It returns bounded release identity and at most 50 assets. Asset URLs are retained only for HTTPS github.com URLs under the exact repository's release-download path. Platform/architecture remains `not_assessed`; a publisher-provided SHA-256 remains `publisher_declared_unverified`.
+
+No asset is downloaded or executed. The endpoint does not create an install candidate, register a Runtime, or bypass signed manifest, dependency closure, probe, replay, trust or consent gates. Focused tests were added; developer-local validation is pending.

@@ -368,3 +368,97 @@ class RuntimeDiscoveryService:
             ),
         )[:limit]
         return RuntimeDiscoveryResult(tuple(ordered), source_status)
+
+
+    async def latest_release(self, repository: str) -> dict[str, Any]:
+        """Read the latest stable release for one exact official upstream."""
+        if (
+            not isinstance(repository, str)
+            or repository.casefold() not in _OFFICIAL_BY_REPOSITORY
+            or repository != _OFFICIAL_BY_REPOSITORY[repository.casefold()]["repository"]
+        ):
+            raise ValueError("runtime_discovery_repository_invalid")
+
+        owns_client = self._client is None
+        client = self._client or httpx.AsyncClient(
+            timeout=httpx.Timeout(self._timeout),
+            headers={
+                "Accept": "application/vnd.github+json, application/json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "MYAGENT-Runtime-Discovery",
+            },
+            follow_redirects=False,
+        )
+        try:
+            response = await client.get(f"{_GITHUB_API}/repos/{repository}/releases/latest")
+            policy = {
+                "discovery_is_read_only": True,
+                "assets_are_not_install_authorization": True,
+                "publisher_digest_is_not_locally_verified": True,
+            }
+            if response.status_code == 404:
+                return {"repository": repository, "release": None, "source_status": "no_stable_release", "installation_policy": policy}
+            if response.status_code == 403 and response.headers.get("X-RateLimit-Remaining") == "0":
+                return {"repository": repository, "release": None, "source_status": "rate_limited", "installation_policy": policy}
+            if response.status_code != 200 or len(response.content) > 2_000_000:
+                raise RuntimeDiscoveryError("runtime_release_source_unavailable")
+
+            payload = response.json()
+            if not isinstance(payload, dict) or payload.get("draft") is True or payload.get("prerelease") is True:
+                raise RuntimeDiscoveryError("runtime_release_response_invalid")
+            tag = payload.get("tag_name")
+            release_url = payload.get("html_url")
+            if (
+                not isinstance(tag, str) or not tag or len(tag) > 128
+                or release_url != f"https://github.com/{repository}/releases/tag/{tag}"
+            ):
+                raise RuntimeDiscoveryError("runtime_release_identity_invalid")
+
+            assets: list[dict[str, Any]] = []
+            raw_assets = payload.get("assets")
+            if isinstance(raw_assets, list):
+                for asset in raw_assets[:50]:
+                    if not isinstance(asset, dict):
+                        continue
+                    name, download_url = asset.get("name"), asset.get("browser_download_url")
+                    if not isinstance(name, str) or not name or len(name) > 256 or not isinstance(download_url, str):
+                        continue
+                    try:
+                        url = httpx.URL(download_url)
+                    except (httpx.InvalidURL, ValueError):
+                        continue
+                    if (
+                        url.scheme != "https" or url.host != "github.com"
+                        or url.username is not None or url.password is not None or url.port is not None
+                        or not url.path.startswith(f"/{repository}/releases/download/")
+                        or url.query or url.fragment
+                    ):
+                        continue
+                    size, digest = asset.get("size"), asset.get("digest")
+                    has_sha256 = isinstance(digest, str) and re.fullmatch(r"sha256:[0-9a-fA-F]{64}", digest)
+                    assets.append({
+                        "name": name,
+                        "download_url": download_url,
+                        "size_bytes": size if isinstance(size, int) and not isinstance(size, bool) and size >= 0 else None,
+                        "content_type": asset.get("content_type") if isinstance(asset.get("content_type"), str) else None,
+                        "publisher_digest": digest if has_sha256 else None,
+                        "digest_status": "publisher_declared_unverified" if has_sha256 else "not_provided",
+                        "target_assessment": "not_assessed",
+                    })
+            return {
+                "repository": repository,
+                "release": {
+                    "tag_name": tag,
+                    "name": payload.get("name") if isinstance(payload.get("name"), str) else tag,
+                    "published_at": payload.get("published_at") if isinstance(payload.get("published_at"), str) else None,
+                    "release_url": release_url,
+                    "assets": assets,
+                },
+                "source_status": "available",
+                "installation_policy": policy,
+            }
+        except (httpx.HTTPError, ValueError) as exc:
+            raise RuntimeDiscoveryError("runtime_release_source_unavailable") from exc
+        finally:
+            if owns_client:
+                await client.aclose()

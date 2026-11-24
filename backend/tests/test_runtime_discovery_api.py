@@ -82,5 +82,35 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 422)
 
 
+
+    def test_latest_release_endpoint_exposes_official_release_metadata(self):
+        result = {
+            "repository": "ggml-org/llama.cpp",
+            "release": {"tag_name": "b5000", "assets": [{"name": "llama-macos-arm64.zip", "target_assessment": "not_assessed"}]},
+            "source_status": "available",
+            "installation_policy": {
+                "discovery_is_read_only": True,
+                "assets_are_not_install_authorization": True,
+                "publisher_digest_is_not_locally_verified": True,
+            },
+        }
+        with patch("api.runtime_discovery.RuntimeDiscoveryService.latest_release", new=AsyncMock(return_value=result)):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/releases/latest",
+                params={"repository": "ggml-org/llama.cpp"},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["release"]["tag_name"], "b5000")
+        self.assertTrue(response.json()["installation_policy"]["discovery_is_read_only"])
+
+    def test_latest_release_endpoint_rejects_unverified_repository(self):
+        with patch("api.runtime_discovery.RuntimeDiscoveryService.latest_release", new=AsyncMock(side_effect=ValueError("invalid"))):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/releases/latest",
+                params={"repository": "community/fast-engine"},
+            )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_DISCOVERY_REPOSITORY_INVALID")
+
 if __name__ == "__main__":
     unittest.main()

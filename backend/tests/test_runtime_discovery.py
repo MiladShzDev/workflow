@@ -146,5 +146,53 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+
+    async def test_latest_release_returns_bounded_assets_as_unverified_metadata(self):
+        def handler(request: httpx.Request):
+            self.assertEqual(request.url.path, "/repos/ggml-org/llama.cpp/releases/latest")
+            return httpx.Response(200, json={
+                "tag_name": "b5000",
+                "name": "Release b5000",
+                "published_at": "2026-11-20T10:00:00Z",
+                "html_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b5000",
+                "draft": False,
+                "prerelease": False,
+                "assets": [
+                    {
+                        "name": "llama-macos-arm64.zip",
+                        "browser_download_url": "https://github.com/ggml-org/llama.cpp/releases/download/b5000/llama-macos-arm64.zip",
+                        "size": 12345,
+                        "content_type": "application/zip",
+                        "digest": "sha256:" + "a" * 64,
+                    },
+                    {
+                        "name": "unsafe.zip",
+                        "browser_download_url": "https://evil.example/ggml-org/llama.cpp/releases/download/b5000/unsafe.zip",
+                        "size": 1,
+                    },
+                ],
+            })
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        self.addAsyncCleanup(client.aclose)
+        result = await RuntimeDiscoveryService(client=client).latest_release("ggml-org/llama.cpp")
+        self.assertEqual(result["source_status"], "available")
+        self.assertEqual(result["release"]["tag_name"], "b5000")
+        self.assertEqual(len(result["release"]["assets"]), 1)
+        asset = result["release"]["assets"][0]
+        self.assertEqual(asset["target_assessment"], "not_assessed")
+        self.assertEqual(asset["digest_status"], "publisher_declared_unverified")
+        self.assertTrue(result["installation_policy"]["assets_are_not_install_authorization"])
+
+    async def test_latest_release_rejects_non_allowlisted_repository(self):
+        with self.assertRaises(ValueError):
+            await RuntimeDiscoveryService().latest_release("community/fast-engine")
+
+    async def test_latest_release_reports_missing_stable_release(self):
+        client = httpx.AsyncClient(transport=httpx.MockTransport(lambda _request: httpx.Response(404)))
+        self.addAsyncCleanup(client.aclose)
+        result = await RuntimeDiscoveryService(client=client).latest_release("ollama/ollama")
+        self.assertEqual(result["source_status"], "no_stable_release")
+        self.assertIsNone(result["release"])
+
 if __name__ == "__main__":
     unittest.main()
