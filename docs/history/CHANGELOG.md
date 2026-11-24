@@ -1,3 +1,12 @@
+## 2026-11-24 — T2 source-aware model handoff validation accepted
+
+- Developer-local Desktop formatting passed; the focused Native Inference service suite passed **109/109**.
+- Targeted Desktop analyzer reported **83 info-level lints, 0 errors and 0 warnings**.
+- Backend Ruff passed; the focused Runtime Discovery + Model Inventory suite passed **30/30**; targeted compileall passed.
+- Repository-root `git diff --check` passed in both reported invocations.
+- T2 is accepted for the source-aware Downloaded Models → Runtime Discovery handoff only. T3 compatibility-backed recommendation is next; installation and inference lifecycle acceptance remain separate.
+- Tested source baseline: `cb3f35e0384deabe881092f539fd168e27b3eb2d`.
+
 ## 2026-11-24 — T2 Desktop validation follow-up
 
 - Developer-reported focused Desktop service tests passed **109/109** on the revision before the two follow-up fixes.
