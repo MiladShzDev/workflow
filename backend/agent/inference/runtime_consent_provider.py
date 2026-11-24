@@ -13,14 +13,24 @@ import re
 import threading
 from datetime import UTC, datetime
 
-from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.managed_storage import (
+    ManagedInferenceStorage,
+    ManagedInferenceStorageError,
+)
 from agent.inference.runtime_catalog import TrustedRuntimeCatalogResolver
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentIdentity,
     RuntimeConsentReview,
 )
-from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
-from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
+from agent.inference.runtime_manifest_fetcher import (
+    RuntimeAcquisitionConfig,
+    RuntimeAcquisitionConfigError,
+)
+from agent.inference.runtime_manifest_trust import (
+    RuntimeManifestReplayStateOwner,
+    RuntimeManifestReplayStoreError,
+    RuntimeManifestTrustStoreError,
+)
 from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2Loader
 from agent.inference.runtime_packages import PlatformCapabilityDetector, PlatformTarget
 from agent.inference.runtime_registry import ManagedRuntimeRegistry
@@ -337,7 +347,15 @@ class RuntimeConsentCandidateProvider:
         with self._lock:
             try:
                 config, _storage, _replay_store = self._ensure_acquisition_context()
-            except Exception as exc:
+            except (
+                RuntimeConsentCandidateProviderError,
+                RuntimeAcquisitionConfigError,
+                ManagedInferenceStorageError,
+                RuntimeManifestReplayStoreError,
+                RuntimeManifestTrustStoreError,
+                OSError,
+                ValueError,
+            ) as exc:
                 code = str(exc)
                 reason_code = (
                     code.upper()
