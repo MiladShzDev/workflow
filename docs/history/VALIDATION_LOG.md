@@ -1,3 +1,27 @@
+## 2026-11-24 — Local AI Setup T2 Desktop Native Inference service restoration (DEVELOPER VALIDATION PENDING)
+
+**Historical source and repair evidence**
+- Healthy baseline: `67fd1792452106a8abf9e1ab9c0177cb677a24f3` (`desktop/lib/services/native_inference_service.dart`, 3,691 lines, unique static method declarations).
+- Pre-repair `main`: 6,649 lines, repeated service methods and a truncated regular-expression literal inside Runtime Extension consent methods.
+- Reconstructed the service from the healthy baseline, reapplied the source-aware Runtime Discovery client and restored the Extension consent client methods required by the current screen.
+- Service commit: `d69438cb4a16edd9b8ab4dc14bc7f1254b008646`.
+- Added two Desktop regressions for task propagation and source-kind response mismatch: `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab`.
+
+**Repository inspection (not runtime validation)**
+- One declaration per static service method; no duplicate declarations remain.
+- All `NativeInferenceService` references in `native_inference_screen.dart`, `runtime_extension_consent_section.dart` and `native_inference_service_test.dart` resolve.
+- The focused test file contains seven source-aware Runtime Discovery cases and six Runtime Extension consent cases.
+
+**Required developer-local validation from `desktop/`**
+```bash
+dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart test/native_inference_service_test.dart
+flutter test test/native_inference_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/runtime_extension_consent_section.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+git diff --check
+```
+
+No Flutter, Dart formatter or analyzer command was executed by the assistant. T2 remains open until the developer reports the actual command output. Do not start T3 before this gate passes.
+
 ## 2026-11-24 — Local AI Setup T1 Unified Model Inventory (SOURCE IMPLEMENTED; DEVELOPER VALIDATION PENDING)
 
 Implementation scope:
