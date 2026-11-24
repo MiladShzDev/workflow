@@ -269,6 +269,9 @@ async def review_signed_runtime_extension_candidate(
     request: Request,
 ):
     """Bind publisher-signed descriptors to one current signed UMRMP v2 candidate."""
+    from agent.inference.runtime_consent_provider import (
+        RuntimeConsentCandidateProviderError,
+    )
     from agent.inference.runtime_extension_contract import MAX_DESCRIPTOR_BYTES
     from agent.inference.runtime_extension_descriptor_trust import (
         RuntimeExtensionDescriptorTrustError,
@@ -278,9 +281,6 @@ async def review_signed_runtime_extension_candidate(
         RuntimeExtensionDiscoveryService,
     )
     from agent.inference.runtime_extension_resolution import RuntimePlanError
-    from agent.inference.runtime_consent_provider import (
-        RuntimeConsentCandidateProviderError,
-    )
     from agent.inference.runtime_extension_umrmp_bridge import (
         RuntimeExtensionUMRMPBridgeError,
     )
