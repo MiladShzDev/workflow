@@ -1854,3 +1854,14 @@ The developer reported 130 passing tests, 2 failures and 42 passing subtests in 
 ## 2026-11-24 — T6 Backend validation milestone
 
 Developer-local focused Backend validation is PASS: 132 pytest tests, 42 subtests, Ruff, compileall and git diff --check all passed. Desktop validation is the next pending gate. T6 remains operationally OPEN until genuine signed-candidate installation, activation/probes, restart recovery and real managed-adapter model inference are demonstrated.
+
+
+## 2026-11-24 — T6 Desktop validation PASS; operational proof pending
+
+Developer-reported local Desktop validation after pulling `191ebc2d66988406fb8856993200982fbb8ad9fb`:
+- Focused Flutter tests: **118/118 PASS** (`managed_runtime_inference_section_test.dart` + `native_inference_service_test.dart`).
+- Targeted analyzer: completed with **79 info-level findings**, no warning/error diagnostics.
+- Repository-root `git diff --check`: PASS, no diagnostics.
+- Dart format was not run, as explicitly requested; it is not an acceptance gate.
+
+Together with the previously recorded Backend validation (132 tests + 42 subtests, Ruff, compileall and diff-check clean), focused T6 validation is PASS. Operational acceptance remains OPEN until genuine signed Development Candidate/replay provisioning, actual install/activation and signed probes, Backend restart recovery, and real non-mocked inference from a real model artifact through the managed adapter are proven. No fallback inference is accepted.
