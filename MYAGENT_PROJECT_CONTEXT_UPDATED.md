@@ -1,3 +1,7 @@
+### Runtime catalog validation correction (2026-11-24)
+
+Developer ran the focused Backend suite: 19 tests passed; `compileall` passed. Ruff reported one TRY004 issue at `backend/agent/inference/runtime_discovery.py:43`; it was corrected to `TypeError` in commit `ddb8bd2087abab8ef81092ec7fc8c55ad6e9878a`. Post-fix local Ruff and regression validation remain pending.
+
 ## 2026-11-24 — Native-only Runtime catalog integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 MYAGENT Runtime Discovery now loads its nine exact official upstream Runtime project identities from the versioned `backend/agent/inference/runtime_discovery_catalog.json` rather than a Python hardcoded tuple. The existing authenticated, model-scoped Desktop discovery API remains the integration boundary; bounded public GitHub search continues to return unverified community sources separately. Homebrew formula discovery and the Runtime Discovery Homebrew installation endpoint were removed. The catalog policy is native host packages only: no Docker/container engine or external package manager is invoked. Exact GitHub Release metadata remains read-only and is not installation authorization. ADR-118 and the Runtime Discovery contract record the decision. Local Backend/Desktop validation is pending; no download or real install is claimed. Source snapshot: `e40fe356c61f3f48ab6982773663d7700b7d4ac7`. See `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`, `docs/architecture/ADR-118-native-runtime-catalog.md` and `docs/history/VALIDATION_LOG.md`.
