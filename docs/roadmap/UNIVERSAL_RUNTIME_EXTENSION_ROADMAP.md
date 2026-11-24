@@ -1,3 +1,11 @@
+## 2026-11-24 — Host collector / resolver application wiring (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a read-only Backend discovery endpoint at `GET /api/v1/runtime-extensions/discovery`. It composes measured `SystemProfiler` facts into `HostCapabilityInventory`, resolves an explicit platform target only when supported by the existing detector, queries the app-owned source connector registry and evaluates target/dependency/requirement plans. A pre-startup composition hook accepts trusted-core source connectors.
+
+Security posture is unchanged: connector records are still unverified until descriptor signature admission; compatible plans are not installable; the endpoint never downloads, stages, registers or activates a Runtime. The default connector registry is empty. Official connector implementations, publisher-bound descriptor signatures, Manifest v2 mapping and real release trust inputs remain open. Local Ruff, focused tests and compileall are pending.
+
+---
+
 # Universal Runtime Extension & Management Platform
 
 **Status:** Batch 1 and Batch 2 focused validation PASS (developer-reported); Batch 3 Wasmtime sandbox, durable consent/revocation and Runtime protocol-dispatch source committed, developer-local validation and app-composition integration pending. This roadmap supersedes the assumption that the approved four engines form a fixed product catalog.
