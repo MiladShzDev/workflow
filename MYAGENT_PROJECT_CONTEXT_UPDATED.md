@@ -6,7 +6,7 @@ Restored the service from the healthy historical baseline, then reapplied only t
 
 Commits:
 - `d69438cb4a16edd9b8ab4dc14bc7f1254b008646` — restore healthy Native Inference service and reapply source-aware T2 client.
-- `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab` — add task-forwarding and source-kind response-mismatch Desktop regressions.
+- `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab`; formatting follow-up: `bce28a91013a25ef9735a73c720e33048abce0bd` — add task-forwarding and source-kind response-mismatch Desktop regressions.
 
 Static repository review confirms one declaration per service method, all NativeInferenceService references in the two affected screens and focused test file resolve, and the test file contains seven source-aware Runtime Discovery cases plus six Runtime Extension consent cases. These are source inspections, not executed Flutter validation.
 
