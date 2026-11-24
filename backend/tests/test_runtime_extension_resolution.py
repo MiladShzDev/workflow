@@ -40,8 +40,9 @@ class Connector:
     source_kind = "github_release"
     allowed_origins = ("https://github.com",)
 
-    def __init__(self, values):
+    def __init__(self, values, connector_id="test_connector"):
         self.values = values
+        self.connector_id = connector_id
 
     def discover(self, query, limit):
         return self.values
@@ -92,6 +93,16 @@ class RuntimeExtensionResolutionTests(unittest.TestCase):
         self.assertEqual(results[0].descriptor.runtime_id, "new-runtime")
         self.assertEqual(results[0].trust_state, "unverified")
         self.assertEqual(results[0].compatibility_state, "not_assessed")
+
+    def test_multiple_connectors_can_share_source_kind(self):
+        registry = RuntimeSourceConnectorRegistry()
+        registry.register(Connector([json.dumps(payload("first-runtime"))], "github_one"))
+        registry.register(Connector([json.dumps(payload("second-runtime"))], "github_two"))
+        results = registry.discover(source_kinds=("github_release",), limit_per_source=2)
+        self.assertEqual(
+            {item.descriptor.runtime_id for item in results},
+            {"first-runtime", "second-runtime"},
+        )
 
     def test_connector_rejects_unapproved_origin(self):
         raw = payload()
