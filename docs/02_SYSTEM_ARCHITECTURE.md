@@ -767,3 +767,13 @@ The Backend now contains a signed Extension package admission boundary and an Op
 Admission does not execute code. The dispatch boundary requires an injected application-owned sandbox that attests the required no-filesystem/no-network/no-process/no-environment and bounded memory/fuel profile; without it, execution fails closed. No concrete WASM sandbox engine is included yet, so this is not a claim of operational sandboxed extension execution. Capability grants are not yet persisted or wired to the UMRMP consent workflow.
 
 The standard OpenAI-compatible adapter uses a fixed Chat Completions route, exact configured origin allowlists, loopback-only HTTP, no redirects/ambient proxies and bounded request/response resources. Extension-to-runtime registry dispatch and real sandbox integration remain open. See `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`.
+
+## Unified Runtime Discovery — T4
+
+The Desktop discovery boundary composes two independent read-only Backend contracts:
+- Legacy Runtime Discovery resolves the selected model's exact source-aware inventory identity and returns legacy source records plus model context.
+- Runtime Extension Discovery independently collects measured host capabilities and resolves app-owned Descriptor v1 connector records against that host.
+
+Desktop normalizes both record families into one presentation list while preserving `discovery_origin` and source identity. The Extension normalization boundary forces `source_verified=false` and `installable=false`; host-plan compatibility is descriptive and does not establish publisher trust or install authorization. Extension source failure is reported independently so Legacy results remain usable.
+
+No Backend trust or lifecycle boundary is merged. Publisher signature admission, exact signed Manifest v2 candidate binding, consent, UMRMP installation, Registry publication, activation, probes and inference readiness remain separate.
