@@ -293,7 +293,7 @@ class RuntimeDiscoveryService:
             *(fetch_formula(formula, metadata) for formula, metadata in targets)
         )
         results = [item for item in fetched if item is not None]
-        status = "available" if results or not targets else "unavailable"
+        status = "available" if results else ("not_requested" if not targets else "unavailable")
         return results, status
 
     async def search(self, query: str = "", *, limit: int = 12) -> RuntimeDiscoveryResult:

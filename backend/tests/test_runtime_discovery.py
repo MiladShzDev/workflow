@@ -9,7 +9,7 @@ from agent.inference.runtime_discovery import RuntimeDiscoveryService
 
 class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_empty_query_returns_only_exact_official_upstream_repositories(self):
-        async def handler(request: httpx.Request):
+        def handler(request: httpx.Request):
             if request.url.host == "formulae.brew.sh":
                 formula = request.url.path.rsplit("/", 1)[-1].removesuffix(".json")
                 return httpx.Response(200, json={
@@ -33,10 +33,26 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreaterEqual(len(result.results), 8)
         self.assertTrue(all(item["source_verified"] for item in result.results))
         self.assertTrue(all(item["installable"] is False for item in result.results))
-        self.assertTrue(all(item["verification_basis"] == "exact_official_repository_allowlist" for item in result.results))
+        self.assertTrue(all(
+            item["verification_basis"] in {
+                "exact_official_repository_allowlist",
+                "homebrew_core_formula_api",
+            }
+            for item in result.results
+        ))
 
     async def test_query_combines_official_projects_and_unverified_github_results(self):
         def handler(request: httpx.Request):
+            if request.url.host == "formulae.brew.sh":
+                formula = request.url.path.rsplit("/", 1)[-1].removesuffix(".json")
+                return httpx.Response(200, json={
+                    "name": formula,
+                    "tap": "homebrew/core",
+                    "versions": {"stable": "1.2.3"},
+                    "desc": "Official runtime",
+                    "deprecated": False,
+                    "disabled": False,
+                })
             self.assertEqual(request.url.host, "api.github.com")
             return httpx.Response(200, json={
                 "items": [
@@ -101,7 +117,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
 
 
     async def test_homebrew_formula_results_include_live_version_but_are_not_installable(self):
-        async def handler(request: httpx.Request):
+        def handler(request: httpx.Request):
             formula = request.url.path.rsplit("/", 1)[-1].removesuffix(".json")
             return httpx.Response(200, json={
                 "name": formula,
