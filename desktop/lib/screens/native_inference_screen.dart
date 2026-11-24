@@ -375,8 +375,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       final result = await NativeInferenceService.searchRuntimeEngines(
         modelId: sourceModelId,
         sourceKind: sourceKind,
-        revision: _runtimeHandoffRevision,
-        artifactId: _runtimeHandoffArtifactId,
+        revision: revision,
+        artifactId: artifactId,
         task: _runtimeHandoffTask,
         query: query,
       );
@@ -476,6 +476,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final task = _runtimeHandoffTask;
     final sourceModelId = _runtimeHandoffSourceModelId;
     final sourceKind = _runtimeHandoffSourceKind;
+    final revision = _runtimeHandoffRevision;
+    final artifactId = _runtimeHandoffArtifactId;
     final compatibilityModelId =
         sourceKind == null ? modelId : sourceModelId;
     if (modelId == null || modelId.trim().isEmpty ||
@@ -512,7 +514,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffModelId != modelId ||
           _runtimeHandoffTask != task ||
           _runtimeHandoffSourceModelId != sourceModelId ||
-          _runtimeHandoffSourceKind != sourceKind) {
+          _runtimeHandoffSourceKind != sourceKind ||
+          _runtimeHandoffRevision != revision ||
+          _runtimeHandoffArtifactId != artifactId) {
         return;
       }
       setState(() {
