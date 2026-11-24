@@ -89,6 +89,26 @@ async def native_inference_status(
     generation_verified = bool(getattr(request.app.state, "native_inference_generation_verified", False))
     runtime_verified = bool(resolution.supported and verification.verified)
     runtime_reason_code = resolution.reason_code if not resolution.supported else verification.reason_code
+    acquisition_provider = getattr(request.app.state, "runtime_consent_candidate_provider", None)
+    acquisition_status_method = getattr(acquisition_provider, "acquisition_status", None)
+    acquisition_status = {
+        "enabled": False,
+        "reason_code": "RUNTIME_ACQUISITION_NOT_CONFIGURED",
+        "trust_domain": None,
+    }
+    if callable(acquisition_status_method):
+        try:
+            candidate_status = acquisition_status_method()
+            if isinstance(candidate_status, dict) and type(candidate_status.get("enabled")) is bool:
+                acquisition_status = {
+                    "enabled": candidate_status["enabled"],
+                    "reason_code": candidate_status.get("reason_code"),
+                    "trust_domain": candidate_status.get("trust_domain"),
+                }
+        except Exception:
+            # Status is diagnostic only; acquisition APIs remain independently fail-closed.
+            pass
+    acquisition_enabled = acquisition_status["enabled"] is True
     return {
         "runtime": {
             "supported": runtime_verified,
@@ -120,11 +140,12 @@ async def native_inference_status(
             "runtime_target": runtime_target_payload,
         },
         "generation_enabled": runtime_verified,
-        "runtime_acquisition_enabled": False,
+        "runtime_acquisition_enabled": acquisition_enabled,
+        "runtime_acquisition": acquisition_status,
         "runtime_distribution": {
-            "mode": "bundled_engine_only",
-            "install_scope": "application_bundle",
-            "remote_acquisition_enabled": False,
+            "mode": "bundled_and_managed" if acquisition_enabled else "bundled_engine_only",
+            "install_scope": "application_bundle_and_managed_runtime_storage" if acquisition_enabled else "application_bundle",
+            "remote_acquisition_enabled": acquisition_enabled,
             "external_runtime_configured": bool(resolution.supported and not verification.executable_is_bundled),
             "bundled_runtime_verified": runtime_verified,
             "setup_required": not runtime_verified,

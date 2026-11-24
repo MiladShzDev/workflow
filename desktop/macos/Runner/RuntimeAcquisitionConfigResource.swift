@@ -36,4 +36,31 @@ enum RuntimeAcquisitionConfigResource {
       return nil
     }
   }
+
+  /// Reads a developer-supplied Debug trust config without changing Release
+  /// bundle-resource behavior. The config must be outside the app bundle and
+  /// use an isolated Development Trust Domain.
+  static func readDebug(from url: URL?, outsideBundle bundleURL: URL?) -> String? {
+    guard let url,
+          let bundleURL,
+          url.isFileURL,
+          url.path.hasPrefix("/") else {
+      return nil
+    }
+
+    let canonicalURL = url.resolvingSymlinksInPath().standardizedFileURL
+    let canonicalBundleURL = bundleURL.resolvingSymlinksInPath().standardizedFileURL
+    guard canonicalURL.path != canonicalBundleURL.path,
+          !canonicalURL.path.hasPrefix(canonicalBundleURL.path + "/"),
+          let text = read(from: url),
+          let data = text.data(using: .utf8),
+          let object = try? JSONSerialization.jsonObject(with: data, options: []),
+          let document = object as? [String: Any],
+          let trustStore = document["trust_store"] as? [String: Any],
+          let trustDomain = trustStore["trust_domain"] as? String,
+          trustDomain.hasPrefix("myagent-debug-") else {
+      return nil
+    }
+    return text
+  }
 }

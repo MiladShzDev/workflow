@@ -128,4 +128,71 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(RuntimeAcquisitionConfigResource.read(from: file), expected)
   }
 
+  func testDebugConfigReadsExternalDevelopmentTrustDomain() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let bundle = directory.appendingPathComponent("MyAgent.app", isDirectory: true)
+    try FileManager.default.createDirectory(at: bundle, withIntermediateDirectories: true)
+    let config = directory.appendingPathComponent("debug-runtime-acquisition-config.json")
+    let payload = """
+    {
+      "schema_version": 1,
+      "manifest_endpoint": "https://runtime.example.test/manifest",
+      "allowed_hosts": ["runtime.example.test"],
+      "trust_store": {
+        "schema_version": 1,
+        "trust_domain": "myagent-debug-local",
+        "keys": [{
+          "key_id": "debug",
+          "algorithm": "Ed25519",
+          "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }],
+        "revoked_key_ids": []
+      }
+    }
+    """
+    try Data(payload.utf8).write(to: config)
+
+    XCTAssertEqual(
+      RuntimeAcquisitionConfigResource.readDebug(from: config, outsideBundle: bundle),
+      payload
+    )
+  }
+
+  func testDebugConfigRejectsProductionTrustDomain() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let bundle = directory.appendingPathComponent("MyAgent.app", isDirectory: true)
+    try FileManager.default.createDirectory(at: bundle, withIntermediateDirectories: true)
+    let config = directory.appendingPathComponent("debug-runtime-acquisition-config.json")
+    let payload = """
+    {
+      "trust_store": {
+        "trust_domain": "myagent-production"
+      }
+    }
+    """
+    try Data(payload.utf8).write(to: config)
+
+    XCTAssertNil(RuntimeAcquisitionConfigResource.readDebug(from: config, outsideBundle: bundle))
+  }
+
+  func testDebugConfigRejectsFilesInsideAppBundle() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let bundle = directory.appendingPathComponent("MyAgent.app", isDirectory: true)
+    try FileManager.default.createDirectory(at: bundle, withIntermediateDirectories: true)
+    let config = bundle.appendingPathComponent("debug-runtime-acquisition-config.json")
+    let payload = """
+    {
+      "trust_store": {
+        "trust_domain": "myagent-debug-local"
+      }
+    }
+    """
+    try Data(payload.utf8).write(to: config)
+
+    XCTAssertNil(RuntimeAcquisitionConfigResource.readDebug(from: config, outsideBundle: bundle))
+  }
+
 }

@@ -1,3 +1,17 @@
+## 2026-11-24 — Existing UMRMP install path: Debug configuration handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Repository audit confirmed that the existing model-scoped review, explicit consent, durable install operation, Runtime Manifest v2 downloader/installer, inactive Registry publication, activation, signed probes and rollback are already connected. The missing Debug integration was the trust-config handoff: macOS Runner previously read only the bundled resource, which is intentionally `{}`.
+
+Source changes reuse that same path:
+- macOS Debug may read an explicit external `MYAGENT_DEBUG_RUNTIME_ACQUISITION_CONFIG_PATH`; the bounded reader rejects symlinks, non-regular/oversized files, app-bundle-contained files and trust domains without the `myagent-debug-` prefix.
+- Release behavior remains bundle-resource-only and never inherits a caller-supplied trust config.
+- Backend Debug mode independently enforces the Development Trust Domain. The approved install path now reuses the same canonical acquisition-context initializer as review/activation.
+- Native Inference status reports whether the validated config and pre-existing replay checkpoint are available, without fetching a manifest or mutating state.
+
+Setup and local commands are recorded in `docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md`. This change does not supply a signing key, signed manifest, artifact hosting, dependency closure or signed probe policy. It does not claim that an actual Runtime can yet be installed until those real Development release inputs are available.
+
+**Validation:** pending developer-local Runner XCTest, Backend focused tests/Ruff/compileall and Desktop focused tests/analyzer. No runtime installation, activation, readiness or inference PASS is claimed.
+
 
 
 ## 2026-11-23 — Universal Runtime Discovery Desktop focused validation PASS

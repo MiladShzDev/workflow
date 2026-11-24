@@ -3220,7 +3220,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ),
       _statusRow(
         'Engine downloads',
-        acquisitionEnabled ? 'Enabled' : 'Disabled by design',
+        acquisitionEnabled ? 'Enabled (signed candidates only)' : 'Not configured',
         color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning,
       ),
       _statusRow(

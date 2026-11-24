@@ -1,3 +1,29 @@
+## 2026-11-24 — Debug Desktop acquisition configuration handoff
+
+The existing UMRMP review → consent → install-operation → v2 downloader/installer → Registry path is reused. No second installer or alternate catalog API is introduced.
+
+For a macOS Debug launch, set the Xcode Run scheme environment variable:
+
+```text
+MYAGENT_DEBUG_RUNTIME_ACQUISITION_CONFIG_PATH=/absolute/path/outside/repository/debug-runtime-acquisition-config.json
+```
+
+The Debug Runner reads this bounded external file only when it is a regular non-symlink file outside the app bundle and its trust domain starts with `myagent-debug-`. It passes the validated bytes to the existing Backend provider. Debug never falls back to the bundled Release trust resource; Release continues to read only the signed app-bundle resource. The Backend independently enforces the Development Trust Domain when `MYAGENT_RUNTIME_DEBUG_MODE=1`.
+
+The external config contains public trust roots, the HTTPS signed-manifest endpoint and the exact allowed artifact hosts. Keep the matching Ed25519 private signing key outside the repository and app bundle. Do not place private key material in the config.
+
+After choosing the exact Application State Root used by the Debug app, provision its Development replay checkpoint once using the existing command below (run from `backend/`; it refuses to overwrite an existing checkpoint):
+
+```sh
+.venv/bin/python scripts/runtime_batch06_debug_acceptance.py --operation provision-replay --config /absolute/path/outside/repository/debug-runtime-acquisition-config.json --app-state-root /absolute/path/to/app-state --confirm-provision-replay
+```
+
+The Native Inference status now reports acquisition as configured only when the provider can parse the config and open the existing checkpoint. This is a local prerequisite check; it does not fetch the manifest or claim that a candidate exists. A real install still requires a currently valid signed v2 manifest containing a host-targeted `llama.cpp-cli` candidate, immutable HTTPS artifacts, complete dependency closure, review metadata, model compatibility and signed probe policies. The GitHub/Homebrew Runtime Discovery catalog is not an install source.
+
+**Validation:** source and regression tests are committed/pending developer-local validation. No signed Development manifest, artifact, real installation, activation or inference is claimed by this configuration handoff.
+
+---
+
 ## 2026-11-22 — Batch 06 Debug acceptance scope decision (ADR-106)
 
 **Decision:** Batch 06 is accepted against the existing UMRMP lifecycle contract in the developer's Debug Backend environment. A Desktop Release build, signed app bundle and notarization are not prerequisites for this Debug acceptance. This does **not** waive Production security requirements or claim Production readiness.

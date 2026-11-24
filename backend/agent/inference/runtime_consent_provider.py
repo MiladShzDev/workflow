@@ -265,6 +265,13 @@ class RuntimeConsentCandidateProvider:
                 object_pairs_hook=self._reject_duplicate_keys,
             )
             config = RuntimeAcquisitionConfig.from_mapping(config_document)
+            if (
+                os.environ.get("MYAGENT_RUNTIME_DEBUG_MODE") == "1"
+                and not config.trust_store.trust_domain.startswith("myagent-debug-")
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_debug_trust_domain_not_isolated"
+                )
             storage = ManagedInferenceStorage.from_environment()
             if storage.app_state_root.is_symlink() or not storage.app_state_root.is_dir():
                 raise RuntimeConsentCandidateProviderError("app_state_root_unavailable")
@@ -277,6 +284,29 @@ class RuntimeConsentCandidateProvider:
             self._storage = storage
             self._replay_store = replay_store
         return self._config, self._storage, self._replay_store
+
+    def acquisition_status(self) -> dict[str, object]:
+        """Report local acquisition prerequisites without fetching a manifest or mutating state."""
+        with self._lock:
+            try:
+                config, _storage, _replay_store = self._ensure_acquisition_context()
+            except Exception as exc:
+                code = str(exc)
+                reason_code = (
+                    code.upper()
+                    if re.fullmatch(r"[a-z0-9_]{1,96}", code)
+                    else "RUNTIME_ACQUISITION_NOT_CONFIGURED"
+                )
+                return {
+                    "enabled": False,
+                    "reason_code": reason_code,
+                    "trust_domain": None,
+                }
+            return {
+                "enabled": True,
+                "reason_code": None,
+                "trust_domain": config.trust_store.trust_domain,
+            }
 
     def _load_trusted_catalog(self):
         """Fetch and verify the current catalog using the provider's shared replay owner."""
@@ -489,32 +519,7 @@ class RuntimeConsentCandidateProvider:
         if not isinstance(decision_id, str) or len(decision_id) != 32:
             raise RuntimeConsentCandidateProviderError("runtime_approval_id_invalid")
         with self._lock:
-            if self._config is None:
-                if not isinstance(self._app_version, str) or not self._app_version.strip():
-                    raise RuntimeConsentCandidateProviderError("runtime_app_version_unavailable")
-                raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG")
-                if not isinstance(raw_config, str) or not raw_config.strip() or len(raw_config) > 65536:
-                    raise RuntimeConsentCandidateProviderError("runtime_acquisition_config_unavailable")
-                config_document = json.loads(
-                    raw_config,
-                    object_pairs_hook=self._reject_duplicate_keys,
-                )
-                config = RuntimeAcquisitionConfig.from_mapping(config_document)
-                storage = ManagedInferenceStorage.from_environment()
-                if storage.app_state_root.is_symlink() or not storage.app_state_root.is_dir():
-                    raise RuntimeConsentCandidateProviderError("app_state_root_unavailable")
-                replay_owner = RuntimeManifestReplayStateOwner(
-                    storage.app_state_root,
-                    trust_domain=config.trust_store.trust_domain,
-                )
-                replay_store = replay_owner.open_existing()
-                self._config = config
-                self._storage = storage
-                self._replay_store = replay_store
-
-            config = self._config
-            storage = self._storage
-            replay_store = self._replay_store
+            config, storage, replay_store = self._ensure_acquisition_context()
             decision_store = RuntimeConsentDecisionStore(storage.app_state_root)
             decision = decision_store.get(decision_id)
             if (

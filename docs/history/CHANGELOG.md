@@ -1,3 +1,12 @@
+## 2026-11-24 — Reuse the existing UMRMP install path from macOS Debug (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a Debug-only external acquisition-config handoff through the existing macOS Runner. Debug accepts only a bounded regular non-symlink config outside the app bundle with a `myagent-debug-` trust-domain prefix; Release continues to use only its bundled trust resource.
+- Enforced Development Trust Domain isolation in the existing Backend candidate provider and removed duplicate acquisition-context parsing from the approved-install path.
+- Exposed local acquisition prerequisite status (validated config + already-provisioned replay checkpoint) through the existing Native Inference status API. The status check does not fetch a manifest or provision state.
+- Corrected Desktop status copy so managed acquisition is not described as disabled by design when its prerequisites are configured.
+- Reused the existing consent API, operation manager, v2 downloader/installer, Registry and activation lifecycle. No parallel installer or alternate installation API was added.
+- Actual install still requires a real signed Development manifest, host-targeted immutable artifacts, dependency closure, model compatibility and signed probe policies. Local Runner XCTest, Backend tests, Ruff, Flutter tests/analyzer and real Debug install remain pending.
+
 ## 2026-11-23 — Universal Runtime Discovery Desktop focused validation
 
 - Developer-reported focused Flutter tests passed **108/108** across the native inference service and Runtime Discovery widget suites.

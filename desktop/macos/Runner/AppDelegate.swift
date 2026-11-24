@@ -414,8 +414,24 @@ class AppDelegate: FlutterAppDelegate {
          appVersion.range(of: #"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$"#, options: .regularExpression) != nil {
         childEnvironment["MYAGENT_APP_VERSION"] = appVersion
       }
-      // A missing or invalid release-owned resource intentionally leaves the variable
-      // unset so the backend catalog endpoint fails closed. Never inherit this setting.
+      #if DEBUG
+      // Debug builds accept only an explicit external Development config. Never
+      // inherit a raw trust document or fall back to a Release trust resource.
+      childEnvironment["MYAGENT_RUNTIME_DEBUG_MODE"] = "1"
+      if let debugConfigPath = ProcessInfo.processInfo.environment[
+        "MYAGENT_DEBUG_RUNTIME_ACQUISITION_CONFIG_PATH"
+      ], debugConfigPath.hasPrefix("/"), !debugConfigPath.contains("\\0") {
+        let debugConfigURL = URL(fileURLWithPath: debugConfigPath, isDirectory: false)
+        if let acquisitionConfig = RuntimeAcquisitionConfigResource.readDebug(
+          from: debugConfigURL,
+          outsideBundle: Bundle.main.bundleURL
+        ) {
+          childEnvironment["MYAGENT_RUNTIME_ACQUISITION_CONFIG"] = acquisitionConfig
+        }
+      }
+      #else
+      // Release trust is sourced only from the bounded app-bundle resource.
+      // Missing/invalid resources leave acquisition unavailable; caller env is ignored.
       let acquisitionConfigURL = Bundle.main.resourceURL?.appendingPathComponent(
         "runtime-acquisition-config.json",
         isDirectory: false
@@ -423,6 +439,7 @@ class AppDelegate: FlutterAppDelegate {
       if let acquisitionConfig = RuntimeAcquisitionConfigResource.read(from: acquisitionConfigURL) {
         childEnvironment["MYAGENT_RUNTIME_ACQUISITION_CONFIG"] = acquisitionConfig
       }
+      #endif
       process.environment = childEnvironment
       process.standardInput = FileHandle.nullDevice
       let logHandles = try backendLogHandles(appStateRoot: appStateRoot)

@@ -1,4 +1,5 @@
 import asyncio
+import json
 import struct
 import tempfile
 import unittest
@@ -30,6 +31,37 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             self.assertRaises(RuntimeConsentCandidateProviderError),
         ):
             asyncio.run(provider.list_reviews())
+
+    def test_debug_mode_rejects_non_development_trust_domain(self):
+        provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
+        config = {
+            "schema_version": 1,
+            "manifest_endpoint": "https://runtime.example.test/manifest",
+            "allowed_hosts": ["runtime.example.test"],
+            "trust_store": {
+                "schema_version": 1,
+                "trust_domain": "myagent-production",
+                "keys": [{
+                    "key_id": "debug",
+                    "algorithm": "Ed25519",
+                    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                }],
+                "revoked_key_ids": [],
+            },
+        }
+        with patch.dict(
+            "os.environ",
+            {
+                "MYAGENT_RUNTIME_DEBUG_MODE": "1",
+                "MYAGENT_RUNTIME_ACQUISITION_CONFIG": json.dumps(config),
+            },
+            clear=True,
+        ):
+            status = provider.acquisition_status()
+
+        self.assertFalse(status["enabled"])
+        self.assertEqual(status["reason_code"], "RUNTIME_DEBUG_TRUST_DOMAIN_NOT_ISOLATED")
+
 
     def test_duplicate_keys_in_release_config_are_rejected(self):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")

@@ -362,6 +362,31 @@ class NativeInferenceStatusTests(unittest.TestCase):
         self.assertIn("available_storage_bytes", data["system"])
         self.assertIn("metal_supported", data["system"])
 
+    def test_status_reports_configured_managed_runtime_acquisition(self):
+        app = FastAPI()
+        app.state.native_runtime_registry = RuntimeRegistry()
+        app.state.runtime_consent_candidate_provider = SimpleNamespace(
+            acquisition_status=lambda: {
+                "enabled": True,
+                "reason_code": None,
+                "trust_domain": "myagent-debug-local",
+            }
+        )
+        app.include_router(router)
+
+        response = TestClient(app).get("/api/v1/native-inference/status")
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data["runtime_acquisition_enabled"])
+        self.assertEqual(data["runtime_acquisition"], {
+            "enabled": True,
+            "reason_code": None,
+            "trust_domain": "myagent-debug-local",
+        })
+        self.assertEqual(data["runtime_distribution"]["mode"], "bundled_and_managed")
+        self.assertTrue(data["runtime_distribution"]["remote_acquisition_enabled"])
+
     def test_status_selects_metal_target_only_with_positive_probe(self):
         app = FastAPI()
         app.state.native_runtime_registry = RuntimeRegistry()
