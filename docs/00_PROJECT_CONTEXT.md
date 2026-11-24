@@ -1,3 +1,15 @@
+## 2026-11-24 — T2 Desktop validation findings and targeted fixes (VALIDATION STILL OPEN)
+
+Developer-reported local evidence on the pre-follow-up Desktop revision:
+- Focused `flutter test test/native_inference_service_test.dart`: **109/109 PASS**.
+- Formatter dry-run reported two files needing formatting: `native_inference_service.dart` and `native_inference_service_test.dart`; `--output=none` did not rewrite them.
+- Targeted analyzer found two errors: undefined `_searchController` in `native_inference_screen.dart` and obsolete `FilePicker.platform` in `runtime_extension_consent_section.dart`. Other findings were info-level lints.
+- `git diff --check 0ce3db915148d4c7ba2896e7e21cb17910ea4b37..HEAD` returned without diagnostics.
+
+Corrections committed on `main`: `0acf2679c193b1bd8a99e1039bd39d928d4e16ee` removes the reference to the child-owned search controller and refreshes discovery with an empty query; `e3705aaa15834a65bdcdf71e841da37b223d88d6` migrates the Extension picker to the v12 single-file API. The 109 tests ran before these changes and must be rerun. Backend T2 validation is also pending. T2 remains OPEN; T3 is blocked.
+
+---
+
 ## 2026-11-24 — Repair Desktop Native Inference service for Local AI Setup T2 (SOURCE COMMITTED; DESKTOP VALIDATION PENDING)
 
 The healthy historical service baseline is commit `67fd1792452106a8abf9e1ab9c0177cb677a24f3` (3,691 lines with unique method declarations). The later Runtime Extension consent insertion corrupted the service with a truncated regular expression and duplicated method blocks. The pre-repair `main` version had 6,649 lines and duplicate declarations.
