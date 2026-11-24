@@ -2588,3 +2588,20 @@ git diff --check
 **Developer-local evidence received (2026-11-24):** the focused unittest command completed with `Ran 172 tests` / `OK`; the listed `compileall` command completed without diagnostics; `git diff --check` completed without diagnostics. Ruff reported one `BLE001` at `runtime_consent_provider.py:340` for a broad `except Exception` in `acquisition_status`. Source fix committed as `4309edc6b3e20d9d8d058c743f04ced5d5a99d5e`, replacing that handler with explicit expected configuration/storage/replay exceptions. **Revalidation of Ruff and the focused suite after this fix is pending.**
 
 **Status:** pending developer-local evidence. No local PASS is claimed. The default llama.cpp connector still does not provide a signed Descriptor envelope, and the checked-in Release trust configuration remains empty; live extension review remains unavailable until valid release-owned trust inputs and signed descriptors exist.
+
+## 2026-11-24 — Runtime Extension active Runtime binding/dispatch API (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Scope:
+- `backend/api/runtime_extensions.py`: authenticated explicit binding and protocol invocation endpoints; bounded JSON/package/input decoding; active Runtime resolution; durable consent and app-owned dispatcher routing.
+- `backend/agent/inference/runtime_extension_runtime.py`: binding now requires the exact Runtime version to be active.
+- `backend/tests/test_runtime_extension_api.py` and `backend/tests/test_runtime_extension_runtime.py`: API binding/dispatch/consent/payload regression coverage and inactive-binding rejection.
+
+Developer-local commands to run from `backend/` after pulling:
+```bash
+ruff check agent/inference/runtime_extension_runtime.py api/runtime_extensions.py tests/test_runtime_extension_api.py tests/test_runtime_extension_runtime.py tests/test_runtime_inference_adapters.py
+python -m unittest tests.test_runtime_extension_api tests.test_runtime_extension_runtime tests.test_runtime_inference_adapters tests.test_runtime_extension_host tests.test_runtime_wasmtime_sandbox
+python -m compileall -q agent/inference/runtime_extension_runtime.py api/runtime_extensions.py tests/test_runtime_extension_api.py tests/test_runtime_extension_runtime.py
+git diff --check
+```
+
+Result: NOT RUN by the implementation agent; awaiting developer-local evidence. No PASS is claimed. Real signed Extension package + active managed Runtime smoke test remains a separate acceptance gate. The package ZIP is re-supplied on each API call and is not persisted by this slice. Production Release trust remains unprovisioned.
