@@ -501,11 +501,31 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                           ),
                         ),
                         Text(
-                          runtime['discovery_origin'] == 'runtime_extension'\n                              ? 'EXTENSION DISCOVERY · UNVERIFIED'\n                              : runtime['source_verified'] == true\n                                  ? 'OFFICIAL SOURCE'\n                                  : 'UNVERIFIED SOURCE',
+                          runtime['discovery_origin'] == 'runtime_extension'
+                              ? 'EXTENSION DISCOVERY · UNVERIFIED'
+                              : runtime['source_verified'] == true
+                                  ? 'OFFICIAL SOURCE'
+                                  : 'UNVERIFIED SOURCE',
                           style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 9, fontWeight: FontWeight.w900),
                         ),
                       ]),
-                      Text(runtime['vendor']?.toString() ?? 'Unknown publisher', style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),\n                      if (runtime['discovery_origin'] == 'runtime_extension') ...[\n                        Text(\n                          'Trust: ' + (runtime['trust_state']?.toString() ?? 'unknown') +\n                              ' · Host compatibility: ' +\n                              (runtime['compatibility_state']?.toString() ?? 'unknown'),\n                          style: const TextStyle(color: MyAgentTokens.warning, fontSize: 10),\n                        ),\n                        if (runtime['plan'] is Map)\n                          Text(\n                            'Plan: ' +\n                                ((runtime['plan'] as Map)['blocking_reasons'] is List\n                                    ? ((runtime['plan'] as Map)['blocking_reasons'] as List).join(' · ')\n                                    : 'No blocking reason reported'),\n                            style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10),\n                          ),\n                      ],
+                      Text(runtime['vendor']?.toString() ?? 'Unknown publisher', style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),
+                      if (runtime['discovery_origin'] == 'runtime_extension') ...[
+                        Text(
+                          'Trust: ' + (runtime['trust_state']?.toString() ?? 'unknown') +
+                              ' · Host compatibility: ' +
+                              (runtime['compatibility_state']?.toString() ?? 'unknown'),
+                          style: const TextStyle(color: MyAgentTokens.warning, fontSize: 10),
+                        ),
+                        if (runtime['plan'] is Map)
+                          Text(
+                            'Plan: ' +
+                                ((runtime['plan'] as Map)['blocking_reasons'] is List
+                                    ? ((runtime['plan'] as Map)['blocking_reasons'] as List).join(' · ')
+                                    : 'No blocking reason reported'),
+                            style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10),
+                          ),
+                      ],
                       if (runtime['version'] is String)
                         Text('Version: ' + runtime['version'].toString(), style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
                       if (runtime['formats'] is List && (runtime['formats'] as List).isNotEmpty)
@@ -519,7 +539,9 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                       Text(
                         runtime['installable'] == true
                             ? 'Official Homebrew formula. Installation uses the local Homebrew package manager; it remains system-managed and is not yet an active MYAGENT inference runtime.'
-                            : runtime['discovery_origin'] == 'runtime_extension'\n                                ? 'Extension descriptor discovery only. Publisher trust and signed UMRMP candidate binding are separate; this record cannot authorize installation.'\n                                : 'Discovery only. ' + (runtime['installability_reason_code']?.toString() ?? 'No source-specific installer is available for this host.'),
+                            : runtime['discovery_origin'] == 'runtime_extension'
+                                ? 'Extension descriptor discovery only. Publisher trust and signed UMRMP candidate binding are separate; this record cannot authorize installation.'
+                                : 'Discovery only. ' + (runtime['installability_reason_code']?.toString() ?? 'No source-specific installer is available for this host.'),
                         style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 10),
                       ),
                       Align(
