@@ -127,3 +127,23 @@ ruff check agent/inference/runtime_extension_descriptor_trust.py agent/inference
 python -m unittest tests.test_runtime_extension_descriptor_trust tests.test_runtime_extension_release tests.test_runtime_extension_contract tests.test_runtime_extension_official_sources
 python -m compileall -q agent/inference/runtime_extension_descriptor_trust.py agent/inference/runtime_extension_release.py main.py tests/test_runtime_extension_descriptor_trust.py tests/test_runtime_extension_release.py
 ```
+
+## Descriptor plan → trusted UMRMP v2 candidate binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The bridge deliberately does **not** synthesize a Runtime Manifest v2 from Descriptor v1. Descriptor v1 does not carry all Manifest v2 security policy fields (including unpacked archive limits, entrypoint, resource limits, app-version policy and signed probe policy), and it cannot mint the release-owned Manifest signature. Those fields must come from the independently signed Manifest v2.
+
+The authenticated endpoint `POST /api/v1/native-inference/runtime-consent/extension-review` accepts:
+- `root_descriptor_id`;
+- a bounded set of Descriptor v1 payloads, each as canonical unpadded base64url `payload_base64url` plus detached `signature` envelope (`algorithm`, `key_id`, `signature`).
+
+Admission verifies every descriptor using the configured release-owned descriptor policy, checks each descriptor source kind/origin against an app-owned registered connector, rejects duplicate descriptor/runtime identities, and caps the descriptor set at 32 records / 4 MiB decoded total / 512 KiB per descriptor. The measured-host Requirement Resolver compiles the exact dependency plan.
+
+`RuntimeExtensionUMRMPBridge` then resolves the current trust-verified Manifest v2 catalog and requires one exact root candidate. It binds every required dependency package to its verified descriptor and checks exact runtime/version, target, dependency metadata, artifact URL, upstream-declared SHA-256, size and supported archive media type. Only the existing `archive-installer.v1` operation sequence (`download_artifact`, `verify_sha256`, `extract_archive`, `register_runtime`) is admitted. Complete signed review metadata and signed probe policies are mandatory. Any mismatch or missing trust/catalog/replay state fails closed.
+
+A successful response creates a normal server-owned `RuntimeConsentReview` session. The existing `POST /api/v1/native-inference/runtime-consent/decisions` endpoint performs fresh candidate resolution and durable one-time consent; approval invokes the existing install-operation manager and `RuntimeManifestV2Installer`. Review itself never downloads, installs, activates or executes a Runtime. Installed packages are published inactive as defined by the UMRMP contract.
+
+Descriptor Publisher trust and Manifest trust remain separate cryptographic decisions. This bridge establishes exact package/closure agreement; it does not assert that the two trust domains represent the same legal publisher.
+
+**Current release limitation:** the default llama.cpp connector still emits no signed descriptor envelope and the checked-in Release trust configuration remains `{}`. Therefore live upstream records remain unverified/non-installable, and this endpoint returns unavailable until a release-owned descriptor policy is provisioned and signed descriptors are supplied. No keys, signatures, manifests or missing installer metadata are fabricated.
+
+Focused Backend validation is pending. Exact Ruff, unittest and compileall commands are recorded in `docs/history/VALIDATION_LOG.md`.
