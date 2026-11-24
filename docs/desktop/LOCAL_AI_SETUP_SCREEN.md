@@ -963,3 +963,22 @@ Bundled Inference Engines now also renders an **Installed managed runtimes** sub
 Source commits: `23e7a05ad457ee765985939841a71118a266c6fb`, `f28e3a16b54213a99e959aae35850fba60f2f68b`, `bf8efb14d799dd19bdd623062546b7e0a916fc3e`, `fb7956e74f251cac70da5acd72f3403d46a96481`, `a678c36f09d5d7fd8ce67da37879433084115acd`, `031ad2b7b01bfea463ed51b856065fa2520632fd`.
 
 **Local validation is pending.** From `desktop/`, run `dart format` on the three source files and the new test file, then run `flutter test test/discovery_runtime_section_test.dart test/native_inference_tuning_settings_test.dart test/native_inference_service_test.dart` and `flutter analyze lib/screens/native_inference_screen.dart lib/screens/discovery_runtime_section.dart lib/screens/bundled_inference_engines_section.dart`. Manually inspect the complete handoff, consent, progress and installed-card flow. Do not mark this UI approved or Batch 09 started until the developer reviews it and explicitly approves it.
+
+## T4 — Unified Runtime Discovery (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The model-scoped Discovery Runtime section now consumes one Desktop service operation that composes:
+1. Legacy Runtime Discovery, which resolves the exact Hugging Face/Ollama/local-file model identity and returns its model context and legacy source results.
+2. Runtime Extension Discovery, which independently measures the host and returns Descriptor v1 candidates with source/publisher identity, trust state, compatibility state and dependency/requirement plan.
+
+Both result families render in the same **Unified Runtime results** list. Each card retains its discovery origin. Extension cards explicitly show unverified descriptor provenance and host compatibility; they are always non-installable in this flow. Extension lookup failure does not discard successful Legacy results and is reflected separately in source status.
+
+The shared list does not merge or promote trust identities. Legacy Homebrew installation gating remains unchanged. Runtime Extension descriptors cannot invoke the install action; publisher-signature admission and exact signed UMRMP candidate binding remain separate gates. Compatibility, installability, installation, activation and readiness remain distinct.
+
+Changed Desktop source/tests:
+- `lib/services/native_inference_service.dart`
+- `lib/screens/native_inference_screen.dart`
+- `lib/screens/discovery_runtime_section.dart`
+- `test/native_inference_service_test.dart`
+- `test/discovery_runtime_section_test.dart`
+
+Focused local Flutter validation and targeted analyzer are pending.
