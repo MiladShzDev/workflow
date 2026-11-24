@@ -1643,3 +1643,11 @@ The connector registry now supports multiple trusted-core connectors per `source
 ## 2026-11-24 — Official llama.cpp Runtime Extension connector focused validation PASS
 
 The developer-local focused Backend validation on commit `a8475702a09b4baf7e3695249f1ee89eb20f9050` is complete: targeted Ruff **PASS**, the combined official-source/registry/discovery/Descriptor v1/catalog unittest suite **42/42 PASS**, and targeted compileall completed without diagnostics. The only post-validation source correction was the Ruff-required removal of one excess blank line in the test import block. Discovery remains unverified and non-installable; publisher signatures, local artifact verification, Manifest v2 mapping, UMRMP lifecycle and broader integration remain open. Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — Publisher-bound Runtime Descriptor signature admission
+
+- Added exact-byte detached Ed25519 verification for Descriptor v1, with bounded signature envelope parsing, strict descriptor parsing, active release-key validation, publisher binding and descriptor-ID revocation.
+- Extended release-owned Extension trust configuration with optional descriptor-specific publisher bindings and revocation IDs while preserving existing config compatibility.
+- Composed the descriptor trust policy into Backend app state only when explicit descriptor publisher bindings are provisioned.
+- The Release trust resource remains `{}` and the current llama.cpp connector has no signed descriptor envelope; live discovery is still unverified/non-installable. No trust key was invented.
+- Developer-local Ruff, focused tests and compileall are pending.
