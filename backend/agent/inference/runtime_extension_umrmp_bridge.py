@@ -96,7 +96,7 @@ def validate_runtime_extension_candidate_binding(
         ),
         None,
     )
-    if root_planned is None or (
+    if root_planned is None or root_planned.descriptor != root or (
         candidate.runtime_id != root.runtime_id
         or candidate.version != root.version
         or candidate.target[0] != root_planned.target.operating_system
