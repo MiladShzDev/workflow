@@ -1,9 +1,17 @@
 
 ## Universal Runtime Discovery
 
-The Discovery Runtime search now queries upstream Runtime project sources rather than filtering only the signed model-compatibility candidate list. Search is available whenever a Downloaded Models handoff supplies a valid managed model ID, even if Task is unknown. The Backend revalidates the model ID and reloads format/architecture/task context from its managed inventory.
+The Discovery Runtime search queries upstream Runtime project sources rather than filtering only the signed model-compatibility candidate list. Downloaded Models handoff preserves the exact source kind and model identity for Hugging Face, Ollama and local-file inventory entries. Hugging Face handoff includes the immutable revision and package-relative artifact ID when present; Ollama handoff includes the exact daemon model name and only a syntactically valid provider digest. The canonical task is passed only when known.
 
-Results distinguish exact official project/formula identities from unverified public GitHub repositories. They are discovery-only; the UI does not enable Install unless a future MYAGENT adapter and trusted signed package are registered. Current sources and limitations are specified in the Runtime Discovery Contract.
+The Backend revalidates the selection against the unified source-aware model inventory. Stale references, ambiguous revision/artifact matches, task mismatches and Ollama daemon unavailability have distinct failure responses. Incomplete metadata remains unknown and does not block read-only Runtime source discovery.
+
+Results distinguish exact official project/formula identities from unverified public GitHub repositories. They are discovery-only; this flow does not create a signed candidate or enable installation. Current source and installation limits are specified in the Runtime Discovery Contract.
+
+## 2026-11-24 — T2 Downloaded Models handoff (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The Install engine action now carries the canonical source model ID, source kind, revision, artifact ID and task through the Desktop service request. Ollama inventory refresh is included in Downloaded Models initialization and manual refresh. The UI preserves the existing model-card ID separately for downstream compatibility/review state while Runtime Discovery uses the source identity from the T1 inventory contract.
+
+No compatibility recommendation is inferred for Ollama or for incomplete model metadata. T3 remains responsible for connecting compatibility results to runtime recommendations. Local Flutter formatting, focused tests, targeted analyzer and Backend validation remain pending.
 
 ## 2026-11-23 — Runtime root bootstrap and validation fixture follow-up
 
