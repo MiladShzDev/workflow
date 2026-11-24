@@ -3565,5 +3565,75 @@ Fresh local AX evidence:
       if (ownsClient) requestClient.close();
     }
   }
+  static Future<Map<String, dynamic>> searchRuntimeEngines({
+    required String modelId,
+    String query = '',
+    http.Client? client,
+  }) async {
+    if (modelId.trim().isEmpty ||
+        modelId.length > 512 ||
+        query.length > 100 ||
+        query.contains(RegExp(r'[\x00-\x1f]'))) {
+      throw ArgumentError('A valid model ID and bounded Runtime query are required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .get(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/search',
+            ).replace(
+              queryParameters: {
+                'model_id': modelId,
+                'q': query.trim(),
+                'limit': '12',
+              },
+            ),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['model_context'] is! Map<String, dynamic> ||
+          (decoded['model_context'] as Map<String, dynamic>)['model_id'] != modelId ||
+          decoded['results'] is! List ||
+          decoded['source_status'] is! Map<String, dynamic>) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException(
+          'Runtime discovery unavailable: ' +
+              (code?.toString() ?? 'HTTP_' + response.statusCode.toString()),
+        );
+      }
+      final results = <Map<String, dynamic>>[];
+      for (final raw in decoded['results'] as List) {
+        if (raw is! Map<String, dynamic> ||
+            raw['runtime_id'] is! String ||
+            raw['name'] is! String ||
+            raw['source_url'] is! String ||
+            !(raw['source_url'] as String).startsWith('https://github.com/') ||
+            raw['source_verified'] is! bool ||
+            raw['installable'] is! bool ||
+            raw['installable'] == true) {
+          throw const FormatException('Runtime discovery result is invalid.');
+        }
+        results.add(raw);
+      }
+      return {
+        'model_context': Map<String, dynamic>.from(
+          decoded['model_context'] as Map<String, dynamic>,
+        ),
+        'results': results,
+        'source_status': Map<String, dynamic>.from(
+          decoded['source_status'] as Map<String, dynamic>,
+        ),
+      };
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
 }
 
