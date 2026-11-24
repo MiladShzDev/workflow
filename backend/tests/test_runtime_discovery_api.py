@@ -229,7 +229,11 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
     def test_query_length_is_bounded_by_api_contract(self):
         response = self.client.get(
             "/api/v1/native-inference/runtime-discovery/search",
-            params={"model_id": "model.gguf", "q": "x" * 101},
+            params={
+                "model_id": "model.gguf",
+                "source_kind": "local_file",
+                "q": "x" * 101,
+            },
         )
         self.assertEqual(response.status_code, 422)
 
