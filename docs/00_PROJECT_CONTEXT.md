@@ -7405,3 +7405,7 @@ Focused local Flutter tests, analyzer and diff-check remain pending. See `docs/p
 ## 2026-11-24 — Native-only Runtime catalog Desktop validation pending
 
 The developer's focused Desktop run passed NativeInferenceService tests (115/115) but the Discovery widget suite had one stale assertion typo: the test expected `UMRMP` while the rendered UI correctly says `UMRP`. The assertion was corrected in commit `e7880b80d42a7a177e1e205154155674fefe2cfb`. Targeted analyzer output showed 82 info-level diagnostics and no warning/error diagnostics; its exit code was not captured. Root `git diff --check` passed. Re-run both focused Flutter test files, analyzer and root diff-check on the corrected HEAD before marking the Desktop slice PASS.
+
+## 2026-11-24 — Native-only Runtime catalog focused validation PASS
+
+The developer reran the corrected Desktop source on `f9a903c30`: NativeInferenceService tests **115/115 PASS**, Discovery widget tests **10/10 PASS**, and root `git diff --check` **PASS**. Targeted `flutter analyze` reported 82 info-level diagnostics and no warning/error diagnostics in the supplied output; process exit code was not separately captured, so informational findings remain outstanding. Backend focused Ruff, 19 tests and compileall had previously passed after the catalog type correction. The named focused validation slice is PASS. No real artifact download, publisher signature, signed candidate, installation, activation, readiness or live inference is claimed.
