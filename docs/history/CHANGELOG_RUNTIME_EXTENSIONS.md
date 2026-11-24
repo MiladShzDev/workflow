@@ -82,3 +82,12 @@
 - Targeted compileall completed without diagnostics.
 - The epoch-timeout regression test deterministically triggers the watchdog; this validates timeout error mapping without relying on CPU-speed-dependent timing.
 - This is focused Backend validation, not complete Batch 3 acceptance. Separate OS-process isolation, durable consent-backed grants/revocations and runtime-registry/protocol dispatch integration remain open; Batch 4 Manifest v2 mapping remains separate.
+
+
+## Batch 3 follow-up — durable authorization and Runtime Registry dispatch focused validation PASS (2026-11-24)
+
+- Developer-reported Ruff passed for `runtime_extension_runtime.py`, `runtime_extension_composition.py`, `runtime_inference_adapters.py`, `main.py` and the two focused test modules.
+- Combined `tests.test_runtime_extension_runtime tests.test_runtime_inference_adapters tests.test_runtime_extension_host tests.test_runtime_wasmtime_sandbox`: **45/45 PASS**.
+- Targeted compileall completed without diagnostics.
+- Local validation was performed after fast-forwarding to source commit `c707ebf60131ee93dae7fb84655d972ca19b6639`.
+- The focused durable authorization/registry/dispatch gate is closed. Batch 3 remains OPEN for release-owned trust provisioning, user-facing consent workflow, signed descriptor-to-Manifest-v2 mapping, managed installation/activation integration and broader end-to-end acceptance. Wasmtime remains in-process WASM isolation, not separate OS-process isolation.

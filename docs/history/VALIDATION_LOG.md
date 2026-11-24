@@ -2383,3 +2383,14 @@ Developer-reported local validation from `backend/` after fast-forwarding to sou
 - Developer also confirmed installation of pinned `wasmtime==51.0.0` succeeded.
 
 The timeout regression test was made deterministic in commit `d865afbdb89a5129163bea2abf2727b801619acb`: it explicitly triggers the epoch watchdog instead of relying on a one-second scheduling race against fuel exhaustion. This focused result validates the listed Backend lint, tests and compilation only. It does not establish separate OS-process/kernel isolation, durable consent-backed grants/revocations, runtime-registry/protocol dispatch integration, Manifest v2 mapping, managed installation/activation, readiness or end-to-end inference. Batch 3 remains **OPEN** for those remaining acceptance gates.
+
+
+## 2026-11-24 — Durable Runtime Extension authorization and protocol dispatch focused validation PASS
+
+Developer-reported local validation from `backend/` after `git pull --ff-only origin main` to source commit `c707ebf60131ee93dae7fb84655d972ca19b6639`:
+
+- `ruff check agent/inference/runtime_extension_runtime.py agent/inference/runtime_extension_composition.py agent/inference/runtime_inference_adapters.py main.py tests/test_runtime_extension_runtime.py tests/test_runtime_inference_adapters.py` — **PASS**, output: `All checks passed!`.
+- `python -m unittest tests.test_runtime_extension_runtime tests.test_runtime_inference_adapters tests.test_runtime_extension_host tests.test_runtime_wasmtime_sandbox` — **PASS**, **45 tests**, `OK`.
+- `python -m compileall -q agent/inference/runtime_extension_runtime.py agent/inference/runtime_extension_composition.py agent/inference/runtime_inference_adapters.py main.py tests/test_runtime_extension_runtime.py tests/test_runtime_inference_adapters.py` — completed without diagnostics and returned normally to the shell prompt.
+
+This closes the focused lint, unit-test and compilation gate for durable Extension consent/grants/revocations, Runtime Registry binding, protocol dispatcher registration/composition and the existing Extension Host/Wasmtime sandbox regression suites. It does not establish a full Batch 3 acceptance: Release trust configuration provisioning, user-facing Consent API/UI, signed descriptor-to-UMRMP Manifest v2 mapping, managed installation/activation lifecycle, separate OS-process isolation, Desktop integration or end-to-end inference remain outside this validation.

@@ -1539,3 +1539,12 @@ Approved Ollama (`ollama/ollama`), whisper.cpp (`ggml-org/whisper.cpp`), OpenVIN
 ## 2026-11-24 — Wasmtime sandbox focused validation PASS
 
 Developer-reported local validation on `d865afbdb89a5129163bea2abf2727b801619acb`: targeted Ruff passed; combined Runtime Extension Host and Wasmtime sandbox suites passed **29/29**; targeted compileall completed without diagnostics; pinned Wasmtime 51.0.0 installation succeeded. The epoch-timeout regression now deterministically triggers the watchdog, avoiding a timing race with fuel exhaustion. This closes only the focused Backend lint/unit/compile gate. OS-process isolation, durable consent/revocation, runtime-registry dispatch, Manifest v2 integration and full Batch 3 acceptance remain open.
+
+
+## 2026-11-24 — Durable Runtime Extension authorization and dispatch focused validation
+
+- Developer-reported local Ruff passed for the durable Extension runtime/state store, composition hook, inference adapter registry, FastAPI entry point and focused tests.
+- The combined Runtime Extension runtime, inference adapter, Extension Host and Wasmtime sandbox suites passed **45/45**.
+- Targeted compileall completed without diagnostics.
+- Validation was performed locally after fast-forwarding to `c707ebf60131ee93dae7fb84655d972ca19b6639`.
+- This validates the focused Backend source slice only; it does not claim full Batch 3 or end-to-end inference acceptance.

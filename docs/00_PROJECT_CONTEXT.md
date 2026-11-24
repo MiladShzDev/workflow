@@ -7166,3 +7166,8 @@ This source implementation is not locally validated yet. The boundary is Wasmtim
 ## 2026-11-24 — Wasmtime Runtime Extension sandbox focused validation PASS
 
 Developer-reported local validation from `backend/` on source commit `d865afbdb89a5129163bea2abf2727b801619acb`: pinned Wasmtime 51.0.0 installed successfully; targeted Ruff passed; combined Extension Host and Wasmtime sandbox tests passed **29/29**; targeted compileall completed without diagnostics. The epoch-timeout test now deterministically triggers the watchdog. This validates only the focused Backend sandbox/host source slice. The sandbox is not separate OS-process isolation. Durable consent-backed grants/revocations, runtime-registry/protocol dispatch, Batch 4 Manifest v2 mapping, managed installation/activation, readiness and end-to-end inference remain open.
+
+
+## 2026-11-24 — Durable Runtime Extension authorization/dispatch focused validation
+
+Developer-reported local validation after fast-forwarding to `c707ebf60131ee93dae7fb84655d972ca19b6639`: targeted Ruff passed; combined Runtime Extension runtime, inference adapter, Extension Host and Wasmtime sandbox suites passed **45/45**; targeted compileall completed without diagnostics. This closes the focused Backend lint/unit/compile gate for durable consent-backed grants/revocations and Runtime Registry/protocol dispatch composition. Full Batch 3 remains open for release-owned Extension trust provisioning, user-facing consent workflow, signed descriptor-to-Manifest-v2 mapping, managed install/activation integration and end-to-end inference. Wasmtime is not separate OS-process isolation.

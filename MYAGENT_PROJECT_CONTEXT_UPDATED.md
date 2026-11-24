@@ -1574,3 +1574,8 @@ Changed files: `backend/agent/inference/runtime_wasmtime_sandbox.py`, `backend/t
 ## 2026-11-24 — Wasmtime Runtime Extension sandbox focused validation PASS
 
 Developer-reported local validation after `git pull --ff-only origin main` to `d865afbdb89a5129163bea2abf2727b801619acb`: Wasmtime 51.0.0 installation succeeded; targeted Ruff returned `All checks passed!`; combined Extension Host and Wasmtime sandbox unit tests passed **29/29**; targeted compileall completed without diagnostics. The epoch watchdog test deterministically verifies timeout mapping. This is focused Backend validation only; it does not establish separate OS-process isolation, durable consent/revocation, runtime-registry dispatch, Manifest v2 integration, managed lifecycle or end-to-end inference.
+
+
+## 2026-11-24 — Durable Runtime Extension authorization/dispatch focused validation
+
+Developer-reported local validation after fast-forwarding to `c707ebf60131ee93dae7fb84655d972ca19b6639`: targeted Ruff passed; combined Runtime Extension runtime, inference adapter, Extension Host and Wasmtime sandbox suites passed **45/45**; targeted compileall completed without diagnostics. This closes the focused Backend lint/unit/compile gate for durable consent-backed grants/revocations and Runtime Registry/protocol dispatch composition. Full Batch 3 remains open for release-owned Extension trust provisioning, user-facing consent workflow, signed descriptor-to-Manifest-v2 mapping, managed install/activation integration and end-to-end inference. Wasmtime is not separate OS-process isolation.
