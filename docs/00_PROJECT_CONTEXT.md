@@ -7341,3 +7341,10 @@ T3 is locally validated within its focused scope on `main` source HEAD `4b48e617
 
 This acceptance is limited to compatibility recommendation and its named Backend/Desktop test scope. It does not establish full-suite/E2E behavior, runtime installation, activation, readiness, or live inference. T4 remains the next separate milestone and has not been started.
 
+## 2026-11-24 — T4 Unified Discovery (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+T4 now has a unified Desktop discovery flow: one Desktop service operation composes the model-scoped Legacy Runtime Discovery results with Runtime Extension descriptor discovery against measured host facts. The shared result list retains each record's discovery origin, source/publisher identity, trust state and host compatibility state.
+
+Extension descriptors remain unverified and non-installable in this flow. Extension lookup failure is isolated from Legacy results. No discovery result bypasses signed descriptor admission, exact signed UMRMP candidate binding or the existing consent/install lifecycle.
+
+Focused local Flutter tests, analyzer and diff-check remain pending. See `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`. T4 is not yet validation-accepted.
