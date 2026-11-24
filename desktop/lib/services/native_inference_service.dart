@@ -2705,7 +2705,125 @@ Fresh local AX evidence:
     final validTask = task == null ||
         (task.trim().isNotEmpty &&
             task.length <= 128 &&
-            RegExp(r'^[a-z][a-z0-9._-]{0,127}
+            RegExp(r'^[a-z][a-z0-9._-]{0,127}$').hasMatch(task));
+    final validModelId =
+        modelId != null && modelId.trim().isNotEmpty && modelId.length <= 512;
+    final validSource = !sourceScoped ||
+        (const {'hugging_face', 'ollama', 'local_file'}.contains(sourceKind) &&
+            validModelId &&
+            (sourceKind != 'hugging_face' || revision != null) &&
+            (sourceKind != 'local_file' ||
+                (revision == null && artifactId == null)));
+    final validLegacy = sourceScoped || ((modelId == null) == (task == null));
+    final validArtifactId = artifactId == null ||
+        (artifactId.trim() == artifactId &&
+            artifactId.length <= 512 &&
+            !artifactId.startsWith('/') &&
+            !artifactId.contains(String.fromCharCode(92)) &&
+            artifactId.split('/').every(
+                (part) => part.isNotEmpty && part != '.' && part != '..'));
+    final validRevision = revision == null ||
+        (revision.trim() == revision &&
+            RegExp(r'^[A-Za-z0-9:_-]{1,71}$').hasMatch(revision));
+    if (!validTask ||
+        !validLegacy ||
+        (modelId != null && !validModelId) ||
+        !validSource ||
+        !validArtifactId ||
+        !validRevision ||
+        (!sourceScoped && (revision != null || artifactId != null))) {
+      throw ArgumentError('The Runtime review model/source selector is invalid.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final query = <String, String>{
+        if (modelId != null) 'model_id': modelId,
+        if (task != null) 'task': task,
+        if (sourceKind != null) 'source_kind': sourceKind,
+        if (revision != null) 'revision': revision,
+        if (artifactId != null) 'artifact_id': artifactId,
+      };
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-consent/review',
+            ).replace(queryParameters: query.isEmpty ? null : query),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({}),
+          )
+          .timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['consent_required'] != true ||
+          decoded['download_started'] != false ||
+          decoded['install_started'] != false ||
+          decoded['candidates'] is! List) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException(
+          'Runtime candidate review unavailable: ' +
+              (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) +
+              '.',
+        );
+      }
+      if (sourceScoped) {
+        final sourceIdentity = decoded['source_identity'];
+        if (sourceIdentity is! Map ||
+            sourceIdentity['source_kind'] != sourceKind ||
+            sourceIdentity['model_id'] != modelId ||
+            sourceIdentity['revision'] != revision ||
+            sourceIdentity['artifact_id'] != artifactId) {
+          throw const FormatException(
+            'Runtime review response does not match the selected source identity.',
+          );
+        }
+      }
+      final candidates = <Map<String, dynamic>>[];
+      for (final raw in decoded['candidates'] as List) {
+        if (raw is! Map<String, dynamic> ||
+            raw['review_id'] is! String ||
+            !RegExp(r'^[0-9a-f]{32}$').hasMatch(raw['review_id'] as String) ||
+            raw['manifest_sequence'] is! int ||
+            raw['manifest_sha256'] is! String ||
+            !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['manifest_sha256'] as String) ||
+            raw['candidate_fingerprint'] is! String ||
+            !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['candidate_fingerprint'] as String) ||
+            raw['runtime_id'] is! String ||
+            raw['version'] is! String ||
+            raw['target'] is! List ||
+            (raw['target'] as List).length != 4 ||
+            (raw['target'] as List).any((value) => value is! String) ||
+            raw['package_size_bytes'] is! int ||
+            (raw['package_size_bytes'] as int) <= 0 ||
+            raw['package_sha256'] is! String ||
+            !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['package_sha256'] as String) ||
+            raw['artifact_url'] is! String ||
+            raw['license_id'] is! String ||
+            raw['source_url'] is! String ||
+            raw['source_revision'] is! String ||
+            raw['provenance_url'] is! String ||
+            raw['dependency_ids'] is! List ||
+            raw['is_update'] is! bool ||
+            raw['expires_at'] is! String ||
+            raw['review_metadata_complete'] != true ||
+            raw['installable'] != true ||
+            raw['download_started'] != false ||
+            raw['activation_started'] != false) {
+          throw const FormatException(
+            'Runtime candidate review response violates the candidate-bound contract.',
+          );
+        }
+        candidates.add(Map<String, dynamic>.from(raw));
+      }
+      return candidates;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
   static Future<Map<String, dynamic>> generateManagedModel({
     required String modelId,
     required String prompt,
