@@ -4,7 +4,7 @@
 
 **Implementation behavior:**
 - Source-aware compatibility requests carry source kind, canonical source model ID, revision and artifact ID; Backend re-resolves the exact selector against Unified Model Inventory and never accepts a client path or client-supplied model metadata.
-- Managed Hugging Face/local-file artifacts use the approved-root bounded inspector. Missing task/artifact/inspection evidence returns `requirements_incomplete`; a complete requirement set with no matching signed profile returns `incompatible`.
+- Managed Hugging Face/local-file artifacts use the approved-root bounded inspector. Missing task/artifact/inspection evidence returns `requirements_incomplete`; a complete requirement set with no matching profile in a non-empty signed profile set returns `incompatible`. An empty signed compatibility-profile set returns `unknown`.
 - Catalog/source evidence unavailable returns `unknown`. Ollama daemon-owned payloads return `unknown` for UMRP managed-runtime recommendations; no daemon path or signed managed candidate is fabricated.
 - Exact signed profile matches return `compatible`; inference adapter availability and candidate installability remain independent. Installed/Active/Ready remain exact lifecycle facts.
 - Desktop sends the same source identity, displays recommendation status/reason, allows a check with missing task (which returns incomplete), and keeps candidate review/install gated on an exact installable candidate.
