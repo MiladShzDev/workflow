@@ -7,6 +7,7 @@ Missing provider/configuration is an explicit unavailable response.
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
 import re
@@ -268,8 +269,6 @@ async def review_signed_runtime_extension_candidate(
     request: Request,
 ):
     """Bind publisher-signed descriptors to one current signed UMRMP v2 candidate."""
-    import re as _re
-
     from agent.inference.runtime_extension_contract import MAX_DESCRIPTOR_BYTES
     from agent.inference.runtime_extension_descriptor_trust import (
         RuntimeExtensionDescriptorTrustError,
@@ -311,7 +310,7 @@ async def review_signed_runtime_extension_candidate(
     try:
         for item in payload.descriptors:
             encoded = item.payload_base64url
-            if not _re.fullmatch(r"[A-Za-z0-9_-]+", encoded):
+            if not re.fullmatch(r"[A-Za-z0-9_-]+", encoded):
                 raise RuntimeExtensionDescriptorTrustError(
                     "descriptor_payload_encoding_invalid"
                 )
