@@ -42,6 +42,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Map<String, dynamic>? _runtimeCompatibility;
   List<Map<String, dynamic>> _runtimeDiscoveryResults = const [];
   Map<String, dynamic>? _runtimeDiscoveryModelContext;
+  Map<String, dynamic> _runtimeDiscoverySourceStatus = const {};
   bool _searchingRuntimeDiscovery = false;
   String? _runtimeDiscoveryError;
   String? _runtimeConsentReviewModelId;
@@ -363,6 +364,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() {
         _runtimeDiscoveryResults = List<Map<String, dynamic>>.from(result['results'] as List);
         _runtimeDiscoveryModelContext = Map<String, dynamic>.from(result['model_context'] as Map);
+        _runtimeDiscoverySourceStatus = Map<String, dynamic>.from(result['source_status'] as Map);
       });
     } catch (exception) {
       if (!mounted || _runtimeHandoffModelId != modelId) return;
@@ -386,6 +388,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeCompatibility = null;
       _runtimeDiscoveryResults = const [];
       _runtimeDiscoveryModelContext = null;
+      _runtimeDiscoverySourceStatus = const {};
       _runtimeConsentReviewModelId = null;
       _runtimeConsentReviewTask = null;
       _runtimeConsentCandidates = const [];
@@ -3217,6 +3220,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         compatibility: _runtimeCompatibility,
         discoveredRuntimes: _runtimeDiscoveryResults,
         modelContext: _runtimeDiscoveryModelContext,
+        sourceStatus: _runtimeDiscoverySourceStatus,
         searchingDiscovery: _searchingRuntimeDiscovery,
         checkingCompatibility: _checkingRuntimeCompatibility,
         reviewingCandidates: _reviewingRuntimeCandidates,
