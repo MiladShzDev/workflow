@@ -6,8 +6,8 @@ from dataclasses import replace
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 from agent.inference.runtime_extension_contract import (
     RuntimeExtensionArtifact,
-    RuntimeExtensionDescriptor,
     RuntimeExtensionDependency,
+    RuntimeExtensionDescriptor,
     RuntimeExtensionTarget,
 )
 from agent.inference.runtime_extension_descriptor_trust import (
