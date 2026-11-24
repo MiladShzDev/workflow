@@ -20,7 +20,6 @@ from agent.inference.runtime_extension_host import (
     RuntimeExtensionTrustPolicy,
 )
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
-from agent.inference.runtime_wasmtime_sandbox import WasmtimeRuntimeExtensionSandbox
 
 _MAX_CONFIG_BYTES = 64 * 1024
 _ID = re.compile(r"^[a-z][a-z0-9][a-z0-9._:-]{0,127}$")
@@ -185,6 +184,10 @@ class RuntimeExtensionReleaseConfig:
         )
 
     def create_host(self) -> RuntimeExtensionHost:
+        # Keep application import and unrelated API tests independent from the
+        # optional native Wasmtime wheel; instantiate it only when extensions are enabled.
+        from agent.inference.runtime_wasmtime_sandbox import WasmtimeRuntimeExtensionSandbox
+
         policy = RuntimeExtensionTrustPolicy(
             trust_store=self.trust_store,
             publisher_by_key_id=self.publisher_by_key_id,
