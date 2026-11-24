@@ -19,7 +19,8 @@ enum RuntimeExtensionTrustConfigResource {
 
   /// Reads only an explicitly selected external Debug config in its isolated trust domain.
   static func readDebug(from url: URL?, outsideBundle bundleURL: URL?) -> String? {
-    guard let url, let bundleURL, url.isFileURL, url.path.hasPrefix("/") else {
+    guard let url, let bundleURL, url.isFileURL, url.path.hasPrefix("/"),
+          !url.path.contains("\0") else {
       return nil
     }
     let canonicalURL = url.resolvingSymlinksInPath().standardizedFileURL
@@ -49,7 +50,7 @@ enum RuntimeExtensionTrustConfigResource {
   }
 
   private static func readBoundedJson(from url: URL?) -> String? {
-    guard let url else { return nil }
+    guard let url, !url.path.contains("\0") else { return nil }
     do {
       let values = try url.resourceValues(forKeys: [
         .isSymbolicLinkKey, .isRegularFileKey, .fileSizeKey

@@ -245,6 +245,19 @@ class RunnerTests: XCTestCase {
     )
   }
 
+  func testExtensionTrustConfigRejectsNulPath() {
+    let invalidURL = URL(fileURLWithPath: "/tmp/runtime-extension-\u{0}.json")
+    let bundle = URL(fileURLWithPath: "/tmp/MyAgent.app", isDirectory: true)
+
+    XCTAssertNil(RuntimeExtensionTrustConfigResource.read(from: invalidURL))
+    XCTAssertNil(
+      RuntimeExtensionTrustConfigResource.readDebug(
+        from: invalidURL,
+        outsideBundle: bundle
+      )
+    )
+  }
+
   func testEmptyExtensionTrustResourceFailsClosed() throws {
     let directory = try temporaryDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }

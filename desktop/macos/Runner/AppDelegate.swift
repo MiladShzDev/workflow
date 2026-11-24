@@ -444,7 +444,7 @@ class AppDelegate: FlutterAppDelegate {
       // Debug Extension trust is external and isolated; Release bundle trust is never inherited.
       if let debugExtensionConfigPath = ProcessInfo.processInfo.environment[
         "MYAGENT_DEBUG_RUNTIME_EXTENSION_TRUST_CONFIG_PATH"
-      ], debugExtensionConfigPath.hasPrefix("/"), !debugExtensionConfigPath.contains("\\0") {
+      ], debugExtensionConfigPath.hasPrefix("/"), !debugExtensionConfigPath.contains("\0") {
         let debugExtensionConfigURL = URL(
           fileURLWithPath: debugExtensionConfigPath,
           isDirectory: false
