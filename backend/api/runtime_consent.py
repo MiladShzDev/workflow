@@ -295,7 +295,7 @@ async def review_signed_runtime_extension_candidate(
         policy is None
         or not callable(getattr(policy, "verify", None))
         or registry is None
-        or not callable(getattr(registry, "allows_origin", None))
+        or not callable(getattr(registry, "allows_source", None))
         or not isinstance(discovery, RuntimeExtensionDiscoveryService)
         or not callable(getattr(provider, "resolve_extension_candidate", None))
     ):
@@ -351,8 +351,10 @@ async def review_signed_runtime_extension_candidate(
                     "descriptor_dependency_identity_ambiguous"
                 )
             identities.add(identity)
-            if not registry.allows_origin(
-                descriptor.source_kind, descriptor.source_origin
+            if not registry.allows_source(
+                descriptor.source_kind,
+                descriptor.source_origin,
+                descriptor.source_repository,
             ):
                 raise RuntimeExtensionDescriptorTrustError(
                     "descriptor_source_origin_not_registered"
