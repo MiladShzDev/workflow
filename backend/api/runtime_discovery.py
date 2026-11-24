@@ -46,13 +46,27 @@ async def search_runtime_engines(
             metadata = model_metadata if isinstance(model_metadata, dict) else {}
         if (
             selected.get("format") == "gguf"
-            and not isinstance(metadata.get("architecture"), str)
+            and (
+                not isinstance(metadata.get("architecture"), str)
+                or not metadata.get("architecture")
+            )
             and isinstance(selected.get("path"), str)
         ):
             try:
                 from agent.inference.gguf_parser import GGUFMetadataParser
                 parsed = GGUFMetadataParser().parse(Path(selected["path"]))
-                metadata = {**metadata, "architecture": parsed.architecture}
+                metadata = {
+                    **metadata,
+                    "architecture": parsed.architecture,
+                    "model_name": parsed.model_name,
+                    "context_length": parsed.context_length,
+                    "block_count": parsed.block_count,
+                    "embedding_length": parsed.embedding_length,
+                    "tensor_count": parsed.tensor_count,
+                    "metadata_kv_count": parsed.metadata_kv_count,
+                    "file_type": parsed.file_type,
+                    "tokenizer_model": parsed.tokenizer_model,
+                }
             except (OSError, RuntimeError, ValueError):
                 pass
         task = selected.get("task")
@@ -68,6 +82,21 @@ async def search_runtime_engines(
             "task_status": "identified" if isinstance(task, str) and task else "unknown",
             "source_kind": selected.get("source_kind", "managed_model_store"),
             "size_bytes": selected.get("size_bytes") if isinstance(selected.get("size_bytes"), int) else None,
+            "metadata": {
+                key: metadata[key]
+                for key in (
+                    "model_name",
+                    "architecture",
+                    "context_length",
+                    "block_count",
+                    "embedding_length",
+                    "tensor_count",
+                    "metadata_kv_count",
+                    "file_type",
+                    "tokenizer_model",
+                )
+                if key in metadata and isinstance(metadata[key], (str, int, float, bool))
+            },
         }
         result = await RuntimeDiscoveryService().search(q, limit=limit)
     except HTTPException:

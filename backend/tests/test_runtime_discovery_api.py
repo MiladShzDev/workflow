@@ -50,6 +50,7 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["model_context"]["task_status"], "unknown")
         self.assertEqual(response.json()["model_context"]["architecture"], "gemma3")
+        self.assertEqual(response.json()["model_context"]["metadata"]["architecture"], "gemma3")
         self.assertEqual(response.json()["results"][0]["name"], "Ollama")
         self.assertTrue(response.json()["installation_policy"]["discovery_is_read_only"])
 

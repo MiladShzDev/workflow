@@ -358,7 +358,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                           enabled: hasModel && !widget.searchingDiscovery,
                           decoration: const InputDecoration(
                             labelText: 'Search runtime engines',
-                            hintText: 'Engine name, version or target',
+                            hintText: 'Runtime name, framework or format',
                             prefixIcon: Icon(Icons.search_rounded),
                             border: OutlineInputBorder(),
                             isDense: true,
