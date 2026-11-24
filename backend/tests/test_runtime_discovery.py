@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
 import httpx
 
@@ -29,7 +30,11 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
         self.addAsyncCleanup(client.aclose)
         service = RuntimeDiscoveryService(client=client)
-        result = await service.search()
+        with (
+            patch("agent.inference.runtime_discovery.host_platform.system", return_value="Linux"),
+            patch("agent.inference.runtime_discovery.shutil.which", return_value=None),
+        ):
+            result = await service.search()
         self.assertGreaterEqual(len(result.results), 8)
         self.assertTrue(all(item["source_verified"] for item in result.results))
         self.assertTrue(all(item["installable"] is False for item in result.results))
@@ -133,7 +138,11 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
 
         client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
         self.addAsyncCleanup(client.aclose)
-        result = await RuntimeDiscoveryService(client=client).search("ollama")
+        with (
+            patch("agent.inference.runtime_discovery.host_platform.system", return_value="Linux"),
+            patch("agent.inference.runtime_discovery.shutil.which", return_value=None),
+        ):
+            result = await RuntimeDiscoveryService(client=client).search("ollama")
         ollama = next(item for item in result.results if item["runtime_id"] == "homebrew:ollama")
         self.assertEqual(ollama["version"], "9.8.7")
         self.assertEqual(ollama["source"], "homebrew")

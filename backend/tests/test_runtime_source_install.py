@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import httpx
@@ -42,6 +43,7 @@ class OfficialRuntimeSourceInstallerTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch("agent.inference.runtime_source_install.platform.system", return_value="Darwin"),
             patch("agent.inference.runtime_source_install.shutil.which", return_value="/opt/homebrew/bin/brew"),
+            patch.object(Path, "is_file", return_value=True),
             patch.object(installer, "_run_brew", new=AsyncMock(side_effect=[
                 "",
                 json.dumps({"formulae": [{"installed": [{"version": "1.2.3"}]}]}),
