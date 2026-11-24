@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
@@ -570,7 +571,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       revision ?? '',
       artifactId ?? '',
       task ?? '',
-    ].join('|');
+    ].let((scope) => jsonEncode(scope));
     setState(() {
       _reviewingRuntimeCandidates = true;
       _runtimeConsentError = null;
