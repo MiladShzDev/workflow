@@ -1422,3 +1422,11 @@ Final source inspection found one residual duplicated assignment in the reconstr
 ## 2026-11-24 — Fix Runtime Discovery const-expression compile errors (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 Developer-reported focused Desktop validation after the Native Inference screen splice repair found three compile-time const-expression issues in `discovery_runtime_section.dart`: interpolated managed-model metadata was placed inside a const widget subtree; `OutlinedButton.icon` was incorrectly invoked as const; and a conditional `widget.task` expression was placed inside a const Text. Removed only those invalid const qualifiers while retaining const on static child values. Existing focused widget coverage exercises upstream results with managed model metadata and unknown task. Developer-reported service suite reached 100 passing tests, but both focused test files failed to load because the shared screen dependency did not compile. Targeted analyzer reported 2 errors and 63 info-level lints. Re-run analyzer and both focused Flutter test files after pulling; no Desktop PASS is claimed.
+
+
+## 2026-11-24 — Universal Runtime Discovery focused Backend validation closed
+
+- Developer-reported Ruff check passed for the five targeted Runtime Discovery/API source and test files.
+- Developer-reported focused unittest suite passed **10/10**.
+- Developer-reported targeted compileall completed without diagnostics.
+- This closes the focused Backend validation gate for the current Runtime Discovery implementation. It does not claim generic Runtime installation, signed artifact acceptance, activation, readiness or end-to-end inference; those remain open.

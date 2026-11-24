@@ -2306,3 +2306,15 @@ Final source inspection found one residual duplicated assignment in the reconstr
 ## 2026-11-24 — Fix Runtime Discovery const-expression compile errors (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 Developer-reported focused Desktop validation after the Native Inference screen splice repair found three compile-time const-expression issues in `discovery_runtime_section.dart`: interpolated managed-model metadata was placed inside a const widget subtree; `OutlinedButton.icon` was incorrectly invoked as const; and a conditional `widget.task` expression was placed inside a const Text. Removed only those invalid const qualifiers while retaining const on static child values. Existing focused widget coverage exercises upstream results with managed model metadata and unknown task. Developer-reported service suite reached 100 passing tests, but both focused test files failed to load because the shared screen dependency did not compile. Targeted analyzer reported 2 errors and 63 info-level lints. Re-run analyzer and both focused Flutter test files after pulling; no Desktop PASS is claimed.
+
+
+## 2026-11-24 — Universal Runtime Discovery focused Backend validation PASS (DEVELOPER-REPORTED)
+
+**Validated repository baseline:** `main` at `cadd470321a985d9b3b58927f9baeb772752db64`; developer reported `git pull --ff-only origin main` returned `Already up to date.`
+
+**Backend (from `backend/`):**
+- `.venv/bin/python -m ruff check agent/inference/runtime_discovery.py api/runtime_discovery.py main.py tests/test_runtime_discovery.py tests/test_runtime_discovery_api.py`: **PASS** — `All checks passed!`
+- `.venv/bin/python -m unittest tests.test_runtime_discovery tests.test_runtime_discovery_api -v`: **PASS** — **10/10 tests**, completed in 0.408s.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_discovery.py api/runtime_discovery.py main.py tests/test_runtime_discovery.py tests/test_runtime_discovery_api.py`: **PASS** — completed without diagnostics.
+
+**Evidence boundary:** These are developer-reported local results, not commands executed by the assistant. This closes the focused Runtime Discovery Backend lint, unit-test and compilation gate for the listed files. It does not establish full Backend regression coverage, global runtime-catalog completeness, signed artifact acquisition, installer-adapter coverage, managed installation/activation/rollback, model readiness or end-to-end inference. Those remain separate open acceptance gates.

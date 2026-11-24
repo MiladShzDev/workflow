@@ -1,6 +1,6 @@
 # Universal Runtime Discovery Contract
 
-**Status:** Source implemented; local validation pending. This contract defines read-only discovery and its boundary with UMRMP installation.
+**Status:** Source implemented; focused Backend local validation PASS (developer-reported, 2026-11-24). This contract defines read-only discovery and its boundary with UMRMP installation.
 
 ## 1. Purpose and separation
 
@@ -93,3 +93,8 @@ GET /api/v1/native-inference/runtime-discovery/search?model_id=<managed-id>&q=<q
 Authentication: local Desktop client token.
 
 The response includes model_context, results, source_status and an explicit read-only installation_policy. The endpoint accepts no path, package URL, digest, command, task override, or install decision.
+
+
+## 9. Focused Backend validation evidence (2026-11-24)
+
+Developer-reported checks on the current `main` baseline: targeted Ruff passed for the Runtime Discovery service/API and associated files; `tests.test_runtime_discovery` plus `tests.test_runtime_discovery_api` passed **10/10**; targeted compileall completed without diagnostics. This validates the bounded read-only discovery implementation only. It does not validate release-asset resolution, any installer adapter, signed package acquisition, managed lifecycle or inference.

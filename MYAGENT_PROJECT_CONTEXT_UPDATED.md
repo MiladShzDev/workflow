@@ -1444,3 +1444,8 @@ Developer-reported focused Desktop validation after the Native Inference screen 
 ### Universal Runtime Discovery Desktop widget-test follow-up (2026-11-24)
 
 Developer-reported validation on `f06ec469616bc3177c90f1e7ef410cb1b4b3aaec`: targeted Flutter analysis completed with **62 info-level diagnostics and no warning/error diagnostics**. The focused Flutter run reported **106 passed / 2 failed**. Both failures are isolated to `discovery_runtime_section_test.dart`: the install action was tapped while below the 600 px test viewport, and the upstream Ollama card intentionally renders the same label for both project name and vendor. The test now scrolls the install action into view before tapping and explicitly expects the two name/vendor labels. Re-run the focused Flutter tests and analyzer after pulling this test-only correction. Dart formatting is not a gate. No Desktop validation PASS is claimed yet.
+
+
+### Universal Runtime Discovery — Backend focused validation PASS (2026-11-24)
+
+Developer-reported validation on `main` baseline `cadd470321a985d9b3b58927f9baeb772752db64`: targeted Ruff passed (`All checks passed!`), the two Runtime Discovery unittest modules passed **10/10**, and targeted compileall completed without diagnostics. This closes only the focused Backend discovery validation gate. It does not establish GitHub Release asset acquisition, generic installer adapters, signed package installation, activation, model readiness or end-to-end inference.
