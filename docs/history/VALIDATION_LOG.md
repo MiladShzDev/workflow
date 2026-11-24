@@ -1,3 +1,21 @@
+## 2026-11-24 — T2 Desktop developer validation findings (FOLLOW-UP REVALIDATION PENDING)
+
+Developer-provided output from `desktop/` on the revision before commits `0acf2679c193b1bd8a99e1039bd39d928d4e16ee` and `e3705aaa15834a65bdcdf71e841da37b223d88d6`:
+
+- `dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart test/native_inference_service_test.dart` — **FAIL**; formatter reported both files as changed. This was a dry-run and did not rewrite the files.
+- `flutter test test/native_inference_service_test.dart` — **PASS, 109/109 tests** (`00:01 +109: All tests passed!`).
+- Targeted `flutter analyze` — **FAIL, 2 errors**:
+  - `native_inference_screen.dart:466`: undefined `_searchController`.
+  - `runtime_extension_consent_section.dart:59`: undefined `FilePicker.platform` getter under resolved `file_picker 12.1.2`.
+  Remaining analyzer findings were info-level lints.
+- `git diff --check 0ce3db915148d4c7ba2896e7e21cb17910ea4b37..HEAD` — completed without diagnostics.
+
+Follow-up fixes on `main`:
+- `0acf2679c193b1bd8a99e1039bd39d928d4e16ee`: removed the stale reference to the child-owned search controller; refreshes Runtime Discovery using an empty query.
+- `e3705aaa15834a65bdcdf71e841da37b223d88d6`: uses `FilePicker.pickFile()` for single ZIP selection, matching the v12 API.
+
+**Evidence boundary:** the 109 passing tests predate the fixes and do not validate them. Re-run the four-file Dart formatter/write + dry-run, focused Flutter tests, targeted analyzer and diff check on the updated `main`. Backend T2 Ruff/unit/compile validation remains pending. **T2 is not accepted and T3 must not start.**
+
 ## 2026-11-24 — Local AI Setup T2 Desktop Native Inference service restoration (DEVELOPER VALIDATION PENDING)
 
 **Historical source and repair evidence**
