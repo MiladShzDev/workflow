@@ -1749,3 +1749,10 @@ T1 — Unified Model Inventory Contract is accepted for the implemented source-a
 Runtime Discovery now resolves selected models through the canonical source-aware inventory rather than the legacy managed-GGUF-only list. Desktop carries source kind, canonical model ID, revision, artifact ID and task from Downloaded Models; Ollama inventory refresh is included. Backend distinguishes stale/ambiguous references, task mismatch and Ollama daemon unavailability. Unknown metadata remains unknown and read-only discovery remains separate from compatibility and install authorization.
 
 T2 source commits are on `main`. Developer-local Backend Ruff/unit/compileall and Desktop formatting/test/analyzer validation are pending; exact commands and scope are in `docs/history/VALIDATION_LOG.md`. T2 is not validation-accepted. T3 remains the next task.
+
+## 2026-11-24 — T3 Compatibility-backed Recommendation accepted
+
+T3 is locally validated within its focused scope on `main` source HEAD `4b48e617d312dc0803a6fcd2d0a5655491b9a485`. Developer-reported Backend validation passed targeted Ruff, 152 focused/regression unittest cases and targeted compileall. Desktop validation passed 119 focused widget/service tests; targeted analyzer reported no errors (82 info-level lints remain), and `git diff --check` completed without diagnostics. The final Desktop corrections fixed runtime handoff identity references and the widget tests' duplicated reason-code match expectations.
+
+Acceptance is limited to the compatibility recommendation API and named Backend/Desktop validation scope. It does not imply full-suite/E2E acceptance, runtime installation/activation/readiness or live inference. T4 remains the next separate milestone and is not started. Exact commands/evidence: `docs/history/VALIDATION_LOG.md`; Desktop evidence: `docs/desktop/DESKTOP_TESTING.md`.
+
