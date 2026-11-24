@@ -44,6 +44,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Map<String, dynamic>? _runtimeDiscoveryModelContext;
   Map<String, dynamic> _runtimeDiscoverySourceStatus = const {};
   bool _searchingRuntimeDiscovery = false;
+  String? _installingOfficialRuntimeId;
   int _runtimeDiscoveryRequestGeneration = 0;
   String? _runtimeDiscoveryError;
   String? _runtimeConsentReviewModelId;
@@ -397,6 +398,61 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }
     }
   }
+  Future<void> _installOfficialSourceRuntime(String runtimeId) async {
+    final runtime = _runtimeDiscoveryResults.cast<Map<String, dynamic>?>().firstWhere(
+      (item) => item?['runtime_id'] == runtimeId,
+      orElse: () => null,
+    );
+    if (runtime == null ||
+        runtime['source'] != 'homebrew' ||
+        runtime['source_verified'] != true ||
+        runtime['installable'] != true ||
+        !const {
+          'homebrew:llama.cpp',
+          'homebrew:ollama',
+          'homebrew:whisper-cpp',
+          'homebrew:openvino',
+        }.contains(runtimeId)) {
+      setState(() => _runtimeDiscoveryError = 'This runtime source is not approved for installation.');
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Install official inference engine?'),
+        content: Text(
+          'MYAGENT will ask Homebrew to install ${runtime['name']} from homebrew/core. '
+          'Homebrew may install dependencies and run the formula installation steps. '
+          'The engine will not be activated or marked ready automatically.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Install')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      _installingOfficialRuntimeId = runtimeId;
+      _runtimeDiscoveryError = null;
+      _runtimeConsentMessage = null;
+    });
+    try {
+      final result = await NativeInferenceService.installOfficialRuntime(runtimeId: runtimeId);
+      if (!mounted) return;
+      setState(() {
+        _runtimeConsentMessage = result['status'] == 'installed'
+            ? '${runtime['name']} installed through Homebrew. It is system-managed and is not yet registered, active, or ready for model inference.'
+            : 'Runtime installation did not complete.';
+      });
+      await _searchRuntimeEngines(_searchController.text.trim());
+    } catch (exception) {
+      if (mounted) setState(() => _runtimeDiscoveryError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _installingOfficialRuntimeId = null);
+    }
+  }
+
   Future<void> _checkRuntimeCompatibility() async {
     final modelId = _runtimeHandoffModelId;
     final task = _runtimeHandoffTask;
@@ -3256,6 +3312,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         onCheckCompatibility: _checkRuntimeCompatibility,
         onSearch: _searchRuntimeEngines,
         onInstall: _reviewRuntimeCandidates,
+        installingOfficialRuntimeId: _installingOfficialRuntimeId,
+        onInstallOfficialSource: _installOfficialSourceRuntime,
         onBrowseDownloadedModels: () => setState(() => _selectedNavigationIndex = 4),
       ),
       const Divider(height: 28),

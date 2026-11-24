@@ -6,7 +6,9 @@ discovering a repository never authorizes download, installation or execution.
 from __future__ import annotations
 
 import asyncio
+import platform as host_platform
 import re
+import shutil
 from dataclasses import dataclass
 from typing import Any
 
@@ -233,6 +235,10 @@ class RuntimeDiscoveryService:
             ).casefold()
         ]
 
+        homebrew_install_available = (
+            host_platform.system() == "Darwin" and shutil.which("brew") is not None
+        )
+
         async def fetch_formula(formula: str, metadata: dict[str, Any]):
             try:
                 response = await client.get(
@@ -272,8 +278,12 @@ class RuntimeDiscoveryService:
                     "license": payload.get("license") if isinstance(payload.get("license"), str) else None,
                     "dependencies": payload.get("dependencies", []) if isinstance(payload.get("dependencies"), list) else [],
                     "executables": payload.get("executables", []) if isinstance(payload.get("executables"), list) else [],
-                    "installable": False,
-                    "installability_reason_code": "HOMEBREW_INSTALL_ADAPTER_NOT_REGISTERED",
+                    "installable": homebrew_install_available,
+                    "installability_reason_code": None if homebrew_install_available else (
+                        "HOMEBREW_NOT_AVAILABLE_ON_HOST"
+                        if host_platform.system() != "Darwin" or shutil.which("brew") is None
+                        else "HOMEBREW_INSTALL_ADAPTER_NOT_REGISTERED"
+                    ),
                     "compatibility": "not_assessed",
                     "archived": False,
                 }

@@ -21,6 +21,8 @@ class DiscoveryRuntimeSection extends StatefulWidget {
     required this.onCheckCompatibility,
     required this.onSearch,
     required this.onInstall,
+    this.installingOfficialRuntimeId,
+    this.onInstallOfficialSource,
     this.error,
     this.message,
     this.onBrowseDownloadedModels,
@@ -38,6 +40,8 @@ class DiscoveryRuntimeSection extends StatefulWidget {
   final VoidCallback? onCheckCompatibility;
   final ValueChanged<String>? onSearch;
   final VoidCallback? onInstall;
+  final String? installingOfficialRuntimeId;
+  final ValueChanged<String>? onInstallOfficialSource;
   final String? error;
   final String? message;
   final VoidCallback? onBrowseDownloadedModels;
@@ -513,19 +517,28 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                         Text(runtime['description'].toString(), style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),
                       SelectableText(runtime['source_url']?.toString() ?? '', style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
                       const SizedBox(height: 6),
-                      const Text(
-                        'Discovery only. Installation requires a registered MYAGENT adapter and a signed package.',
-                        style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 10),
+                      Text(
+                        runtime['installable'] == true
+                            ? 'Official Homebrew formula. Installation uses the local Homebrew package manager; it remains system-managed and is not yet an active MYAGENT inference runtime.'
+                            : 'Discovery only. ' + (runtime['installability_reason_code']?.toString() ?? 'No source-specific installer is available for this host.'),
+                        style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 10),
                       ),
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: Tooltip(
-                          message: runtime['installability_reason_code']?.toString() ?? 'RUNTIME_INSTALL_ADAPTER_NOT_REGISTERED',
-                          child: OutlinedButton.icon(
-                            onPressed: null,
-                            icon: const Icon(Icons.lock_outline_rounded, size: 14),
-                            label: const Text('Install unavailable'),
-                          ),
+                        child: OutlinedButton.icon(
+                          onPressed: runtime['installable'] == true &&
+                                  runtime['source'] == 'homebrew' &&
+                                  runtime['source_verified'] == true &&
+                                  runtime['runtime_id'] is String &&
+                                  widget.installingOfficialRuntimeId == null
+                              ? () => widget.onInstallOfficialSource?.call(runtime['runtime_id'] as String)
+                              : null,
+                          icon: widget.installingOfficialRuntimeId == runtime['runtime_id']
+                              ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Icon(Icons.download_rounded, size: 14),
+                          label: Text(widget.installingOfficialRuntimeId == runtime['runtime_id']
+                              ? 'Installing…'
+                              : runtime['installable'] == true ? 'Install' : 'Install unavailable'),
                         ),
                       ),
                     ],
