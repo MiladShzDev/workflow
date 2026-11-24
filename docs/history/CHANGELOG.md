@@ -1755,6 +1755,6 @@ The developer-reported Backend run passed Ruff and compileall but failed one of 
 - Unified the Discovery Runtime result presentation and explicitly displays Extension provenance, trust and host compatibility.
 - Added service and widget regressions for two-source composition and non-promotion of trust/installability.
 
-Source commits: `ff78d533597a8ee2854227c7d8b65b21867ff890`, `34fc0fe2806e53473cdc7fd391f8e76262067801`, `4bdfa959a4e4d3fe077fafa041d13fe7c8750389`, `200d4652878ecbdca68c7f0048464675adc49b8e`, `f4e44d5332576b3966deb1d29fed5f54399621fa`.
+Source commits: `ff78d533597a8ee2854227c7d8b65b21867ff890`, `34fc0fe2806e53473cdc7fd391f8e76262067801`, `4bdfa959a4e4d3fe077fafa041d13fe7c8750389`, `200d4652878ecbdca68c7f0048464675adc49b8e`, `f4e44d5332576b3966deb1d29fed5f54399621fa`, `d9e3da503671c38aa1793067b6201f46a01fd0fe`.
 
 Local Flutter tests/analyzer and `git diff --check` are pending. No T4 validation PASS is claimed.
