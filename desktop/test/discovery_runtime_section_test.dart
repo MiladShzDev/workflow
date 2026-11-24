@@ -80,9 +80,11 @@ void main() {
     expect(find.textContaining('llama.cpp-cli'), findsOneWidget);
     expect(find.textContaining('whisper.cpp'), findsOneWidget);
 
-    await tester.tap(find.byKey(
+    final installButton = find.byKey(
       const ValueKey('discovery-runtime-install-llama.cpp-cli'),
-    ));
+    );
+    await tester.ensureVisible(installButton);
+    await tester.tap(installButton);
     expect(installPressed, isTrue);
   });
 
@@ -221,7 +223,8 @@ void main() {
     ));
 
     expect(find.text('Upstream Runtime results'), findsOneWidget);
-    expect(find.text('Ollama'), findsOneWidget);
+    // The upstream card intentionally displays the project name and vendor.
+    expect(find.text('Ollama'), findsNWidgets(2));
     expect(find.text('OFFICIAL SOURCE'), findsOneWidget);
     expect(find.text('UNVERIFIED SOURCE'), findsOneWidget);
     expect(find.text('Install unavailable'), findsNWidgets(2));

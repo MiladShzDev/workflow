@@ -1,3 +1,12 @@
+## 2026-11-24 — Universal Runtime Discovery Desktop widget-test corrections (REVALIDATION PENDING)
+
+Developer-reported local validation on commit `f06ec469616bc3177c90f1e7ef410cb1b4b3aaec`:
+- Targeted `flutter analyze lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart lib/screens/discovery_runtime_section.dart`: **62 info-level diagnostics; no warning/error diagnostics**.
+- Focused `flutter test test/native_inference_service_test.dart test/discovery_runtime_section_test.dart`: **106 passed / 2 failed**.
+- Both failures were test-harness assumptions, not application compile failures: the install button was below the widget test viewport when tapped; and the upstream card renders `Ollama` twice (project name and vendor).
+
+The widget tests now call `ensureVisible` before tapping the install action and assert both intentional Ollama labels. Re-run the focused test command and targeted analyzer after pulling. No PASS is claimed for the corrected test revision. Dart formatting is not a gate.
+
 
 
 ### Universal Runtime Discovery Ruff whitespace correction (2026-11-24)
