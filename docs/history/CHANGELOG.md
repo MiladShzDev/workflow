@@ -1854,3 +1854,5 @@ Developer-local focused validation now passes: Backend Ruff and 19 tests; Deskto
 ## 2026-11-24 — T6 managed Runtime inference UI wiring
 
 Added a model-specific managed inference panel to NativeInferenceScreen. It is exposed only for an active, compatibility-ready managed GGUF text-generation model and calls the existing authenticated managed inference service. Backend retains exact active-candidate and adapter checks. Added widget tests for prompt dispatch, busy-state and response/error rendering. Local Backend/Flutter validation and real signed-candidate/model smoke remain pending. See `docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md`.
+
+T6 follow-up: the Desktop inference panel now additionally requires explicit `readiness=ready` and `inference_adapter_available=true` alongside `model_ready=true`, GGUF and `text_generation`. Source commit: `785d9f240c5ab843ca6ff8ffdeefcd23469192aa`.
