@@ -1,3 +1,13 @@
+## Live Host-backed Descriptor Discovery API — source implementation checkpoint
+
+The Backend now composes a read-only `GET /api/v1/runtime-extensions/discovery` route. The route runs the existing local `SystemProfiler`, resolves the exact platform target only where the platform detector has explicit evidence, maps measured facts through `build_host_capability_inventory()`, queries the app-owned `RuntimeSourceConnectorRegistry`, and evaluates descriptor target/dependency/requirement plans with `compile_runtime_install_plan()`.
+
+The route is authenticated by the existing local Desktop dependency and runs blocking profiling/connector work in a worker thread. Its response explicitly separates compatibility from trust and installability: discovered records remain `unverified`, `installable=false`, and installation authorization is always false. The app exposes a pre-startup registration hook for trusted-core source connectors. The default registry is empty until concrete official connectors are registered.
+
+This is source implementation only; local Ruff, focused unittest and compileall are pending. It does not implement official source connectors, descriptor signature verification, signed catalog admission, UMRMP Manifest v2 conversion or installation.
+
+---
+
 # Runtime Extension Host & OpenAI Protocol Contract — Batch 3
 
 **Status:** Source implementation committed; developer-local validation pending. The extension execution boundary is fail-closed unless a trusted application-owned sandbox implementation is supplied.
