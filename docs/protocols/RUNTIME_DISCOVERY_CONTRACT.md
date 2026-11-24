@@ -188,3 +188,16 @@ This change does not add compatibility resolution for Ollama, infer a task, crea
 ## 14. T2 local validation acceptance (2026-11-24)
 
 On source baseline `cb3f35e0384deabe881092f539fd168e27b3eb2d`, developer-reported local checks passed: Desktop formatter (four scoped files, clean dry-run), focused Flutter service tests (**109/109**), targeted Flutter analyzer (**83 info-level findings; zero errors/warnings**), Backend Ruff, focused Runtime Discovery + Model Inventory unittest suite (**30/30**), targeted compileall and repository-root `git diff --check` (both invocations). This accepts only the source-aware model handoff and its failure/identity regressions. Compatibility assessment, trusted candidate binding, installation, activation, readiness and inference remain outside T2 acceptance.
+
+
+## 10. T3 — compatibility-backed Runtime recommendation
+
+The source-aware handoff is now connected to the signed Runtime compatibility boundary through authenticated `POST /api/v1/native-inference/models/runtime-compatibility`. Desktop submits the exact source kind/model ID/revision/artifact ID and optional task; Backend re-resolves that selector against the unified inventory and resolves only server-owned managed artifact paths. Client paths and client-supplied architecture/format claims are not accepted.
+
+For managed Hugging Face/local-file artifacts, bounded inspection derives model format and architecture; task remains canonical inventory metadata or an explicit task for a local file. The trusted provider supplies candidate profiles only from the current verified signed Manifest v2 catalog and compares them against the measured host target (OS, CPU architecture, backend, ABI). The resolver returns all exact matches and does not invent a best-version ranking.
+
+The compatibility response adds `recommendation_status`: `compatible`, `incompatible`, `unknown`, or `requirements_incomplete`. Adapter availability and per-candidate installability remain independent. A compatible profile without a registered inference adapter, complete signed review metadata, dependency closure or signed probe policy is not installable. Active/Ready remain separate exact lifecycle checks.
+
+Ollama daemon-owned models return `unknown` for the managed UMRP recommendation path; no local file path or managed runtime compatibility is fabricated. Missing task/inspection evidence returns `requirements_incomplete`; task and architecture are never guessed. Candidate review/install remains gated by the existing model-scoped signed candidate flow.
+
+**T3 implementation status:** source committed on `main`; Backend and Desktop developer-local validation pending. Exact commands and regression coverage are recorded in `docs/history/VALIDATION_LOG.md`.
