@@ -15,7 +15,11 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from agent.inference.runtime_extension_host import EXTENSION_ABI, RuntimeExtensionHost, RuntimeExtensionTrustPolicy
+from agent.inference.runtime_extension_host import (
+    EXTENSION_ABI,
+    RuntimeExtensionHost,
+    RuntimeExtensionTrustPolicy,
+)
 from agent.inference.runtime_extension_runtime import RuntimeExtensionStateStore
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
 from api.local_client_auth import require_local_desktop_client
