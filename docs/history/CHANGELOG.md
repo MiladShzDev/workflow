@@ -1831,3 +1831,7 @@ Developer-reported local results after service recovery commit `ecff222733005769
 - Removed the Homebrew install client, confirmation flow and discovery-card action from Desktop; Runtime discovery cards are now discovery-only and managed installation remains on the signed-candidate review path.
 - Updated the Desktop service fixture to use the official GitHub Runtime identity.
 - Follow-up source commits: `12925f6498993b21cb23222b3eb406488f5c5df6`, `8ccf43ffb40562fd5ebfaba15eed5aaa08ad5575`, `ec330706722ba5a4cb4351ade64c2b8ab150d2b6`, `42813f9f920500be92079eef99cec54f9e035e9c`, `f06668cc4c3b7917fab340b37783d2120b0811ff`, `35a5e97acd69d12044a3bab0addab9d09dd0acee`. Local Flutter/Backend validation remains pending.
+
+## 2026-11-24 — Runtime catalog lint correction
+
+- Corrected the invalid catalog source-type exception in `backend/agent/inference/runtime_discovery.py` from `RuntimeError` to `TypeError` to satisfy Ruff TRY004. Commit: `ddb8bd2087abab8ef81092ec7fc8c55ad6e9878a`. The developer's 19 focused Backend tests and `compileall` passed before this one-line correction; Ruff must be rerun after pulling the fix.
