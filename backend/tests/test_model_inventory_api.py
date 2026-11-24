@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from agent.inference.ollama_discovery import OllamaDiscoveryError
 from api.native_inference import router
 
 
@@ -65,7 +66,7 @@ class UnifiedModelInventoryApiTests(unittest.TestCase):
             patch("api.native_inference.list_managed_gguf_models", new=AsyncMock(return_value=managed)),
             patch(
                 "api.native_inference.OllamaDiscoveryService.list_models",
-                new=AsyncMock(side_effect=RuntimeError("daemon unavailable")),
+                new=AsyncMock(side_effect=OllamaDiscoveryError("daemon unavailable")),
             ),
         ):
             response = self._client().get("/api/v1/native-inference/models/inventory")
