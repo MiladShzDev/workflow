@@ -16,7 +16,6 @@ class ModelInventoryContractError(ValueError):
 
 
 _SOURCE_KINDS = {"hugging_face", "ollama", "local_file"}
-_STORAGE_KINDS = {"managed_model_store", "ollama_daemon"}
 _INSPECTION_STATES = {"not_inspected", "inspected", "incomplete", "unsupported", "unresolved"}
 _IDENTIFIER_RE = re.compile(r"^[a-z0-9][a-z0-9._+-]{0,127}$")
 _REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
