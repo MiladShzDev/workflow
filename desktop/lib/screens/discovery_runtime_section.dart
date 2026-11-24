@@ -480,9 +480,16 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
               ),
             ),
           if (widget.discoveredRuntimes.isNotEmpty) ...[
-            const Text(
-              'Unified Runtime results',
-              style: TextStyle(color: MyAgentTokens.textPrimary, fontWeight: FontWeight.w800),
+            Text(
+              widget.discoveredRuntimes.any(
+                (runtime) => runtime['discovery_origin'] == 'runtime_extension',
+              )
+                  ? 'Unified Runtime results'
+                  : 'Upstream Runtime results',
+              style: const TextStyle(
+                color: MyAgentTokens.textPrimary,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 8),
             for (final runtime in widget.discoveredRuntimes)
@@ -590,7 +597,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                         runtime['installable'] == true
                             ? 'Official Homebrew formula. Installation uses the local Homebrew package manager; it remains system-managed and is not yet an active MYAGENT inference runtime.'
                             : runtime['discovery_origin'] == 'runtime_extension'
-                                ? 'Extension descriptor discovery only. Publisher trust and signed UMRP candidate binding are separate; this record cannot authorize installation.'
+                                ? 'Extension descriptor discovery only. Publisher trust and signed UMRMP candidate binding are separate; this record cannot authorize installation.'
                                 : 'Discovery only. ${runtime['installability_reason_code']?.toString() ?? 'No source-specific installer is available for this host.'}',
                         style: const TextStyle(
                           color: MyAgentTokens.textSecondary,
