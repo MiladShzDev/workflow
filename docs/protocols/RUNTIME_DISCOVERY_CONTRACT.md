@@ -1,6 +1,6 @@
 # Universal Runtime Discovery Contract
 
-**Status:** Source implemented; focused Backend local validation PASS (developer-reported, 2026-11-24). This contract defines read-only discovery and its boundary with UMRMP installation.
+**Status:** T2 source-aware Downloaded Models handoff validated locally (developer-reported, 2026-11-24); contract remains read-only and separate from UMRMP installation.
 
 ## 1. Purpose and separation
 
@@ -183,3 +183,8 @@ Failure behavior is explicit:
 - incomplete task metadata remains `unknown` and still permits read-only Runtime source discovery.
 
 This change does not add compatibility resolution for Ollama, infer a task, create a Runtime candidate, or authorize installation. T3 owns compatibility-backed recommendations. Focused Backend and Desktop local validation is pending developer execution.
+
+
+## 14. T2 local validation acceptance (2026-11-24)
+
+On source baseline `cb3f35e0384deabe881092f539fd168e27b3eb2d`, developer-reported local checks passed: Desktop formatter (four scoped files, clean dry-run), focused Flutter service tests (**109/109**), targeted Flutter analyzer (**83 info-level findings; zero errors/warnings**), Backend Ruff, focused Runtime Discovery + Model Inventory unittest suite (**30/30**), targeted compileall and repository-root `git diff --check` (both invocations). This accepts only the source-aware model handoff and its failure/identity regressions. Compatibility assessment, trusted candidate binding, installation, activation, readiness and inference remain outside T2 acceptance.
