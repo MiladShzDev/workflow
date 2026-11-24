@@ -1661,3 +1661,13 @@ The developer-local focused Backend validation on commit `a8475702a09b4baf7e3695
 - Review does not download/install/activate. Approval remains subject to fresh signed Manifest/replay/candidate revalidation and existing installer safeguards.
 - Added focused bridge tests and ADR-113. Current llama.cpp discovery still has no descriptor signature envelope and Release trust remains `{}`; live extension review therefore remains unavailable until valid release trust and signed source data are supplied.
 - Local Ruff, focused unittest and compileall are pending developer-local execution. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — Runtime Extension active Runtime binding and protocol invocation API
+
+- Added authenticated `POST /api/v1/runtime-extensions/bindings` and `POST /api/v1/runtime-extensions/dispatch`.
+- Binding requires the persisted exact-package protocol capability grant and the active managed Runtime identity; Runtime ID/target are derived server-side.
+- Invocation re-admits the signed package and durable grants, then dispatches only through the app-owned `extension` protocol dispatcher.
+- Added bounded JSON/base64/package/input validation; no caller-supplied grants, executable paths, Runtime identity or arbitrary module path is accepted.
+- Hardened `bind_verified_extension` to reject inactive Runtime identities.
+- Package ZIP bytes are re-supplied per call and are not persisted by these APIs. The normal managed GGUF generation route is unchanged.
+- Source implementation committed; developer-local Ruff, focused tests and compileall are pending. No real signed Extension inference smoke test or production Release trust is claimed.
