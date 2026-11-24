@@ -4736,4 +4736,4 @@ The Batch 3 follow-up connects signed Extension identity to the installed/active
 
 The state store and dispatcher do not provision trust roots, expose an HTTP consent endpoint, automatically wire FastAPI startup, or map descriptors to Manifest v2. Revocation prevents subsequent dispatch; an already-running bounded guest invocation may complete.
 
-**Status:** source implementation committed in 47882611dc7bf0bab1cc4572f20c4fec398cdde2; developer-local Ruff, focused unit tests and compileall pending. Batch 3 remains OPEN pending validation and application-composition integration. Batch 4 remains separate.
+**Status:** source implementation committed in 47882611dc7bf0bab1cc4572f20c4fec398cdde2 and cd415134a16fc470930e2f511a0b5c7ab2998c24; developer-local Ruff, focused unit tests and compileall pending. Batch 3 remains OPEN pending validation and application-composition integration. Batch 4 remains separate.

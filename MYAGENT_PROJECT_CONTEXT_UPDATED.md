@@ -4,7 +4,7 @@ Batch 3 source now includes durable consent decisions, permanent Extension and c
 
 The bounded state file lives under the existing Application State Root, uses the managed Runtime cross-process lock, private atomic writes and fsync, and stores authorization metadata only (never module bytes or secrets). Revocation blocks future dispatches but does not forcibly stop an in-flight guest call.
 
-Source commit: 47882611dc7bf0bab1cc4572f20c4fec398cdde2. Developer-local Ruff, focused tests and compileall are pending. The dispatcher still requires explicit application composition. No HTTP consent endpoint, automatic FastAPI startup wiring, Manifest v2 mapping or complete Batch 3 acceptance is claimed. See docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md, docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md and ADR-111.
+Source commits: 47882611dc7bf0bab1cc4572f20c4fec398cdde2, cd415134a16fc470930e2f511a0b5c7ab2998c24. Developer-local Ruff, focused tests and compileall are pending. The dispatcher still requires explicit application composition. No HTTP consent endpoint, automatic FastAPI startup wiring, Manifest v2 mapping or complete Batch 3 acceptance is claimed. See docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md, docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md and ADR-111.
 
 ## 2026-11-24 — First official Runtime source installer (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
