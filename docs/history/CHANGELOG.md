@@ -1,3 +1,11 @@
+## 2026-11-24 — T4 Unified Discovery Desktop focused validation PASS
+
+- Developer-reported local validation against source commit `44a77db7b6783ed914f5f6caced080b5f3c38064`: Discovery widget suite **10/10 PASS** and Native Inference service suite **112/112 PASS**.
+- Targeted Desktop analyzer reported **78 info-level lints, 0 warnings and 0 errors**.
+- Repository-root `git diff --check` completed without diagnostics.
+- The formatter's local rewrite was reverted; `discovery_runtime_section.dart` has no remaining local diff. Formatting is not an acceptance gate for T4.
+- T4 is accepted for the focused Desktop Unified Discovery rendering/composition scope. This does not claim full-app/E2E, managed installation, activation, readiness or live inference acceptance.
+
 ## 2026-11-24 — T4 Discovery UI regression follow-up
 
 - Made the discovery result heading reflect the records rendered: legacy-only results use “Upstream Runtime results”; Extension-backed unified results use “Unified Runtime results”.
