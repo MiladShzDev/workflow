@@ -1,3 +1,18 @@
+
+## 10. T5 — source-aware exact signed-candidate review (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The authenticated `POST /api/v1/native-inference/runtime-consent/review` now accepts either the backward-compatible legacy `model_id + task` selector or the canonical source selector: `model_id`, `source_kind`, optional immutable `revision`, optional package-relative `artifact_id`, and optional `task`.
+
+For source-aware requests the consent API delegates to the existing T3 `inspect_managed_model_runtime_compatibility` boundary. That boundary re-resolves the exact selector against Unified Model Inventory, obtains only the server-owned managed artifact path, inspects it under the approved model root, reads profiles from the current trust-verified signed Manifest v2 and measures the host target. The review API does not duplicate source resolution and never accepts a path, artifact URL, digest, target or package metadata from Desktop.
+
+The review API creates a consent session only for a candidate whose `installable=true` and `inference_adapter_available=true` facts are returned by the compatibility boundary, and whose exact `(runtime_id, version, target, candidate_fingerprint)` tuple matches a current `RuntimeConsentReview` from the freshly resolved signed catalog. The session response carries the manifest sequence/digest, candidate fingerprint, immutable package URL/size/SHA-256, license/provenance and required dependency identities. The selected source identity is echoed and Desktop verifies it before presenting the review.
+
+Ollama daemon-owned models remain `unknown` for managed UMRP compatibility and produce no managed install candidate. Legacy Homebrew discovery remains a separate system-managed installation path, not an UMRP candidate. Runtime Extension descriptors can enter UMRP only through the existing `/runtime-consent/extension-review` bridge with exact-byte publisher signature verification and a separately trust-verified Manifest v2 closure; the current upstream connector supplies no descriptor signature envelope and Release descriptor trust is empty, so its discovery results remain non-installable.
+
+The existing one-use, 15-minute consent session, fresh candidate/replay revalidation, durable decision, install-operation manager and `RuntimeManifestV2Installer` remain unchanged. Installation publishes the exact required closure inactive; activation and readiness are separate.
+
+**Status:** source and focused regressions are committed to `main`; developer-local Backend/Desktop Ruff, unittest, compileall, Flutter test/analyzer and root diff-check are pending. No T5 validation PASS or real install is claimed.
+
 # Model Inspection & Runtime Compatibility Contract
 
 **Status:** Batch 02 engine-neutral resolver validated; T3 source-aware API/Desktop integration is implemented on `main` and awaits developer-local validation. Compatibility remains separate from trust, installability, installation, activation and readiness.
