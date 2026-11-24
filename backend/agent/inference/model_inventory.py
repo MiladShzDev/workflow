@@ -10,6 +10,11 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from agent.inference.model_sources import (
+    ModelSourceValidationError,
+    validate_ollama_model_name,
+)
+
 
 class ModelInventoryContractError(ValueError):
     """A model entry cannot be represented by the canonical inventory contract."""
@@ -25,7 +30,11 @@ def _optional_text(value: object, *, max_length: int = 512) -> str | None:
     if not isinstance(value, str):
         return None
     normalized = value.strip()
-    if not normalized or len(normalized) > max_length or any(ord(char) < 32 for char in normalized):
+    if (
+        not normalized
+        or len(normalized) > max_length
+        or any(ord(char) < 32 or ord(char) == 127 for char in normalized)
+    ):
         return None
     return normalized
 
@@ -138,7 +147,7 @@ def normalize_model_inventory_item(
         raw_kind = "ollama" if legacy_kind == "ollama" else (
             "hugging_face" if legacy_kind == "hugging_face" else "local_file"
         )
-    if raw_kind not in _SOURCE_KINDS:
+    if not isinstance(raw_kind, str) or raw_kind not in _SOURCE_KINDS:
         raise ModelInventoryContractError("unsupported model source kind")
 
     raw_model_id = source_record.get("model_id", record.get("model_id"))
@@ -151,9 +160,21 @@ def normalize_model_inventory_item(
         if revision is None or not _REVISION_RE.fullmatch(revision.lower()):
             raise ModelInventoryContractError("Hugging Face inventory entries require an immutable revision")
         revision = revision.lower()
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}", model_id):
+        if (
+            not re.fullmatch(
+                r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}",
+                model_id,
+            )
+            or ".." in model_id
+        ):
             raise ModelInventoryContractError("Hugging Face model identity must be an owner/repository ID")
         artifact_id = _optional_text(source_record.get("artifact_id"), max_length=512)
+        if artifact_id is not None and (
+            artifact_id.startswith("/")
+            or "\\" in artifact_id
+            or any(part in {"", ".", ".."} for part in artifact_id.split("/"))
+        ):
+            raise ModelInventoryContractError("Hugging Face artifact identity must be a safe relative path")
         inventory_id = f"hugging_face:{model_id}@{revision}"
         if artifact_id is not None:
             inventory_id = f"{inventory_id}#{artifact_id}"
@@ -161,6 +182,10 @@ def normalize_model_inventory_item(
         artifact_path = _optional_text(record.get("path"), max_length=4096)
         artifact = ModelInventoryArtifact("managed_file" if artifact_path else "package_reference", artifact_path, None)
     elif raw_kind == "ollama":
+        try:
+            model_id = validate_ollama_model_name(model_id)
+        except ModelSourceValidationError as exc:
+            raise ModelInventoryContractError("Ollama model identity is invalid") from exc
         artifact_id = None
         provider_digest = _optional_text(record.get("digest"), max_length=128)
         revision = (
@@ -202,13 +227,13 @@ def normalize_model_inventory_item(
         max_length=128,
     )
     task = _optional_text(record.get("task", model_metadata.get("pipeline_tag")), max_length=128)
-    if task is not None and not _IDENTIFIER_RE.fullmatch(task.lower()):
-        task = None
+    if task is not None:
+        task = task.lower() if _IDENTIFIER_RE.fullmatch(task.lower()) else None
 
     raw_inspection = record.get("inspection")
     inspection = dict(raw_inspection) if isinstance(raw_inspection, Mapping) else {}
     inspection_status = inspection.get("status")
-    if inspection_status not in _INSPECTION_STATES:
+    if not isinstance(inspection_status, str) or inspection_status not in _INSPECTION_STATES:
         inspection_status = "not_inspected" if artifact.path is not None or artifact.model_name else "unresolved"
     inspection_reason = _optional_text(inspection.get("reason_code"), max_length=128)
     if inspection_reason is None:
@@ -250,7 +275,8 @@ def normalize_model_inventory_item(
             "package_id": _optional_text(record.get("package_id"), max_length=256),
             "primary_artifact": _optional_text(record.get("primary_artifact"), max_length=512),
         }
-        trust_tier = _optional_text(source_record.get("trust_tier"), max_length=64) or "user_supplied"
+        raw_trust_tier = _optional_text(source_record.get("trust_tier"), max_length=64)
+        trust_tier = raw_trust_tier if raw_trust_tier in {"curated", "user_supplied"} else "user_supplied"
 
     return ModelInventoryItem(
         inventory_id=inventory_id,
