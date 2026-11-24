@@ -1,0 +1,275 @@
+"""Read-only discovery of upstream inference runtime projects.
+
+Upstream discovery is deliberately separate from the signed UMRMP catalog:
+discovering a repository never authorizes download, installation or execution.
+"""
+from __future__ import annotations
+
+import asyncio
+import re
+from dataclasses import dataclass
+from typing import Any
+
+import httpx
+
+
+_GITHUB_API = "https://api.github.com"
+_QUERY_PATTERN = re.compile(r"^[^\x00-\x1f]{0,100}$")
+_OFFICIAL_PROJECTS = (
+    {
+        "repository": "ggml-org/llama.cpp",
+        "name": "llama.cpp",
+        "vendor": "ggml-org",
+        "description": "LLM inference in C/C++",
+        "formats": ["gguf"],
+        "tasks": ["text_generation"],
+    },
+    {
+        "repository": "ollama/ollama",
+        "name": "Ollama",
+        "vendor": "Ollama",
+        "description": "Local model runner and model-serving application",
+        "formats": ["ollama"],
+        "tasks": ["text_generation", "vision", "embeddings"],
+    },
+    {
+        "repository": "ml-explore/mlx",
+        "name": "MLX",
+        "vendor": "Apple MLX community",
+        "description": "Array framework for Apple silicon",
+        "formats": [],
+        "tasks": [],
+    },
+    {
+        "repository": "ml-explore/mlx-lm",
+        "name": "MLX-LM",
+        "vendor": "Apple MLX community",
+        "description": "Run language models with MLX",
+        "formats": ["mlx"],
+        "tasks": ["text_generation"],
+    },
+    {
+        "repository": "mlc-ai/mlc-llm",
+        "name": "MLC LLM",
+        "vendor": "MLC AI",
+        "description": "Universal LLM deployment engine with machine-learning compilation",
+        "formats": ["mlc"],
+        "tasks": ["text_generation"],
+    },
+    {
+        "repository": "ggml-org/whisper.cpp",
+        "name": "whisper.cpp",
+        "vendor": "ggml-org",
+        "description": "Whisper inference in C/C++",
+        "formats": ["whisper"],
+        "tasks": ["automatic_speech_recognition"],
+    },
+    {
+        "repository": "vllm-project/vllm",
+        "name": "vLLM",
+        "vendor": "vLLM project",
+        "description": "High-throughput LLM inference and serving engine",
+        "formats": [],
+        "tasks": ["text_generation"],
+    },
+    {
+        "repository": "openvinotoolkit/openvino",
+        "name": "OpenVINO",
+        "vendor": "Intel OpenVINO",
+        "description": "Toolkit for optimizing and deploying AI inference",
+        "formats": ["onnx", "openvino"],
+        "tasks": [],
+    },
+    {
+        "repository": "NVIDIA/TensorRT-LLM",
+        "name": "TensorRT-LLM",
+        "vendor": "NVIDIA",
+        "description": "LLM inference runtime optimized for NVIDIA GPUs",
+        "formats": ["tensorrt"],
+        "tasks": ["text_generation"],
+    },
+    {
+        "repository": "sgl-project/sglang",
+        "name": "SGLang",
+        "vendor": "SGLang project",
+        "description": "Serving framework for LLMs and multimodal models",
+        "formats": [],
+        "tasks": ["text_generation"],
+    },
+)
+_OFFICIAL_BY_REPOSITORY = {
+    item["repository"].casefold(): item for item in _OFFICIAL_PROJECTS
+}
+
+
+class RuntimeDiscoveryError(RuntimeError):
+    """An upstream discovery source could not be queried safely."""
+
+
+@dataclass(frozen=True)
+class RuntimeDiscoveryResult:
+    results: tuple[dict[str, Any], ...]
+    source_status: dict[str, str]
+
+
+class RuntimeDiscoveryService:
+    """Search official upstream project identities and public GitHub repositories."""
+
+    def __init__(
+        self,
+        *,
+        client: httpx.AsyncClient | None = None,
+        timeout_seconds: float = 8.0,
+    ) -> None:
+        if timeout_seconds <= 0 or timeout_seconds > 20:
+            raise ValueError("runtime_discovery_timeout_invalid")
+        self._client = client
+        self._timeout = timeout_seconds
+
+    @staticmethod
+    def _validate_query(query: str, limit: int) -> str:
+        if (
+            not isinstance(query, str)
+            or not _QUERY_PATTERN.fullmatch(query)
+            or len(query.strip()) > 100
+            or not isinstance(limit, int)
+            or isinstance(limit, bool)
+            or limit < 1
+            or limit > 20
+        ):
+            raise ValueError("runtime_discovery_query_invalid")
+        return query.strip()
+
+    @staticmethod
+    def _official_result(project: dict[str, Any]) -> dict[str, Any]:
+        repository = project["repository"]
+        return {
+            "runtime_id": f"github:{repository.casefold()}",
+            "name": project["name"],
+            "vendor": project["vendor"],
+            "description": project["description"],
+            "source": "github",
+            "source_label": "Official upstream repository",
+            "source_url": f"https://github.com/{repository}",
+            "repository": repository,
+            "source_verified": True,
+            "verification_basis": "exact_official_repository_allowlist",
+            "formats": list(project["formats"]),
+            "tasks": list(project["tasks"]),
+            "version": None,
+            "installable": False,
+            "installability_reason_code": "RUNTIME_RELEASE_ADAPTER_NOT_REGISTERED",
+            "compatibility": "not_assessed",
+            "archived": False,
+        }
+
+    @staticmethod
+    def _community_result(item: dict[str, Any]) -> dict[str, Any] | None:
+        repository = item.get("full_name")
+        html_url = item.get("html_url")
+        if (
+            not isinstance(repository, str)
+            or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}", repository)
+            or not isinstance(html_url, str)
+            or html_url != f"https://github.com/{repository}"
+        ):
+            return None
+        official = _OFFICIAL_BY_REPOSITORY.get(repository.casefold())
+        if official is not None:
+            result = RuntimeDiscoveryService._official_result(official)
+            result["stars"] = item.get("stargazers_count") if isinstance(item.get("stargazers_count"), int) else None
+            result["language"] = item.get("language") if isinstance(item.get("language"), str) else None
+            result["archived"] = item.get("archived") is True
+            return result
+        owner = item.get("owner")
+        owner_name = owner.get("login") if isinstance(owner, dict) else None
+        return {
+            "runtime_id": f"github:{repository.casefold()}",
+            "name": repository.rsplit("/", 1)[-1],
+            "vendor": owner_name if isinstance(owner_name, str) else "Unknown publisher",
+            "description": item.get("description") if isinstance(item.get("description"), str) else "",
+            "source": "github",
+            "source_label": "Community repository — publisher not verified",
+            "source_url": html_url,
+            "repository": repository,
+            "source_verified": False,
+            "verification_basis": "not_verified",
+            "formats": [],
+            "tasks": [],
+            "version": None,
+            "installable": False,
+            "installability_reason_code": "UPSTREAM_PUBLISHER_NOT_VERIFIED",
+            "compatibility": "not_assessed",
+            "stars": item.get("stargazers_count") if isinstance(item.get("stargazers_count"), int) else None,
+            "language": item.get("language") if isinstance(item.get("language"), str) else None,
+            "archived": item.get("archived") is True,
+        }
+
+    async def search(self, query: str = "", *, limit: int = 12) -> RuntimeDiscoveryResult:
+        normalized = self._validate_query(query, limit)
+        results: dict[str, dict[str, Any]] = {}
+        needle = normalized.casefold()
+        for project in _OFFICIAL_PROJECTS:
+            result = self._official_result(project)
+            searchable = " ".join(
+                (project["repository"], project["name"], project["vendor"], project["description"])
+            ).casefold()
+            if not needle or needle in searchable:
+                results[result["runtime_id"]] = result
+
+        source_status = {"github_official_projects": "available"}
+        if normalized:
+            owns_client = self._client is None
+            client = self._client or httpx.AsyncClient(
+                timeout=httpx.Timeout(self._timeout),
+                headers={
+                    "Accept": "application/vnd.github+json",
+                    "X-GitHub-Api-Version": "2022-11-28",
+                    "User-Agent": "MYAGENT-Runtime-Discovery",
+                },
+                follow_redirects=False,
+            )
+            try:
+                response = await client.get(
+                    f"{_GITHUB_API}/search/repositories",
+                    params={
+                        "q": f"{normalized} fork:false archived:false",
+                        "sort": "stars",
+                        "order": "desc",
+                        "per_page": limit,
+                    },
+                )
+                if response.status_code == 403 and response.headers.get("X-RateLimit-Remaining") == "0":
+                    source_status["github_public_search"] = "rate_limited"
+                elif response.status_code != 200:
+                    source_status["github_public_search"] = f"http_{response.status_code}"
+                else:
+                    payload = response.json()
+                    items = payload.get("items") if isinstance(payload, dict) else None
+                    if not isinstance(items, list):
+                        source_status["github_public_search"] = "invalid_response"
+                    else:
+                        for item in items[:limit]:
+                            if not isinstance(item, dict):
+                                continue
+                            result = self._community_result(item)
+                            if result is not None:
+                                results[result["runtime_id"]] = result
+                        source_status["github_public_search"] = "available"
+            except (httpx.HTTPError, ValueError):
+                source_status["github_public_search"] = "unavailable"
+            finally:
+                if owns_client:
+                    await client.aclose()
+        else:
+            source_status["github_public_search"] = "not_requested"
+
+        ordered = sorted(
+            results.values(),
+            key=lambda item: (
+                not item["source_verified"],
+                item["name"].casefold(),
+                item["runtime_id"],
+            ),
+        )[:limit]
+        return RuntimeDiscoveryResult(tuple(ordered), source_status)

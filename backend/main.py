@@ -40,6 +40,7 @@ from api.provider_definitions import router as provider_definitions_router
 from api.providers import router as providers_router
 from api.runtime_activation import router as runtime_activation_router
 from api.runtime_consent import router as runtime_consent_router
+from api.runtime_discovery import router as runtime_discovery_router
 from api.task import (
     reconcile_terminal_conversation_turns,
 )
@@ -211,6 +212,7 @@ app.include_router(events_router)
 app.include_router(metrics_router)
 app.include_router(native_inference_router)
 app.include_router(runtime_consent_router)
+app.include_router(runtime_discovery_router)
 app.include_router(runtime_activation_router)
 app.include_router(chat_assets_router)
 app.include_router(image_generation_router)
