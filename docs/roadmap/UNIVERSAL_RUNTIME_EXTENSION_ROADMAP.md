@@ -251,3 +251,7 @@ T4 source now composes Legacy Runtime Discovery and Runtime Extension Discovery 
 Security/state boundaries remain intact: Extension descriptors are marked unverified and non-installable regardless of host-plan compatibility; Extension discovery failure is isolated from Legacy results; no discovery response authorizes installation. Signed descriptor admission, exact signed UMRMP candidate binding, consent, installation, activation and readiness remain downstream, separate operations.
 
 Changed files are listed in `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`. Focused local Desktop tests, analyzer and diff-check are pending. T4 is source-implemented but not yet validation-accepted. T5 remains blocked on the separate exact trust-verified candidate binding work and must not be inferred from this merge.
+
+## 2026-11-24 — T6 validation follow-up
+
+The first developer-local focused Backend run reported 130 passed, 2 failed and 42 passing subtests, with one Ruff import-order finding. Corrective source changes defer Wasmtime sandbox import until Extension host composition, make the Ollama dispatch-cancellation fixture resilient to lifecycle reads, and sort imports. Local rerun is pending; this does not change T6 acceptance status. T6 remains OPEN until focused Backend/Desktop validation and the genuine signed-candidate installation/activation/recovery/model-inference smoke evidence are complete.
