@@ -1,11 +1,11 @@
 ## 2026-11-24 — T5 source-aware exact signed Candidate binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Candidate review now accepts the exact Unified Model Inventory source selector and reuses the T3 compatibility boundary; no client path or package metadata is accepted.
-- Review sessions are created only for exact signed-catalog candidate identities matching runtime ID/version/target/fingerprint and both installable + registered adapter facts.
+- Review sessions are created only for exact signed-catalog candidate identities matching runtime ID/version/target/fingerprint and both installable + registered adapter facts; the exact model source selector/task is retained server-side and rechecked at approval time.
 - Desktop sends and verifies source kind/model/revision/artifact/task; stale source responses and approval scopes are rejected.
-- Added Backend API and Desktop service regressions for exact source binding, non-installable candidates, source drift and invalid selectors.
+- Added Backend API and Desktop service regressions for exact source binding, non-installable candidates, source drift, invalid selectors and decision-time model compatibility drift.
 - Reused existing signed Manifest v2, dependency closure, probe policy, one-time consent and UMRP install lifecycle. Extension discovery remains unverified until real publisher signatures and release trust are provisioned; Ollama daemon payloads remain non-installable through managed UMRP.
-- Source commits: 3c1adf4896e7bf698be450c92d7888f4ab52c1f0, c6f57f26e87d88f6b4b0a9b6a0fc7bf85cc10b8d, 028a9027a5a130096587a16a331a9fc1d8b31e66, 749e4dba8252a59ca85a7b8b62256b83068eb6e0, 5ebcddda661ad504c71a0d90d728f1b16a85fa9f, 0c3a83f9654eb899695f0c4e7b135cddd19c9430. Local Ruff, unittest, compileall, Flutter tests/analyzer and root diff-check remain pending. No T5 PASS or real install is claimed.
+- Source commits: 3c1adf4896e7bf698be450c92d7888f4ab52c1f0, c6f57f26e87d88f6b4b0a9b6a0fc7bf85cc10b8d, 749e4dba8252a59ca85a7b8b62256b83068eb6e0, 5ebcddda661ad504c71a0d90d728f1b16a85fa9f, 0c3a83f9654eb899695f0c4e7b135cddd19c9430, a6fb287a89a48712cb213ad13f60ea98cfe82b36, 242df0e848fdaa59f4e63240e10fc1af21a89326, 5bce7f56de7891466ec364085997722f23adcd4e, d8c2b9bcb0673d9541dcc22b5ebf3777429683d5. Local Ruff, unittest, compileall, Flutter tests/analyzer and root diff-check remain pending. No T5 PASS or real install is claimed.
 
 ## 2026-11-24 — T4 Unified Discovery Desktop focused validation PASS
 
