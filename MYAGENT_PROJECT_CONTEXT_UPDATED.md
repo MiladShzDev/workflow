@@ -15,7 +15,7 @@
 
 **Execution discipline:** repository/context and contract audit precedes implementation; each task receives focused regression tests; final acceptance requires local validation evidence. After validated milestones, sync domain docs, validation log, changelog, project context and this root index. Do not expand Connector/Adapter catalog work unless the integration audit proves it necessary.
 
-**Current status:** registered and prioritized; implementation not started; no validation claimed.
+**Current status:** T1 source implemented on `main`; developer-local Ruff, focused Backend tests, compileall and `git diff --check` are pending. T1 is not accepted yet. Contract: `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`. Compatibility and Desktop migration remain T2/T3.
 
 ---
 
