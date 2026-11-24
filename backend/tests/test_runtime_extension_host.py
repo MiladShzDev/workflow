@@ -25,7 +25,7 @@ from agent.inference.runtime_openai_protocol import (
 class _Sandbox:
     isolation_guarantees = frozenset({
         "no_filesystem", "no_network", "no_process", "no_environment",
-        "bounded_memory", "bounded_fuel",
+        "bounded_memory", "bounded_fuel", "no_wasi", "no_host_imports",
     })
 
     async def execute(self, *, module, input_payload, capabilities, policy):

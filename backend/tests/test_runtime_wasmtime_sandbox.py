@@ -179,6 +179,43 @@ class WasmtimeRuntimeExtensionSandboxTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(result, b"ok")
 
+    async def test_memory_growth_is_limited_by_store_policy(self):
+        module = bytes(wasmtime.wat2wasm(
+            """
+            (module
+              (memory (export "memory") 1 10)
+              (func (export "alloc") (param i32) (result i32) (i32.const 0))
+              (func (export "invoke") (param i32 i32) (result i64)
+                (i64.extend_i32_s (memory.grow (i32.const 2)))))
+            """
+        ))
+        with self.assertRaisesRegex(
+            RuntimeExtensionError, "extension_sandbox_output_descriptor_invalid"
+        ):
+            await self.sandbox.execute(
+                module=module, input_payload=b"", capabilities=frozenset(), policy=self.policy
+            )
+
+    async def test_epoch_interrupt_enforces_wall_clock_budget(self):
+        module = bytes(wasmtime.wat2wasm(
+            """
+            (module
+              (memory (export "memory") 1)
+              (func (export "alloc") (param i32) (result i32) (i32.const 0))
+              (func (export "invoke") (param i32 i32) (result i64)
+                (loop $forever (br $forever))
+                (i64.const 0)))
+            """
+        ))
+        timeout_policy = RuntimeExtensionSandboxPolicy(
+            max_memory_bytes=64 * 1024, max_fuel=100_000_000,
+            max_execution_seconds=1, max_input_bytes=1024, max_output_bytes=128,
+        )
+        with self.assertRaisesRegex(RuntimeExtensionError, "extension_sandbox_timeout"):
+            await self.sandbox.execute(
+                module=module, input_payload=b"", capabilities=frozenset(), policy=timeout_policy
+            )
+
     def test_declares_no_host_capability_isolation_profile(self):
         self.assertTrue({
             "no_filesystem", "no_network", "no_process", "no_environment",

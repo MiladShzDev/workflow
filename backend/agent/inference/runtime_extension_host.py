@@ -42,6 +42,8 @@ _REQUIRED_ISOLATION = frozenset({
     "no_environment",
     "bounded_memory",
     "bounded_fuel",
+    "no_wasi",
+    "no_host_imports",
 })
 
 
@@ -271,7 +273,7 @@ class RuntimeExtensionSandbox(Protocol):
 
 
 class RuntimeExtensionHost:
-    """Verify and dispatch signed WASM extensions; never executes modules in-process."""
+    """Verify and dispatch signed WASM extensions through an app-owned sandbox."""
 
     def __init__(
         self,
