@@ -215,7 +215,7 @@ class RuntimeExtensionStateStore:
             if (
                 not isinstance(item, dict)
                 or set(item) != {
-                    "consent_id", "extension_id", "extension_version", "publisher_id",
+                    "consent_id", "extension_id", "extension_version", "publisher_id", "signing_key_id",
                     "module_sha256", "approved", "capabilities", "recorded_at",
                 }
                 or not isinstance(item["consent_id"], str)
@@ -225,6 +225,8 @@ class RuntimeExtensionStateStore:
                        for key in ("extension_id", "publisher_id"))
                 or not isinstance(item["extension_version"], str)
                 or not item["extension_version"] or len(item["extension_version"]) > 64
+                or not isinstance(item["signing_key_id"], str)
+                or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", item["signing_key_id"])
                 or not isinstance(item["module_sha256"], str)
                 or not _DIGEST.fullmatch(item["module_sha256"])
                 or type(item["approved"]) is not bool
@@ -251,18 +253,20 @@ class RuntimeExtensionStateStore:
             ):
                 raise RuntimeExtensionStateError("invalid_extension_revocation_record")
             revoked_ids.add(item["extension_id"])
-        capability_keys: set[tuple[str, str, str, str, str]] = set()
+        capability_keys: set[tuple[str, str, str, str, str, str]] = set()
         for item in state["capability_revocations"]:
             if (
                 not isinstance(item, dict)
                 or set(item) != {
-                    "extension_id", "extension_version", "publisher_id",
+                    "extension_id", "extension_version", "publisher_id", "signing_key_id",
                     "module_sha256", "capability", "reason", "revoked_at",
                 }
                 or any(not isinstance(item[key], str) or not _ID.fullmatch(item[key])
                        for key in ("extension_id", "publisher_id"))
                 or not isinstance(item["extension_version"], str)
                 or not item["extension_version"] or len(item["extension_version"]) > 64
+                or not isinstance(item["signing_key_id"], str)
+                or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", item["signing_key_id"])
                 or not isinstance(item["module_sha256"], str)
                 or not _DIGEST.fullmatch(item["module_sha256"])
                 or not isinstance(item["capability"], str)
@@ -273,7 +277,7 @@ class RuntimeExtensionStateStore:
             ):
                 raise RuntimeExtensionStateError("invalid_extension_capability_revocation")
             key = (
-                item["extension_id"], item["extension_version"], item["publisher_id"],
+                item["extension_id"], item["extension_version"], item["publisher_id"], item["signing_key_id"],
                 item["module_sha256"], item["capability"],
             )
             if key in capability_keys:
@@ -338,6 +342,7 @@ class RuntimeExtensionStateStore:
             "extension_id": extension.manifest.extension_id,
             "extension_version": extension.manifest.version,
             "publisher_id": extension.manifest.publisher_id,
+            "signing_key_id": extension.signing_key_id,
             "module_sha256": extension.manifest.module_sha256,
             "approved": approved,
             "capabilities": sorted(capabilities),
@@ -353,6 +358,7 @@ class RuntimeExtensionStateStore:
                 item["extension_id"] == record["extension_id"]
                 and item["extension_version"] == record["extension_version"]
                 and item["publisher_id"] == record["publisher_id"]
+                and item["signing_key_id"] == record["signing_key_id"]
                 and item["module_sha256"] == record["module_sha256"]
                 and item["capability"] in record["capabilities"]
                 for item in state["capability_revocations"]
@@ -364,7 +370,8 @@ class RuntimeExtensionStateStore:
             self._save(state)
 
     def granted_capabilities(
-        self, extension_id: str, version: str, publisher_id: str, module_sha256: str
+        self, extension_id: str, version: str, publisher_id: str, signing_key_id: str,
+        module_sha256: str,
     ) -> frozenset[str]:
         with self._lock:
             state = self._load()
@@ -375,6 +382,7 @@ class RuntimeExtensionStateStore:
             if item["extension_id"] == extension_id
             and item["extension_version"] == version
             and item["publisher_id"] == publisher_id
+            and item["signing_key_id"] == signing_key_id
             and item["module_sha256"] == module_sha256
         ]
         if not matching or not matching[-1]["approved"]:
@@ -384,6 +392,7 @@ class RuntimeExtensionStateStore:
             if item["extension_id"] == extension_id
             and item["extension_version"] == version
             and item["publisher_id"] == publisher_id
+            and item["signing_key_id"] == signing_key_id
             and item["module_sha256"] == module_sha256
         }
         return frozenset(matching[-1]["capabilities"]) - revoked
@@ -410,6 +419,7 @@ class RuntimeExtensionStateStore:
         extension_id: str,
         version: str,
         publisher_id: str,
+        signing_key_id: str,
         module_sha256: str,
         capability: str,
         *,
@@ -420,6 +430,8 @@ class RuntimeExtensionStateStore:
             not isinstance(extension_id, str) or not _ID.fullmatch(extension_id)
             or not isinstance(publisher_id, str) or not _ID.fullmatch(publisher_id)
             or not isinstance(version, str) or not version or len(version) > 64
+            or not isinstance(signing_key_id, str)
+            or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", signing_key_id)
             or not isinstance(module_sha256, str) or not _DIGEST.fullmatch(module_sha256)
             or not isinstance(capability, str) or not _TOKEN.fullmatch(capability)
             or not isinstance(reason, str) or not reason.strip() or len(reason) > 512
@@ -427,11 +439,11 @@ class RuntimeExtensionStateStore:
             raise RuntimeExtensionStateError("extension_capability_revocation_invalid")
         with managed_runtime_file_lock(self._root), self._lock:
             state = self._load()
-            identity = (extension_id, version, publisher_id, module_sha256, capability)
+            identity = (extension_id, version, publisher_id, signing_key_id, module_sha256, capability)
             if any(
                 (
                     item["extension_id"], item["extension_version"], item["publisher_id"],
-                    item["module_sha256"], item["capability"],
+                    item["signing_key_id"], item["module_sha256"], item["capability"],
                 ) == identity
                 for item in state["capability_revocations"]
             ):
@@ -442,6 +454,7 @@ class RuntimeExtensionStateStore:
                 "extension_id": extension_id,
                 "extension_version": version,
                 "publisher_id": publisher_id,
+                "signing_key_id": signing_key_id,
                 "module_sha256": module_sha256,
                 "capability": capability,
                 "reason": reason.strip(),
@@ -469,7 +482,7 @@ class RuntimeExtensionStateStore:
                 raise RuntimeExtensionStateError("extension_revoked")
             grants = self.granted_capabilities(
                 binding.extension_id, binding.extension_version,
-                binding.publisher_id, binding.module_sha256,
+                binding.publisher_id, binding.signing_key_id, binding.module_sha256,
             )
             if "inference.custom_protocol" not in grants:
                 raise RuntimeExtensionStateError("extension_protocol_consent_required")
@@ -587,7 +600,7 @@ class RuntimeExtensionProtocolDispatcher:
             raise RuntimeExtensionStateError("extension_identity_mismatch")
         grants = self._state_store.granted_capabilities(
             binding.extension_id, binding.extension_version,
-            binding.publisher_id, binding.module_sha256,
+            binding.publisher_id, binding.signing_key_id, binding.module_sha256,
         )
         if "inference.custom_protocol" not in grants:
             raise RuntimeExtensionStateError("extension_protocol_consent_required")
@@ -606,7 +619,7 @@ class RuntimeExtensionProtocolDispatcher:
             raise RuntimeExtensionStateError("extension_revoked")
         latest_grants = self._state_store.granted_capabilities(
             binding.extension_id, binding.extension_version,
-            binding.publisher_id, binding.module_sha256,
+            binding.publisher_id, binding.signing_key_id, binding.module_sha256,
         )
         if "inference.custom_protocol" not in latest_grants:
             raise RuntimeExtensionStateError("extension_protocol_consent_required")

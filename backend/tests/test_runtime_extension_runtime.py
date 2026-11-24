@@ -182,13 +182,20 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
         reopened = RuntimeExtensionStateStore(self.root)
         self.assertEqual(
             reopened.granted_capabilities(
-                "acme.protocol", "1.0.0", "acme", hashlib.sha256(self.module).hexdigest()
+                "acme.protocol", "1.0.0", "acme", "publisher-key", hashlib.sha256(self.module).hexdigest()
             ),
             frozenset({"inference.custom_protocol"}),
         )
         self.assertEqual(
             reopened.granted_capabilities(
-                "acme.protocol", "1.0.0", "acme", "d" * 64
+                "acme.protocol", "1.0.0", "acme", "publisher-key", "d" * 64
+            ),
+            frozenset(),
+        )
+        self.assertEqual(
+            reopened.granted_capabilities(
+                "acme.protocol", "1.0.0", "acme", "rotated-key",
+                hashlib.sha256(self.module).hexdigest(),
             ),
             frozenset(),
         )
@@ -197,12 +204,12 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self._grant()
         digest = hashlib.sha256(self.module).hexdigest()
         self.state.revoke_capability(
-            "acme.protocol", "1.0.0", "acme", digest,
+            "acme.protocol", "1.0.0", "acme", "publisher-key", digest,
             "inference.custom_protocol", reason="user withdrew permission",
         )
         reopened = RuntimeExtensionStateStore(self.root)
         self.assertEqual(
-            reopened.granted_capabilities("acme.protocol", "1.0.0", "acme", digest),
+            reopened.granted_capabilities("acme.protocol", "1.0.0", "acme", "publisher-key", digest),
             frozenset(),
         )
         with self.assertRaisesRegex(RuntimeExtensionStateError, "extension_capability_revoked"):
