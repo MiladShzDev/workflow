@@ -168,19 +168,91 @@ async def review_runtime_candidates(
     request: Request,
     model_id: str | None = Query(default=None, min_length=1, max_length=512),
     task: str | None = Query(default=None, min_length=1, max_length=128),
+    source_kind: str | None = Query(default=None, min_length=1, max_length=32),
+    revision: str | None = Query(default=None, min_length=1, max_length=71),
+    artifact_id: str | None = Query(default=None, min_length=1, max_length=512),
 ):
-    """Return trusted candidates, optionally narrowed to one inspected managed model."""
+    """Return exact trusted candidates for a canonical model source selector."""
     provider = _candidate_provider(request)
-    if (model_id is None) != (task is None):
+    source_scoped = source_kind is not None
+    if source_scoped:
+        if model_id is None or source_kind not in {"hugging_face", "ollama", "local_file"}:
+            raise HTTPException(status_code=422, detail={"code": "MODEL_SOURCE_SELECTOR_INVALID"})
+    elif revision is not None or artifact_id is not None:
+        raise HTTPException(status_code=422, detail={"code": "MODEL_SOURCE_KIND_REQUIRED"})
+    elif (model_id is None) != (task is None):
         raise HTTPException(status_code=422, detail={"code": "MODEL_ID_AND_TASK_REQUIRED_TOGETHER"})
     if task is not None and not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", task):
         raise HTTPException(status_code=422, detail={"code": "MODEL_TASK_INVALID"})
     compatibility = None
+    source_identity = None
     try:
         reviews = await provider.list_reviews()
         if not isinstance(reviews, tuple):
             raise RuntimeConsentWorkflowError("trusted_runtime_review_list_required")
-        if model_id is not None and task is not None:
+        if source_scoped:
+            # Reuse the exact T3 selector, approved-root inspection, signed-profile,
+            # measured-target and adapter/installability decision. Never duplicate
+            # model-source resolution or accept a Desktop path here.
+            from api.native_inference import (
+                ModelRuntimeCompatibilityPayload,
+                inspect_managed_model_runtime_compatibility,
+            )
+
+            compatibility = await inspect_managed_model_runtime_compatibility(
+                ModelRuntimeCompatibilityPayload(
+                    model_id=model_id,
+                    task=task,
+                    source_kind=source_kind,
+                    revision=revision,
+                    artifact_id=artifact_id,
+                ),
+                request,
+            )
+            expected_source_identity = {
+                "source_kind": source_kind,
+                "revision": revision,
+                "artifact_id": artifact_id,
+            }
+            if compatibility.get("source_identity") != expected_source_identity:
+                raise HTTPException(status_code=409, detail={"code": "MODEL_SOURCE_IDENTITY_CHANGED"})
+            source_identity = {
+                **expected_source_identity,
+                "model_id": model_id,
+            }
+            compatible_identities = set()
+            compatible_candidates = compatibility.get("candidates")
+            for item in compatible_candidates if isinstance(compatible_candidates, list) else ():
+                if (
+                    not isinstance(item, dict)
+                    or item.get("installable") is not True
+                    or item.get("inference_adapter_available") is not True
+                    or not isinstance(item.get("runtime_id"), str)
+                    or not isinstance(item.get("version"), str)
+                    or not isinstance(item.get("target"), list)
+                    or len(item["target"]) != 4
+                    or any(not isinstance(part, str) for part in item["target"])
+                    or not isinstance(item.get("candidate_fingerprint"), str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", item["candidate_fingerprint"])
+                ):
+                    continue
+                compatible_identities.add((
+                    item["runtime_id"],
+                    item["version"],
+                    tuple(item["target"]),
+                    item["candidate_fingerprint"],
+                ))
+            reviews = tuple(
+                review for review in reviews
+                if (
+                    review.identity.runtime_id,
+                    review.identity.version,
+                    review.identity.target,
+                    review.identity.candidate_fingerprint,
+                ) in compatible_identities
+            )
+        elif model_id is not None and task is not None:
+            # Backward-compatible managed-GGUF selector for existing clients.
             from api.native_inference import list_managed_gguf_models
 
             inventory = await list_managed_gguf_models()
@@ -227,7 +299,7 @@ async def review_runtime_candidates(
                     adapters.resolve(
                         item.get("runtime_id"),
                         model_format=model_format,
-                        task=task,
+                        task=selected_task,
                     )
                     if callable(getattr(adapters, "resolve", None))
                     and isinstance(item.get("runtime_id"), str)
@@ -257,6 +329,7 @@ async def review_runtime_candidates(
     return {
         "candidates": candidates,
         "model_compatibility": compatibility,
+        "source_identity": source_identity,
         "consent_required": True,
         "download_started": False,
         "install_started": False,
