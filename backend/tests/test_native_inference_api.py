@@ -277,6 +277,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
                 json={"model_id": "org/video-model@" + "a" * 40},
             )
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["recommendation_status"], "incompatible")
         provider.inspect_model_compatibility.assert_awaited_once_with(
             "/private/managed/models/video/model.safetensors",
             task="video_generation",
