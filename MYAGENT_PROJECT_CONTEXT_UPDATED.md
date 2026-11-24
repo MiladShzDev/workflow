@@ -1632,3 +1632,7 @@ The checked-in Release trust resource remains `{}` intentionally. The delivery m
 
 The existing SystemProfiler is connected to the HostCapabilityInventory mapper and descriptor target/dependency/requirement resolver through the app-owned source connector registry and authenticated read-only discovery endpoint. Developer-local focused tests passed 30/30 and targeted compileall completed without diagnostics. Ruff reported UP035 and B008; both exact findings have been corrected in source commits `7db02e8dcfa13f9ff9fdf7e4712cf245f4b7ea65` and `c0255dfd4f98cac0e122a7cdedb064f265e1adff`. Re-run the same focused Ruff, unittest and compileall commands on corrected HEAD before declaring this batch validated. Official production source connectors, publisher-bound descriptor signatures, signed Manifest v2 conversion/installer execution, live inference dispatch, managed engine adapters, Desktop E2E and real Release trust provisioning remain open.
 
+## 2026-11-24 — Runtime Extension Discovery import-order correction (LOCAL REVALIDATION PENDING)
+
+The latest developer run passed the focused Discovery/Resolution/API tests (30/30) and targeted compileall emitted no diagnostics. Ruff reported one remaining I001 in the Discovery module. The standard-library import order is corrected in commit `ba3731d9b847d1740ee5697afa64a4fa3a386ec3`. Re-run focused Ruff, unittest and compileall on this HEAD before marking validation PASS.
+
