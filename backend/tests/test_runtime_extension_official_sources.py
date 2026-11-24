@@ -5,6 +5,7 @@ import unittest
 
 import httpx
 
+from agent.inference.runtime_extension_resolution import RuntimeSourceConnectorRegistry
 from agent.inference.runtime_extension_contract import (
     parse_runtime_extension_descriptor,
 )
@@ -12,7 +13,6 @@ from agent.inference.runtime_extension_official_sources import (
     OfficialLlamaCppRuntimeExtensionConnector,
     OfficialRuntimeConnectorError,
 )
-from agent.inference.runtime_extension_resolution import RuntimeSourceConnectorRegistry
 
 
 _RELEASE_URL = "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest"
