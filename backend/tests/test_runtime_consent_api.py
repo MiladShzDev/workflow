@@ -242,6 +242,58 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["candidates"], [])
 
+    def test_source_scoped_approval_rechecks_compatibility_before_consuming_consent(self):
+        exact_source = {
+            "source_kind": "hugging_face",
+            "revision": "a" * 40,
+            "artifact_id": "model.gguf",
+        }
+        compatible = {
+            "source_identity": exact_source,
+            "recommendation_status": "compatible",
+            "candidates": [{
+                "runtime_id": "runtime.test",
+                "version": "1.2.3",
+                "target": ["darwin", "arm64", "metal", "macos-arm64"],
+                "candidate_fingerprint": "a" * 64,
+                "installable": True,
+                "inference_adapter_available": True,
+            }],
+        }
+        with patch(
+            "api.native_inference.inspect_managed_model_runtime_compatibility",
+            new_callable=AsyncMock,
+            return_value=compatible,
+        ) as inspect_compatibility:
+            review = self.client.post(
+                "/api/v1/native-inference/runtime-consent/review",
+                params={
+                    "model_id": "org/model",
+                    "source_kind": "hugging_face",
+                    "revision": exact_source["revision"],
+                    "artifact_id": exact_source["artifact_id"],
+                },
+            )
+            self.assertEqual(review.status_code, 200)
+            review_id = review.json()["candidates"][0]["review_id"]
+
+            inspect_compatibility.return_value = {
+                "source_identity": exact_source,
+                "recommendation_status": "compatible",
+                "candidates": [],
+            }
+            decision = self.client.post(
+                "/api/v1/native-inference/runtime-consent/decisions",
+                json={"review_id": review_id, "action": "approve"},
+            )
+
+        self.assertEqual(decision.status_code, 200)
+        self.assertEqual(decision.json()["status"], "review_required")
+        self.assertEqual(self.provider.install_calls, [])
+        self.assertFalse(
+            (Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").exists()
+        )
+
     def test_source_aware_review_rejects_source_identity_drift(self):
         with patch(
             "api.native_inference.inspect_managed_model_runtime_compatibility",
