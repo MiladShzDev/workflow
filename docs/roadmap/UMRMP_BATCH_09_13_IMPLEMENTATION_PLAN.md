@@ -347,3 +347,7 @@ Files:
 - `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`
 
 **Status:** source committed on `main`; developer-local Ruff, focused unittest, compileall and `git diff --check` remain pending. This does not close the broader UMRMP Batch 09 package-inspector scope or T1 acceptance.
+
+## 2026-11-24 — Local AI Setup T1 acceptance evidence
+
+T1 — Unified Model Inventory Contract has passed developer-local validation on corrected `main`: targeted Ruff clean, 89/89 focused/regression Backend tests passed, targeted compileall and `git diff --check` completed without diagnostics. The exact commands and tested pull base are recorded in `docs/history/VALIDATION_LOG.md`. This closes only T1's inventory-contract scope; it does not change the separate Batch 09–13 progress states or imply runtime package inspection, compatibility, installability, activation, readiness, Desktop E2E or real inference. T2 remains the next task in issue #339 and requires a fresh repository/context/source inspection before implementation.
