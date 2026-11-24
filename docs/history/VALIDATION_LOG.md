@@ -2668,3 +2668,25 @@ Follow-up commits on `main`:
 - `31f12e07bfdb13a0ccfee12c96fd244feca5794f`: updated the API regression test to mock the documented `OllamaDiscoveryError` failure contract instead of bypassing the discovery service with a generic `RuntimeError`.
 
 **Status:** rerun the same four commands against the latest `main` before acceptance. No passing result for these follow-up commits is claimed yet.
+
+## 2026-11-24 — Unified Model Inventory T1 corrected-main local validation PASS
+
+Developer-reported local validation from `backend/`, after `git pull --ff-only origin main` fast-forwarded `c253c27f4` to `8ac5fa953`:
+
+```bash
+ruff check agent/inference/model_inventory.py api/native_inference.py tests/test_model_inventory.py tests/test_model_inventory_api.py
+# All checks passed!
+
+python -m unittest tests.test_model_inventory tests.test_model_inventory_api tests.test_ollama_discovery tests.test_native_inference_api
+# Ran 89 tests ... OK
+
+python -m compileall -q agent/inference/model_inventory.py api/native_inference.py tests/test_model_inventory.py tests/test_model_inventory_api.py
+# Completed without diagnostics.
+
+git diff --check
+# Completed without diagnostics.
+```
+
+**Result:** Ruff PASS; focused/regression unittest suite **89/89 PASS**; compileall PASS (no diagnostics); `git diff --check` PASS (no diagnostics). This is the developer's corrected-HEAD local evidence for the T1 source slice. The exact tested implementation base includes `e806433c416159d1ec463527b2d3f3451b7e7761`, `31f12e07bfdb13a0ccfee12c96fd244feca5794f` and validation-history correction `8ac5fa953c3d7990ab4d8a9ad6e98183977f302d`.
+
+**Acceptance boundary:** T1 — Unified Model Inventory Contract is accepted for the scoped inventory contract and read-only aggregation endpoint. This does not close the broader UMRMP Batch 09–13 work, compatibility integration, Desktop handoff, runtime installation/activation, adapter-backed inference or E2E acceptance. Proceed to T2 only as a separately scoped task after re-inspecting current `main` and the relevant contract/source.
