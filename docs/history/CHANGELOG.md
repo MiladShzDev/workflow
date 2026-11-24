@@ -1616,3 +1616,11 @@ Applied the developer-reported Ruff corrections to the live Host Collector / Dis
 ## 2026-11-24 — Runtime Extension Discovery import sorting
 
 Corrected the remaining Ruff I001 by placing `collections.abc.Callable` before `dataclasses.asdict` in `runtime_extension_discovery.py`. Commit: `ba3731d9b847d1740ee5697afa64a4fa3a386ec3`. Latest developer evidence before this correction: focused tests 30/30 PASS; compileall completed without diagnostics; Ruff reported only this I001. Corrected-HEAD revalidation pending.
+
+
+## 2026-11-24 — Host Collector / Runtime Extension Discovery focused validation PASS
+
+- Developer-reported targeted Backend Ruff passed for the Discovery, Resolution, API, application entry point and focused test files (`All checks passed!`).
+- Focused Discovery/Resolution/API unittest suites passed **30/30**.
+- Targeted `compileall -q` completed without diagnostics.
+- This closes only the focused Backend lint/unit/compile gate. Official production connectors, descriptor publisher-signature verification, signed Manifest v2 mapping and installer execution, live inference dispatch, managed engine adapters, Desktop E2E and real Release trust provisioning remain open.
