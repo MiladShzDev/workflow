@@ -166,3 +166,8 @@ Implemented source path:
 **Important Release gate:** `desktop/macos/Runner/runtime-extension-trust-config.json` is intentionally `{}`. No production key or publisher mapping was invented. The Release delivery mechanism is in source, but packaged consent remains disabled until Release/Security owners supply reviewed public-key and publisher-binding values. Debug requires a separately supplied external trust config and provisioned local app state.
 
 Changed source includes `backend/agent/inference/runtime_extension_release.py`, `backend/agent/inference/runtime_extension_package.py`, `backend/api/runtime_extensions.py`, focused Backend tests, `main.py`, macOS Runner config reader/resource/launch handoff, Desktop service/panel and focused tests. Local Ruff, Backend unittest/compileall, Flutter tests/analyzer and Runner XCTest are pending. Batch 3 remains OPEN; Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate.
+
+
+## 2026-11-24 — Host capability mapping source slice
+
+A pure `SystemProfile` → `HostCapabilityInventory` mapper has been committed and regression tests added. It normalizes OS/architecture aliases and carries measured RAM/storage/GPU memory in bytes and GiB. ABI and accelerator/backend must be explicit trusted inputs; the mapper does not infer them. This is not yet a live host collector, API integration, or Batch 2 acceptance. Local Ruff, unittest and compileall are pending. See `docs/history/VALIDATION_LOG.md`.
