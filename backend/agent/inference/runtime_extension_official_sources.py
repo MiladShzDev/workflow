@@ -148,11 +148,21 @@ class OfficialLlamaCppRuntimeExtensionConnector:
             return ()
 
         release_api_url = runtime["release_api_url"]
-        parsed_api = urlsplit(release_api_url)
         expected_api_path = "/repos/ggml-org/llama.cpp/releases/latest"
+        try:
+            parsed_api = urlsplit(release_api_url)
+            api_port = parsed_api.port
+        except ValueError as exc:
+            raise OfficialRuntimeConnectorError(
+                "official_release_api_policy_rejected"
+            ) from exc
         if (
-            parsed_api.scheme != "https"
+            release_api_url != f"https://{_API_HOST}{expected_api_path}"
+            or parsed_api.scheme != "https"
             or parsed_api.hostname != _API_HOST
+            or parsed_api.username is not None
+            or parsed_api.password is not None
+            or api_port not in (None, 443)
             or parsed_api.path != expected_api_path
             or parsed_api.query
             or parsed_api.fragment
