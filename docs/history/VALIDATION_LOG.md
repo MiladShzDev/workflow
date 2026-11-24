@@ -2325,3 +2325,8 @@ Developer-reported focused Desktop validation after the Native Inference screen 
 Added authenticated local API `GET /api/v1/native-inference/runtime-discovery/releases/latest?repository=<exact-official-repository>`. The endpoint accepts only exact app-allowlisted upstream identities and reads GitHub's latest stable release. It returns bounded release identity and at most 50 assets. Asset URLs are retained only for HTTPS github.com URLs under the exact repository's release-download path. Platform/architecture remains `not_assessed`; a publisher-provided SHA-256 remains `publisher_declared_unverified`.
 
 No asset is downloaded or executed. The endpoint does not create an install candidate, register a Runtime, or bypass signed manifest, dependency closure, probe, replay, trust or consent gates. Focused tests were added; developer-local validation is pending.
+
+
+## 2026-11-24 — Fix GitHub Release asset URL userinfo filtering (VALIDATION PENDING)
+
+The developer-reported 14/15 test run exposed that the valid GitHub asset was rejected. HTTPX represents absent URL username/password as empty strings, not `None`; checking `is not None` therefore rejected every ordinary asset URL. The URL validator now rejects non-empty `url.userinfo` instead, while preserving HTTPS/host/repository-path/port/query/fragment checks. The regression fixture now also includes a credential-bearing github.com URL and asserts that only the valid repository asset remains. Ruff, focused unit tests and compileall must be rerun locally.

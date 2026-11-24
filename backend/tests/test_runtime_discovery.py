@@ -170,6 +170,11 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
                         "browser_download_url": "https://evil.example/ggml-org/llama.cpp/releases/download/b5000/unsafe.zip",
                         "size": 1,
                     },
+                    {
+                        "name": "credentialed.zip",
+                        "browser_download_url": "https://user:pass@github.com/ggml-org/llama.cpp/releases/download/b5000/credentialed.zip",
+                        "size": 1,
+                    },
                 ],
             })
         client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
@@ -177,7 +182,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         result = await RuntimeDiscoveryService(client=client).latest_release("ggml-org/llama.cpp")
         self.assertEqual(result["source_status"], "available")
         self.assertEqual(result["release"]["tag_name"], "b5000")
-        self.assertEqual(len(result["release"]["assets"]), 1)
+        self.assertEqual(len(result["release"]["assets"]), 1)\n        self.assertEqual(result["release"]["assets"][0]["name"], "llama-macos-arm64.zip")
         asset = result["release"]["assets"][0]
         self.assertEqual(asset["target_assessment"], "not_assessed")
         self.assertEqual(asset["digest_status"], "publisher_declared_unverified")

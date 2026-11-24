@@ -113,3 +113,8 @@ Developer-reported checks on the current `main` baseline: targeted Ruff passed f
 - No download, execution, trust promotion, registration, installation, activation or probe is performed.
 
 Local Ruff, unit-test and compileall validation is pending developer execution.
+
+
+## 2026-11-24 — Fix GitHub Release asset URL userinfo filtering (VALIDATION PENDING)
+
+The developer-reported 14/15 test run exposed that the valid GitHub asset was rejected. HTTPX represents absent URL username/password as empty strings, not `None`; checking `is not None` therefore rejected every ordinary asset URL. The URL validator now rejects non-empty `url.userinfo` instead, while preserving HTTPS/host/repository-path/port/query/fragment checks. The regression fixture now also includes a credential-bearing github.com URL and asserts that only the valid repository asset remains. Ruff, focused unit tests and compileall must be rerun locally.

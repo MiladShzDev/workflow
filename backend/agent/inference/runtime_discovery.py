@@ -429,7 +429,7 @@ class RuntimeDiscoveryService:
                         continue
                     if (
                         url.scheme != "https" or url.host != "github.com"
-                        or url.username is not None or url.password is not None or url.port is not None
+                        or url.userinfo or url.port is not None
                         or not url.path.startswith(f"/{repository}/releases/download/")
                         or url.query or url.fragment
                     ):

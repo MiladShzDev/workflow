@@ -1439,3 +1439,8 @@ Developer-reported focused Desktop validation after the Native Inference screen 
 - Publisher-provided SHA-256 is explicitly unverified; asset OS/architecture remains not assessed.
 - No download, execution, installability, trust promotion or managed Runtime lifecycle is enabled.
 - Focused service/API regression tests added. Developer-local Ruff, unittest and compileall validation pending.
+
+
+## 2026-11-24 — Fix GitHub Release asset URL userinfo filtering (VALIDATION PENDING)
+
+The developer-reported 14/15 test run exposed that the valid GitHub asset was rejected. HTTPX represents absent URL username/password as empty strings, not `None`; checking `is not None` therefore rejected every ordinary asset URL. The URL validator now rejects non-empty `url.userinfo` instead, while preserving HTTPS/host/repository-path/port/query/fragment checks. The regression fixture now also includes a credential-bearing github.com URL and asserts that only the valid repository asset remains. Ruff, focused unit tests and compileall must be rerun locally.
