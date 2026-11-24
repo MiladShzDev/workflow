@@ -1,3 +1,11 @@
+## 2026-11-24 — T4 Discovery UI follow-up (SOURCE COMMITTED; REVALIDATION PENDING)
+
+Developer-local validation exposed two Discovery widget assertion mismatches: legacy-only results expected the upstream-specific heading, and the Extension card expected canonical UMRMP wording. The UI now selects “Upstream Runtime results” for legacy-only records and “Unified Runtime results” when Extension records are present; the Extension explanation uses “signed UMRMP candidate binding”. Follow-up commit: `44a77db7b6783ed914f5f6caced080b5f3c38064`.
+
+The preceding local run reported Native Inference service tests **112/112 passed**, Discovery widget tests **2 failures**, and targeted analyzer **78 info / 0 warnings / 0 errors**. These results predate the follow-up source commit. Re-run formatter, both focused tests, targeted analyzer and root `git diff --check`; T4 remains OPEN until the new source is validated. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-24 — T4 Unified Discovery Desktop rendering repair (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Desktop unified Runtime result-card block contained 22 literal escaped-newline sequences inside Dart expressions, causing the reported parser cascade and secondary type diagnostics. The block is repaired and formatted in `desktop/lib/screens/discovery_runtime_section.dart`. The shared list retains Legacy and Runtime Extension provenance; Extension trust/compatibility remain distinct and Extension discovery records remain non-installable. Existing service/widget regressions cover merge behavior, Legacy fallback when Extension discovery is unavailable, and Extension provenance/non-installability.
