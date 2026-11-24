@@ -2589,21 +2589,31 @@ git diff --check
 
 **Status:** pending developer-local evidence. No local PASS is claimed. The default llama.cpp connector still does not provide a signed Descriptor envelope, and the checked-in Release trust configuration remains empty; live extension review remains unavailable until valid release-owned trust inputs and signed descriptors exist.
 
-## 2026-11-24 — Runtime Extension active Runtime binding/dispatch API (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-24 — Runtime Extension active Runtime binding/dispatch API (DEVELOPER-LOCAL VALIDATION PASSED)
 
 Scope:
 - `backend/api/runtime_extensions.py`: authenticated explicit binding and protocol invocation endpoints; bounded JSON/package/input decoding; active Runtime resolution; durable consent and app-owned dispatcher routing.
-- `backend/agent/inference/runtime_extension_runtime.py`: binding now requires the exact Runtime version to be active.
-- `backend/tests/test_runtime_extension_api.py` and `backend/tests/test_runtime_extension_runtime.py`: API binding/dispatch/consent/payload regression coverage and inactive-binding rejection.
+- `backend/agent/inference/runtime_extension_runtime.py`: binding requires the exact Runtime version to be active.
+- API and dispatcher regression coverage.
 
-Developer-local commands to run from `backend/` after pulling:
+Developer-local commands, run from `backend/` after pulling implementation commit `57cb11fdabec990977bbf0a5c28bfebbfffb0f5f`:
+
 ```bash
 ruff check agent/inference/runtime_extension_runtime.py api/runtime_extensions.py tests/test_runtime_extension_api.py tests/test_runtime_extension_runtime.py tests/test_runtime_inference_adapters.py
+# All checks passed!
+
 python -m unittest tests.test_runtime_extension_api tests.test_runtime_extension_runtime tests.test_runtime_inference_adapters tests.test_runtime_extension_host tests.test_runtime_wasmtime_sandbox
+# Ran 62 tests ... OK
+
 python -m compileall -q agent/inference/runtime_extension_runtime.py api/runtime_extensions.py tests/test_runtime_extension_api.py tests/test_runtime_extension_runtime.py
+# No diagnostics; exit 0.
+
 git diff --check
+# No diagnostics; exit 0.
 ```
 
-Source commits: `b61cda518c55b36fbf09a9eb0273b27f40cf6f41`, `dbe4b84c98ec18e876b60b0f2c2e4c330b78d6f4`, `e3e81c5d3fc4dca382c27f5c330a451a26acb947`, `f2b744fde4919677787e3f67de16a8d767382abb`, `d67c0b1d3cfcdac2e8ff35fcab913068ddfdbcb9`, `b022bd45bb506fb10b0d336c316b8f2be289c804` (latest source/test HEAD).
+**Result:** Developer confirmed Ruff clean, all 62 focused tests passed, compileall and diff check completed without diagnostics. Evidence was supplied in the conversation on 2026-11-24.
 
-Result: NOT RUN by the implementation agent; awaiting developer-local evidence. No PASS is claimed. Real signed Extension package + active managed Runtime smoke test remains a separate acceptance gate. The package ZIP is re-supplied on each API call and is not persisted by this slice. Production Release trust remains unprovisioned.
+Source commits: API `b61cda518c55b36fbf09a9eb0273b27f40cf6f41`, active-binding guard `dbe4b84c98ec18e876b60b0f2c2e4c330b78d6f4`, API regression tests `e3e81c5d3fc4dca382c27f5c330a451a26acb947`, bounded dispatch concurrency `f2b744fde4919677787e3f67de16a8d767382abb`, inactive-binding regression `d67c0b1d3cfcdac2e8ff35fcab913068ddfdbcb9`, final test-import/OpenAPI correction `b022bd45bb506fb10b0d336c316b8f2be289c804`.
+
+**Acceptance still open:** a real signed Extension package + active managed Runtime smoke test is outstanding. The package ZIP is re-supplied on each API call and is not persisted by this slice. Production Release trust remains unprovisioned.
