@@ -1,3 +1,9 @@
+## 2026-11-24 — Runtime Extension resolution Batch 2 focused validation PASS
+
+Developer-reported local validation on the corrected main revision: targeted Ruff passed; `tests.test_runtime_extension_resolution` passed **13/13**; targeted `compileall -q` completed without diagnostics. This verifies the import-order correction and closes the focused pure-mapper lint/unit/compile gate. Live host collector/API wiring, production connectors, descriptor trust, Manifest v2 mapping, managed lifecycle, inference and Desktop integration remain open. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-24 — Runtime Extension resolution mapper import correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 Developer-local validation reported one Ruff I001 import-order issue in the new resolution test module. The focused suite passed 13/13 and targeted compileall completed without diagnostics before the correction. The test import block has now been reordered in commit `b7ee93dd021d8665cd03a78ee388dd9ec4a2b89c`; runtime code is unchanged. Revalidation on corrected HEAD is pending; see `docs/history/VALIDATION_LOG.md`.
