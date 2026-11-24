@@ -1,3 +1,16 @@
+## 2026-11-24 — T3 Compatibility-backed Runtime Recommendation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Extended `POST /api/v1/native-inference/models/runtime-compatibility` to accept exact source identity (source kind, model ID, revision and artifact ID) and re-resolve it against the unified model inventory. Legacy managed-model callers remain supported.
+- For managed Hugging Face/local-file artifacts, compatibility uses the server-owned inventory path, approved-root bounded model inspection, explicit/canonical task metadata, freshly verified signed Manifest v2 model profiles and measured host target (OS/CPU architecture/backend/ABI).
+- Added explicit public recommendation outcomes: `compatible`, `incompatible`, `unknown`, and `requirements_incomplete`. Candidate adapter availability and installability remain independent; compatibility does not imply installability, installation, activation or readiness.
+- Ollama payloads remain external-daemon-owned and return `unknown` for UMRP managed-runtime recommendation; task/architecture are not inferred. Missing task or inspectable artifact returns `requirements_incomplete`.
+- Desktop now sends source identity for compatibility checks, allows an incomplete-metadata check without inventing a task, displays recommendation status/reason, and preserves the candidate review/install gate.
+- Regression coverage added for exact HF source identity, stale revision rejection, Ollama unknown, incomplete task, Desktop request round-trip and UI status rendering.
+
+**Validation:** pending developer-local Backend Ruff/unittest/compileall and Desktop format/Flutter tests/analyzer. No PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-19 — Managed model-folder discovery contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - `GET /api/v1/native-inference/models/local-packages` now returns separate `packages` and `folders` arrays. `packages` retains the digest-verified `.myagent-local-package.json` lifecycle; `folders` describes direct child directories copied into the configured model root without an importer marker.
