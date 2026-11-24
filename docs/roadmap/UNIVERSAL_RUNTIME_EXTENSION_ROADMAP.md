@@ -179,3 +179,6 @@ Changed source includes `backend/agent/inference/runtime_extension_release.py`, 
 ## 2026-11-24 — Host capability mapping source slice
 
 A pure `SystemProfile` → `HostCapabilityInventory` mapper has been committed and regression tests added. It normalizes OS/architecture aliases and carries measured RAM/storage/GPU memory in bytes and GiB. ABI and accelerator/backend must be explicit trusted inputs; the mapper does not infer them. This is not yet a live host collector, API integration, or Batch 2 acceptance. Local Ruff, unittest and compileall are pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+The Batch 2 source registry has been extended to support multiple trusted-core connector IDs per source kind with aggregate result limits. The first registered network implementation is the read-only llama.cpp GitHub Releases → Descriptor v1 connector; local validation remains pending.
