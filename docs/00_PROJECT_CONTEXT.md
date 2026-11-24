@@ -1,3 +1,11 @@
+## 2026-11-24 — T3 Compatibility-backed Runtime Recommendation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+T3 source changes are committed on `main`: model compatibility requests now preserve exact Hugging Face/Ollama/local-file source identity and resolve it against Unified Model Inventory; managed artifacts are inspected through the approved-root bounded inspector; runtime profiles come only from the current verified signed Manifest v2 catalog and are matched against the measured host target. The API exposes `compatible`, `incompatible`, `unknown`, and `requirements_incomplete`. Ollama daemon-owned models remain `unknown` for UMRP managed-runtime recommendation. Adapter availability, installability, installation, activation and readiness remain separate. Desktop sends source identity and displays the recommendation outcome while keeping install review gated on an exact installable signed candidate.
+
+**Status:** implementation committed; developer-local Backend Ruff/unit/compileall and Desktop format/Flutter tests/analyzer/diff-check remain pending. No T3 validation PASS is claimed. See `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`, and `docs/history/VALIDATION_LOG.md`. T4 remains next after T3 local validation passes.
+
+---
+
 ## 2026-11-24 — T2 source-aware model handoff validation PASS
 
 Developer-local validation on `cb3f35e0384deabe881092f539fd168e27b3eb2d`: Desktop formatting passed; `native_inference_service_test.dart` passed **109/109**; targeted analyzer reported **83 info-level findings and zero errors/warnings**; Backend Ruff passed; focused Runtime Discovery + Model Inventory tests passed **30/30**; targeted compileall and both `git diff --check` invocations completed without diagnostics.
@@ -51,7 +59,7 @@ Repository inspection found one declaration per service method and no unresolved
 
 **Execution discipline:** repository/context and contract audit precedes implementation; each task receives focused regression tests; final acceptance requires local validation evidence. After validated milestones, sync domain docs, validation log, changelog, project context and this root index. Do not expand Connector/Adapter catalog work unless the integration audit proves it necessary.
 
-**Current status:** T1 Unified Model Inventory is accepted on `main` after developer-reported local PASS (Ruff, 89/89 focused Backend tests, compileall and `git diff --check`). T2 Install engine entry flow is implemented on `main` for source-aware Hugging Face/Ollama Downloaded Models → Runtime Discovery handoff; Backend/Desktop local validation is pending. T3 compatibility-backed Runtime Recommendation remains next. Contracts: `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`.
+**Current status:** T1 Unified Model Inventory is accepted after developer-reported local PASS. T2 source-aware Downloaded Models → Runtime Discovery handoff is accepted after developer-reported Desktop/Backend focused validation. T3 Compatibility-backed Runtime Recommendation is source-implemented on `main`; developer-local validation is pending. T4 Unified Discovery is next after T3 validation. Contracts: `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`.
 
 ---
 
