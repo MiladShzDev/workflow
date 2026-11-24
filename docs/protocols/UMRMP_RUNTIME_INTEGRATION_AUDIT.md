@@ -211,3 +211,10 @@ Developer-local focused Backend validation reported 130 passed, 2 failed and 42 
 ## 2026-11-24 — T6 focused Backend validation PASS
 
 Developer-local focused Backend validation now passes: 132 tests, 42 subtests, Ruff, compileall and git diff --check. The Backend regression findings recorded above are closed for this focused suite. Desktop validation remains pending. T6 operational acceptance remains OPEN until the genuine signed candidate install/activation/probe/restart-recovery and real model inference evidence is recorded.
+
+
+## 2026-11-24 — T6 focused validation status update
+
+The T6 Desktop handoff from the Native Inference screen to the existing managed-inference API is now locally validated in the developer environment: **118/118 focused Flutter tests passed**, targeted analysis completed with 79 info-level findings and no warning/error diagnostics, and repository-root `git diff --check` completed without diagnostics. Dart formatting was not run and is not an acceptance gate. Together with the already-recorded Backend result (132 tests + 42 subtests, Ruff and compileall clean), the focused Backend/Desktop validation slices are PASS.
+
+This changes validation status only; it does not change the integration audit's operational evidence boundary. The actual managed Runtime path is not accepted until a genuine signed Development Candidate and replay checkpoint are provisioned, UMRP installation and activation plus signed probes succeed, Backend restart recovery is demonstrated, and a real model artifact produces output through the active managed adapter. Mocked tests do not substitute for that evidence.
