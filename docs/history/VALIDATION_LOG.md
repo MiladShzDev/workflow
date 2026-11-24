@@ -2725,3 +2725,17 @@ git diff --check
 **Final source commit references:** Backend handoff `0cf6dcc06bf95add40ae68ee0719b7f859418ff3`, validation hardening `4afc6cfd8c39afd2fdf34b77e702d904b5bfcf3d`, required source-kind gate `0479cae4ad5a52fc86fdd3a4b3f9c790974e4018`, Backend regressions `d62166c484bc7d17c39eef3c2a5918205360c9eb`, Desktop handoff `c0e164a816176c0fb9b1c823a5283a1d45b3a95c`, Desktop service `67d3a21b69a1f054fcb83f3316cf18c270510dfe`, and Desktop service regressions `b2239cb9dfb37e9c6f15150c1c42a3d439b4f010`.
 
 T2 test-fixture follow-up: commit `b91fa7cfcc9750ba1b74f2600fef174535737276` keeps the query-length regression request otherwise valid by supplying the now-required source kind. The T2 local validation commands above remain pending.
+
+
+## 2026-11-24 — T2 Ollama SHA-256 revision bound correction (LOCAL REVALIDATION PENDING)
+
+**Developer-reported validation on pre-correction `main`:**
+- `ruff check api/runtime_discovery.py tests/test_runtime_discovery_api.py`: PASS (`All checks passed!`).
+- `python -m unittest tests.test_runtime_discovery tests.test_runtime_discovery_api tests.test_model_inventory tests.test_model_inventory_api`: FAIL, 30 tests with one failure. `test_ollama_only_model_reaches_runtime_discovery_with_source_identity` expected HTTP 200 but received HTTP 422.
+- `python -m compileall -q api/runtime_discovery.py tests/test_runtime_discovery_api.py`: completed without diagnostics.
+
+**Cause:** T1 inventory accepts Ollama provider digest `sha256:` plus 64 hexadecimal characters (71 characters total). T2 constrained the API query and Desktop request validator to 64 characters, rejecting the canonical digest before inventory matching.
+
+**Source correction:** Backend query maximum and regex bound now allow 71 characters (`a7c8d091b1ff739a62f998713e42a25e9007cd6b`); Desktop revision length validation now allows 71 (`0ce3db915148d4c7ba2896e7e21cb17910ea4b37`). Runtime Discovery contract documents the bound. The existing Ollama API and Desktop service regression cases carry the 71-character digest and should verify the fix.
+
+**Revalidation:** NOT RUN in this environment. T2 remains unaccepted pending developer-local rerun of the Backend and Desktop commands in the T2 section above, plus `git diff --check`.
