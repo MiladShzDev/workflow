@@ -1,3 +1,9 @@
+## 2026-11-24 — T6 managed Runtime → adapter → inference (SOURCE WIRED; LOCAL VALIDATION PENDING)
+
+The existing Backend managed generation route revalidates startup recovery, the exact active signed Runtime candidate, model compatibility and the app-registered adapter. Desktop now exposes a prompt/result panel only when `model_ready=true` for the supported `llama.cpp-cli` + GGUF + `text_generation` vertical, calling the existing managed inference service. No bundled or external-daemon fallback is introduced. Widget tests and docs are committed; developer-local Backend/Flutter validation remains pending. Real signed Development trust/replay, actual install/activation and model-backed inference evidence are still required; T6 is OPEN. See `docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md`, `docs/roadmap/UNIVERSAL_RUNTIME_EXTENSION_ROADMAP.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-24 — Native-only Runtime catalog focused validation PASS
 
 Developer-local rerun after pulling the corrected assertion: `flutter test test/native_inference_service_test.dart` **115/115 PASS**; `flutter test test/discovery_runtime_section_test.dart` **10/10 PASS**; targeted Flutter analyzer reported 82 info-level diagnostics with no warning/error diagnostics in the supplied output (exit code not separately captured); root `git diff --check` **PASS**. Backend focused Ruff, 19 tests and compileall were previously reported PASS after the TypeError correction. Focused validation is closed for these scopes only. Runtime artifact download, publisher signature verification, signed UMRP candidate, install, activation, readiness and live inference remain unproven and out of scope.
