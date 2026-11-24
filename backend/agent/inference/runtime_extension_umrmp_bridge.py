@@ -88,14 +88,26 @@ def validate_runtime_extension_candidate_binding(
         or not verified_descriptor.signing_key_id
     ):
         raise RuntimeExtensionUMRMPBridgeError("verified_extension_identity_invalid")
-    if (
+    root_planned = next(
+        (
+            item for item in plan.runtimes
+            if item.descriptor.runtime_id == root.runtime_id
+            and item.descriptor.version == root.version
+        ),
+        None,
+    )
+    if root_planned is None or (
         candidate.runtime_id != root.runtime_id
         or candidate.version != root.version
-        or candidate.target != (
-            plan.runtimes[-1].target.operating_system,
-            plan.runtimes[-1].target.architecture,
-            candidate.target[2],
-            candidate.target[3],
+        or candidate.target[0] != root_planned.target.operating_system
+        or candidate.target[1] != root_planned.target.architecture
+        or (
+            root_planned.target.abi is not None
+            and candidate.target[3] != root_planned.target.abi
+        )
+        or (
+            root_planned.target.accelerator is not None
+            and candidate.target[2] != root_planned.target.accelerator
         )
     ):
         raise RuntimeExtensionUMRMPBridgeError("signed_candidate_root_identity_mismatch")
