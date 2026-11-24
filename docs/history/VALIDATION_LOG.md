@@ -2585,4 +2585,6 @@ python -m compileall -q agent/inference/runtime_extension_umrmp_bridge.py agent/
 git diff --check
 ```
 
+**Developer-local evidence received (2026-11-24):** the focused unittest command completed with `Ran 172 tests` / `OK`; the listed `compileall` command completed without diagnostics; `git diff --check` completed without diagnostics. Ruff reported one `BLE001` at `runtime_consent_provider.py:340` for a broad `except Exception` in `acquisition_status`. Source fix committed as `4309edc6b3e20d9d8d058c743f04ced5d5a99d5e`, replacing that handler with explicit expected configuration/storage/replay exceptions. **Revalidation of Ruff and the focused suite after this fix is pending.**
+
 **Status:** pending developer-local evidence. No local PASS is claimed. The default llama.cpp connector still does not provide a signed Descriptor envelope, and the checked-in Release trust configuration remains empty; live extension review remains unavailable until valid release-owned trust inputs and signed descriptors exist.
