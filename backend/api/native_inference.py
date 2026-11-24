@@ -14,12 +14,12 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, StrictStr
 
 from agent.inference.gguf_artifacts import is_auxiliary_gguf_artifact
-from agent.inference.models import ModelFormat, ModelInspection
-from agent.inference.ollama_discovery import OllamaDiscoveryService
 from agent.inference.model_inventory import (
     ModelInventoryContractError,
     build_unified_model_inventory,
 )
+from agent.inference.models import ModelFormat, ModelInspection
+from agent.inference.ollama_discovery import OllamaDiscoveryService
 from agent.inference.runtime import RuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
 from api.local_client_auth import require_local_desktop_client
