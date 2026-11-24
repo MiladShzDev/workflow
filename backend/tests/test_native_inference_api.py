@@ -77,6 +77,170 @@ class NativeInferenceStatusTests(unittest.TestCase):
             task="text_generation",
         )
 
+    def test_source_aware_model_compatibility_uses_exact_inventory_identity_and_signed_profiles(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        provider = SimpleNamespace(
+            inspect_model_compatibility=AsyncMock(return_value={
+                "model": {
+                    "format": "gguf",
+                    "architecture": "llama",
+                    "task": "text_generation",
+                    "reason_code": "MODEL_REQUIREMENTS_RESOLVED",
+                    "requirements_complete": True,
+                },
+                "compatibility": "compatible",
+                "reason_code": "COMPATIBLE_RUNTIME_CANDIDATES_FOUND",
+                "candidates": [{
+                    "runtime_id": "runtime.test",
+                    "version": "1.2.3",
+                    "target": ["darwin", "arm64", "metal", "macos-arm64"],
+                    "candidate_fingerprint": "a" * 64,
+                    "compatible": True,
+                    "installable": True,
+                    "installability_reason_codes": [],
+                }],
+                "installable": True,
+            })
+        )
+        app.state.runtime_consent_candidate_provider = provider
+        with patch(
+            "api.native_inference.list_unified_model_inventory",
+            new_callable=AsyncMock,
+            return_value={"models": [{
+                "inventory_id": "hugging_face:org/model@" + "b" * 40 + "#model.gguf",
+                "source": {
+                    "kind": "hugging_face",
+                    "model_id": "org/model",
+                    "revision": "b" * 40,
+                    "artifact_id": "model.gguf",
+                },
+                "storage": {
+                    "kind": "managed_model_store",
+                    "artifact": {
+                        "kind": "managed_file",
+                        "path": "/private/managed/models/model.gguf",
+                    },
+                },
+                "model": {
+                    "format": "gguf",
+                    "architecture": "llama",
+                    "task": "text_generation",
+                },
+                "metadata": {"model": {"pipeline_tag": "text_generation"}},
+            }]},
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/models/runtime-compatibility",
+                json={
+                    "model_id": "org/model",
+                    "source_kind": "hugging_face",
+                    "revision": "b" * 40,
+                    "artifact_id": "model.gguf",
+                    "task": "text_generation",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(body["recommendation_status"], "compatible")
+        self.assertEqual(body["compatibility"], "compatible")
+        self.assertFalse(body["installable"])
+        self.assertEqual(body["source_identity"], {
+            "source_kind": "hugging_face",
+            "revision": "b" * 40,
+            "artifact_id": "model.gguf",
+        })
+        provider.inspect_model_compatibility.assert_awaited_once_with(
+            "/private/managed/models/model.gguf",
+            task="text_generation",
+        )
+
+    def test_source_aware_model_compatibility_rejects_stale_revision(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        provider = SimpleNamespace(inspect_model_compatibility=AsyncMock())
+        app.state.runtime_consent_candidate_provider = provider
+        with patch(
+            "api.native_inference.list_unified_model_inventory",
+            new_callable=AsyncMock,
+            return_value={"models": [{
+                "source": {
+                    "kind": "hugging_face",
+                    "model_id": "org/model",
+                    "revision": "c" * 40,
+                    "artifact_id": "model.gguf",
+                },
+                "storage": {"artifact": {"path": "/private/model.gguf"}},
+                "model": {"format": "gguf", "task": "text_generation"},
+            }]},
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/models/runtime-compatibility",
+                json={
+                    "model_id": "org/model",
+                    "source_kind": "hugging_face",
+                    "revision": "d" * 40,
+                    "artifact_id": "model.gguf",
+                    "task": "text_generation",
+                },
+            )
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "MODEL_SOURCE_REFERENCE_STALE_OR_NOT_FOUND",
+        )
+        provider.inspect_model_compatibility.assert_not_awaited()
+
+    def test_ollama_source_returns_unknown_without_claiming_managed_runtime_compatibility(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        provider = SimpleNamespace(inspect_model_compatibility=AsyncMock())
+        app.state.runtime_consent_candidate_provider = provider
+        with patch(
+            "api.native_inference.list_unified_model_inventory",
+            new_callable=AsyncMock,
+            return_value={"models": [{
+                "inventory_id": "ollama:qwen2.5:7b",
+                "source": {
+                    "kind": "ollama",
+                    "model_id": "qwen2.5:7b",
+                    "revision": None,
+                    "artifact_id": None,
+                },
+                "storage": {
+                    "kind": "ollama_daemon",
+                    "artifact": {
+                        "kind": "ollama_daemon_model",
+                        "path": None,
+                        "model_name": "qwen2.5:7b",
+                    },
+                },
+                "model": {
+                    "format": "gguf",
+                    "architecture": None,
+                    "task": None,
+                },
+            }]},
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/models/runtime-compatibility",
+                json={
+                    "model_id": "qwen2.5:7b",
+                    "source_kind": "ollama",
+                },
+            )
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(body["recommendation_status"], "unknown")
+        self.assertEqual(body["reason_code"], "OLLAMA_EXTERNAL_RUNTIME_NOT_MANAGED")
+        self.assertFalse(body["installable"])
+        self.assertEqual(body["candidates"], [])
+        provider.inspect_model_compatibility.assert_not_awaited()
+
     def test_model_compatibility_uses_pinned_task_metadata_when_task_is_omitted(self):
         app = FastAPI()
         app.include_router(router)
