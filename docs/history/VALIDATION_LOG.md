@@ -2604,4 +2604,6 @@ python -m compileall -q agent/inference/runtime_extension_runtime.py api/runtime
 git diff --check
 ```
 
+Source commits: `b61cda518c55b36fbf09a9eb0273b27f40cf6f41`, `dbe4b84c98ec18e876b60b0f2c2e4c330b78d6f4`, `e3e81c5d3fc4dca382c27f5c330a451a26acb947`, `f2b744fde4919677787e3f67de16a8d767382abb`, `d67c0b1d3cfcdac2e8ff35fcab913068ddfdbcb9`, `b022bd45bb506fb10b0d336c316b8f2be289c804` (latest source/test HEAD).
+
 Result: NOT RUN by the implementation agent; awaiting developer-local evidence. No PASS is claimed. Real signed Extension package + active managed Runtime smoke test remains a separate acceptance gate. The package ZIP is re-supplied on each API call and is not persisted by this slice. Production Release trust remains unprovisioned.
