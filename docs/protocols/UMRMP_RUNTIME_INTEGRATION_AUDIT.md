@@ -207,3 +207,7 @@ Source commits: panel `81f6e1226b13d0cd96a794e8f641381431250399`; widget tests `
 ## 2026-11-24 — T6 Backend validation correction (REVALIDATION PENDING)
 
 Developer-local focused Backend validation reported 130 passed, 2 failed and 42 passing subtests. Follow-up source commits defer the Wasmtime sandbox import until Extension host creation, stabilize the request-state sequence in the Ollama image-dispatch cancellation test, and sort the Runtime Activation startup test imports. The pinned wasmtime==51.0.0 dependency remains in backend/requirements.txt; environments that compose the Runtime Extension host must install backend requirements. These changes have not yet been revalidated locally. T6 remains OPEN; no operational inference acceptance is implied.
+
+## 2026-11-24 — T6 focused Backend validation PASS
+
+Developer-local focused Backend validation now passes: 132 tests, 42 subtests, Ruff, compileall and git diff --check. The Backend regression findings recorded above are closed for this focused suite. Desktop validation remains pending. T6 operational acceptance remains OPEN until the genuine signed candidate install/activation/probe/restart-recovery and real model inference evidence is recorded.
