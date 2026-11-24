@@ -2,9 +2,13 @@
 
 The Backend composes a read-only `GET /api/v1/runtime-extensions/discovery` route. It runs the existing local `SystemProfiler`, resolves the exact platform target only where the platform detector has explicit evidence, maps measured facts through `build_host_capability_inventory()`, queries the app-owned `RuntimeSourceConnectorRegistry`, and evaluates descriptor target/dependency/requirement plans with `compile_runtime_install_plan()`.
 
-The authenticated route runs blocking profiling/connector work in a worker thread. Its response separates compatibility from trust and installability: discovered records remain `unverified`, `installable=false`, and installation authorization is always false. The app exposes a pre-startup registration hook for trusted-core source connectors. The default registry is empty until concrete official connectors are registered.
+The authenticated route runs blocking profiling/connector work in a worker thread. Its response separates compatibility from trust and installability: discovered records remain `unverified`, `installable=false`, and installation authorization is always false. The app exposes a pre-startup registration hook for trusted-core source connectors.
 
-Developer-reported focused validation: Ruff clean, 30/30 Discovery/Resolution/API tests, and targeted compileall completed without diagnostics. This validates only the focused Backend source slice. It does not implement official source connectors, descriptor signature verification, signed catalog admission, UMRMP Manifest v2 conversion or installation.
+The default registry now includes `OfficialLlamaCppRuntimeExtensionConnector`, pinned to the single `ggml-org/llama.cpp` entry in `runtime_source_catalog.json`. It fetches only the latest stable release from the exact GitHub API URL, disables ambient proxies and redirects, bounds the response, rejects duplicate JSON keys, validates the release identity and asset host/path, and emits Descriptor v1 records only for archive assets carrying a valid SHA-256 value reported by the upstream API. Target matching remains conservative: accelerator assets are not re-labelled as CPU assets. A missing upstream digest means the asset is omitted rather than assigned a synthetic digest.
+
+The emitted digest is still an upstream assertion, not locally verified artifact integrity or a publisher signature. Connector output remains `unverified`, read-only and non-installable. The catalog still contains only the one llama.cpp source; Ollama, whisper.cpp, OpenVINO, MLX-LM and other sources are not included in this connector batch.
+
+The preceding Host Collector → Discovery → Resolver slice passed developer-reported focused validation (Ruff, 30/30 tests, compileall). The new official connector source and tests are committed but local validation is pending. This batch does not implement descriptor signature/publisher verification, signed catalog admission, UMRMP Manifest v2 conversion or installation.
 
 ---
 
