@@ -6597,7 +6597,7 @@ Fresh local AX evidence:
 ).hasMatch(revision))) ||
         (artifactId != null &&
             (artifactId.trim().isEmpty || artifactId.length > 512 ||
-                artifactId.startsWith('/') || artifactId.contains('\\\\') ||
+                artifactId.startsWith('/') || artifactId.contains('\\') ||
                 artifactId.split('/').any((part) => part.isEmpty || part == '.' || part == '..'))) ||
         (task != null &&
             (task.trim().isEmpty || task.length > 128 ||
