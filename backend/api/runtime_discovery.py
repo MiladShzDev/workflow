@@ -23,7 +23,7 @@ router = APIRouter(
 async def search_runtime_engines(
     q: str = Query(default="", max_length=100),
     model_id: str = Query(min_length=1, max_length=512),
-    source_kind: str | None = Query(default=None, max_length=32),
+    source_kind: str = Query(min_length=1, max_length=32),
     revision: str | None = Query(default=None, max_length=64),
     artifact_id: str | None = Query(default=None, max_length=512),
     task: str | None = Query(default=None, max_length=128),
@@ -32,7 +32,7 @@ async def search_runtime_engines(
     """Search Runtime sources for one exact, current source-aware model identity."""
     if model_id.strip() != model_id or not re.fullmatch(r"[^\x00-\x1f]{1,512}", model_id):
         raise HTTPException(status_code=422, detail={"code": "MODEL_ID_INVALID"})
-    if source_kind is not None and source_kind not in {"hugging_face", "ollama", "local_file"}:
+    if source_kind not in {"hugging_face", "ollama", "local_file"}:
         raise HTTPException(status_code=422, detail={"code": "MODEL_SOURCE_KIND_INVALID"})
     if revision is not None and (
         revision.strip() != revision or not re.fullmatch(r"[A-Za-z0-9:_-]{1,64}", revision)
@@ -72,7 +72,7 @@ async def search_runtime_engines(
                 source = item.get("source")
                 if not isinstance(source, dict):
                     continue
-                if source_kind is not None and source.get("kind") != source_kind:
+                if source.get("kind") != source_kind:
                     continue
                 if source.get("model_id") != model_id:
                     continue
