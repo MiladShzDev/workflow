@@ -108,3 +108,22 @@ Release-owned Extension trust is loaded from the signed macOS app-bundle resourc
 The authenticated `/api/v1/runtime-extensions/consent` API and Desktop Signed Runtime Extensions panel now support bounded ZIP package review, signature/digest verification, explicit capability selection, approve/decline, effective-grant listing, per-capability revocation and durable package-scoped consent. The package review session is server-owned, one-use and short-lived; decision requests contain only the review ID, selected capability IDs and explicit identity acknowledgement. The current build grants only `inference.custom_protocol`; metadata-read and installer-plan capabilities remain non-grantable because their host APIs are not implemented. Consent does not install, bind, activate or execute the Extension.
 
 See `docs/protocols/RUNTIME_EXTENSION_CONSENT_CONTRACT.md` for the package, trust-config, API, limits and validation contract. Batch 4 descriptor/Manifest v2 mapping and managed lifecycle remain separate.
+
+## Signed Runtime Descriptor v1 admission
+
+Descriptor trust uses the release-owned Runtime Extension trust domain and detached Ed25519 signatures. The signed input is the exact UTF-8 byte sequence of the complete Descriptor v1 JSON document; implementations must not parse and re-serialize before verification. The detached envelope is bounded to 16 KiB and has exactly `algorithm`, `key_id` and `signature`; algorithm is `Ed25519`, key IDs are release-trusted, and signatures use canonical unpadded base64url encoding of a 64-byte Ed25519 signature.
+
+The verifier first applies the existing strict Descriptor v1 parser (512 KiB maximum, duplicate-key rejection and schema validation), then checks descriptor-ID revocation and the exact signing-key-to-`publisher_id` binding from release configuration, and finally verifies the signature over the original bytes. Successful admission returns the parsed immutable descriptor, signing-key ID and SHA-256 fingerprint of the signed descriptor bytes. Structural parsing alone never returns a verified object.
+
+The existing `runtime-extension-trust-config.json` schema accepts two optional fields:
+- `descriptor_publisher_by_key_id`: a non-empty map is required before descriptor verification can be enabled; every key must be active in the same release trust store and every value is the exact publisher ID allowed for Descriptor v1.
+- `revoked_descriptor_ids`: unique descriptor IDs denied even when their signature is otherwise valid.
+
+These descriptor bindings are independent of the Extension package publisher map and Extension-ID revocation list. Missing descriptor bindings leave descriptor admission unprovisioned. The checked-in Release trust resource remains `{}`; no publisher key or identity is fabricated. Consequently the official llama.cpp GitHub connector still emits `unverified` discovery records: GitHub's API-reported artifact digest is not a descriptor signature, and no upstream descriptor signature is currently supplied by that connector. This implementation adds the cryptographic admission primitive and release-policy composition, not a claim that live upstream discovery is now verified.
+
+Validation from `backend/` (developer-local; pending):
+```bash
+ruff check agent/inference/runtime_extension_descriptor_trust.py agent/inference/runtime_extension_release.py main.py tests/test_runtime_extension_descriptor_trust.py tests/test_runtime_extension_release.py
+python -m unittest tests.test_runtime_extension_descriptor_trust tests.test_runtime_extension_release tests.test_runtime_extension_contract tests.test_runtime_extension_official_sources
+python -m compileall -q agent/inference/runtime_extension_descriptor_trust.py agent/inference/runtime_extension_release.py main.py tests/test_runtime_extension_descriptor_trust.py tests/test_runtime_extension_release.py
+```
