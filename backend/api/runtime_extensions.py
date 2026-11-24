@@ -6,7 +6,7 @@ import threading
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
@@ -161,9 +161,9 @@ async def _read_bounded_body(request: Request) -> bytes:
 @router.get("/discovery")
 async def discover_runtime_extensions(
     request: Request,
-    q: str = Query(default="", max_length=128),
-    source_kind: list[str] | None = Query(default=None, max_length=32),
-    limit_per_source: int = Query(default=20, ge=1, le=50),
+    q: Annotated[str, Query(max_length=128)] = "",
+    source_kind: Annotated[list[str] | None, Query(max_length=32)] = None,
+    limit_per_source: Annotated[int, Query(ge=1, le=50)] = 20,
 ):
     """Discover descriptors and resolve requirements against measured local host facts."""
     service = getattr(request.app.state, "runtime_extension_discovery_service", None)
