@@ -1,3 +1,11 @@
+## 2026-11-24 — T2 source-aware model handoff validation PASS
+
+Developer-local validation on `cb3f35e0384deabe881092f539fd168e27b3eb2d`: Desktop formatting passed; `native_inference_service_test.dart` passed **109/109**; targeted analyzer reported **83 info-level findings and zero errors/warnings**; Backend Ruff passed; focused Runtime Discovery + Model Inventory tests passed **30/30**; targeted compileall and both `git diff --check` invocations completed without diagnostics.
+
+**Status:** T2 — Downloaded Models → Runtime Discovery source-aware handoff is accepted for the scoped Hugging Face/Ollama/Local File entry flow. T3 — Compatibility-backed Runtime Recommendation is the next task. This does not establish compatibility, installability, trust, installation, activation, readiness or end-to-end inference. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`.
+
+---
+
 ## 2026-11-24 — T2 Desktop validation findings and targeted fixes (VALIDATION STILL OPEN)
 
 Developer-reported local results on the pre-follow-up Desktop revision:
