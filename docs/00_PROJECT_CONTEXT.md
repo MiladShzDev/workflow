@@ -1,3 +1,24 @@
+## 2026-11-24 — PRIORITY BATCH REGISTERED: Local AI Setup — Model-to-Runtime Integration Audit & Completion
+
+**Priority:** Current Local AI Setup integration priority. Track: [GitHub issue #339](https://github.com/MiladShzDev/workflow/issues/339).
+
+**Execution order (do not reorder without an evidence-based dependency reason):**
+1. **T1 — Unified Model Inventory Contract:** audit and define one source-aware inventory contract for Hugging Face and Ollama; include stable model/source identity, revision, format, architecture, task, artifact references and inspection/validation state. Include models present only in the Ollama daemon. Unknown metadata remains unknown.
+2. **T2 — Install engine entry flow:** preserve model ID, source kind and task from Downloaded Models into Runtime Discovery for both providers; handle stale model references, unavailable Ollama daemon and incomplete metadata.
+3. **T3 — Compatibility-backed Runtime Recommendation:** derive recommendations from inspected model requirements and measured host capabilities; expose compatible, incompatible, unknown and requirements-incomplete outcomes.
+4. **T4 — Unified Discovery:** converge Legacy Runtime Discovery and Runtime Extension Discovery into one Desktop-consumable flow without erasing provenance, trust or installability distinctions.
+5. **T5 — Real installable Candidate binding:** map discovery results only to exact, trust-verified candidates with immutable artifacts, target and dependency closure; use signed Manifest v2, explicit consent and UMRP for installation.
+6. **T6 — Managed Runtime → Native Adapter → Inference:** connect install, Registry publication, activation, health/readiness and the matching native inference adapter; keep Installed, Active and Ready distinct.
+7. **T7 — End-to-End acceptance:** validate Hugging Face and Ollama from model acquisition/discovery through real inference, including preinstalled Runtime, incompatible Runtime, untrusted candidate and install/activation/readiness failure cases.
+
+**Acceptance:** both model sources must reach actual inference through the managed lifecycle; search visibility or Homebrew system installation alone is not acceptance. Discovery, trust, compatibility, installability, installation, activation and readiness remain separate states. No fabricated signing keys, signatures, manifests or artifact digests.
+
+**Execution discipline:** repository/context and contract audit precedes implementation; each task receives focused regression tests; final acceptance requires local validation evidence. After validated milestones, sync domain docs, validation log, changelog, project context and this root index. Do not expand Connector/Adapter catalog work unless the integration audit proves it necessary.
+
+**Current status:** registered and prioritized; implementation not started; no validation claimed.
+
+---
+
 ## 2026-11-24 — Host Collector / Runtime Extension Discovery integration (LOCAL VALIDATION PENDING)
 
 Source now composes the existing SystemProfiler with HostCapabilityInventory mapping and the Descriptor requirement/dependency resolver through authenticated `GET /api/v1/runtime-extensions/discovery`. The app owns an explicit source connector registry and pre-startup registration hook. Results remain unverified and non-installable; no source connectors are registered by default. Focused Backend Ruff/tests/compileall are pending. Official source connectors, descriptor publisher signature trust, Manifest v2 installation mapping, real Release trust inputs and full Desktop/inference E2E remain open.
