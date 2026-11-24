@@ -2576,11 +2576,11 @@ This closes the focused local lint/unit/compile validation gate for the Descript
 **Developer-local validation required from `backend/`:**
 
 ```bash
-ruff check agent/inference/runtime_extension_umrmp_bridge.py agent/inference/runtime_extension_official_sources.py agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py agent/inference/runtime_consent_provider.py api/runtime_consent.py tests/test_runtime_extension_umrmp_bridge.py tests/test_runtime_extension_resolution.py
+ruff check agent/inference/runtime_extension_umrmp_bridge.py agent/inference/runtime_extension_official_sources.py agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py agent/inference/runtime_consent_provider.py api/runtime_consent.py tests/test_runtime_extension_umrmp_bridge.py tests/test_runtime_extension_resolution.py tests/test_runtime_consent_api.py
 
 python -m unittest tests.test_runtime_extension_umrmp_bridge tests.test_runtime_extension_descriptor_trust tests.test_runtime_extension_official_sources tests.test_runtime_extension_discovery tests.test_runtime_extension_resolution tests.test_runtime_consent_provider tests.test_runtime_consent_api tests.test_runtime_catalog tests.test_runtime_manifest_contract tests.test_runtime_manifest_v2_installer tests.test_runtime_manifest_v2_update tests.test_runtime_v2_downloader tests.test_runtime_install_operations
 
-python -m compileall -q agent/inference/runtime_extension_umrmp_bridge.py agent/inference/runtime_extension_official_sources.py agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py agent/inference/runtime_consent_provider.py api/runtime_consent.py tests/test_runtime_extension_umrmp_bridge.py tests/test_runtime_extension_resolution.py
+python -m compileall -q agent/inference/runtime_extension_umrmp_bridge.py agent/inference/runtime_extension_official_sources.py agent/inference/runtime_extension_discovery.py agent/inference/runtime_extension_resolution.py agent/inference/runtime_consent_provider.py api/runtime_consent.py tests/test_runtime_extension_umrmp_bridge.py tests/test_runtime_extension_resolution.py tests/test_runtime_consent_api.py
 
 git diff --check
 ```
