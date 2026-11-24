@@ -1681,3 +1681,7 @@ The developer-local focused Backend validation on commit `a8475702a09b4baf7e3695
 - Hardened `bind_verified_extension` to reject inactive Runtime identities.
 - Package ZIP bytes are re-supplied per call and are not persisted by these APIs. The normal managed GGUF generation route is unchanged.
 - Developer-local validation confirmed: Ruff clean, 62 focused tests passed, compileall and `git diff --check` clean (2026-11-24). A real signed Extension inference smoke test and production Release trust are still outstanding.
+
+## 2026-11-24 — Unified Model Inventory T1 validation accepted
+
+The source-aware Hugging Face/Ollama model inventory contract and read-only aggregate inventory endpoint passed corrected-main developer-local validation: Ruff clean, 89 focused/regression tests passed, targeted compileall and `git diff --check` completed without diagnostics. The earlier Ruff import-order issue and test mock contract mismatch were corrected before this final run. T1 is accepted within its stated inventory scope; downstream compatibility, Desktop workflow, managed runtime lifecycle and real inference remain separate open work.
