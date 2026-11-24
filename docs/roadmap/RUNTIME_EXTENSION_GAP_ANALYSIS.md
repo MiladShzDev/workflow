@@ -10,13 +10,13 @@
 |---|---|---|---|
 | Runtime discovery | backend/agent/inference/runtime_discovery.py | GitHub official project list and Homebrew formula metadata are app-owned static collections | No remotely synchronized signed Runtime catalog or generic source registry |
 | Release metadata | RuntimeDiscoveryService.latest_release | Latest stable GitHub release metadata for exact repositories in a static allowlist; assets remain unassessed | No generic source-specific artifact resolver or host target assessment |
-| Installer | runtime_source_install.py | Exact four Homebrew formula IDs on macOS; system-managed install only | No generic installer adapter protocol, Linux/Windows source support or UMRMP registration |
-| Runtime catalog | runtime_source_catalog.json | Schema v1 with one static llama.cpp-cli source entry | Runtime identity/targets remain statically enumerated |
+| Installer | Existing UMRP v2 signed Manifest installer and candidate-consent flow | Managed install is fail-closed on signed trust, immutable artifacts, target, dependencies, probes and explicit consent | Native artifact acquisition/adapters and genuine signed Release inputs remain incomplete |
+| Runtime catalog | runtime_discovery_catalog.json + runtime_source_catalog.json | Nine official discovery identities are catalog-driven; separate signed install catalog remains llama.cpp-specific | Broader signed native artifact catalog and trust provisioning remain open |
 | Inference adapters | runtime_inference_adapters.py | In-process registry; only llama.cpp-cli / GGUF / text_generation implementation | No dynamically loaded adapter package or generic protocol adapters |
 | Dependency planning | runtime_manifest_v2_dependencies.py | Resolves exact required package closure already represented in a trusted Manifest v2 contract | Does not resolve OS/driver/Python/library/hardware requirements from descriptors |
 | Manifest trust | runtime_manifest_v2_loader.py, runtime_manifest_trust.py, runtime_manifest_signatures.py | Existing signed Manifest v2 trust boundary | Must remain canonical; descriptor trust is not yet connected |
 | Install lifecycle | runtime_manifest_v2_installer.py and UMRMP lifecycle modules | Existing managed download/install/Registry/activation/rollback path when real signed release inputs are configured | No descriptor-to-manifest candidate mapping; actual production inputs remain absent |
-| Desktop | desktop/lib/screens/native_inference_screen.dart, native_inference_service.dart | Discovery UI and exact Homebrew install action | No dynamic source/requirement/extension review surface |
+| Desktop | desktop/lib/screens/native_inference_screen.dart, native_inference_service.dart | Model-scoped Runtime Discovery and signed candidate review; package-manager install action removed | Native release detail presentation and signed candidate availability remain open |
 | Trust bootstrap | Debug external acquisition config + bundled Release config | Debug handoff exists; Release config remains empty unless provisioned | No production signing keys, signed descriptors/manifests, replay checkpoint or signed probe policy supplied |
 
 ## 2. Newly implemented Batch 1 slice
@@ -73,3 +73,7 @@ A small source slice now provides `build_host_capability_inventory(profile, abi=
 The source-registry gap is partially closed: `RuntimeSourceConnectorRegistry` now keys trusted-core connectors by `(source_kind, connector_id)`, permits multiple connectors for one source family, and enforces a shared per-source-kind result cap. The default app composition registers one connector for the pinned llama.cpp GitHub Releases catalog entry. It emits unverified Descriptor v1 records only when the release API reports a valid SHA-256 for a supported archive.
 
 The embedded catalog remains schema v1 with exactly one Runtime entry. This is not a remotely synchronized signed catalog. GitHub's reported digest is not local artifact verification or publisher signature. Additional source implementations, publisher-bound descriptor admission, signed catalog trust, Manifest v2 conversion and managed installation remain open. Focused local validation is pending.
+
+## 2026-11-24 — Native-only catalog integration follow-up
+
+ADR-118 supersedes the former Homebrew source-discovery/install slice. Official Runtime project discovery is now backed by the versioned nine-entry `backend/agent/inference/runtime_discovery_catalog.json`; public GitHub search remains an unverified discovery supplement. The Homebrew installer module, API route, Desktop client and UI action have been removed. This does not close native release asset target assessment, publisher trust, signed Manifest v2 provisioning, UMRP installability, adapter coverage, activation or inference.
