@@ -259,6 +259,34 @@ void main() {
     expect(find.textContaining('gemma3'), findsOneWidget);
   });
 
+  testWidgets('renders Extension discovery provenance without install authorization',
+      (tester) async {
+    await tester.pumpWidget(buildSubject(
+      discoveredRuntimes: [
+        {
+          'runtime_id': 'acme:engine',
+          'name': 'Acme Engine',
+          'vendor': 'Acme',
+          'source_url': 'https://github.com/acme/engine',
+          'source_verified': false,
+          'installable': false,
+          'discovery_origin': 'runtime_extension',
+          'trust_state': 'unverified',
+          'compatibility_state': 'compatible',
+          'plan': {'blocking_reasons': <String>[]},
+          'installability_reason_code':
+              'DESCRIPTOR_SIGNATURE_AND_UMRMP_CANDIDATE_REQUIRED',
+        },
+      ],
+    ));
+
+    expect(find.text('Unified Runtime results'), findsOneWidget);
+    expect(find.text('EXTENSION DISCOVERY · UNVERIFIED'), findsOneWidget);
+    expect(find.textContaining('Trust: unverified'), findsOneWidget);
+    expect(find.textContaining('signed UMRMP candidate binding'), findsOneWidget);
+    expect(find.text('Install unavailable'), findsOneWidget);
+  });
+
   testWidgets('does not enable install without a registered adapter',
       (tester) async {
     await tester.pumpWidget(buildSubject(
