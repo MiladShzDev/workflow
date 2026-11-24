@@ -2025,6 +2025,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeConsentCandidates = const [];
       _selectedNavigationIndex = 0;
     });
+    await _searchRuntimeEngines('');
     if (_runtimeHandoffTask != null) {
       await _checkRuntimeCompatibility();
     }
@@ -3212,11 +3213,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         modelId: _runtimeHandoffModelId,
         task: _runtimeHandoffTask,
         compatibility: _runtimeCompatibility,
+        discoveredRuntimes: _runtimeDiscoveryResults,
+        modelContext: _runtimeDiscoveryModelContext,
+        searchingDiscovery: _searchingRuntimeDiscovery,
         checkingCompatibility: _checkingRuntimeCompatibility,
         reviewingCandidates: _reviewingRuntimeCandidates,
         error: _runtimeConsentError,
         message: _runtimeConsentMessage,
         onCheckCompatibility: _checkRuntimeCompatibility,
+        onSearch: _searchRuntimeEngines,
         onInstall: _reviewRuntimeCandidates,
         onBrowseDownloadedModels: () => setState(() => _selectedNavigationIndex = 4),
       ),
