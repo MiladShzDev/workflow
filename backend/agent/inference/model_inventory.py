@@ -67,6 +67,7 @@ class ModelInventorySource:
     kind: str
     model_id: str
     revision: str | None
+    artifact_id: str | None
     trust_tier: str
 
 
@@ -98,6 +99,7 @@ class ModelInventoryItem:
                 "kind": self.source.kind,
                 "model_id": self.source.model_id,
                 "revision": self.source.revision,
+                "artifact_id": self.source.artifact_id,
                 "trust_tier": self.source.trust_tier,
             },
             "storage": {
@@ -152,17 +154,22 @@ def normalize_model_inventory_item(
         revision = revision.lower()
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}", model_id):
             raise ModelInventoryContractError("Hugging Face model identity must be an owner/repository ID")
+        artifact_id = _optional_text(source_record.get("artifact_id"), max_length=512)
         inventory_id = f"hugging_face:{model_id}@{revision}"
+        if artifact_id is not None:
+            inventory_id = f"{inventory_id}#{artifact_id}"
         storage_kind = "managed_model_store"
         artifact_path = _optional_text(record.get("path"), max_length=4096)
         artifact = ModelInventoryArtifact("managed_file" if artifact_path else "package_reference", artifact_path, None)
     elif raw_kind == "ollama":
         revision = None
+        artifact_id = None
         inventory_id = f"ollama:{model_id}"
         storage_kind = "ollama_daemon"
         artifact = ModelInventoryArtifact("ollama_daemon_model", None, model_id)
     else:
         revision = None
+        artifact_id = None
         inventory_id = f"local_file:{model_id}"
         storage_kind = "managed_model_store"
         artifact_path = _optional_text(record.get("path"), max_length=4096)
@@ -240,7 +247,13 @@ def normalize_model_inventory_item(
 
     return ModelInventoryItem(
         inventory_id=inventory_id,
-        source=ModelInventorySource(raw_kind, model_id, revision, trust_tier),
+        source=ModelInventorySource(
+            raw_kind,
+            model_id,
+            revision,
+            artifact_id if raw_kind == "hugging_face" else None,
+            trust_tier,
+        ),
         storage_kind=storage_kind,
         artifact=artifact,
         format=model_format,
