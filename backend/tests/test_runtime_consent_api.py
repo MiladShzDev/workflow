@@ -12,6 +12,7 @@ from agent.inference.runtime_consent_workflow import (
     RuntimeConsentIdentity,
     RuntimeConsentReview,
 )
+from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.runtime_install_operations import RuntimeInstallOperationManager
 from api.local_client_auth import require_local_desktop_client
 from api.runtime_consent import RuntimeConsentSessionManager, router
@@ -90,7 +91,11 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.client = TestClient(self.app)
         self.storage_patch = patch(
             "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
-            return_value=type("Storage", (), {"app_state_root": Path(self.temp.name)})(),
+            return_value=ManagedInferenceStorage(
+                app_state_root=Path(self.temp.name),
+                runtime_root=Path(self.temp.name) / "runtimes",
+                model_root=Path(self.temp.name) / "models",
+            ),
         )
         self.storage_patch.start()
         self.addCleanup(self.storage_patch.stop)
@@ -292,6 +297,8 @@ class RuntimeConsentApiTests(unittest.TestCase):
             "source_identity": exact_source,
             "recommendation_status": "compatible",
             "candidates": [{
+                "manifest_sequence": 3,
+                "manifest_sha256": "b" * 64,
                 "runtime_id": "runtime.test",
                 "version": "1.2.3",
                 "target": ["darwin", "arm64", "metal", "macos-arm64"],
