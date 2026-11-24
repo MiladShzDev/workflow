@@ -1806,3 +1806,8 @@ Local Flutter tests/analyzer and `git diff --check` are pending. No T4 validatio
 - Developer-local Backend validation on source HEAD `28982dbde`: Ruff **PASS**, focused Runtime Consent/provider/UMRMP bridge/native inference unittest suite **127/127 PASS**, and targeted `compileall` **PASS**.
 - The Backend validation slice is complete. Overall T5 remains open pending Desktop Flutter tests/analyzer, root `git diff --check`, and genuine signed Release candidate evidence; no real installation/activation/readiness is claimed.
 - Evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-24 — Repair duplicated T5 Desktop Native Inference service
+
+Restored `native_inference_service.dart` from the clean T4 service baseline and reapplied the T5 exact-source candidate-review method. Removed repeated/interleaved service content while preserving the T5 source selector validation and source-identity response checks. Static declaration inspection reports a single service class and no duplicate static method declarations. Commit: `ecff22273300576949a79b8ad6e0e88b2bcaeb25`. Local Dart format, Flutter tests, analyzer and root diff-check remain pending; no Desktop validation PASS is claimed.
