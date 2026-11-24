@@ -1636,3 +1636,8 @@ The existing SystemProfiler is connected to the HostCapabilityInventory mapper a
 
 The latest developer run passed the focused Discovery/Resolution/API tests (30/30) and targeted compileall emitted no diagnostics. Ruff reported one remaining I001 in the Discovery module. The standard-library import order is corrected in commit `ba3731d9b847d1740ee5697afa64a4fa3a386ec3`. Re-run focused Ruff, unittest and compileall on this HEAD before marking validation PASS.
 
+
+
+## 2026-11-24 — Host Collector / Runtime Extension Discovery focused validation PASS
+
+Developer-reported local validation on corrected `main`: targeted Ruff passed (`All checks passed!`), focused Discovery/Resolution/API unittest suites passed **30/30**, and targeted `compileall -q` completed without diagnostics. This closes only the focused Backend lint/unit/compile gate for Host Collector → Discovery → Requirement Resolver integration. Official production connectors, publisher-bound descriptor signatures, signed Manifest v2 conversion and installer execution, live inference dispatch, managed engine adapters, Desktop E2E and real Release trust provisioning remain open. See `docs/history/VALIDATION_LOG.md`.
