@@ -3039,3 +3039,15 @@ Developer-local run after pulling `185465eb2`:
 - Pulled `28982dbde` with `git pull --ff-only origin main`.
 - Re-ran `ruff check api/runtime_consent.py tests/test_runtime_consent_api.py`: **PASS — All checks passed**.
 - The 127-test unittest run and `compileall` evidence above were produced immediately before the import-order-only correction. To keep acceptance evidence tied to the latest HEAD, rerun those two commands against `28982dbde` before closing T5.
+
+## 2026-11-24 — T5 Backend focused local validation PASS
+
+**Validated source HEAD:** `28982dbde` (developer pulled this commit before the final run).
+
+**Developer-reported local macOS evidence from `backend/`:**
+
+- `ruff check api/runtime_consent.py tests/test_runtime_consent_api.py`: **PASS — All checks passed** (reported immediately before this final unittest/compileall run, on the same source HEAD).
+- `python -m unittest tests.test_runtime_consent_api tests.test_runtime_consent_provider tests.test_runtime_extension_umrmp_bridge tests.test_native_inference_api`: **PASS — 127 tests**.
+- `python -m compileall -q api/runtime_consent.py tests/test_runtime_consent_api.py`: completed without diagnostics (**PASS**).
+
+**Backend T5 validation slice: PASS.** This evidence covers only the named Backend lint, unit-test and compile scope. Overall T5 remains **OPEN / NOT ACCEPTED**: Desktop Flutter tests/analyzer and root `git diff --check` are still pending, and genuine signed Release candidate evidence is not available in the current fail-closed acquisition/trust configuration. This validation does not establish a real runtime installation, activation or readiness.
