@@ -295,6 +295,38 @@ class NativeInferenceStatusTests(unittest.TestCase):
         self.assertEqual(response.json()["recommendation_status"], "unknown")
         self.assertEqual(response.json()["reason_code"], "NO_RUNTIME_CANDIDATES")
 
+    def test_unavailable_ollama_provider_returns_unknown_not_stale_model(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        provider = SimpleNamespace(inspect_model_compatibility=AsyncMock())
+        app.state.runtime_consent_candidate_provider = provider
+        with patch(
+            "api.native_inference.list_unified_model_inventory",
+            new_callable=AsyncMock,
+            return_value={
+                "models": [],
+                "providers": {
+                    "ollama": {
+                        "status": "unavailable",
+                        "storage_kind": "ollama_daemon",
+                        "reason_code": "OLLAMA_DISCOVERY_UNAVAILABLE",
+                    },
+                },
+            },
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/models/runtime-compatibility",
+                json={
+                    "model_id": "qwen2.5:7b",
+                    "source_kind": "ollama",
+                },
+            )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["recommendation_status"], "unknown")
+        self.assertEqual(response.json()["reason_code"], "OLLAMA_DISCOVERY_UNAVAILABLE")
+        provider.inspect_model_compatibility.assert_not_awaited()
+
     def test_ollama_source_returns_unknown_without_claiming_managed_runtime_compatibility(self):
         app = FastAPI()
         app.include_router(router)
