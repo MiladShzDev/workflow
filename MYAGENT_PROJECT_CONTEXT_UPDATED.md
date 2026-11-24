@@ -1,3 +1,13 @@
+## 2026-11-24 — Runtime Extension host-inventory mapping foundation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a pure mapping boundary from measured `SystemProfile` values into `HostCapabilityInventory`. It normalizes OS/architecture aliases and reports measured RAM, storage and GPU memory in bytes/GiB while requiring explicit ABI and accelerator/backend inputs. It deliberately does not infer hardware capabilities or claim to be a live host collector. Regression tests cover measured-value mapping and unsupported architecture rejection.
+
+Source commits: `f1a29a75d3325d0fff950906f9fa919947424039`, `a073f457ada1b8a0ba137f9f4c6cc5ec1714e877`, `7988caa4f60607482f193aac197bf3ebb57d5766`.
+
+Local Ruff, focused unittest and compileall are pending. Exact commands are in `docs/history/VALIDATION_LOG.md`. The live host collector/API wiring, trusted descriptor catalog, executable install-plan mapping and signed Manifest v2 integration remain open.
+
+---
+
 ## 2026-11-24 — Runtime Extension focused Backend validation PASS
 
 Developer-local validation of source commit `fe39ca8a4e07ff4be13e699eb82b47a45e46d932` is confirmed: targeted Ruff clean, focused Backend unittest suite **57/57 PASS**, and targeted `compileall` completed without diagnostics. This is focused validation, not full Backend/Desktop or signed Extension end-to-end acceptance. Detailed commands and scope are recorded in `docs/history/VALIDATION_LOG.md`; project status is synchronized in `docs/00_PROJECT_CONTEXT.md`.
