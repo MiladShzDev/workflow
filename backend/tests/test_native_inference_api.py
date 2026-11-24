@@ -242,6 +242,59 @@ class NativeInferenceStatusTests(unittest.TestCase):
         )
         provider.inspect_model_compatibility.assert_not_awaited()
 
+    def test_empty_signed_runtime_profile_set_is_unknown_not_incompatible(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        provider = SimpleNamespace(
+            inspect_model_compatibility=AsyncMock(return_value={
+                "model": {
+                    "format": "gguf",
+                    "architecture": "llama",
+                    "task": "text_generation",
+                    "reason_code": "MODEL_REQUIREMENTS_RESOLVED",
+                    "requirements_complete": True,
+                },
+                "compatibility": "no_compatible_runtime",
+                "reason_code": "NO_RUNTIME_CANDIDATES",
+                "candidates": [],
+                "installable": False,
+            })
+        )
+        app.state.runtime_consent_candidate_provider = provider
+        with patch(
+            "api.native_inference.list_unified_model_inventory",
+            new_callable=AsyncMock,
+            return_value={"models": [{
+                "source": {
+                    "kind": "hugging_face",
+                    "model_id": "org/model",
+                    "revision": "f" * 40,
+                    "artifact_id": "model.gguf",
+                },
+                "storage": {
+                    "artifact": {"path": "/private/model.gguf"},
+                },
+                "model": {
+                    "format": "gguf",
+                    "task": "text_generation",
+                },
+            }]},
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/models/runtime-compatibility",
+                json={
+                    "model_id": "org/model",
+                    "source_kind": "hugging_face",
+                    "revision": "f" * 40,
+                    "artifact_id": "model.gguf",
+                    "task": "text_generation",
+                },
+            )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["recommendation_status"], "unknown")
+        self.assertEqual(response.json()["reason_code"], "NO_RUNTIME_CANDIDATES")
+
     def test_ollama_source_returns_unknown_without_claiming_managed_runtime_compatibility(self):
         app = FastAPI()
         app.include_router(router)
