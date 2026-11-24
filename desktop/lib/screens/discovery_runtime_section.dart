@@ -481,7 +481,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
             ),
           if (widget.discoveredRuntimes.isNotEmpty) ...[
             const Text(
-              'Upstream Runtime results',
+              'Unified Runtime results',
               style: TextStyle(color: MyAgentTokens.textPrimary, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
@@ -501,11 +501,11 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                           ),
                         ),
                         Text(
-                          runtime['source_verified'] == true ? 'OFFICIAL SOURCE' : 'UNVERIFIED SOURCE',
+                          runtime['discovery_origin'] == 'runtime_extension'\n                              ? 'EXTENSION DISCOVERY · UNVERIFIED'\n                              : runtime['source_verified'] == true\n                                  ? 'OFFICIAL SOURCE'\n                                  : 'UNVERIFIED SOURCE',
                           style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 9, fontWeight: FontWeight.w900),
                         ),
                       ]),
-                      Text(runtime['vendor']?.toString() ?? 'Unknown publisher', style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),
+                      Text(runtime['vendor']?.toString() ?? 'Unknown publisher', style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),\n                      if (runtime['discovery_origin'] == 'runtime_extension') ...[\n                        Text(\n                          'Trust: ' + (runtime['trust_state']?.toString() ?? 'unknown') +\n                              ' · Host compatibility: ' +\n                              (runtime['compatibility_state']?.toString() ?? 'unknown'),\n                          style: const TextStyle(color: MyAgentTokens.warning, fontSize: 10),\n                        ),\n                        if (runtime['plan'] is Map)\n                          Text(\n                            'Plan: ' +\n                                ((runtime['plan'] as Map)['blocking_reasons'] is List\n                                    ? ((runtime['plan'] as Map)['blocking_reasons'] as List).join(' · ')\n                                    : 'No blocking reason reported'),\n                            style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10),\n                          ),\n                      ],
                       if (runtime['version'] is String)
                         Text('Version: ' + runtime['version'].toString(), style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
                       if (runtime['formats'] is List && (runtime['formats'] as List).isNotEmpty)
@@ -519,7 +519,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                       Text(
                         runtime['installable'] == true
                             ? 'Official Homebrew formula. Installation uses the local Homebrew package manager; it remains system-managed and is not yet an active MYAGENT inference runtime.'
-                            : 'Discovery only. ' + (runtime['installability_reason_code']?.toString() ?? 'No source-specific installer is available for this host.'),
+                            : runtime['discovery_origin'] == 'runtime_extension'\n                                ? 'Extension descriptor discovery only. Publisher trust and signed UMRMP candidate binding are separate; this record cannot authorize installation.'\n                                : 'Discovery only. ' + (runtime['installability_reason_code']?.toString() ?? 'No source-specific installer is available for this host.'),
                         style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 10),
                       ),
                       Align(
@@ -549,7 +549,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                'No upstream Runtime results loaded. Search to discover available projects.',
+                'No Runtime discovery results loaded. Search to query the configured discovery sources.',
                 style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
               ),
             ),
