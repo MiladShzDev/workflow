@@ -343,6 +343,15 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
             active=False,
         )
         self.runtime_registry.register(inactive)
+        self._grant()
+        with self.assertRaisesRegex(RuntimeExtensionStateError, "extension_runtime_not_active"):
+            self._dispatcher().bind_verified_extension(
+                self.extension,
+                runtime_id="inactive.runtime",
+                runtime_version="1.0.0",
+                target=self.target,
+                protocol_id="extension",
+            )
         with self.assertRaisesRegex(RuntimeExtensionStateError, "extension_runtime_not_active"):
             await self._dispatcher().dispatch(
                 runtime_id="inactive.runtime",
