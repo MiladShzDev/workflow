@@ -1737,3 +1737,12 @@ The source-aware Hugging Face/Ollama model inventory contract and read-only aggr
 ## 2026-11-24 — T2 Ollama SHA-256 revision length correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 The developer-reported Backend run passed Ruff and compileall but failed one of 30 tests: the Ollama-only Runtime Discovery request returned HTTP 422. The source contract permits `sha256:` plus 64 hexadecimal characters (71 total), while the T2 API query and Desktop validator capped revision at 64. Both bounds now accept the complete provider digest; no digest verification or trust promotion is implied. Backend and Desktop local revalidation is pending.
+
+## 2026-11-24 — T3 Compatibility-backed Recommendation validated
+
+- Completed source-aware compatibility recommendation integration across Backend and Desktop, preserving source kind, canonical model identity, revision, artifact ID and task.
+- Corrected the Desktop Runtime Discovery request to use the existing runtime handoff revision/artifact identity fields.
+- Updated widget-test expectations for the reason code rendered in both the status label and explanatory text.
+- Developer-local validation on `4b48e617d312dc0803a6fcd2d0a5655491b9a485`: Backend Ruff PASS, 152 focused/regression Backend tests PASS, targeted compileall clean; Desktop focused widget/service tests PASS (119), targeted analyzer has no errors (82 info-level lints remain), and `git diff --check` PASS.
+- T3 is accepted only within this focused compatibility-recommendation scope. Full application/E2E validation, actual runtime installation/activation/readiness and live inference remain separate work.
+
