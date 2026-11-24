@@ -7,9 +7,9 @@ from agent.inference.runtime_extension_contract import (
     parse_runtime_extension_descriptor,
 )
 from agent.inference.runtime_extension_resolution import (
+    build_host_capability_inventory,
     HostCapability,
     HostCapabilityInventory,
-    build_host_capability_inventory,
     RuntimePlanError,
     RuntimeSourceConnectorRegistry,
     RuntimeSourceRegistryError,
@@ -71,7 +71,9 @@ class RuntimeExtensionResolutionTests(unittest.TestCase):
         self.assertEqual(inventory.accelerator, "metal")
         values = {(item.kind, item.name): item.value for item in inventory.capabilities}
         self.assertEqual(values[("memory", "total_bytes")], 16 * 1024**3)
+        self.assertEqual(values[("memory", "ram_gib")], 16.0)
         self.assertEqual(values[("storage", "available_bytes")], 100 * 1024**3)
+        self.assertEqual(values[("storage", "available_storage_gib")], 100.0)
         self.assertEqual(values[("gpu", "device_name")], "Apple M-series")
 
     def test_host_inventory_rejects_unsupported_architecture(self):
