@@ -38,7 +38,7 @@ class Connector:
         self.values = values
 
     def discover(self, query, limit):
-        return self.values[:limit]
+        return self.values
 
 
 class RuntimeExtensionResolutionTests(unittest.TestCase):
