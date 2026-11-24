@@ -144,6 +144,63 @@ class RequirementResult:
     reason_code: str
 
 
+def build_host_capability_inventory(
+    profile: object,
+    *,
+    abi: str | None,
+    accelerator: str | None,
+) -> HostCapabilityInventory:
+    """Translate measured SystemProfile facts into the Extension resolver contract.
+
+    The caller must supply ABI and accelerator/backend only from an explicit
+    platform detector. This function never infers Metal/CUDA or ABI from OS name.
+    Unknown measurements are omitted so required descriptor constraints fail closed.
+    """
+    operating_system = getattr(profile, "os_name", None)
+    architecture = getattr(profile, "architecture", None)
+    if not isinstance(operating_system, str) or not isinstance(architecture, str):
+        raise RuntimePlanError("host_system_profile_invalid")
+    os_aliases = {"macos": "darwin", "win32": "windows"}
+    architecture_aliases = {"amd64": "x86_64", "aarch64": "arm64"}
+    operating_system = os_aliases.get(operating_system.strip().lower(), operating_system.strip().lower())
+    architecture = architecture_aliases.get(architecture.strip().lower(), architecture.strip().lower())
+    if not re.fullmatch(r"[a-z][a-z0-9._-]{0,31}", operating_system):
+        raise RuntimePlanError("host_operating_system_invalid")
+    if architecture not in {"x86_64", "arm64"}:
+        raise RuntimePlanError("host_architecture_unsupported")
+    if abi is not None and (
+        not isinstance(abi, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._+-]{0,63}", abi)
+    ):
+        raise RuntimePlanError("host_abi_invalid")
+    if accelerator is not None and (
+        not isinstance(accelerator, str)
+        or not re.fullmatch(r"[a-z][a-z0-9._-]{0,31}", accelerator)
+    ):
+        raise RuntimePlanError("host_accelerator_invalid")
+
+    capabilities: list[HostCapability] = []
+    measurements = (
+        ("memory", "total_bytes", getattr(profile, "total_ram_bytes", None)),
+        ("memory", "available_bytes", getattr(profile, "available_ram_bytes", None)),
+        ("storage", "available_bytes", getattr(profile, "available_storage_bytes", None)),
+        ("gpu", "memory_bytes", getattr(profile, "accelerator_memory_bytes", None)),
+        ("gpu", "available_memory_bytes", getattr(profile, "available_device_memory_bytes", None)),
+    )
+    for kind, name, value in measurements:
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            capabilities.append(HostCapability(kind, name, value))
+    accelerator_name = getattr(profile, "accelerator", None)
+    if isinstance(accelerator_name, str) and accelerator_name.strip():
+        capabilities.append(HostCapability("gpu", "device_name", " ".join(accelerator_name.split())[:160]))
+    return HostCapabilityInventory(
+        operating_system=operating_system,
+        architecture=architecture,
+        abi=abi,
+        accelerator=accelerator,
+        capabilities=tuple(capabilities),
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class PlannedRuntime:
     descriptor: RuntimeExtensionDescriptor
