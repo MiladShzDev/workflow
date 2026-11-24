@@ -157,6 +157,53 @@ class NativeInferenceStatusTests(unittest.TestCase):
             task="text_generation",
         )
 
+    def test_source_aware_model_compatibility_reports_incomplete_task_without_guessing(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        provider = SimpleNamespace(inspect_model_compatibility=AsyncMock())
+        app.state.runtime_consent_candidate_provider = provider
+        with patch(
+            "api.native_inference.list_unified_model_inventory",
+            new_callable=AsyncMock,
+            return_value={"models": [{
+                "source": {
+                    "kind": "hugging_face",
+                    "model_id": "org/model",
+                    "revision": "e" * 40,
+                    "artifact_id": "model.gguf",
+                },
+                "storage": {
+                    "kind": "managed_model_store",
+                    "artifact": {
+                        "kind": "managed_file",
+                        "path": "/private/managed/models/model.gguf",
+                    },
+                },
+                "model": {
+                    "format": "gguf",
+                    "architecture": "llama",
+                    "task": None,
+                },
+                "metadata": {"model": {}},
+            }]},
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/models/runtime-compatibility",
+                json={
+                    "model_id": "org/model",
+                    "source_kind": "hugging_face",
+                    "revision": "e" * 40,
+                    "artifact_id": "model.gguf",
+                },
+            )
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(body["recommendation_status"], "requirements_incomplete")
+        self.assertEqual(body["reason_code"], "MODEL_TASK_METADATA_UNAVAILABLE")
+        self.assertFalse(body["installable"])
+        provider.inspect_model_compatibility.assert_not_awaited()
+
     def test_source_aware_model_compatibility_rejects_stale_revision(self):
         app = FastAPI()
         app.include_router(router)
