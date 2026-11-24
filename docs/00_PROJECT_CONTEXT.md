@@ -7334,3 +7334,10 @@ T1 of the Local AI Setup model-to-runtime integration sequence is accepted for t
 Runtime Discovery now resolves selected models through the canonical source-aware inventory rather than the legacy managed-GGUF-only list. Desktop carries source kind, canonical model ID, revision, artifact ID and task from Downloaded Models; Ollama inventory refresh is included. Backend distinguishes stale/ambiguous references, task mismatch and Ollama daemon unavailability. Unknown metadata remains unknown and read-only discovery remains separate from compatibility and install authorization.
 
 Developer-local Backend and Desktop validation is pending. Exact commands are in `docs/history/VALIDATION_LOG.md`. T2 is not validation-accepted; T3 remains next.
+
+## 2026-11-24 — T3 Compatibility-backed Recommendation accepted
+
+T3 is locally validated within its focused scope on `main` source HEAD `4b48e617d312dc0803a6fcd2d0a5655491b9a485`. Developer-reported Backend validation: Ruff clean, 152 focused/regression tests passed, targeted compileall clean. Desktop validation: 119 focused widget/service tests passed, targeted analyzer reported no errors (82 info-level lints remain), and `git diff --check` was clean. The Desktop source identity references and duplicated-reason widget assertions were corrected before the passing run. See `docs/history/VALIDATION_LOG.md` and `docs/desktop/DESKTOP_TESTING.md` for commands and evidence.
+
+This acceptance is limited to compatibility recommendation and its named Backend/Desktop test scope. It does not establish full-suite/E2E behavior, runtime installation, activation, readiness, or live inference. T4 remains the next separate milestone and has not been started.
+
