@@ -15,6 +15,7 @@ from scripts.runtime_batch06_debug_acceptance import (
     RuntimeBatch06DebugAcceptanceError,
     exercise_debug_activation_and_rollback,
     load_debug_acquisition_config,
+    load_debug_acquisition_config_text,
     provision_debug_replay_checkpoint,
     verify_fresh_process_recovery,
 )
@@ -105,6 +106,31 @@ class RuntimeBatch06DebugAcceptanceTests(unittest.TestCase):
             config.trust_store.trust_domain,
             "myagent-debug-local-acceptance",
         )
+
+    def test_debug_config_text_handoff_requires_external_bundle_resource(self):
+        bundle = self.root / "desktop.app"
+        bundle.mkdir()
+        raw = load_debug_acquisition_config_text(
+            self.config_path,
+            outside_bundle=bundle,
+        )
+        self.assertEqual(
+            json.loads(raw)["trust_store"]["trust_domain"],
+            "myagent-debug-local-acceptance",
+        )
+
+        bundled_config = bundle / "runtime-acquisition-config.json"
+        bundled_config.write_text(
+            self.config_path.read_text(encoding="utf-8"), encoding="utf-8"
+        )
+        with self.assertRaisesRegex(
+            RuntimeBatch06DebugAcceptanceError,
+            "runtime_debug_config_must_be_outside_app_bundle",
+        ):
+            load_debug_acquisition_config_text(
+                bundled_config,
+                outside_bundle=bundle,
+            )
 
     def test_rejects_non_debug_trust_domain(self):
         self._write_config("production-runtime-domain")
