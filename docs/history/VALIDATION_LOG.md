@@ -3203,3 +3203,20 @@ Developer-reported local macOS validation after `git pull --ff-only origin main`
 Combined with the developer-reported T6 Backend focused validation already recorded above (132 pytest tests + 42 subtests passed, Ruff clean, compileall and diff-check without diagnostics), **the focused T6 Backend and Desktop validation slices are PASS**.
 
 **Evidence boundary:** this is focused local validation only. T6 remains **OPEN / NOT OPERATIONALLY ACCEPTED** until a genuine signed Development Candidate and provisioned replay checkpoint are available and the actual UMRP install, activation, signed probes, Backend restart/startup recovery, real model artifact execution through the managed adapter, and non-mocked inference output are demonstrated. No bundled-runtime/Ollama fallback is implied.
+
+## 2026-11-24 — Runtime Discovery source-origin badge UI (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Scope: `desktop/lib/screens/discovery_runtime_section.dart` and `desktop/test/discovery_runtime_section_test.dart`.
+
+- Exact app-allowlisted upstream project identities (`source_verified=true`, excluding Runtime Extension descriptors) render `official source` in `MyAgentTokens.success` (green).
+- Public community/unverified results and unsigned/unverified Runtime Extension descriptors render `informal source` in `MyAgentTokens.warning` (orange).
+- Extension trust/compatibility details and the signed UMRP candidate/consent installation boundary are unchanged. Badge text is provenance presentation only.
+
+Developer-local validation is pending. Run from `desktop/`:
+- `flutter test test/discovery_runtime_section_test.dart`
+- `flutter analyze lib/screens/discovery_runtime_section.dart test/discovery_runtime_section_test.dart`
+
+Run from repository root:
+- `git diff --check`
+
+No test, analyzer or diff-check result is claimed by this source commit. Do not run `dart format`; formatting is not an acceptance gate for this project.
