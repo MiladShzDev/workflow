@@ -194,14 +194,19 @@ class RuntimeActivationController:
         self._execution_condition = threading.Condition(threading.Lock())
         self._active_execution_leases = 0
         self._lifecycle_mutating = False
+        self._lifecycle_waiters = 0
 
     @contextmanager
     def _lifecycle_mutation(self):
         """Exclude activation/rollback/recovery while managed inference holds a lease."""
         with self._execution_condition:
-            while self._lifecycle_mutating or self._active_execution_leases:
-                self._execution_condition.wait()
-            self._lifecycle_mutating = True
+            self._lifecycle_waiters += 1
+            try:
+                while self._lifecycle_mutating or self._active_execution_leases:
+                    self._execution_condition.wait()
+                self._lifecycle_mutating = True
+            finally:
+                self._lifecycle_waiters -= 1
         try:
             yield
         finally:
@@ -211,7 +216,7 @@ class RuntimeActivationController:
 
     def _begin_execution_lease(self):
         with self._execution_condition:
-            while self._lifecycle_mutating:
+            while self._lifecycle_mutating or self._lifecycle_waiters:
                 self._execution_condition.wait()
             active = self.active_runtime()
             if active is None:
