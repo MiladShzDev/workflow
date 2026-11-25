@@ -334,3 +334,10 @@ otool -L /path/to/extracted/bin/llama-cli
 RPATH باید مسیر کتابخانه‌های داخل `lib/` را resolve کند. وابستگی‌های مطلق به Homebrew، از جمله OpenSSL که در اجرای تشخیصی مشاهده شد، مسئله جداگانه قابلیت حمل است و صرفاً با RPATH حل نمی‌شود. تا زمان بررسی/بسته‌بندی امن این وابستگی‌های خارجی و اجرای CLI روی محیط هدف مستقل، portability تأیید نشده است.
 
 اجرای موفق `--version` و `--help` نیز فقط CLI smoke است؛ inference با GGUF واقعی، signed Manifest v2، provenance، trust و پذیرش Release همچنان gateهای مستقل هستند.
+
+
+### v3 macOS arm64 diagnostic outcome — 2026-11-25
+
+The fresh v3 archive validates the Darwin-only install RPATH: `otool -l bin/llama-cli` reports `@loader_path/../lib`, and the extracted, unmodified CLI passes `--version` and `--help`. The developer-reported audit created its report and the archive SHA-256 was independently captured. This remains a local smoke result, not a Release approval.
+
+A dependency scan across packaged executables and dylibs found absolute references to `/opt/homebrew/opt/openssl@4/lib/libssl.4.dylib` and `libcrypto.4.dylib`; those libraries are not present in the archive. Consequently the artifact is not yet demonstrated to run on a clean macOS arm64 host. Before the next build, inspect the exact pinned source CMake options and determine whether disabling optional OpenSSL/HTTPS support preserves the supported local GGUF `llama.cpp-cli` inference contract. If it does not, design a deliberate dependency-bundling and install-name strategy, including license and transitive-dependency review. Do not mutate the extracted v3 archive with `install_name_tool` as a substitute for a corrected build. Rebuild only with a fresh build directory and output path after source/test changes are validated.
