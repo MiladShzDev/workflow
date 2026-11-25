@@ -47,7 +47,7 @@ ninja --version
 clang --version
 ```
 
-For Apple Silicon / Metal, build into fresh paths (the builder rejects non-native targets, dirty checkouts, non-empty build directories and existing output files). The build enables `LLAMA_BUILD_TOOLS=ON` (for `llama-cli`/`llama-server`) and disables `LLAMA_BUILD_EXAMPLES=OFF`; only the two required tool targets are built, so CMake install must not attempt to install unbuilt example executables. If a prior build directory contains a failed/partial configuration, do not reuse or delete it; choose a new empty build directory and a new output filename:
+For Apple Silicon / Metal, build into fresh paths (the builder rejects non-native targets, dirty checkouts, non-empty build directories and existing output files). The build enables `LLAMA_BUILD_TOOLS=ON` and disables `LLAMA_BUILD_EXAMPLES=OFF`. Because CMake install includes install rules for every enabled tool (including helper libraries such as `llama-batched-bench-impl`), the builder builds the complete default target set for the enabled tools before running `cmake --install`; it does not restrict Ninja to only `llama-cli` and `llama-server`. If a prior build directory contains a failed/partial configuration, do not reuse or delete it; choose a new empty build directory and a new output filename:
 
 ```bash
 cd backend
