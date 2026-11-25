@@ -85,9 +85,13 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         self.assertFalse(report["claims"]["source_artifact_linkage_verified"])
         self.assertFalse(report["claims"]["runtime_trust_established"])
         self.assertEqual(report["build"]["multimodal_entrypoint"], "bin/llama-server")
+        self.assertFalse(report["build"]["llama_build_examples"])
+        self.assertTrue(report["build"]["llama_build_tools"])
         commands = [call.args[0] for call in run.call_args_list]
         configure = next(command for command in commands if command[1] == "-S")
         build = next(command for command in commands if command[1] == "--build")
+        self.assertIn("-DLLAMA_BUILD_EXAMPLES=OFF", configure)
+        self.assertIn("-DLLAMA_BUILD_TOOLS=ON", configure)
         self.assertIn("-DLLAMA_BUILD_SERVER=ON", configure)
         self.assertIn("llama-server", build)
         with tarfile.open(output, "r:gz") as archive:
