@@ -1895,3 +1895,7 @@ Developer-reported macOS validation on `55cecb62265ffa7a90fd4bcfd57fa558eaf52e39
 ## 2026-11-24 — llama.cpp Release Candidate build preparation
 
 Added an immutable upstream source commit pin for evaluation (`b1b770d90d94cad9e9ea5b993bdbc383a522fb28`, release label `v1.0.0`) and native macOS Apple Silicon build/audit commands to the Runtime Release Runbook. The GitHub-reported commit signature is verified, but the tag is unsigned and release metadata is mutable; this is not release approval or runtime trust. Actual build/audit is blocked in the current Linux x86_64 execution environment because the builder forbids cross-compilation. No artifact or digest was fabricated. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — Prepared pinned llama.cpp macOS arm64 Build/Audit runbook
+
+Expanded the Runtime Release Runbook with an exact Metal build procedure for the developer-confirmed Apple Silicon target, including native toolchain preflight, immutable source checkout, clean submodule checks, separate archive audit, SHA-256 capture and CLI smoke tests. No Homebrew or container tooling is used. Execution remains pending on the user's Mac; no artifact or validation PASS is claimed. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
