@@ -7544,3 +7544,10 @@ The three planned implementation batches are source-committed directly to `main`
 ### ADR-119 source follow-up — 2026-11-25
 
 Follow-up hardening on `main` adds writer-priority for queued lifecycle mutations (so new inference leases cannot indefinitely starve activation/rollback), bounded streaming and strict UTF-8/content-type validation for the model-adapter binding request, and test/import cleanup. Latest source commit at this synchronization: `9f0e411555060f5e646a03c42f1aa57bd73e37a1`; latest contract synchronization: `c371568b0a75dc86c35c58cc66f692fae7b7bedf`. Validation remains pending; no Ruff, pytest, compileall, diff-check or operational smoke PASS is claimed.
+
+
+## 2026-11-25 — ADR-120 direct official-upstream Runtime acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Product owner approved direct acquisition from exact official upstream sources without a MYAGENT-hosted manifest/artifact service or mandatory MYAGENT-signed Manifest. ADR-120 supersedes ADR-118's exclusive signed-manifest install gate. The first source slice adds an allowlist-backed GitHub Releases resolver/downloader for Darwin/Windows x86_64/arm64, explicit consent, bounded asset size, restricted HTTPS release-CDN redirects, publisher SHA-256 comparison when supplied, and local SHA-256 recording. Authenticated `POST /api/v1/native-inference/runtime-discovery/releases/acquire` stores the artifact under managed Runtime download storage and returns `not_installed`. Focused mocked-HTTP tests were added. Source branch: `feature/upstream-runtime-acquisition`; latest source/doc commit at this context update: `32aaa9ca114e277c3146a437d7b9294c438d8308`.
+
+**Important boundary:** this is real source download acquisition, not Runtime installation. The typed upstream candidate has not yet been connected to the existing consent, installer, Registry, activation, rollback and recovery pipeline. No Runtime is claimed Installed/Active/Ready. PyPI/vendor-specific adapters and the Ollama/whisper/OpenVINO/MLX-LM package-specific lifecycle remain outstanding. Local macOS Ruff, pytest, compileall and diff-check are pending; do not infer success.
