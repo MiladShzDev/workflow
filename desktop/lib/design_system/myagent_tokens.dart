@@ -40,6 +40,7 @@ abstract final class MyAgentTokens {
   static const textMuted = Color(0xFF6C7480);
   static const success = Color(0xFF62D39A);
   static const warning = Color(0xFFF0C36A);
+  static const sourceInformal = Color(0xFFF2994A);
   static const danger = Color(0xFFF07B83);
   static const info = Color(0xFF79B8FF);
 
