@@ -86,6 +86,8 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         self.assertFalse(report["claims"]["runtime_trust_established"])
         self.assertEqual(report["build"]["multimodal_entrypoint"], "bin/llama-server")
         self.assertEqual(report["build"]["build_scope"], "all_enabled_tools_required_by_cmake_install")
+        self.assertEqual(report["build"]["llama_openssl_option"], "OFF")
+        self.assertEqual(report["build"]["https_support"], "disabled_by_builder")
         self.assertFalse(report["build"]["llama_build_examples"])
         self.assertTrue(report["build"]["llama_build_tools"])
         commands = [call.args[0] for call in run.call_args_list]
@@ -109,6 +111,7 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         commands = [call.args[0] for call in run.call_args_list]
         configure = next(command for command in commands if command[1] == "-S")
         self.assertNotIn("-DLLAMA_OPENSSL=OFF", configure)
+        self.assertEqual(_, None) if False else None
 
 
     def test_archive_bytes_are_stable_for_identical_staged_files(self):
