@@ -2097,3 +2097,11 @@ OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder
 - **Not implemented in this slice:** typed upstream candidate admission into the existing consent/installer/Registry/activation/recovery path; PyPI and vendor-specific adapters; Ollama service lifecycle; runtime-specific inference adapters.
 - Source commits: `b309ccc3a6e0ba98eb6eca1d163db6c4d03e87a9`, `b2dde482ab5c470a86daf7d993260be5c8ab9c7f`, `86356b1d53a895497d283be9ec707b0963fd2d1f`, `df10185700a2f4ec60a0820dba82e194f462e777`, `e8aadbd3c0c959abc4a8017c5db954f25647185f`.
 - **Validation: PENDING** on developer macOS; no local test or lint PASS is claimed.
+
+
+### 2026-11-25 — Desktop official Runtime download action
+
+- Wired the registered `ggml-org/llama.cpp` upstream adapter to the existing Runtime Discovery card.
+- Added a second explicit consent dialog, a bounded Desktop HTTP client call, response identity/SHA-256 checks and a clear `not_installed` result.
+- Other official Runtime sources remain discoverable but do not expose a download button until their distribution adapter is registered.
+- Added Desktop service/widget regression tests. Local Flutter and Backend validation is pending.
