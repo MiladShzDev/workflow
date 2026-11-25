@@ -297,10 +297,10 @@ void main() {
     ));
 
     await tester.tap(
-      find.byKey(const ValueKey('discovery-runtime-acquire-github:ollama/ollama')),
+      find.byKey(const ValueKey('discovery-runtime-acquire-github:ggml-org/llama.cpp')),
     );
     await tester.pumpAndSettle();
-    expect(selectedRepository, 'ollama/ollama');
+    expect(selectedRepository, 'ggml-org/llama.cpp');
   });
 
   testWidgets('renders Extension discovery provenance without install authorization',
