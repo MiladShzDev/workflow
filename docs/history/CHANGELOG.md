@@ -1,3 +1,11 @@
+## 2026-11-25 — Persist approved Runtime Extension packages by SHA-256
+
+- Added a private immutable content-addressed store for exact signed Extension ZIP archives, written only after explicit approval of `inference.custom_protocol`.
+- Added digest-based bind/dispatch while retaining legacy package-base64 requests.
+- Each use verifies the stored archive digest and re-runs signature, module-integrity, consent and revocation checks.
+- Added store/API regression tests and updated ADR-114 plus the package-store contract.
+- Local Ruff, focused pytest, compileall and diff-check remain pending; this is source implementation only.
+
 ## 2026-11-25 — Debug local Backend Runtime trust handoff (SOURCE COMMITTED; MAC VALIDATION PENDING)
 
 The local launcher previously started Uvicorn without binding the selected app bundle version and without consuming the documented external Development acquisition-config path. It now reads `CFBundleShortVersionString` from the exact selected `desktop.app`, and optionally accepts `MYAGENT_DEBUG_RUNTIME_ACQUISITION_CONFIG_PATH` through the existing Batch 06 bounded loader. The loader requires an external, regular, non-symlink file, strict bounded JSON, a valid acquisition schema and a `myagent-debug-*` Trust Domain; the config must also remain outside the selected app bundle. The launcher sets `MYAGENT_RUNTIME_DEBUG_MODE=1` and passes only the validated public trust document. With no explicit path, it clears inherited acquisition/debug variables and remains fail-closed. It never creates replay state or generates trust keys.

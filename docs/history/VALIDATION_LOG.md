@@ -1,3 +1,16 @@
+## 2026-11-25 — Runtime Extension immutable package store (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The approved-package store and digest-based bind/dispatch path have been added. Exact ZIP bytes are stored content-addressably only after explicit protocol-capability approval; review/decline do not persist. Legacy base64 requests remain compatible. Signature, current consent/revocation and module integrity are rechecked on every use. Local commands to run from `backend/` after updating `main`:
+
+```sh
+.venv/bin/ruff check agent/inference/runtime_extension_package_store.py agent/inference/runtime_extension_runtime.py api/runtime_extensions.py tests/test_runtime_extension_package_store.py tests/test_runtime_extension_api.py
+.venv/bin/pytest -q tests/test_runtime_extension_package_store.py tests/test_runtime_extension_api.py tests/test_runtime_extension_runtime.py tests/test_runtime_extension_host.py
+.venv/bin/python -m compileall -q agent/inference/runtime_extension_package_store.py agent/inference/runtime_extension_runtime.py api/runtime_extensions.py tests/test_runtime_extension_package_store.py tests/test_runtime_extension_api.py
+git diff --check
+```
+
+**Status: PENDING** — source has not been validated on developer macOS. No test PASS is claimed.
+
 ## 2026-11-25 — Debug local Backend Runtime trust handoff (SOURCE COMMITTED; MAC VALIDATION PENDING)
 
 The local launcher previously started Uvicorn without binding the selected app bundle version and without consuming the documented external Development acquisition-config path. It now reads `CFBundleShortVersionString` from the exact selected `desktop.app`, and optionally accepts `MYAGENT_DEBUG_RUNTIME_ACQUISITION_CONFIG_PATH` through the existing Batch 06 bounded loader. The loader requires an external, regular, non-symlink file, strict bounded JSON, a valid acquisition schema and a `myagent-debug-*` Trust Domain; the config must also remain outside the selected app bundle. The launcher sets `MYAGENT_RUNTIME_DEBUG_MODE=1` and passes only the validated public trust document. With no explicit path, it clears inherited acquisition/debug variables and remains fail-closed. It never creates replay state or generates trust keys.

@@ -5,6 +5,7 @@ import asyncio
 import base64
 import binascii
 import json
+import hashlib
 import re
 import threading
 import uuid
@@ -28,6 +29,10 @@ from agent.inference.runtime_extension_host import (
 from agent.inference.runtime_extension_package import (
     MAX_EXTENSION_ARCHIVE_BYTES,
     parse_runtime_extension_package,
+)
+from agent.inference.runtime_extension_package_store import (
+    RuntimeExtensionPackageStore,
+    RuntimeExtensionPackageStoreError,
 )
 from agent.inference.runtime_extension_runtime import (
     RuntimeExtensionStateError,
@@ -55,6 +60,7 @@ class _Review:
     manifest_payload: bytes
     signature_envelope: dict
     module: bytes
+    package_bytes: bytes
     expires_at: datetime
 
 
@@ -175,7 +181,7 @@ def _reject_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, ob
     return result
 
 
-async def _read_dispatch_json(request: Request, *, dispatch: bool) -> tuple[dict[str, object], bytes, bytes | None]:
+async def _read_dispatch_json(request: Request, *, dispatch: bool) -> tuple[dict[str, object], bytes | None, bytes | None]:
     content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     if content_type != "application/json":
         raise HTTPException(status_code=415, detail={"code": "EXTENSION_DISPATCH_JSON_REQUIRED"})
@@ -199,20 +205,37 @@ async def _read_dispatch_json(request: Request, *, dispatch: bool) -> tuple[dict
         )
     except (UnicodeError, ValueError, RecursionError) as exc:
         raise HTTPException(status_code=400, detail={"code": "EXTENSION_DISPATCH_JSON_INVALID"}) from exc
-    expected = {"protocol_id", "package_base64", "input_base64"} if dispatch else {
-        "protocol_id", "package_base64"
-    }
-    if not isinstance(document, dict) or set(document) != expected:
+    required = {"protocol_id", "input_base64"} if dispatch else {"protocol_id"}
+    allowed = required | {"package_base64", "package_sha256"}
+    if (
+        not isinstance(document, dict)
+        or not required.issubset(document)
+        or not set(document).issubset(allowed)
+        or (("package_base64" in document) == ("package_sha256" in document))
+    ):
         raise HTTPException(status_code=422, detail={"code": "EXTENSION_DISPATCH_PAYLOAD_INVALID"})
     protocol_id = document.get("protocol_id")
     package_encoded = document.get("package_base64")
+    package_sha256 = document.get("package_sha256")
     input_encoded = document.get("input_base64") if dispatch else None
     if (
         not isinstance(protocol_id, str)
         or not _PROTOCOL_ID.fullmatch(protocol_id)
-        or not isinstance(package_encoded, str)
-        or not package_encoded
-        or len(package_encoded) > ((MAX_EXTENSION_ARCHIVE_BYTES + 2) // 3) * 4
+        or (
+            package_encoded is not None
+            and (
+                not isinstance(package_encoded, str)
+                or not package_encoded
+                or len(package_encoded) > ((MAX_EXTENSION_ARCHIVE_BYTES + 2) // 3) * 4
+            )
+        )
+        or (
+            package_sha256 is not None
+            and (
+                not isinstance(package_sha256, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", package_sha256)
+            )
+        )
         or (dispatch and (
             not isinstance(input_encoded, str)
             or len(input_encoded) > ((_MAX_EXTENSION_INPUT_BYTES + 2) // 3) * 4
@@ -220,11 +243,13 @@ async def _read_dispatch_json(request: Request, *, dispatch: bool) -> tuple[dict
     ):
         raise HTTPException(status_code=422, detail={"code": "EXTENSION_DISPATCH_PAYLOAD_INVALID"})
     try:
-        package_bytes = base64.b64decode(package_encoded, validate=True)
-        if base64.b64encode(package_bytes).decode("ascii") != package_encoded:
-            raise ValueError("non_canonical_base64")
-        if not 1 <= len(package_bytes) <= MAX_EXTENSION_ARCHIVE_BYTES:
-            raise ValueError("package_size_invalid")
+        package_bytes = None
+        if package_encoded is not None:
+            package_bytes = base64.b64decode(package_encoded, validate=True)
+            if base64.b64encode(package_bytes).decode("ascii") != package_encoded:
+                raise ValueError("non_canonical_base64")
+            if not 1 <= len(package_bytes) <= MAX_EXTENSION_ARCHIVE_BYTES:
+                raise ValueError("package_size_invalid")
         input_bytes = None
         if dispatch:
             input_bytes = base64.b64decode(input_encoded, validate=True)
@@ -236,6 +261,35 @@ async def _read_dispatch_json(request: Request, *, dispatch: bool) -> tuple[dict
     except (binascii.Error, UnicodeError, ValueError) as exc:
         raise HTTPException(status_code=422, detail={"code": "EXTENSION_DISPATCH_BASE64_INVALID"}) from exc
     return document, package_bytes, input_bytes
+
+
+def _package_store(
+    request: Request,
+    state_store: RuntimeExtensionStateStore,
+) -> RuntimeExtensionPackageStore:
+    package_store = getattr(request.app.state, "runtime_extension_package_store", None)
+    if package_store is None:
+        package_store = RuntimeExtensionPackageStore(state_store.app_state_root)
+        request.app.state.runtime_extension_package_store = package_store
+    if not isinstance(package_store, RuntimeExtensionPackageStore):
+        raise HTTPException(status_code=503, detail={"code": "EXTENSION_PACKAGE_STORE_UNAVAILABLE"})
+    return package_store
+
+
+def _resolve_package_bytes(
+    request: Request,
+    state_store: RuntimeExtensionStateStore,
+    document: dict[str, object],
+    package_bytes: bytes | None,
+) -> bytes:
+    if package_bytes is not None:
+        return package_bytes
+    digest = document.get("package_sha256")
+    try:
+        return _package_store(request, state_store).get(digest)
+    except RuntimeExtensionPackageStoreError as exc:
+        status = 404 if str(exc) == "extension_package_not_found" else 503
+        raise HTTPException(status_code=status, detail={"code": str(exc).upper()}) from exc
 
 
 def _dispatch_semaphore(request: Request) -> asyncio.Semaphore:
@@ -376,6 +430,7 @@ async def review_runtime_extension_package(request: Request):
                 manifest_payload=package.manifest_payload,
                 signature_envelope=package.signature_envelope,
                 module=package.module,
+                package_bytes=payload,
                 expires_at=now + _REVIEW_TTL,
             )
             review_id, expires_at = sessions.create(review)
@@ -392,6 +447,7 @@ async def review_runtime_extension_package(request: Request):
         "publisher_id": manifest.publisher_id,
         "signing_key_id": extension.signing_key_id,
         "module_sha256": manifest.module_sha256,
+        "package_sha256": hashlib.sha256(payload).hexdigest(),
         "module_size_bytes": manifest.module_size_bytes,
         "abi": manifest.abi,
         "requested_capabilities": list(manifest.capabilities),
@@ -411,8 +467,10 @@ async def bind_runtime_extension_to_active_runtime(request: Request):
     """Explicitly bind a consented signed Extension to the currently active managed Runtime."""
     async with _dispatch_semaphore(request):
         document, package_bytes, _input_bytes = await _read_dispatch_json(request, dispatch=False)
+        state_store = _extension_state_store(request)
         _host, _store, extension, _package, _adapters = await _admit_granted_extension(
-            request, package_bytes
+            request,
+            _resolve_package_bytes(request, state_store, document, package_bytes),
         )
         runtime = await _active_managed_runtime(request)
         dispatcher = request.app.state.runtime_extension_protocol_dispatcher
@@ -455,8 +513,10 @@ async def dispatch_runtime_extension_protocol(request: Request):
     """Invoke a consented Extension only for the exact active Runtime and durable binding."""
     async with _dispatch_semaphore(request):
         document, package_bytes, input_bytes = await _read_dispatch_json(request, dispatch=True)
+        state_store = _extension_state_store(request)
         _host, _store, extension, package, adapters = await _admit_granted_extension(
-            request, package_bytes
+            request,
+            _resolve_package_bytes(request, state_store, document, package_bytes),
         )
         runtime = await _active_managed_runtime(request)
         try:
@@ -577,6 +637,15 @@ async def decide_runtime_extension_consent(
         selected = frozenset(payload.capabilities)
         if not selected.issubset(set(verified.manifest.capabilities)):
             raise RuntimeExtensionError("extension_capability_selection_invalid")
+        package_sha256 = None
+        if payload.action == "approve":
+            try:
+                package_sha256 = await asyncio.to_thread(
+                    _package_store(request, store).put,
+                    review.package_bytes,
+                )
+            except RuntimeExtensionPackageStoreError as exc:
+                raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
         consent_id = uuid.uuid4().hex
         await asyncio.to_thread(
             store.record_consent,
@@ -599,6 +668,8 @@ async def decide_runtime_extension_consent(
         "publisher_id": verified.manifest.publisher_id,
         "signing_key_id": verified.signing_key_id,
         "module_sha256": verified.manifest.module_sha256,
+        "package_sha256": package_sha256,
+        "package_persisted": package_sha256 is not None,
         "granted_capabilities": sorted(selected),
         "consent_id": consent_id,
         "consent_persisted": True,

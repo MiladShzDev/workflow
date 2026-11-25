@@ -23,6 +23,7 @@ from agent.inference.runtime_extension_host import (
     RuntimeExtensionTrustPolicy,
 )
 from agent.inference.runtime_extension_runtime import RuntimeExtensionStateStore
+from agent.inference.runtime_extension_package_store import RuntimeExtensionPackageStore
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
 from agent.inference.runtime_packages import PlatformTarget
 from api.local_client_auth import require_local_desktop_client
@@ -137,6 +138,7 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
         body = response.json()
         self.assertTrue(body["signature_verified"])
         self.assertTrue(body["module_digest_verified"])
+        self.assertEqual(body["package_sha256"], hashlib.sha256(self._archive()).hexdigest())
         self.assertFalse(body["execution_started"])
         self.assertEqual(body["extension_id"], "acme.protocol")
         self.assertEqual(body["grantable_capabilities"], ["inference.custom_protocol"])
@@ -155,6 +157,10 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["consent_persisted"])
+        self.assertTrue(response.json()["package_persisted"])
+        package_digest = hashlib.sha256(self._archive()).hexdigest()
+        self.assertEqual(response.json()["package_sha256"], package_digest)
+        self.assertEqual(RuntimeExtensionPackageStore(self.root).get(package_digest), self._archive())
         self.assertFalse(response.json()["execution_started"])
         reopened = RuntimeExtensionStateStore(self.root)
         self.assertEqual(
@@ -412,7 +418,7 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
             "/api/v1/runtime-extensions/bindings",
             json={
                 "protocol_id": "openai.chat.completions",
-                "package_base64": base64.b64encode(self._archive()).decode("ascii"),
+                "package_sha256": hashlib.sha256(self._archive()).hexdigest(),
             },
         )
         self.assertEqual(response.status_code, 200)
@@ -424,13 +430,13 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
     def test_protocol_dispatch_routes_only_through_registered_extension_dispatcher(self):
         runtime, _dispatcher, adapters = self._configure_active_runtime_dispatch()
         self._approve_protocol_consent()
-        package = base64.b64encode(self._archive()).decode("ascii")
+        package_digest = hashlib.sha256(self._archive()).hexdigest()
         input_payload = base64.b64encode(b'{"prompt":"hello"}').decode("ascii")
         response = self.client.post(
             "/api/v1/runtime-extensions/dispatch",
             json={
                 "protocol_id": "openai.chat.completions",
-                "package_base64": package,
+                "package_sha256": package_digest,
                 "input_base64": input_payload,
             },
         )

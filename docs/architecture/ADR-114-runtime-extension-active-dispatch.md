@@ -12,7 +12,8 @@ The signed Extension Host, durable package-scoped capability consent, Runtime bi
 4. Binding itself must reject a Runtime that is not currently active or whose version does not match the requested binding identity. Dispatch independently rechecks the active Runtime, exact binding, durable grant, revocation state, publisher signature and module digest before Wasmtime invocation.
 5. Route invocation only through `ManagedRuntimeInferenceAdapterRegistry.dispatch_protocol("extension", ...)`; do not add a fallback from the normal managed GGUF generation path.
 6. Bound request JSON, package archive, protocol identifier and input payload. Reject duplicate JSON keys, unknown fields, malformed/non-canonical base64 and missing trust/consent/dispatcher state. Serialize Extension bind/dispatch operations through a per-app semaphore.
-7. Re-supply the signed ZIP package on each bind/dispatch call. These endpoints do not persist package bytes, install a Runtime, activate a Runtime or claim model readiness.
+7. After explicit approval of the `inference.custom_protocol` capability, persist the exact signed ZIP archive in a private, bounded, immutable SHA-256 content-addressed Extension Store under the existing Application State Root. Return the archive digest to the client. Binding and dispatch accept either the legacy package bytes or that digest; they never accept caller-selected Runtime identity, paths or grants.
+8. The package store is not an authorization store. Every digest-based bind/dispatch rechecks the exact durable consent, current revocation state, publisher signature, manifest identity and module digest before execution. Declining consent never stores the package. Package objects are immutable and bounded; no automatic deletion is performed in this batch.
 
 ## Rationale
 
@@ -20,11 +21,11 @@ This closes the application/API boundary around an existing trusted dispatcher w
 
 ## Consequences
 
-A local Desktop client can explicitly bind and invoke a signed custom protocol for the currently active managed Runtime. The normal managed GGUF adapter route remains unchanged. Re-supplying the package adds request overhead; a future package-store lifecycle would require its own bounded immutable storage, retention and revocation design. A real signed package + active Runtime smoke test and production trust provisioning remain required. Wasmtime remains in-process WASM isolation, not separate OS-process/kernel isolation.
+A local Desktop client can approve a signed custom-protocol Extension once, retain its content-addressed package on the host, and bind/invoke it by digest without uploading the ZIP on every call. Existing clients remain compatible through the package-base64 request form. Consent and revocation remain authoritative and separate from immutable storage. The store is bounded to 128 objects and 256 MiB, with a 65 MiB per-package ceiling; package retention/deletion policy remains a separate future decision. A real signed package + active Runtime smoke test and production trust provisioning remain required. Wasmtime remains in-process WASM isolation, not separate OS-process/kernel isolation.
 
 ## Status
 
-Source implementation committed on `main`; developer-local Ruff, focused Backend tests and compileall are pending. Batch 3 remains OPEN until local validation and real signed-package/active-Runtime integration evidence are supplied.
+Source implementation committed on `main`; developer-local Ruff, focused Backend tests and compileall are pending. The content-addressed store is included in this source batch; Batch 3 remains OPEN until local validation and real signed-package/active-Runtime integration evidence are supplied.
 
 ## Contract
 

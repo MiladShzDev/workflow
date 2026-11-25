@@ -173,6 +173,11 @@ class RuntimeExtensionStateStore:
             result[key] = value
         return result
 
+    @property
+    def app_state_root(self) -> Path:
+        """Return the already-provisioned root used by adjacent managed stores."""
+        return self._root
+
     def _empty(self) -> dict[str, Any]:
         return {"schema_version": 1, "consents": [], "revocations": [], "capability_revocations": [], "bindings": []}
 
