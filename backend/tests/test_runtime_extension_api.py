@@ -8,7 +8,6 @@ import stat
 import tempfile
 import unittest
 import zipfile
-
 from contextlib import asynccontextmanager
 from pathlib import Path
 from types import SimpleNamespace
