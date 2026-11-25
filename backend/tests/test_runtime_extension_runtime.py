@@ -426,7 +426,10 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
             approved=True,
             capabilities=frozenset({"inference.model_adapter"}),
         )
-        self.state.bind_model_adapter(binding, self.runtime_record, extension)
+        self.state.bind_model_adapter(
+            binding, self.runtime_record, extension,
+            package_sha256=binding.package_sha256,
+        )
         reopened = RuntimeExtensionStateStore(self.root)
         self.assertEqual(
             reopened.model_adapter_binding(
