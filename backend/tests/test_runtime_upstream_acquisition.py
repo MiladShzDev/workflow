@@ -77,6 +77,15 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
                 "ggml-org/llama.cpp", os_name="darwin", architecture="arm64"
             )
 
+    async def test_rejects_official_repository_without_registered_release_adapter(self):
+        with self.assertRaisesRegex(
+            RuntimeUpstreamAcquisitionError,
+            "source_adapter_not_registered",
+        ):
+            await OfficialGitHubRuntimeAcquirer().resolve_latest(
+                "ollama/ollama", os_name="darwin", architecture="arm64"
+            )
+
     async def test_download_requires_explicit_consent(self):
         from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
 
