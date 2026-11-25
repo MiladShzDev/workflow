@@ -182,9 +182,19 @@ class OfficialGitHubRuntimeAcquirer:
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_asset_invalid")
         parsed = urlsplit(asset.download_url)
         if (
-            parsed.scheme != "https" or parsed.hostname != "github.com"
+            asset.repository not in _OFFICIAL_BY_REPOSITORY
+            or asset.repository != _OFFICIAL_BY_REPOSITORY[asset.repository]["repository"]
+            or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", asset.tag_name)
+            or asset.target_os not in {"darwin", "windows"}
+            or asset.target_architecture not in {"arm64", "x86_64"}
+            or isinstance(asset.size_bytes, bool) or not isinstance(asset.size_bytes, int)
+            or not 1 <= asset.size_bytes <= self._max_asset_bytes
+            or parsed.scheme != "https" or parsed.hostname != "github.com"
+            or parsed.username or parsed.password or parsed.port not in (None, 443)
             or not parsed.path.startswith(f"/{asset.repository}/releases/download/{asset.tag_name}/")
             or parsed.query or parsed.fragment
+            or asset.release_url != f"https://github.com/{asset.repository}/releases/tag/{asset.tag_name}"
+            or not re.fullmatch(r"[0-9a-f]{64}", asset.publisher_sha256) if asset.publisher_sha256 is not None else False
         ):
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_asset_url_rejected")
 
