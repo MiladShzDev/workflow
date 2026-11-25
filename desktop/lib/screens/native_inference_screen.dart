@@ -47,6 +47,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _searchingRuntimeDiscovery = false;
   String? _installingOfficialRuntimeId;
   int _runtimeDiscoveryRequestGeneration = 0;
+  String _runtimeDiscoveryQuery = '';
   String? _runtimeDiscoveryError;
   String? _runtimeConsentReviewModelId;
   String? _runtimeConsentReviewTask;
@@ -355,6 +356,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       return;
     }
     final requestGeneration = ++_runtimeDiscoveryRequestGeneration;
+    _runtimeDiscoveryQuery = query;
     setState(() {
       _searchingRuntimeDiscovery = true;
       _runtimeDiscoveryError = null;
@@ -446,7 +448,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ? '${runtime['name']} installed through Homebrew. It is system-managed and is not yet registered, active, or ready for model inference.'
             : 'Runtime installation did not complete.';
       });
-      await _searchRuntimeEngines(_searchController.text.trim());
+      await _searchRuntimeEngines(_runtimeDiscoveryQuery);
     } catch (exception) {
       if (mounted) setState(() => _runtimeDiscoveryError = exception.toString());
     } finally {
