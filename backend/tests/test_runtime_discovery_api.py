@@ -268,6 +268,18 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         self.assertEqual(response.json()["release"]["tag_name"], "b5000")
         self.assertTrue(response.json()["installation_policy"]["discovery_is_read_only"])
 
+    def test_upstream_asset_acquisition_requires_explicit_consent(self):
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-discovery/releases/acquire",
+            params={"repository": "ggml-org/llama.cpp"},
+            json={"consent": False},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "RUNTIME_UPSTREAM_CONSENT_REQUIRED",
+        )
+
     def test_latest_release_endpoint_rejects_unverified_repository(self):
         with patch("api.runtime_discovery.RuntimeDiscoveryService.latest_release", new=AsyncMock(side_effect=ValueError("invalid"))):
             response = self.client.get(
