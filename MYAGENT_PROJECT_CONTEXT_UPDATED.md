@@ -1,3 +1,9 @@
+## 2026-11-25 — llama.cpp builder focused tests PASS; native build pending
+
+The developer reports `python -m unittest tests.test_build_llama_cpp_runtime` completed successfully on macOS: **5 tests passed**. This is unit-test evidence only; native CMake build/install, archive, independent audit, SHA-256 and CLI smoke checks remain pending. Next step is a fresh native macOS arm64/Metal build using new paths. T6 remains operationally OPEN; acquisition remains fail-closed.
+
+---
+
 ## 2026-11-25 — macOS temporary-path assertion portability fix (LOCAL REVALIDATION PENDING)
 
 The developer's focused test run after the all-tools build correction reported 4 passed and 1 failed. The failure was a raw-string comparison between macOS temporary-directory aliases (`/private/var/...` and `/var/...`). The test now compares resolved `Path` values. Test commit: `416e1f46ef579a44c564fc0c1858bac41b3dd459`.
