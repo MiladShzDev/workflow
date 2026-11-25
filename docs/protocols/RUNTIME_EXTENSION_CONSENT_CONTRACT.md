@@ -105,6 +105,12 @@ Decline requires an empty capability list. Approval requires at least one suppor
 
 Responses explicitly report that execution, installation and activation did not start.
 
+## Durable binding state evolution
+
+The existing `RuntimeExtensionStateStore` remains the durable authority for consent, revocation and Runtime Extension bindings. The model-adapter implementation adds a separate `model_adapter_bindings` collection in state schema v2; it does not reuse the `inference.custom_protocol` binding records. Existing schema-v1 state is migrated in memory on read, preserving all prior consent, revocation and protocol-binding entries and initializing the model-adapter collection empty. The next atomic state write stores schema v2. A binary that does not understand schema v2 must reject it rather than ignore or rewrite unknown authorization records.
+
+A model-adapter binding is scoped to the complete active Runtime candidate, exact signed Extension identity, immutable ZIP digest, ABI, model format and task. Creating one requires a current package-scoped `inference.model_adapter` grant and a matching signed declaration. A binding does not itself activate a Runtime, authorize inference without fresh execution-time checks, or prove that the Extension is executable.
+
 ## 5. Durable identity and lifecycle
 
 The durable state store contains authorization metadata only; it does not retain the ZIP, manifest or WASM module bytes. A grant is bound to the exact tuple:
