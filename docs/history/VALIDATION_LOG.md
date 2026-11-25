@@ -9,6 +9,8 @@ The approved-package store and digest-based bind/dispatch path have been added. 
 git diff --check
 ```
 
+**Source commits:** `00d85dd184375a0c813d993c3f7acc32c2567f47`, `8dde1b158ecc03ad5083a4ea99d664d77ab975f3`, `9218c3d852d3e6b4bc0cceafe1026f3e55601970`.
+
 **Status: PENDING** — source has not been validated on developer macOS. No test PASS is claimed.
 
 ## 2026-11-25 — Debug local Backend Runtime trust handoff (SOURCE COMMITTED; MAC VALIDATION PENDING)

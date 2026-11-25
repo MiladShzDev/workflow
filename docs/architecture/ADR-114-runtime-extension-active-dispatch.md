@@ -25,7 +25,7 @@ A local Desktop client can approve a signed custom-protocol Extension once, reta
 
 ## Status
 
-Source implementation committed on `main`; developer-local Ruff, focused Backend tests and compileall are pending. The content-addressed store is included in this source batch; Batch 3 remains OPEN until local validation and real signed-package/active-Runtime integration evidence are supplied.
+Source implementation committed on `main` in `00d85dd184375a0c813d993c3f7acc32c2567f47`, `8dde1b158ecc03ad5083a4ea99d664d77ab975f3` and `9218c3d852d3e6b4bc0cceafe1026f3e55601970`; developer-local Ruff, focused Backend tests and compileall are pending. The content-addressed store is included in this source batch; Batch 3 remains OPEN until local validation and real signed-package/active-Runtime integration evidence are supplied.
 
 ## Contract
 
