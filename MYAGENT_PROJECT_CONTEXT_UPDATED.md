@@ -1999,3 +1999,8 @@ Follow-up hardening on `main` adds writer-priority for queued lifecycle mutation
 ## 2026-11-25 — ADR-119 fail-closed composition follow-up
 
 Managed generation now fails closed if a durable model-adapter binding exists but its executor cannot be composed, rather than silently bypassing the Extension and invoking the unmodified driver. Latest source commit: `c236a0ec710d94ddd6e137df7e054599e38ca8d9`. Local validation remains pending.
+
+
+## 2026-11-25 — Developer validation feedback
+
+Developer-local validation against commit `7804f19801c25e36499c74c3e62aea596ad4eded`: 152 focused tests passed (20 subtests; one AnyIO/Pytest deprecation warning); compileall and diff-check passed. Ruff failed with seven findings. Source fixes were committed, latest `main` source commit `36d8e119e4ea88567955464991d04ee25ba795d3`. Re-run Ruff and focused pytest against this latest commit; previous passing tests predate cancellation cleanup changes. ADR-119 remains validation-pending.
