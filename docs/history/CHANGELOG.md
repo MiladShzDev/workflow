@@ -1943,3 +1943,5 @@ Expanded the Runtime Release Runbook with an exact Metal build procedure for the
 The native macOS CLI smoke exposed a missing `LC_RPATH` despite the CLI implementation dylib being packaged under `lib/`. The builder now sets `CMAKE_INSTALL_RPATH=@loader_path/../lib`, with a focused regression assertion. The runbook records the diagnosis and a separate portability caveat for absolute Homebrew OpenSSL dependencies. Existing pre-fix artifacts are not corrected retroactively; a fresh native build and local revalidation are pending. This change does not establish runtime trust, provenance, source-artifact linkage or Release/T6 acceptance.
 
 Commits: builder `03bd228791def5e552d5f86d45721db219e0b981`; test `ab467e1903e1df3098299f470d33345f4063ad02`; runbook `948988d1044101bf8b79ea00f5919b60df8216d4`; validation record `e603948f14b3e3d48d7556d6972ebf230a2f6988`.
+
+Follow-up `1114aa0ae4d4cc52842a9fb49fa5c3d6d9d87f9a` scopes the Mach-O RPATH setting to Darwin builds only; Windows builds retain their platform-native configuration.
