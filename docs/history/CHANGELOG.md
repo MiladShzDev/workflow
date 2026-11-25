@@ -1,3 +1,10 @@
+## 2026-11-25 — Native macOS arm64/Metal llama.cpp archive created
+
+- Developer-reported native CMake configure, all **331/331** Ninja steps and CMake install succeeded; all enabled tools and helper libraries were installed.
+- Builder created a 77-entry TAR.GZ (22,490,805 bytes; unpacked 66,528,009 bytes) for `darwin/arm64/metal`, with `bin/llama-cli` entrypoint.
+- Builder-reported SHA-256: `fccead52c56ee345ef37e345bcfb9ba63b77bc98ca231a53e8a3568ebc81e958`.
+- Independent audit, independently captured digest, extraction and CLI version/help smoke checks remain pending. This is not runtime trust or release approval.
+
 ## 2026-11-25 — llama.cpp builder unit tests pass on macOS
 
 - Developer reported all 5 focused builder tests passing after normalizing temporary paths with `Path.resolve()`.
