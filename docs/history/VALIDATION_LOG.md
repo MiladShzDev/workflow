@@ -1,3 +1,18 @@
+## 2026-11-25 — macOS temporary-directory path assertion correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+Developer-reported validation after commit `506b348541f887b09b7c299c4aedc0f1bae0030e`:
+- Focused unittest run: **4 passed, 1 failed**.
+- The failure is solely the test's literal comparison of a temporary build path. macOS resolves the temporary directory under `/private/var/...`, while `TemporaryDirectory()` initially supplied `/var/...`; these paths identify the same filesystem location but differ as strings.
+- The build implementation was not reached by a real native build in this test run; this is a test portability issue, not evidence of a runtime build regression.
+
+Correction committed:
+- Replaced the literal path-string equality with `Path(...).resolve()` equality, retaining the assertion that CMake receives the expected build directory while normalizing macOS symlink aliases.
+- Test file commit: `416e1f46ef579a44c564fc0c1858bac41b3dd459`.
+
+**Validation status: PENDING.** The updated test has not yet been executed locally. Pull the latest `main` and rerun `python -m unittest tests.test_build_llama_cpp_runtime`. Native build/install, archive creation, SHA-256, audit and CLI smoke checks remain pending; no PASS is claimed. T6 remains operationally OPEN and acquisition remains fail-closed.
+
+---
+
 ## 2026-11-25 — llama.cpp tools install dependency correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 Developer-reported post-first-fix validation:
