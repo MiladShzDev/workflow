@@ -20,6 +20,7 @@ from agent.inference.runtime_extension_host import (
     RuntimeExtensionTrustPolicy,
 )
 from agent.inference.runtime_extension_runtime import (
+    RuntimeExtensionBinding,
     RuntimeExtensionModelAdapterBinding,
     RuntimeExtensionProtocolDispatcher,
     RuntimeExtensionStateError,
@@ -452,6 +453,32 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
             "extension",
         ))
 
+    async def test_model_adapter_binding_rejects_inactive_runtime_record(self):
+        extension = self._model_adapter_extension()
+        self.state.record_consent(
+            extension,
+            consent_id="model-consent-inactive",
+            approved=True,
+            capabilities=frozenset({"inference.model_adapter"}),
+        )
+        inactive = RuntimeRecord(
+            runtime_id=self.runtime_record.runtime_id,
+            version=self.runtime_record.version,
+            target=self.target,
+            package_sha256=self.runtime_record.package_sha256,
+            manifest_sequence=self.runtime_record.manifest_sequence,
+            manifest_sha256=self.runtime_record.manifest_sha256,
+            candidate_fingerprint=self.runtime_record.candidate_fingerprint,
+            package_directory=self.runtime_record.package_directory,
+            entrypoint=self.runtime_record.entrypoint,
+            installed_at=self.runtime_record.installed_at,
+            active=False,
+        )
+        with self.assertRaisesRegex(RuntimeExtensionStateError, "model_adapter_binding_runtime_mismatch"):
+            self.state.bind_model_adapter(
+                self._model_adapter_binding(extension), inactive, extension
+            )
+
     async def test_model_adapter_binding_rejects_candidate_and_manifest_mismatch(self):
         extension = self._model_adapter_extension()
         self.state.record_consent(
@@ -503,18 +530,29 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
             )
 
     async def test_schema_v1_state_migrates_in_memory_without_losing_protocol_bindings(self):
+        protocol_binding = RuntimeExtensionBinding(
+            runtime_id="llama.cpp-cli",
+            runtime_version="1.2.3",
+            target=self.target,
+            extension_id="acme.protocol",
+            extension_version="1.0.0",
+            publisher_id="acme",
+            module_sha256="a" * 64,
+            signing_key_id="publisher-key",
+            protocol_id="extension",
+        )
         legacy = {
             "schema_version": 1,
             "consents": [],
             "revocations": [],
             "capability_revocations": [],
-            "bindings": [],
+            "bindings": [protocol_binding.to_dict()],
         }
         (self.root / "runtime-extensions.json").write_text(json.dumps(legacy), encoding="utf-8")
         state = self.state._load()
         self.assertEqual(state["schema_version"], 2)
         self.assertEqual(state["model_adapter_bindings"], [])
-        self.assertEqual(state["bindings"], [])
+        self.assertEqual(state["bindings"], [protocol_binding.to_dict()])
 
 
 
