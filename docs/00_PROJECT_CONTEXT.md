@@ -7539,3 +7539,8 @@ OpenSSL report semantics were tightened: Darwin records the builder's explicit `
 The three planned implementation batches are source-committed directly to `main`: package-store-backed active-candidate binding API; Runtime lifecycle execution lease plus host-mediated prepare/finalize execution; and `generate-managed` integration with focused regression tests. The trusted app-owned Runtime adapter remains the only component with model-file/executable/process authority. No-binding inference preserves the existing managed adapter path. The package, signature, module digest, current consent/revocation and complete Runtime candidate fingerprint are revalidated at execution.
 
 **Validation is pending on the developer's macOS.** No local Ruff, pytest, compileall, diff-check or real signed-package/model-backed smoke PASS is claimed. Exact commands are recorded in `docs/history/VALIDATION_LOG.md`. ADR-119 is source-implemented but not validation-accepted or operationally accepted. Latest documentation synchronization commit: `a97eb98ad2a7017cb6b0f9a3026b48aa27b31ba5`.
+
+
+### ADR-119 source follow-up — 2026-11-25
+
+Follow-up hardening on `main` adds writer-priority for queued lifecycle mutations (so new inference leases cannot indefinitely starve activation/rollback), bounded streaming and strict UTF-8/content-type validation for the model-adapter binding request, and test/import cleanup. Latest source commit at this synchronization: `9f0e411555060f5e646a03c42f1aa57bd73e37a1`; latest contract synchronization: `c371568b0a75dc86c35c58cc66f692fae7b7bedf`. Validation remains pending; no Ruff, pytest, compileall, diff-check or operational smoke PASS is claimed.
