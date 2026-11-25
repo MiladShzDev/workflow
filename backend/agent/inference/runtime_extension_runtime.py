@@ -162,6 +162,7 @@ class RuntimeExtensionModelAdapterBinding:
     extension_version: str
     publisher_id: str
     module_sha256: str
+    package_sha256: str
     signing_key_id: str
     abi: str
     model_format: str
@@ -184,6 +185,8 @@ class RuntimeExtensionModelAdapterBinding:
             raise RuntimeExtensionStateError("model_adapter_binding_extension_version_invalid")
         if not isinstance(self.module_sha256, str) or not _DIGEST.fullmatch(self.module_sha256):
             raise RuntimeExtensionStateError("model_adapter_binding_module_digest_invalid")
+        if not isinstance(self.package_sha256, str) or not _DIGEST.fullmatch(self.package_sha256):
+            raise RuntimeExtensionStateError("model_adapter_binding_package_digest_invalid")
         if not isinstance(self.signing_key_id, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", self.signing_key_id):
             raise RuntimeExtensionStateError("model_adapter_binding_signing_key_invalid")
         if self.abi != MODEL_ADAPTER_ABI:
@@ -203,6 +206,7 @@ class RuntimeExtensionModelAdapterBinding:
             "extension_version": self.extension_version,
             "publisher_id": self.publisher_id,
             "module_sha256": self.module_sha256,
+            "package_sha256": self.package_sha256,
             "signing_key_id": self.signing_key_id,
             "abi": self.abi,
             "model_format": self.model_format,
@@ -214,7 +218,7 @@ class RuntimeExtensionModelAdapterBinding:
         fields = {
             "runtime_id", "runtime_version", "target", "candidate_fingerprint",
             "extension_id", "extension_version", "publisher_id", "module_sha256",
-            "signing_key_id", "abi", "model_format", "task",
+            "package_sha256", "signing_key_id", "abi", "model_format", "task",
         }
         target = value.get("target") if isinstance(value, dict) else None
         if (
@@ -235,7 +239,7 @@ class RuntimeExtensionModelAdapterBinding:
             target=platform_target, candidate_fingerprint=value["candidate_fingerprint"],
             extension_id=value["extension_id"], extension_version=value["extension_version"],
             publisher_id=value["publisher_id"], module_sha256=value["module_sha256"],
-            signing_key_id=value["signing_key_id"], abi=value["abi"],
+            package_sha256=value["package_sha256"], signing_key_id=value["signing_key_id"], abi=value["abi"],
             model_format=value["model_format"], task=value["task"],
         )
 
@@ -684,12 +688,17 @@ class RuntimeExtensionStateStore:
         binding: RuntimeExtensionModelAdapterBinding,
         runtime: RuntimeRecord,
         extension: VerifiedRuntimeExtension,
+        *,
+        package_sha256: str,
     ) -> None:
         """Persist a model-adapter binding only for its exact active candidate and grant."""
         if (
             not isinstance(binding, RuntimeExtensionModelAdapterBinding)
             or not isinstance(runtime, RuntimeRecord)
             or not isinstance(extension, VerifiedRuntimeExtension)
+            or not isinstance(package_sha256, str)
+            or not _DIGEST.fullmatch(package_sha256)
+            or binding.package_sha256 != package_sha256
         ):
             raise RuntimeExtensionStateError("model_adapter_binding_inputs_invalid")
         spec = extension.manifest.model_adapter
