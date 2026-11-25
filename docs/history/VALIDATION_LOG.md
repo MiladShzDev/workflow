@@ -1,3 +1,17 @@
+## 2026-11-25 — Batch 06 Debug / Preflight / Activation integration validation PASS
+
+Developer-local validation on macOS after pulling `c3481b10fca7847ef54689bcbdf5cc2f19630d4d`:
+- `.venv/bin/pytest -q tests/test_runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_batch06_preflight.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py`: PASS — **36 passed in 0.79s**.
+- Targeted `python -m compileall` for the Batch 06 Debug harness, Release preflight harness, and associated tests: PASS (silent completion).
+- Targeted Ruff for the same scripts/tests: PASS (`All checks passed!`).
+- Root `git diff --check`: PASS (silent completion).
+
+This confirms the focused source-level integration suites and static checks only. It does not establish a real signed Development manifest/artifact, actual acquisition/install, live health/capability probes, activation/rollback against installed artifacts, fresh-process recovery with real trust state, or managed inference. Batch 06 operational acceptance remains OPEN; Production Release trust remains fail-closed pending release-owned trust configuration and replay-state lifecycle.
+
+Evidence source: developer-provided terminal output in the project conversation, 2026-11-25.
+
+---
+
 ## 2026-11-25 — Batch 06 Debug rollback exact artifact identity: developer-local validation PASS
 
 Developer reran validation on macOS after pulling `b954bdf731aad25b17ab611febbb4cc17fecc71c` and the fixture correction:
