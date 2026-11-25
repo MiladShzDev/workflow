@@ -12,9 +12,8 @@ from agent.inference.runtime_extension_host import (
     parse_runtime_extension_manifest,
 )
 from agent.inference.runtime_extension_package import parse_runtime_extension_package
-from agent.inference.runtime_extension_package_store import (
-    RuntimeExtensionPackageStore,
-)
+from agent.inference.runtime_extension_package_store import RuntimeExtensionPackageStore
+
 from agent.inference.runtime_extension_runtime import (
     RuntimeExtensionModelAdapterBinding,
     RuntimeExtensionStateError,
