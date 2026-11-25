@@ -241,7 +241,7 @@ def build_runtime_archive(
             *[f"-D{key}={'ON' if value else 'OFF'}" for key, value in flags.items()],
         ]
         _run_build_command(configure, timeout)
-        _run_build_command(["cmake", "--build", str(build_dir), "--config", "Release", "--parallel", str(jobs), "--target", "llama-cli", "llama-server"], timeout)
+        _run_build_command(["cmake", "--build", str(build_dir), "--config", "Release", "--parallel", str(jobs)], timeout)
         _run_build_command(["cmake", "--install", str(build_dir), "--config", "Release"], timeout)
 
         fd, temp_name = tempfile.mkstemp(prefix=".llama-runtime-", suffix=".tar.gz", dir=output_parent)
@@ -275,6 +275,7 @@ def build_runtime_archive(
             "llama_build_server": True,
             "llama_build_app": False,
             "llama_server_multimodal_enabled": True,
+            "build_scope": "all_enabled_tools_required_by_cmake_install",
             "multimodal_entrypoint": "bin/llama-server",
             "ggml_native": False,
             "ggml_openmp": False,
