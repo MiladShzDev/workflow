@@ -3443,8 +3443,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning,
       ),
       _statusRow(
-        'Engine downloads',
-        acquisitionEnabled ? 'Enabled (signed candidates only)' : 'Not configured',
+        'Official upstream downloads',
+        'Available with explicit consent',
+        color: MyAgentTokens.success,
+      ),
+      _statusRow(
+        'Managed engine installation',
+        acquisitionEnabled
+            ? 'Legacy signed-candidate path configured'
+            : 'Direct upstream candidate integration pending',
         color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning,
       ),
       _statusRow(
