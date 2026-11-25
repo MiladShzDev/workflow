@@ -1,3 +1,10 @@
+## 2026-11-25 — ADR-119 whitespace correction rechecked (DEVELOPER MACOS PASS)
+
+- Developer fast-forwarded local `main` from `b2f104e6a` to `356625a84c74299582609a13c8b7204466f83a34` using `git pull --ff-only origin main`.
+- Developer ran `git diff --check 33d17882d276788a6653a43cd51c6e2f957c25c1..HEAD`; it completed with no diagnostics (**PASS**).
+- `git status --short` still reports unrelated modified/untracked local data under `backend/data/` and `data/`. These files were not included in repository changes and must remain preserved.
+- This closes only the ADR-119 whitespace recheck. It is not validation of the future model-adapter implementation or a managed inference E2E.
+
 ## 2026-11-25 — ADR-119 whitespace follow-up (LOCAL RECHECK PENDING)
 
 - Developer macOS `git diff --check 33d17882d276788a6653a43cd51c6e2f957c25c1..HEAD` identified two trailing-whitespace lines in the new ADR-119 header (Date and Status).
