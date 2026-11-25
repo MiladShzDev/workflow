@@ -3492,7 +3492,7 @@ python -m compileall -q agent/inference/runtime_activation_controller.py agent/i
 Run from repository root:
 
 ```bash
-git diff --check
+git diff --check d4705ee1ffbc1a114d3502ed48c53b0b0c040c0b..HEAD
 ```
 
 Expected scope includes the controller lease/concurrency regressions, Extension state/runtime regressions, package-backed binding API, strict model-adapter ABI validation, managed inference route and existing GGUF regression suite. If any command fails, send the complete output before further changes. After these focused checks pass, a real signed Extension + active managed Runtime + model-backed `generate-managed` smoke test is still required for operational acceptance. Until then ADR-119 remains source-implemented / validation-pending, not accepted.
