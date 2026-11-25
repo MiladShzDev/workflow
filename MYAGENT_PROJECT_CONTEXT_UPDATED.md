@@ -1940,3 +1940,12 @@ The RPATH flag is restricted to Darwin targets so Windows builds do not receive 
 ## 2026-11-25 — llama.cpp v3 native macOS package diagnostic update
 
 Developer-reported v3 archive evidence: audit report created, SHA-256 `2d9dd3342f04269a2de513229e342e69dd351df06f043c5c3240401bee132511`, extraction succeeded, packaged CLI contains `LC_RPATH @loader_path/../lib`, and unmodified `llama-cli --version`/`--help` pass. The dependency scan still finds absolute Homebrew OpenSSL 4 dylib paths in the CLI/server and implementation/common dylibs; those libraries are not bundled. Therefore RPATH/CLI smoke is PASS but clean-host portability is BLOCKED. No GGUF inference, provenance, source-artifact linkage, runtime trust or Release/T6 acceptance is claimed. Next step is to inspect the exact pinned source's OpenSSL configuration and assess disabling optional HTTPS for the supported local-GGUF inference scope. Acquisition remains fail-closed. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md`, `docs/history/VALIDATION_LOG.md`, and `docs/history/CHANGELOG.md`.
+
+
+## 2026-11-25 — macOS llama.cpp OpenSSL dependency correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The developer's v3 dependency scan found absolute Homebrew OpenSSL 4 references in seven packaged Mach-O files. The pinned upstream CMake option `LLAMA_OPENSSL` controls optional cpp-httplib HTTPS support. Because the current managed inference path uses `llama-cli` with a local GGUF and does not require that HTTPS integration, the Darwin builder now passes `-DLLAMA_OPENSSL=OFF`; the packaged `llama-server` therefore has no HTTPS/TLS capability. The flag is scoped to Darwin; Windows keeps its previous default. Regression coverage was added.
+
+Commits: builder `6329e68ec85397a0f7fd5b10ae92067a71e9518c`; test `823d7572af62e1ae57a9ef69da9d8e53d6fde739`; runbook `ffd20c91431b3996ea7c6a39af658622d13698a6`; Validation Log `4d26c90d7d1638714c0259a8391a7957d92839da`; Changelog `8e36c2e4d92fd398cb8c14a876cf7e46f62367c3`; Project Context `b9da0963ce39e486ab17330adb04302b85682533`.
+
+**Next:** pull and run `python -m unittest tests.test_build_llama_cpp_runtime`; then rebuild from a fresh empty build directory and new archive path. Inspect all Mach-O files for `/opt/homebrew` and `/usr/local`, audit the archive, run extracted CLI `--version`/`--help`, and perform a real local GGUF inference smoke. Local validation is pending; the v3 archive is unchanged and remains non-portable. Runtime trust, Release approval and T6 operational acceptance remain OPEN; acquisition stays fail-closed.
