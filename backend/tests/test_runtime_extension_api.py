@@ -6,9 +6,10 @@ import io
 import json
 import stat
 import tempfile
-from contextlib import asynccontextmanager
 import unittest
 import zipfile
+
+from contextlib import asynccontextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
