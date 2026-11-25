@@ -3329,3 +3329,18 @@ External upstream metadata inspection selected `ggml-org/llama.cpp` release labe
 The developer confirmed the target host architecture is Apple Silicon arm64. The Runtime Release Runbook now contains an exact pinned evaluation build for upstream commit `b1b770d90d94cad9e9ea5b993bdbc383a522fb28`, targeting macOS arm64 with Metal. It includes native toolchain preflight (Apple Xcode/Clang, CMake, Ninja), clean source/submodule verification, bounded native build, separate archive audit, SHA-256 capture, independent extraction, and CLI `--version`/ `--help` smoke checks. The steps do not use Homebrew, Docker or a package manager.
 
 **No macOS command has been executed by the assistant.** The assistant environment cannot access the developer's Mac; therefore no build artifact, digest, audit report or CLI smoke result exists yet. The runbook commands are prepared for execution on the user's native Mac. Native Build/Audit status remains **PENDING / NOT VALIDATED** until actual command output is reviewed. Even a successful local build/audit is not a signed release, provenance attestation or Runtime Trust approval.
+
+
+## 2026-11-25 — llama.cpp macOS RPATH diagnosis and builder correction (LOCAL REVALIDATION PENDING)
+
+Developer-reported native macOS arm64 evidence for the previously built `runtime-all-tools-v2.tar.gz`:
+- Independent archive audit command exited 0 and created `build-audit-v2.json`; report explicitly leaves `source_artifact_linkage_verified=false` and `runtime_trust_established=false`.
+- `shasum -a 256` matched the builder-reported digest `fccead52c56ee345ef37e345bcfb9ba63b77bc98ca231a53e8a3568ebc81e958`.
+- TAR extraction exited 0.
+- Initial `llama-cli --version` failed because `@rpath/libllama-cli-impl.dylib` could not be loaded and the executable had no `LC_RPATH`; `find` confirmed the dylib existed under `lib/`.
+- A diagnostic-only `install_name_tool -add_rpath @loader_path/../lib` on the extracted executable enabled `--version` (`1.0.0-dev`, commit `b1b770d90`) and `--help` (exit 0). The help output contained `-m`, `-p`, `-n` and `--no-display-prompt`.
+- `otool -L` also showed absolute Homebrew OpenSSL paths. External dependency portability remains unresolved; RPATH alone does not solve it.
+
+Source correction on main: builder configures `CMAKE_INSTALL_RPATH=@loader_path/../lib`; a focused regression assertion checks that CMake argument. Commits: builder `03bd228791def5e552d5f86d45721db219e0b981`, test `ab467e1903e1df3098299f470d33345f4063ad02`; runbook update `948988d1044101bf8b79ea00f5919b60df8216d4`.
+
+**Status: source correction committed; local Backend tests and a fresh native macOS rebuild/audit/CLI smoke are PENDING.** The existing archive was built before the correction and must not be treated as the corrected artifact. Rebuild with a new empty build directory and a new output path. Do not modify or reuse the prior archive as release evidence. T6 and Release acceptance remain OPEN; no source-artifact linkage, provenance, runtime trust, portable dependency set, signed manifest or real GGUF inference is claimed.
