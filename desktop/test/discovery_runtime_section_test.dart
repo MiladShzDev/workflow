@@ -240,7 +240,7 @@ void main() {
           'source_url': 'https://github.com/ollama/ollama',
           'source_verified': true,
           'installable': false,
-          'repository': 'ollama/ollama',
+          'repository': 'ggml-org/llama.cpp',\n          'acquisition_supported': true,
           'installability_reason_code': 'RUNTIME_MANAGED_INSTALL_ADAPTER_NOT_REGISTERED',
         },
         {
