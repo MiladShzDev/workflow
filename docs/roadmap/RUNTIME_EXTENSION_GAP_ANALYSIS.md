@@ -87,7 +87,7 @@ ADR-118 supersedes the former Homebrew source-discovery/install slice. Official 
 
 ## 2026-11-25 — Runtime Extension model-adapter capability
 
-The roadmap now separates model-adapter declaration/consent from executable managed inference integration. The current slice adds signed compatibility metadata and package-scoped consent; the remaining milestone is the host-mediated request/response ABI, exact active-Runtime binding and dynamic adapter registry integration. No inference execution is enabled by the declaration alone.
+The roadmap separates model-adapter declaration/consent, durable binding and executable managed inference integration. Signed compatibility metadata and package-scoped consent are implemented, and the first typed durable binding primitive now persists the exact active Runtime candidate, signed Extension identity, package digest, ABI, format and task. The package-store-backed API, execution lease, host-mediated request/response ABI and dynamic adapter registry remain pending. No inference execution is enabled by the declaration or binding alone.
 
 
 ## 2026-11-25 — Model-adapter execution design accepted; implementation next
