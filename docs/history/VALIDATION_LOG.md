@@ -3545,3 +3545,15 @@ The developer ran the focused validation commands on macOS after pulling commit 
 The findings were addressed in follow-up commits: imports were normalized; cancelled lease acquisition now uses a completion callback to release a successfully acquired lease; cancelled binding persistence waits on a shielded `gather(..., return_exceptions=True)` so the Runtime lease is not released before the worker completes. The model-adapter package-store import was wrapped to satisfy isort formatting.
 
 **Revalidation required:** rerun Ruff and the focused pytest suite against the latest `main` before accepting ADR-119. The previous 152-pass result predates the cancellation-cleanup edits and is not evidence for those edits. Latest source commit: `36d8e119e4ea88567955464991d04ee25ba795d3`.
+
+
+## ADR-119 developer-local validation update — 2026-11-25 (user-provided)
+
+Validation evidence was supplied from the developer's macOS environment:
+
+- On the synchronized source at `c5dbb0dd3a8dc081624492ecd058e2416e70c5eb`, focused pytest completed with **152 passed, 20 subtests passed, 1 AnyIO/Pytest deprecation warning** (2.64s). The warning is `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias in the installed AnyIO pytest plugin.
+- On that same synchronized source, targeted `compileall` completed with zero diagnostics and root `git diff --check d4705ee1ffbc1a114d3502ed48c53b0b0c040c0b..HEAD` completed with zero diagnostics.
+- Ruff initially reported one `I001` import-formatting issue in `runtime_extension_model_adapter.py`. The diff preview from Ruff 0.17.6 identified one extra blank line after the import block. That single blank line was removed in source commit `2a85514c08cea9ac18d3485bb14ac78f9841d75e`.
+- After pulling `2a85514c08cea9ac18d3485bb14ac78f9841d75e`, the developer reran the targeted Ruff command: **All checks passed!** The targeted `compileall` command also completed with zero diagnostics.
+
+**Status:** Ruff and compileall are PASS on `2a85514c08cea9ac18d3485bb14ac78f9841d75e`. The 152-test PASS and diff-check PASS were run on the immediately preceding source snapshot `c5dbb0dd3a8dc081624492ecd058e2416e70c5eb`; the intervening changes through `2a85514c` are limited to import formatting/whitespace, but a consolidated pytest + diff-check rerun on the latest commit is still requested for complete HEAD-level evidence. ADR-119 remains **focused-validation partially complete; operational acceptance pending**. A real signed Extension + active managed Runtime + model-backed `generate-managed` smoke test has not been reported.
