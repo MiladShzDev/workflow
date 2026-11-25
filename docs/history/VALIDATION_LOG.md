@@ -2,7 +2,7 @@
 
 Source commits:
 - State store: `1f3b0e86c3f17383fd35ecd873bc9259c3848882`, active Runtime guard: `fece866c76eab193c46039c118ea386ef13ffb29`, package-digest binding: `8384392975d6b1200e56b524c5c1b4b72be78716`.
-- Regression tests: `67e38180ca01c5b748023ba57b85ff0245202a87`, package-digest test update: `ffc60bfd3a556e197df30ff5d5b267438390d133`, test call correction: `d26250e1c8aaad8b6290ba4bcc5b1b6bf6ca7162`.
+- Regression tests: `67e38180ca01c5b748023ba57b85ff0245202a87`, package-digest test update: `ffc60bfd3a556e197df30ff5d5b267438390d133`, test call correction: `d26250e1c8aaad8b6290ba4bcc5b1b6bf6ca7162`, package-digest mismatch regression: `10a83e52973ca4eac9d92ec39ea593ffddd90fc0`.
 
 No local validation has been executed by the remote source editor. Run from `backend/` after pulling latest `main`:
 
