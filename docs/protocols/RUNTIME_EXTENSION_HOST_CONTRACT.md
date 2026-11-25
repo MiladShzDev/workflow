@@ -206,3 +206,12 @@ The trusted app-owned driver alone receives the resolved executable and model pa
 A prepare/finalize failure is a request failure. There is no silent fallback to the unmodified prompt/result, no retry against another Runtime and no route through `inference.custom_protocol`. Existing custom-protocol packages and dispatch semantics are unchanged.
 
 **Implementation status:** ADR-119 is accepted. The typed durable model-adapter binding record and schema-v1-to-v2 migration are source-implemented; developer-local validation is pending. The package-store-backed binding API, execution-time revalidation/lease, two-phase dispatcher/registry wrapper and `generate-managed` execution code remain unimplemented. Required regression and real signed-package/active-Runtime smoke evidence are listed in ADR-119.
+
+
+## Model-adapter execution implementation status (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The three implementation slices are now present on `main`: (1) a package-store-backed `POST /api/v1/runtime-extensions/model-adapter/bindings` endpoint that accepts only the immutable package digest plus declared model format/task and derives the active Runtime identity server-side; (2) a Runtime execution lease that excludes activation, rollback and recovery for the full inference lifetime, plus a prepare/driver/finalize executor using the existing fresh-instance no-import Wasmtime invocation; and (3) integration in both managed generation route aliases.
+
+At execution, the Backend reloads the immutable ZIP by its bound SHA-256, re-parses it, rechecks the signed Extension identity, publisher signature, module digest, current package-scoped consent and revocation, and checks the complete active Runtime candidate including `candidate_fingerprint`. Prepare and finalize use separate host invocations. The prepare output has an exact `prompt`/`options` schema; only existing generation options may be proposed and values cannot exceed caller-supplied limits. Finalize can change only response text. No model path, executable path, process arguments, credentials, environment or host callback are passed to WASM. A request-wide 180-second deadline bounds the Extension-wrapped request; underlying driver and sandbox limits remain in force.
+
+When no exact model-adapter binding exists, managed inference continues through the existing trusted app-owned adapter. The custom-protocol dispatcher remains separate. Local validation and a real signed package + active Runtime + model-backed smoke test remain pending; no acceptance is claimed.
