@@ -113,7 +113,17 @@ class RuntimeExtensionModelAdapterExecutor:
         active_runtime_getter: Any,
     ):
         current = active_runtime_getter()
-        if current is None or current[0].identity != runtime.identity:
+        if current is None or (
+            current[0].runtime_id,
+            current[0].version,
+            current[0].target,
+            current[0].candidate_fingerprint,
+        ) != (
+            runtime.runtime_id,
+            runtime.version,
+            runtime.target,
+            runtime.candidate_fingerprint,
+        ):
             raise RuntimeExtensionStateError("model_adapter_runtime_identity_changed")
         if self._state_store.is_revoked(binding.extension_id):
             raise RuntimeExtensionStateError("extension_revoked")
