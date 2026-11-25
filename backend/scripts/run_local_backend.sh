@@ -50,5 +50,51 @@ if [[ -z "$PYTHON_BIN" ]]; then
   exit 2
 fi
 
+# Bind the Backend's signed-catalog resolver to the exact app version under test.
+APP_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \\
+  "$APP_BUNDLE/Contents/Info.plist" 2>/dev/null || true)"
+if [[ ! "$APP_VERSION" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+([+-][A-Za-z0-9.-]+)?$ ]]; then
+  echo "ERROR: the selected desktop.app has no valid CFBundleShortVersionString." >&2
+  exit 2
+fi
+export MYAGENT_APP_VERSION="$APP_VERSION"
+
+# Never inherit arbitrary Production/Debug trust JSON into this developer Backend.
+# Only an explicitly selected external config is accepted, through the same
+# bounded loader used by the Batch 06 Debug acceptance harness.
+DEBUG_CONFIG_PATH="\${MYAGENT_DEBUG_RUNTIME_ACQUISITION_CONFIG_PATH:-}"
+if [[ -n "$DEBUG_CONFIG_PATH" ]]; then
+  if ! ACQUISITION_CONFIG="$("$PYTHON_BIN" - "$DEBUG_CONFIG_PATH" "$APP_BUNDLE" <<'PY'
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path.cwd()))
+from scripts.runtime_batch06_debug_acceptance import (  # noqa: E402
+    load_debug_acquisition_config_text,
+)
+
+try:
+    text = load_debug_acquisition_config_text(
+        Path(sys.argv[1]),
+        outside_bundle=Path(sys.argv[2]),
+    )
+except Exception as exc:
+    print(f"Invalid Debug Runtime acquisition config ({type(exc).__name__}).", file=sys.stderr)
+    raise SystemExit(2) from None
+sys.stdout.write(text)
+PY
+  )"; then
+    echo "ERROR: Debug Runtime acquisition config was rejected; Backend not started." >&2
+    exit 2
+  fi
+  export MYAGENT_RUNTIME_DEBUG_MODE=1
+  export MYAGENT_RUNTIME_ACQUISITION_CONFIG="$ACQUISITION_CONFIG"
+  unset ACQUISITION_CONFIG
+  echo "Development Runtime trust config loaded for trust-domain validation."
+else
+  unset MYAGENT_RUNTIME_DEBUG_MODE MYAGENT_RUNTIME_ACQUISITION_CONFIG
+  echo "Development Runtime acquisition is disabled (no Debug trust config path supplied)."
+fi
+
 echo "Starting development Backend with bundled runtime from: $APP_BUNDLE"
 exec "$PYTHON_BIN" -m uvicorn main:app --host "${MYAGENT_BACKEND_HOST:-127.0.0.1}" --port "${MYAGENT_BACKEND_PORT:-8765}"
