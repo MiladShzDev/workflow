@@ -144,6 +144,46 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
         self.assertEqual(body["grantable_capabilities"], ["inference.custom_protocol"])
         self.assertEqual(body["unsupported_capabilities"], ["source.metadata_read"])
 
+    def test_model_adapter_capability_is_reviewed_and_granted_only_with_contract(self):
+        self.manifest["capabilities"] = ["inference.model_adapter"]
+        self.manifest["model_adapter"] = {
+            "abi": "myagent-model-adapter/1",
+            "supported_formats": ["gguf"],
+            "supported_tasks": ["text_generation"],
+        }
+        self.manifest_payload = json.dumps(self.manifest, separators=(",", ":")).encode()
+        self.signature["signature"] = base64.urlsafe_b64encode(
+            self.private_key.sign(self.manifest_payload)
+        ).decode().rstrip("=")
+
+        review = self._review().json()
+        self.assertEqual(review["grantable_capabilities"], ["inference.model_adapter"])
+        self.assertEqual(
+            review["model_adapter"],
+            {
+                "abi": "myagent-model-adapter/1",
+                "supported_formats": ["gguf"],
+                "supported_tasks": ["text_generation"],
+            },
+        )
+        decision = self.client.post(
+            "/api/v1/runtime-extensions/consent/decisions",
+            json={
+                "review_id": review["review_id"],
+                "action": "approve",
+                "capabilities": ["inference.model_adapter"],
+                "acknowledged_identity": True,
+            },
+        )
+        self.assertEqual(decision.status_code, 200)
+        self.assertEqual(
+            self.store.granted_capabilities(
+                "acme.protocol", "1.0.0", "acme", "publisher-key",
+                hashlib.sha256(self.module).hexdigest(),
+            ),
+            frozenset({"inference.model_adapter"}),
+        )
+
     def test_explicit_approval_persists_only_selected_supported_capability(self):
         review = self._review().json()
         response = self.client.post(

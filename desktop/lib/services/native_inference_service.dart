@@ -4072,7 +4072,10 @@ Fresh local AX evidence:
         capabilities.any((value) =>
             value.trim().isEmpty ||
             value.length > 128 ||
-            value != 'inference.custom_protocol') ||
+            !const {
+              'inference.custom_protocol',
+              'inference.model_adapter',
+            }.contains(value)) ||
         (action == 'approve' && capabilities.isEmpty) ||
         (action == 'decline' && capabilities.isNotEmpty)) {
       throw ArgumentError(

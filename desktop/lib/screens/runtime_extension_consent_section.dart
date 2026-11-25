@@ -187,6 +187,8 @@ class _RuntimeExtensionConsentSectionState
   String _capabilityDescription(String capability) => switch (capability) {
     'inference.custom_protocol' =>
       'Allow this signed Extension to provide a custom inference protocol after a separate Runtime binding is established.',
+    'inference.model_adapter' =>
+      'Allow this signed Extension to declare model formats and tasks for a future managed model-adapter binding. This grant does not run the model or activate the Runtime.',
     'source.metadata_read' =>
       'Not grantable by this release: the corresponding host capability API is not implemented.',
     'installer.plan_contribute' =>
@@ -287,6 +289,19 @@ class _RuntimeExtensionConsentSectionState
               Text('Publisher: ${review['publisher_id']}'),
               Text('Signing key: ${review['signing_key_id']}'),
               Text('ABI: ${review['abi']} · Module: ${review['module_size_bytes']} bytes'),
+              if (review['model_adapter'] is Map) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Model adapter: ${(review['model_adapter'] as Map)['abi']}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  'Formats: ${((review['model_adapter'] as Map)['supported_formats'] as List).join(', ')}',
+                ),
+                Text(
+                  'Tasks: ${((review['model_adapter'] as Map)['supported_tasks'] as List).join(', ')}',
+                ),
+              ],
               const SizedBox(height: 4),
               SelectableText(
                 'Module SHA-256: ${review['module_sha256']}',

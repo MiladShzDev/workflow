@@ -24,6 +24,7 @@ MAX_EXTENSION_MANIFEST_BYTES = 64 * 1024
 MAX_EXTENSION_MODULE_BYTES = 64 * 1024 * 1024
 MAX_EXTENSION_OUTPUT_BYTES = 1024 * 1024
 EXTENSION_ABI = "myagent-runtime-extension/1"
+MODEL_ADAPTER_ABI = "myagent-model-adapter/1"
 _WASM_HEADER = b"\x00asm\x01\x00\x00\x00"
 _ID = re.compile(r"^[a-z][a-z0-9][a-z0-9._:-]{0,127}$")
 _TOKEN = re.compile(r"^[a-z][a-z0-9._-]{0,63}$")
@@ -32,6 +33,7 @@ _KEY_ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 _SIGNATURE = re.compile(r"^[A-Za-z0-9_-]{86}$")
 _ALLOWED_CAPABILITIES = frozenset({
     "inference.custom_protocol",
+    "inference.model_adapter",
     "source.metadata_read",
     "installer.plan_contribute",
 })
@@ -52,6 +54,15 @@ class RuntimeExtensionError(ValueError):
 
 
 @dataclass(frozen=True, slots=True)
+class RuntimeExtensionModelAdapterSpec:
+    """Signed, declarative model compatibility claims for a future app-owned adapter."""
+
+    abi: str
+    supported_formats: tuple[str, ...]
+    supported_tasks: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class RuntimeExtensionManifest:
     extension_id: str
     version: str
@@ -60,6 +71,7 @@ class RuntimeExtensionManifest:
     module_size_bytes: int
     module_sha256: str
     capabilities: tuple[str, ...]
+    model_adapter: RuntimeExtensionModelAdapterSpec | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -204,7 +216,11 @@ def parse_runtime_extension_manifest(payload: bytes) -> RuntimeExtensionManifest
         "schema_version", "extension_id", "version", "publisher_id", "abi",
         "module_size_bytes", "module_sha256", "capabilities",
     }
-    if not isinstance(document, dict) or set(document) != fields:
+    if (
+        not isinstance(document, dict)
+        or not fields.issubset(document)
+        or not set(document).issubset(fields | {"model_adapter"})
+    ):
         raise RuntimeExtensionError("extension_manifest_schema_invalid")
     if (
         isinstance(document["schema_version"], bool)
@@ -246,6 +262,34 @@ def parse_runtime_extension_manifest(payload: bytes) -> RuntimeExtensionManifest
         or not set(capabilities).issubset(_ALLOWED_CAPABILITIES)
     ):
         raise RuntimeExtensionError("extension_capabilities_invalid")
+    adapter_document = document.get("model_adapter")
+    model_adapter = None
+    if "inference.model_adapter" in capabilities:
+        if (
+            not isinstance(adapter_document, dict)
+            or set(adapter_document) != {"abi", "supported_formats", "supported_tasks"}
+            or adapter_document.get("abi") != MODEL_ADAPTER_ABI
+        ):
+            raise RuntimeExtensionError("extension_model_adapter_contract_invalid")
+        parsed_lists: dict[str, tuple[str, ...]] = {}
+        for field in ("supported_formats", "supported_tasks"):
+            values = adapter_document.get(field)
+            if (
+                not isinstance(values, list)
+                or not 1 <= len(values) <= 8
+                or any(not isinstance(item, str) or not _TOKEN.fullmatch(item) for item in values)
+                or len(set(values)) != len(values)
+            ):
+                raise RuntimeExtensionError(f"extension_model_adapter_{field}_invalid")
+            parsed_lists[field] = tuple(sorted(values))
+        model_adapter = RuntimeExtensionModelAdapterSpec(
+            abi=MODEL_ADAPTER_ABI,
+            supported_formats=parsed_lists["supported_formats"],
+            supported_tasks=parsed_lists["supported_tasks"],
+        )
+    elif adapter_document is not None:
+        raise RuntimeExtensionError("extension_model_adapter_capability_required")
+
     return RuntimeExtensionManifest(
         extension_id=document["extension_id"],
         version=version,
@@ -254,6 +298,7 @@ def parse_runtime_extension_manifest(payload: bytes) -> RuntimeExtensionManifest
         module_size_bytes=size,
         module_sha256=digest,
         capabilities=tuple(sorted(capabilities)),
+        model_adapter=model_adapter,
     )
 
 

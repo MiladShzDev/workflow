@@ -14,6 +14,7 @@ from agent.inference.runtime_extension_host import (
     RuntimeExtensionError,
     RuntimeExtensionHost,
     RuntimeExtensionTrustPolicy,
+    parse_runtime_extension_manifest,
 )
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
 from agent.inference.runtime_openai_protocol import (
@@ -89,6 +90,73 @@ class RuntimeExtensionHostTests(unittest.IsolatedAsyncioTestCase):
         extension = self._admit()
         self.assertEqual(extension.manifest.extension_id, "acme.protocol")
         self.assertEqual(extension.signing_key_id, "publisher-key")
+
+    def test_model_adapter_capability_requires_signed_abi_and_support_matrix(self):
+        manifest = dict(
+            self.manifest,
+            capabilities=["inference.model_adapter"],
+            model_adapter={
+                "abi": "myagent-model-adapter/1",
+                "supported_formats": ["gguf"],
+                "supported_tasks": ["text_generation"],
+            },
+        )
+        payload = json.dumps(manifest, separators=(",", ":")).encode()
+        envelope = dict(
+            self.envelope,
+            signature=base64.urlsafe_b64encode(self.private_key.sign(payload)).decode().rstrip("="),
+        )
+        extension = self._host().admit(
+            manifest_payload=payload,
+            signature_envelope=envelope,
+            module=self.module,
+            granted_capabilities=frozenset({"inference.model_adapter"}),
+        )
+        self.assertEqual(extension.manifest.model_adapter.abi, "myagent-model-adapter/1")
+        self.assertEqual(extension.manifest.model_adapter.supported_formats, ("gguf",))
+        self.assertEqual(extension.manifest.model_adapter.supported_tasks, ("text_generation",))
+
+    def test_model_adapter_capability_without_contract_is_rejected(self):
+        manifest = dict(self.manifest, capabilities=["inference.model_adapter"])
+        payload = json.dumps(manifest, separators=(",", ":")).encode()
+        envelope = dict(
+            self.envelope,
+            signature=base64.urlsafe_b64encode(self.private_key.sign(payload)).decode().rstrip("="),
+        )
+        with self.assertRaisesRegex(RuntimeExtensionError, "extension_model_adapter_contract_invalid"):
+            self._host().admit(
+                manifest_payload=payload,
+                signature_envelope=envelope,
+                module=self.module,
+                granted_capabilities=frozenset(),
+            )
+
+    def test_model_adapter_contract_without_capability_is_rejected(self):
+        manifest = dict(
+            self.manifest,
+            model_adapter={
+                "abi": "myagent-model-adapter/1",
+                "supported_formats": ["gguf"],
+                "supported_tasks": ["text_generation"],
+            },
+        )
+        payload = json.dumps(manifest, separators=(",", ":")).encode()
+        with self.assertRaisesRegex(RuntimeExtensionError, "extension_model_adapter_capability_required"):
+            parse_runtime_extension_manifest(payload)
+
+    def test_rejects_invalid_model_adapter_support_matrix(self):
+        manifest = dict(
+            self.manifest,
+            capabilities=["inference.model_adapter"],
+            model_adapter={
+                "abi": "myagent-model-adapter/1",
+                "supported_formats": ["gguf", "gguf"],
+                "supported_tasks": ["text_generation"],
+            },
+        )
+        payload = json.dumps(manifest, separators=(",", ":")).encode()
+        with self.assertRaisesRegex(RuntimeExtensionError, "extension_model_adapter_supported_formats_invalid"):
+            parse_runtime_extension_manifest(payload)
 
     def test_rejects_tampered_manifest_signature(self):
         changed = self.payload.replace(b"1.0.0", b"2.0.0")

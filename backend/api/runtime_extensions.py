@@ -45,7 +45,10 @@ router = APIRouter(
     tags=["runtime-extensions"],
     dependencies=[Depends(require_local_desktop_client)],
 )
-_SUPPORTED_CAPABILITIES = frozenset({"inference.custom_protocol"})
+_SUPPORTED_CAPABILITIES = frozenset({
+    "inference.custom_protocol",
+    "inference.model_adapter",
+})
 _REVIEW_TTL = timedelta(minutes=10)
 _MAX_REVIEWS = 32
 _MAX_REVIEW_BYTES = 128 * 1024 * 1024
@@ -452,6 +455,8 @@ async def review_runtime_extension_package(request: Request):
         raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
     manifest = extension.manifest
     grantable = sorted(set(manifest.capabilities).intersection(_SUPPORTED_CAPABILITIES))
+    if manifest.model_adapter is None:
+        grantable = [item for item in grantable if item != "inference.model_adapter"]
     return {
         "review_id": review_id,
         "extension_id": manifest.extension_id,
@@ -463,6 +468,14 @@ async def review_runtime_extension_package(request: Request):
         "module_size_bytes": manifest.module_size_bytes,
         "abi": manifest.abi,
         "requested_capabilities": list(manifest.capabilities),
+        "model_adapter": (
+            {
+                "abi": manifest.model_adapter.abi,
+                "supported_formats": list(manifest.model_adapter.supported_formats),
+                "supported_tasks": list(manifest.model_adapter.supported_tasks),
+            }
+            if manifest.model_adapter is not None else None
+        ),
         "grantable_capabilities": grantable,
         "unsupported_capabilities": sorted(set(manifest.capabilities) - _SUPPORTED_CAPABILITIES),
         "expires_at": expires_at.isoformat(),
