@@ -1,4 +1,15 @@
-## 2026-11-25 — Runtime Extension immutable package store (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-25 — Developer macOS validation result for Extension package store
+
+Developer-reported results after fast-forwarding `main` to `556963316a100796b51b0b52fb9d7fe1b79774e6`:
+
+- Ruff: **PASS** — all checks passed.
+- Focused pytest: **PASS** — 49 passed in 0.89s.
+- compileall: **PASS** — exited successfully.
+- `git diff --check`: **FAIL (format-only)** — reported one extra blank line at EOF in `backend/agent/inference/runtime_extension_package_store.py:194`.
+
+The extra EOF blank line is removed in the follow-up source commit. Re-run `git diff --check 9f4be7b4d854544c510db4c2b65653b838aad2ae..HEAD` after pulling that commit to close the remaining check. The three successful commands above do not need to be repeated for this whitespace-only correction; no new pytest run is claimed.
+
+## 2026-11-25 — Runtime Extension immutable package store (SOURCE IMPLEMENTED; LOCAL VALIDATION RECORDED)
 
 The approved-package store and digest-based bind/dispatch path have been added. Exact ZIP bytes are stored content-addressably only after explicit protocol-capability approval; review/decline do not persist. Legacy base64 requests remain compatible. Signature, current consent/revocation and module integrity are rechecked on every use. Local commands to run from `backend/` after updating `main`:
 
@@ -11,7 +22,7 @@ git diff --check
 
 **Source commits:** `00d85dd184375a0c813d993c3f7acc32c2567f47`, `8dde1b158ecc03ad5083a4ea99d664d77ab975f3`, `9218c3d852d3e6b4bc0cceafe1026f3e55601970`.
 
-**Status: PENDING** — source has not been validated on developer macOS. No test PASS is claimed.
+**Status: PARTIAL PASS** — Ruff, 49 focused tests and compileall passed on developer macOS. The initial diff-check found an extra blank line at EOF; source correction committed separately and diff-check rerun is pending.
 
 ## 2026-11-25 — Debug local Backend Runtime trust handoff (SOURCE COMMITTED; MAC VALIDATION PENDING)
 

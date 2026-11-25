@@ -191,5 +191,3 @@ class RuntimeExtensionPackageStore:
             raise
         except (OSError, RuntimeError) as exc:
             raise RuntimeExtensionPackageStoreError("extension_package_store_unavailable") from exc
-
-

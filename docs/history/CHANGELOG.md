@@ -5,7 +5,7 @@
 - Each use verifies the stored archive digest and re-runs signature, module-integrity, consent and revocation checks.
 - Added store/API regression tests and updated ADR-114 plus the package-store contract.
 - Source commits: `00d85dd184375a0c813d993c3f7acc32c2567f47`, `8dde1b158ecc03ad5083a4ea99d664d77ab975f3`, `9218c3d852d3e6b4bc0cceafe1026f3e55601970`.
-- Local Ruff, focused pytest, compileall and diff-check remain pending; this is source implementation only.
+- Developer reported Ruff PASS, 49 focused pytest cases PASS, and compileall PASS on macOS. Initial diff-check caught one extra blank line at EOF; corrected in a follow-up commit, with final diff-check rerun pending.
 
 ## 2026-11-25 — Debug local Backend Runtime trust handoff (SOURCE COMMITTED; MAC VALIDATION PENDING)
 
