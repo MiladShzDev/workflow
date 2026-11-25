@@ -1887,3 +1887,7 @@ Final color-token/UI/test commits: `88080b26a5e4c9d1751608cd39135186076cf757`, `
 
 Source commits: Desktop badge UI `487af5c9d5f25d92e4bd859695cb04ca08e5374a`; widget assertions `8086714d049267bb0a5c5a2a4714ac675c6d783c` and `fc70fc43c351f3024e43d838a7e6e0f0ca55c66b`. Contract/context synchronization commits: `18a51c07d7f4f9dadced7073730b621509533979`, `98fae54f2487112920c9536c5c4a2eae5f6dc28b`, `87c2cf43c4e81c41935068d0e3c132491d83ef44`, `0e2f119ff2fea6552d46b4a35d441f5dbfec058b`, `195467a8d7fb64a3f498f8b4ce159fc86f677e95`.
 Orange-token follow-up commits: `88080b26a5e4c9d1751608cd39135186076cf757` (design token), `a64e8210d040c3034ed33e42fa01cbb4ec7cf9aa` (UI), `d4af56baea2a2241fa7434c595523616b4caa001` (test). Final documentation synchronization commits are recorded in `MYAGENT_PROJECT_CONTEXT_UPDATED.md`.
+
+## 2026-11-24 — Runtime Discovery source-origin badges locally validated
+
+Developer-reported macOS validation on `55cecb62265ffa7a90fd4bcfd57fa558eaf52e39`: Discovery Runtime widget tests **10/10 PASS**; targeted Flutter analyzer completed with 3 info-level `prefer_interpolation_to_compose_strings` findings and no warning/error diagnostics; repository-root `git diff --check` PASS. No formatter run (not an acceptance gate). This closes the focused badge UI validation only; T6 signed Runtime installation/recovery and real managed-model inference remain OPEN. Full evidence: `docs/history/VALIDATION_LOG.md`.
