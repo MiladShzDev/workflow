@@ -1,3 +1,12 @@
+## 2026-11-25 — Fix llama.cpp native build install configuration
+
+- Disabled optional examples and explicitly enabled tools in the native llama.cpp CMake configuration. The builder builds `llama-cli` and `llama-server`; CMake install no longer expects unbuilt example executables such as `llama-batched`.
+- Added regression assertions for the CMake flags and emitted build report.
+- Updated the native macOS runbook to use a fresh build/output path after a partial failed build and to set the Backend import path explicitly.
+- Developer-reported previous native build compiled and linked all 277 Ninja steps, then failed during install because `llama-batched` had not been built. No archive/audit/digest/CLI smoke evidence exists.
+- Source commits: builder `62e528d8bc8c5ae5ac4163c678ebfcbd334345f6`; test `fa897cc4e31f70aacaf373090620868ab5e90748`; runbook `9bf17e066926e4a7c4b8d0bab7b530cc100952ba`.
+- Local focused tests and a fresh native rebuild are pending. No validation PASS or release approval is claimed.
+
 ## 2026-11-24 — T5 Desktop native-only discovery regression correction
 
 - Removed stale Homebrew/package-manager wording from Runtime Discovery cards. Catalog records are discovery-only and cannot authorize installation; managed installation remains gated by a trusted signed UMRP v2 candidate and explicit consent.
