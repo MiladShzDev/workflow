@@ -42,7 +42,9 @@ def _decode_guest_json(payload: bytes) -> dict[str, Any]:
         value = json.loads(
             payload.decode("utf-8"),
             object_pairs_hook=_reject_duplicate_keys,
-            parse_constant=lambda _value: (_ for _ in ()).throw(ValueError("non_finite_number")),
+            parse_constant=lambda _value: (_ for _ in ()).throw(
+                ValueError("non_finite_number")
+            ),
         )
     except (UnicodeError, ValueError, RecursionError) as exc:
         raise RuntimeExtensionError("model_adapter_guest_output_invalid") from exc
@@ -63,7 +65,9 @@ def _encode_phase(value: dict[str, Any]) -> bytes:
     return payload
 
 
-def _validate_prepared(value: dict[str, Any], prompt: str, options: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+def _validate_prepared(
+    value: dict[str, Any], prompt: str, options: dict[str, Any]
+) -> tuple[str, dict[str, Any]]:
     if set(value) != {"prompt", "options"}:
         raise RuntimeExtensionError("model_adapter_prepare_schema_invalid")
     transformed_prompt = value["prompt"]
@@ -192,7 +196,9 @@ class RuntimeExtensionModelAdapterExecutor:
                 or task not in manifest.model_adapter.supported_tasks
             ):
                 raise RuntimeExtensionStateError("model_adapter_manifest_identity_changed")
-            grants = await asyncio.to_thread(self._revalidate, binding, runtime, active_runtime_getter)
+            grants = await asyncio.to_thread(
+                self._revalidate, binding, runtime, active_runtime_getter
+            )
             extension = await asyncio.to_thread(
                 self._host.admit,
                 manifest_payload=package.manifest_payload,
