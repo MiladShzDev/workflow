@@ -2134,14 +2134,49 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
         "context_size": payload.get("context_size", 4096),
     }
 
+    execution_lease = getattr(controller, "execution_lease", None)
+    if not callable(execution_lease):
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "MANAGED_RUNTIME_EXECUTION_LEASE_UNAVAILABLE"},
+        )
+
     async def run_inference():
         try:
-            result = await adapter.generate(
-                executable=executable,
-                model_path=Path(selected["path"]),
-                prompt=payload["prompt"],
-                options=options,
-            )
+            async with execution_lease() as leased_runtime:
+                if (
+                    not isinstance(leased_runtime, tuple)
+                    or len(leased_runtime) != 2
+                    or leased_runtime[0].identity != active_record.identity
+                ):
+                    raise HTTPException(
+                        status_code=409,
+                        detail={"code": "ACTIVE_RUNTIME_CHANGED_BEFORE_INFERENCE"},
+                    )
+                executor = getattr(
+                    request.app.state, "runtime_extension_model_adapter_executor", None
+                )
+                if callable(getattr(executor, "generate", None)):
+                    result = await executor.generate(
+                        runtime=active_record,
+                        executable=executable,
+                        adapter=adapter,
+                        model_path=Path(selected["path"]),
+                        prompt=payload["prompt"],
+                        options=options,
+                        model_format=model_format,
+                        task=task,
+                        active_runtime_getter=controller.active_runtime,
+                    )
+                else:
+                    result = await adapter.generate(
+                        executable=executable,
+                        model_path=Path(selected["path"]),
+                        prompt=payload["prompt"],
+                        options=options,
+                    )
+        except HTTPException:
+            raise
         except Exception as exc:
             raise HTTPException(
                 status_code=503,
