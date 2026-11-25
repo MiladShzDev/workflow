@@ -7,7 +7,7 @@
 
 ## 2026-11-25 — Persist approved Runtime Extension packages by SHA-256
 
-- Added a private immutable content-addressed store for exact signed Extension ZIP archives, written only after explicit approval of `inference.custom_protocol`.
+- Added a private immutable content-addressed store for exact signed Extension ZIP archives, written only after explicit approval of a supported capability (`inference.custom_protocol` or `inference.model_adapter`).
 - Added digest-based bind/dispatch while retaining legacy package-base64 requests.
 - Each use verifies the stored archive digest and re-runs signature, module-integrity, consent and revocation checks.
 - Added store/API regression tests and updated ADR-114 plus the package-store contract.

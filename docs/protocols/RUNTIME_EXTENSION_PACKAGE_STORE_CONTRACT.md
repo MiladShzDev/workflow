@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Persist the exact signed Runtime Extension ZIP after the user explicitly approves the supported `inference.custom_protocol` capability. A later bind or dispatch can refer to the immutable object by SHA-256 rather than uploading the archive again.
+Persist the exact signed Runtime Extension ZIP after the user explicitly approves at least one capability supported by this release (`inference.custom_protocol` or `inference.model_adapter`). A later bind or dispatch can refer to the immutable object by SHA-256 rather than uploading the archive again.
 
 ## Storage
 
