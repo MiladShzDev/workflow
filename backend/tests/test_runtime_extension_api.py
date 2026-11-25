@@ -22,8 +22,8 @@ from agent.inference.runtime_extension_host import (
     RuntimeExtensionHost,
     RuntimeExtensionTrustPolicy,
 )
-from agent.inference.runtime_extension_runtime import RuntimeExtensionStateStore
 from agent.inference.runtime_extension_package_store import RuntimeExtensionPackageStore
+from agent.inference.runtime_extension_runtime import RuntimeExtensionStateStore
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
 from agent.inference.runtime_packages import PlatformTarget
 from api.local_client_auth import require_local_desktop_client

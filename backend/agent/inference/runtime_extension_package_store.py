@@ -142,21 +142,27 @@ class RuntimeExtensionPackageStore:
 
     @staticmethod
     def _read_verified(path: Path, digest: str) -> bytes:
+        descriptor = None
         try:
-            info = path.lstat()
+            flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+            descriptor = os.open(path, flags)
+            info = os.fstat(descriptor)
             if (
                 not stat.S_ISREG(info.st_mode)
-                or stat.S_ISLNK(info.st_mode)
                 or info.st_nlink != 1
                 or not 1 <= info.st_size <= MAX_EXTENSION_ARCHIVE_BYTES
             ):
                 raise RuntimeExtensionPackageStoreError("unsafe_extension_package_object")
-            with path.open("rb") as stream:
+            with os.fdopen(descriptor, "rb") as stream:
+                descriptor = None
                 payload = stream.read(MAX_EXTENSION_ARCHIVE_BYTES + 1)
         except RuntimeExtensionPackageStoreError:
             raise
         except OSError as exc:
             raise RuntimeExtensionPackageStoreError("extension_package_store_read_failed") from exc
+        finally:
+            if descriptor is not None:
+                os.close(descriptor)
         if len(payload) != info.st_size or hashlib.sha256(payload).hexdigest() != digest:
             raise RuntimeExtensionPackageStoreError("extension_package_object_corrupt")
         return payload
@@ -166,9 +172,20 @@ class RuntimeExtensionPackageStore:
             raise RuntimeExtensionPackageStoreError("extension_package_digest_invalid")
         try:
             with managed_runtime_file_lock(self._root):
-                path = self._store_root / "sha256" / digest[:2] / f"{digest}.zip"
-                if path.is_symlink() or not path.exists():
-                    raise RuntimeExtensionPackageStoreError("extension_package_not_found")
+                sha_root = self._store_root / "sha256"
+                parent = sha_root / digest[:2]
+                for directory in (self._store_root, sha_root, parent):
+                    try:
+                        info = directory.lstat()
+                    except FileNotFoundError as exc:
+                        raise RuntimeExtensionPackageStoreError("extension_package_not_found") from exc
+                    if not stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode):
+                        raise RuntimeExtensionPackageStoreError("unsafe_extension_package_store")
+                path = parent / f"{digest}.zip"
+                try:
+                    path.lstat()
+                except FileNotFoundError as exc:
+                    raise RuntimeExtensionPackageStoreError("extension_package_not_found") from exc
                 return self._read_verified(path, digest)
         except RuntimeExtensionPackageStoreError:
             raise

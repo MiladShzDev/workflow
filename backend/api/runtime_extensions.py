@@ -4,8 +4,8 @@ from __future__ import annotations
 import asyncio
 import base64
 import binascii
-import json
 import hashlib
+import json
 import re
 import threading
 import uuid
@@ -222,7 +222,7 @@ async def _read_dispatch_json(request: Request, *, dispatch: bool) -> tuple[dict
         not isinstance(protocol_id, str)
         or not _PROTOCOL_ID.fullmatch(protocol_id)
         or (
-            package_encoded is not None
+            "package_base64" in document
             and (
                 not isinstance(package_encoded, str)
                 or not package_encoded
@@ -230,7 +230,7 @@ async def _read_dispatch_json(request: Request, *, dispatch: bool) -> tuple[dict
             )
         )
         or (
-            package_sha256 is not None
+            "package_sha256" in document
             and (
                 not isinstance(package_sha256, str)
                 or not re.fullmatch(r"[0-9a-f]{64}", package_sha256)
@@ -269,7 +269,13 @@ def _package_store(
 ) -> RuntimeExtensionPackageStore:
     package_store = getattr(request.app.state, "runtime_extension_package_store", None)
     if package_store is None:
-        package_store = RuntimeExtensionPackageStore(state_store.app_state_root)
+        try:
+            package_store = RuntimeExtensionPackageStore(state_store.app_state_root)
+        except RuntimeExtensionPackageStoreError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={"code": str(exc).upper()},
+            ) from exc
         request.app.state.runtime_extension_package_store = package_store
     if not isinstance(package_store, RuntimeExtensionPackageStore):
         raise HTTPException(status_code=503, detail={"code": "EXTENSION_PACKAGE_STORE_UNAVAILABLE"})
