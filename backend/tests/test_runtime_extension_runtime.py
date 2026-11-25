@@ -20,6 +20,7 @@ from agent.inference.runtime_extension_host import (
     RuntimeExtensionTrustPolicy,
 )
 from agent.inference.runtime_extension_runtime import (
+    RuntimeExtensionModelAdapterBinding,
     RuntimeExtensionProtocolDispatcher,
     RuntimeExtensionStateError,
     RuntimeExtensionStateStore,
@@ -362,6 +363,159 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
                 module=self.module,
                 input_payload=b"request",
             )
+
+
+    def _model_adapter_extension(self):
+        manifest = {
+            "schema_version": 1,
+            "extension_id": "acme.model-policy",
+            "version": "2.0.0",
+            "publisher_id": "acme",
+            "abi": EXTENSION_ABI,
+            "module_size_bytes": len(self.module),
+            "module_sha256": hashlib.sha256(self.module).hexdigest(),
+            "capabilities": ["inference.model_adapter"],
+            "model_adapter": {
+                "abi": "myagent-model-adapter/1",
+                "supported_formats": ["gguf"],
+                "supported_tasks": ["text_generation"],
+            },
+        }
+        payload = json.dumps(manifest, separators=(",", ":")).encode()
+        envelope = {
+            "algorithm": "Ed25519",
+            "key_id": "publisher-key",
+            "signature": base64.urlsafe_b64encode(
+                self.private_key.sign(payload)
+            ).decode().rstrip("="),
+        }
+        extension = self.host.admit(
+            manifest_payload=payload,
+            signature_envelope=envelope,
+            module=self.module,
+            granted_capabilities=frozenset({"inference.model_adapter"}),
+        )
+        return extension
+
+    def _model_adapter_binding(self, extension, *, fingerprint=None, model_format="gguf", task="text_generation"):
+        return RuntimeExtensionModelAdapterBinding(
+            runtime_id=self.runtime_record.runtime_id,
+            runtime_version=self.runtime_record.version,
+            target=self.target,
+            candidate_fingerprint=fingerprint or self.runtime_record.candidate_fingerprint,
+            extension_id=extension.manifest.extension_id,
+            extension_version=extension.manifest.version,
+            publisher_id=extension.manifest.publisher_id,
+            module_sha256=extension.manifest.module_sha256,
+            signing_key_id=extension.signing_key_id,
+            abi=extension.manifest.model_adapter.abi,
+            model_format=model_format,
+            task=task,
+        )
+
+    async def test_model_adapter_binding_persists_exact_candidate_and_is_separate(self):
+        extension = self._model_adapter_extension()
+        binding = self._model_adapter_binding(extension)
+        with self.assertRaisesRegex(RuntimeExtensionStateError, "extension_model_adapter_consent_required"):
+            self.state.bind_model_adapter(binding, self.runtime_record, extension)
+        self.state.record_consent(
+            extension,
+            consent_id="model-consent-001",
+            approved=True,
+            capabilities=frozenset({"inference.model_adapter"}),
+        )
+        self.state.bind_model_adapter(binding, self.runtime_record, extension)
+        reopened = RuntimeExtensionStateStore(self.root)
+        self.assertEqual(
+            reopened.model_adapter_binding(
+                self.runtime_record.runtime_id,
+                self.runtime_record.version,
+                self.target,
+                self.runtime_record.candidate_fingerprint,
+                "gguf",
+                "text_generation",
+            ),
+            binding,
+        )
+        self.assertIsNone(reopened.model_adapter_binding(
+            self.runtime_record.runtime_id,
+            self.runtime_record.version,
+            self.target,
+            "d" * 64,
+            "gguf",
+            "text_generation",
+        ))
+        self.assertIsNone(reopened.binding(
+            self.runtime_record.runtime_id,
+            self.runtime_record.version,
+            self.target,
+            "extension",
+        ))
+
+    async def test_model_adapter_binding_rejects_candidate_and_manifest_mismatch(self):
+        extension = self._model_adapter_extension()
+        self.state.record_consent(
+            extension,
+            consent_id="model-consent-002",
+            approved=True,
+            capabilities=frozenset({"inference.model_adapter"}),
+        )
+        with self.assertRaisesRegex(RuntimeExtensionStateError, "model_adapter_binding_runtime_mismatch"):
+            self.state.bind_model_adapter(
+                self._model_adapter_binding(extension, fingerprint="d" * 64),
+                self.runtime_record,
+                extension,
+            )
+        with self.assertRaisesRegex(RuntimeExtensionStateError, "model_adapter_binding_extension_mismatch"):
+            self.state.bind_model_adapter(
+                self._model_adapter_binding(extension, model_format="safetensors"),
+                self.runtime_record,
+                extension,
+            )
+        with self.assertRaisesRegex(RuntimeExtensionStateError, "model_adapter_binding_extension_mismatch"):
+            self.state.bind_model_adapter(
+                self._model_adapter_binding(extension, task="embeddings"),
+                self.runtime_record,
+                extension,
+            )
+
+    async def test_model_adapter_binding_is_blocked_by_capability_revocation(self):
+        extension = self._model_adapter_extension()
+        digest = extension.manifest.module_sha256
+        self.state.record_consent(
+            extension,
+            consent_id="model-consent-003",
+            approved=True,
+            capabilities=frozenset({"inference.model_adapter"}),
+        )
+        self.state.revoke_capability(
+            extension.manifest.extension_id,
+            extension.manifest.version,
+            extension.manifest.publisher_id,
+            extension.signing_key_id,
+            digest,
+            "inference.model_adapter",
+            reason="user withdrew model adapter permission",
+        )
+        with self.assertRaisesRegex(RuntimeExtensionStateError, "extension_model_adapter_consent_required"):
+            self.state.bind_model_adapter(
+                self._model_adapter_binding(extension), self.runtime_record, extension
+            )
+
+    async def test_schema_v1_state_migrates_in_memory_without_losing_protocol_bindings(self):
+        legacy = {
+            "schema_version": 1,
+            "consents": [],
+            "revocations": [],
+            "capability_revocations": [],
+            "bindings": [],
+        }
+        (self.root / "runtime-extensions.json").write_text(json.dumps(legacy), encoding="utf-8")
+        state = self.state._load()
+        self.assertEqual(state["schema_version"], 2)
+        self.assertEqual(state["model_adapter_bindings"], [])
+        self.assertEqual(state["bindings"], [])
+
 
 
 if __name__ == "__main__":
