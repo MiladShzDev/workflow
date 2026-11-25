@@ -1,3 +1,9 @@
+## 2026-11-25 — native macOS arm64/Metal llama.cpp archive created; audit pending
+
+Developer-reported native build/install succeeded: **331/331** Ninja steps and all enabled Tools installed. Builder created `/private/tmp/myagent-llama-v1.0.0-darwin-arm64-metal/runtime-all-tools-v2.tar.gz` (77 entries, 22,490,805 bytes; unpacked 66,528,009 bytes), entrypoint `bin/llama-cli`, builder-reported SHA-256 `fccead52c56ee345ef37e345bcfb9ba63b77bc98ca231a53e8a3568ebc81e958`. Independent audit, independent digest capture, extraction and CLI smoke are pending. No provenance/trust/release approval is claimed; T6 remains operationally OPEN.
+
+---
+
 ## 2026-11-25 — llama.cpp builder focused tests PASS; native build pending
 
 The developer reports `python -m unittest tests.test_build_llama_cpp_runtime` completed successfully on macOS: **5 tests passed**. This is unit-test evidence only; native CMake build/install, archive, independent audit, SHA-256 and CLI smoke checks remain pending. Next step is a fresh native macOS arm64/Metal build using new paths. T6 remains operationally OPEN; acquisition remains fail-closed.
