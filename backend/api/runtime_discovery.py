@@ -10,7 +10,7 @@ from agent.inference.runtime_discovery import (
     RuntimeDiscoveryError,
     RuntimeDiscoveryService,
 )
-from agent.inference.managed_storage import ManagedInferenceStorage\nfrom agent.inference.runtime_upstream_acquisition import (\n    OfficialGitHubRuntimeAcquirer,\n    RuntimeUpstreamAcquisitionError,\n)\nfrom agent.inference.system_profiler import SystemProfiler\nfrom agent.inference.runtime_packages import PlatformCapabilityDetector\nfrom api.local_client_auth import require_local_desktop_client
+from agent.inference.managed_storage import ManagedInferenceStorage\nfrom agent.inference.runtime_upstream_acquisition import (\n    OfficialGitHubRuntimeAcquirer,\n    RuntimeUpstreamAcquisitionError,\n)\nfrom agent.inference.runtime_packages import PlatformCapabilityDetector\nfrom agent.inference.system_profiler import SystemProfiler\nfrom api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
     prefix="/api/v1/native-inference/runtime-discovery",
