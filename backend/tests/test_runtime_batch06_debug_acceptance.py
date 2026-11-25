@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import subprocess
 import sys
@@ -11,6 +12,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_registry import RuntimeRecord
 from scripts.runtime_batch06_debug_acceptance import (
     RuntimeBatch06DebugAcceptanceError,
     exercise_debug_activation_and_rollback,
@@ -24,33 +27,57 @@ from scripts.runtime_batch06_debug_acceptance import (
 class _Controller:
     def __init__(self):
         self.active = {"runtime_id": "llama.cpp-cli", "version": "1.0.0"}
+        self.previous_record = self._record("1.0.0", "previous")
+        self.active_record = self.previous_record
         self.rollback_available = True
         self.activate_calls = []
         self.rollback_calls = 0
         self.mismatch_after_rollback = False
 
+    @staticmethod
+    def _record(version: str, salt: str):
+        digest = lambda value: hashlib.sha256(value.encode("utf-8")).hexdigest()
+        return RuntimeRecord(
+            runtime_id="llama.cpp-cli",
+            version=version,
+            target=PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
+            package_sha256=digest(f"package:{salt}"),
+            manifest_sequence=1 if version == "1.0.0" else 2,
+            manifest_sha256=digest(f"manifest:{salt}"),
+            candidate_fingerprint=digest(f"candidate:{salt}"),
+            package_directory=f"llama.cpp-cli/{version}",
+            entrypoint="bin/llama-cli",
+            installed_at="2026-11-20T10:30:00+00:00",
+            active=True,
+        )
+
     def recover(self):
         return "active"
 
     def status(self):
-        active = self.active
-        if self.mismatch_after_rollback and self.rollback_calls:
-            active = {"runtime_id": "llama.cpp-cli", "version": "unexpected"}
         return {
-            "active_runtime": active,
+            "active_runtime": self.active,
             "rollback_available": self.rollback_available,
         }
+
+    def active_runtime(self):
+        record = self.active_record
+        if self.mismatch_after_rollback and self.rollback_calls:
+            # Preserve runtime ID/version while changing the installed artifact identity.
+            record = self._record("1.0.0", "unexpected-artifact")
+        return record, Path("/managed-runtimes/llama.cpp-cli/bin/llama-cli")
 
     def activate(self, *, runtime_id, version):
         self.activate_calls.append((runtime_id, version))
         self.active = {"runtime_id": runtime_id, "version": version}
+        self.active_record = self._record(version, f"candidate:{version}")
         return {"status": "active", "runtime_id": runtime_id, "version": version}
 
     def rollback(self):
         self.rollback_calls += 1
         self.active = {"runtime_id": "llama.cpp-cli", "version": "1.0.0"}
+        self.active_record = self.previous_record
         return {"status": "rolled_back", "active_runtime": self.active}
-
 
 class RuntimeBatch06DebugAcceptanceTests(unittest.TestCase):
     def setUp(self):
@@ -185,8 +212,17 @@ class RuntimeBatch06DebugAcceptanceTests(unittest.TestCase):
             "debug_runtime_activation_probe_rollback_verified",
         )
         self.assertEqual(
-            result["restored_active_runtime"],
-            {"runtime_id": "llama.cpp-cli", "version": "1.0.0"},
+            result["restored_active_runtime"]["runtime_id"],
+            "llama.cpp-cli",
+        )
+        self.assertEqual(result["restored_active_runtime"]["version"], "1.0.0")
+        self.assertEqual(
+            result["restored_active_runtime"]["candidate_fingerprint"],
+            self._Controller._record("1.0.0", "previous").candidate_fingerprint,
+        )
+        self.assertEqual(
+            result["restored_active_runtime"]["package_sha256"],
+            self._Controller._record("1.0.0", "previous").package_sha256,
         )
         self.assertEqual(controller.activate_calls, [("llama.cpp-cli", "2.0.0")])
         self.assertEqual(controller.rollback_calls, 1)
@@ -206,7 +242,7 @@ class RuntimeBatch06DebugAcceptanceTests(unittest.TestCase):
         self.assertEqual(controller.activate_calls, [])
         self.assertEqual(controller.rollback_calls, 0)
 
-    def test_failed_restore_is_reported_after_safety_rollback_attempt(self):
+    def test_same_version_with_different_artifact_is_not_accepted_as_rollback(self):
         controller = _Controller()
         controller.mismatch_after_rollback = True
         with self.assertRaisesRegex(
@@ -218,6 +254,13 @@ class RuntimeBatch06DebugAcceptanceTests(unittest.TestCase):
                 runtime_id="llama.cpp-cli",
                 version="2.0.0",
             )
+        # The public status still reports the same runtime ID/version; only the
+        # exact RuntimeRecord reveals that rollback restored a different artifact.
+        self.assertEqual(controller.status()["active_runtime"]["version"], "1.0.0")
+        self.assertNotEqual(
+            controller.active_runtime()[0].candidate_fingerprint,
+            controller.previous_record.candidate_fingerprint,
+        )
         self.assertEqual(controller.rollback_calls, 2)
 
 
@@ -229,10 +272,27 @@ class RuntimeBatch06DebugAcceptanceTests(unittest.TestCase):
             load_debug_acquisition_config(Path(__file__).resolve())
 
     def test_fresh_process_check_runs_actual_backend_lifespan(self):
+        previous = _Controller._record("1.0.0", "previous")
         child_result = {
             "recovery_status": "active",
             "recovery_error": None,
-            "active_runtime": {"runtime_id": "llama.cpp-cli", "version": "1.0.0"},
+            "active_runtime": {
+                "runtime_id": previous.runtime_id,
+                "version": previous.version,
+                "target": {
+                    "os_name": previous.target.os_name,
+                    "architecture": previous.target.architecture,
+                    "backend": previous.target.backend,
+                    "abi": previous.target.abi,
+                },
+                "package_sha256": previous.package_sha256,
+                "manifest_sequence": previous.manifest_sequence,
+                "manifest_sha256": previous.manifest_sha256,
+                "candidate_fingerprint": previous.candidate_fingerprint,
+                "package_directory": previous.package_directory,
+                "entrypoint": previous.entrypoint,
+                "installed_at": previous.installed_at,
+            },
             "rollback_available": True,
         }
         with patch(
