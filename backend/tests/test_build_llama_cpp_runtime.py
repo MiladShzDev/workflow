@@ -85,6 +85,7 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         self.assertFalse(report["claims"]["source_artifact_linkage_verified"])
         self.assertFalse(report["claims"]["runtime_trust_established"])
         self.assertEqual(report["build"]["multimodal_entrypoint"], "bin/llama-server")
+        self.assertEqual(report["build"]["build_scope"], "all_enabled_tools_required_by_cmake_install")
         self.assertFalse(report["build"]["llama_build_examples"])
         self.assertTrue(report["build"]["llama_build_tools"])
         commands = [call.args[0] for call in run.call_args_list]
@@ -93,7 +94,8 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         self.assertIn("-DLLAMA_BUILD_EXAMPLES=OFF", configure)
         self.assertIn("-DLLAMA_BUILD_TOOLS=ON", configure)
         self.assertIn("-DLLAMA_BUILD_SERVER=ON", configure)
-        self.assertIn("llama-server", build)
+        self.assertNotIn("--target", build)
+        self.assertEqual(build[1:3], ["--build", str(self.root / "build-one")])
         with tarfile.open(output, "r:gz") as archive:
             self.assertIn("bin/llama-server", archive.getnames())
         self.assertEqual(run.call_count, 3)
