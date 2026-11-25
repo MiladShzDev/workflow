@@ -280,7 +280,9 @@ class RuntimeDiscoveryService:
             response = await client.get(f"{_GITHUB_API}/repos/{repository}/releases/latest")
             policy = {
                 "discovery_is_read_only": True,
-                "assets_are_not_install_authorization": True,\n                "publisher_digest_is_not_locally_verified": True,\n                "official_asset_download_requires_explicit_consent": True,
+                "assets_are_not_install_authorization": True,
+                "publisher_digest_is_not_locally_verified": True,
+                "official_asset_download_requires_explicit_consent": True,
                 "download_does_not_install_or_activate_runtime": True,
                 "publisher_digest_is_verified_during_acquisition_when_present": True,
             }
