@@ -1,3 +1,11 @@
+## 2026-11-25 — macOS temporary-path assertion portability fix (LOCAL REVALIDATION PENDING)
+
+The developer's focused test run after the all-tools build correction reported 4 passed and 1 failed. The failure was a raw-string comparison between macOS temporary-directory aliases (`/private/var/...` and `/var/...`). The test now compares resolved `Path` values. Test commit: `416e1f46ef579a44c564fc0c1858bac41b3dd459`.
+
+The revised test has not yet been rerun. Native build/archive/audit remain pending; no PASS is claimed. T6 remains operationally OPEN and acquisition remains fail-closed.
+
+---
+
 ## 2026-11-25 — llama.cpp enabled-tools install dependency correction (LOCAL VALIDATION PENDING)
 
 The second developer-run macOS arm64/Metal build passed the five focused builder tests and all 277 Ninja steps, but CMake install expected an unbuilt helper library (`libllama-batched-bench-impl.dylib`) because the builder built only the CLI/server targets while all Tools install rules were enabled. The builder now builds the complete default target set with Tests and Examples disabled and Tools/Server enabled; regression coverage verifies the unrestricted build and build-scope report. The runbook now documents this dependency.
