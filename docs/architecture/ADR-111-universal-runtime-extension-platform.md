@@ -92,3 +92,8 @@ This is a WebAssembly sandbox boundary, not an OS-process isolation boundary. Na
 Introduce `inference.model_adapter` as a capability distinct from `inference.custom_protocol`. A package requesting it must carry a signed `model_adapter` object with ABI `myagent-model-adapter/1`, bounded duplicate-free `supported_formats` and `supported_tasks` lists. The exact manifest bytes remain covered by the publisher Ed25519 signature. Existing Manifest v1 packages without this optional field remain valid; a declaration without the capability, or the capability without a declaration, is rejected.
 
 The first implementation slice adds strict admission, review display and package-scoped explicit consent only. It does **not** yet make the Extension a selectable managed inference adapter. A subsequent slice must define the host-mediated request/response ABI, exact active-Runtime binding and adapter-registry integration before any `generate-managed` execution. No WASM filesystem, network, process or model-file access is added.
+
+
+## Addendum — Executable model-adapter boundary (2026-11-25)
+
+The signed `inference.model_adapter` capability is implemented first as a declaration and explicit consent. ADR-119 defines its execution role as a bounded two-phase prompt/response transform around an existing trusted app-owned inference driver. It does not provide a native engine, process executor or model-file access. The existing no-import Wasmtime ABI is reused; model-adapter authorization/binding remains separate from `inference.custom_protocol`. See `docs/architecture/ADR-119-runtime-extension-model-adapter-abi.md` and the Managed model-adapter section of `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`.
