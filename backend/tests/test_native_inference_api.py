@@ -480,6 +480,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
             target=target,
             candidate_fingerprint="a" * 64,
             active=True,
+            identity=("llama.cpp-cli", "1.2.3", "a" * 64),
         )
         executable = Path("/managed/runtimes/llama.cpp-cli/1.2.3/bin/llama-cli")
         app.state.runtime_activation_recovery_status = "active"
