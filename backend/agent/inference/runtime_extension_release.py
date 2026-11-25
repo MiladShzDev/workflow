@@ -260,7 +260,7 @@ def load_debug_runtime_extension_trust_config(
         return payload.decode("utf-8", errors="strict")
     except RuntimeExtensionReleaseConfigError:
         raise
-    except (OSError, TypeError, ValueError, UnicodeDecodeError) as exc:
+    except (OSError, RuntimeError, TypeError, ValueError, UnicodeDecodeError) as exc:
         raise RuntimeExtensionReleaseConfigError(
             "extension_debug_trust_config_unavailable"
         ) from exc
