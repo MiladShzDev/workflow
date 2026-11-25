@@ -1891,3 +1891,7 @@ Orange-token follow-up commits: `88080b26a5e4c9d1751608cd39135186076cf757` (desi
 ## 2026-11-24 — Runtime Discovery source-origin badges locally validated
 
 Developer-reported macOS validation on `55cecb62265ffa7a90fd4bcfd57fa558eaf52e39`: Discovery Runtime widget tests **10/10 PASS**; targeted Flutter analyzer completed with 3 info-level `prefer_interpolation_to_compose_strings` findings and no warning/error diagnostics; repository-root `git diff --check` PASS. No formatter run (not an acceptance gate). This closes the focused badge UI validation only; T6 signed Runtime installation/recovery and real managed-model inference remain OPEN. Full evidence: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — llama.cpp Release Candidate build preparation
+
+Added an immutable upstream source commit pin for evaluation (`b1b770d90d94cad9e9ea5b993bdbc383a522fb28`, release label `v1.0.0`) and native macOS Apple Silicon build/audit commands to the Runtime Release Runbook. The GitHub-reported commit signature is verified, but the tag is unsigned and release metadata is mutable; this is not release approval or runtime trust. Actual build/audit is blocked in the current Linux x86_64 execution environment because the builder forbids cross-compilation. No artifact or digest was fabricated. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
