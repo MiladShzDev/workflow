@@ -248,7 +248,7 @@ class RuntimeExtensionStateStore:
     """Atomic, cross-process durable store for consent, revocation and bindings.
 
     The application state root must already exist. Reads never provision files or
-    directories. Revocations are permanent tombstones in schema v1.
+    directories. Schema v2 adds typed model-adapter bindings and migrates v1 on read.
     """
 
     def __init__(self, app_state_root: str | Path) -> None:
