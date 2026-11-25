@@ -642,10 +642,9 @@ async def bind_model_adapter_to_active_runtime(request: Request):
             try:
                 await asyncio.shield(binding_task)
             except asyncio.CancelledError:
-                try:
-                    await asyncio.shield(binding_task)
-                except Exception:
-                    pass
+                await asyncio.shield(
+                    asyncio.gather(binding_task, return_exceptions=True)
+                )
                 raise
     except RuntimeExtensionStateError as exc:
         status = 409 if "consent" in str(exc) or "revoked" in str(exc) or "conflict" in str(exc) else 503
