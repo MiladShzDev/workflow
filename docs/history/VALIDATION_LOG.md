@@ -3360,3 +3360,14 @@ Developer-reported local evidence for the fresh v3 archive:
 - Dependency scan found absolute Homebrew OpenSSL paths in `llama-cli`, `llama-server`, `libllama-cli-impl.dylib`, `libllama-server-impl.dylib`, and `libllama-common` dylib variants. The archive contains no matching SSL/crypto dylibs.
 
 **Status:** RPATH and local CLI smoke are PASS for the v3 archive. Relocation/portability is BLOCKED by absolute `/opt/homebrew/opt/openssl@4` dependencies. No other-Mac test, actual GGUF inference, provenance, source-artifact linkage, runtime trust or Release/T6 acceptance is claimed. Next, inspect the pinned source's OpenSSL build option and determine whether disabling HTTPS support is compatible with the supported local-GGUF CLI + managed inference scope; otherwise define an explicit, license-compliant dependency packaging strategy. Do not patch Mach-O install names manually and do not approve acquisition. T6 remains operationally OPEN.
+
+
+## 2026-11-25 — v3 macOS OpenSSL dependency diagnosis and Darwin-only build correction (LOCAL REVALIDATION PENDING)
+
+Developer-reported inspection of the extracted v3 archive found absolute Homebrew OpenSSL 4 dependencies in seven packaged Mach-O files: `bin/llama-cli`, `bin/llama-server`, `lib/libllama-server-impl.dylib`, `lib/libllama-cli-impl.dylib`, and three versioned/unversioned `libllama-common` dylib names. CMake cache evidence showed `LLAMA_OPENSSL=ON`, with OpenSSL 4.1.0 resolved from `/opt/homebrew/Cellar/openssl@4/4.1.0`.
+
+The exact pinned upstream CMake source confirms `LLAMA_OPENSSL` controls optional HTTPS support in cpp-httplib and that OpenSSL is linked only when found and supported. Since the current MYAGENT managed inference vertical invokes `llama-cli` against a local GGUF and does not require the upstream HTTPS integration, the Darwin builder now passes `-DLLAMA_OPENSSL=OFF`. This intentionally removes HTTPS support from the packaged llama.cpp HTTP integration; it does not claim that `llama-server` provides TLS. The setting is Darwin-only. A regression test asserts the macOS flag and that Windows configuration does not receive it.
+
+Source commits: builder `6329e68ec85397a0f7fd5b10ae92067a71e9518c`; test `823d7572af62e1ae57a9ef69da9d8e53d6fde739`. Runbook commit: `ffd20c91431b3996ea7c6a39af658622d13698a6`.
+
+**Validation status: PENDING.** The assistant has not run the Backend tests or a native macOS build. Developer must pull these commits, run the focused test suite, build into a fresh build directory/output path, inspect all packaged Mach-O dependencies for Homebrew/local paths, run CLI version/help and a real local GGUF inference smoke. The v3 artifact remains non-portable and is not repaired retroactively. Release/T6 acceptance remains OPEN; acquisition remains fail-closed.
