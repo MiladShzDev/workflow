@@ -1936,3 +1936,10 @@ Added an immutable upstream source commit pin for evaluation (`b1b770d90d94cad9e
 ## 2026-11-24 — Prepared pinned llama.cpp macOS arm64 Build/Audit runbook
 
 Expanded the Runtime Release Runbook with an exact Metal build procedure for the developer-confirmed Apple Silicon target, including native toolchain preflight, immutable source checkout, clean submodule checks, separate archive audit, SHA-256 capture and CLI smoke tests. No Homebrew or container tooling is used. Execution remains pending on the user's Mac; no artifact or validation PASS is claimed. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-25 — llama.cpp macOS install RPATH correction
+
+The native macOS CLI smoke exposed a missing `LC_RPATH` despite the CLI implementation dylib being packaged under `lib/`. The builder now sets `CMAKE_INSTALL_RPATH=@loader_path/../lib`, with a focused regression assertion. The runbook records the diagnosis and a separate portability caveat for absolute Homebrew OpenSSL dependencies. Existing pre-fix artifacts are not corrected retroactively; a fresh native build and local revalidation are pending. This change does not establish runtime trust, provenance, source-artifact linkage or Release/T6 acceptance.
+
+Commits: builder `03bd228791def5e552d5f86d45721db219e0b981`; test `ab467e1903e1df3098299f470d33345f4063ad02`; runbook `948988d1044101bf8b79ea00f5919b60df8216d4`; validation record `e603948f14b3e3d48d7556d6972ebf230a2f6988`.
