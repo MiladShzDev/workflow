@@ -1,3 +1,11 @@
+## 2026-11-25 — Build all enabled llama.cpp tools before install
+
+- The second native build passed all 277 Ninja steps but install failed because the enabled Tools tree expected the unbuilt `libllama-batched-bench-impl.dylib`. The preceding five focused unit tests passed; no archive/audit/digest/CLI smoke output was produced.
+- Updated the builder to build the complete default target set with Tests and Examples disabled and Tools/Server enabled, so every enabled tool install dependency is built before CMake install.
+- Added regression coverage for the unrestricted build and explicit build-scope report; clarified the runbook.
+- Commits: builder `44428518e5c04c73d265f2316e9e77c0e216ecec`; test `3f2d22a6709f0718d6255ccf95cef33f826b7d6e`; runbook `9caf7dd13350d07e1c3c1940b18b313c0c9dc2b8`; validation record `13ecfbb4b1d8e291ca3e55041929bb4b633b978a`.
+- Local validation of this latest correction is pending. No build or release PASS is claimed.
+
 ## 2026-11-25 — Fix llama.cpp native build install configuration
 
 - Disabled optional examples and explicitly enabled tools in the native llama.cpp CMake configuration. The builder builds `llama-cli` and `llama-server`; CMake install no longer expects unbuilt example executables such as `llama-batched`.
