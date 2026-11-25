@@ -1,3 +1,8 @@
+## 2026-11-25 — Recheck ADR-119 whitespace correction
+
+- Developer confirmed the root `git diff --check 33d17882d276788a6653a43cd51c6e2f957c25c1..HEAD` completes without diagnostics after fast-forwarding to `356625a84c74299582609a13c8b7204466f83a34`.
+- Local runtime/application data under `backend/data/` and `data/` remains uncommitted and intentionally untouched.
+
 ## 2026-11-25 — Define host-mediated Runtime Extension model-adapter ABI
 
 - Added ADR-119 and the normative two-phase `prepare` / `finalize` contract for the signed `inference.model_adapter` capability.
