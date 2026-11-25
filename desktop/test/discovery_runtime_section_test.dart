@@ -259,7 +259,7 @@ void main() {
     final officialBadge = tester.widget<Text>(find.text('official source'));
     final informalBadge = tester.widget<Text>(find.text('informal source'));
     expect(officialBadge.style?.color, MyAgentTokens.success);
-    expect(informalBadge.style?.color, MyAgentTokens.warning);
+    expect(informalBadge.style?.color, MyAgentTokens.sourceInformal);
     expect(
       find.textContaining('Discovery only. RUNTIME_RELEASE_ADAPTER_NOT_REGISTERED'),
       findsOneWidget,
