@@ -240,7 +240,8 @@ void main() {
           'source_url': 'https://github.com/ollama/ollama',
           'source_verified': true,
           'installable': false,
-          'repository': 'ollama/ollama',\n          'installability_reason_code': 'RUNTIME_MANAGED_INSTALL_ADAPTER_NOT_REGISTERED',
+          'repository': 'ollama/ollama',
+          'installability_reason_code': 'RUNTIME_MANAGED_INSTALL_ADAPTER_NOT_REGISTERED',
         },
         {
           'runtime_id': 'github:community/engine',
