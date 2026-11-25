@@ -35,3 +35,9 @@ Persist the exact signed Runtime Extension ZIP after the user explicitly approve
 ## Non-goals
 
 No Runtime installation/activation, no automatic consent, no extension code execution during review/approval, no WASM host filesystem/network/process capability, no implicit package deletion, and no change to the standard managed GGUF generation path.
+
+## 2026-11-25 — ADR-119 focused validation status
+
+The package-backed model-adapter binding implementation and its focused regressions are covered by the developer-local validation PASS recorded in `docs/history/VALIDATION_LOG.md`: 152 passed, 20 subtests passed on the synchronized macOS `main` checkout at `b18cbe5de`; root diff-check completed without diagnostics. Ruff and targeted compileall passed on source commit `2a85514c`, followed only by documentation commits. The single AnyIO/Pytest `CallSpec2` deprecation warning is non-failing.
+
+Operational acceptance remains pending a real signed Extension, active managed Runtime binding and model-backed `generate-managed` inference smoke test.
