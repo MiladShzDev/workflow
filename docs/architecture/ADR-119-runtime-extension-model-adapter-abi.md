@@ -1,8 +1,14 @@
 # ADR-119 — Host-mediated Runtime Extension Model Adapter ABI
 
 **Date:** 2026-11-25
-**Status:** Accepted design; implementation not started
+**Status:** Accepted design; typed durable binding source implemented, local validation pending
 **Related:** ADR-111, ADR-114, `RUNTIME_EXTENSION_HOST_CONTRACT.md`, `RUNTIME_EXTENSION_CONSENT_CONTRACT.md`
+
+## Implementation progress — typed durable binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The first bounded implementation slice adds a distinct `RuntimeExtensionModelAdapterBinding` to the existing `RuntimeExtensionStateStore`. The typed record includes the complete Runtime candidate identity (including `candidate_fingerprint`), exact Extension signing/module identity, immutable ZIP `package_sha256`, model-adapter ABI, model format and task. Persistence is separate from protocol bindings and requires the exact durable `inference.model_adapter` grant, a matching signed declaration, declared format/task support and an active Runtime record. State schema v1 is read through an in-memory migration to schema v2; existing protocol bindings are retained. The model-adapter binding collection is bounded by the existing binding capacity.
+
+This slice does not yet expose an HTTP bind operation, re-admit packages from the package store, provide an execution lease, invoke prepare/finalize or alter `generate-managed`. Local Ruff, focused tests, compileall and diff-check remain pending; no validation PASS is claimed.
 
 ## Context
 
