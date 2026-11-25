@@ -47,7 +47,7 @@ The finalize result may change only the response text. Status, token accounting,
 
 `inference.model_adapter` remains distinct from `inference.custom_protocol`. Model-adapter bindings must use a separate typed state record and lifecycle; they must not be encoded as a custom protocol ID or authorized by a custom-protocol grant.
 
-A binding is scoped to the complete active Runtime candidate identity: Runtime ID, version, target and `candidate_fingerprint`, plus Extension ID/version, publisher, signing key ID, module SHA-256, ABI, model format and task. The binding API does not accept a caller-selected Runtime identity. The Backend derives it from the active Runtime Registry/controller.
+A binding is scoped to the complete active Runtime candidate identity: Runtime ID, version, target and `candidate_fingerprint`, plus Extension ID/version, publisher, signing key ID, module SHA-256, immutable ZIP package SHA-256, ABI, model format and task. The binding API does not accept a caller-selected Runtime identity. The Backend derives it from the active Runtime Registry/controller.
 
 Before prepare, before calling the native driver, and before finalize, the host rechecks the exact active Runtime identity and the package-scoped durable `inference.model_adapter` grant/revocation state. It reloads the immutable ZIP by digest and re-admits the exact signed manifest, publisher signature and module digest. If any check changes or cannot be completed, the request fails closed. The implementation must use an execution lease or equivalent lifecycle synchronization so activation/deactivation cannot silently swap the Runtime during a managed inference request.
 
@@ -65,7 +65,7 @@ Before prepare, before calling the native driver, and before finalize, the host 
 - A signed Extension can contribute model-specific prompt/response policy without gaining host authority.
 - The current trusted Runtime driver remains the only component that touches model files or starts native processes.
 - The capability is not a mechanism for adding arbitrary new inference engines. Supporting a new engine still requires a reviewed app-owned driver and its Runtime registration.
-- Model-adapter consent and package storage are already implemented; typed binding, two-phase invocation, registry composition and `generate-managed` integration remain future implementation work.
+- Model-adapter consent, immutable package storage and the first typed durable binding primitive are source-implemented; developer-local validation of the binding slice is pending. Package-store-backed binding API, two-phase invocation, registry composition and `generate-managed` integration remain future implementation work.
 - The no-host-import WASM threat boundary remains intact. Wasmtime is still in-process sandboxing, not a separate OS-process/kernel isolation boundary.
 
 ## Acceptance criteria for implementation
