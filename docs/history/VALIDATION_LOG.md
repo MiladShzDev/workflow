@@ -1,3 +1,30 @@
+## 2026-11-25 — Batch 06 Debug rollback exact artifact identity (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Debug acceptance harness previously compared the active Runtime using only `runtime_id` and `version`. The production controller's public status snapshot contains only those two fields, so that comparison did not prove that rollback restored the exact installed artifact. The harness now obtains the active `RuntimeRecord` through the controller and compares the complete stable record identity: target, package SHA-256, Manifest sequence/digest, candidate fingerprint, package directory, entrypoint and installation timestamp. The fresh-process Backend lifespan check emits and compares the same identity. It does not expose absolute executable paths.
+
+A regression now simulates a rollback that preserves the same Runtime ID/version but points to a different package digest and candidate fingerprint; the harness must reject it.
+
+Source commits:
+- Implementation: `1337c6ba8a14b80ce23982348c80a4fa3038fab5`
+- Regression coverage: `b44ba53c83903684d55096cecf7ce3615271480d`
+- Ruff fixture correction: `c43de362968dfdebde2d2e6a75c260dba1035066`
+
+Required developer-local validation from `backend/`:
+```sh
+.venv/bin/ruff check scripts/runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_debug_acceptance.py
+.venv/bin/pytest -q tests/test_runtime_batch06_debug_acceptance.py
+.venv/bin/python -m compileall -q scripts/runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_debug_acceptance.py
+```
+
+Then from the repository root:
+```sh
+git diff --check 99cf5b8a0b137760ab173fe4d4439bd12093f713..HEAD
+```
+
+**Status: SOURCE + REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No local Ruff, pytest, compileall or diff-check PASS is claimed. Real signed Development trust configuration, a verified candidate, activation probes and the full managed inference acceptance remain separate operational gates.
+
+---
+
 ## 2026-11-25 — ADR-119 slice 1 typed model-adapter binding (LOCAL VALIDATION PENDING)
 
 Source commits:
