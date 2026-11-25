@@ -1,3 +1,7 @@
+## 2026-11-25 — Batch 06 rollback test fixture correction
+
+Developer-local run against the prior Batch 06 rollback identity commit: Ruff passed, compileall passed, root diff-check passed, but focused pytest found 1 failed / 9 passed because two test assertions used `self._Controller` rather than the module-level `_Controller` fixture class. Corrected both references in source commit `edaa9ba0e37de41060660e05fd2f5cce50cc5cac`. Validation Log and Changelog now record the observed results. **Post-fix local validation remains pending**; do not infer pytest success until rerun against the updated main.
+
 ## 2026-11-25 — Batch 06 Debug rollback exact artifact identity (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 A source audit found that the Debug acceptance harness's rollback gate compared only Runtime ID/version, while `RuntimeActivationController.status()` exposes only those two fields. That was insufficient to prove restoration of the exact previously active artifact. The harness now resolves the active `RuntimeRecord` and compares target, package SHA-256, Manifest sequence/digest, candidate fingerprint, package directory, entrypoint and installation timestamp. Fresh-process Backend recovery emits and compares the same exact identity. A regression covers the false-positive case where Runtime ID/version remain unchanged but the artifact digest/fingerprint differs.
