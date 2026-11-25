@@ -3648,3 +3648,18 @@ python -m pytest -q tests/test_runtime_activation_controller.py tests/test_runti
 - The changes after `2a85514c` through `b18cbe5de` were documentation-only, so the tested source tree is unchanged.
 
 **Disposition:** focused source validation PASS. This does not establish operational acceptance. A real signed Extension must be admitted under a correctly provisioned Debug trust configuration or reviewed Release trust roots, bound to the exact active managed Runtime candidate, and exercised through a model-backed `generate-managed` request. The checked-in Release trust resource is intentionally empty; do not invent or commit private signing material.
+
+
+## 2026-11-25 — ADR-120 direct official GitHub Runtime acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Implemented the first direct-upstream acquisition slice on branch `feature/upstream-runtime-acquisition`:
+- Added an allowlist-backed GitHub Releases resolver for the exact repositories already present in the Runtime Discovery catalog.
+- Resolves only one unambiguous asset whose filename explicitly identifies the requested Darwin/Windows x86_64/arm64 target; unsupported or ambiguous selections fail closed.
+- Added a consent-gated bounded download path with HTTPS-only GitHub release URLs, restricted release-CDN redirects, exact Content-Length/asset-size checks, local SHA-256 calculation, and publisher SHA-256 comparison when GitHub supplies a digest.
+- Added authenticated `POST /api/v1/native-inference/runtime-discovery/releases/acquire`; it stores bytes under managed Runtime download storage and explicitly reports `not_installed`.
+- Added focused mocked-HTTP tests for official resolution, CDN redirect, publisher digest verification, ambiguous asset rejection and consent enforcement.
+- Added ADR-120, marked ADR-118 superseded for the direct acquisition policy, and updated Runtime Discovery contract/roadmap.
+
+Source commits: `b309ccc3a6e0ba98eb6eca1d163db6c4d03e87a9`, `96d066fb303c1df77b1a1ecd62d32767a16c57f9`, `b2dde482ab5c470a86daf7d993260be5c8ab9c7f`, `86356b1d53a895497d283be9ec707b0963fd2d1f`, `9c0bfaf239d0af464d088c2d24168c844d120989`, `2c17cf57e07b89225756393572cb9a6627eb9c2d`, `642235fc92f22010f0501c13be58fc475303775b`, `a7e77a9415aa9aaa2c3d85ad660990c51b7beccb`, `a776ec676a64e03a5fd884897b1eab407eda5df7`, `df10185700a2f4ec60a0820dba82e194f462e777`, `e8aadbd3c0c959abc4a8017c5db954f25647185f`, `bcf80f757ba545d3555c8e208b63f6c2065ae609`, `32aaa9ca114e277c3146a437d7b9294c438d8308`.
+
+**Validation: PENDING.** No Ruff, pytest, compileall or local diff-check has been run in the developer's macOS checkout. The acquisition endpoint downloads only; it does not yet feed a typed upstream candidate into the existing consent/installer/Registry/activation pipeline. No Runtime is claimed Installed, Active or Ready. The next implementation slice is the Registry-compatible upstream candidate identity and reuse of the existing installer/lifecycle without manufacturing a signed Manifest object.
