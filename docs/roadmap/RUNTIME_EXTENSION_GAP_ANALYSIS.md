@@ -97,3 +97,10 @@ ADR-119 selects a host-mediated two-phase model-adapter design. The Extension is
 The next implementation batch is bounded to: typed model-adapter binding in the existing Extension state store; exact active Runtime candidate binding including `candidate_fingerprint`; package/consent/signature/revocation revalidation; registry composition around the existing trusted driver; and `generate-managed` integration with a request-wide deadline and activation execution lease. The custom-protocol dispatcher remains independent.
 
 No production execution code changed in the design batch. Implementation and developer-local validation remain pending. A new Runtime engine still requires a trusted app-owned driver; this Extension ABI does not make arbitrary engines dynamically executable.
+
+
+## 2026-11-25 — ADR-119 model-adapter execution source implementation (LOCAL VALIDATION PENDING)
+
+All three planned implementation batches have source commits on `main`: package-backed active-candidate binding API; lifecycle execution lease and two-phase WASM executor; and managed generation integration with focused regressions. The implementation preserves the trusted app-owned driver as the only model-file/executable/process authority. No-extension requests continue through the existing adapter. Exact signed package, grant/revocation, module digest and complete candidate fingerprint are revalidated at execution.
+
+**Status:** source implementation present; local Ruff/pytest/compileall/diff-check and real signed-package/model-backed smoke are pending. Do not mark ADR-119 accepted until developer-local validation succeeds and the operational smoke evidence is reviewed.
