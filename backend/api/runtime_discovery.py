@@ -6,11 +6,18 @@ from pathlib import Path
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
+from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.runtime_discovery import (
     RuntimeDiscoveryError,
     RuntimeDiscoveryService,
 )
-from agent.inference.managed_storage import ManagedInferenceStorage\nfrom agent.inference.runtime_upstream_acquisition import (\n    OfficialGitHubRuntimeAcquirer,\n    RuntimeUpstreamAcquisitionError,\n)\nfrom agent.inference.runtime_packages import PlatformCapabilityDetector\nfrom agent.inference.system_profiler import SystemProfiler\nfrom api.local_client_auth import require_local_desktop_client
+from agent.inference.runtime_packages import PlatformCapabilityDetector
+from agent.inference.runtime_upstream_acquisition import (
+    OfficialGitHubRuntimeAcquirer,
+    RuntimeUpstreamAcquisitionError,
+)
+from agent.inference.system_profiler import SystemProfiler
+from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
     prefix="/api/v1/native-inference/runtime-discovery",
