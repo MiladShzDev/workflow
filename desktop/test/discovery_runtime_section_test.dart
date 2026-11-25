@@ -266,7 +266,7 @@ void main() {
     expect(officialBadge.style?.color, MyAgentTokens.success);
     expect(informalBadge.style?.color, MyAgentTokens.sourceInformal);
     expect(
-      find.textContaining('Official upstream source. Download requires your consent.'),
+      find.textContaining('Official source identified. Its direct distribution adapter is not registered yet.'),
       findsOneWidget,
     );
     expect(
