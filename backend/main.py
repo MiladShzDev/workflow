@@ -181,6 +181,7 @@ app.state.runtime_activation_recovery_status = "not_configured"
 app.state.runtime_activation_lifecycle_started = False
 app.state.runtime_extension_host = None
 app.state.runtime_extension_state_store = None
+app.state.runtime_extension_model_adapter_executor = None
 app.state.runtime_extension_trust_domain = None
 app.state.runtime_extension_release_status = "not_configured"
 app.state.runtime_extension_release_error = None
