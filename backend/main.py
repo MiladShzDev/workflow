@@ -259,6 +259,19 @@ def configure_release_runtime_extensions():
     config = RuntimeExtensionReleaseConfig.from_json(raw_config, debug_mode=debug_mode)
     host = config.create_host()
     dispatcher = configure_runtime_extension_protocol_dispatch(extension_host=host)
+    from agent.inference.runtime_extension_model_adapter import (
+        RuntimeExtensionModelAdapterExecutor,
+    )
+    from agent.inference.runtime_extension_package_store import RuntimeExtensionPackageStore
+
+    state_store = app.state.runtime_extension_state_store
+    package_store = RuntimeExtensionPackageStore(state_store.app_state_root)
+    app.state.runtime_extension_package_store = package_store
+    app.state.runtime_extension_model_adapter_executor = RuntimeExtensionModelAdapterExecutor(
+        host=host,
+        state_store=state_store,
+        package_store=package_store,
+    )
     app.state.runtime_extension_host = host
     app.state.runtime_extension_descriptor_trust_policy = (
         config.create_descriptor_trust_policy()
