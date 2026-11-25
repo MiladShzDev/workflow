@@ -1,3 +1,18 @@
+## 2026-11-25 — native macOS arm64/Metal llama.cpp archive created (AUDIT AND CLI SMOKE PENDING)
+
+Developer-reported local execution on macOS arm64:
+- Source checkout: official `https://github.com/ggml-org/llama.cpp`, exact commit `b1b770d90d94cad9e9ea5b993bdbc383a522fb28`; builder reported clean checkout and initialized submodules.
+- CMake configured Release with AppleClang 21.0.0.21000401, arm64, Accelerate and Metal; Ninja completed **331/331** steps, including UI asset provisioning.
+- `cmake --install` completed, including helper library `libllama-batched-bench-impl.dylib` that was missing in the earlier attempt.
+- Builder created `/private/tmp/myagent-llama-v1.0.0-darwin-arm64-metal/runtime-all-tools-v2.tar.gz`.
+- Target: `darwin/arm64/metal`; entrypoint: `bin/llama-cli`; archive: 77 entries, 22,490,805 bytes; unpacked size 66,528,009 bytes.
+- Builder-reported SHA-256: `fccead52c56ee345ef37e345bcfb9ba63b77bc98ca231a53e8a3568ebc81e958`.
+- Build scope: all enabled tools required by CMake install. Build report explicitly says binary bit-for-bit reproducibility, source/artifact linkage, upstream provenance and runtime trust are **not** verified/established.
+
+**Validation status: PARTIAL.** Native compile, install, archive creation and the builder's structural inspection succeeded. The independent `audit_llama_cpp_build.py` report, separately captured `shasum -a 256`, independent extraction and `llama-cli --version/--help` adapter-option smoke checks have not yet been reported. Do not mark the Release Candidate accepted or enable acquisition. T6 operational acceptance remains OPEN.
+
+---
+
 ## 2026-11-25 — focused llama.cpp builder tests pass on macOS (NATIVE BUILD PENDING)
 
 Developer-reported local validation on the latest test portability fix:
