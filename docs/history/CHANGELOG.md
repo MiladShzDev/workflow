@@ -1960,3 +1960,6 @@ Follow-up `1114aa0ae4d4cc52842a9fb49fa5c3d6d9d87f9a` scopes the Mach-O RPATH set
 - Kept the setting platform-scoped; non-Darwin builds retain their prior CMake default.
 - Added regression coverage and documented the explicit no-HTTPS trade-off. Local tests and a fresh native archive validation are pending.
 - Source commits: `6329e68ec85397a0f7fd5b10ae92067a71e9518c`, `823d7572af62e1ae57a9ef69da9d8e53d6fde739`; runbook: `ffd20c91431b3996ea7c6a39af658622d13698a6`; validation record: `4d26c90d7d1638714c0259a8391a7957d92839da`.
+
+
+OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder override from the upstream CMake default on other platforms without asserting that OpenSSL was found. Commits: `83a14e49b537508c29c4efb794cbb7b9a542a782`, `6d5fdc809b96cb40168d50124916171923e4efc5`, `724394c000b55daff369305a17bfd930e43aa39e`; runbook clarification `22faf6cb9d037db1758dc6f866c5bcd810394f41`. Validation pending.
