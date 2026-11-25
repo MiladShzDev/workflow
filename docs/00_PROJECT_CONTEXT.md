@@ -7484,3 +7484,8 @@ The Runtime Release Runbook now pins a provisional upstream evaluation source co
 ## 2026-11-24 — macOS arm64 llama.cpp Build/Audit prepared
 
 The developer confirmed Apple Silicon arm64. The Runbook now provides a pinned `llama.cpp` Metal build and audit procedure for commit `b1b770d90d94cad9e9ea5b993bdbc383a522fb28`, including toolchain checks, clean checkout, archive audit, digest capture and CLI smoke checks. Commands must run on the user's native Mac; they have not yet been executed. Native Build/Audit remains PENDING, and T6 operational acceptance remains OPEN. No artifact, digest or PASS result is claimed. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md`.
+
+
+## 2026-11-25 — llama.cpp macOS RPATH correction (REVALIDATION PENDING)
+
+Native macOS arm64 Build produced a 77-entry TAR.GZ and the archive audit/digest/extraction checks succeeded. The first extracted CLI launch failed because `LC_RPATH` was absent although `libllama-cli-impl.dylib` was present. A diagnostic-only RPATH addition to the extracted binary enabled `llama-cli --version` and `--help`; required adapter flags were present. The builder was corrected to set `CMAKE_INSTALL_RPATH=@loader_path/../lib` and a regression assertion was added. The previous artifact predates this source fix and must not be used as evidence for the corrected builder. Backend regression tests and a fresh native macOS rebuild/audit/CLI smoke are pending. `otool -L` also exposed absolute Homebrew OpenSSL dependencies; portable external dependency handling remains unresolved. Runtime trust, source-artifact linkage, provenance, signed Manifest v2 and T6 operational acceptance remain OPEN. Details and exact evidence: `docs/history/VALIDATION_LOG.md`; procedure: `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md`.
