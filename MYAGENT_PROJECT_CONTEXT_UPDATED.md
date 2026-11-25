@@ -1,3 +1,13 @@
+## 2026-11-25 — llama.cpp enabled-tools install dependency correction (LOCAL VALIDATION PENDING)
+
+The second developer-run macOS arm64/Metal build passed the five focused builder tests and all 277 Ninja steps, but CMake install expected an unbuilt helper library (`libllama-batched-bench-impl.dylib`) because the builder built only the CLI/server targets while all Tools install rules were enabled. The builder now builds the complete default target set with Tests and Examples disabled and Tools/Server enabled; regression coverage verifies the unrestricted build and build-scope report. The runbook now documents this dependency.
+
+Commits: builder `44428518e5c04c73d265f2316e9e77c0e216ecec`; test `3f2d22a6709f0718d6255ccf95cef33f826b7d6e`; runbook `9caf7dd13350d07e1c3c1940b18b313c0c9dc2b8`; validation `13ecfbb4b1d8e291ca3e55041929bb4b633b978a`.
+
+Latest local validation remains pending. No archive/digest/audit/CLI smoke PASS or trust approval is claimed. T6 remains operationally OPEN and acquisition remains fail-closed.
+
+---
+
 ## 2026-11-25 — llama.cpp native build install correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The developer's native macOS arm64/Metal build compiled and linked all 277 Ninja steps, then failed during CMake install because `LLAMA_BUILD_EXAMPLES=ON` caused installation to request the unbuilt `llama-batched` example while the builder had built only `llama-cli` and `llama-server`. The builder now disables examples and explicitly enables tools; a regression test asserts the CMake configuration and build-report fields. The native runbook now requires a fresh build directory/output path after a failed partial build.
