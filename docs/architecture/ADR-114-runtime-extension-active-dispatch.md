@@ -29,4 +29,4 @@ Source implementation committed on `main`; developer-local Ruff, focused Backend
 
 ## Contract
 
-`docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md` and `docs/protocols/RUNTIME_EXTENSION_CONSENT_CONTRACT.md`.
+`docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`, `docs/protocols/RUNTIME_EXTENSION_CONSENT_CONTRACT.md` and `docs/protocols/RUNTIME_EXTENSION_PACKAGE_STORE_CONTRACT.md`.

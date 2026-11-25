@@ -242,6 +242,7 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "declined")
+        self.assertFalse((self.root / "runtime-extension-store").exists())
         self.assertEqual(
             RuntimeExtensionStateStore(self.root).granted_capabilities(
                 "acme.protocol", "1.0.0", "acme", "publisher-key",
@@ -451,6 +452,21 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
         self.assertEqual(args["protocol_id"], "openai.chat.completions")
         self.assertEqual(args["input_payload"], b'{"prompt":"hello"}')
 
+    def test_protocol_dispatch_retains_legacy_base64_package_compatibility(self):
+        runtime, _dispatcher, adapters = self._configure_active_runtime_dispatch()
+        self._approve_protocol_consent()
+        response = self.client.post(
+            "/api/v1/runtime-extensions/dispatch",
+            json={
+                "protocol_id": "openai.chat.completions",
+                "package_base64": base64.b64encode(self._archive()).decode("ascii"),
+                "input_base64": base64.b64encode(b"legacy-request").decode("ascii"),
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["runtime_id"], runtime.runtime_id)
+        adapters.dispatch_protocol.assert_awaited_once()
+
     def test_protocol_dispatch_rejects_missing_consent_before_dispatch(self):
         _runtime, _dispatcher, adapters = self._configure_active_runtime_dispatch()
         response = self.client.post(
@@ -484,6 +500,15 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
         response = self.client.post(
             "/api/v1/runtime-extensions/dispatch",
             json=base,
+        )
+        self.assertEqual(response.status_code, 422)
+        response = self.client.post(
+            "/api/v1/runtime-extensions/dispatch",
+            json={
+                "protocol_id": "openai.chat.completions",
+                "package_sha256": None,
+                "input_base64": base64.b64encode(b"request").decode("ascii"),
+            },
         )
         self.assertEqual(response.status_code, 422)
 

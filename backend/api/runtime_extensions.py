@@ -48,7 +48,7 @@ router = APIRouter(
 _SUPPORTED_CAPABILITIES = frozenset({"inference.custom_protocol"})
 _REVIEW_TTL = timedelta(minutes=10)
 _MAX_REVIEWS = 32
-_MAX_REVIEW_MODULE_BYTES = 64 * 1024 * 1024
+_MAX_REVIEW_BYTES = 128 * 1024 * 1024
 _MAX_EXTENSION_INPUT_BYTES = 256 * 1024
 _MAX_DISPATCH_JSON_BYTES = ((MAX_EXTENSION_ARCHIVE_BYTES + 2) // 3) * 4 + 512 * 1024
 _PROTOCOL_ID = re.compile(r"^[a-z][a-z0-9._-]{0,63}$")
@@ -78,10 +78,16 @@ class RuntimeExtensionReviewSessions:
             self._items = {
                 key: item for key, item in self._items.items() if item.expires_at > now
             }
-            retained_module_bytes = sum(len(item.module) for item in self._items.values())
+            retained_review_bytes = sum(
+                len(item.package_bytes) + len(item.module) + len(item.manifest_payload)
+                for item in self._items.values()
+            )
+            incoming_review_bytes = (
+                len(review.package_bytes) + len(review.module) + len(review.manifest_payload)
+            )
             if (
                 len(self._items) >= _MAX_REVIEWS
-                or retained_module_bytes + len(review.module) > _MAX_REVIEW_MODULE_BYTES
+                or retained_review_bytes + incoming_review_bytes > _MAX_REVIEW_BYTES
             ):
                 raise RuntimeExtensionStateError("extension_review_capacity_exceeded")
             review_id = uuid.uuid4().hex
