@@ -1,7 +1,7 @@
 # ADR-119 — Host-mediated Runtime Extension Model Adapter ABI
 
-**Date:** 2026-11-25  
-**Status:** Accepted design; implementation not started  
+**Date:** 2026-11-25
+**Status:** Accepted design; implementation not started
 **Related:** ADR-111, ADR-114, `RUNTIME_EXTENSION_HOST_CONTRACT.md`, `RUNTIME_EXTENSION_CONSENT_CONTRACT.md`
 
 ## Context
