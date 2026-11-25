@@ -1949,3 +1949,6 @@ The developer's v3 dependency scan found absolute Homebrew OpenSSL 4 references 
 Commits: builder `6329e68ec85397a0f7fd5b10ae92067a71e9518c`; test `823d7572af62e1ae57a9ef69da9d8e53d6fde739`; runbook `ffd20c91431b3996ea7c6a39af658622d13698a6`; Validation Log `4d26c90d7d1638714c0259a8391a7957d92839da`; Changelog `8e36c2e4d92fd398cb8c14a876cf7e46f62367c3`; Project Context `b9da0963ce39e486ab17330adb04302b85682533`.
 
 **Next:** pull and run `python -m unittest tests.test_build_llama_cpp_runtime`; then rebuild from a fresh empty build directory and new archive path. Inspect all Mach-O files for `/opt/homebrew` and `/usr/local`, audit the archive, run extracted CLI `--version`/`--help`, and perform a real local GGUF inference smoke. Local validation is pending; the v3 archive is unchanged and remains non-portable. Runtime trust, Release approval and T6 operational acceptance remain OPEN; acquisition stays fail-closed.
+
+
+OpenSSL metadata follow-up commits: builder `83a14e49b537508c29c4efb794cbb7b9a542a782`; regression tests `6d5fdc809b96cb40168d50124916171923e4efc5` and `724394c000b55daff369305a17bfd930e43aa39e`; runbook `22faf6cb9d037db1758dc6f866c5bcd810394f41`. Report fields now describe the builder's configured option/default rather than implying that OpenSSL was found on non-Darwin hosts. Local validation remains pending.
