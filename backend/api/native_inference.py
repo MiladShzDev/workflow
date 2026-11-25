@@ -2147,7 +2147,17 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
                 if (
                     not isinstance(leased_runtime, tuple)
                     or len(leased_runtime) != 2
-                    or leased_runtime[0].identity != active_record.identity
+                    or (
+                        leased_runtime[0].runtime_id,
+                        leased_runtime[0].version,
+                        leased_runtime[0].target,
+                        leased_runtime[0].candidate_fingerprint,
+                    ) != (
+                        active_record.runtime_id,
+                        active_record.version,
+                        active_record.target,
+                        active_record.candidate_fingerprint,
+                    )
                 ):
                     raise HTTPException(
                         status_code=409,
