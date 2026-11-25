@@ -229,7 +229,14 @@ async def acquire_latest_official_runtime_release(
         raise HTTPException(status_code=422, detail={"code": "RUNTIME_UPSTREAM_HOST_TARGET_UNSUPPORTED"}) from exc
     except RuntimeUpstreamAcquisitionError as exc:
         code = str(exc)
-        status = (\n            404 if code == "runtime_upstream_asset_not_found"\n            else 409 if code in {\n                "runtime_upstream_asset_ambiguous",\n                "runtime_upstream_source_adapter_not_registered",\n            }\n            else 502\n        )
+        status = (
+            404 if code == "runtime_upstream_asset_not_found"
+            else 409 if code in {
+                "runtime_upstream_asset_ambiguous",
+                "runtime_upstream_source_adapter_not_registered",
+            }
+            else 502
+        )
         raise HTTPException(status_code=status, detail={"code": code.upper()}) from exc
     except Exception as exc:
         raise HTTPException(status_code=503, detail={"code": "RUNTIME_UPSTREAM_ACQUISITION_UNAVAILABLE"}) from exc
