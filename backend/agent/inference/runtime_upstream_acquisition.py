@@ -162,6 +162,8 @@ class OfficialGitHubRuntimeAcquirer:
         except (httpx.HTTPError, ValueError, TypeError) as exc:
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_unavailable") from exc
         finally:
+            if redirect_response is not None:
+                await redirect_response.aclose()
             if owns_client:
                 await client.aclose()
 
@@ -206,8 +208,9 @@ class OfficialGitHubRuntimeAcquirer:
             follow_redirects=False,
             headers={"User-Agent": "MYAGENT-Runtime-Acquisition", "Accept-Encoding": "identity"},
         )
+        redirect_response = None
         try:
-            async with await client.stream("GET", asset.download_url) as response:
+            async with client.stream("GET", asset.download_url) as response:
                 if response.status_code not in (301, 302, 303, 307, 308):
                     download_response = response
                     stream_url = str(response.url)
@@ -226,6 +229,7 @@ class OfficialGitHubRuntimeAcquirer:
                         client.build_request("GET", redirect_url, headers={"Accept-Encoding": "identity"}),
                         stream=True,
                     )
+                    redirect_response = download_response
                     stream_url = str(redirect_url)
                 if download_response.status_code != 200:
                     raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_http_error")
