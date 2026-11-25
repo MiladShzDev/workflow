@@ -98,6 +98,30 @@ def _load_debug_acquisition_config(
     return config, raw_text
 
 
+def load_debug_acquisition_config_text(
+    config_path: Path,
+    *,
+    outside_bundle: Path,
+) -> str:
+    """Return validated public Debug trust JSON only when it is external to the app bundle."""
+    _config, raw_text = _load_debug_acquisition_config(config_path)
+    try:
+        canonical_config = config_path.resolve(strict=True)
+        canonical_bundle = outside_bundle.resolve(strict=True)
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise RuntimeBatch06DebugAcceptanceError(
+            "runtime_debug_config_bundle_boundary_invalid"
+        ) from exc
+    if (
+        canonical_config == canonical_bundle
+        or canonical_bundle in canonical_config.parents
+    ):
+        raise RuntimeBatch06DebugAcceptanceError(
+            "runtime_debug_config_must_be_outside_app_bundle"
+        )
+    return raw_text
+
+
 def load_debug_acquisition_config(config_path: Path) -> RuntimeAcquisitionConfig:
     """Load an external, public-key-only development trust configuration."""
     config, _raw_text = _load_debug_acquisition_config(config_path)
