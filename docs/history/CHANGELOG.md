@@ -1875,3 +1875,10 @@ Developer-local focused Backend validation passed: 132 pytest tests and 42 subte
 - Combined with the previously recorded Backend focused result (**132 tests + 42 subtests**, Ruff clean, compileall and diff-check clean), T6's focused Backend/Desktop validation is PASS.
 
 Operational T6 acceptance remains OPEN pending genuine signed-candidate/replay provisioning, real installation and activation, signed probes, restart recovery and real model inference through the managed adapter without mocks or fallback.
+
+## 2026-11-24 — Runtime Discovery source-origin badges (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Discovery Runtime cards now show `official source` with the green success color only for exact app-allowlisted upstream project identities.
+- Community/unverified records and Runtime Extension records without verified publisher signatures show `informal source` with the orange warning color.
+- The badge is presentation-only and does not promote publisher trust, release verification, compatibility, installability or the signed UMRP installation gate.
+- Added widget assertions for the two labels and their semantic colors. Developer-local Flutter tests, targeted analyzer and root `git diff --check` remain pending; no validation PASS is claimed.
