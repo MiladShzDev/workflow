@@ -200,6 +200,7 @@ class OfficialGitHubRuntimeAcquirer:
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_destination_exists")
         fd, temp_name = tempfile.mkstemp(prefix=".upstream-", suffix=".partial", dir=root)
         temp_path = Path(temp_name)
+        os.close(fd)
         digest = hashlib.sha256()
         received = 0
         owns_client = self._client is None
@@ -237,9 +238,10 @@ class OfficialGitHubRuntimeAcquirer:
                 if final.scheme != "https" or final.hostname not in _GITHUB_ASSET_HOSTS:
                     raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_host_rejected")
                 content_length = download_response.headers.get("Content-Length")
-                if content_length is not None and content_length.isdigit() and int(content_length) != asset.size_bytes:
-                    raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_size_mismatch")
-                with os.fdopen(fd, "wb") as output:
+                if content_length is not None:
+                    if not content_length.isdigit() or int(content_length) != asset.size_bytes:
+                        raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_size_mismatch")
+                with temp_path.open("wb") as output:
                     async for chunk in download_response.aiter_bytes(1024 * 1024):
                         if callable(cancelled) and cancelled():
                             raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_cancelled")
