@@ -3675,3 +3675,8 @@ Latest source commit at this update: `278edf36a2f0483582a6fbd10bda2ec7d6aff27a`.
 ### PR #342 — Draft review handoff
 
 Opened draft PR [#342](https://github.com/MiladShzDev/workflow/pull/342) from `feature/upstream-runtime-acquisition`, against main `fecbcf41926439be7b3e427064bd4d4de613dad9`. The PR contains 19 changed files and 65 commits. GitHub Actions workflow runs and commit status checks had not yet appeared at the time of this entry. Do not interpret an empty check list as success. Local macOS validation remains pending.
+
+
+### Follow-up fix — escaped newline syntax error in Runtime Discovery (2026-11-25)
+
+Developer-local validation on the merged ADR-120 acquisition slice found a Python SyntaxError at `backend/agent/inference/runtime_discovery.py:283`: three policy dictionary entries had been committed as one source line containing literal `\\n` sequences. Corrected the source to three normal Python dictionary entries on branch `fix/runtime-discovery-escaped-newline`. This fix is source-committed but has not yet been locally revalidated; the developer-reported full unittest run also showed one independent `test_bundled_runtime` failure after the syntax cascade, which must be reevaluated after compileall/import succeeds.
