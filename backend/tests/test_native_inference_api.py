@@ -1,4 +1,5 @@
 import unittest
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,6 +12,11 @@ from agent.inference.runtime import RuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
 from api.local_client_auth import require_local_desktop_client
 from api.native_inference import router
+
+
+@asynccontextmanager
+async def _test_runtime_execution_lease(active_runtime):
+    yield active_runtime()
 
 
 class NativeInferenceStatusTests(unittest.TestCase):
@@ -479,6 +485,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
         app.state.runtime_activation_recovery_status = "active"
         app.state.runtime_activation_controller = SimpleNamespace(
             active_runtime=lambda: (record, executable),
+            execution_lease=lambda: _test_runtime_execution_lease(lambda: (record, executable)),
         )
         from agent.inference.runtime_inference_adapters import (
             GGUFManagedRuntimeInferenceAdapter,
@@ -545,6 +552,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
         app.state.runtime_activation_recovery_status = "active"
         app.state.runtime_activation_controller = SimpleNamespace(
             active_runtime=lambda: (record, Path("/managed/runtime/bin/llama-cli")),
+            execution_lease=lambda: _test_runtime_execution_lease(lambda: (record, Path("/managed/runtime/bin/llama-cli"))),
         )
         app.state.runtime_consent_candidate_provider = SimpleNamespace(
             inspect_model_compatibility=AsyncMock(),
@@ -588,6 +596,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
         app.state.runtime_activation_recovery_status = "active"
         app.state.runtime_activation_controller = SimpleNamespace(
             active_runtime=lambda: (record, Path("/managed/llama-cli")),
+            execution_lease=lambda: _test_runtime_execution_lease(lambda: (record, Path("/managed/llama-cli"))),
         )
         from agent.inference.runtime_inference_adapters import (
             GGUFManagedRuntimeInferenceAdapter,
