@@ -3496,3 +3496,8 @@ git diff --check
 ```
 
 Expected scope includes the controller lease/concurrency regressions, Extension state/runtime regressions, package-backed binding API, strict model-adapter ABI validation, managed inference route and existing GGUF regression suite. If any command fails, send the complete output before further changes. After these focused checks pass, a real signed Extension + active managed Runtime + model-backed `generate-managed` smoke test is still required for operational acceptance. Until then ADR-119 remains source-implemented / validation-pending, not accepted.
+
+
+### ADR-119 source follow-up — 2026-11-25
+
+Follow-up hardening on `main` adds writer-priority for queued lifecycle mutations (so new inference leases cannot indefinitely starve activation/rollback), bounded streaming and strict UTF-8/content-type validation for the model-adapter binding request, and test/import cleanup. Latest source commit at this synchronization: `9f0e411555060f5e646a03c42f1aa57bd73e37a1`; latest contract synchronization: `c371568b0a75dc86c35c58cc66f692fae7b7bedf`. Validation remains pending; no Ruff, pytest, compileall, diff-check or operational smoke PASS is claimed.
