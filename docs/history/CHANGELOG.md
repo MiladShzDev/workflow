@@ -2040,3 +2040,11 @@ OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder
 - Developer-reported focused suite on commit `7804f19801c25e36499c74c3e62aea596ad4eded`: 152 passed, 20 subtests passed, one AnyIO/Pytest deprecation warning; compileall and diff-check passed.
 - Ruff reported seven issues (three import formatting and four blind-exception/silent-pass findings). Follow-up commits normalize imports and make cancellation cleanup explicit without silent exception swallowing.
 - Re-run Ruff and focused pytest against latest `main` before marking ADR-119 validated.
+
+
+## 2026-11-25 — ADR-119 focused validation progress
+
+- Developer-local focused pytest: 152 passed, 20 subtests passed, one AnyIO/Pytest deprecation warning (2.64s), on source snapshot `c5dbb0dd3a8dc081624492ecd058e2416e70c5eb`.
+- Targeted compileall and root diff-check passed on that snapshot.
+- Removed the final Ruff I001 extra-blank-line finding in `runtime_extension_model_adapter.py` (source commit `2a85514c08cea9ac18d3485bb14ac78f9841d75e`). Developer reran Ruff 0.17.6 on that commit: **All checks passed**; targeted compileall also passed.
+- A consolidated pytest and diff-check rerun on the latest commit remains requested. Real signed-package/model-backed managed inference smoke and operational ADR-119 acceptance remain pending.
