@@ -7496,3 +7496,8 @@ The RPATH flag is restricted to Darwin targets so Windows builds do not receive 
 ## 2026-11-25 — llama.cpp v3 native macOS package status
 
 Developer-reported v3 audit, SHA-256, extraction, relative Mach-O RPATH inspection and unmodified CLI `--version`/`--help` smoke succeeded. Archive SHA-256: `2d9dd3342f04269a2de513229e342e69dd351df06f043c5c3240401bee132511`. Absolute Homebrew OpenSSL 4 dylib references remain in packaged executables/libraries and block portability. Audit explicitly does not establish source-artifact linkage or runtime trust. T6 operational acceptance and Release approval remain OPEN. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-25 — macOS llama.cpp dependency portability follow-up
+
+The v3 package dependency scan found Homebrew OpenSSL 4 absolute paths in seven packaged Mach-O files. The pinned upstream CMake source confirms this comes from optional cpp-httplib HTTPS support (`LLAMA_OPENSSL`). The Darwin builder now disables that optional integration for the current local-GGUF `llama-cli` managed-inference vertical; the trade-off is that packaged `llama-server` does not provide HTTPS/TLS. This is Darwin-only and covered by a regression assertion. Focused tests and a fresh native build/dependency scan are pending developer-local validation. The v3 artifact remains non-portable; Release and T6 operational acceptance remain OPEN. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
