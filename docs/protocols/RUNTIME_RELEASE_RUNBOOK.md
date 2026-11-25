@@ -122,6 +122,7 @@ git -C "$RELEASE_ROOT/source" submodule status --recursive
 
 \`\`\`bash
 set -euo pipefail
+export RELEASE_ROOT="/tmp/myagent-llama-v1.0.0-darwin-arm64-metal"
 cd backend
 python3 scripts/build_llama_cpp_runtime.py \\
   --source "$RELEASE_ROOT/source" \\
@@ -139,6 +140,8 @@ Builder عمداً فقط target بومی را می‌پذیرد؛ مسیر buil
 
 \`\`\`bash
 set -euo pipefail
+export RELEASE_ROOT="/tmp/myagent-llama-v1.0.0-darwin-arm64-metal"
+cd backend
 python3 scripts/audit_llama_cpp_build.py \\
   --source "$RELEASE_ROOT/source" \\
   --revision b1b770d90d94cad9e9ea5b993bdbc383a522fb28 \\
@@ -156,6 +159,7 @@ Audit مستقل، revision و cleanliness سورس و ساختار/metadata آ�
 
 \`\`\`bash
 set -euo pipefail
+export RELEASE_ROOT="/tmp/myagent-llama-v1.0.0-darwin-arm64-metal"
 mkdir "$RELEASE_ROOT/extracted"
 tar -xzf "$RELEASE_ROOT/myagent-llama-v1.0.0-darwin-arm64-metal.tar.gz" \\
   -C "$RELEASE_ROOT/extracted"
