@@ -6,6 +6,17 @@ Source commits: loader `ff789263129ef6ad3ee0989eff0ed61feaa30403`; regression `c
 
 **Validation status: PENDING on developer macOS.** No config, key, manifest, artifact, replay checkpoint, installation, activation or inference was created by this source change. T6 remains OPEN. The developer must supply a real Development public trust config and keep its matching private signing key outside the repository/app bundle, then explicitly provision the sequence-zero replay checkpoint using the existing harness. See the Native Inference Runtime Checklist.
 
+Required local checks from `backend/` after fast-forwarding `main`:
+```sh
+bash -n scripts/run_local_backend.sh
+.venv/bin/pytest -q tests/test_runtime_batch06_debug_acceptance.py
+.venv/bin/python -m compileall -q scripts/runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_debug_acceptance.py
+.venv/bin/ruff check scripts/runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_debug_acceptance.py
+
+git diff --check
+```
+
+
 ## 2026-11-25 — native macOS arm64/Metal llama.cpp archive created (AUDIT AND CLI SMOKE PENDING)
 
 Developer-reported local execution on macOS arm64:
