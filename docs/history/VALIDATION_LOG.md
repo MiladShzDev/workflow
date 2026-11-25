@@ -1,3 +1,10 @@
+## 2026-11-25 — ADR-119 whitespace follow-up (LOCAL RECHECK PENDING)
+
+- Developer macOS `git diff --check 33d17882d276788a6653a43cd51c6e2f957c25c1..HEAD` identified two trailing-whitespace lines in the new ADR-119 header (Date and Status).
+- Both trailing spaces were removed in commit `2eaad2effedc1674e15f71a489ecf4ae8515a9c3`.
+- The developer-local diff check must be rerun before recording this correction as validated. Existing unrelated dirty/untracked local data paths were preserved and must remain untouched.
+- No production code or tests changed.
+
 ## 2026-11-25 — Runtime Extension model-adapter ABI design (DOCUMENTATION-ONLY; LOCAL VALIDATION PENDING)
 
 - Added ADR-119 and the normative host-mediated prepare/finalize contract for `inference.model_adapter`.
