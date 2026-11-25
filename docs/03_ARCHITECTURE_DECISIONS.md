@@ -1,3 +1,19 @@
+## ADR-119 — Host-mediated Runtime Extension Model Adapter ABI (2026-11-25; ACCEPTED DESIGN; IMPLEMENTATION PENDING)
+
+**Context:** The signed `inference.model_adapter` declaration and consent exist, but no executable managed adapter is registered. The existing managed generation route selects an exact active Runtime candidate and an app-owned inference driver. The no-import Wasmtime sandbox cannot access model files or launch native processes.
+
+**Decision:** Treat a model-adapter Extension only as a bounded two-phase `prepare` / `finalize` prompt-response transform around an existing trusted app-owned `ManagedRuntimeInferenceAdapter`. Reuse the current no-import WASM ABI with separate fresh instances; do not add host imports, WASI, filesystem, network, process or environment access. The trusted driver alone owns model paths, executable access, option validation, process lifecycle, cancellation and native resource limits. A signed Extension cannot add an otherwise unsupported Runtime engine.
+
+Use a separate typed model-adapter binding, distinct from custom-protocol dispatch. Bind to the exact active Runtime candidate tuple including `candidate_fingerprint`, plus exact Extension identity/digest, ABI, model format and task. Revalidate package signature/digest, durable consent/revocation and active Runtime identity before prepare, native driver execution and finalize. Hold an execution lease or equivalent activation synchronization for the request. The Extension may transform only prompt, bounded driver-approved options and final response text; all execution and identity metadata remain host-owned.
+
+**Consequences:** No arbitrary engine execution or new host authority is granted. The next code batch must add typed binding, two-phase dispatcher/registry composition and `generate-managed` integration with request-wide deadline/cancellation and activation-race coverage. Existing `inference.custom_protocol` behavior remains independent.
+
+**Contract:** `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`; full decision and acceptance criteria: `docs/architecture/ADR-119-runtime-extension-model-adapter-abi.md`.
+
+**Status:** Design only; production implementation and developer-local validation pending.
+
+---
+
 ## ADR-117 — Bind Runtime consent to the exact model source and signed candidate (2026-11-24; SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 **Context:** T3 resolves an exact model source selector against Unified Model Inventory and returns compatibility facts from the current signed Manifest v2 catalog. The existing consent review route was still scoped to the legacy managed-GGUF inventory. Even after source-aware review is added, a short-lived candidate review must not be replayed against a different model source, source revision, task, or a newer signed Manifest that happens to contain a candidate with the same runtime/version/target/fingerprint.
