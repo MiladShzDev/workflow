@@ -93,6 +93,7 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         build = next(command for command in commands if command[1] == "--build")
         self.assertIn("-DLLAMA_BUILD_EXAMPLES=OFF", configure)
         self.assertIn("-DCMAKE_INSTALL_RPATH=@loader_path/../lib", configure)
+        self.assertIn("-DLLAMA_OPENSSL=OFF", configure)
         self.assertIn("-DLLAMA_BUILD_TOOLS=ON", configure)
         self.assertIn("-DLLAMA_BUILD_SERVER=ON", configure)
         self.assertNotIn("--target", build)
@@ -101,6 +102,14 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         with tarfile.open(output, "r:gz") as archive:
             self.assertIn("bin/llama-server", archive.getnames())
         self.assertEqual(run.call_count, 3)
+
+    def test_keeps_openssl_default_for_non_darwin_targets(self):
+        self.target_os, self.architecture = "windows", "x86_64"
+        _, _, run = self._build("windows")
+        commands = [call.args[0] for call in run.call_args_list]
+        configure = next(command for command in commands if command[1] == "-S")
+        self.assertNotIn("-DLLAMA_OPENSSL=OFF", configure)
+
 
     def test_archive_bytes_are_stable_for_identical_staged_files(self):
         _, first, _ = self._build("first")
