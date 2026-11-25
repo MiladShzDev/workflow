@@ -2105,3 +2105,8 @@ OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder
 - Added a second explicit consent dialog, a bounded Desktop HTTP client call, response identity/SHA-256 checks and a clear `not_installed` result.
 - Other official Runtime sources remain discoverable but do not expose a download button until their distribution adapter is registered.
 - Added Desktop service/widget regression tests. Local Flutter and Backend validation is pending.
+
+
+### Review handoff
+
+- Opened draft PR [#342](https://github.com/MiladShzDev/workflow/pull/342) for the first direct-upstream llama.cpp acquisition slice. It is intentionally not merged; CI/local validation and the subsequent managed-install integration remain outstanding.
