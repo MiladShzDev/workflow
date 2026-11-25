@@ -1,3 +1,12 @@
+## 2026-11-25 — Add typed durable Runtime Extension model-adapter binding
+
+- Added `RuntimeExtensionModelAdapterBinding` to the existing `RuntimeExtensionStateStore`, separate from custom-protocol bindings.
+- Bound each record to exact Runtime candidate identity (including `candidate_fingerprint`), signed Extension identity, immutable ZIP package SHA-256, ABI, model format and task.
+- Require an active Runtime record, matching signed declaration/support matrix and durable `inference.model_adapter` grant; capability/Extension revocation blocks new bindings.
+- Added schema-v1 in-memory migration to schema v2, preserving existing protocol binding records.
+- Added focused regression tests for persistence, authorization, candidate/declaration mismatch, inactive Runtime and migration.
+- Source/test commits are listed in `docs/history/VALIDATION_LOG.md`. Developer-local Ruff, pytest, compileall and diff-check remain pending. No API binding or managed inference execution is claimed.
+
 ## 2026-11-25 — Recheck ADR-119 whitespace correction
 
 - Developer confirmed the root `git diff --check 33d17882d276788a6653a43cd51c6e2f957c25c1..HEAD` completes without diagnostics after fast-forwarding to `356625a84c74299582609a13c8b7204466f83a34`.
