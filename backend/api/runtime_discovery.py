@@ -206,7 +206,11 @@ async def acquire_latest_official_runtime_release(
     try:
         storage = ManagedInferenceStorage.from_environment()
         profile = SystemProfiler().profile_system(storage_path=storage.app_state_root.parent)
-        target = PlatformCapabilityDetector.detect(\n            system=profile.os_name, machine=profile.architecture\n        )\n        os_name = target.os_name\n        architecture = target.architecture
+        target = PlatformCapabilityDetector.detect(
+            system=profile.os_name, machine=profile.architecture
+        )
+        os_name = target.os_name
+        architecture = target.architecture
         acquirer = OfficialGitHubRuntimeAcquirer()
         asset = await acquirer.resolve_latest(
             repository, os_name=os_name, architecture=architecture
@@ -221,7 +225,9 @@ async def acquire_latest_official_runtime_release(
             "installation_status": "not_installed",
             "asset": result,
         }
-    except ValueError as exc:\n        raise HTTPException(status_code=422, detail={"code": "RUNTIME_UPSTREAM_HOST_TARGET_UNSUPPORTED"}) from exc\n    except RuntimeUpstreamAcquisitionError as exc:
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"code": "RUNTIME_UPSTREAM_HOST_TARGET_UNSUPPORTED"}) from exc
+    except RuntimeUpstreamAcquisitionError as exc:
         code = str(exc)
         status = 404 if code == "runtime_upstream_asset_not_found" else 409 if code == "runtime_upstream_asset_ambiguous" else 502
         raise HTTPException(status_code=status, detail={"code": code.upper()}) from exc
