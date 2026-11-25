@@ -1,0 +1,281 @@
+"""Direct, consent-gated acquisition of official GitHub Runtime release assets.
+
+This adapter is intentionally limited to curated upstream repositories. It resolves
+only assets whose names explicitly identify the requested host target, downloads
+from GitHub's release endpoints/CDN, and verifies publisher SHA-256 when supplied.
+It does not claim that a locally computed digest is an upstream authenticity proof.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import httpx
+
+from agent.inference.runtime_discovery import (
+    RuntimeDiscoveryError,
+    _OFFICIAL_BY_REPOSITORY,
+)
+
+_MAX_RELEASE_JSON_BYTES = 2_000_000
+_MAX_ASSET_BYTES = 2 * 1024**3
+_GITHUB_ASSET_HOSTS = frozenset({
+    "github.com",
+    "release-assets.githubusercontent.com",
+    "objects.githubusercontent.com",
+    "github-releases.githubusercontent.com",
+})
+_TARGET_PATTERNS = {
+    ("darwin", "arm64"): re.compile(r"(?:macos|darwin).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:macos|darwin)", re.I),
+    ("darwin", "x86_64"): re.compile(r"(?:macos|darwin).*(?:x86_64|amd64|x64)|(?:x86_64|amd64|x64).*(?:macos|darwin)", re.I),
+    ("windows", "x86_64"): re.compile(r"(?:windows|win).*(?:x86_64|amd64|x64)|(?:x86_64|amd64|x64).*(?:windows|win)", re.I),
+    ("windows", "arm64"): re.compile(r"(?:windows|win).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:windows|win)", re.I),
+}
+
+
+class RuntimeUpstreamAcquisitionError(RuntimeError):
+    """An official upstream release asset could not be resolved or downloaded."""
+
+
+@dataclass(frozen=True, slots=True)
+class OfficialReleaseAsset:
+    repository: str
+    tag_name: str
+    release_url: str
+    name: str
+    download_url: str
+    size_bytes: int
+    publisher_sha256: str | None
+    target_os: str
+    target_architecture: str
+
+
+class OfficialGitHubRuntimeAcquirer:
+    """Resolve and download one exact asset from an allowlisted official GitHub release."""
+
+    def __init__(
+        self,
+        *,
+        client: httpx.AsyncClient | None = None,
+        timeout_seconds: float = 30.0,
+        max_asset_bytes: int = _MAX_ASSET_BYTES,
+    ) -> None:
+        if not 0 < timeout_seconds <= 300:
+            raise ValueError("runtime_upstream_timeout_invalid")
+        if isinstance(max_asset_bytes, bool) or not isinstance(max_asset_bytes, int) or not 1 <= max_asset_bytes <= _MAX_ASSET_BYTES:
+            raise ValueError("runtime_upstream_asset_limit_invalid")
+        self._client = client
+        self._timeout = timeout_seconds
+        self._max_asset_bytes = max_asset_bytes
+
+    async def resolve_latest(
+        self, repository: str, *, os_name: str, architecture: str
+    ) -> OfficialReleaseAsset:
+        if (
+            not isinstance(repository, str)
+            or repository.casefold() not in _OFFICIAL_BY_REPOSITORY
+            or repository != _OFFICIAL_BY_REPOSITORY[repository.casefold()]["repository"]
+        ):
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_repository_not_allowlisted")
+        target = (os_name.strip().lower(), architecture.strip().lower())
+        if target not in _TARGET_PATTERNS:
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_target_unsupported")
+
+        owns_client = self._client is None
+        client = self._client or httpx.AsyncClient(
+            timeout=httpx.Timeout(self._timeout),
+            follow_redirects=False,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "MYAGENT-Runtime-Acquisition",
+            },
+        )
+        try:
+            response = await client.get(f"https://api.github.com/repos/{repository}/releases/latest")
+            if response.status_code != 200 or len(response.content) > _MAX_RELEASE_JSON_BYTES:
+                raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_unavailable")
+            payload = response.json()
+            if not isinstance(payload, dict) or payload.get("draft") is True or payload.get("prerelease") is True:
+                raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_invalid")
+            tag = payload.get("tag_name")
+            release_url = payload.get("html_url")
+            if (
+                not isinstance(tag, str) or not tag or len(tag) > 128
+                or release_url != f"https://github.com/{repository}/releases/tag/{tag}"
+            ):
+                raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_identity_invalid")
+
+            matches: list[OfficialReleaseAsset] = []
+            assets = payload.get("assets")
+            if not isinstance(assets, list):
+                raise RuntimeUpstreamAcquisitionError("runtime_upstream_assets_missing")
+            for item in assets[:100]:
+                if not isinstance(item, dict):
+                    continue
+                name = item.get("name")
+                url = item.get("browser_download_url")
+                size = item.get("size")
+                if (
+                    not isinstance(name, str) or not name or len(name) > 256
+                    or not isinstance(url, str)
+                    or isinstance(size, bool) or not isinstance(size, int)
+                    or not 1 <= size <= self._max_asset_bytes
+                    or not _TARGET_PATTERNS[target].search(name)
+                ):
+                    continue
+                parsed = urlsplit(url)
+                if (
+                    parsed.scheme != "https" or parsed.hostname != "github.com"
+                    or parsed.username or parsed.password or parsed.port not in (None, 443)
+                    or parsed.query or parsed.fragment
+                    or not parsed.path.startswith(f"/{repository}/releases/download/{tag}/")
+                ):
+                    continue
+                raw_digest = item.get("digest")
+                publisher_digest = None
+                if isinstance(raw_digest, str) and re.fullmatch(r"sha256:[0-9a-fA-F]{64}", raw_digest):
+                    publisher_digest = raw_digest.split(":", 1)[1].lower()
+                matches.append(OfficialReleaseAsset(
+                    repository=repository,
+                    tag_name=tag,
+                    release_url=release_url,
+                    name=name,
+                    download_url=url,
+                    size_bytes=size,
+                    publisher_sha256=publisher_digest,
+                    target_os=target[0],
+                    target_architecture=target[1],
+                ))
+            if len(matches) != 1:
+                reason = "runtime_upstream_asset_not_found" if not matches else "runtime_upstream_asset_ambiguous"
+                raise RuntimeUpstreamAcquisitionError(reason)
+            return matches[0]
+        except RuntimeUpstreamAcquisitionError:
+            raise
+        except (httpx.HTTPError, ValueError, TypeError) as exc:
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_unavailable") from exc
+        finally:
+            if owns_client:
+                await client.aclose()
+
+    async def download(
+        self,
+        asset: OfficialReleaseAsset,
+        *,
+        destination_root: str | os.PathLike[str],
+        consent: bool,
+        progress=None,
+        cancelled=None,
+    ) -> dict[str, object]:
+        if consent is not True:
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_explicit_consent_required")
+        if not isinstance(asset, OfficialReleaseAsset):
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_asset_invalid")
+        parsed = urlsplit(asset.download_url)
+        if (
+            parsed.scheme != "https" or parsed.hostname != "github.com"
+            or not parsed.path.startswith(f"/{asset.repository}/releases/download/{asset.tag_name}/")
+            or parsed.query or parsed.fragment
+        ):
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_asset_url_rejected")
+
+        root = Path(destination_root).expanduser()
+        if not root.is_absolute() or root.is_symlink():
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_storage_unsafe")
+        root.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if root.is_symlink() or not root.is_dir():
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_storage_unsafe")
+        safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", asset.name)[:180]
+        destination = root / f"{asset.repository.replace('/', '--')}--{asset.tag_name}--{safe_name}"
+        if destination.exists() or destination.is_symlink():
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_destination_exists")
+        fd, temp_name = tempfile.mkstemp(prefix=".upstream-", suffix=".partial", dir=root)
+        temp_path = Path(temp_name)
+        digest = hashlib.sha256()
+        received = 0
+        owns_client = self._client is None
+        client = self._client or httpx.AsyncClient(
+            timeout=httpx.Timeout(self._timeout),
+            follow_redirects=False,
+            headers={"User-Agent": "MYAGENT-Runtime-Acquisition", "Accept-Encoding": "identity"},
+        )
+        try:
+            async with await client.stream("GET", asset.download_url) as response:
+                if response.status_code not in (301, 302, 303, 307, 308):
+                    download_response = response
+                    stream_url = str(response.url)
+                else:
+                    location = response.headers.get("Location")
+                    if not location:
+                        raise RuntimeUpstreamAcquisitionError("runtime_upstream_redirect_invalid")
+                    redirect_url = httpx.URL(location, base=response.url)
+                    if (
+                        redirect_url.scheme != "https"
+                        or redirect_url.host not in _GITHUB_ASSET_HOSTS
+                        or redirect_url.username or redirect_url.password
+                    ):
+                        raise RuntimeUpstreamAcquisitionError("runtime_upstream_redirect_rejected")
+                    download_response = await client.send(
+                        client.build_request("GET", redirect_url, headers={"Accept-Encoding": "identity"}),
+                        stream=True,
+                    )
+                    stream_url = str(redirect_url)
+                if download_response.status_code != 200:
+                    raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_http_error")
+                final = urlsplit(stream_url)
+                if final.scheme != "https" or final.hostname not in _GITHUB_ASSET_HOSTS:
+                    raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_host_rejected")
+                content_length = download_response.headers.get("Content-Length")
+                if content_length is not None and content_length.isdigit() and int(content_length) != asset.size_bytes:
+                    raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_size_mismatch")
+                with os.fdopen(fd, "wb") as output:
+                    async for chunk in download_response.aiter_bytes(1024 * 1024):
+                        if callable(cancelled) and cancelled():
+                            raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_cancelled")
+                        received += len(chunk)
+                        if received > asset.size_bytes or received > self._max_asset_bytes:
+                            raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_size_limit")
+                        digest.update(chunk)
+                        output.write(chunk)
+                        if callable(progress):
+                            progress({"stage": "downloading", "completed": received, "total": asset.size_bytes})
+                    output.flush()
+                    os.fsync(output.fileno())
+                if received != asset.size_bytes:
+                    raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_size_mismatch")
+                actual_digest = digest.hexdigest()
+                if asset.publisher_sha256 is not None and actual_digest != asset.publisher_sha256:
+                    raise RuntimeUpstreamAcquisitionError("runtime_upstream_publisher_digest_mismatch")
+                os.replace(temp_path, destination)
+                if os.name != "nt":
+                    os.chmod(destination, 0o600)
+                return {
+                    "repository": asset.repository,
+                    "version": asset.tag_name,
+                    "asset_name": asset.name,
+                    "path": str(destination),
+                    "size_bytes": received,
+                    "sha256": actual_digest,
+                    "publisher_digest_status": "verified" if asset.publisher_sha256 else "not_provided",
+                    "source_url": asset.release_url,
+                    "download_url": asset.download_url,
+                    "target": {"os": asset.target_os, "architecture": asset.target_architecture},
+                }
+        except RuntimeUpstreamAcquisitionError:
+            raise
+        except (httpx.HTTPError, OSError, ValueError) as exc:
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_failed") from exc
+        finally:
+            try:
+                temp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+            if owns_client:
+                await client.aclose()
