@@ -1,7 +1,7 @@
 # ADR-119 — Host-mediated Runtime Extension Model Adapter ABI
 
 **Date:** 2026-11-25
-**Status:** Accepted design; typed durable binding source implemented, local validation pending
+**Status:** Accepted design; three execution batches source-implemented on main, developer-local validation pending
 **Related:** ADR-111, ADR-114, `RUNTIME_EXTENSION_HOST_CONTRACT.md`, `RUNTIME_EXTENSION_CONSENT_CONTRACT.md`
 
 ## Implementation progress — typed durable binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
@@ -65,7 +65,7 @@ Before prepare, before calling the native driver, and before finalize, the host 
 - A signed Extension can contribute model-specific prompt/response policy without gaining host authority.
 - The current trusted Runtime driver remains the only component that touches model files or starts native processes.
 - The capability is not a mechanism for adding arbitrary new inference engines. Supporting a new engine still requires a reviewed app-owned driver and its Runtime registration.
-- Model-adapter consent, immutable package storage and the first typed durable binding primitive are source-implemented; developer-local validation of the binding slice is pending. Package-store-backed binding API, two-phase invocation, registry composition and `generate-managed` integration remain future implementation work.
+- Model-adapter consent, immutable package storage, typed binding, package-backed binding API, execution lease, two-phase invocation and `generate-managed` integration are source-implemented. Developer-local validation and real signed-package/model-backed smoke evidence remain pending.
 - The no-host-import WASM threat boundary remains intact. Wasmtime is still in-process sandboxing, not a separate OS-process/kernel isolation boundary.
 
 ## Acceptance criteria for implementation
@@ -80,7 +80,7 @@ Before prepare, before calling the native driver, and before finalize, the host 
 
 ## Validation
 
-This ADR and its companion contract are a documentation/design batch only. No production execution code or tests are changed by this decision. Local macOS validation is pending; no model-adapter execution or E2E result is claimed.
+This ADR records the accepted design and its implementation status. The execution source and focused regressions are now committed; local macOS validation and operational model-backed evidence remain pending. No E2E acceptance is claimed.
 
 
 ## Implementation progress — three execution batches (SOURCE COMMITTED TO MAIN; LOCAL VALIDATION PENDING)
