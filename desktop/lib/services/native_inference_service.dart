@@ -3775,7 +3775,63 @@ Fresh local AX evidence:
     required bool consent,
     http.Client? client,
   }) async {
-    if (!RegExp(r'^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}
+    final parts = repository.split('/');
+    if (parts.length != 2 ||
+        parts.any((part) =>
+            part.isEmpty ||
+            part.length > 100 ||
+            part.contains(RegExp(r'[^A-Za-z0-9_.-]'))) ||
+        consent != true) {
+      throw ArgumentError(
+        'An exact official Runtime repository and explicit consent are required.',
+      );
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/releases/acquire',
+            ).replace(queryParameters: {'repository': repository}),
+            headers: {
+              ...LocalBackendAuth.headers(),
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({'consent': consent}),
+          )
+          .timeout(const Duration(minutes: 20));
+      final decoded = jsonDecode(response.body);
+      final asset = decoded is Map<String, dynamic> ? decoded['asset'] : null;
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'downloaded' ||
+          decoded['installation_status'] != 'not_installed' ||
+          asset is! Map<String, dynamic> ||
+          asset['repository'] != repository ||
+          asset['path'] is! String ||
+          (asset['path'] as String).isEmpty ||
+          asset['sha256'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}').hasMatch(asset['sha256'] as String) ||
+          (asset['sha256'] as String).length != 64 ||
+          asset['publisher_digest_status'] is! String) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        final codeText = code?.toString() ??
+            'HTTP_' + response.statusCode.toString();
+        throw FormatException(
+          'Official Runtime acquisition failed: ' + codeText + '.',
+        );
+      }
+      return {
+        'status': 'downloaded',
+        'installation_status': 'not_installed',
+        'asset': Map<String, dynamic>.from(asset),
+      };
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
   /// Extension records are normalized for the shared Desktop list but remain
   /// explicitly unverified and non-installable until the separate trust bridge
   /// binds them to a signed UMRMP candidate.
