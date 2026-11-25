@@ -34,7 +34,7 @@ _GITHUB_ASSET_HOSTS = frozenset({
 _TARGET_PATTERNS = {
     ("darwin", "arm64"): re.compile(r"(?:macos|darwin).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:macos|darwin)", re.I),
     ("darwin", "x86_64"): re.compile(r"(?:macos|darwin).*(?:x86_64|amd64|x64)|(?:x86_64|amd64|x64).*(?:macos|darwin)", re.I),
-    ("windows", "x86_64"): re.compile(r"(?:windows|win).*(?:x86_64|amd64|x64)|(?:x86_64|amd64|x64).*(?:windows|win)", re.I),
+    ("windows", "x86_64"): re.compile(r"(?:windows|win(?:32|64)?[-_.]).*(?:x86_64|amd64|x64)|(?:x86_64|amd64|x64).*(?:windows|win(?:32|64)?[-_.])", re.I),
     ("windows", "arm64"): re.compile(r"(?:windows|win).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:windows|win)", re.I),
 }
 
@@ -194,6 +194,8 @@ class OfficialGitHubRuntimeAcquirer:
         root.mkdir(parents=True, exist_ok=True, mode=0o700)
         if root.is_symlink() or not root.is_dir():
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_storage_unsafe")
+        if os.name != "nt" and root.stat().st_mode & 0o077:
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_storage_permissions_rejected")
         safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", asset.name)[:180]
         destination = root / f"{asset.repository.replace('/', '--')}--{asset.tag_name}--{safe_name}"
         if destination.exists() or destination.is_symlink():
