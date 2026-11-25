@@ -3501,3 +3501,14 @@ Expected scope includes the controller lease/concurrency regressions, Extension 
 ### ADR-119 source follow-up — 2026-11-25
 
 Follow-up hardening on `main` adds writer-priority for queued lifecycle mutations (so new inference leases cannot indefinitely starve activation/rollback), bounded streaming and strict UTF-8/content-type validation for the model-adapter binding request, and test/import cleanup. Latest source commit at this synchronization: `9f0e411555060f5e646a03c42f1aa57bd73e37a1`; latest contract synchronization: `c371568b0a75dc86c35c58cc66f692fae7b7bedf`. Validation remains pending; no Ruff, pytest, compileall, diff-check or operational smoke PASS is claimed.
+
+
+### Final source follow-up — 2026-11-25
+
+Latest source commit after the prior command block: `862fbb81a539a563b26e23b9b822c29dc005f7d9`. It keeps the Runtime execution lease held until a cancelled binding request's worker-thread persistence has completed. Before running the validation commands, synchronize local `main` without overwriting local work:
+
+```bash
+git pull --ff-only origin main
+```
+
+The validation commands above remain pending and must be run on the developer's macOS. No local PASS is implied by the remote commits.
