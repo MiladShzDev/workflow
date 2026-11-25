@@ -287,7 +287,7 @@ def parse_runtime_extension_manifest(payload: bytes) -> RuntimeExtensionManifest
             supported_formats=parsed_lists["supported_formats"],
             supported_tasks=parsed_lists["supported_tasks"],
         )
-    elif adapter_document is not None:
+    elif "model_adapter" in document:
         raise RuntimeExtensionError("extension_model_adapter_capability_required")
 
     return RuntimeExtensionManifest(
