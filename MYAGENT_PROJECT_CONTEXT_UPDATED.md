@@ -1983,3 +1983,9 @@ Commits: builder `6329e68ec85397a0f7fd5b10ae92067a71e9518c`; test `823d7572af62e
 
 
 OpenSSL metadata follow-up commits: builder `83a14e49b537508c29c4efb794cbb7b9a542a782`; regression tests `6d5fdc809b96cb40168d50124916171923e4efc5` and `724394c000b55daff369305a17bfd930e43aa39e`; runbook `22faf6cb9d037db1758dc6f866c5bcd810394f41`. Report fields now describe the builder's configured option/default rather than implying that OpenSSL was found on non-Darwin hosts. Local validation remains pending.
+
+## 2026-11-25 — ADR-119 model-adapter execution (SOURCE IMPLEMENTED ON MAIN; LOCAL VALIDATION PENDING)
+
+The three planned implementation batches are source-committed directly to `main`: package-store-backed active-candidate binding API; Runtime lifecycle execution lease plus host-mediated prepare/finalize execution; and `generate-managed` integration with focused regression tests. The trusted app-owned Runtime adapter remains the only component with model-file/executable/process authority. No-binding inference preserves the existing managed adapter path. The package, signature, module digest, current consent/revocation and complete Runtime candidate fingerprint are revalidated at execution.
+
+**Validation is pending on the developer's macOS.** No local Ruff, pytest, compileall, diff-check or real signed-package/model-backed smoke PASS is claimed. Exact commands are recorded in `docs/history/VALIDATION_LOG.md`. ADR-119 is source-implemented but not validation-accepted or operationally accepted. Latest documentation synchronization commit: `a97eb98ad2a7017cb6b0f9a3026b48aa27b31ba5`.
