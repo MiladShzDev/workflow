@@ -221,3 +221,11 @@ The official upstream project identities are loaded from `backend/agent/inferenc
 The active discovery path no longer queries Homebrew formula metadata and the Runtime Discovery Homebrew install endpoint has been removed. Runtime package acquisition is intended to use native host artifacts only; no Docker/container engine or external package manager is required or invoked by this path. The existing Desktop search flow continues to call the authenticated Runtime Discovery API. The separate exact-repository GitHub Release endpoint returns metadata only; release assets, upstream-declared SHA-256 values and filename hints do not prove host compatibility, local artifact integrity, publisher trust or installability.
 
 **Security boundary:** this catalog change does not add artifact downloading or enable installation. The signed UMRP v2 Manifest/trust/replay/dependency/probe/consent path remains mandatory. No real signed candidate or native installation is claimed by catalog discovery.
+
+## 15. Runtime source badges in Desktop Discovery
+
+The Discovery Runtime result card presents a source-origin badge:
+- `official source` in the success/green color only when the Backend marks the record `source_verified=true` from the exact app-owned official repository allowlist and the record is not a Runtime Extension descriptor.
+- `informal source` in the warning/orange color for public community results not in that allowlist and for Runtime Extension discovery records whose publisher signature has not been verified.
+
+“Informal source” is a provenance classification for the UI; it does not assert that a publisher is malicious. Likewise, “official source” means the upstream project identity is allowlisted, not that a release asset is publisher-authenticated, compatible, installable or safe to execute. The badge never changes compatibility, trust, signed UMRP candidate admission, consent, installation, activation or readiness decisions. The Extension-specific trust and host-compatibility details remain visible separately.
