@@ -3209,7 +3209,7 @@ Combined with the developer-reported T6 Backend focused validation already recor
 Scope: `desktop/lib/screens/discovery_runtime_section.dart` and `desktop/test/discovery_runtime_section_test.dart`.
 
 - Exact app-allowlisted upstream project identities (`source_verified=true`, excluding Runtime Extension descriptors) render `official source` in `MyAgentTokens.success` (green).
-- Public community/unverified results and unsigned/unverified Runtime Extension descriptors render `informal source` in `MyAgentTokens.warning` (orange).
+- Public community/unverified results and unsigned/unverified Runtime Extension descriptors render `informal source` in the dedicated orange `MyAgentTokens.sourceInformal` token (`#F2994A`).
 - Extension trust/compatibility details and the signed UMRP candidate/consent installation boundary are unchanged. Badge text is provenance presentation only.
 
 Developer-local validation is pending. Run from `desktop/`:
