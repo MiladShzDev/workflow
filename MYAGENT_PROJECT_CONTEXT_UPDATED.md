@@ -1,8 +1,8 @@
-## 2026-11-25 — Signed Runtime Extension model-adapter capability (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-25 — Signed Runtime Extension model-adapter capability (FOCUSED MACOS VALIDATION RECORDED)
 
 Added a separate `inference.model_adapter` capability. Its exact signed Manifest v1 may include `model_adapter` with ABI `myagent-model-adapter/1` and bounded supported-format/task lists. Backend admission rejects missing, malformed, duplicate or unpaired declarations; review exposes the verified support matrix; Desktop can explicitly grant/revoke the capability. Existing Manifest v1 packages without this optional field remain compatible. This is **not yet an executable managed inference adapter**: the next slice must define the host-mediated ABI and integrate exact active-Runtime binding with `ManagedRuntimeInferenceAdapterRegistry` and `generate-managed`. No WASM host filesystem/network/process/model-file access is added.
 
-Source commits: `f9bf80e586efd7645321e18dc4730a4203d712c5`, `a962887e67d01d13e29d28af373cef2dbd12d7ea`, `7079824bdb4d5281dd69181fcea68dabfe2a2dfc`. Local macOS Ruff, Backend tests/compileall, Flutter tests/analyzer and root diff-check are pending. See ADR-111 and the Runtime Extension contracts.
+Source commits: `f9bf80e586efd7645321e18dc4730a4203d712c5`, `a962887e67d01d13e29d28af373cef2dbd12d7ea`, `7079824bdb4d5281dd69181fcea68dabfe2a2dfc`. Developer-reported focused macOS validation: Backend Ruff PASS, 61 pytest tests PASS, compileall PASS, Flutter service tests 115/115 PASS, root diff-check PASS. Targeted analyzer reported 73 info-level findings; exit status was not captured. Managed Extension adapter execution remains pending. See ADR-111 and the Runtime Extension contracts.
 
 ## 2026-11-25 — Runtime Extension immutable package store (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 

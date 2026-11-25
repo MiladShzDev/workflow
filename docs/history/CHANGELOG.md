@@ -4,7 +4,7 @@
 - Added separate `inference.model_adapter` consent and Desktop review display; it is not conflated with `inference.custom_protocol`.
 - Added Backend parser/API regression coverage, including approval persistence for the model-adapter package. This slice validates and records the declaration/grant only. Managed generation dispatch, Runtime binding and model execution remain pending; no new execution path is claimed.
 - Source commits: `f9bf80e586efd7645321e18dc4730a4203d712c5`, `a962887e67d01d13e29d28af373cef2dbd12d7ea`, `7079824bdb4d5281dd69181fcea68dabfe2a2dfc`.
-- Local macOS validation is pending.
+- Developer-reported macOS focused validation: Backend Ruff PASS, 61 focused pytest cases PASS, compileall PASS; Desktop Native Inference service tests 115/115 PASS; root git diff --check PASS. Targeted Flutter analyzer reported 73 info-level lints; exit status was not separately captured. A real managed Extension adapter invocation remains unimplemented.
 
 ## 2026-11-25 — Persist approved Runtime Extension packages by SHA-256
 

@@ -1,23 +1,15 @@
-## 2026-11-25 — Runtime Extension model-adapter declaration and consent (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-25 — Runtime Extension model-adapter declaration and consent (DEVELOPER MACOS FOCUSED VALIDATION RECORDED)
 
-Added the signed `inference.model_adapter` capability, strict optional manifest contract (`myagent-model-adapter/1`, bounded duplicate-free supported-format/task lists), Backend review/consent support, Desktop selection/display and regression tests. Existing manifests without the new field remain compatible. The grant is authorization metadata only: it does not yet register an adapter or execute a model through `generate-managed`.
+The developer fast-forwarded macOS checkout from c18fc00b2 to 8cd68ecfe and reported:
 
-Run from `backend/`:
-```sh
-.venv/bin/ruff check agent/inference/runtime_extension_host.py api/runtime_extensions.py tests/test_runtime_extension_host.py tests/test_runtime_extension_api.py
-.venv/bin/pytest -q tests/test_runtime_extension_host.py tests/test_runtime_extension_api.py tests/test_runtime_extension_runtime.py tests/test_runtime_wasmtime_sandbox.py
-.venv/bin/python -m compileall -q agent/inference/runtime_extension_host.py api/runtime_extensions.py tests/test_runtime_extension_host.py tests/test_runtime_extension_api.py
-```
+- Backend Ruff: **PASS** — all checks passed.
+- Backend focused pytest: **PASS** — 61 passed in 1.00s. Pytest emitted one upstream AnyIO deprecation warning (CallSpec2 renamed to CallSpec).
+- Backend compileall: **PASS** — command completed without diagnostics.
+- Desktop flutter test test/native_inference_service_test.dart: **PASS** — 115 tests passed.
+- Desktop targeted flutter analyze: reported **73 info-level lints** in the two requested files. The supplied output shows no warning/error-severity diagnostics; process exit status was not separately captured, so analyzer is recorded as **INFO FINDINGS / EXIT STATUS UNCONFIRMED**, not a clean PASS.
+- Repository git diff --check: **PASS** — no output.
 
-Run from `desktop/`:
-```sh
-flutter test test/native_inference_service_test.dart
-flutter analyze lib/services/native_inference_service.dart lib/screens/runtime_extension_consent_section.dart
-```
-
-Repository root: `git diff --check`.
-
-**Status:** source committed; local macOS checks are pending. No managed model-adapter execution, active Runtime binding or inference acceptance is claimed.
+This closes focused source validation for the declaration/consent slice. It does not prove a signed Extension was bound to an active Runtime, registered as a managed generation adapter, or used to execute a model. Host-mediated model request/response, exact active-Runtime binding and generate-managed integration remain open.
 
 ## 2026-11-25 — Developer macOS validation result for Extension package store
 
