@@ -1,3 +1,9 @@
+## 2026-11-25 — Batch 06 integration validation passed
+
+- Developer-local focused integration suite: **36 passed in 0.79s** across Debug acceptance, Release acceptance/preflight, Activation composition, and Backend lifespan tests.
+- Targeted compileall and Ruff passed; root `git diff --check` passed.
+- Operational Batch 06 acceptance remains open pending real signed Development trust/artifacts, acquisition/install, live probes, activation/recovery/rollback, and managed inference.
+
 ## 2026-11-25 — Batch 06 Debug rollback identity validation passed
 
 - Developer-local Ruff check passed.
