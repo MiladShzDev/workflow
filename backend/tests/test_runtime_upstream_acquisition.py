@@ -1,0 +1,96 @@
+from __future__ import annotations
+
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+
+import httpx
+
+from agent.inference.runtime_upstream_acquisition import (
+    OfficialGitHubRuntimeAcquirer,
+    RuntimeUpstreamAcquisitionError,
+)
+
+
+class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_resolves_exact_host_asset_and_downloads_with_publisher_digest(self):
+        payload = b"official runtime archive bytes"
+        digest = hashlib.sha256(payload).hexdigest()
+        asset_url = "https://github.com/ggml-org/llama.cpp/releases/download/b5000/llama-macos-arm64.tar.gz"
+        release = {
+            "tag_name": "b5000",
+            "html_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b5000",
+            "draft": False,
+            "prerelease": False,
+            "assets": [{
+                "name": "llama-macos-arm64.tar.gz",
+                "browser_download_url": asset_url,
+                "size": len(payload),
+                "digest": f"sha256:{digest}",
+            }],
+        }
+
+        def handler(request: httpx.Request):
+            if request.url.host == "api.github.com":
+                return httpx.Response(200, json=release)
+            if request.url.host == "github.com":
+                return httpx.Response(
+                    302,
+                    headers={"Location": "https://release-assets.githubusercontent.com/asset"},
+                )
+            if request.url.host == "release-assets.githubusercontent.com":
+                return httpx.Response(200, content=payload, headers={"Content-Length": str(len(payload))})
+            raise AssertionError(f"Unexpected host: {request.url.host}")
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler), follow_redirects=False)
+        self.addAsyncCleanup(client.aclose)
+        acquirer = OfficialGitHubRuntimeAcquirer(client=client)
+        asset = await acquirer.resolve_latest("ggml-org/llama.cpp", os_name="darwin", architecture="arm64")
+        self.assertEqual(asset.tag_name, "b5000")
+        self.assertEqual(asset.publisher_sha256, digest)
+
+        with tempfile.TemporaryDirectory() as temp:
+            result = await acquirer.download(asset, destination_root=temp, consent=True)
+            installed_bytes = Path(result["path"]).read_bytes()
+        self.assertEqual(installed_bytes, payload)
+        self.assertEqual(result["sha256"], digest)
+        self.assertEqual(result["publisher_digest_status"], "verified")
+
+    async def test_refuses_ambiguous_host_assets(self):
+        release = {
+            "tag_name": "b5000",
+            "html_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b5000",
+            "draft": False,
+            "prerelease": False,
+            "assets": [
+                {"name": f"llama-macos-arm64-{index}.tar.gz",
+                 "browser_download_url": f"https://github.com/ggml-org/llama.cpp/releases/download/b5000/llama-macos-arm64-{index}.tar.gz",
+                 "size": 10}
+                for index in (1, 2)
+            ],
+        }
+        client = httpx.AsyncClient(transport=httpx.MockTransport(lambda _request: httpx.Response(200, json=release)))
+        self.addAsyncCleanup(client.aclose)
+        with self.assertRaisesRegex(RuntimeUpstreamAcquisitionError, "asset_ambiguous"):
+            await OfficialGitHubRuntimeAcquirer(client=client).resolve_latest(
+                "ggml-org/llama.cpp", os_name="darwin", architecture="arm64"
+            )
+
+    async def test_download_requires_explicit_consent(self):
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+
+        asset = OfficialReleaseAsset(
+            repository="ggml-org/llama.cpp",
+            tag_name="b5000",
+            release_url="https://github.com/ggml-org/llama.cpp/releases/tag/b5000",
+            name="llama-macos-arm64.tar.gz",
+            download_url="https://github.com/ggml-org/llama.cpp/releases/download/b5000/llama-macos-arm64.tar.gz",
+            size_bytes=1,
+            publisher_sha256=None,
+            target_os="darwin",
+            target_architecture="arm64",
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(RuntimeUpstreamAcquisitionError, "consent_required"):
+                await OfficialGitHubRuntimeAcquirer().download(asset, destination_root=temp, consent=False)
