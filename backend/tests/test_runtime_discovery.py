@@ -18,6 +18,8 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         result = await service.search()
         self.assertEqual(len(result.results), 9)
         self.assertTrue(all(item["source_verified"] for item in result.results))
+        self.assertTrue(next(item for item in result.results if item["repository"] == "ggml-org/llama.cpp")["acquisition_supported"])
+        self.assertTrue(all(item["acquisition_supported"] is False for item in result.results if item["repository"] != "ggml-org/llama.cpp"))
         self.assertTrue(all(item["installable"] is False for item in result.results))
         self.assertTrue(all(
             item["verification_basis"] == "exact_official_repository_allowlist"
