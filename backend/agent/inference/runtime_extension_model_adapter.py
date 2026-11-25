@@ -187,6 +187,11 @@ class RuntimeExtensionModelAdapterExecutor:
             )
             if extension.signing_key_id != binding.signing_key_id:
                 raise RuntimeExtensionStateError("model_adapter_signing_key_changed")
+            grants = await asyncio.to_thread(
+                self._revalidate, binding, runtime, active_runtime_getter
+            )
+            if "inference.model_adapter" not in grants:
+                raise RuntimeExtensionStateError("extension_model_adapter_consent_required")
 
             runtime_info = {
                 "runtime_id": runtime.runtime_id,
