@@ -1,3 +1,11 @@
+## 2026-11-25 — Strengthen Batch 06 Debug rollback identity verification
+
+- Replaced the Debug acceptance harness's Runtime ID/version-only rollback comparison with a full installed `RuntimeRecord` identity comparison, including target, package digest, signed Manifest sequence/digest, candidate fingerprint, package directory and entrypoint.
+- Extended the fresh Backend process recovery evidence to return the same exact active artifact identity, so the post-restart comparison no longer accepts a different artifact with the same Runtime ID/version.
+- Added a regression where rollback retains the same ID/version but changes package digest and candidate fingerprint; the acceptance harness now rejects this false positive.
+- Source commits: `1337c6ba8a14b80ce23982348c80a4fa3038fab5`, `b44ba53c83903684d55096cecf7ce3615271480d`, `c43de362968dfdebde2d2e6a75c260dba1035066`.
+- Developer-local Ruff, focused pytest, compileall and root diff-check are pending. No validation PASS is claimed. The Debug harness still requires a genuine external Development trust config and explicitly provisioned replay checkpoint.
+
 ## 2026-11-25 — Add typed durable Runtime Extension model-adapter binding
 
 - Added `RuntimeExtensionModelAdapterBinding` to the existing `RuntimeExtensionStateStore`, separate from custom-protocol bindings.
