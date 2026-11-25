@@ -248,6 +248,7 @@ class OfficialGitHubRuntimeAcquirer:
                         redirect_url.scheme != "https"
                         or redirect_url.host not in _GITHUB_ASSET_HOSTS
                         or redirect_url.username or redirect_url.password
+                        or redirect_url.port not in (None, 443)
                     ):
                         raise RuntimeUpstreamAcquisitionError("runtime_upstream_redirect_rejected")
                     download_response = await client.send(
