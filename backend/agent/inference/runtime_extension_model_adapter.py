@@ -80,7 +80,12 @@ def _validate_prepared(value: dict[str, Any], prompt: str, options: dict[str, An
     bounded = dict(options)
     for key, candidate in proposed.items():
         original = options.get(key)
-        if type(candidate) is not int or type(original) is not int or candidate < 1 or candidate > original:
+        if (
+            type(candidate) is not int
+            or type(original) is not int
+            or candidate < (0 if key == "gpu_layers" else 1)
+            or candidate > original
+        ):
             raise RuntimeExtensionError("model_adapter_generation_option_escalation")
         bounded[key] = candidate
     return transformed_prompt, bounded
