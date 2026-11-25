@@ -9,6 +9,7 @@ from agent.inference.runtime_extension_host import (
     MODEL_ADAPTER_ABI,
     RuntimeExtensionError,
     RuntimeExtensionHost,
+    parse_runtime_extension_manifest,
 )
 from agent.inference.runtime_extension_package import parse_runtime_extension_package
 from agent.inference.runtime_extension_package_store import RuntimeExtensionPackageStore
@@ -163,8 +164,7 @@ class RuntimeExtensionModelAdapterExecutor:
             ):
                 raise RuntimeExtensionStateError("model_adapter_package_identity_changed")
             manifest = await asyncio.to_thread(
-                __import__("agent.inference.runtime_extension_host", fromlist=["parse_runtime_extension_manifest"]).parse_runtime_extension_manifest,
-                package.manifest_payload,
+                parse_runtime_extension_manifest, package.manifest_payload
             )
             if (
                 manifest.extension_id != binding.extension_id
