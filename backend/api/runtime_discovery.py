@@ -10,7 +10,7 @@ from agent.inference.runtime_discovery import (
     RuntimeDiscoveryError,
     RuntimeDiscoveryService,
 )
-from agent.inference.managed_storage import ManagedInferenceStorage\nfrom agent.inference.runtime_upstream_acquisition import (\n    OfficialGitHubRuntimeAcquirer,\n    RuntimeUpstreamAcquisitionError,\n)\nfrom agent.inference.system_profiler import SystemProfiler\nfrom api.local_client_auth import require_local_desktop_client
+from agent.inference.managed_storage import ManagedInferenceStorage\nfrom agent.inference.runtime_upstream_acquisition import (\n    OfficialGitHubRuntimeAcquirer,\n    RuntimeUpstreamAcquisitionError,\n)\nfrom agent.inference.system_profiler import SystemProfiler\nfrom agent.inference.runtime_packages import PlatformCapabilityDetector\nfrom api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
     prefix="/api/v1/native-inference/runtime-discovery",
@@ -199,8 +199,7 @@ async def acquire_latest_official_runtime_release(
     try:
         storage = ManagedInferenceStorage.from_environment()
         profile = SystemProfiler().profile_system(storage_path=storage.app_state_root.parent)
-        os_name = "darwin" if profile.os_name in {"darwin", "macos"} else profile.os_name
-        architecture = profile.architecture
+        target = PlatformCapabilityDetector.detect(\n            system=profile.os_name, machine=profile.architecture\n        )\n        os_name = target.os_name\n        architecture = target.architecture
         acquirer = OfficialGitHubRuntimeAcquirer()
         asset = await acquirer.resolve_latest(
             repository, os_name=os_name, architecture=architecture
@@ -215,7 +214,7 @@ async def acquire_latest_official_runtime_release(
             "installation_status": "not_installed",
             "asset": result,
         }
-    except RuntimeUpstreamAcquisitionError as exc:
+    except ValueError as exc:\n        raise HTTPException(status_code=422, detail={"code": "RUNTIME_UPSTREAM_HOST_TARGET_UNSUPPORTED"}) from exc\n    except RuntimeUpstreamAcquisitionError as exc:
         code = str(exc)
         status = 404 if code == "runtime_upstream_asset_not_found" else 409 if code == "runtime_upstream_asset_ambiguous" else 502
         raise HTTPException(status_code=status, detail={"code": code.upper()}) from exc
