@@ -312,3 +312,25 @@ python scripts/sign_runtime_manifest_v2.py \
 ## 8. معیار اتمام
 
 مورد انتشار فقط وقتی بسته می‌شود که artifact واقعی بازبینی‌شده، manifest امضاشده با trust root برنامه منتشرشده، endpoint/host مجاز و شواهد مستقل verification در دسترس باشند. تولید draft یا امضای محلی به‌تنهایی کافی نیست. آزمون نصب واقعی از داخل برنامه همچنان مرحله جداگانه End-to-End است.
+
+
+## 9. macOS install RPATH و قابلیت حمل کتابخانه‌ها
+
+در Build محلی 2026-11-25، آرشیو استخراج شد و `bin/llama-cli` در ابتدا به‌دلیل نبودن `LC_RPATH` نتوانست `lib/libllama-cli-impl.dylib` را بارگذاری کند. اضافه‌کردن موقت `@loader_path/../lib` با `install_name_tool` روی نسخه استخراج‌شده باعث شد `--version` و `--help` اجرا شوند و گزینه‌های `-m`، `-p`، `-n` و `--no-display-prompt` دیده شوند. این آزمایش فقط تشخیصی است و artifact اصلی را اصلاح نمی‌کند.
+
+Builder اکنون باید هنگام CMake Configure مقدار زیر را برای install tree تنظیم کند:
+
+```text
+-DCMAKE_INSTALL_RPATH=@loader_path/../lib
+```
+
+پس از دریافت این اصلاح، artifact قبلی را دوباره استفاده نکنید. Build را با build directory خالی و output path جدید انجام دهید؛ سپس archive را audit و در مسیر مستقل استخراج کنید. پیش از CLI smoke، این موارد را بررسی کنید:
+
+```bash
+otool -l /path/to/extracted/bin/llama-cli | grep -A3 LC_RPATH
+otool -L /path/to/extracted/bin/llama-cli
+```
+
+RPATH باید مسیر کتابخانه‌های داخل `lib/` را resolve کند. وابستگی‌های مطلق به Homebrew، از جمله OpenSSL که در اجرای تشخیصی مشاهده شد، مسئله جداگانه قابلیت حمل است و صرفاً با RPATH حل نمی‌شود. تا زمان بررسی/بسته‌بندی امن این وابستگی‌های خارجی و اجرای CLI روی محیط هدف مستقل، portability تأیید نشده است.
+
+اجرای موفق `--version` و `--help` نیز فقط CLI smoke است؛ inference با GGUF واقعی، signed Manifest v2، provenance، trust و پذیرش Release همچنان gateهای مستقل هستند.
