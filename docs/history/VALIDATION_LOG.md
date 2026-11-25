@@ -1,3 +1,22 @@
+## 2026-11-25 — llama.cpp macOS arm64 build install-stage correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+Developer-reported native macOS arm64/Metal build evidence on the preceding builder revision:
+- CMake configured AppleClang, arm64 and Metal successfully; Ninja completed all **277/277** compile/link steps, including `llama-cli` and `llama-server`.
+- Packaging failed during `cmake --install`: CMake attempted to install the unbuilt `llama-batched` example and returned `build_command_failed_exit_1` (builder exit code **2**).
+- No runtime archive, SHA-256, independent audit report or CLI smoke result was produced. This is a build/install failure, not a successful artifact build.
+
+Root cause and source correction:
+- The builder configured `LLAMA_BUILD_EXAMPLES=ON` but explicitly built only `llama-cli` and `llama-server`; the subsequent full install therefore expected example binaries that had not been built.
+- `backend/scripts/build_llama_cpp_runtime.py` now configures `LLAMA_BUILD_EXAMPLES=OFF` and `LLAMA_BUILD_TOOLS=ON`, retaining the required CLI/server targets and accurately reporting both flags.
+- `backend/tests/test_build_llama_cpp_runtime.py` now asserts the tools-only CMake configuration and report fields.
+- `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` documents the configuration and requires a fresh build directory/output path after the failed partial build.
+
+Commits: builder `62e528d8bc8c5ae5ac4163c678ebfcbd334345f6`; regression `fa897cc4e31f70aacaf373090620868ab5e90748`; runbook `9bf17e066926e4a7c4b8d0bab7b530cc100952ba`.
+
+**Validation status: PENDING.** These source changes have not yet been executed in the developer's local environment. Re-run the focused Backend unit test, then rerun the native build using a new empty build directory and a new archive output path; only after a successful archive should the independent audit and CLI smoke checks run. No artifact, digest, build PASS, audit PASS or runtime trust is claimed. T6 remains operationally OPEN and acquisition configuration remains fail-closed.
+
+---
+
 ## 2026-11-24 — T5 Desktop native-only discovery regression correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 Developer-reported local validation on the pre-correction Desktop source:
