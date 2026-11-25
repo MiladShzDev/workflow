@@ -2019,3 +2019,10 @@ OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder
 - Added focused tests for lease exclusion, strict guest payload validation, binding API and managed inference lease wiring.
 - Source commits: `fcdb78b991c09cc423d7f6904a772efe1ac96bb7`, `ae4d0a5059c504e901e7b41339a5e0f09dc4b27d`, `ae228c1f113a7a79cb6c1d091cec4bd1c02fd89e`, `2c0d959fd37b2e6aeb60146ad6248f657cfd202e`, `35307ab510ead64d6e667a7ac669e0a61539f5e0`, `25a290be98dbeb56d017560201cbef0cabb7ae89`, `01002b75abc4f230bd8ca70d44725855b8c21674`, `216302fc1e506702aeb59b7a210b565ff10b7b1a`.
 - **Validation: PENDING.** No test or validation PASS is claimed. See `docs/history/VALIDATION_LOG.md` for developer-local commands.
+
+
+### ADR-119 follow-up hardening — 2026-11-25
+
+- Added writer-priority to the Runtime lifecycle lease so queued activation/rollback/recovery cannot be starved by newly arriving inference requests.
+- Bounded model-adapter binding JSON streaming, required UTF-8 JSON content and kept the execution lease alive until a cancelled worker-thread binding write completes.
+- Latest source commit: `862fbb81a539a563b26e23b9b822c29dc005f7d9`. Local validation remains pending.
