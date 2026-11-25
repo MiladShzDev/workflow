@@ -3476,3 +3476,23 @@ Source commits: builder `6329e68ec85397a0f7fd5b10ae92067a71e9518c`; test `823d75
  
 
 Metadata follow-up commits: builder `83a14e49b537508c29c4efb794cbb7b9a542a782` reports the configured OpenSSL option and whether HTTPS was disabled by the builder without claiming OpenSSL is present on non-Darwin targets; test `6d5fdc809b96cb40168d50124916171923e4efc5` and `724394c000b55daff369305a17bfd930e43aa39e` assert Darwin and non-Darwin metadata respectively. Runbook clarification: `22faf6cb9d037db1758dc6f866c5bcd810394f41`. All local validation remains pending.
+
+## 2026-11-25 — ADR-119 model-adapter execution (SOURCE COMMITTED; DEVELOPER LOCAL VALIDATION PENDING)
+
+The three source batches are committed directly to `main`. This entry records required commands only; **none of these commands has been executed by the assistant and no PASS is claimed**.
+
+Run from `backend/`:
+
+```bash
+ruff check agent/inference/runtime_activation_controller.py agent/inference/runtime_extension_model_adapter.py agent/inference/runtime_extension_runtime.py api/runtime_extensions.py api/native_inference.py main.py tests/test_runtime_activation_controller.py tests/test_runtime_extension_model_adapter.py tests/test_runtime_extension_api.py tests/test_native_inference_api.py
+python -m pytest -q tests/test_runtime_activation_controller.py tests/test_runtime_extension_runtime.py tests/test_runtime_extension_api.py tests/test_runtime_extension_model_adapter.py tests/test_native_inference_api.py
+python -m compileall -q agent/inference/runtime_activation_controller.py agent/inference/runtime_extension_model_adapter.py agent/inference/runtime_extension_runtime.py api/runtime_extensions.py api/native_inference.py main.py
+```
+
+Run from repository root:
+
+```bash
+git diff --check
+```
+
+Expected scope includes the controller lease/concurrency regressions, Extension state/runtime regressions, package-backed binding API, strict model-adapter ABI validation, managed inference route and existing GGUF regression suite. If any command fails, send the complete output before further changes. After these focused checks pass, a real signed Extension + active managed Runtime + model-backed `generate-managed` smoke test is still required for operational acceptance. Until then ADR-119 remains source-implemented / validation-pending, not accepted.
