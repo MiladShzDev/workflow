@@ -1,0 +1,49 @@
+# ADR-120 — Direct official-upstream Runtime acquisition
+
+**Status:** Accepted by product owner on 2026-11-25; first GitHub release acquisition slice source-implemented; managed installation integration and local validation pending.
+
+## Decision
+
+MYAGENT may acquire Runtime distributions directly from exact, application-allowlisted official upstream sources. A MYAGENT-hosted Manifest, artifact mirror, detached MYAGENT signature, or release-owned MYAGENT HTTPS server is not a prerequisite for this direct-upstream path.
+
+The source adapter must establish the publisher/repository identity from the app-owned catalog, resolve an immutable release tag and exact asset, assess the host target, require explicit user consent, download over HTTPS, enforce bounded sizes and redirect hosts, and verify the upstream SHA-256 when the publisher supplies one. If upstream does not publish a digest, MYAGENT computes and records a local SHA-256 for integrity and identity; it must clearly label that digest as locally computed rather than publisher-authenticated. Missing upstream checksum alone does not block acquisition.
+
+This decision supersedes ADR-118's requirement that every Runtime install be backed by a signed MYAGENT Manifest v2. It does not authorize arbitrary repositories, community packages, shell scripts, mutable URLs, or user-supplied download URLs.
+
+## Existing lifecycle reuse
+
+Direct-upstream candidates must converge on the existing managed Runtime lifecycle:
+- explicit review and consent;
+- durable operation identity, progress, cancellation and restart handling;
+- resumable bounded download and digest verification;
+- safe archive extraction and dependency handling;
+- immutable version directories and atomic inactive Registry publication;
+- activation, health/capability checks, Last Known Good, rollback and startup recovery;
+- exact source/release/asset/digest identity carried through Registry and lifecycle operations.
+
+Do not create a second Registry, activation controller, inference endpoint or independent lifecycle. Do not manufacture a fake `TrustedRuntimeManifestV2` or represent a local digest as a signed manifest digest. The Registry identity schema must explicitly represent upstream source provenance (repository, immutable release/tag, asset name, source URL and digest provenance) before direct candidates are published into it.
+
+## Source adapter policy
+
+- GitHub Releases: exact allowlisted repository and release endpoints; only exact release asset URLs; redirects may terminate only on explicitly allowlisted GitHub release CDN hosts.
+- PyPI: exact project namespace, pinned wheel/sdist versions, platform tags and complete dependency closure in an isolated managed environment.
+- Vendor archives/repositories: exact official vendor endpoints, immutable versions and platform-specific distribution metadata.
+- No package-manager invocation is part of the managed install path. No Docker/container dependency.
+
+Each adapter must reject ambiguous host assets rather than guess from a filename. The model's format/task/architecture metadata remains the compatibility input; the source adapter only supplies concrete runtime distributions.
+
+## Initial implementation slice
+
+The first source implementation adds a consent-gated GitHub release resolver/downloader for exact official repositories already present in the Runtime Discovery catalog. It selects only a unique asset whose name explicitly identifies the requested OS/architecture, bounds metadata and artifact sizes, restricts HTTPS redirect destinations, computes SHA-256, and compares a publisher-declared digest when present.
+
+The new `POST /api/v1/native-inference/runtime-discovery/releases/acquire` endpoint stores the downloaded artifact under managed Runtime download storage. Its response explicitly says `not_installed`. This is acquisition only; it does not yet publish a Runtime Registry record or imply installation/activation/readiness. The next required slice is to replace the signed-manifest-only candidate admission in the existing consent/installer path with a typed `OfficialRuntimeReleaseCandidate` and upstream provenance fields, then connect it to the same installer/lifecycle.
+
+The initial filename-based target resolver is deliberately conservative and limited to Darwin/Windows x86_64/arm64 GitHub assets. It does not claim support for Linux, PyPI, vendor package feeds, dependencies, or runtime-specific service layouts.
+
+## Consequences
+
+- ADR-118 is superseded for direct official-upstream acquisition; its catalog identity and no-arbitrary-source constraints remain.
+- Existing signed Manifest v2 packages remain supported as a legacy/enterprise trust path during migration, but they are no longer the only possible source of managed Runtime distributions.
+- A GitHub download is not a managed install. Registry publication, activation and inference remain blocked until the typed upstream candidate is integrated and validated.
+- Missing publisher checksum is represented explicitly; a locally computed digest is not publisher authentication.
+- Local Backend and macOS validation remains required. No validation PASS is inferred from source commits or GitHub API writes.
