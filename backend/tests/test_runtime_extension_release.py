@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import base64
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -10,6 +12,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from agent.inference.runtime_extension_release import (
     RuntimeExtensionReleaseConfig,
     RuntimeExtensionReleaseConfigError,
+    load_debug_runtime_extension_trust_config,
 )
 
 
@@ -122,6 +125,89 @@ class RuntimeExtensionReleaseConfigTests(unittest.TestCase):
             "extension_descriptor_revocation_id_duplicate",
         ):
             RuntimeExtensionReleaseConfig.from_json(json.dumps(self.document))
+
+
+    def _debug_config_text(self):
+        document = json.loads(json.dumps(self.document))
+        document["trust_store"]["trust_domain"] = (
+            "runtime-extension-myagent-debug-local-test"
+        )
+        return json.dumps(document)
+
+    def test_debug_loader_accepts_only_valid_external_config(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            bundle = root / "desktop.app"
+            bundle.mkdir()
+            config_path = root / "debug-extension-trust.json"
+            expected = self._debug_config_text()
+            config_path.write_text(expected, encoding="utf-8")
+
+            self.assertEqual(
+                load_debug_runtime_extension_trust_config(
+                    config_path,
+                    outside_bundle=bundle,
+                ),
+                expected,
+            )
+
+    def test_debug_loader_rejects_config_inside_app_bundle(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            bundle = Path(temporary) / "desktop.app"
+            bundle.mkdir()
+            config_path = bundle / "debug-extension-trust.json"
+            config_path.write_text(self._debug_config_text(), encoding="utf-8")
+
+            with self.assertRaisesRegex(
+                RuntimeExtensionReleaseConfigError, "inside_bundle"
+            ):
+                load_debug_runtime_extension_trust_config(
+                    config_path,
+                    outside_bundle=bundle,
+                )
+
+    def test_debug_loader_rejects_symlinked_config(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            bundle = root / "desktop.app"
+            bundle.mkdir()
+            target = root / "target.json"
+            target.write_text(self._debug_config_text(), encoding="utf-8")
+            link = root / "debug-extension-trust.json"
+            link.symlink_to(target)
+
+            with self.assertRaisesRegex(
+                RuntimeExtensionReleaseConfigError, "symlink_forbidden"
+            ):
+                load_debug_runtime_extension_trust_config(
+                    link,
+                    outside_bundle=bundle,
+                )
+
+    def test_debug_loader_rejects_release_domain_and_oversized_config(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            bundle = root / "desktop.app"
+            bundle.mkdir()
+            config_path = root / "debug-extension-trust.json"
+
+            config_path.write_text(json.dumps(self.document), encoding="utf-8")
+            with self.assertRaisesRegex(
+                RuntimeExtensionReleaseConfigError, "debug_trust_domain_not_isolated"
+            ):
+                load_debug_runtime_extension_trust_config(
+                    config_path,
+                    outside_bundle=bundle,
+                )
+
+            config_path.write_bytes(b" " * (64 * 1024 + 1))
+            with self.assertRaisesRegex(
+                RuntimeExtensionReleaseConfigError, "size_invalid"
+            ):
+                load_debug_runtime_extension_trust_config(
+                    config_path,
+                    outside_bundle=bundle,
+                )
 
 
 if __name__ == "__main__":
