@@ -7,6 +7,7 @@ import json
 import stat
 import tempfile
 import unittest
+from contextlib import asynccontextmanager
 import zipfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -26,8 +27,14 @@ from agent.inference.runtime_extension_package_store import RuntimeExtensionPack
 from agent.inference.runtime_extension_runtime import RuntimeExtensionStateStore
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
 from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_registry import RuntimeRecord
 from api.local_client_auth import require_local_desktop_client
 from api.runtime_extensions import router
+
+
+@asynccontextmanager
+async def _test_execution_lease(active):
+    yield active
 
 
 class RuntimeExtensionConsentApiTests(unittest.TestCase):
@@ -110,6 +117,7 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
         self.assertIn("/api/v1/runtime-extensions/consent/grants", paths)
         self.assertIn("/api/v1/runtime-extensions/consent/revoke-capability", paths)
         self.assertIn("/api/v1/runtime-extensions/bindings", paths)
+        self.assertIn("/api/v1/runtime-extensions/model-adapter/bindings", paths)
         self.assertIn("/api/v1/runtime-extensions/dispatch", paths)
 
     def test_missing_release_host_fails_closed(self):
@@ -185,6 +193,70 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
                 hashlib.sha256(self.module).hexdigest(),
             ),
             frozenset({"inference.model_adapter"}),
+        )
+
+    def test_model_adapter_binding_requires_stored_signed_package_and_active_candidate(self):
+        self.manifest["capabilities"] = ["inference.model_adapter"]
+        self.manifest["model_adapter"] = {
+            "abi": "myagent-model-adapter/1",
+            "supported_formats": ["gguf"],
+            "supported_tasks": ["text_generation"],
+        }
+        self.manifest_payload = json.dumps(self.manifest, separators=(",", ":")).encode()
+        self.signature["signature"] = base64.urlsafe_b64encode(
+            self.private_key.sign(self.manifest_payload)
+        ).decode().rstrip("=")
+        review = self._review().json()
+        decision = self.client.post(
+            "/api/v1/runtime-extensions/consent/decisions",
+            json={
+                "review_id": review["review_id"],
+                "action": "approve",
+                "capabilities": ["inference.model_adapter"],
+                "acknowledged_identity": True,
+            },
+        )
+        self.assertEqual(decision.status_code, 200, decision.text)
+        runtime = RuntimeRecord(
+            runtime_id="llama.cpp-cli",
+            version="1.0.0",
+            target=PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
+            package_sha256="a" * 64,
+            manifest_sequence=1,
+            manifest_sha256="b" * 64,
+            candidate_fingerprint="c" * 64,
+            package_directory="runtime",
+            entrypoint="bin/llama-cli",
+            installed_at="2026-11-25T00:00:00+00:00",
+            active=True,
+        )
+        self.app.state.runtime_activation_controller = SimpleNamespace(
+            execution_lease=lambda: _test_execution_lease(
+                (runtime, Path("/managed/runtime/bin/llama-cli"))
+            )
+        )
+        package_digest = hashlib.sha256(self._archive()).hexdigest()
+        response = self.client.post(
+            "/api/v1/runtime-extensions/model-adapter/bindings",
+            json={
+                "package_sha256": package_digest,
+                "model_format": "gguf",
+                "task": "text_generation",
+            },
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(response.json()["bound"])
+        self.assertEqual(response.json()["candidate_fingerprint"], "c" * 64)
+        self.assertEqual(
+            self.store.model_adapter_binding(
+                "llama.cpp-cli",
+                "1.0.0",
+                runtime.target,
+                "c" * 64,
+                "gguf",
+                "text_generation",
+            ).package_sha256,
+            package_digest,
         )
 
     def test_explicit_approval_persists_only_selected_supported_capability(self):
