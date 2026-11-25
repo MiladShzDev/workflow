@@ -2009,3 +2009,13 @@ Follow-up `1114aa0ae4d4cc52842a9fb49fa5c3d6d9d87f9a` scopes the Mach-O RPATH set
 
 
 OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder override from the upstream CMake default on other platforms without asserting that OpenSSL was found. Commits: `83a14e49b537508c29c4efb794cbb7b9a542a782`, `6d5fdc809b96cb40168d50124916171923e4efc5`, `724394c000b55daff369305a17bfd930e43aa39e`; runbook clarification `22faf6cb9d037db1758dc6f866c5bcd810394f41`. Validation pending.
+
+## 2026-11-25 — Runtime Extension model-adapter execution implementation
+
+- Added an authenticated package-store-backed binding endpoint for `inference.model_adapter`, deriving the active Runtime candidate from the Backend and requiring exact signed declaration support plus current durable consent.
+- Added async Runtime execution leases; activation, rollback and recovery wait for all active inference leases. Lease acquisition is cancellation-safe.
+- Added the host-mediated prepare/finalize executor using separate invocations through the existing no-import Wasmtime host. It revalidates immutable package bytes, publisher signature, module digest, current consent/revocation and full Runtime candidate identity.
+- Integrated optional Extension transforms into `generate-managed` while retaining the existing trusted app-owned Runtime driver and unchanged behavior when no model-adapter binding exists.
+- Added focused tests for lease exclusion, strict guest payload validation, binding API and managed inference lease wiring.
+- Source commits: `fcdb78b991c09cc423d7f6904a772efe1ac96bb7`, `ae4d0a5059c504e901e7b41339a5e0f09dc4b27d`, `ae228c1f113a7a79cb6c1d091cec4bd1c02fd89e`, `2c0d959fd37b2e6aeb60146ad6248f657cfd202e`, `35307ab510ead64d6e667a7ac669e0a61539f5e0`, `25a290be98dbeb56d017560201cbef0cabb7ae89`, `01002b75abc4f230bd8ca70d44725855b8c21674`, `216302fc1e506702aeb59b7a210b565ff10b7b1a`.
+- **Validation: PENDING.** No test or validation PASS is claimed. See `docs/history/VALIDATION_LOG.md` for developer-local commands.
