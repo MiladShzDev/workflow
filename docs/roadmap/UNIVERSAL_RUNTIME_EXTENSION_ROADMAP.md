@@ -1,3 +1,9 @@
+## 2026-11-25 — ADR-119 slice 1: typed durable model-adapter binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing Extension state store now persists a separate typed model-adapter binding scoped to exact active Runtime candidate identity (including `candidate_fingerprint`), exact signed Extension identity, immutable ZIP digest, ABI, format and task. New binding creation requires durable `inference.model_adapter` consent and a matching signed declaration. Existing schema-v1 state migrates in memory to schema v2 without dropping custom-protocol bindings. Regression tests were added; developer-local Ruff, focused tests, compileall and diff-check are pending. This is a persistence primitive only: no binding API, execution lease, WASM phase invocation or `generate-managed` integration is enabled yet.
+
+---
+
 ## 2026-11-24 — T6 managed Runtime → native adapter → inference (SOURCE WIRED; LOCAL VALIDATION PENDING)
 
 The Backend's managed generation path already revalidates startup activation recovery, resolves the exact active signed Runtime closure, verifies model compatibility and dispatches through the registered adapter. Desktop now has a prompt/result panel gated on `model_ready=true` for the supported `llama.cpp-cli` + GGUF + `text_generation` vertical. This reuses the existing installer, Registry, activation controller and managed generation API; no second installer, bundled-runtime fallback or Ollama daemon substitution is added.
