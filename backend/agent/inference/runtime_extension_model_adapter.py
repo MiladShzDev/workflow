@@ -240,7 +240,7 @@ class RuntimeExtensionModelAdapterExecutor:
             )
             if not isinstance(result, dict) or not isinstance(result.get("response"), str):
                 raise RuntimeExtensionError("managed_runtime_inference_response_invalid")
-            grants = await asyncio.to_thread(self._revalidate, binding, runtime, active_runtime_getter)
+            await asyncio.to_thread(self._revalidate, binding, runtime, active_runtime_getter)
             finalized = await self._host.invoke(
                 extension,
                 input_payload=_encode_phase({
