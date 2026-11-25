@@ -1865,3 +1865,7 @@ Developer-reported local Desktop validation after pulling `191ebc2d66988406fb885
 - Dart format was not run, as explicitly requested; it is not an acceptance gate.
 
 Together with the previously recorded Backend validation (132 tests + 42 subtests, Ruff, compileall and diff-check clean), focused T6 validation is PASS. Operational acceptance remains OPEN until genuine signed Development Candidate/replay provisioning, actual install/activation and signed probes, Backend restart recovery, and real non-mocked inference from a real model artifact through the managed adapter are proven. No fallback inference is accepted.
+
+## 2026-11-24 — Runtime Discovery source-origin badges (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Discovery Runtime result cards now display a green `official source` badge for exact app-allowlisted upstream repositories and an orange `informal source` badge for community/unverified results and Runtime Extension records without verified publisher signatures. This is presentation-only provenance and does not grant trust or installability; signed UMRP candidate review and explicit consent remain mandatory. Widget coverage was updated for both labels and semantic colors. Developer-local Flutter test/analyzer and root diff-check remain pending. See `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
