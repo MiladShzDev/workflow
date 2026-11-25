@@ -1,14 +1,14 @@
 # ADR-119 — Host-mediated Runtime Extension Model Adapter ABI
 
 **Date:** 2026-11-25
-**Status:** Accepted design; three execution batches source-implemented on main, developer-local validation pending
+**Status:** Source implementation and focused developer-local validation PASS on main; operational signed-package/model-backed smoke pending
 **Related:** ADR-111, ADR-114, `RUNTIME_EXTENSION_HOST_CONTRACT.md`, `RUNTIME_EXTENSION_CONSENT_CONTRACT.md`
 
-## Implementation progress — typed durable binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## Implementation progress — typed durable binding (SOURCE COMMITTED; FOCUSED VALIDATION PASS)
 
 The first bounded implementation slice adds a distinct `RuntimeExtensionModelAdapterBinding` to the existing `RuntimeExtensionStateStore`. The typed record includes the complete Runtime candidate identity (including `candidate_fingerprint`), exact Extension signing/module identity, immutable ZIP `package_sha256`, model-adapter ABI, model format and task. Persistence is separate from protocol bindings and requires the exact durable `inference.model_adapter` grant, a matching signed declaration, declared format/task support and an active Runtime record. State schema v1 is read through an in-memory migration to schema v2; existing protocol bindings are retained. The model-adapter binding collection is bounded by the existing binding capacity.
 
-This slice does not yet expose an HTTP bind operation, re-admit packages from the package store, provide an execution lease, invoke prepare/finalize or alter `generate-managed`. Local Ruff, focused tests, compileall and diff-check remain pending; no validation PASS is claimed.
+This slice does not yet expose an HTTP bind operation, re-admit packages from the package store, provide an execution lease, invoke prepare/finalize or alter `generate-managed`. The focused validation evidence is recorded in `docs/history/VALIDATION_LOG.md`; see the final Validation section below.
 
 ## Context
 
@@ -65,7 +65,7 @@ Before prepare, before calling the native driver, and before finalize, the host 
 - A signed Extension can contribute model-specific prompt/response policy without gaining host authority.
 - The current trusted Runtime driver remains the only component that touches model files or starts native processes.
 - The capability is not a mechanism for adding arbitrary new inference engines. Supporting a new engine still requires a reviewed app-owned driver and its Runtime registration.
-- Model-adapter consent, immutable package storage, typed binding, package-backed binding API, execution lease, two-phase invocation and `generate-managed` integration are source-implemented. Developer-local validation and real signed-package/model-backed smoke evidence remain pending.
+- Model-adapter consent, immutable package storage, typed binding, package-backed binding API, execution lease, two-phase invocation and `generate-managed` integration are source-implemented and focused developer-local validation has passed. Real signed-package/model-backed operational smoke evidence remains pending.
 - The no-host-import WASM threat boundary remains intact. Wasmtime is still in-process sandboxing, not a separate OS-process/kernel isolation boundary.
 
 ## Acceptance criteria for implementation
@@ -80,10 +80,10 @@ Before prepare, before calling the native driver, and before finalize, the host 
 
 ## Validation
 
-This ADR records the accepted design and its implementation status. The execution source and focused regressions are now committed; local macOS validation and operational model-backed evidence remain pending. No E2E acceptance is claimed.
+This ADR records the accepted design and its implementation status. Source implementation and focused developer-local validation are PASS. A real signed Extension bound to an active managed Runtime and a model-backed `generate-managed` smoke test remain required before operational acceptance. No E2E acceptance is claimed.
 
 
-## Implementation progress — three execution batches (SOURCE COMMITTED TO MAIN; LOCAL VALIDATION PENDING)
+## Implementation progress — three execution batches (SOURCE COMMITTED TO MAIN; FOCUSED VALIDATION PASS)
 
 The implementation now includes:
 - An authenticated package-digest-based model-adapter binding endpoint. It reloads the immutable package object, verifies its digest, re-admits the exact signed package against current release trust, checks the durable package-scoped `inference.model_adapter` grant and signed format/task declaration, then binds it to the exact active Runtime candidate under an execution lease.
@@ -92,4 +92,4 @@ The implementation now includes:
 - `generate-managed` now holds the Runtime lease for the complete driver/Extension execution and invokes the Extension only when an exact model-adapter binding exists. No binding preserves the trusted app-owned adapter path.
 - Focused regression coverage for lease/lifecycle exclusion, strict guest JSON/prepare validation, package-backed binding and the managed-generation lease fixture.
 
-**Validation status: PENDING.** No local Ruff, pytest, compileall, diff-check or real signed-package/model inference smoke test has been run by the assistant. The developer must run the commands recorded in `docs/history/VALIDATION_LOG.md`. The feature is source-implemented but is not validation-accepted or end-to-end accepted.
+**Focused validation status: PASS (developer-reported, macOS, 2026-11-25).** On synchronized `main` at `b18cbe5de`, the focused Backend pytest suite reported `152 passed, 20 subtests passed` in 2.60s with one non-failing AnyIO/Pytest `CallSpec2` deprecation warning; root `git diff --check d4705ee1ffbc1a114d3502ed48c53b0b0c040c0b..HEAD` completed without diagnostics. Ruff 0.17.6 and targeted compileall passed on source commit `2a85514c`; subsequent changes through `b18cbe5de` were documentation-only. Full command/result evidence is in `docs/history/VALIDATION_LOG.md`. This closes focused source validation, not end-to-end acceptance.
