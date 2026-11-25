@@ -263,7 +263,9 @@ def configure_release_runtime_extensions():
     from agent.inference.runtime_extension_model_adapter import (
         RuntimeExtensionModelAdapterExecutor,
     )
-    from agent.inference.runtime_extension_package_store import RuntimeExtensionPackageStore
+    from agent.inference.runtime_extension_package_store import (
+        RuntimeExtensionPackageStore,
+    )
 
     state_store = app.state.runtime_extension_state_store
     package_store = RuntimeExtensionPackageStore(state_store.app_state_root)
