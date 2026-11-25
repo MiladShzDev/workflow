@@ -322,7 +322,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Find and install a compatible inference engine for this downloaded model. Installation requires a registered adapter and a trusted, installable candidate; the exact signed package is reviewed before approval.',
+            'Find a compatible inference engine for this downloaded model. Official upstream assets can be downloaded after explicit consent; installation and activation remain separate managed lifecycle steps.',
             style: TextStyle(
               color: MyAgentTokens.textSecondary,
               fontSize: 12,
@@ -390,7 +390,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                   ),
                   const SizedBox(height: 7),
                   const Text(
-                    'Searches upstream runtime projects. Results are discovery records only; installation still requires a MYAGENT adapter and a trusted package.',
+                    'Searches exact official Runtime projects and compatible sources. Official release downloads require your explicit consent; downloading does not install or activate an engine.',
                     style: TextStyle(
                       color: MyAgentTokens.textMuted,
                       fontSize: 10,
