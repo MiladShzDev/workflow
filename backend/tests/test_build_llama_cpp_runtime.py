@@ -95,7 +95,8 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         self.assertIn("-DLLAMA_BUILD_TOOLS=ON", configure)
         self.assertIn("-DLLAMA_BUILD_SERVER=ON", configure)
         self.assertNotIn("--target", build)
-        self.assertEqual(build[1:3], ["--build", str(self.root / "build-one")])
+        self.assertEqual(build[1], "--build")
+        self.assertEqual(Path(build[2]).resolve(), (self.root / "build-one").resolve())
         with tarfile.open(output, "r:gz") as archive:
             self.assertIn("bin/llama-server", archive.getnames())
         self.assertEqual(run.call_count, 3)
