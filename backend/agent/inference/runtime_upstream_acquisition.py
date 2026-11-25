@@ -35,7 +35,7 @@ _TARGET_PATTERNS = {
     ("darwin", "arm64"): re.compile(r"(?:macos|darwin).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:macos|darwin)", re.I),
     ("darwin", "x86_64"): re.compile(r"(?:macos|darwin).*(?:x86_64|amd64|x64)|(?:x86_64|amd64|x64).*(?:macos|darwin)", re.I),
     ("windows", "x86_64"): re.compile(r"(?:windows|win(?:32|64)?[-_.]).*(?:x86_64|amd64|x64)|(?:x86_64|amd64|x64).*(?:windows|win(?:32|64)?[-_.])", re.I),
-    ("windows", "arm64"): re.compile(r"(?:windows|win).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:windows|win)", re.I),
+    ("windows", "arm64"): re.compile(r"(?:windows|win(?:32|64)?[-_.]).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:windows|win(?:32|64)?[-_.])", re.I),
 }
 
 
