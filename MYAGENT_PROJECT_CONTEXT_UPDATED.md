@@ -1,3 +1,7 @@
+## 2026-11-25 — ADR-119 whitespace recheck PASS; model-adapter implementation remains pending
+
+The developer confirmed a successful fast-forward to `356625a84c74299582609a13c8b7204466f83a34` and a clean `git diff --check 33d17882d276788a6653a43cd51c6e2f957c25c1..HEAD` (no diagnostics). Modified and untracked local runtime/application data under `backend/data/` and `data/` was left untouched. This is documentation whitespace evidence only; it does not validate or implement managed Extension model-adapter execution. Next: inspect the existing durable binding store, Wasmtime invocation lifecycle, active Runtime controller synchronization and managed generation route before making a bounded implementation change.
+
 ## 2026-11-25 — Runtime Extension model-adapter execution design (ADR-119 ACCEPTED; IMPLEMENTATION PENDING)
 
 The next Runtime Extension slice is now specified: `inference.model_adapter` is a constrained two-phase WASM pre/post-processing adapter around an existing trusted app-owned Runtime inference driver. It does not execute engines, access model files or choose executable/Runtime identity. Prepare/finalize use the existing no-import Wasmtime ABI in separate fresh instances; the host owns model paths, driver execution, exact active Runtime candidate identity (including `candidate_fingerprint`), consent/revocation checks and lifecycle synchronization. Typed model-adapter binding and `generate-managed` integration are not implemented yet. See ADR-119 and `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`.
