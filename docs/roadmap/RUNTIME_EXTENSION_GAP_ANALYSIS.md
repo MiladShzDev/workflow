@@ -104,3 +104,9 @@ No production execution code changed in the design batch. Implementation and dev
 All three planned implementation batches have source commits on `main`: package-backed active-candidate binding API; lifecycle execution lease and two-phase WASM executor; and managed generation integration with focused regressions. The implementation preserves the trusted app-owned driver as the only model-file/executable/process authority. No-extension requests continue through the existing adapter. Exact signed package, grant/revocation, module digest and complete candidate fingerprint are revalidated at execution.
 
 **Status:** source implementation present; local Ruff/pytest/compileall/diff-check and real signed-package/model-backed smoke are pending. Do not mark ADR-119 accepted until developer-local validation succeeds and the operational smoke evidence is reviewed.
+
+## 2026-11-25 — ADR-119 focused validation gate closed; operational smoke pending
+
+All three ADR-119 source implementation batches on `main` have passed focused developer-local validation. On the synchronized macOS checkout at `b18cbe5de`, the focused Backend suite reported 152 passed and 20 subtests passed in 2.60s, with one non-failing AnyIO/Pytest `CallSpec2` deprecation warning. Ruff 0.17.6 and targeted compileall passed on source commit `2a85514c`; later commits through `b18cbe5de` were documentation-only. Root `git diff --check d4705ee1ffbc1a114d3502ed48c53b0b0c040c0b..HEAD` completed without diagnostics. See `docs/history/VALIDATION_LOG.md` for command-level evidence.
+
+**Remaining acceptance gate:** exercise a real signed model-adapter Extension package, bind it to the exact active managed Runtime candidate, and complete a model-backed `POST /api/v1/native-inference/models/generate-managed` smoke test. Do not infer this operational evidence from unit/regression tests.
