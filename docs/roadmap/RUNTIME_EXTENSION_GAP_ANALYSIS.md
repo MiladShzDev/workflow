@@ -1,3 +1,9 @@
+## 2026-11-25 — ADR-119 implementation slice 1 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing durable `RuntimeExtensionStateStore` now has a distinct typed `RuntimeExtensionModelAdapterBinding` collection. Records bind the complete active Runtime candidate including `candidate_fingerprint`, exact signed Extension identity, immutable ZIP SHA-256, ABI, model format and task. Persistence requires active Runtime identity, signed declaration support and the package-scoped `inference.model_adapter` grant. State schema-v1 documents are migrated in memory to schema v2 while retaining protocol bindings. Focused regression tests cover durable round-trip, separation from custom-protocol bindings, missing/revoked consent, candidate/declaration mismatch, inactive Runtime records and schema migration. Developer-local validation is pending. This does not yet add an API binding route, lifecycle lease, WASM prepare/finalize or managed generation execution.
+
+---
+
 # Universal Runtime Extension — Code Gap Analysis
 
 **Baseline:** main at 861e2db37186492b7438328715b582bcacb2a495  
