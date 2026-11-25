@@ -1,4 +1,4 @@
-"""Authenticated, read-only Universal Runtime Discovery API."""
+"""Authenticated Runtime Discovery and consent-gated official asset acquisition API."""
 from __future__ import annotations
 
 import re
