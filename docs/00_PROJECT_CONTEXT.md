@@ -7440,3 +7440,7 @@ The developer validated the source-origin badge slice on `55cecb62265ffa7a90fd4b
 ## 2026-11-24 — T6 next gate: native llama.cpp Release Candidate build
 
 The Runtime Release Runbook now pins a provisional upstream evaluation source commit (`b1b770d90d94cad9e9ea5b993bdbc383a522fb28`, `llama.cpp` release label `v1.0.0`) and provides native macOS Apple Silicon build/audit commands. The tag itself is unsigned and release metadata is mutable; no trust or release approval is inferred. Actual build/audit remains blocked because the available execution host is Linux x86_64 and the builder explicitly rejects cross-compilation. No artifact or digest exists yet. T6 remains operationally OPEN; the next evidence must come from a native macOS target build and independent archive audit. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — macOS arm64 llama.cpp Build/Audit prepared
+
+The developer confirmed Apple Silicon arm64. The Runbook now provides a pinned `llama.cpp` Metal build and audit procedure for commit `b1b770d90d94cad9e9ea5b993bdbc383a522fb28`, including toolchain checks, clean checkout, archive audit, digest capture and CLI smoke checks. Commands must run on the user's native Mac; they have not yet been executed. Native Build/Audit remains PENDING, and T6 operational acceptance remains OPEN. No artifact, digest or PASS result is claimed. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md`.
