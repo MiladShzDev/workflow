@@ -1952,3 +1952,11 @@ Follow-up `1114aa0ae4d4cc52842a9fb49fa5c3d6d9d87f9a` scopes the Mach-O RPATH set
 - Fresh Darwin arm64 archive now carries the required relative Mach-O RPATH; extracted CLI `--version` and `--help` work without post-extraction mutation.
 - Audit report and independent SHA-256 were captured for v3.
 - Remaining blocker: executable and shared-library dependencies still point to absolute Homebrew OpenSSL 4 dylibs absent from the archive. Package portability and Release/T6 acceptance remain open; see Validation Log and Runtime Release Runbook.
+
+
+## 2026-11-25 — macOS llama.cpp OpenSSL dependency isolation
+
+- Disabled optional upstream cpp-httplib HTTPS/OpenSSL integration for Darwin native builds to prevent absolute Homebrew OpenSSL dylib dependencies in the packaged runtime.
+- Kept the setting platform-scoped; non-Darwin builds retain their prior CMake default.
+- Added regression coverage and documented the explicit no-HTTPS trade-off. Local tests and a fresh native archive validation are pending.
+- Source commits: `6329e68ec85397a0f7fd5b10ae92067a71e9518c`, `823d7572af62e1ae57a9ef69da9d8e53d6fde739`; runbook: `ffd20c91431b3996ea7c6a39af658622d13698a6`; validation record: `4d26c90d7d1638714c0259a8391a7957d92839da`.
