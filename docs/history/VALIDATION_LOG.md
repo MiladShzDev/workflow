@@ -1,3 +1,17 @@
+## 2026-11-25 — Batch 06 Debug rollback fixture correction (SOURCE COMMITTED; LOCAL RE-RUN PENDING)
+
+Developer-local validation after the exact-artifact rollback change reported:
+- Ruff: PASS (`All checks passed!`)
+- Focused pytest: 1 failed, 9 passed. The failure was confined to two assertions in the new test fixture: they incorrectly referenced `self._Controller` instead of the module-level `_Controller` class.
+- compileall: PASS (silent exit)
+- root `git diff --check`: PASS (silent exit)
+
+Corrected both test references in commit `edaa9ba0e37de41060660e05fd2f5cce50cc5cac`. No production implementation change was needed for this failure.
+
+**Status: FIX COMMITTED / LOCAL RE-RUN PENDING.** Re-run Ruff, the focused pytest file, compileall and root diff-check against the updated `main`. Do not treat the earlier pytest result as passing.
+
+---
+
 ## 2026-11-25 — Batch 06 Debug rollback exact artifact identity (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Debug acceptance harness previously compared the active Runtime using only `runtime_id` and `version`. The production controller's public status snapshot contains only those two fields, so that comparison did not prove that rollback restored the exact installed artifact. The harness now obtains the active `RuntimeRecord` through the controller and compares the complete stable record identity: target, package SHA-256, Manifest sequence/digest, candidate fingerprint, package directory, entrypoint and installation timestamp. The fresh-process Backend lifespan check emits and compares the same identity. It does not expose absolute executable paths.
