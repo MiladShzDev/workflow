@@ -1,3 +1,13 @@
+## 2026-11-25 — Batch 06 Debug rollback exact artifact identity: local tests PASS
+
+Developer pulled through `b954bdf731aad25b17ab611febbb4cc17fecc71c` and reported:
+- Ruff: PASS.
+- `tests/test_runtime_batch06_debug_acceptance.py`: 10 passed in 0.15s.
+- compileall: PASS.
+- `git diff --check` passed on the prior revision before the fixture correction; a post-pull rerun remains outstanding.
+
+The focused Batch 06 Debug acceptance harness is locally validated. This does not close the operational UMRP acceptance gates: genuine signed Development trust/configuration and replay checkpoint, real acquisition/install, activation/recovery/rollback, and managed inference remain unverified. Production Release acquisition stays fail-closed.
+
 ## 2026-11-25 — Batch 06 rollback test fixture correction
 
 Developer-local run against the prior Batch 06 rollback identity commit: Ruff passed, compileall passed, root diff-check passed, but focused pytest found 1 failed / 9 passed because two test assertions used `self._Controller` rather than the module-level `_Controller` fixture class. Corrected both references in source commit `edaa9ba0e37de41060660e05fd2f5cce50cc5cac`. Validation Log and Changelog now record the observed results. **Post-fix local validation remains pending**; do not infer pytest success until rerun against the updated main.
