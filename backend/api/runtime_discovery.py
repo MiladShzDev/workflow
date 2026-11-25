@@ -163,8 +163,9 @@ async def search_runtime_engines(
         "source_status": result.source_status,
         "installation_policy": {
             "discovery_is_read_only": True,
-            "upstream_results_are_not_install_authorization": True,
-            "install_requires_registered_adapter_and_signed_candidate": True,
+            "official_upstream_asset_download_available": True,
+            "download_requires_explicit_consent": True,
+            "download_does_not_install_or_activate_runtime": True,
         },
     }
 
