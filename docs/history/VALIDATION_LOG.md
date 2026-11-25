@@ -1,3 +1,11 @@
+## 2026-11-25 — Runtime Extension model-adapter ABI design (DOCUMENTATION-ONLY; LOCAL VALIDATION PENDING)
+
+- Added ADR-119 and the normative host-mediated prepare/finalize contract for `inference.model_adapter`.
+- The design reuses the existing no-import Wasmtime ABI and trusted app-owned inference driver. It explicitly prohibits Extension access to model paths, executables, filesystem, network, process, environment and arbitrary host imports.
+- It defines separate typed model-adapter binding, exact active Runtime candidate identity including `candidate_fingerprint`, repeated consent/revocation/signature/digest checks and an activation execution lease requirement.
+- Scope is documentation only: no production code or tests were changed and no validation command was executed in the remote editing environment. Developer-local markdown/diff validation and subsequent implementation tests are pending.
+- No managed Extension model-adapter execution or end-to-end inference is claimed.
+
 ## 2026-11-25 — Runtime Extension model-adapter declaration and consent (DEVELOPER MACOS FOCUSED VALIDATION RECORDED)
 
 The developer fast-forwarded macOS checkout from c18fc00b2 to 8cd68ecfe and reported:
