@@ -197,7 +197,8 @@ class OfficialGitHubRuntimeAcquirer:
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_asset_invalid")
         parsed = urlsplit(asset.download_url)
         if (
-            asset.repository not in _OFFICIAL_BY_REPOSITORY
+            asset.repository not in _GITHUB_RELEASE_ASSET_ADAPTERS
+            or asset.repository not in _OFFICIAL_BY_REPOSITORY
             or asset.repository != _OFFICIAL_BY_REPOSITORY[asset.repository]["repository"]
             or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", asset.tag_name)
             or asset.target_os not in {"darwin", "windows"}
