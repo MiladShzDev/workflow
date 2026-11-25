@@ -3512,3 +3512,8 @@ git pull --ff-only origin main
 ```
 
 The validation commands above remain pending and must be run on the developer's macOS. No local PASS is implied by the remote commits.
+
+
+### Final fail-closed integration follow-up — 2026-11-25
+
+Latest source commit: `c236a0ec710d94ddd6e137df7e054599e38ca8d9`. Managed inference now refuses to bypass an existing durable model-adapter binding if the execution component is unavailable. Run the same focused local validation commands after pulling this commit. No PASS is claimed.
