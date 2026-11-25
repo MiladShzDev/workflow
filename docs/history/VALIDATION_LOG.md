@@ -1,3 +1,25 @@
+## 2026-11-25 — ADR-119 slice 1 typed model-adapter binding (LOCAL VALIDATION PENDING)
+
+Source commits:
+- State store: `1f3b0e86c3f17383fd35ecd873bc9259c3848882`, active Runtime guard: `fece866c76eab193c46039c118ea386ef13ffb29`, package-digest binding: `8384392975d6b1200e56b524c5c1b4b72be78716`.
+- Regression tests: `67e38180ca01c5b748023ba57b85ff0245202a87`, package-digest test update: `ffc60bfd3a556e197df30ff5d5b267438390d133`, test call correction: `d26250e1c8aaad8b6290ba4bcc5b1b6bf6ca7162`.
+
+No local validation has been executed by the remote source editor. Run from `backend/` after pulling latest `main`:
+
+```sh
+.venv/bin/ruff check agent/inference/runtime_extension_runtime.py tests/test_runtime_extension_runtime.py
+.venv/bin/pytest -q tests/test_runtime_extension_runtime.py tests/test_runtime_extension_api.py tests/test_runtime_extension_package_store.py tests/test_runtime_wasmtime_sandbox.py
+.venv/bin/python -m compileall -q agent/inference/runtime_extension_runtime.py tests/test_runtime_extension_runtime.py
+```
+
+Then run from repository root:
+
+```sh
+git diff --check 356625a84c74299582609a13c8b7204466f83a34..HEAD
+```
+
+**Status: SOURCE COMMITTED / LOCAL VALIDATION PENDING.** No Ruff, pytest, compileall or diff-check PASS is claimed for this slice. No API binding, execution lease, WASM prepare/finalize or managed inference integration is implemented.
+
 ## 2026-11-25 — ADR-119 whitespace correction rechecked (DEVELOPER MACOS PASS)
 
 - Developer fast-forwarded local `main` from `b2f104e6a` to `356625a84c74299582609a13c8b7204466f83a34` using `git pull --ff-only origin main`.
