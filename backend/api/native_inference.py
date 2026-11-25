@@ -2179,6 +2179,34 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
                         active_runtime_getter=controller.active_runtime,
                     )
                 else:
+                    extension_store = getattr(
+                        request.app.state, "runtime_extension_state_store", None
+                    )
+                    binding_lookup = getattr(
+                        extension_store, "model_adapter_binding", None
+                    )
+                    if getattr(
+                        request.app.state, "runtime_extension_state_store_error", None
+                    ) is not None:
+                        raise HTTPException(
+                            status_code=503,
+                            detail={"code": "RUNTIME_EXTENSION_STATE_STORE_UNAVAILABLE"},
+                        )
+                    if callable(binding_lookup):
+                        existing_binding = await asyncio.to_thread(
+                            binding_lookup,
+                            active_record.runtime_id,
+                            active_record.version,
+                            active_record.target,
+                            active_record.candidate_fingerprint,
+                            model_format,
+                            task,
+                        )
+                        if existing_binding is not None:
+                            raise HTTPException(
+                                status_code=503,
+                                detail={"code": "RUNTIME_EXTENSION_MODEL_ADAPTER_EXECUTOR_UNAVAILABLE"},
+                            )
                     result = await adapter.generate(
                         executable=executable,
                         model_path=Path(selected["path"]),
