@@ -19,7 +19,6 @@ from agent.inference.runtime_extension_runtime import (
     RuntimeExtensionStateStore,
 )
 
-
 _MAX_PROMPT_CHARS = 100_000
 _MAX_RESPONSE_CHARS = 100_000
 _MAX_PHASE_JSON_BYTES = 256 * 1024
