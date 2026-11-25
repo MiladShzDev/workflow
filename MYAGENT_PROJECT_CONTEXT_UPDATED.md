@@ -1,3 +1,16 @@
+## 2026-11-25 — Batch 06 Debug rollback exact artifact identity (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+A source audit found that the Debug acceptance harness's rollback gate compared only Runtime ID/version, while `RuntimeActivationController.status()` exposes only those two fields. That was insufficient to prove restoration of the exact previously active artifact. The harness now resolves the active `RuntimeRecord` and compares target, package SHA-256, Manifest sequence/digest, candidate fingerprint, package directory, entrypoint and installation timestamp. Fresh-process Backend recovery emits and compares the same exact identity. A regression covers the false-positive case where Runtime ID/version remain unchanged but the artifact digest/fingerprint differs.
+
+Source commits: `1337c6ba8a14b80ce23982348c80a4fa3038fab5`, `b44ba53c83903684d55096cecf7ce3615271480d`, `c43de362968dfdebde2d2e6a75c260dba1035066`.
+Documentation commits: Validation Log `92d7ba647337c62d43e223b6761e851122ecf5f6`; Changelog `7e2b7479998a910bba2a374b41a040c6fffcd39d`; Native Inference Runtime Checklist `e1cff040b431c50554bd293399019bc832540640`.
+
+**Validation: PENDING on developer macOS.** Ruff, focused pytest, compileall and root diff-check must be run against the latest `main`; no PASS is inferred from source commits. The production/Release trust configuration remains fail-closed. A real external Development public trust config and matching private signing key under developer control, plus explicit replay provisioning, are still required for actual activation/rollback/recovery acceptance. Private signing material must not be committed or shared.
+
+Next: run the exact commands in `docs/history/VALIDATION_LOG.md`, then continue the signed Development Runtime install → activation → recovery → managed inference acceptance.
+
+---
+
 ## 2026-11-25 — ADR-119 implementation slice 1: typed durable model-adapter binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing `RuntimeExtensionStateStore` now persists a distinct `RuntimeExtensionModelAdapterBinding` record. It binds the full active Runtime candidate including `candidate_fingerprint`, exact signed Extension identity, immutable ZIP package SHA-256, ABI, model format and task. Creation requires an active Runtime record, matching signed declaration and durable `inference.model_adapter` grant; revocation blocks new bindings. Existing schema-v1 state migrates in memory to schema v2 without dropping custom-protocol bindings. Regression tests cover persistence, consent/revocation, exact candidate/declaration matching and migration. Local macOS Ruff/pytest/compileall/diff-check are pending. No API bind route, execution lease, WASM prepare/finalize or managed inference execution is implemented. See ADR-119 and `docs/history/VALIDATION_LOG.md`.
