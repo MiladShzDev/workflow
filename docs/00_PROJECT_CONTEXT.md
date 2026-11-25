@@ -7436,3 +7436,7 @@ Discovery Runtime cards now visually distinguish exact app-allowlisted upstream 
 ## 2026-11-24 — Runtime Discovery source-origin badge validation PASS
 
 The developer validated the source-origin badge slice on `55cecb62265ffa7a90fd4bcfd57fa558eaf52e39`: `discovery_runtime_section_test.dart` 10/10 PASS; targeted analyzer reported 3 info-level interpolation lints and no warning/error diagnostics; root `git diff --check` PASS. No formatter run. This closes only the badge slice. T6 operational acceptance remains OPEN pending genuine signed candidate/replay inputs, actual managed install/activation and signed probes, fresh-process recovery, and real GGUF inference through the active managed adapter. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — T6 next gate: native llama.cpp Release Candidate build
+
+The Runtime Release Runbook now pins a provisional upstream evaluation source commit (`b1b770d90d94cad9e9ea5b993bdbc383a522fb28`, `llama.cpp` release label `v1.0.0`) and provides native macOS Apple Silicon build/audit commands. The tag itself is unsigned and release metadata is mutable; no trust or release approval is inferred. Actual build/audit remains blocked because the available execution host is Linux x86_64 and the builder explicitly rejects cross-compilation. No artifact or digest exists yet. T6 remains operationally OPEN; the next evidence must come from a native macOS target build and independent archive audit. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
