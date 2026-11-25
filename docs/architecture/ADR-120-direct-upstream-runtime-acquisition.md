@@ -34,11 +34,11 @@ Each adapter must reject ambiguous host assets rather than guess from a filename
 
 ## Initial implementation slice
 
-The first source implementation adds a consent-gated GitHub release resolver/downloader for exact official repositories already present in the Runtime Discovery catalog. It selects only a unique asset whose name explicitly identifies the requested OS/architecture, bounds metadata and artifact sizes, restricts HTTPS redirect destinations, computes SHA-256, and compares a publisher-declared digest when present.
+The first source implementation registers a consent-gated GitHub release resolver/downloader only for the existing `ggml-org/llama.cpp` official source. It selects only a unique `.zip` or `.tar.gz` asset whose name explicitly identifies the requested OS/architecture, bounds metadata and artifact sizes, restricts HTTPS redirect destinations, computes SHA-256, and compares a publisher-declared digest when present. Other official projects remain discoverable but do not expose a download action until their distribution-specific adapters are implemented.
 
-The new `POST /api/v1/native-inference/runtime-discovery/releases/acquire` endpoint stores the downloaded artifact under managed Runtime download storage. Its response explicitly says `not_installed`. This is acquisition only; it does not yet publish a Runtime Registry record or imply installation/activation/readiness. The next required slice is to replace the signed-manifest-only candidate admission in the existing consent/installer path with a typed `OfficialRuntimeReleaseCandidate` and upstream provenance fields, then connect it to the same installer/lifecycle.
+The new `POST /api/v1/native-inference/runtime-discovery/releases/acquire` endpoint and Desktop's official-source download action store the downloaded artifact under managed Runtime download storage after a second explicit consent confirmation. Its response explicitly says `not_installed`. This is acquisition only; it does not yet publish a Runtime Registry record or imply installation/activation/readiness. The next required slice is to replace the signed-manifest-only candidate admission in the existing consent/installer path with a typed `OfficialRuntimeReleaseCandidate` and upstream provenance fields, then connect it to the same installer/lifecycle.
 
-The initial filename-based target resolver is deliberately conservative and limited to Darwin/Windows x86_64/arm64 GitHub assets. It does not claim support for Linux, PyPI, vendor package feeds, dependencies, or runtime-specific service layouts.
+The initial filename-based target resolver is deliberately conservative and limited to the llama.cpp GitHub archive assets for Darwin/Windows x86_64/arm64. It does not claim support for Linux, PyPI, vendor package feeds, dependencies, or runtime-specific service layouts.
 
 ## Consequences
 
