@@ -166,6 +166,15 @@ Limits: the existing 65 MiB package archive cap remains in force; protocol input
 `inference.model_adapter` is a distinct capability and is not an alias for `inference.custom_protocol`. Its signed manifest declaration advertises an adapter ABI and supported model formats/tasks. The Backend verifies that the declaration is present if and only if the capability is requested, rejects null/unknown/duplicate/malformed declarations, and exposes the verified support matrix during consent review. This slice establishes declaration and explicit consent only. It does not yet execute the extension as a managed inference adapter or expose it through `generate-managed`; the host-mediated invocation ABI, exact active-Runtime binding and adapter-registry integration remain required before execution.
 
 
+## Durable typed model-adapter binding — first implementation slice
+
+The existing `RuntimeExtensionStateStore` owns model-adapter binding persistence; no parallel registry or state store is introduced. Its schema-v2 document adds a bounded `model_adapter_bindings` collection distinct from protocol `bindings`. Existing schema-v1 documents are accepted through a read-time migration that preserves their consent, revocation and protocol-binding records and initializes the new collection empty. A subsequent state write publishes schema v2 atomically; older binaries that do not understand schema v2 must fail closed rather than discard the new records.
+
+Each typed binding contains the exact Runtime ID/version/target/`candidate_fingerprint`, Extension ID/version/publisher/signing-key ID/module SHA-256, immutable ZIP package SHA-256, ABI, model format and task. A binding is accepted only when the supplied Runtime record is active and matches the full candidate identity, the verified Extension's signed declaration supports the ABI/format/task, the package digest is a valid SHA-256, and the durable effective grant includes `inference.model_adapter`. Capability and Extension revocations therefore block new bindings. The binding lookup key is Runtime candidate + model format + task; conflicting Extension identities for that key are rejected.
+
+This implementation slice provides the typed durable state primitive only. It does not expose an API endpoint or claim that a package digest has been loaded/re-admitted; callers must obtain that digest from the existing immutable package store in the later binding API. Execution-time signature/revocation revalidation, lifecycle lease, two-phase WASM invocation and managed generation integration remain mandatory before execution is enabled.
+
+
 ## Managed model-adapter ABI — ADR-119 (accepted design; implementation pending)
 
 The signed `inference.model_adapter` capability is a constrained pre/post-processing adapter around an existing trusted app-owned `ManagedRuntimeInferenceAdapter`. It is not a native Runtime driver and cannot read model files, select an executable, launch a process or add a new Runtime engine. A Runtime without a trusted app-owned generation driver remains unsupported.
