@@ -221,11 +221,11 @@ class RuntimeBatch06DebugAcceptanceTests(unittest.TestCase):
         self.assertEqual(result["restored_active_runtime"]["version"], "1.0.0")
         self.assertEqual(
             result["restored_active_runtime"]["candidate_fingerprint"],
-            self._Controller._record("1.0.0", "previous").candidate_fingerprint,
+            _Controller._record("1.0.0", "previous").candidate_fingerprint,
         )
         self.assertEqual(
             result["restored_active_runtime"]["package_sha256"],
-            self._Controller._record("1.0.0", "previous").package_sha256,
+            _Controller._record("1.0.0", "previous").package_sha256,
         )
         self.assertEqual(controller.activate_calls, [("llama.cpp-cli", "2.0.0")])
         self.assertEqual(controller.rollback_calls, 1)
