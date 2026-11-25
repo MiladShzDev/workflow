@@ -327,10 +327,10 @@ void main() {
     expect(find.text('Unified Runtime results'), findsOneWidget);
     expect(find.text('informal source'), findsOneWidget);
     expect(find.textContaining('Trust: unverified'), findsOneWidget);
-    expect(find.textContaining('signed UMRP candidate binding'), findsOneWidget);
+    expect(find.textContaining('managed Runtime candidate admission'), findsOneWidget);
     expect(
       find.text(
-        'Extension descriptor discovery only. Publisher trust and signed UMRP candidate binding are separate; this record cannot authorize installation.',
+        'Extension descriptor discovery only. Publisher trust and managed Runtime candidate admission are separate; this record cannot authorize installation.',
       ),
       findsOneWidget,
     );
