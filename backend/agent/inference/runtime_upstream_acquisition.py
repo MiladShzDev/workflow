@@ -98,10 +98,24 @@ class OfficialGitHubRuntimeAcquirer:
             },
         )
         try:
-            response = await client.get(f"https://api.github.com/repos/{repository}/releases/latest")
-            if response.status_code != 200 or len(response.content) > _MAX_RELEASE_JSON_BYTES:
-                raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_unavailable")
-            payload = response.json()
+            async with client.stream(
+                "GET", f"https://api.github.com/repos/{repository}/releases/latest"
+            ) as response:
+                if response.status_code != 200:
+                    raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_unavailable")
+                content_length = response.headers.get("Content-Length")
+                if content_length is not None and (
+                    not content_length.isdigit() or int(content_length) > _MAX_RELEASE_JSON_BYTES
+                ):
+                    raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_size_limit")
+                chunks: list[bytes] = []
+                received = 0
+                async for chunk in response.aiter_bytes():
+                    received += len(chunk)
+                    if received > _MAX_RELEASE_JSON_BYTES:
+                        raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_size_limit")
+                    chunks.append(chunk)
+            payload = json.loads(b"".join(chunks).decode("utf-8", errors="strict"))
             if not isinstance(payload, dict) or payload.get("draft") is True or payload.get("prerelease") is True:
                 raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_invalid")
             tag = payload.get("tag_name")
