@@ -92,6 +92,7 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         configure = next(command for command in commands if command[1] == "-S")
         build = next(command for command in commands if command[1] == "--build")
         self.assertIn("-DLLAMA_BUILD_EXAMPLES=OFF", configure)
+        self.assertIn("-DCMAKE_INSTALL_RPATH=@loader_path/../lib", configure)
         self.assertIn("-DLLAMA_BUILD_TOOLS=ON", configure)
         self.assertIn("-DLLAMA_BUILD_SERVER=ON", configure)
         self.assertNotIn("--target", build)
