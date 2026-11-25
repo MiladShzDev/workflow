@@ -1,3 +1,17 @@
+## 2026-11-25 — Batch 06 Debug rollback exact artifact identity: developer-local validation PASS
+
+Developer reran validation on macOS after pulling `b954bdf731aad25b17ab611febbb4cc17fecc71c` and the fixture correction:
+- `ruff check scripts/runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_debug_acceptance.py`: PASS (`All checks passed!`)
+- `pytest -q tests/test_runtime_batch06_debug_acceptance.py`: PASS (`10 passed in 0.15s`)
+- `python -m compileall -q scripts/runtime_batch06_debug_acceptance.py tests/test_runtime_batch06_debug_acceptance.py`: PASS (silent exit)
+- The earlier run's `git diff --check` passed before the fixture correction; it has not yet been rerun after the latest pull.
+
+This validates the focused Batch 06 harness and its regression coverage only. It does not establish a real signed Development candidate, package acquisition/install, production activation, startup recovery, rollback against a real installed candidate, or managed inference. Production Release trust remains fail-closed pending release-owned public trust configuration and replay-state lifecycle.
+
+Evidence source: developer-provided terminal output in the project conversation, 2026-11-25.
+
+---
+
 ## 2026-11-25 — Batch 06 Debug rollback fixture correction (SOURCE COMMITTED; LOCAL RE-RUN PENDING)
 
 Developer-local validation after the exact-artifact rollback change reported:
