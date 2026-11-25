@@ -6,9 +6,12 @@ supply this policy. No user API or mutable application state can change trust.
 from __future__ import annotations
 
 import json
+import os
 import re
+import stat
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
@@ -197,3 +200,67 @@ class RuntimeExtensionReleaseConfig:
             trust_policy=policy,
             sandbox=WasmtimeRuntimeExtensionSandbox(),
         )
+
+
+def load_debug_runtime_extension_trust_config(
+    path: str | Path,
+    *,
+    outside_bundle: str | Path,
+) -> str:
+    """Read and validate an explicitly selected external Debug trust document."""
+    try:
+        selected_path = Path(path)
+        bundle_path = Path(outside_bundle).resolve(strict=True)
+        if not selected_path.is_absolute() or "\\0" in str(selected_path):
+            raise RuntimeExtensionReleaseConfigError(
+                "extension_debug_trust_config_path_invalid"
+            )
+        if stat.S_ISLNK(selected_path.lstat().st_mode):
+            raise RuntimeExtensionReleaseConfigError(
+                "extension_debug_trust_config_symlink_forbidden"
+            )
+        resolved_path = selected_path.resolve(strict=True)
+        try:
+            resolved_path.relative_to(bundle_path)
+        except ValueError:
+            pass
+        else:
+            raise RuntimeExtensionReleaseConfigError(
+                "extension_debug_trust_config_inside_bundle"
+            )
+
+        descriptor = os.open(
+            resolved_path,
+            os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0),
+        )
+        try:
+            metadata = os.fstat(descriptor)
+            if not stat.S_ISREG(metadata.st_mode):
+                raise RuntimeExtensionReleaseConfigError(
+                    "extension_debug_trust_config_not_regular"
+                )
+            if metadata.st_size <= 0 or metadata.st_size > _MAX_CONFIG_BYTES:
+                raise RuntimeExtensionReleaseConfigError(
+                    "extension_trust_config_size_invalid"
+                )
+            chunks = bytearray()
+            while len(chunks) <= _MAX_CONFIG_BYTES:
+                chunk = os.read(
+                    descriptor,
+                    min(8192, _MAX_CONFIG_BYTES + 1 - len(chunks)),
+                )
+                if not chunk:
+                    break
+                chunks.extend(chunk)
+        finally:
+            os.close(descriptor)
+
+        payload = bytes(chunks)
+        RuntimeExtensionReleaseConfig.from_json(payload, debug_mode=True)
+        return payload.decode("utf-8", errors="strict")
+    except RuntimeExtensionReleaseConfigError:
+        raise
+    except (OSError, TypeError, ValueError, UnicodeDecodeError) as exc:
+        raise RuntimeExtensionReleaseConfigError(
+            "extension_debug_trust_config_unavailable"
+        ) from exc
