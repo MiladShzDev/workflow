@@ -1,3 +1,13 @@
+## 2026-11-25 — llama.cpp native build install correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The native macOS arm64/Metal evaluation build compiled and linked all 277 Ninja steps on the previous builder revision, but CMake install failed because examples were enabled while only `llama-cli` and `llama-server` had been built. The builder now sets `LLAMA_BUILD_EXAMPLES=OFF` and `LLAMA_BUILD_TOOLS=ON`; a regression test asserts both configure flags and report values. The Runtime Release Runbook directs the operator to use a fresh build directory and output path after the failed partial build.
+
+Commits: builder `62e528d8bc8c5ae5ac4163c678ebfcbd334345f6`, test `fa897cc4e31f70aacaf373090620868ab5e90748`, runbook `9bf17e066926e4a7c4b8d0bab7b530cc100952ba`. Validation-log evidence is in `docs/history/VALIDATION_LOG.md`.
+
+**Status:** focused Backend test and fresh native macOS rebuild/audit are pending. No archive, SHA-256, audit or CLI smoke PASS is claimed. T6 operational acceptance remains OPEN; acquisition remains fail-closed.
+
+---
+
 ## 2026-11-24 — T5 Desktop native-only discovery regression correction (LOCAL REVALIDATION PENDING)
 
 The developer's focused Desktop run passed all 115 Native Inference service tests. The Discovery widget suite had two failures because tests still expected the obsolete “Install unavailable” literal, while the cards now render source-specific discovery-only explanations. The targeted analyzer output showed 82 info-level findings and no warning/error diagnostics; its exit code was not captured. The UI no longer emits stale Homebrew/package-manager wording for discovery records and explicitly states that catalog metadata does not authorize installation. Widget tests now assert the rendered discovery-only reasons and the absence of an Extension install action. Commits: UI `b05619909d0a3db58d67b91f8287868bf6f23296`; tests `9be3dbd3893f0862a81e8d59a320ae4ce5d99924`. Re-run both focused Flutter tests, targeted analyzer and root `git diff --check` on latest `main` before recording PASS.
