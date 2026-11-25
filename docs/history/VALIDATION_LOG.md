@@ -3346,3 +3346,17 @@ Source correction on main: builder configures `CMAKE_INSTALL_RPATH=@loader_path/
 **Status: source correction committed; local Backend tests and a fresh native macOS rebuild/audit/CLI smoke are PENDING.** The existing archive was built before the correction and must not be treated as the corrected artifact. Rebuild with a new empty build directory and a new output path. Do not modify or reuse the prior archive as release evidence. T6 and Release acceptance remain OPEN; no source-artifact linkage, provenance, runtime trust, portable dependency set, signed manifest or real GGUF inference is claimed.
 
 The RPATH configure argument is scoped to Darwin targets only (follow-up builder commit `1114aa0ae4d4cc52842a9fb49fa5c3d6d9d87f9a`); non-macOS builder targets do not receive the Mach-O-specific setting.
+
+
+## 2026-11-25 — llama.cpp macOS arm64 v3 RPATH smoke PASS; OpenSSL portability BLOCKED
+
+Developer-reported local evidence for the fresh v3 archive:
+- Independent archive audit completed with `status=local_build_audit_report_created`; the audit explicitly reports `source_artifact_linkage_verified=false` and `runtime_trust_established=false`.
+- Independently captured archive SHA-256: `2d9dd3342f04269a2de513229e342e69dd351df06f043c5c3240401bee132511`.
+- TAR.GZ extraction completed successfully.
+- `otool -l bin/llama-cli` confirms `LC_RPATH @loader_path/../lib` in the packaged executable.
+- Untouched extracted `llama-cli --version` and `--help` both completed successfully; version reports commit `b1b770d90d94cad9e9ea5b993bdbc383a522fb28` on Darwin arm64.
+- Adapter CLI options `--model`, `--prompt`, `--predict` and `--no-display-prompt` are present in the help output.
+- Dependency scan found absolute Homebrew OpenSSL paths in `llama-cli`, `llama-server`, `libllama-cli-impl.dylib`, `libllama-server-impl.dylib`, and `libllama-common` dylib variants. The archive contains no matching SSL/crypto dylibs.
+
+**Status:** RPATH and local CLI smoke are PASS for the v3 archive. Relocation/portability is BLOCKED by absolute `/opt/homebrew/opt/openssl@4` dependencies. No other-Mac test, actual GGUF inference, provenance, source-artifact linkage, runtime trust or Release/T6 acceptance is claimed. Next, inspect the pinned source's OpenSSL build option and determine whether disabling HTTPS support is compatible with the supported local-GGUF CLI + managed inference scope; otherwise define an explicit, license-compliant dependency packaging strategy. Do not patch Mach-O install names manually and do not approve acquisition. T6 remains operationally OPEN.
