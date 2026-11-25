@@ -3371,3 +3371,6 @@ The exact pinned upstream CMake source confirms `LLAMA_OPENSSL` controls optiona
 Source commits: builder `6329e68ec85397a0f7fd5b10ae92067a71e9518c`; test `823d7572af62e1ae57a9ef69da9d8e53d6fde739`. Runbook commit: `ffd20c91431b3996ea7c6a39af658622d13698a6`.
 
 **Validation status: PENDING.** The assistant has not run the Backend tests or a native macOS build. Developer must pull these commits, run the focused test suite, build into a fresh build directory/output path, inspect all packaged Mach-O dependencies for Homebrew/local paths, run CLI version/help and a real local GGUF inference smoke. The v3 artifact remains non-portable and is not repaired retroactively. Release/T6 acceptance remains OPEN; acquisition remains fail-closed.
+ 
+
+Metadata follow-up commits: builder `83a14e49b537508c29c4efb794cbb7b9a542a782` reports the configured OpenSSL option and whether HTTPS was disabled by the builder without claiming OpenSSL is present on non-Darwin targets; test `6d5fdc809b96cb40168d50124916171923e4efc5` and `724394c000b55daff369305a17bfd930e43aa39e` assert Darwin and non-Darwin metadata respectively. Runbook clarification: `22faf6cb9d037db1758dc6f866c5bcd810394f41`. All local validation remains pending.
