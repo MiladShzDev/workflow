@@ -1,3 +1,13 @@
+## 2026-11-25 — llama.cpp native build install correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The developer's native macOS arm64/Metal build compiled and linked all 277 Ninja steps, then failed during CMake install because `LLAMA_BUILD_EXAMPLES=ON` caused installation to request the unbuilt `llama-batched` example while the builder had built only `llama-cli` and `llama-server`. The builder now disables examples and explicitly enables tools; a regression test asserts the CMake configuration and build-report fields. The native runbook now requires a fresh build directory/output path after a failed partial build.
+
+Commits: builder `62e528d8bc8c5ae5ac4163c678ebfcbd334345f6`; test `fa897cc4e31f70aacaf373090620868ab5e90748`; runbook `9bf17e066926e4a7c4b8d0bab7b530cc100952ba`; validation record `4b60efc08d785eb1f9ec602199d6a861a6f9b54d`; changelog `33a0b817e526d04d6ca28d63da66db7cc429af21`; Project Context `33dd869dcc79bd95b0d81d98e7c4afedd8f883f6`.
+
+**Validation remains pending:** no post-fix local unit-test run, runtime archive, digest, independent audit or CLI smoke result is claimed. Re-run the focused Backend test and native build with a fresh empty build directory and a new output path. T6 remains operationally OPEN; no trust or acquisition approval is inferred. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md`.
+
+---
+
 ## 2026-11-24 — T6 source follow-up commit
 
 The Desktop managed-inference visibility gate was tightened to require `model_ready=true`, `readiness=ready`, `inference_adapter_available=true`, GGUF and `text_generation` before showing the prompt panel. Source commit: `785d9f240c5ab843ca6ff8ffdeefcd23469192aa`. Local validation remains pending; see the T6 commands in `docs/history/VALIDATION_LOG.md`.
