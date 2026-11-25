@@ -1,3 +1,24 @@
+## 2026-11-25 — Runtime Extension model-adapter declaration and consent (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the signed `inference.model_adapter` capability, strict optional manifest contract (`myagent-model-adapter/1`, bounded duplicate-free supported-format/task lists), Backend review/consent support, Desktop selection/display and regression tests. Existing manifests without the new field remain compatible. The grant is authorization metadata only: it does not yet register an adapter or execute a model through `generate-managed`.
+
+Run from `backend/`:
+```sh
+.venv/bin/ruff check agent/inference/runtime_extension_host.py api/runtime_extensions.py tests/test_runtime_extension_host.py tests/test_runtime_extension_api.py
+.venv/bin/pytest -q tests/test_runtime_extension_host.py tests/test_runtime_extension_api.py tests/test_runtime_extension_runtime.py tests/test_runtime_wasmtime_sandbox.py
+.venv/bin/python -m compileall -q agent/inference/runtime_extension_host.py api/runtime_extensions.py tests/test_runtime_extension_host.py tests/test_runtime_extension_api.py
+```
+
+Run from `desktop/`:
+```sh
+flutter test test/native_inference_service_test.dart
+flutter analyze lib/services/native_inference_service.dart lib/screens/runtime_extension_consent_section.dart
+```
+
+Repository root: `git diff --check`.
+
+**Status:** source committed; local macOS checks are pending. No managed model-adapter execution, active Runtime binding or inference acceptance is claimed.
+
 ## 2026-11-25 — Developer macOS validation result for Extension package store
 
 Developer-reported results after fast-forwarding `main` to `556963316a100796b51b0b52fb9d7fe1b79774e6`:

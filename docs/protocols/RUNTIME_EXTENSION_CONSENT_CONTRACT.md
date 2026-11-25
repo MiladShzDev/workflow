@@ -101,7 +101,7 @@ Accepts exactly:
 
 The decision endpoint accepts no manifest, signature, module, publisher, digest, key, path or grant data from the client. It consumes the server-owned review session, re-runs signature and digest admission against the current release Host, validates the selected subset and durably records the decision. Expired or reused review IDs fail.
 
-Decline requires an empty capability list. Approval requires at least one supported capability. The current release grants only `inference.custom_protocol`; `source.metadata_read` and `installer.plan_contribute` are displayed as unsupported and cannot be granted because their host APIs are not implemented.
+Decline requires an empty capability list. Approval requires at least one supported capability. The current release can grant `inference.custom_protocol` and `inference.model_adapter`. The latter is grantable only when the exact signed manifest contains a valid `myagent-model-adapter/1` declaration with bounded supported-format and supported-task lists. `source.metadata_read` and `installer.plan_contribute` remain unsupported. A model-adapter grant records consent to the signed declaration; it does not yet register an executable inference adapter, bind it to a Runtime, or make it available to `generate-managed`.
 
 Responses explicitly report that execution, installation and activation did not start.
 
@@ -143,3 +143,10 @@ Run macOS Runner tests using the existing Xcode RunnerTests scheme. Local valida
 Consent approval alone does not bind or execute an Extension. After approval, the local Desktop client must explicitly call `POST /api/v1/runtime-extensions/bindings` with the signed package and protocol ID. The Backend binds it to the exact currently active managed Runtime ID/version/target; clients cannot choose a Runtime identity.
 
 Invocation uses `POST /api/v1/runtime-extensions/dispatch`. The signed ZIP package is re-supplied and re-admitted on every call. The durable package-scoped grant and binding are rechecked by the protocol dispatcher before Wasmtime execution. Input is bounded to 256 KiB. Revocation or Runtime deactivation blocks subsequent calls. These APIs do not install, activate, or mark a Runtime ready, and the package archive is not persisted by the invocation API.
+
+
+## 8. Model-adapter declaration and consent
+
+A Manifest v1 package may optionally contain `model_adapter` with exactly `abi`, `supported_formats` and `supported_tasks`. The ABI must be `myagent-model-adapter/1`; each support list contains 1–8 unique lowercase tokens. The `inference.model_adapter` capability and this object are paired: requesting the capability without the object, or including the object without the capability, is rejected. The complete object is covered by the publisher signature because verification remains over the exact manifest bytes.
+
+Review returns the verified adapter ABI, formats and tasks. Desktop can grant or revoke `inference.model_adapter` independently of `inference.custom_protocol`. This is not execution permission for arbitrary host APIs: the extension still has no filesystem, network, process or environment access. A later implementation must add a host-mediated model request/response ABI and bind the adapter to the exact active managed Runtime before generation can use it.

@@ -77,3 +77,8 @@ The embedded catalog remains schema v1 with exactly one Runtime entry. This is n
 ## 2026-11-24 — Native-only catalog integration follow-up
 
 ADR-118 supersedes the former Homebrew source-discovery/install slice. Official Runtime project discovery is now backed by the versioned nine-entry `backend/agent/inference/runtime_discovery_catalog.json`; public GitHub search remains an unverified discovery supplement. The Homebrew installer module, API route, Desktop client and UI action have been removed. This does not close native release asset target assessment, publisher trust, signed Manifest v2 provisioning, UMRP installability, adapter coverage, activation or inference.
+
+
+## 2026-11-25 — Runtime Extension model-adapter capability
+
+The roadmap now separates model-adapter declaration/consent from executable managed inference integration. The current slice adds signed compatibility metadata and package-scoped consent; the remaining milestone is the host-mediated request/response ABI, exact active-Runtime binding and dynamic adapter registry integration. No inference execution is enabled by the declaration alone.

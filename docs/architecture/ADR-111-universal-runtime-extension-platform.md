@@ -85,3 +85,10 @@ This is a WebAssembly sandbox boundary, not an OS-process isolation boundary. Na
 **Release limitation:** The checked-in Release resource remains `{}` intentionally. The secure delivery and validation mechanism is implemented, but no production trust root/publisher value is supplied or invented. Packaged Extension consent therefore remains disabled until Release/Security owners provide reviewed public-key and publisher-binding inputs. Batch 4 descriptor-to-Manifest-v2 mapping and managed lifecycle remain separate.
 
 **Status:** Source committed on `main`; focused Backend, Desktop and Runner local validation pending. See `docs/protocols/RUNTIME_EXTENSION_CONSENT_CONTRACT.md`.
+
+
+## Addendum — Separate signed model-adapter capability (2026-11-25)
+
+Introduce `inference.model_adapter` as a capability distinct from `inference.custom_protocol`. A package requesting it must carry a signed `model_adapter` object with ABI `myagent-model-adapter/1`, bounded duplicate-free `supported_formats` and `supported_tasks` lists. The exact manifest bytes remain covered by the publisher Ed25519 signature. Existing Manifest v1 packages without this optional field remain valid; a declaration without the capability, or the capability without a declaration, is rejected.
+
+The first implementation slice adds strict admission, review display and package-scoped explicit consent only. It does **not** yet make the Extension a selectable managed inference adapter. A subsequent slice must define the host-mediated request/response ABI, exact active-Runtime binding and adapter-registry integration before any `generate-managed` execution. No WASM filesystem, network, process or model-file access is added.

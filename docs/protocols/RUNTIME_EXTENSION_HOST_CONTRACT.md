@@ -18,7 +18,7 @@ The preceding Host Collector → Discovery → Resolver slice passed developer-r
 
 ## Signed extension package v1
 
-An extension package consists of exact manifest bytes, a detached Ed25519 signature envelope, and one raw WebAssembly module. The manifest is bounded to 64 KiB and contains only schema version, extension identity/version, publisher identity, ABI, module size/SHA-256, and declared capabilities. The module is bounded to 64 MiB and must begin with the WebAssembly v1 magic/version header.
+An extension package consists of exact manifest bytes, a detached Ed25519 signature envelope, and one raw WebAssembly module. The manifest is bounded to 64 KiB and contains schema version, Extension identity/version, publisher identity, Extension ABI, module size/SHA-256, declared capabilities, and an optional signed `model_adapter` declaration. Existing manifests without this field remain valid. When `inference.model_adapter` is requested, the signed declaration is mandatory and must contain exactly the `abi`, `supported_formats` and `supported_tasks` fields; the ABI is `myagent-model-adapter/1`, and both lists are bounded to 1–8 unique lowercase tokens. The module is bounded to 64 MiB and must begin with the WebAssembly v1 magic/version header.
 
 The signature covers the exact manifest bytes. The signing key must be active in a release-owned `RuntimeManifestTrustStore`, its trust domain must begin with `runtime-extension-`, and the configured key-to-publisher binding must match the manifest publisher. Existing revoked-key handling is reused: revoked keys are absent from active trusted keys.
 
@@ -26,6 +26,7 @@ The signature covers the exact manifest bytes. The signing key must be active in
 
 Declared capabilities are restricted to:
 - `inference.custom_protocol`
+- `inference.model_adapter`
 - `source.metadata_read`
 - `installer.plan_contribute`
 
@@ -158,3 +159,8 @@ The authenticated local Desktop API now exposes two explicit operations:
 Both routes are local-client authenticated. The request cannot select a Runtime ID, target, executable, grant set or module path. The ZIP package is re-supplied on each call; it is not persisted by these endpoints. This deliberately bounded first invocation surface avoids introducing a new package installation/storage lifecycle. The API is a protocol-extension execution boundary, not a claim that the Extension itself is a native model engine or that an inference-ready Runtime exists. The standard managed GGUF generation route remains unchanged and does not silently fall back to Extension dispatch.
 
 Limits: the existing 65 MiB package archive cap remains in force; protocol input is capped at 256 KiB; protocol ID is a strict lowercase token. Unknown fields, duplicate JSON keys, malformed/non-canonical base64, missing consent, missing dispatcher, inactive Runtime and identity drift fail closed. Binding is a separate explicit operation; dispatch never creates a binding implicitly.
+
+
+## Signed model-adapter declaration — initial slice
+
+`inference.model_adapter` is a distinct capability and is not an alias for `inference.custom_protocol`. Its signed manifest declaration advertises an adapter ABI and supported model formats/tasks. The Backend verifies that the declaration is present if and only if the capability is requested, rejects null/unknown/duplicate/malformed declarations, and exposes the verified support matrix during consent review. This slice establishes declaration and explicit consent only. It does not yet execute the extension as a managed inference adapter or expose it through `generate-managed`; the host-mediated invocation ABI, exact active-Runtime binding and adapter-registry integration remain required before execution.

@@ -1,3 +1,7 @@
+## 2026-11-25 — Runtime Extension model-adapter declaration and consent
+
+The signed Extension Manifest v1 can now optionally declare `inference.model_adapter` using ABI `myagent-model-adapter/1` and bounded supported-format/task lists. Backend verifies the declaration as part of the exact signed manifest; Desktop presents it for explicit package-scoped consent. Existing v1 manifests remain compatible. This is a declaration and consent foundation only: managed generation adapter registration, exact Runtime binding and execution through `generate-managed` remain the next implementation milestone. See ADR-111, `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`, `docs/protocols/RUNTIME_EXTENSION_CONSENT_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-25 — Runtime Extension immutable package store (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 After explicit approval of `inference.custom_protocol`, the exact signed Extension ZIP is stored once in a private, bounded, immutable SHA-256 content-addressed store under the Application State Root. Review and decline do not persist bytes. Binding and dispatch accept either the existing `package_base64` form or the stored `package_sha256` digest. Every use reloads and hashes the object, then rechecks current durable consent/revocation and re-admits the publisher signature, manifest and WASM module digest. The standard managed GGUF inference route and WASM isolation boundary are unchanged.

@@ -1,3 +1,9 @@
+## 2026-11-25 — Signed Runtime Extension model-adapter capability (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a separate `inference.model_adapter` capability. Its exact signed Manifest v1 may include `model_adapter` with ABI `myagent-model-adapter/1` and bounded supported-format/task lists. Backend admission rejects missing, malformed, duplicate or unpaired declarations; review exposes the verified support matrix; Desktop can explicitly grant/revoke the capability. Existing Manifest v1 packages without this optional field remain compatible. This is **not yet an executable managed inference adapter**: the next slice must define the host-mediated ABI and integrate exact active-Runtime binding with `ManagedRuntimeInferenceAdapterRegistry` and `generate-managed`. No WASM host filesystem/network/process/model-file access is added.
+
+Source commits: `f9bf80e586efd7645321e18dc4730a4203d712c5`, `a962887e67d01d13e29d28af373cef2dbd12d7ea`. Local macOS Ruff, Backend tests/compileall, Flutter tests/analyzer and root diff-check are pending. See ADR-111 and the Runtime Extension contracts.
+
 ## 2026-11-25 — Runtime Extension immutable package store (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 After explicit approval of `inference.custom_protocol`, the exact signed Extension ZIP is stored once in a private, bounded, immutable SHA-256 content-addressed store under the Application State Root. Review and decline do not persist bytes. Binding and dispatch accept either the existing `package_base64` form or the stored `package_sha256` digest. Every use reloads and hashes the object, then rechecks current durable consent/revocation and re-admits the publisher signature, manifest and WASM module digest. The standard managed GGUF inference route and WASM isolation boundary are unchanged.

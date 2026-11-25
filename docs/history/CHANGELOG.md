@@ -1,3 +1,10 @@
+## 2026-11-25 — Add signed Runtime Extension model-adapter capability
+
+- Added the optional signed `model_adapter` declaration with ABI `myagent-model-adapter/1` and bounded supported-format/task lists; existing Extension Manifest v1 packages remain compatible.
+- Added separate `inference.model_adapter` consent and Desktop review display; it is not conflated with `inference.custom_protocol`.
+- This slice validates and records the declaration/grant only. Managed generation dispatch, Runtime binding and model execution remain pending; no new execution path is claimed.
+- Local macOS validation is pending.
+
 ## 2026-11-25 — Persist approved Runtime Extension packages by SHA-256
 
 - Added a private immutable content-addressed store for exact signed Extension ZIP archives, written only after explicit approval of `inference.custom_protocol`.
