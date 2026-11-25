@@ -1,3 +1,7 @@
+## 2026-11-25 — ADR-119 slice 1: typed durable model-adapter binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing Runtime Extension state store now persists a separate typed model-adapter binding scoped to exact active Runtime candidate identity including `candidate_fingerprint`, exact signed Extension identity, immutable ZIP package digest, ABI, model format and task. New bindings require active Runtime state, matching signed declaration and durable `inference.model_adapter` consent. Existing schema-v1 state migrates in memory to schema v2 while preserving protocol bindings. Focused regression tests are committed; developer-local validation is pending. No API binding endpoint, execution lease, WASM prepare/finalize or managed generation integration is implemented. See ADR-119, the Runtime Extension Host Contract and Validation Log.
+
 ## 2026-11-25 — ADR-119 whitespace recheck PASS; implementation inspection next
 
 The developer fast-forwarded local `main` to `356625a84c74299582609a13c8b7204466f83a34` and confirmed `git diff --check 33d17882d276788a6653a43cd51c6e2f957c25c1..HEAD` completed without diagnostics. Unrelated modified/untracked local data under `backend/data/` and `data/` remains preserved. This closes the ADR documentation whitespace check only; typed model-adapter binding, lifecycle-safe dispatch and managed generation integration remain unimplemented. See `docs/history/VALIDATION_LOG.md` and ADR-119.
