@@ -4,13 +4,13 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
 from agent.inference.runtime_discovery import (
     RuntimeDiscoveryError,
     RuntimeDiscoveryService,
 )
-from api.local_client_auth import require_local_desktop_client
+from agent.inference.managed_storage import ManagedInferenceStorage\nfrom agent.inference.runtime_upstream_acquisition import (\n    OfficialGitHubRuntimeAcquirer,\n    RuntimeUpstreamAcquisitionError,\n)\nfrom agent.inference.system_profiler import SystemProfiler\nfrom api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
     prefix="/api/v1/native-inference/runtime-discovery",
@@ -180,3 +180,43 @@ async def latest_runtime_release(
         raise HTTPException(status_code=422, detail={"code": "RUNTIME_DISCOVERY_REPOSITORY_INVALID"}) from exc
     except RuntimeDiscoveryError as exc:
         raise HTTPException(status_code=502, detail={"code": "RUNTIME_RELEASE_SOURCE_UNAVAILABLE"}) from exc
+
+
+@router.post("/releases/acquire")
+async def acquire_latest_official_runtime_release(
+    repository: str = Query(min_length=3, max_length=201),
+    consent: bool = Body(embed=True),
+):
+    """Download one unambiguous host-compatible asset from an exact official upstream.
+
+    This endpoint requires explicit consent and stores the verified bytes only in
+    the managed Runtime download area. Installation remains a separate lifecycle
+    operation; a successful download is not reported as Installed or Ready.
+    """
+    if consent is not True:
+        raise HTTPException(status_code=400, detail={"code": "RUNTIME_UPSTREAM_CONSENT_REQUIRED"})
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        profile = SystemProfiler().profile_system(storage_path=storage.app_state_root.parent)
+        os_name = "darwin" if profile.os_name in {"darwin", "macos"} else profile.os_name
+        architecture = profile.architecture
+        acquirer = OfficialGitHubRuntimeAcquirer()
+        asset = await acquirer.resolve_latest(
+            repository, os_name=os_name, architecture=architecture
+        )
+        result = await acquirer.download(
+            asset,
+            destination_root=storage.app_state_root / "runtime-downloads",
+            consent=consent,
+        )
+        return {
+            "status": "downloaded",
+            "installation_status": "not_installed",
+            "asset": result,
+        }
+    except RuntimeUpstreamAcquisitionError as exc:
+        code = str(exc)
+        status = 404 if code == "runtime_upstream_asset_not_found" else 409 if code == "runtime_upstream_asset_ambiguous" else 502
+        raise HTTPException(status_code=status, detail={"code": code.upper()}) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_UPSTREAM_ACQUISITION_UNAVAILABLE"}) from exc
