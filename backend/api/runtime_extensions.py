@@ -537,6 +537,9 @@ async def bind_runtime_extension_to_active_runtime(request: Request):
 @router.post("/model-adapter/bindings")
 async def bind_model_adapter_to_active_runtime(request: Request):
     """Bind one stored, signed model adapter to the exact active Runtime candidate."""
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type != "application/json":
+        raise HTTPException(status_code=415, detail={"code": "MODEL_ADAPTER_BINDING_JSON_REQUIRED"})
     body = bytearray()
     async for chunk in request.stream():
         if len(body) + len(chunk) > 4096:
@@ -546,7 +549,7 @@ async def bind_model_adapter_to_active_runtime(request: Request):
         raise HTTPException(status_code=422, detail={"code": "MODEL_ADAPTER_BINDING_PAYLOAD_INVALID"})
     try:
         document = json.loads(
-            bytes(body),
+            bytes(body).decode("utf-8"),
             object_pairs_hook=_reject_duplicate_json_keys,
             parse_constant=lambda _value: (_ for _ in ()).throw(ValueError("non_finite_json_number")),
         )
