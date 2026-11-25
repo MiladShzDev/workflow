@@ -107,11 +107,12 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
 
     def test_keeps_openssl_default_for_non_darwin_targets(self):
         self.target_os, self.architecture = "windows", "x86_64"
-        _, _, run = self._build("windows")
+        report, _, run = self._build("windows")
         commands = [call.args[0] for call in run.call_args_list]
         configure = next(command for command in commands if command[1] == "-S")
         self.assertNotIn("-DLLAMA_OPENSSL=OFF", configure)
-        self.assertEqual(_, None) if False else None
+        self.assertEqual(report["build"]["llama_openssl_option"], "upstream_default")
+        self.assertEqual(report["build"]["https_support"], "upstream_cmake_default")
 
 
     def test_archive_bytes_are_stable_for_identical_staged_files(self):
