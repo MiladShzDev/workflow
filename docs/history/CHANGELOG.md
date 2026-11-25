@@ -1945,3 +1945,10 @@ The native macOS CLI smoke exposed a missing `LC_RPATH` despite the CLI implemen
 Commits: builder `03bd228791def5e552d5f86d45721db219e0b981`; test `ab467e1903e1df3098299f470d33345f4063ad02`; runbook `948988d1044101bf8b79ea00f5919b60df8216d4`; validation record `e603948f14b3e3d48d7556d6972ebf230a2f6988`.
 
 Follow-up `1114aa0ae4d4cc52842a9fb49fa5c3d6d9d87f9a` scopes the Mach-O RPATH setting to Darwin builds only; Windows builds retain their platform-native configuration.
+
+
+## 2026-11-25 — llama.cpp v3 macOS package diagnostics
+
+- Fresh Darwin arm64 archive now carries the required relative Mach-O RPATH; extracted CLI `--version` and `--help` work without post-extraction mutation.
+- Audit report and independent SHA-256 were captured for v3.
+- Remaining blocker: executable and shared-library dependencies still point to absolute Homebrew OpenSSL 4 dylibs absent from the archive. Package portability and Release/T6 acceptance remain open; see Validation Log and Runtime Release Runbook.
