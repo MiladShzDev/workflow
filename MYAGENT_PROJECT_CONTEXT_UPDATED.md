@@ -1,3 +1,13 @@
+## 2026-11-25 — Batch 06 integration validation: developer-local PASS
+
+After pulling `c3481b10fca7847ef54689bcbdf5cc2f19630d4d`, developer reported:
+- Focused pytest across Debug acceptance, Release acceptance/preflight, Activation composition, and Backend lifespan: **36 passed in 0.79s**.
+- Targeted compileall: PASS.
+- Targeted Ruff: PASS (`All checks passed!`).
+- Root `git diff --check`: PASS.
+
+These are source-level integration and static-validation results. They do not close operational Batch 06: real signed Development manifest/artifacts, explicit replay provisioning, acquisition/install, live probes, activation/rollback, fresh-process recovery, and managed inference still require actual local evidence. Production Release acquisition remains fail-closed pending release-owned trust configuration and replay state.
+
 ## 2026-11-25 — Batch 06 Debug rollback exact artifact identity: local tests PASS
 
 Developer pulled through `b954bdf731aad25b17ab611febbb4cc17fecc71c` and reported:
