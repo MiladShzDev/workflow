@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import asyncio
 import threading
-from contextlib import asynccontextmanager, contextmanager
 from collections.abc import Callable, Mapping
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -239,12 +239,11 @@ class RuntimeActivationController:
         try:
             active = await asyncio.shield(acquisition)
         except asyncio.CancelledError:
-            try:
-                await asyncio.shield(acquisition)
-            except Exception:
-                pass
-            else:
-                self._end_execution_lease()
+            def release_if_acquired(task: asyncio.Task[RuntimeRecord | None]) -> None:
+                if not task.cancelled() and task.exception() is None:
+                    self._end_execution_lease()
+
+            acquisition.add_done_callback(release_if_acquired)
             raise
         try:
             yield active
