@@ -54,6 +54,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Map<String, dynamic>? _runtimeDiscoveryModelContext;
   Map<String, dynamic> _runtimeDiscoverySourceStatus = const {};
   bool _searchingRuntimeDiscovery = false;
+  bool _acquiringOfficialRuntime = false;
   int _runtimeDiscoveryRequestGeneration = 0;
   String? _runtimeDiscoveryError;
   String? _runtimeConsentReviewModelId;
@@ -461,6 +462,57 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }
     }
   }
+  Future<void> _acquireOfficialRuntime(String repository) async {
+    final consent = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Download official Runtime?'),
+        content: Text(
+          'MYAGENT will download the latest stable release asset for '
+          '$repository from its allowlisted official GitHub repository. '
+          'The file will be stored in managed Runtime download storage. '
+          'This action does not install or activate the Runtime.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Consent and download'),
+          ),
+        ],
+      ),
+    );
+    if (consent != true || !mounted) return;
+    setState(() {
+      _acquiringOfficialRuntime = true;
+      _runtimeDiscoveryError = null;
+      _runtimeConsentMessage = null;
+    });
+    try {
+      final result = await NativeInferenceService.acquireOfficialRuntimeRelease(
+        repository: repository,
+        consent: true,
+      );
+      if (!mounted) return;
+      final asset = result['asset'] as Map<String, dynamic>;
+      setState(() {
+        _runtimeConsentMessage =
+            'Downloaded ${asset['asset_name']} · SHA-256 ${asset['sha256']} '
+            '(publisher digest: ${asset['publisher_digest_status']}). '
+            'Not installed or activated. File: ${asset['path']}';
+      });
+    } catch (exception) {
+      if (mounted) {
+        setState(() => _runtimeDiscoveryError = exception.toString());
+      }
+    } finally {
+      if (mounted) setState(() => _acquiringOfficialRuntime = false);
+    }
+  }
+
   Future<void> _checkRuntimeCompatibility() async {
     final modelId = _runtimeHandoffModelId;
     final task = _runtimeHandoffTask;
@@ -3391,8 +3443,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning,
       ),
       _statusRow(
-        'Engine downloads',
-        acquisitionEnabled ? 'Enabled (signed candidates only)' : 'Not configured',
+        'Official upstream downloads',
+        'Available with explicit consent',
+        color: MyAgentTokens.success,
+      ),
+      _statusRow(
+        'Managed engine installation',
+        acquisitionEnabled
+            ? 'Legacy signed-candidate path configured'
+            : 'Direct upstream candidate integration pending',
         color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning,
       ),
       _statusRow(
@@ -3428,6 +3487,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         onCheckCompatibility: _checkRuntimeCompatibility,
         onSearch: _searchRuntimeEngines,
         onInstall: _reviewRuntimeCandidates,
+        onAcquireOfficialRuntime: _acquireOfficialRuntime,
+        acquiringOfficialRuntime: _acquiringOfficialRuntime,
         onBrowseDownloadedModels: () => setState(() => _selectedNavigationIndex = 4),
       ),
       if (_runtimeCompatibility?['model_ready'] == true &&

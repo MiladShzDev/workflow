@@ -12,6 +12,8 @@ void main() {
     bool searchingDiscovery = false,
     ValueChanged<String>? onSearch,
     VoidCallback? onInstall,
+    ValueChanged<String>? onAcquireOfficialRuntime,
+    bool acquiringOfficialRuntime = false,
     VoidCallback? onBrowseDownloadedModels,
     String? modelId = 'org/example-model',
     String? task = 'text_generation',
@@ -34,6 +36,8 @@ void main() {
               onCheckCompatibility: () {},
               onSearch: onSearch,
               onInstall: onInstall,
+              onAcquireOfficialRuntime: onAcquireOfficialRuntime,
+              acquiringOfficialRuntime: acquiringOfficialRuntime,
               onBrowseDownloadedModels: onBrowseDownloadedModels,
             ),
           ),
@@ -236,7 +240,8 @@ void main() {
           'source_url': 'https://github.com/ollama/ollama',
           'source_verified': true,
           'installable': false,
-          'installability_reason_code': 'RUNTIME_RELEASE_ADAPTER_NOT_REGISTERED',
+          'repository': 'ollama/ollama',
+          'installability_reason_code': 'RUNTIME_MANAGED_INSTALL_ADAPTER_NOT_REGISTERED',
         },
         {
           'runtime_id': 'github:community/engine',
@@ -261,15 +266,42 @@ void main() {
     expect(officialBadge.style?.color, MyAgentTokens.success);
     expect(informalBadge.style?.color, MyAgentTokens.sourceInformal);
     expect(
-      find.textContaining('Discovery only. RUNTIME_RELEASE_ADAPTER_NOT_REGISTERED'),
+      find.textContaining('Official source identified. Its direct distribution adapter is not registered yet.'),
       findsOneWidget,
     );
     expect(
-      find.textContaining('Discovery only. UPSTREAM_PUBLISHER_NOT_VERIFIED'),
+      find.textContaining('Discovery only. This community source is not eligible for direct managed acquisition.'),
       findsOneWidget,
     );
     expect(find.textContaining('gemma3'), findsOneWidget);
     expect(find.textContaining('Homebrew'), findsNothing);
+  });
+
+  testWidgets('offers download for an official upstream after explicit consent callback', (tester) async {
+    String? selectedRepository;
+    await tester.pumpWidget(buildSubject(
+      discoveredRuntimes: [
+        {
+          'runtime_id': 'github:ggml-org/llama.cpp',
+          'name': 'llama.cpp',
+          'vendor': 'ggml-org',
+          'source_url': 'https://github.com/ggml-org/llama.cpp',
+          'repository': 'ggml-org/llama.cpp',
+          'acquisition_supported': true,
+          'source_verified': true,
+          'installable': false,
+        },
+      ],
+      onAcquireOfficialRuntime: (repository) {
+        selectedRepository = repository;
+      },
+    ));
+
+    await tester.tap(
+      find.byKey(const ValueKey('discovery-runtime-acquire-github:ggml-org/llama.cpp')),
+    );
+    await tester.pumpAndSettle();
+    expect(selectedRepository, 'ggml-org/llama.cpp');
   });
 
   testWidgets('renders Extension discovery provenance without install authorization',
@@ -296,10 +328,10 @@ void main() {
     expect(find.text('Unified Runtime results'), findsOneWidget);
     expect(find.text('informal source'), findsOneWidget);
     expect(find.textContaining('Trust: unverified'), findsOneWidget);
-    expect(find.textContaining('signed UMRP candidate binding'), findsOneWidget);
+    expect(find.textContaining('managed Runtime candidate admission'), findsOneWidget);
     expect(
       find.text(
-        'Extension descriptor discovery only. Publisher trust and signed UMRP candidate binding are separate; this record cannot authorize installation.',
+        'Extension descriptor discovery only. Publisher trust and managed Runtime candidate admission are separate; this record cannot authorize installation.',
       ),
       findsOneWidget,
     );

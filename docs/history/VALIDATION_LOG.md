@@ -3648,3 +3648,30 @@ python -m pytest -q tests/test_runtime_activation_controller.py tests/test_runti
 - The changes after `2a85514c` through `b18cbe5de` were documentation-only, so the tested source tree is unchanged.
 
 **Disposition:** focused source validation PASS. This does not establish operational acceptance. A real signed Extension must be admitted under a correctly provisioned Debug trust configuration or reviewed Release trust roots, bound to the exact active managed Runtime candidate, and exercised through a model-backed `generate-managed` request. The checked-in Release trust resource is intentionally empty; do not invent or commit private signing material.
+
+
+## 2026-11-25 — ADR-120 direct official GitHub Runtime acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Implemented the first direct-upstream acquisition slice on branch `feature/upstream-runtime-acquisition`:
+- Added an allowlist-backed GitHub Releases resolver for the exact repositories already present in the Runtime Discovery catalog.
+- Resolves only one unambiguous asset whose filename explicitly identifies the requested Darwin/Windows x86_64/arm64 target; unsupported or ambiguous selections fail closed.
+- Added a consent-gated bounded download path with HTTPS-only GitHub release URLs, restricted release-CDN redirects, exact Content-Length/asset-size checks, local SHA-256 calculation, and publisher SHA-256 comparison when GitHub supplies a digest.
+- Added authenticated `POST /api/v1/native-inference/runtime-discovery/releases/acquire`; it stores bytes under managed Runtime download storage and explicitly reports `not_installed`.
+- Added focused mocked-HTTP tests for official resolution, CDN redirect, publisher digest verification, ambiguous asset rejection and consent enforcement.
+- Added ADR-120, marked ADR-118 superseded for the direct acquisition policy, and updated Runtime Discovery contract/roadmap.
+
+Source commits: `b309ccc3a6e0ba98eb6eca1d163db6c4d03e87a9`, `96d066fb303c1df77b1a1ecd62d32767a16c57f9`, `b2dde482ab5c470a86daf7d993260be5c8ab9c7f`, `86356b1d53a895497d283be9ec707b0963fd2d1f`, `9c0bfaf239d0af464d088c2d24168c844d120989`, `2c17cf57e07b89225756393572cb9a6627eb9c2d`, `642235fc92f22010f0501c13be58fc475303775b`, `a7e77a9415aa9aaa2c3d85ad660990c51b7beccb`, `a776ec676a64e03a5fd884897b1eab407eda5df7`, `df10185700a2f4ec60a0820dba82e194f462e777`, `e8aadbd3c0c959abc4a8017c5db954f25647185f`, `bcf80f757ba545d3555c8e208b63f6c2065ae609`, `32aaa9ca114e277c3146a437d7b9294c438d8308`.
+
+**Validation: PENDING.** No Ruff, pytest, compileall or local diff-check has been run in the developer's macOS checkout. The acquisition endpoint downloads only; it does not yet feed a typed upstream candidate into the existing consent/installer/Registry/activation pipeline. No Runtime is claimed Installed, Active or Ready. The next implementation slice is the Registry-compatible upstream candidate identity and reuse of the existing installer/lifecycle without manufacturing a signed Manifest object.
+
+
+### ADR-120 Desktop handoff follow-up — SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING
+
+The Backend acquisition route is now wired to the existing Desktop Runtime Discovery cards. Only sources with `acquisition_supported=true` expose the download action; the first registered source is `ggml-org/llama.cpp`. Desktop presents a second explicit consent dialog, calls the authenticated acquisition endpoint, validates the returned repository/path/SHA-256 contract, and reports the exact downloaded artifact and whether the publisher digest was available. The UI separately reports that managed engine installation is still pending. Added Desktop service and widget regression tests. Other official repositories remain discoverable but do not expose a download action until their source-specific distribution adapters are registered.
+
+Latest source commit at this update: `278edf36a2f0483582a6fbd10bda2ec7d6aff27a`. **Validation remains PENDING**; no Flutter analyze/test, Backend Ruff/pytest/compileall or local diff-check has been run.
+
+
+### PR #342 — Draft review handoff
+
+Opened draft PR [#342](https://github.com/MiladShzDev/workflow/pull/342) from `feature/upstream-runtime-acquisition`, against main `fecbcf41926439be7b3e427064bd4d4de613dad9`. The PR contains 19 changed files and 65 commits. GitHub Actions workflow runs and commit status checks had not yet appeared at the time of this entry. Do not interpret an empty check list as success. Local macOS validation remains pending.

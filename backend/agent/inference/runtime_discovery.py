@@ -127,11 +127,12 @@ class RuntimeDiscoveryService:
             "repository": repository,
             "source_verified": True,
             "verification_basis": "exact_official_repository_allowlist",
+            "acquisition_supported": repository == "ggml-org/llama.cpp",
             "formats": list(project["formats"]),
             "tasks": list(project["tasks"]),
             "version": None,
             "installable": False,
-            "installability_reason_code": "RUNTIME_RELEASE_ADAPTER_NOT_REGISTERED",
+            "installability_reason_code": "RUNTIME_MANAGED_INSTALL_ADAPTER_NOT_REGISTERED",
             "compatibility": "not_assessed",
             "archived": False,
         }
@@ -279,8 +280,9 @@ class RuntimeDiscoveryService:
             response = await client.get(f"{_GITHUB_API}/repos/{repository}/releases/latest")
             policy = {
                 "discovery_is_read_only": True,
-                "assets_are_not_install_authorization": True,
-                "publisher_digest_is_not_locally_verified": True,
+                "assets_are_not_install_authorization": True,\n                "publisher_digest_is_not_locally_verified": True,\n                "official_asset_download_requires_explicit_consent": True,
+                "download_does_not_install_or_activate_runtime": True,
+                "publisher_digest_is_verified_during_acquisition_when_present": True,
             }
             if response.status_code == 404:
                 return {"repository": repository, "release": None, "source_status": "no_stable_release", "installation_policy": policy}

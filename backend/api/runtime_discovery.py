@@ -1,15 +1,22 @@
-"""Authenticated, read-only Universal Runtime Discovery API."""
+"""Authenticated Runtime Discovery and consent-gated official asset acquisition API."""
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
+from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.runtime_discovery import (
     RuntimeDiscoveryError,
     RuntimeDiscoveryService,
 )
+from agent.inference.runtime_packages import PlatformCapabilityDetector
+from agent.inference.runtime_upstream_acquisition import (
+    OfficialGitHubRuntimeAcquirer,
+    RuntimeUpstreamAcquisitionError,
+)
+from agent.inference.system_profiler import SystemProfiler
 from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
@@ -163,8 +170,9 @@ async def search_runtime_engines(
         "source_status": result.source_status,
         "installation_policy": {
             "discovery_is_read_only": True,
-            "upstream_results_are_not_install_authorization": True,
-            "install_requires_registered_adapter_and_signed_candidate": True,
+            "official_upstream_asset_download_available": True,
+            "download_requires_explicit_consent": True,
+            "download_does_not_install_or_activate_runtime": True,
         },
     }
 
@@ -180,3 +188,55 @@ async def latest_runtime_release(
         raise HTTPException(status_code=422, detail={"code": "RUNTIME_DISCOVERY_REPOSITORY_INVALID"}) from exc
     except RuntimeDiscoveryError as exc:
         raise HTTPException(status_code=502, detail={"code": "RUNTIME_RELEASE_SOURCE_UNAVAILABLE"}) from exc
+
+
+@router.post("/releases/acquire")
+async def acquire_latest_official_runtime_release(
+    repository: str = Query(min_length=3, max_length=201),
+    consent: bool = Body(embed=True),
+):
+    """Download one unambiguous host-compatible asset from an exact official upstream.
+
+    This endpoint requires explicit consent and stores the verified bytes only in
+    the managed Runtime download area. Installation remains a separate lifecycle
+    operation; a successful download is not reported as Installed or Ready.
+    """
+    if consent is not True:
+        raise HTTPException(status_code=400, detail={"code": "RUNTIME_UPSTREAM_CONSENT_REQUIRED"})
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        profile = SystemProfiler().profile_system(storage_path=storage.app_state_root.parent)
+        target = PlatformCapabilityDetector.detect(
+            system=profile.os_name, machine=profile.architecture
+        )
+        os_name = target.os_name
+        architecture = target.architecture
+        acquirer = OfficialGitHubRuntimeAcquirer()
+        asset = await acquirer.resolve_latest(
+            repository, os_name=os_name, architecture=architecture
+        )
+        result = await acquirer.download(
+            asset,
+            destination_root=storage.app_state_root / "runtime-downloads",
+            consent=consent,
+        )
+        return {
+            "status": "downloaded",
+            "installation_status": "not_installed",
+            "asset": result,
+        }
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"code": "RUNTIME_UPSTREAM_HOST_TARGET_UNSUPPORTED"}) from exc
+    except RuntimeUpstreamAcquisitionError as exc:
+        code = str(exc)
+        status = (
+            404 if code == "runtime_upstream_asset_not_found"
+            else 409 if code in {
+                "runtime_upstream_asset_ambiguous",
+                "runtime_upstream_source_adapter_not_registered",
+            }
+            else 502
+        )
+        raise HTTPException(status_code=status, detail={"code": code.upper()}) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_UPSTREAM_ACQUISITION_UNAVAILABLE"}) from exc

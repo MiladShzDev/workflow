@@ -2053,3 +2053,22 @@ Developer-reported macOS evidence: focused pytest **152 passed, 20 subtests pass
 The three ADR-119 implementation batches are source-implemented on `main`. Developer-reported focused validation on the synchronized macOS checkout at `b18cbe5de` passed: 152 tests and 20 subtests in 2.60s, with one non-failing AnyIO/Pytest `CallSpec2` deprecation warning. Ruff 0.17.6 and targeted compileall passed on source commit `2a85514c`; the subsequent commits through `b18cbe5de` were documentation-only. Root `git diff --check d4705ee1ffbc1a114d3502ed48c53b0b0c040c0b..HEAD` completed without diagnostics.
 
 The checked-in Release Extension trust configuration remains intentionally empty. Production approval requires reviewed public keys and publisher bindings. Debug testing requires an explicitly selected external trust configuration and the isolated Debug trust-domain prefix. Operational acceptance remains pending a real signed Extension bound to an active managed Runtime and a model-backed `generate-managed` smoke test.
+
+
+## 2026-11-25 — ADR-120 direct official-upstream Runtime acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Product owner approved direct acquisition from exact official upstream sources without a MYAGENT-hosted manifest/artifact service or mandatory MYAGENT-signed Manifest. ADR-120 supersedes ADR-118's exclusive signed-manifest install gate. The first source slice adds an allowlist-backed GitHub Releases resolver/downloader for Darwin/Windows x86_64/arm64, explicit consent, bounded asset size, restricted HTTPS release-CDN redirects, publisher SHA-256 comparison when supplied, and local SHA-256 recording. Authenticated `POST /api/v1/native-inference/runtime-discovery/releases/acquire` stores the artifact under managed Runtime download storage and returns `not_installed`. Focused mocked-HTTP tests were added. Source branch: `feature/upstream-runtime-acquisition`; latest source/doc commit at this context update: `32aaa9ca114e277c3146a437d7b9294c438d8308`.
+
+**Important boundary:** this is real source download acquisition, not Runtime installation. The typed upstream candidate has not yet been connected to the existing consent, installer, Registry, activation, rollback and recovery pipeline. No Runtime is claimed Installed/Active/Ready. PyPI/vendor-specific adapters and the Ollama/whisper/OpenVINO/MLX-LM package-specific lifecycle remain outstanding. Local macOS Ruff, pytest, compileall and diff-check are pending; do not infer success.
+
+
+### 2026-11-25 — Direct upstream acquisition Desktop handoff
+
+The first direct-upstream adapter is deliberately registered only for `ggml-org/llama.cpp`. The Backend marks this source with `acquisition_supported=true`; other official repositories remain discoverable without a download action until their own distribution adapters are implemented. Desktop now shows the download action only for a registered source, asks for explicit consent, calls the authenticated Backend acquisition endpoint, validates the returned path and SHA-256, and reports that the artifact is downloaded but not installed or active. Source branch remains `feature/upstream-runtime-acquisition`; latest implementation/docs commits include Backend acquisition, Desktop service/screen/widget and regression tests.
+
+**Remaining:** connect the downloaded archive to typed upstream candidate review/consent and the existing managed installer/Registry/activation/recovery path; implement Ollama, whisper.cpp, OpenVINO and MLX-LM source-specific distribution adapters; add resumable operation/progress persistence; local Backend and Flutter validation is pending.
+
+
+### PR handoff — direct upstream llama.cpp acquisition
+
+Draft PR: [#342](https://github.com/MiladShzDev/workflow/pull/342), branch `feature/upstream-runtime-acquisition`, latest branch tip (see PR). It contains the first working-source slice for official llama.cpp GitHub release resolution/download and the Desktop consent/download action. The downloaded archive is not yet admitted to the managed installer/Registry/activation lifecycle. Backend and Flutter CI status was not yet available when recorded; local validation is pending. Do not merge or call the feature complete until validation and managed-install integration are done.
