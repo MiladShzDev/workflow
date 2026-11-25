@@ -203,6 +203,36 @@ class RuntimeActivationControllerTests(unittest.TestCase):
         self.assertEqual(result["active_runtime"], None)
         self.assertEqual(result["recovery_status"], "not_run")
 
+    def test_rollback_waits_until_all_inference_execution_leases_are_released(self):
+        self.controller.activate(runtime_id="llama.cpp-cli", version="2.0.0")
+        first = self.controller._begin_execution_lease()
+        second = self.controller._begin_execution_lease()
+        self.assertEqual(first[0].identity, second[0].identity)
+
+        finished = threading.Event()
+        outcome = {}
+
+        def rollback():
+            outcome.update(self.controller.rollback())
+            finished.set()
+
+        worker = threading.Thread(target=rollback)
+        worker.start()
+        self.assertFalse(finished.wait(0.05))
+        self.controller._end_execution_lease()
+        self.assertFalse(finished.wait(0.05))
+        self.controller._end_execution_lease()
+        self.assertTrue(finished.wait(1))
+        worker.join(timeout=1)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(outcome["status"], "deactivated")
+
+    def test_execution_lease_rejects_when_no_runtime_is_active(self):
+        with self.assertRaisesRegex(
+            RuntimeActivationError, "runtime_execution_lease_requires_active_runtime"
+        ):
+            self.controller._begin_execution_lease()
+
     def test_controller_rejects_unconfigured_runtime_id(self):
         with self.assertRaisesRegex(RuntimeActivationError, "runtime_activation_id_not_supported"):
             self.controller.activate(runtime_id="other-runtime", version="2.0.0")
