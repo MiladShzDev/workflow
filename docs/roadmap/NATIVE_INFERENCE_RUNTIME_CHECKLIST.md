@@ -646,3 +646,29 @@ The checked-in release acquisition configuration and external signed trust/repla
 - Desktop: model presentation 15/15; native inference service 95/95; Dart formatter check 4 files / 0 changed after formatting; Flutter analyzer 69 infos, zero warnings/errors.
 
 **Still OPEN:** production signed trust/replay configuration; real signed Runtime manifest/artifacts/probe policies; actual install, activation, rollback and fresh-process recovery; Darwin hard memory isolation; Windows-native Job Object acceptance; additional trusted inference adapters; Safetensors/ONNX/Diffusers/video inference; packaged real-model end-to-end acceptance. This checkpoint is not Batch 08 operational acceptance.
+
+
+## 2026-11-25 — Local Backend launcher handoff
+
+When running the Debug Backend through `backend/scripts/run_local_backend.sh` (rather than the packaged Release launcher), provide the external Development config path before starting it:
+
+```sh
+export MYAGENT_DEBUG_RUNTIME_ACQUISITION_CONFIG_PATH="/absolute/path/outside/repository/debug-runtime-acquisition-config.json"
+bash backend/scripts/run_local_backend.sh
+```
+
+The script now derives `MYAGENT_APP_VERSION` from the selected app bundle's `CFBundleShortVersionString` and validates the external config through the same bounded Debug loader used by the Batch 06 acceptance harness. It sets the Debug trust mode only after validation; absent config clears inherited acquisition variables and leaves the feature disabled. Do not manually export `MYAGENT_RUNTIME_ACQUISITION_CONFIG` or `MYAGENT_RUNTIME_DEBUG_MODE`.
+
+After confirming the exact Application State Root from `GET /api/v1/native-inference/storage/status`, provision the Development replay checkpoint once, explicitly, using the existing non-overwriting command. For this developer environment the previously reported root was `/Volumes/SSD/myagent`; verify it again before using it:
+
+```sh
+cd backend
+.venv/bin/python scripts/runtime_batch06_debug_acceptance.py \\
+  --operation provision-replay \\
+  --config "$MYAGENT_DEBUG_RUNTIME_ACQUISITION_CONFIG_PATH" \\
+  --app-state-root "/Volumes/SSD/myagent" \\
+  --confirm-provision-replay
+```
+
+This provisioning mutates only the replay checkpoint for the explicitly named Development Trust Domain and refuses to overwrite an existing checkpoint. Do not run it until the config contains the real public key corresponding to a locally controlled Development signing key and the state-root path has been rechecked. This handoff does not create a signed manifest or Runtime package; those must still be produced and published as immutable HTTPS artifacts under the configured host allowlist.
+
