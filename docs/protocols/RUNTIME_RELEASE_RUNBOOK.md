@@ -17,6 +17,59 @@
 - [ ] کلید خصوصی Ed25519 از secret storage کنترل‌شده release در دسترس اپراتور مجاز باشد؛ فایل روی POSIX باید دسترسی 0600 داشته باشد.
 - [ ] تغییر public key، key ID، trust domain و host allowlist از مسیر review نسخه برنامه انجام شود. کلید private هرگز وارد Repository، artifact برنامه یا log نشود.
 
+## 1.1 — Provisional upstream source pin (evaluation only; not release approval)
+
+GitHub's official `ggml-org/llama.cpp` latest-release endpoint returned release `v1.0.0` (published 2026-11-13). Its annotated tag object is `a6d1a74dbebce3a16f4f2ceddbf38c21a08d8674`; the tag object itself is **unsigned** and points to commit `b1b770d90d94cad9e9ea5b993bdbc383a522fb28`. GitHub reports that commit's GPG signature as **verified**. The GitHub release metadata reports `immutable=false`. These facts justify using the exact commit as a reproducible *evaluation source pin* only; they do not establish an approved upstream release, artifact provenance, source-to-binary linkage, or MYAGENT runtime trust. Do not treat the tag signature as verified, and do not sign or publish a MYAGENT manifest until the release owner approves this baseline and completes the remaining review.
+
+Pinned values:
+
+- Upstream: `https://github.com/ggml-org/llama.cpp`
+- Release label: `v1.0.0` (informational; checkout by commit, not mutable tag)
+- Exact source commit: `b1b770d90d94cad9e9ea5b993bdbc383a522fb28`
+- Tag object: `a6d1a74dbebce3a16f4f2ceddbf38c21a08d8674` (unsigned)
+- Commit verification: GitHub API `verification.verified=true`, reason `valid`
+- Release metadata: `immutable=false`
+
+On the native macOS build host, use the immutable commit directly:
+
+```bash
+git clone https://github.com/ggml-org/llama.cpp /tmp/llama.cpp
+git -C /tmp/llama.cpp checkout --detach b1b770d90d94cad9e9ea5b993bdbc383a522fb28
+git -C /tmp/llama.cpp submodule update --init --recursive
+test "$(git -C /tmp/llama.cpp rev-parse HEAD)" = "b1b770d90d94cad9e9ea5b993bdbc383a522fb28"
+test -z "$(git -C /tmp/llama.cpp status --porcelain --untracked-files=all)"
+git -C /tmp/llama.cpp submodule status --recursive
+sw_vers
+uname -srm
+xcodebuild -version
+cmake --version
+ninja --version
+clang --version
+```
+
+For Apple Silicon / Metal, build into fresh paths (the builder rejects non-native targets, dirty checkouts, non-empty build directories and existing output files):
+
+```bash
+cd backend
+python scripts/build_llama_cpp_runtime.py \
+  --source /tmp/llama.cpp \
+  --revision b1b770d90d94cad9e9ea5b993bdbc383a522fb28 \
+  --build-dir /tmp/myagent-llama-v1.0.0-build \
+  --output /tmp/myagent-llama-v1.0.0-darwin-arm64-metal.tar.gz \
+  --os darwin --architecture arm64 --backend metal \
+  --jobs 4 --timeout 7200
+python scripts/audit_llama_cpp_build.py \
+  --source /tmp/llama.cpp \
+  --revision b1b770d90d94cad9e9ea5b993bdbc383a522fb28 \
+  --archive /tmp/myagent-llama-v1.0.0-darwin-arm64-metal.tar.gz \
+  --format tar.gz --entrypoint bin/llama-cli \
+  --output /tmp/myagent-llama-v1.0.0-build-audit.json
+```
+
+After build, preserve the complete JSON build report, audit JSON, toolchain/version output and build logs. Independently extract the archive into a new empty directory and inspect `bin/llama-cli --version` and `bin/llama-cli --help`; record the actual output and confirm the adapter-required `-m`, `-p`, `-n` and `--no-display-prompt` options are present. Do not invent signed probe arguments: derive them from observed executable behavior and review the exact health/capability commands before putting them into a Manifest v2. The build and audit scripts explicitly do **not** prove source/artifact linkage, reproducible native binaries, upstream provenance, or runtime trust.
+
+The pin is a provisional evaluation baseline, not a release approval. The build step remains pending until it is executed on the actual native target host and the artifact/report are reviewed. The checked-in acquisition config remains `{}` and fail-closed.
+
 ## 2. Build و audit برای macOS Apple Silicon
 
 دستورات نمونه زیر باید روی runner macOS arm64 اجرا شوند. مقدار `<PINNED_COMMIT>` را با commit واقعی 40 یا 64 کاراکتری جایگزین کنید؛ placeholder را اجرا نکنید.
