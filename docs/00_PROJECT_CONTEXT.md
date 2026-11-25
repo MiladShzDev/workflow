@@ -7501,3 +7501,6 @@ Developer-reported v3 audit, SHA-256, extraction, relative Mach-O RPATH inspecti
 ## 2026-11-25 — macOS llama.cpp dependency portability follow-up
 
 The v3 package dependency scan found Homebrew OpenSSL 4 absolute paths in seven packaged Mach-O files. The pinned upstream CMake source confirms this comes from optional cpp-httplib HTTPS support (`LLAMA_OPENSSL`). The Darwin builder now disables that optional integration for the current local-GGUF `llama-cli` managed-inference vertical; the trade-off is that packaged `llama-server` does not provide HTTPS/TLS. This is Darwin-only and covered by a regression assertion. Focused tests and a fresh native build/dependency scan are pending developer-local validation. The v3 artifact remains non-portable; Release and T6 operational acceptance remain OPEN. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+OpenSSL report semantics were tightened: Darwin records the builder's explicit `OFF` override; other targets report `upstream_default` rather than claiming OpenSSL is installed or HTTPS is enabled. Focused tests and native rebuild remain pending. See the runbook and Validation Log.
