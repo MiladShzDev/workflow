@@ -515,7 +515,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                                       'runtime_extension';
                               final sourceColor = officialSource
                                   ? MyAgentTokens.success
-                                  : MyAgentTokens.warning;
+                                  : MyAgentTokens.sourceInformal;
                               return Container(
                                 key: ValueKey(
                                   'discovery-runtime-source-badge-${runtime['runtime_id']}',
