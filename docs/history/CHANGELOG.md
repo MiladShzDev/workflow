@@ -2,7 +2,8 @@
 
 - Added the optional signed `model_adapter` declaration with ABI `myagent-model-adapter/1` and bounded supported-format/task lists; existing Extension Manifest v1 packages remain compatible.
 - Added separate `inference.model_adapter` consent and Desktop review display; it is not conflated with `inference.custom_protocol`.
-- This slice validates and records the declaration/grant only. Managed generation dispatch, Runtime binding and model execution remain pending; no new execution path is claimed.
+- Added Backend parser/API regression coverage, including approval persistence for the model-adapter package. This slice validates and records the declaration/grant only. Managed generation dispatch, Runtime binding and model execution remain pending; no new execution path is claimed.
+- Source commits: `f9bf80e586efd7645321e18dc4730a4203d712c5`, `a962887e67d01d13e29d28af373cef2dbd12d7ea`, `7079824bdb4d5281dd69181fcea68dabfe2a2dfc`.
 - Local macOS validation is pending.
 
 ## 2026-11-25 — Persist approved Runtime Extension packages by SHA-256
