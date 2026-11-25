@@ -7533,3 +7533,9 @@ The v3 package dependency scan found Homebrew OpenSSL 4 absolute paths in seven 
 
 
 OpenSSL report semantics were tightened: Darwin records the builder's explicit `OFF` override; other targets report `upstream_default` rather than claiming OpenSSL is installed or HTTPS is enabled. Focused tests and native rebuild remain pending. See the runbook and Validation Log.
+
+## 2026-11-25 — ADR-119 model-adapter execution (SOURCE IMPLEMENTED ON MAIN; LOCAL VALIDATION PENDING)
+
+The three planned implementation batches are source-committed directly to `main`: package-store-backed active-candidate binding API; Runtime lifecycle execution lease plus host-mediated prepare/finalize execution; and `generate-managed` integration with focused regression tests. The trusted app-owned Runtime adapter remains the only component with model-file/executable/process authority. No-binding inference preserves the existing managed adapter path. The package, signature, module digest, current consent/revocation and complete Runtime candidate fingerprint are revalidated at execution.
+
+**Validation is pending on the developer's macOS.** No local Ruff, pytest, compileall, diff-check or real signed-package/model-backed smoke PASS is claimed. Exact commands are recorded in `docs/history/VALIDATION_LOG.md`. ADR-119 is source-implemented but not validation-accepted or operationally accepted. Latest documentation synchronization commit: `a97eb98ad2a7017cb6b0f9a3026b48aa27b31ba5`.
