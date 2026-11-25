@@ -507,17 +507,39 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                               ),
                             ),
                           ),
-                          Text(
-                            runtime['discovery_origin'] == 'runtime_extension'
-                                ? 'EXTENSION DISCOVERY · UNVERIFIED'
-                                : runtime['source_verified'] == true
-                                    ? 'OFFICIAL SOURCE'
-                                    : 'UNVERIFIED SOURCE',
-                            style: const TextStyle(
-                              color: MyAgentTokens.textSecondary,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                            ),
+                          Builder(
+                            builder: (context) {
+                              final officialSource =
+                                  runtime['source_verified'] == true &&
+                                  runtime['discovery_origin'] !=
+                                      'runtime_extension';
+                              final sourceColor = officialSource
+                                  ? MyAgentTokens.success
+                                  : MyAgentTokens.warning;
+                              return Container(
+                                key: ValueKey(
+                                  'discovery-runtime-source-badge-${runtime['runtime_id']}',
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: sourceColor.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  officialSource
+                                      ? 'official source'
+                                      : 'informal source',
+                                  style: TextStyle(
+                                    color: sourceColor,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ],
                       ),
