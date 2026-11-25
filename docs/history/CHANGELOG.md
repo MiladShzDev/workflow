@@ -2033,3 +2033,10 @@ OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder
 - Developer-reported focused suite on commit `7804f19801c25e36499c74c3e62aea596ad4eded`: 152 passed, 20 subtests passed, one AnyIO/Pytest deprecation warning; compileall and diff-check passed.
 - Ruff reported seven issues (three import formatting and four blind-exception/silent-pass findings). Follow-up commits normalize imports and make cancellation cleanup explicit without silent exception swallowing.
 - Re-run Ruff and focused pytest against latest `main` before marking ADR-119 validated.
+
+
+## 2026-11-25 — Validation feedback and Ruff remediation
+
+- Developer-reported focused suite on commit `7804f19801c25e36499c74c3e62aea596ad4eded`: 152 passed, 20 subtests passed, one AnyIO/Pytest deprecation warning; compileall and diff-check passed.
+- Ruff reported seven issues (three import formatting and four blind-exception/silent-pass findings). Follow-up commits normalize imports and make cancellation cleanup explicit without silent exception swallowing.
+- Re-run Ruff and focused pytest against latest `main` before marking ADR-119 validated.
