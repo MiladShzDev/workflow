@@ -1994,3 +1994,8 @@ The three planned implementation batches are source-committed directly to `main`
 ### ADR-119 source follow-up — 2026-11-25
 
 Follow-up hardening on `main` adds writer-priority for queued lifecycle mutations (so new inference leases cannot indefinitely starve activation/rollback), bounded streaming and strict UTF-8/content-type validation for the model-adapter binding request, and test/import cleanup. Latest source commit at this synchronization: `9f0e411555060f5e646a03c42f1aa57bd73e37a1`; latest contract synchronization: `c371568b0a75dc86c35c58cc66f692fae7b7bedf`. Validation remains pending; no Ruff, pytest, compileall, diff-check or operational smoke PASS is claimed.
+
+
+## 2026-11-25 — ADR-119 fail-closed composition follow-up
+
+Managed generation now fails closed if a durable model-adapter binding exists but its executor cannot be composed, rather than silently bypassing the Extension and invoking the unmodified driver. Latest source commit: `c236a0ec710d94ddd6e137df7e054599e38ca8d9`. Local validation remains pending.
