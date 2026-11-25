@@ -176,6 +176,9 @@ class RuntimeExtensionConsentApiTests(unittest.TestCase):
             },
         )
         self.assertEqual(decision.status_code, 200)
+        self.assertTrue(decision.json()["package_persisted"])
+        package_digest = hashlib.sha256(self._archive()).hexdigest()
+        self.assertEqual(RuntimeExtensionPackageStore(self.root).get(package_digest), self._archive())
         self.assertEqual(
             self.store.granted_capabilities(
                 "acme.protocol", "1.0.0", "acme", "publisher-key",
