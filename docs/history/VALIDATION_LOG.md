@@ -3344,3 +3344,5 @@ Developer-reported native macOS arm64 evidence for the previously built `runtime
 Source correction on main: builder configures `CMAKE_INSTALL_RPATH=@loader_path/../lib`; a focused regression assertion checks that CMake argument. Commits: builder `03bd228791def5e552d5f86d45721db219e0b981`, test `ab467e1903e1df3098299f470d33345f4063ad02`; runbook update `948988d1044101bf8b79ea00f5919b60df8216d4`.
 
 **Status: source correction committed; local Backend tests and a fresh native macOS rebuild/audit/CLI smoke are PENDING.** The existing archive was built before the correction and must not be treated as the corrected artifact. Rebuild with a new empty build directory and a new output path. Do not modify or reuse the prior archive as release evidence. T6 and Release acceptance remain OPEN; no source-artifact linkage, provenance, runtime trust, portable dependency set, signed manifest or real GGUF inference is claimed.
+
+The RPATH configure argument is scoped to Darwin targets only (follow-up builder commit `1114aa0ae4d4cc52842a9fb49fa5c3d6d9d87f9a`); non-macOS builder targets do not receive the Mach-O-specific setting.
