@@ -1,20 +1,2058 @@
+## 2026-11-25 — Add typed durable Runtime Extension model-adapter binding
+
+- Added `RuntimeExtensionModelAdapterBinding` to the existing `RuntimeExtensionStateStore`, separate from custom-protocol bindings.
+- Bound each record to exact Runtime candidate identity (including `candidate_fingerprint`), signed Extension identity, immutable ZIP package SHA-256, ABI, model format and task.
+- Require an active Runtime record, matching signed declaration/support matrix and durable `inference.model_adapter` grant; capability/Extension revocation blocks new bindings.
+- Added schema-v1 in-memory migration to schema v2, preserving existing protocol binding records.
+- Added focused regression tests for persistence, authorization, candidate/declaration mismatch, inactive Runtime and migration.
+- Source/test commits are listed in `docs/history/VALIDATION_LOG.md`. Developer-local Ruff, pytest, compileall and diff-check remain pending. No API binding or managed inference execution is claimed.
+
+## 2026-11-25 — Recheck ADR-119 whitespace correction
+
+- Developer confirmed the root `git diff --check 33d17882d276788a6653a43cd51c6e2f957c25c1..HEAD` completes without diagnostics after fast-forwarding to `356625a84c74299582609a13c8b7204466f83a34`.
+- Local runtime/application data under `backend/data/` and `data/` remains uncommitted and intentionally untouched.
+
+## 2026-11-25 — Define host-mediated Runtime Extension model-adapter ABI
+
+- Added ADR-119 and the normative two-phase `prepare` / `finalize` contract for the signed `inference.model_adapter` capability.
+- The Extension is explicitly a bounded pre/post-processing component around an existing trusted app-owned inference driver, not a native Runtime engine or process executor.
+- Defined exact active Runtime candidate binding, separate model-adapter authorization, repeated consent/revocation/signature/digest checks, request-wide limits and activation lifecycle synchronization.
+- Documentation-only batch. No production execution code, tests, or E2E behavior changed; developer-local validation remains pending.
+
+## 2026-11-25 — Add signed Runtime Extension model-adapter capability
+
+- Added the optional signed `model_adapter` declaration with ABI `myagent-model-adapter/1` and bounded supported-format/task lists; existing Extension Manifest v1 packages remain compatible.
+- Added separate `inference.model_adapter` consent and Desktop review display; it is not conflated with `inference.custom_protocol`.
+- Added Backend parser/API regression coverage, including approval persistence for the model-adapter package. This slice validates and records the declaration/grant only. Managed generation dispatch, Runtime binding and model execution remain pending; no new execution path is claimed.
+- Source commits: `f9bf80e586efd7645321e18dc4730a4203d712c5`, `a962887e67d01d13e29d28af373cef2dbd12d7ea`, `7079824bdb4d5281dd69181fcea68dabfe2a2dfc`.
+- Developer-reported macOS focused validation: Backend Ruff PASS, 61 focused pytest cases PASS, compileall PASS; Desktop Native Inference service tests 115/115 PASS; root git diff --check PASS. Targeted Flutter analyzer reported 73 info-level lints; exit status was not separately captured. A real managed Extension adapter invocation remains unimplemented.
+
+## 2026-11-25 — Persist approved Runtime Extension packages by SHA-256
+
+- Added a private immutable content-addressed store for exact signed Extension ZIP archives, written only after explicit approval of a supported capability (`inference.custom_protocol` or `inference.model_adapter`).
+- Added digest-based bind/dispatch while retaining legacy package-base64 requests.
+- Each use verifies the stored archive digest and re-runs signature, module-integrity, consent and revocation checks.
+- Added store/API regression tests and updated ADR-114 plus the package-store contract.
+- Source commits: `00d85dd184375a0c813d993c3f7acc32c2567f47`, `8dde1b158ecc03ad5083a4ea99d664d77ab975f3`, `9218c3d852d3e6b4bc0cceafe1026f3e55601970`.
+- Developer reported Ruff PASS, 49 focused pytest cases PASS, and compileall PASS on macOS. Initial diff-check caught one extra blank line at EOF; corrected in a follow-up commit, with final diff-check rerun pending.
+
+## 2026-11-25 — Debug local Backend Runtime trust handoff (SOURCE COMMITTED; MAC VALIDATION PENDING)
+
+The local launcher previously started Uvicorn without binding the selected app bundle version and without consuming the documented external Development acquisition-config path. It now reads `CFBundleShortVersionString` from the exact selected `desktop.app`, and optionally accepts `MYAGENT_DEBUG_RUNTIME_ACQUISITION_CONFIG_PATH` through the existing Batch 06 bounded loader. The loader requires an external, regular, non-symlink file, strict bounded JSON, a valid acquisition schema and a `myagent-debug-*` Trust Domain; the config must also remain outside the selected app bundle. The launcher sets `MYAGENT_RUNTIME_DEBUG_MODE=1` and passes only the validated public trust document. With no explicit path, it clears inherited acquisition/debug variables and remains fail-closed. It never creates replay state or generates trust keys.
+
+Source commits: loader `ff789263129ef6ad3ee0989eff0ed61feaa30403`; regression `c99af93cd0b1b6ade8177a728746889866cd7d42`; launcher `34369773dfe869ceb4326f650fe927963d402a0b`; shell escaping correction `572a39093ec1520b40d8cf932ffa412dfdbe8535`; final launcher correction `71c8261fb4be5f4962796cba091d50040d44280b`.
+
+**Validation status: PENDING on developer macOS.** No config, key, manifest, artifact, replay checkpoint, installation, activation or inference was created by this source change. T6 remains OPEN. The developer must supply a real Development public trust config and keep its matching private signing key outside the repository/app bundle, then explicitly provision the sequence-zero replay checkpoint using the existing harness. See the Native Inference Runtime Checklist.
+
+## 2026-11-25 — Native macOS arm64/Metal llama.cpp archive created
+
+- Developer-reported native CMake configure, all **331/331** Ninja steps and CMake install succeeded; all enabled tools and helper libraries were installed.
+- Builder created a 77-entry TAR.GZ (22,490,805 bytes; unpacked 66,528,009 bytes) for `darwin/arm64/metal`, with `bin/llama-cli` entrypoint.
+- Builder-reported SHA-256: `fccead52c56ee345ef37e345bcfb9ba63b77bc98ca231a53e8a3568ebc81e958`.
+- Independent audit, independently captured digest, extraction and CLI version/help smoke checks remain pending. This is not runtime trust or release approval.
+
+## 2026-11-25 — llama.cpp builder unit tests pass on macOS
+
+- Developer reported all 5 focused builder tests passing after normalizing temporary paths with `Path.resolve()`.
+- Real native macOS arm64/Metal build, archive audit, digest capture and CLI smoke checks are still pending.
+- No runtime trust or T6 operational acceptance is implied.
+
+## 2026-11-25 — Make llama.cpp builder test path assertion macOS-portable
+
+- Developer-reported focused test result on the previous revision: 4 passed, 1 failed because macOS exposes the same temporary directory through `/private/var/...` and `/var/...` path spellings.
+- Changed the test to compare resolved `Path` values rather than raw path strings.
+- Test commit: `416e1f46ef579a44c564fc0c1858bac41b3dd459`.
+- Updated test has not yet been rerun locally; native build, archive and audit remain pending.
+
+## 2026-11-25 — Build all enabled llama.cpp tools before install
+
+- The second native build passed all 277 Ninja steps but install failed because the enabled Tools tree expected the unbuilt `libllama-batched-bench-impl.dylib`. The preceding five focused unit tests passed; no archive/audit/digest/CLI smoke output was produced.
+- Updated the builder to build the complete default target set with Tests and Examples disabled and Tools/Server enabled, so every enabled tool install dependency is built before CMake install.
+- Added regression coverage for the unrestricted build and explicit build-scope report; clarified the runbook.
+- Commits: builder `44428518e5c04c73d265f2316e9e77c0e216ecec`; test `3f2d22a6709f0718d6255ccf95cef33f826b7d6e`; runbook `9caf7dd13350d07e1c3c1940b18b313c0c9dc2b8`; validation record `13ecfbb4b1d8e291ca3e55041929bb4b633b978a`.
+- Local validation of this latest correction is pending. No build or release PASS is claimed.
+
+## 2026-11-25 — Fix llama.cpp native build install configuration
+
+- Disabled optional examples and explicitly enabled tools in the native llama.cpp CMake configuration. The builder builds `llama-cli` and `llama-server`; CMake install no longer expects unbuilt example executables such as `llama-batched`.
+- Added regression assertions for the CMake flags and emitted build report.
+- Updated the native macOS runbook to use a fresh build/output path after a partial failed build and to set the Backend import path explicitly.
+- Developer-reported previous native build compiled and linked all 277 Ninja steps, then failed during install because `llama-batched` had not been built. No archive/audit/digest/CLI smoke evidence exists.
+- Source commits: builder `62e528d8bc8c5ae5ac4163c678ebfcbd334345f6`; test `fa897cc4e31f70aacaf373090620868ab5e90748`; runbook `9bf17e066926e4a7c4b8d0bab7b530cc100952ba`.
+- Local focused tests and a fresh native rebuild are pending. No validation PASS or release approval is claimed.
+
+## 2026-11-24 — T5 Desktop native-only discovery regression correction
+
+- Removed stale Homebrew/package-manager wording from Runtime Discovery cards. Catalog records are discovery-only and cannot authorize installation; managed installation remains gated by a trusted signed UMRP v2 candidate and explicit consent.
+- Updated widget regressions to assert source-specific discovery-only explanations and the absence of an Extension install action, replacing obsolete “Install unavailable” text expectations.
+- Developer-reported pre-correction validation: Native Inference service tests **115 PASS**; Discovery widget tests **2 FAIL** due to stale text assertions; analyzer reported **82 info-level findings** and no warning/error diagnostics in the supplied output (exit code not captured).
+- Source commits: UI `b05619909d0a3db58d67b91f8287868bf6f23296`; tests `9be3dbd3893f0862a81e8d59a320ae4ce5d99924`. Post-correction local revalidation is pending.
+
+## 2026-11-24 — T5 source-aware exact signed Candidate binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Candidate review now accepts the exact Unified Model Inventory source selector and reuses the T3 compatibility boundary; no client path or package metadata is accepted.
+- Review sessions are created only for exact signed-catalog candidate identities matching manifest sequence/digest, runtime ID/version/target/fingerprint and both installable + registered adapter facts; the exact model source selector/task is retained server-side and rechecked at approval time.
+- Desktop sends and verifies source kind/model/revision/artifact/task; stale source responses and approval scopes are rejected.
+- Added Backend API and Desktop service regressions for exact source binding, non-installable candidates, source drift, invalid selectors and decision-time model compatibility and signed Manifest identity drift.
+- Reused existing signed Manifest v2, dependency closure, probe policy, one-time consent and UMRP install lifecycle. Extension discovery remains unverified until real publisher signatures and release trust are provisioned; Ollama daemon payloads remain non-installable through managed UMRP.
+- Source commits: 3c1adf4896e7bf698be450c92d7888f4ab52c1f0, c6f57f26e87d88f6b4b0a9b6a0fc7bf85cc10b8d, 749e4dba8252a59ca85a7b8b62256b83068eb6e0, 5ebcddda661ad504c71a0d90d728f1b16a85fa9f, 0c3a83f9654eb899695f0c4e7b135cddd19c9430, a6fb287a89a48712cb213ad13f60ea98cfe82b36, 242df0e848fdaa59f4e63240e10fc1af21a89326, 5bce7f56de7891466ec364085997722f23adcd4e, d8c2b9bcb0673d9541dcc22b5ebf3777429683d5, 489174d032e7d6efb8e1794ccab0f694ff069dd5, 89f35cde475b29c7c0fc074b0959ddd032139440, e137cf96898b9f326f98bb6579b06ae49c57cb7c, e39972e7c497fd17874b8786639a63bd0fbcf32c, 558770664bab249cbba09caa17f788b96982f427, aad23fc4f4466d924ad672e0fa90ede2c33c7708. ADR-117: `5620a3726fad8bacada3547ad364c745caf9082d`. Local Ruff, unittest, compileall, Flutter tests/analyzer and root diff-check remain pending. No T5 PASS or real install is claimed.
+
+## 2026-11-24 — T4 Unified Discovery Desktop focused validation PASS
+
+- Developer-reported local validation against source commit `44a77db7b6783ed914f5f6caced080b5f3c38064`: Discovery widget suite **10/10 PASS** and Native Inference service suite **112/112 PASS**.
+- Targeted Desktop analyzer reported **78 info-level lints, 0 warnings and 0 errors**.
+- Repository-root `git diff --check` completed without diagnostics.
+- The formatter's local rewrite was reverted; `discovery_runtime_section.dart` has no remaining local diff. Formatting is not an acceptance gate for T4.
+- T4 is accepted for the focused Desktop Unified Discovery rendering/composition scope. This does not claim full-app/E2E, managed installation, activation, readiness or live inference acceptance.
+
+## 2026-11-24 — T4 Discovery UI regression follow-up
+
+- Made the discovery result heading reflect the records rendered: legacy-only results use “Upstream Runtime results”; Extension-backed unified results use “Unified Runtime results”.
+- Corrected the Extension discovery explanation to use the canonical “signed UMRMP candidate binding” terminology.
+- Developer-reported validation on the preceding source: Native Inference service tests 112/112 passed; Discovery widget tests had 2 wording/heading assertion failures; targeted analyzer reported 78 info-level findings and zero errors/warnings.
+- Follow-up source commit: `44a77db7b6783ed914f5f6caced080b5f3c38064`. Revalidation after pulling it is pending; T4 remains open.
+
+## 2026-11-24 — T4 Unified Discovery Desktop rendering repair
+
+- Repaired the Unified Runtime result-card block in `desktop/lib/screens/discovery_runtime_section.dart`: 22 literal escaped-newline sequences had broken Dart syntax and generated cascading analyzer errors.
+- Preserved the shared legacy + Runtime Extension results list, explicit discovery provenance, separate trust/compatibility display, and the fail-closed non-installable Extension state.
+- Inspected existing regressions for unified merge/provenance, Legacy fallback on Extension discovery outage, and Extension UI provenance/non-installability.
+- Commits: `9d1fc062b21cae4f09c88d6d268ad63d79a8d637`, `c86d2dd26bad9c9303ab7efc6f15290af372d206`.
+- Local Dart formatting, focused Flutter tests, targeted analyzer and `git diff --check` remain pending. This source repair is not a T4 validation PASS.
 
 
-## 2026-11-25 — ADR-119 focused validation completed
+---
 
-- Developer-local macOS focused Backend suite on the latest synchronized `main` checkout: **152 passed, 20 subtests passed**, with one non-failing AnyIO/Pytest `CallSpec2` deprecation warning (2.60s).
-- Ruff 0.17.6: **All checks passed** on the latest source commit; targeted compileall completed without diagnostics.
-- Repository-root `git diff --check` against the specified baseline and latest HEAD: PASS, no diagnostics.
-- ADR-119 focused source validation is complete. Real signed-Extension / active-managed-Runtime / model-backed `generate-managed` operational smoke and acceptance remain pending.
+## 2026-11-24 — T3 source-aware Compatibility-backed Runtime Recommendation
 
-## 2026-11-25 — ADR-119 documentation status synchronized
+- Extended the model-runtime compatibility API to re-resolve exact Hugging Face/Ollama/local-file source identity from Unified Model Inventory while retaining legacy managed-model callers.
+- Compatibility uses approved-root bounded inspection, explicit/canonical task metadata, measured host target and only freshly verified signed Manifest v2 runtime profiles.
+- Added four explicit recommendation outcomes: compatible, incompatible, unknown and requirements-incomplete. Ollama daemon-owned payloads remain unknown for UMRP-managed recommendations; no file path or installable candidate is fabricated.
+- Kept adapter availability, installability, trust, installation, activation and readiness separate.
+- Desktop now forwards source identity, displays recommendation status/reason, and leaves candidate review/install gated on an exact installable signed candidate.
+- Added Backend API, Desktop service and widget regressions. Source implementation is on `main`; developer-local validation is pending.
 
-- Updated ADR-119, Runtime Extension Host Contract, Package Store Contract and Runtime Extension Gap Analysis to reflect the focused developer-local validation PASS.
-- No production source changed in this documentation-only synchronization.
-- Remaining gate: real signed Extension + exact active managed Runtime binding + model-backed `generate-managed` operational smoke test.
+## 2026-11-24 — T2 source-aware model handoff validation accepted
 
-## 2026-11-25 — ADR-119 consent/trust gate clarified
+- Developer-local Desktop formatting passed; the focused Native Inference service suite passed **109/109**.
+- Targeted Desktop analyzer reported **83 info-level lints, 0 errors and 0 warnings**.
+- Backend Ruff passed; the focused Runtime Discovery + Model Inventory suite passed **30/30**; targeted compileall passed.
+- Repository-root `git diff --check` passed in both reported invocations.
+- T2 is accepted for the source-aware Downloaded Models → Runtime Discovery handoff only. T3 compatibility-backed recommendation is next; installation and inference lifecycle acceptance remain separate.
+- Tested source baseline: `cb3f35e0384deabe881092f539fd168e27b3eb2d`.
 
-- Updated the Runtime Extension Consent Contract to distinguish the now-implemented model-adapter binding/execution path from the historical declaration/consent-only stage.
-- Recorded the empty Release trust resource as a production approval gate and the explicit external Debug trust-file requirements.
-- No production source changed. Focused validation remains PASS; signed-package/model-backed operational smoke remains pending.
+## 2026-11-24 — T2 Desktop validation follow-up
+
+- Developer-reported focused Desktop service tests passed **109/109** on the revision before the two follow-up fixes.
+- The formatter dry-run identified the service and service test as needing formatting; no files were rewritten because `--output=none` was specified.
+- Targeted analyzer exposed two errors: a stale reference to the child section's private search controller and use of the removed `FilePicker.platform` API.
+- Fixed the discovery refresh to use an empty query in commit `0acf2679c193b1bd8a99e1039bd39d928d4e16ee`.
+- Migrated Extension ZIP selection to `FilePicker.pickFile()` in commit `e3705aaa15834a65bdcdf71e841da37b223d88d6`.
+- Revalidation after these fixes and Backend T2 validation remain pending; the earlier 109-test result does not validate the follow-up commits.
+
+## 2026-11-24 — Restore Desktop Native Inference service and reapply source-aware T2 client (LOCAL VALIDATION PENDING)
+
+- Identified healthy historical baseline `67fd1792452106a8abf9e1ab9c0177cb677a24f3`; the later service file had a truncated Extension consent method and repeated method blocks.
+- Rebuilt `desktop/lib/services/native_inference_service.dart` from the healthy baseline instead of deleting arbitrary duplicate fragments.
+- Reapplied source-aware Runtime Discovery parameters and validation: required source kind; optional revision (maximum 71 characters), artifact ID and canonical task; exact response identity checks.
+- Restored the Runtime Extension consent service API used by the current Desktop screen and tests.
+- Added regressions for canonical task forwarding and rejection of a response with a different source kind.
+- Commits: `d69438cb4a16edd9b8ab4dc14bc7f1254b008646`, `5fdea0e7dad1a533ea7358a4c9b7402126ca6eab`; formatting follow-up: `bce28a91013a25ef9735a73c720e33048abce0bd`.
+- Flutter tests, analyzer, formatting and `git diff --check` have not yet been run locally; no PASS is claimed.
+
+## 2026-11-24 — Unified Hugging Face and Ollama Model Inventory (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a typed, source-aware inventory contract separating provider identity, storage ownership, model metadata, inspection state and lifecycle facts.
+- Added stable Hugging Face repository/revision/artifact identities and Ollama name/tag identities, optionally bound to syntactically valid provider-reported SHA-256 digests.
+- Added authenticated-surface-compatible read-only `GET /api/v1/native-inference/models/inventory` aggregation of managed models and local Ollama daemon models; Ollama unavailability no longer hides managed inventory.
+- Preserved legacy `/models` and `/ollama/models` endpoints. No task or architecture is inferred from Ollama family/name metadata; no inference/readiness is enabled.
+- Added contract and API regression tests plus `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`.
+- Existing compatibility and Desktop consumers remain unchanged and are scheduled for T2/T3.
+- Developer-local Ruff, focused unittest, compileall and `git diff --check` are pending; no validation PASS is claimed.
+
+## 2026-11-24 — Connect Host Collector to Runtime Extension Discovery and Resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `RuntimeExtensionDiscoveryService` to collect measured local host facts through the existing `SystemProfiler`, map them into `HostCapabilityInventory`, and evaluate discovered descriptor target/dependency/requirement plans.
+- Added authenticated `GET /api/v1/runtime-extensions/discovery`; blocking host profiling and connector discovery run off the event loop.
+- Composed an app-owned `RuntimeSourceConnectorRegistry` and a pre-startup registration hook for trusted-core connectors.
+- Added regression coverage for measured host facts, requirement resolution, explicit unverified/non-installable status, API behavior and route registration.
+- No connector is registered by default. This batch does not claim official network connectors, descriptor signature verification, UMRMP Manifest v2 mapping, installation, activation or inference.
+- Developer-local Ruff, unittest and compileall validation are pending.
+
+## 2026-11-24 — Runtime Extension resolution Batch 2 focused validation PASS
+
+- Developer-reported targeted Ruff check passed: `All checks passed!`.
+- `tests.test_runtime_extension_resolution` passed **13/13**.
+- Targeted `compileall -q` completed without diagnostics.
+- Confirms the test import-order correction on the corrected main revision. This is focused validation of the pure host-capability mapping function; live host collection/API wiring and broader Extension/UMRMP lifecycle acceptance remain open.
+
+
+## 2026-11-24 — Runtime Extension resolution test import-order correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+- Developer-local validation of the host-inventory mapper reported one Ruff I001 import-order issue; the focused resolution suite passed **13/13**, and targeted `compileall` completed without diagnostics on the pre-correction revision.
+- Corrected the import order in `tests/test_runtime_extension_resolution.py` only. No runtime behavior changed.
+- Correction commit: `b7ee93dd021d8665cd03a78ee388dd9ec4a2b89c`.
+- Re-run targeted Ruff, unittest and compileall on the corrected HEAD. The earlier test/compile results do not validate the correction.
+
+## 2026-11-24 — Runtime Extension host-inventory mapping foundation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `build_host_capability_inventory()` to translate measured `SystemProfile` values into the existing `HostCapabilityInventory` contract.
+- Normalizes OS/CPU aliases and exposes measured RAM, storage and GPU-memory values in bytes and GiB, plus a bounded GPU device label.
+- ABI and accelerator/backend remain explicit inputs; the mapper does not infer Metal/CUDA or ABI from OS/CPU. Unknown measurements are omitted so required descriptor constraints remain unsatisfied rather than guessed.
+- Added regression tests for macOS alias normalization, measured values and unsupported architectures.
+- This is a mapping primitive, not yet a live collector or an application/API wiring milestone. Descriptor discovery, trust verification, install-plan execution and UMRMP mapping remain open.
+- Source commits: `f1a29a75d3325d0fff950906f9fa919947424039`, `a073f457ada1b8a0ba137f9f4c6cc5ec1714e877`, `7988caa4f60607482f193aac197bf3ebb57d5766`.
+- Local Ruff, focused unittest and compileall are pending; no validation PASS is claimed.
+
+## 2026-11-24 — Runtime Extension release/API focused Backend validation PASS
+
+- Developer locally confirmed Ruff clean for the six targeted Backend source/test paths.
+- Focused Runtime Extension release, API, runtime, host and Wasmtime sandbox suite: **57/57 tests passed**.
+- Targeted `compileall` completed without diagnostics.
+- Evidence applies to source commit `fe39ca8a4e07ff4be13a699eb82b47a45e46d932`; it is focused validation only and does not imply full Backend/Desktop or end-to-end Extension acceptance.
+
+## 2026-11-24 — Runtime Extension release/API lint correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- Corrected Ruff UP035 by importing `Mapping` from `collections.abc` rather than `typing`.
+- Corrected Ruff I001 by formatting the Runtime Extension API test import block according to Ruff/isort ordering.
+- These are import-only changes; no runtime behavior or API contract is intentionally changed.
+- Developer-provided pre-correction evidence: focused Backend suite 57/57 PASS and targeted compileall completed without diagnostics; Ruff reported the two findings above.
+- Revalidation of Ruff, the focused unittest suite and compileall on the corrected HEAD remains pending. No corrected-HEAD validation PASS is claimed.
+
+## 2026-11-24 — Durable Runtime Extension authorization and protocol dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Persisted Extension consent decisions, permanent Extension revocations and package-scoped capability revocations in a bounded Application State Root document with cross-process locking and atomic durable publication.
+- Bound capability grants to exact Extension ID/version/publisher/signing-key ID/module SHA-256 and bound protocol registrations to exact installed Runtime ID/version/target.
+- Connected a signed Extension protocol dispatcher to the managed Runtime Registry and the app-owned inference protocol dispatch registry. Invocation requires the exact Runtime to be active and re-verifies the manifest signature and module digest before sandbox execution.
+- Added an explicit FastAPI composition hook that uses the validated managed Application State Root and requires a release-composed Extension Host; it does not create trust roots or auto-enable Extensions.
+- Added focused source regression tests for persistence/restart, consent decline, revocation, identity drift, inactive Runtime rejection and protocol dispatch registration.
+- Source commits: 47882611dc7bf0bab1cc4572f20c4fec398cdde2, cd415134a16fc470930e2f511a0b5c7ab2998c24 and 05fc6cadf5f876a7b6a6a9481ac33927a65acac7.
+- Developer-local Ruff, unit tests and compileall are pending; no local validation PASS or complete Batch 3 acceptance is claimed.
+
+## 2026-11-24 — In-app official Homebrew Runtime installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a source-specific Backend installer for the exact Homebrew core formula IDs: llama.cpp, Ollama, whisper.cpp and OpenVINO.
+- The installer revalidates formula identity against the official Homebrew Formula API and requires the `homebrew/core` tap; clients cannot submit formula names, URLs, paths or commands.
+- Installation is invoked with a fixed argument vector through a bounded Homebrew executable path; no shell command is constructed by MYAGENT.
+- Connected macOS Homebrew discovery results to a user-confirmed Install action in Discovery Runtime.
+- The result is explicitly system-managed and remains `managed_runtime_registered=false`, `active=false`, and `ready=false`. No model compatibility or inference readiness is inferred.
+- Backend and Desktop validation remain pending. This first adapter does not yet cover Windows/Linux, direct GitHub release packages, UMRMP-managed registration/activation or other discovered engines.
+- Source commits: `8df3f98968b829a167783bb5eace4a3e0ccd5559`, `f7795b42783975d8e41ef5a8fb9af0f2fa5713a8`, `0163ec4a50dd4891117e0a18b5cdfa704b7d3e71`, `99668aecbd0c670a33cea6a424b9a2c89362dd38`, `8ddead648b353c6a4e648648f151405e07986601`.
+
+## 2026-11-24 — Reuse the existing UMRMP install path from macOS Debug (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a Debug-only external acquisition-config handoff through the existing macOS Runner. Debug accepts only a bounded regular non-symlink config outside the app bundle with a `myagent-debug-` trust-domain prefix; Release continues to use only its bundled trust resource.
+- Enforced Development Trust Domain isolation in the existing Backend candidate provider and removed duplicate acquisition-context parsing from the approved-install path.
+- Exposed local acquisition prerequisite status (validated config + already-provisioned replay checkpoint) through the existing Native Inference status API. The status check does not fetch a manifest or provision state.
+- Corrected Desktop status copy so managed acquisition is not described as disabled by design when its prerequisites are configured.
+- Reused the existing consent API, operation manager, v2 downloader/installer, Registry and activation lifecycle. No parallel installer or alternate installation API was added.
+- Actual install still requires a real signed Development manifest, host-targeted immutable artifacts, dependency closure, model compatibility and signed probe policies. Local Runner XCTest, Backend tests, Ruff, Flutter tests/analyzer and real Debug install remain pending.
+
+## 2026-11-23 — Universal Runtime Discovery Desktop focused validation
+
+- Developer-reported focused Flutter tests passed **108/108** across the native inference service and Runtime Discovery widget suites.
+- Targeted Flutter analysis reported **62 info-level diagnostics and zero warning/error diagnostics**; no analyzer errors remain in the three inspected files.
+- The widget-test viewport and duplicate Ollama project/vendor label expectations were corrected in commit `88b83f02b3615fb0e0b69ffe679a5e985430b0e6`.
+- This is focused Desktop validation only; universal runtime installation and full managed inference acceptance remain open.
+
+
+
+### Universal Runtime Discovery Ruff whitespace correction (2026-11-24)
+
+Developer-provided Ruff `--select I --diff` output identified the remaining I001 cause precisely: one excess blank line after the third-party `httpx` import. The source now removes only that blank line. Focused tests previously passed 10/10; Ruff recheck after this correction is pending.
+## 2026-11-23 — Universal Runtime Discovery source implementation (LOCAL VALIDATION PENDING)
+
+- Added authenticated read-only Backend Runtime Discovery API with managed model ID revalidation and bounded model context.
+- Added GitHub public repository search, exact upstream project recognition, and official Homebrew formula metadata lookup for llama.cpp, Ollama, whisper.cpp and OpenVINO.
+- Connected Downloaded Models → Discovery Runtime search; task-unknown models can still browse upstream Runtime projects.
+- Kept all upstream results non-installable until a MYAGENT installer adapter and signed immutable package candidate exist.
+- Added Backend and Desktop regression source for unknown-task discovery, official/unverified source distinction, and read-only installation gating.
+- Local Backend/Flutter tests and analyzer are pending. This does not implement universal Runtime installation.
+
+## 2026-11-23 — Independent Runtime Storage focused validation correction
+
+Developer-reported first focused run on the preceding source HEAD:
+- Backend focused unittest command: **FAIL** — 52 tests, 25 errors and 3 failures.
+- Main common cause for 25 installer errors: Runtime Manifest v2 installer compared the lexical parent path with its resolved parent, rejecting macOS temporary paths exposed through the `/var` alias.
+- Other failures: packaged executable precedence over explicit executable was not preserved; the new legacy-pointer fallback regression fixture wrote literal backslash-n characters instead of line terminators; the application-state symlink error was normalized to the wrong public error code.
+- Ruff on the listed eight Backend files: **FAIL**, 6 findings (UP037, BLE001, two I001, two SIM rules).
+
+Corrective source commit: `58e6597a711f5ab947b53ce4a4a56425aa581c59`.
+Changes: canonicalize existing root ancestors while retaining final-component symlink/type checks; restore bundled executable precedence with managed Runtime fallback; catch only the typed storage configuration error; preserve the specific application-state symlink error; correct the fallback fixture; and resolve all six reported Ruff findings.
+
+**Revalidation is pending.** The original failing command and Ruff command must be rerun on the new HEAD. No PASS is claimed. macOS sandbox access to an external Runtime volume and actual signed Runtime installation remain separate acceptance gates.
+
+## 2026-11-23 — Runtime root bootstrap and validation fixture follow-up
+
+Follow-up source commits:
+- `99299ae91dfd64c7f6cacad6ed2398769038d696` — packaged Runtime bootstrap retains the independently configured managed Runtime root as fallback while preserving bundled-executable precedence; Runtime-root environment overrides now fail closed instead of silently ignoring UI configuration.
+- `51c7f3b1f83a9f3e4d32d7648f9dbf31de68bb3d` — isolates storage API test configuration from the developer's real per-user storage settings and covers the Runtime-root environment override.
+
+These are source/test changes only. Developer-local Backend and Desktop validation remain pending. Packaged macOS access to an external Runtime volume still requires a real sandbox acceptance check; no permission grant is inferred from path configuration.
+
+## 2026-11-23 — Independent Model and Runtime Storage roots
+
+- Separated configurable Model Storage and Runtime Storage paths while preserving Application State Root for registry, consent and replay state.
+- Added backward-compatible optional `model_root` and `runtime_root` settings in `storage.json`; legacy defaults remain unchanged when keys are absent.
+- Added a dedicated storage-location API and Runtime Storage controls under System & Inference Engines; Model Storage remains on its own page.
+- Allowed signed Runtime installation/recovery under an independent Runtime root and removed the fixed Runtime-root override from the packaged macOS launcher.
+- Storage changes do not migrate or delete existing files. Developer-local validation and macOS sandboxed external-volume acceptance are pending.
+
+## 2026-11-23 — Local package and loose-folder inventory
+
+- Normalized imported local package and loose-folder discovery states under schema version 2.
+- Added bounded depth/file-count/aggregate-size traversal for loose model folders.
+- Added API regression coverage; local validation pending.
+
+## 2026-11-23 — UMRMP Batches 09–13 implementation source update
+
+- Expanded managed model inventory discovery for Safetensors and known unsupported ONNX artifacts; normalized schema-v2 inspection/discovery states.
+- Kept compatible runtime profiles visible when installation prerequisites are absent, with candidate-level installability reason codes.
+- Exposed explicit inference adapter descriptors and preserved the sole evidenced managed vertical (llama.cpp-cli / GGUF / text_generation).
+- Connected Desktop inventory and Discovery Runtime candidate-specific installability, adapter availability and lifecycle status.
+- Added Batch 09–13 acceptance matrix and local validation runbook. Real managed runtime install/activation E2E remains open until a signed host-targeted artifact is configured and validated.
+
+## 2026-11-23 — Remove duplicate comma blocking Dart parsing (SOURCE FIX COMMITTED; REVALIDATION PENDING)
+
+Developer-local validation on the preceding UI commit reported 107 focused Flutter tests passing, but Dart formatting and targeted analysis both failed to parse `desktop/lib/screens/native_inference_screen.dart` at line 2125 due to an accidental duplicate comma (`},,`).
+
+Source correction:
+- Commit `be510b3a081f400e93367c6a0ffd573a3a9660a7` removes the duplicate comma only. No runtime detection, model-card layout, navigation or lifecycle behavior is changed.
+
+**Validation status:** the 107 passing tests are useful evidence for the test suite but do not override the parse failure, and do not establish validation of this correction. Re-run Dart format, focused Flutter tests and targeted Flutter analyze against this commit. The three analyzer infos previously reported are non-error lints; confirm the parse error is gone. UI visual approval and Batches 09–13 remain blocked pending revalidation and explicit visual review.
+ 
+---
+
+## 2026-11-23 — Place Downloaded Models runtime status beside task label (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Downloaded Models card now places its runtime indicator or **Install engine** action directly beside the task-specialty chip beneath the model name. The separate lower-card **Inference engine: ...** line and its bottom-row install action are removed. The task/runtime row uses a wrapping layout so narrow cards can move the action to a second line without horizontal overflow.
+
+Runtime recognition is deliberately evidence-based:
+- A managed runtime badge is shown only when the model declares a runtime ID that exactly matches an entry in the installed managed-runtime inventory; the badge includes the runtime icon and compact runtime name, with the exact ID/version available in its tooltip.
+- Ollama-managed model entries retain their explicit Ollama badge.
+- Models without a recognized installed runtime show **Install engine** in the header row and retain the model-specific handoff to System & Inference Engines.
+- MLX image preparation and auxiliary projector behavior remain distinct; this UI change does not infer a runtime from a filename or claim model readiness.
+
+Source commit: `2027e940674ce379138cb188696ee3a7c2236736`.
+
+**Validation pending:** Dart formatting, focused Flutter tests, targeted analyzer and narrow-width visual inspection must be run locally against this commit. No local PASS is claimed. UI Preview approval and Batches 09–13 remain blocked until validation and explicit visual approval.
+ 
+---
+
+## 2026-11-23 — Remove direct Add to chat action from Downloaded Models (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer clarified the product's Provider lifecycle: downloaded local models are discovered through **Providers → Add local AI Providers**; the user explicitly adds one to **Active Providers** there; Active Providers are then surfaced in Chat's **Add Models** picker. Downloaded Models is not an alternate Provider-registration or direct-to-chat workflow.
+
+Source change:
+- Commit `eaf96c40e39f531d1b27a19f070c0be23564820f` removes the **Add to chat** action and its direct ProviderDefinitionService create/enable path from Downloaded Models cards, along with the now-unused per-card loading/added state.
+- The card retains the model-scoped runtime handoff, with the button label changed from ambiguous **Install** to **Install engine**.
+- Provider discovery, explicit admission/activation in Providers, and Chat's Add Models selection flow are not modified.
+
+**Validation pending:** this source change has not yet been run through local Dart formatting, Flutter tests, analyzer or manual UI review. Verify Downloaded Models exposes only the appropriate runtime action (or the existing Ollama-managed status) and that the Providers → Add local AI Providers → Active Providers → Chat Add Models flow remains intact. UI Preview approval and Batches 09–13 remain blocked.
+ 
+---
+
+## 2026-11-23 — Compact Downloaded Models runtime action (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-reported UI layout failure: the Downloaded Models card action row overflowed horizontally (114 px, with additional 18 px cases) at a card content width of 227 px. The long **Install inference engine** outlined button was the primary width pressure.
+
+Source fix:
+- Commit `80865d900c37c45f05031b7e022becb80cd8fa62` changes the action to a compact `TextButton.icon` labeled **Install**, preserving its stable key and model-specific navigation callback.
+- The trailing action area in the shared model-card compatibility row now uses a loose `Flexible`, allowing its internal `Wrap` to receive bounded width and wrap the Install / Add to chat actions instead of forcing horizontal overflow.
+- No model handoff, runtime discovery, install consent or lifecycle behavior changed.
+
+**Validation pending:** no local formatter, Flutter test, analyzer or manual UI verification is claimed for this commit. Re-run the focused Desktop checks and inspect Downloaded Models at narrow card widths; confirm there are no horizontal or vertical RenderFlex overflows. UI Preview approval and Batches 09–13 remain blocked.
+ 
+---
+
+## 2026-11-23 — Fix System & Inference Engines navigation reference (SOURCE FIX COMMITTED; REVALIDATION PENDING)
+
+Developer-local validation on the preceding UI revision:
+- `dart format --output=none --set-exit-if-changed`: clean after formatting the three changed Dart files (0 files changed on the dry run).
+- Focused Flutter tests: **107 passed**.
+- `flutter analyze`: **1 error, 1 warning, 12 info**. The error was an obsolete call to undefined `_runtimeManagementPage()`; the warning was the newly renamed `_systemAndInferenceEnginesPage` method being unused. The method declaration and navigation call were inconsistent.
+
+Corrective source commit:
+- `c1913cb3dd38579cd1b2fd6ede405a73a6a426a3` — update the navigation switch to call `_systemAndInferenceEnginesPage()`. This removes the undefined-method reference and makes the renamed page reachable from the existing navigation route.
+
+**Validation status:** the 107 passing tests and clean formatter result apply to the pre-fix revision, not this corrective commit. The analyzer and focused tests must be rerun on the new HEAD. No local tests have been run by the assistant. UI approval and Batches 09–13 remain blocked pending clean revalidation and visual review.
+
+---
+
+## 2026-11-23 — Remove redundant Runtime model selector; use Downloaded Models handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The redundant **Select a model** card, downloaded-model dropdown and manually editable task field have been removed from **System & Inference Engines**. Model context now enters this page only through the model-specific **Install inference engine** action in **Downloaded Models**; that handoff preserves the model ID and trusted task metadata and immediately checks compatibility when the task is known. Discovery Runtime no longer offers a second model-selection workflow. If the page is opened without a model context, it shows a concise empty state and an **Open Downloaded Models** action. If task metadata is missing, discovery remains unavailable with an explicit reason; the UI does not ask the user to invent or manually type a task.
+
+The page flow is now ordered: **Discovery Runtime → Review & approve installation** (only after exact candidates are returned) → installed-runtime activation/status and **Bundled Inference Engines**. Installation progress remains operation-backed. No Backend API, trust, consent, install, activation, rollback or inference semantics changed.
+Local-import handoff is also preserved: when exactly one imported model is identified, its model identity is carried into Discovery Runtime and compatibility is checked automatically only when the imported metadata contains a task.
+
+Source commits:
+- `2898fe7d4862d981493f83692f6374d6d133f1c6` — remove model/task selector and retain Downloaded Models handoff.
+- `89a512a4a11d07d79ddcb5bb63de9733961e1ceb` — add Discovery Runtime empty state and navigation action.
+- `1cddfc8d6885eaad55ea2fab9f1227cd8e6ae755` — add empty-state widget regression.
+- `2856118ffc6edf7d5d39ad90c6494161ec68549c` — preserve local-import handoff and automatically check compatibility when trusted task metadata exists.
+- `4214b2313606ce32e197d580762ca8d525527739` — cover missing task metadata and keep compatibility discovery disabled without it.
+
+**Validation:** no local Dart formatting, Flutter tests, analyzer or manual UI verification has been run for these commits. Previous local test results predate this revision and do not validate it. Developer-local validation and visual review are pending; Batches 09–13 remain blocked pending explicit UI approval.
+
+---
+
+## 2026-11-23 — Consolidate Runtime installation entry point
+
+- Made Discovery Runtime the single entry point for model-scoped engine discovery and installation.
+- Reduced the Runtime Management card to model/task context; removed duplicate compatibility and candidate-review actions.
+- Removed the separate External Runtime Review & Consent heading and duplicate Review candidates button. Exact signed-candidate approval now appears as a follow-up to the Discovery Runtime Install action.
+- Preserved separate installed-runtime activation/rollback and bundled-engine status; no Backend lifecycle or trust semantics changed.
+- Source commits: `dbccccdee78e9a353982dc0ee9d0b5d1bfca84ca`, `24a0912372dcb12bc6b9efd833c117753ca310e9`, `7362e28295d16369f70681cd8ec1492476c82ae4`. Local validation pending.
+
+---
+
+## 2026-11-23 — Align Discovery Runtime widget test with production scrolling
+
+- The second local test run passed Dart formatting but exposed a root-column overflow because the test fixture constrained the widget to the finite Scaffold body height.
+- Production places the Runtime section inside a `SingleChildScrollView`; the test fixture now mirrors that structure.
+- Test commit: `b601bf4cf222972f05e75f69b25205139a60db14`. Focused test rerun remains pending.
+
+---
+
+## 2026-11-23 — Fix Discovery Runtime candidate-card vertical overflow
+
+- Developer-local widget tests exposed vertical RenderFlex overflow in candidate cards at the preview grid's constrained height.
+- Increased the candidate grid main-axis extent from 210 to 260 logical pixels so the candidate details and Install action fit without clipping/overflow.
+- Source commit: `e111068354c4cc1aed2681e6bcfae5bd7f883fe2`. Local rerun and formatter validation are pending.
+
+---
+
+## 2026-11-23 — Discovery Runtime preview task-label rendering
+
+- Simplified task-label interpolation in the Discovery Runtime widget to keep the selected task / unknown-task presentation explicit.
+- Source commit: `e2b2b34e471a698bd74f889a3a6868f808dd7e8b`. Local validation remains pending.
+
+---
+
+## 2026-11-23 — Guard installed runtime ACTIVE badge by exact identity
+
+- Installed managed-runtime cards now display ACTIVE only when both runtime ID and version exactly match the active-runtime pointer. Missing identity fields remain Installed/unknown rather than being incorrectly marked Active.
+- Source commit: `7d9aab37678edb07da017c4422a30a91d1c5faa0`. Local validation remains pending.
+
+---
+
+## 2026-11-23 — Discovery Runtime UI Preview source implementation
+
+- Added model-scoped Discovery Runtime candidate cards and a search field that filters the current model compatibility response. Global upstream runtime catalog search remains unconnected and is explicitly disclosed.
+- Downloaded Models cards now show known engine identity/status and route missing-engine models through **Install inference engine** to System & Inference Engines with model context.
+- Runtime selector now covers unique non-projector Downloaded Models entries. Install uses existing exact signed-candidate review and explicit consent; operation progress remains backend-sourced.
+- Installed managed-runtime cards are reconciled from the actual installed inventory under Bundled Inference Engines; Installed and Active are distinguished. Bundled manifest trust/readiness values were not changed.
+- Added focused Discovery Runtime widget tests. No local formatting, Flutter test or analyzer result is claimed; developer-local validation and explicit UI approval remain pending. Batch 09–13 remain blocked.
+- Source commits: `23e7a05ad457ee765985939841a71118a266c6fb`, `f28e3a16b54213a99e959aae35850fba60f2f68b`, `bf8efb14d799dd19bdd623062546b7e0a916fc3e`, `fb7956e74f251cac70da5acd72f3403d46a96481`, `a678c36f09d5d7fd8ce67da37879433084115acd`, `031ad2b7b01bfea463ed51b856065fa2520632fd`.
+
+---
+
+## 2026-11-23 — Specify Discovery Runtime model-to-engine UI
+
+- Each Downloaded Models card must identify its inference engine and offer **Install inference engine** when no matching engine is discovered.
+- The action opens System & Inference Engines with the selected model context; the new **Discovery Runtime** section shows the recommended engine in a Bundled-Inference-Engine-style card with a bottom Install action, plus user-driven runtime search.
+- Only installed and inventory-confirmed engines may join Bundled Inference Engines. Discovery, compatibility, trust, installability, installation, activation, health and readiness remain distinct. Preview-only controls must never fake installation or progress.
+- Detailed requirements and acceptance checklist: `docs/roadmap/UMRMP_BATCH_09_13_IMPLEMENTATION_PLAN.md` Section 10. Documentation commits: `38c3cd9`, `1841a8a`. UI implementation has not yet been made; UI Preview Gate remains pending.
+
+---
+
+## 2026-11-23 — UMRMP Batches 09–13 implementation plan and UI-first approval gate
+
+- Recorded the detailed five-batch implementation contract in `docs/roadmap/UMRMP_BATCH_09_13_IMPLEMENTATION_PLAN.md`, including source areas to re-audit, ordered scope, security invariants, per-batch exit criteria and a durable progress ledger.
+- Added a mandatory UI Preview Gate before Batch 09: present the full model-scoped compatibility and engine download/install/activation/health/rollback flow, including honest non-installable and failure states, and wait for the developer's explicit approval before implementing backend/runtime logic.
+- Updated both project context files so future sessions resume from this exact sequence and do not restart the audit or silently skip the approval gate.
+- Documentation commits: `5af85de7dd2054295dc8122a7a13c303171465a6`, `8b7a487197e271a3e874e90fe34c1e3d97eb63a8`, `9f2a7889b3b585e8dc82f4462e066b1789afa792`.
+- **No UI or runtime implementation is included in these commits.** UI Preview Gate and Batches 09–13 remain NOT STARTED; developer approval is required before Batch 09. No local tests are claimed.
+
+---
+
+## 2026-11-23 — Separate Local AI Setup hardware tuning and Runtime management destinations
+
+- Split Local AI Setup into a dedicated **Hardware & Model Tuning** page and a **System & Inference Engines** page.
+- Moved OS/device specifications and the existing hardware tuning controls to Hardware & Model Tuning.
+- Grouped Runtime status, Bundled Inference Engines, model compatibility/review, managed installation, activation and rollback under System & Inference Engines; removed the redundant standalone Runtime Management navigation item.
+- Preserved Model Storage, Discovery Models and Downloaded Models as independent destinations; Runtime handoffs now open System & Inference Engines.
+- Source commits: `47faa5ada8d4383982164ed95622c0df8a0f1aa9`, `c393636f3890034a531e3e4cebb7d992730f2188`.
+- Local formatting, focused Flutter tests, analyzer and manual UI verification are pending. This is not UMRMP lifecycle acceptance.
+
+---
+
+## 2026-11-22 — UMRMP Runtime Management UI: focused Flutter validation (PARTIAL PASS; DEVELOPER-REPORTED)
+
+- Developer-reported `flutter test test/native_inference_service_test.dart` from `desktop/`: **89 passed**.
+- `flutter analyze --no-fatal-infos lib/screens/native_inference_screen.dart` completed with 14 info-level lints and no reported errors/fatal infos.
+- `dart format --set-exit-if-changed lib/screens/native_inference_screen.dart` reformatted one file; a clean rerun and commit status of that local formatting diff remain unverified.
+- This is focused service-test/analyzer evidence only; it does not establish full Desktop regression or end-to-end UMRMP Runtime lifecycle acceptance.
+
+## 2026-11-22 — Batch 06 Debug acceptance validated-config snapshot binding (SOURCE + REGRESSION + LOCAL VALIDATION PASS)
+
+- Removed a config-path reopen after validation in the Debug acceptance harness. The exact bytes parsed and checked for the isolated Development Trust Domain are now reused by the current-process provider and the fresh Backend child process.
+- Added a regression asserting that fresh-process recovery receives the same validated config snapshot.
+- Source/test commits: `0a818003c260dd5e22c1ca5f56037bd860d72716`, `394666a27a201e426e0da9c5086ef78c01aaca2e`.
+- Developer-reported macOS validation from `backend/`: **35 passed in 0.76s**; targeted compileall completed without reported errors; Ruff **All checks passed!**; `git diff --check` clean.
+- Operational trust/replay provisioning and real Runtime lifecycle acceptance remain unverified. Batch 06 remains OPEN.
+
+## 2026-11-22 — Batch 06 Debug acceptance CLI import bootstrap (SOURCE + REGRESSION COMMITTED; TARGETED LOCAL VALIDATION PASS)
+
+- Fixed direct execution of `backend/scripts/runtime_batch06_debug_acceptance.py`: the script now explicitly adds the canonical `backend/` directory to `sys.path` before importing `agent.*`, so its documented path-based CLI invocation does not depend on the launcher's incidental import path.
+- Added a regression that launches the script by absolute path from an unrelated working directory and verifies `--help` exits successfully, exercising imports in the same execution mode used by the documented commands.
+- Source commit: `f0d6f317b3abd91fcc137e4b8fa461b087e95448`; regression commit: `594b52989628c7f762761267f872077d73d99fae`.
+- Developer-reported pre-fix focused suite: 34 passed; compileall, Ruff and `git diff --check` passed. Both real CLI operations failed before execution with `ModuleNotFoundError: No module named 'agent'`. Post-fix developer-local validation passed: 35 targeted tests; compileall, Ruff and `git diff --check` also passed. This validates the code/test slice only, not the real Development trust/replay/artifact lifecycle. Operational acceptance remains pending and Batch 06 remains OPEN.
+
+## 2026-11-22 — UMRMP Batch 06 Debug acceptance harness (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `backend/scripts/runtime_batch06_debug_acceptance.py` as a separate Debug-only harness; Release preflight and Release acceptance scripts remain unchanged.
+- The harness accepts only an external public-key trust configuration with a `myagent-debug-` trust-domain prefix, explicitly provisions a non-overwriting sequence-zero replay checkpoint, composes the existing Runtime Provider / Activation Controller / signed probe-policy path, verifies exact active-identity rollback, and validates recovery through a fresh Python process running the actual FastAPI Backend lifespan; the fresh Backend's recovered active identity must equal the exact identity restored by rollback. The Release-only bundled-config preflight now explicitly rejects `myagent-debug-*` trust domains, preventing the Debug trust configuration from being accepted as a Release trust configuration through that gate.
+- Added focused tests for trust-domain isolation, repository-external configuration, explicit/non-overwriting replay provisioning, exact rollback and fresh Backend lifespan invocation.
+- Source commits: `a4151f3c16408f75341d30dff1ca370e43b7bfa0`, `e04dc6c997c47eecc466077c17897084e1d69d84`, `771fd2839a5f821863b6c01ff019d87559bb7292`, `6d69e58ff195e9f4f6630e4ced3187d12d61e924`, `758399f8c1b479a34bebb659540edfbd27d61c5d`, `7e86eaa16f4ebdbb04832d0643badf50a6d7434d`; test commits: `b287fbc9d8f8b488af6013f0d8c8e39003e420a2`, `c667b495004f8195cd7e76abd4178248aee30f66`, `3df979325dea0756373a215f08c68cf8569920ae`, `c2c7fb9fb588bb0dc700ef7e3b2d3b4817c13c29`, `2c2f94b62df38312bda6a1a7e37a14bc43e66a3d`, `4065bcca41571a236a1b2e9d0aecb0642df61ffe`.
+- Local pytest, compileall, Ruff and diff validation have **not yet been run**. Real signed Development manifest/artifacts/probe policies and installed Runtime lifecycle acceptance are also pending. Do not infer a PASS from source commits or mocked unit tests.
+- Batch 06 remains OPEN. Usage and exact local commands: `docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md`.
+
+---
+
+## 2026-11-22 — ADR-106: Batch 06 Debug acceptance separated from Production security readiness
+
+- Chose the existing developer Debug Backend as the Batch 06 acceptance target; no Desktop Release build, signed app bundle or notarization is required for this Debug lifecycle acceptance.
+- Preserved all six UMRMP Batch 06 outputs and their existing architectural boundaries. Closure still requires real signed Development Runtime artifacts/probe policies, explicit Development replay checkpoint provisioning, actual Health/Capability probes, activation, exact rollback and fresh-process recovery.
+- Debug is not a security bypass: signature, freshness/replay, candidate/dependency binding, hash, path, signed probe policy and bounded process-supervision checks remain mandatory. Development trust is isolated from Production trust.
+- ADR-104 remains a separate Production release/security blocker: macOS hard per-process memory isolation is unsupported and is not claimed. Windows-native validation remains deferred under ADR-105.
+- ADR-066 bundled-engine inference is separate from UMRMP Batch 06; Text/Image/Video model integration and E2E acceptance remain Batch 08.
+- This commit records an architecture/scope decision only. No implementation, Debug acceptance, Production readiness or Batch 06 closure is claimed. See ADR-106 and docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md.
+
+---
+## 2026-11-22 — Batch 06 closure-scope decision
+
+- Windows-native Job Object acceptance is now tracked as a separate platform-specific follow-up; it is not a blocker for closing the macOS-scoped Batch 06 acceptance. No Windows-native PASS is claimed from macOS-skipped tests.
+- Batch 06 remains OPEN for non-Windows release acceptance: reviewed production trust/configuration and signed Runtime/probe artifacts, sequence-zero replay provisioning, actual signed macOS app-bundle preflight, packaged Runtime activation/health/rollback and fresh-process recovery, and real bundled-engine inference.
+- The release-signing contract currently identifies production trust roots, approved endpoints, immutable Runtime builds and target-specific archives as not yet supplied. The harness code and focused unit tests do not constitute those release operations.
+- Scope and outstanding gates: `docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md`.
+
+---
+## 2026-11-22 — Batch 06 packaged entrypoint / preflight / acceptance compileall re-validation (LOCAL PASS — macOS; DEVELOPER-REPORTED)
+
+- After the three Ruff-driven corrections recorded immediately below, the developer reran the targeted compile check from `backend/`:
+  ```sh
+  .venv/bin/python -m compileall -q packaged_entrypoint.py scripts/runtime_batch06_preflight.py scripts/runtime_batch06_acceptance.py agent/inference/runtime_probe_windows.py tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py
+  ```
+- The command completed and returned to the shell prompt with no output or reported error. Record as **compileall PASS** for the nine listed source/test paths on the developer's macOS environment.
+- Combined focused evidence remains: **31 passed, 5 skipped, 4 subtests passed** across the two pytest runs; targeted Ruff PASS; `git diff --check` completed without reported errors; this post-correction compileall PASS.
+- This does not convert the five skipped tests into Windows-native evidence and does not establish production trust/replay/probe provisioning, packaged restart/recovery, actual Runtime artifacts or real inference. **Batch 06 remains OPEN.**
+
+---
+
+## 2026-11-22 — Batch 06 packaged entrypoint / preflight / acceptance focused validation (LOCAL PASS — macOS; DEVELOPER-REPORTED)
+
+- Corrected the Ruff import-order issue in `backend/scripts/runtime_batch06_acceptance.py`, replaced explicit stdout/stderr PIPE capture with `capture_output=True` in the codesign preflight subprocess call while retaining `stdin=DEVNULL`, timeout and error handling, and removed an unused local binding in the acceptance regression.
+- Code commits on `main`: `f4991e082f2daf74155640a2f096cae7c09638ae`, `387ec12603aeecdcc9cfbd9ea861a4a809600634`, `860af8592c6e798ca1a5a8b3030d8a89777377c3`.
+- Developer-reported local commands from `backend/`:
+  - `.venv/bin/pytest -q tests/test_packaged_entrypoint.py tests/test_runtime_batch06_preflight.py tests/test_runtime_batch06_acceptance.py` — **17 passed in 0.17s**.
+  - `.venv/bin/pytest -q tests/test_runtime_probe_runner.py tests/test_runtime_probe_windows.py` — **14 passed, 5 skipped, 4 subtests passed in 2.14s**.
+  - Targeted `.venv/bin/ruff check ...` over the nine affected source/test paths — **All checks passed!**
+  - `git diff --check` — completed with no reported errors.
+- Aggregate evidence: **31 passed, 5 skipped, 4 subtests passed** across the two pytest commands; Ruff and diff checks passed. The five skipped tests are not Windows-native acceptance evidence.
+- This is focused local validation only. It does not establish Windows-native Job Object behavior, production trust/replay/probe provisioning, packaged restart/recovery, actual Runtime artifacts or real inference. **Batch 06 remains OPEN.**
+- `compileall` was not rerun after these three Ruff corrections; do not infer a post-correction compileall result from the earlier run.
+
+---
+
+## 2026-11-22 — Batch 06 release startup composition integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Gap addressed:** Runtime activation composition previously depended on an external release launcher calling configure_release_runtime_activation() before Backend lifespan. The ordinary lifespan path did not compose a controller, so startup recovery remained not_configured even when release-owned trust/replay inputs were present.
+
+**Implementation:** RuntimeConsentCandidateProvider.activation_target() now resolves the exact local host target using the same SystemProfiler/Metal capability logic as signed catalog resolution. It first requires the validated app-state storage, release acquisition configuration and an already-existing replay checkpoint; it does not fetch a manifest, create trust/replay state or provision directories. Backend lifespan now attempts release composition before setting the lifecycle-started guard, then runs the existing fail-closed startup recovery before serving requests. Missing/invalid release inputs leave the controller unset, mark activation recovery failed and keep lifecycle APIs unavailable without preventing unrelated Backend startup. A controller injected by a release launcher remains supported.
+
+**Source/test commits on main:** bc960d11834b94e1df109ee4bf0bdc649a28cae9; 549952ed007fee15ede0deefe4620bb91f3bd5bb; ccc0ddc0a8972822a90637cd78b4c436b7c44cb0; 53186e71acf0d1507fd2d8b0bf09e3e359318b69; 5a5835a15e8d37912a156311f6084fdb997d5eb1; 13e411fb7575d892118d91ac74a315f86ce63f8d; 2fc20b0a66b7de4f6ff29b00490e277e3a9894f0.
+
+**Required developer-local validation from backend/:**
+- .venv/bin/pytest -q tests/test_runtime_activation*.py tests/test_runtime_probe_callbacks.py tests/test_runtime_consent_provider.py tests/test_main_lifespan.py
+- .venv/bin/python -m compileall -q main.py agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_composition.py agent/inference/runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py
+- .venv/bin/ruff check main.py agent/inference/runtime_consent_provider.py agent/inference/runtime_activation_composition.py agent/inference/runtime_activation_startup.py tests/test_runtime_activation_composition.py tests/test_main_lifespan.py
+
+**Status:** SOURCE COMMITTED; local pytest/compileall/Ruff validation pending. No signed release configuration, trust anchor, replay checkpoint, actual Runtime artifact, Windows host or packaged inference result is fabricated or claimed. Batch 06 remains OPEN pending those external acceptance gates.
+
+---
+
+## 2026-11-22 — Batch 06 Runtime Probe timeout normalization
+
+- Hardened direct `RuntimeProbeRunner.run()` timeout validation: non-finite values and float-conversion failures (including oversized integers) now raise the stable `RuntimeProbeExecutionError` instead of leaking conversion exceptions; the normalized finite timeout is used throughout execution.
+- Source: `a115ed678554d5f4db9c0b8931b23c2ac07152d6`; regression: `a018774f9f0519ad1c7ebc1e78f807a282201a13`; fixture correction: `e30227d81d4df6fd299c9cd66b068f3a8ed15ae0`.
+- Developer-reported focused macOS validation: 14 passed, 5 skipped, 4 subtests passed; targeted compileall and Ruff passed. Windows-native and full Batch 06 acceptance remain open. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-22 — Batch 06 signed Probe argument policy validation
+
+- Developer-reported callback suite: **18 passed, 11 subtests passed in 3.36s**; targeted compileall completed without reported errors.
+- Ruff initially found one `I001` import-formatting issue in the test module. Fixed in `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`; Ruff rerun remains pending.
+- Batch 06 remains OPEN.
+
+---
+
+## 2026-11-22 — Batch 06 validate signed probe arguments at policy boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- `RuntimeProbePolicy` now independently rejects malformed or oversized health/capability argument vectors at construction: count, per-argument and aggregate UTF-8 limits, NUL and invalid UTF-8.
+- The bounded process runner continues to validate the same inputs again before process creation.
+- Source commits: `5f0e38150e28f34bd0f208f80eff468a0837af46`, `07f9b6179468d1ab364ae37a589203000b888d33`; tests: `702856bae6872bc4aaa80fe91360027a1e539a03`, `7a2386b0822ef7f4e3609f891070927ccbe7bf5a`, `42515a00cb8118d0528302b86b80ecb22dc184f8`.
+- Local pytest, compileall and Ruff validation are pending. The prior callback-suite PASS predates these commits and does not validate them.
+
+---
+
+## 2026-11-22 — Batch 06 Runtime Probe callback regression re-validation
+
+- Developer-reported focused macOS run from `backend/`: callback suite **17 passed, 6 subtests passed in 2.64s**; targeted compileall completed without reported errors; targeted Ruff returned **All checks passed!**.
+- This supersedes the prior 14-test callback-suite result for the current checked-out source state. It does not establish Windows-native, release trust/probe provisioning, packaged Runtime, or real-inference acceptance. Batch 06 remains OPEN.
+
+---
+
+## 2026-11-22 — Batch 06 Runtime Probe nested package-path symlink rejection
+
+- Closed a path-validation gap for nested RuntimeRecord.package_directory values: callback resolution now checks each component from the canonical Runtime Root across both the package-directory and entrypoint portions, not just the final package-root component and entrypoint descendants.
+- Added a regression for a symlinked parent directory that redirects a nested package path while the final package directory itself is not a symlink.
+- Source: 006a2f42fbb403e43408824feb829b795eb42551; regression: 0457e632ee53a258b14cc15838ad353b6f543761.
+- Developer-reported focused macOS validation: 14 passed, 2 subtests passed; targeted compileall and Ruff passed. Concurrent path-replacement races and Windows-native, signed release-policy, packaged Runtime and real-inference gates remain open.
+
+---
+
+## 2026-11-22 — Batch 06 reject symlinked intermediate Runtime path components (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Runtime Activation path resolution and the independent probe-callback resolver now inspect every component between the managed Runtime Root and the entrypoint. Any symlinked package directory or intermediate entrypoint directory is rejected, even when its resolved destination remains inside the Runtime Root. This closes the gap where checking only the final file and final resolved containment could accept an internal directory symlink.
+
+**Source commits:** Activation `e18aff2a1035bdc84905c8734e5bed7581e86cea`; probe callbacks `2c7256fa966f3af14e50e6a32c4b74f1f8790262`.
+**Regression commits:** Activation `c848e683f0160e451ba9551598eeee743ce33b87`; probe callbacks `f705aabd66c9de7278005dd0d2e6b340bd2c5865`.
+
+**Required developer-local validation from `backend/`:**
+- `.venv/bin/pytest -q tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py`
+- `.venv/bin/python -m compileall -q agent/inference/runtime_activation.py agent/inference/runtime_probe_callbacks.py tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py`
+- `.venv/bin/ruff check agent/inference/runtime_activation.py agent/inference/runtime_probe_callbacks.py tests/test_runtime_activation.py tests/test_runtime_probe_callbacks.py`
+
+**Developer-reported focused macOS validation: PASS** — 37 pytest tests and 2 subtests passed in 3.04s; targeted `compileall` completed without reported errors; targeted Ruff returned `All checks passed!`. Exact commands and evidence boundary are recorded in `docs/history/VALIDATION_LOG.md`. Concurrent path-replacement races, general external-writer protection, signed release bootstrap, Windows-native acceptance, packaged Runtime acceptance and real inference remain outside this validation. Batch 06 remains OPEN.
+
+---
+
+## 2026-11-22 — Batch 06 POSIX Runtime Probe descendant cleanup
+
+- POSIX probe supervision now terminates the complete process group immediately after the primary probe exits, rather than waiting for EOF from pipes that a descendant may keep open. This preserves the primary exit code and prevents a successful probe from being misclassified as a timeout.
+- Added a regression where a descendant ignores SIGTERM and retains stdout/stderr handles.
+- Source: `ec4f61d64e76df7577bba3df64711f06b01109e1`; test: `7280ef1418a60d8f41ca56380016c670c60af37f`. Developer-reported macOS validation: 13 passed, 5 skipped; targeted compileall and Ruff passed. Windows-native tests remain unvalidated on a Windows host.
+- Updated the Runtime Probe contract/checklist to reflect the existing Windows Job Object process-tree supervisor and its still-pending native acceptance. No aggregate process-tree quota or OS sandbox is claimed.
+
+---
+
+## 2026-11-22 — Batch 06 Registry/Activation regression correction (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
+
+**Developer-reported rerun from `backend/` against main commit `fe0adbfbde0a332de45b2ba957f46013136c2306`:**
+- `.venv/bin/pytest -q tests/test_runtime_registry.py tests/test_runtime_activation.py` — **PASS**, 45 passed, 11 subtests passed in 0.35s.
+- `.venv/bin/python -m compileall -q agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation.py` — **PASS**, completed without reported errors.
+- `.venv/bin/ruff check agent/inference/runtime_registry.py agent/inference/runtime_activation.py tests/test_runtime_registry.py tests/test_runtime_activation.py` — **PASS**, `All checks passed!`.
+
+This confirms the corrected fsync-count regression expectation and the combined Registry/Activation test scope on the developer's macOS environment. It does not validate the complete Backend suite, Windows-native behavior, real Runtime binaries, production Release Bootstrap, packaged lifecycle, or model inference. **Batch 06 remains OPEN.**
+
+---
+
+## 2026-11-22 — Correct activation rollback fsync regression expectation
+
+- Updated the pointer-directory fsync failure regression to expect three runtime-directory fsync attempts. Registry reconciliation is idempotent when the previous activation is already synchronized, so it correctly avoids a fourth registry write/fsync.
+- No production code changed. Combined Registry/Activation pytest must be rerun; see docs/history/VALIDATION_LOG.md.
+
+## 2026-11-22 — Fix malformed Registry synchronization regression fixture
+
+- Replaced accidentally committed literal newline escapes in the Registry dependency-closure test with actual Python source newlines.
+- No production code changed. Combined Registry/Activation pytest, compileall and Ruff validation are pending developer rerun; see docs/history/VALIDATION_LOG.md.
+
+## 2026-11-22 — Batch 06: atomic activation-closure Registry synchronization (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added `ManagedRuntimeRegistry.synchronize_active` to validate exact installed records and publish all affected active flags with one atomic inventory replacement.
+- Activation and recovery now use this batch operation rather than per-record Registry writes. Added focused Registry and activation integration regressions.
+- Local pytest, compileall and Ruff validation are pending; exact commands and source commit series are in `docs/history/VALIDATION_LOG.md`.
+- This does not combine active-pointer and Registry files into one atomic transaction or close Batch 06.
+
+## 2026-11-22 — Validate activation process-crash recovery regressions
+
+- Developer-reported local macOS validation for `backend/tests/test_runtime_activation.py`: **22 passed in 0.30s**.
+- Targeted `compileall` completed successfully; targeted Ruff returned **`All checks passed!`**.
+- This confirms only the focused activation test module and its compile/lint checks. Packaged production acceptance and the remaining Batch 06 gates are still open. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-22 — Batch 06 activation recovery across process restart
+
+- Added real child-process crash regressions before active-pointer commit (after backup publication) and after active-pointer commit (before Registry synchronization).
+- The restarted parent constructs a fresh activation manager, runs recovery and verifies that the previous or newly committed activation is retained as appropriate and Registry active flags converge.
+- Production behavior is unchanged. Focused local pytest, compileall and Ruff validation are pending; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-22 — Batch 06: POSIX package-tree durability focused validation passed
+
+- Developer-reported macOS validation: **62 tests + 11 subtests passed in 0.52s** across Runtime Manifest v2 Installer, Runtime Registry and Runtime Activation.
+- Targeted `compileall` completed without reported errors, targeted Ruff returned `All checks passed!`, and `git diff --check` was clean.
+- This supersedes the earlier 59-test report for the same combined scope and includes the package-tree durability regressions. The assistant did not execute the local commands.
+- Windows-native behavior, general filesystem power-loss guarantees, production release inputs and packaged Batch 06 acceptance remain open. Exact evidence: `docs/history/VALIDATION_LOG.md`; decision: ADR-103.
+
+---
+## 2026-11-22 — Batch 06: durable POSIX runtime package publication (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
+
+- The installer now fsyncs every regular extracted package file and each directory bottom-up before publication on POSIX, rejecting unexpected symlinks, special files and multiply-linked files during the durability walk.
+- After staging-to-final rename, it fsyncs the staging parent and managed runtime root before publishing registry records.
+- If either post-rename directory fsync fails, it raises `runtime_package_publication_sync_failed` and preserves the final directory plus ownership marker for bounded reconciliation on the next explicit install.
+- Windows behavior is unchanged; no Windows package-tree durability claim is made.
+- Source: `7d559b985166fe12a65114da5237715f16f7019c`; regression tests: `461a7bf8a6f823c9049fc91ee4bd6a9f3297177d`. Local validation pending; exact commands: `docs/history/VALIDATION_LOG.md`. See ADR-103.
+
+---
+
+## 2026-11-22 — Batch 06: harden durable runtime registry publication (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
+
+- Added POSIX application-state directory fsync after atomic managed-runtime registry replacement.
+- If that fsync fails after replacement, the registry verifies the visible payload and attempts to restore the exact previous registry bytes (or remove a newly created file), followed by another directory fsync.
+- If recovery is ambiguous, the installer preserves newly published package directories and ownership markers for the next explicit bounded reconciliation instead of deleting potentially referenced package data.
+- Added registry and installer regressions for successful restoration, failed restoration, and preservation/reconciliation of owned package directories.
+- Source commits: `f2b82cf5a144b505cc2ee42e14de586a1a50f6ad`, `a4886e40875a0e5bf81d4880542e33caa28c9d74`; tests: `919a71760242460eaadb9f94d53fb36560fc82cd`, `a9369f33c17711d78a31d063e9583168a95d6c66`; import-order correction: `3837673333c791f8c934366dd93dfbfdf859b323`; exception-classification correction: `ab29cc14791c073617476d9deff8ee6ff9a9652b`.
+- Earlier developer-reported focused local macOS validation: **59 pytest tests + 11 subtests passed in 0.49s**. This is superseded by the newer 62-test combined installer/registry/activation run recorded at the top of `docs/history/VALIDATION_LOG.md`; targeted compileall, Ruff and `git diff --check` also passed in that newer run.
+- This is focused POSIX registry/installer/activation validation only. It does not establish package-tree power-loss durability, arbitrary external-writer safety, Windows directory durability or full Batch 06 completion. See ADR-102.
+
+---
+
+## 2026-11-22 — Darwin Runtime Probe resource-limit correction validated
+
+- Developer-reported macOS focused validation passed for `tests/test_runtime_probe_runner.py` and `tests/test_runtime_probe_windows.py`: **12 passed, 5 skipped in 2.56s**.
+- Targeted `compileall` completed without reported errors; targeted Ruff returned **`All checks passed!`**.
+- The corrected bootstrap applies CPU-time limits on Darwin and does not attempt the unsupported RLIMIT_AS operation. Non-Darwin POSIX address-space enforcement remains. Windows-native Job Object integration is among the skipped/unexecuted coverage and still requires a Windows host.
+- macOS hard per-process memory isolation remains unsupported in this slice. This focused PASS does not establish packaged acceptance or complete UMRMP Batch 06. Exact commands/evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-22 — Correct Darwin Runtime Probe resource-limit handling (FOCUSED LOCAL VALIDATION PASS — macOS; WINDOWS-NATIVE ACCEPTANCE PENDING)
+
+- Developer-reported focused run exposed five pytest failures because macOS rejects the attempted RLIMIT_AS update in the bootstrap; the failed bootstrap prevented probes from reaching their entrypoints, cascading into exit-code, timeout and output-cap failures.
+- Updated the POSIX bootstrap to apply the CPU limit on Darwin but apply RLIMIT_AS only on non-Darwin POSIX platforms. Lower inherited soft/hard limits are preserved.
+- Updated the POSIX regression to assert CPU inheritance on all POSIX systems and address-space inheritance only where that mechanism is supported. Removed the Ruff-reported redundant local import.
+- This correction does **not** provide a hard per-process memory cap on macOS. Darwin memory isolation remains open; Windows Job Object memory enforcement is unchanged.
+- Source commit: 46fa1a2c3b0655af06de68779993eafcd4b6b2f0; regression commits: 42a1f2e6afd03d3bc28a4df2474938a86472a877 and ea1c7b25b8129a122d36a3f964abbb228e36919d (consolidated import cleanup).
+- Corrected developer-reported macOS validation passed: **12 tests passed, 5 skipped**, targeted compileall completed without reported errors and Ruff returned `All checks passed!`. The skipped Windows-native tests remain unvalidated on a Windows host; Darwin hard per-process memory isolation remains unsupported.
+
+---
+
+## 2026-11-22 — Batch 06 per-process Runtime Probe resource ceilings (FOCUSED LOCAL VALIDATION PASS — macOS; WINDOWS-NATIVE ACCEPTANCE PENDING)
+
+- Added a trusted POSIX bootstrap that applies RLIMIT_CPU and RLIMIT_AS before execve of the validated runtime entrypoint. The bootstrap respects lower inherited hard limits and does not use preexec_fn.
+- Added Windows Job Object per-process CPU-time and committed-memory limits before resuming the suspended child.
+- The code-owned ceilings are at most 30 CPU seconds (bounded by the signed probe timeout) and 512 MiB per process. POSIX virtual address-space and Windows committed-memory accounting are distinct platform metrics.
+- Added regressions for POSIX inherited limits, Windows Job Object limit configuration and Windows dispatch. No manifest schema, release policy input, activation semantics or ADR-066 boundary changed.
+- Source commits: 9d785302b4de59f1205eda513ac700a7f2dd2ac4, 47a897effedd4b8f2f3b70f1072181b775e54710, 2f8b0ff86e6734a63ec6ca9a3b6dc15b63b80f9b, 8ba81aa771edaeb5a1c903d43ec202650e7cc76b; test commits: 41b09a355c0de783ff8eb0025a3433555722594c, 6b509995187612f5cf44c4ffe22fd8e672af731d, 9cc7f072dbfa229f3f80510b2b7b4eca7a7b15c4, 941daaa8485f74ffcd9b7da1d5326f0baf6d8284, e5908ca46f87b0635ad83a8e6f3a96d8cb8c2f2d.
+- Developer-reported corrected macOS validation passed: **12 tests passed, 5 skipped**, targeted compileall completed without reported errors, and Ruff returned `All checks passed!`. The skipped Windows-native tests remain unvalidated on a Windows host. This does not claim an OS sandbox, aggregate process-tree quotas, packaged runtime acceptance or completion of Batch 06.
+
+---
+
+## 2026-11-22 — Batch 06: enforce signed probe-policy freshness (FOCUSED LOCAL VALIDATION PASS)
+
+- Removed the unbounded-lifetime policy-object cache from TrustedRuntimeProbePolicyResolver; each health/capability resolution now consults the trusted provider.
+- The provider remains the sole owner of the bounded verified-manifest cache and enforces expiry plus installed-record sequence/digest matching. Provider failure or missing policy remains fail-closed.
+- Added regressions for repeated lookup, provider rejection after an earlier successful lookup, and re-evaluation of missing policy. No manifest schema or candidate identity changed.
+- Source commit: 876087e30380ca6931ba956e1fb234b034d4bfa4; tests: 5f2ac10da99aa6577924ecbb24a2beb7fa24ea3e. Developer-reported local validation: **31 passed, 2 subtests passed in 2.73s**, targeted compileall clean, Ruff **`All checks passed!`**; see docs/history/VALIDATION_LOG.md.
+
+---
+
+## 2026-11-21 — Batch 06: recover ambiguous active-pointer commit failures (FOCUSED LOCAL VALIDATION PASS)
+
+- Activation restores the pre-activation pointer and reconciles registry flags when pointer publication reports an error after a possible atomic replace; failed recovery clears active flags best-effort and reports `runtime_activation_commit_recovery_failed`.
+- Final developer-local rerun against source commit `0ee94f2b152a935e28776f727cbe1bab5044a1d4`: focused pytest **46 passed, 4 subtests passed in 0.67s**; targeted compileall completed without reported errors; targeted Ruff **`All checks passed!`**. Exact commands and evidence: `docs/history/VALIDATION_LOG.md`.
+- This is a focused macOS automated-validation PASS only. It does not claim general power-loss durability, external-writer safety, Windows-native acceptance, packaged production acceptance or completion of Batch 06.
+
+---
+## 2026-11-21 — Batch 06: persist active-pointer deactivation (FOCUSED LOCAL VALIDATION PASS)
+
+- Centralized POSIX runtime-directory fsync for atomic pointer writes and now also fsyncs the directory after removing an existing active pointer during deactivation/recovery.
+- A directory-fsync failure is surfaced as `runtime_activation_state_write_failed`; recovery reconciles registry flags to inactive and fails closed rather than reporting successful deactivation.
+- Added POSIX regressions for the successful fsync path and fsync failure handling. Developer-reported local validation: **45 pytest tests + 4 subtests passed in 0.81s**; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`. Exact commands: `docs/history/VALIDATION_LOG.md`.
+- This closes the missing directory-entry durability step for pointer removal only. It does not claim general power-loss durability, Windows-native acceptance or completion of Batch 06.
+
+---
+## 2026-11-21 — Batch 06: preclaim runtime staging ownership before directory creation (FOCUSED LOCAL VALIDATION PASS)
+
+- Changed staging creation to allocate a cryptographically unique name, create and fsync its exact adjacent ownership sidecar, and only then create the private staging directory.
+- Explicit-install recovery now removes valid marker-only claims left by a crash before mkdir as well as marked abandoned directories; unknown/unmarked entries and symlinks remain preserved.
+- Added crash-window, handled-mkdir-failure, oversized-marker-preservation and recovery-capacity regressions; recovery enumeration is capped at 8,192 direct children and marker size is checked before reading. Developer-reported focused validation passed: **96 pytest tests + 15 subtests**, targeted compileall and Ruff; see `docs/history/VALIDATION_LOG.md`.
+- This closes only the previous staging ownership-claim process-crash interval. Power-loss durability, external writers, final-directory/registry reconciliation boundaries, managed inference routing and packaged production acceptance remain separate.
+
+## 2026-11-21 — Batch 06: installer publication reconciliation validation (FOCUSED PASS)
+
+- Final test-only Ruff correction for two nested context-manager pairs: `e0364bebad5917fddfccadc8ce0011773cda5eb4`.
+- User-reported focused validation: **92 pytest tests + 15 subtests passed in 1.90s**, targeted compileall completed without errors, and Ruff returned `All checks passed!`.
+- This validates the focused installer/registry/activation regression scope only. Batch 06 and packaged production acceptance remain incomplete; unresolved crash and durability boundaries remain documented in `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-21 — Batch 06: reconcile interrupted runtime package publication (FOCUSED LOCAL VALIDATION PASS)
+
+- Added a private package-local ownership marker before each new staging directory is renamed to its immutable final directory.
+- On the next explicit install, under the installer lock followed by the shared runtime transaction lock, exact registry matches preserve committed packages and clear stale markers; owned directories with no registry identity/path reference are removed. Conflicting references fail closed; unknown or malformed markers and unrelated entries are preserved.
+- Marker cleanup after registry publication is recoverable if the process exits before cleanup.
+- Added crash-window regressions for interruption after directory rename but before registry publication, interruption after registry publication, activation after commit, and unknown-marker preservation.
+- Source commits: c10198d48c301e5859dea2c8f433179b6d98318d, 58726743426e232716521397b3b66feeee13b41f, c49039b4cbebdccadd2bd7282ab89906d68dd02c, 0ad5660cb25e1f4f7739472e12687c62b830352b, 0d81dcc2f286ab1bf1cfb5567560e8cf18ae1bd6, 31c1ae4890c8b10a26a26078e58cb37c1b0da66d; tests: 5a6304525a98508e4ffd3264cddc7878c6fc8de4, f50acf9fa2b38149598142df7c6c0f76d6f7a767, 2915cbdafe9febb12726231fd1b9236e032d117c, 9b6374ff2c2304f5a1a68a7e9e0a3744806ecab7. Developer-reported focused validation for the related installer/registry/activation suite passed: 92 pytest tests + 15 subtests, targeted compileall and Ruff; see docs/history/VALIDATION_LOG.md.
+- The staging-directory/sidecar creation window, power-loss durability, external writers, managed inference routing and packaged acceptance remain outside this slice.
+
+---
+
+## 2026-11-21 — Batch 06: ownership-marked abandoned runtime staging recovery (FOCUSED LOCAL VALIDATION PASS)
+
+- Runtime installer now marks each newly created extraction staging directory with a private adjacent ownership sidecar.
+- On the next explicit install, while holding the installer lifecycle lock, only staging directories with the exact MYAGENT marker are recovered and removed. Unmarked directories, malformed/unknown markers, symlinks and unrelated entries are preserved.
+- Normal success/failure cleanup removes the staging directory and its ownership marker.
+- Added regressions for removal of abandoned marked staging and preservation of unmarked/unknown entries.
+- Post-correction developer-reported local validation passed: 87 pytest tests + 15 subtests; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`. Exact commands and evidence: docs/history/VALIDATION_LOG.md.
+- At the time of this earlier slice, it did not recover the marker-creation crash window or a crash after immutable final-directory rename but before registry publication. The marker-creation gap is superseded by the later preclaimed-staging entry above. It does not enable startup cleanup, production trust/replay, activation or inference routing.
+
+---
+## 2026-11-21 — Batch 06 runtime lifecycle recovery prerequisite
+
+- Runtime activation status, activate and rollback API operations now require a configured controller and a successful startup recovery result (`active`, `rolled_back` or `deactivated`).
+- Missing, unconfigured, not-run, failed or unknown recovery state fails closed with HTTP 503; controller injection alone no longer permits lifecycle API access.
+- Backend app state now initializes recovery status explicitly as `not_configured`.
+- Added API regressions covering all three lifecycle endpoints and nonterminal/missing recovery states.
+- Rollback and rollback-availability now reject boolean backup schema versions; added recovery, rollback and controller-status regressions.
+- Developer-reported focused local validation passed: 49 pytest tests + 7 subtests, targeted compileall clean and Ruff `All checks passed!`. This does not establish full Batch 06 or packaged production acceptance. See `docs/history/VALIDATION_LOG.md`.
+- Source commits: API gate `df185f78bb75cd883e89fe2b51b7b0abde926ba6`, Backend initialization `f15af7e36cfd212cd7f5e638279adca89d26df7f`, API tests `2ffbf99fa673679d87480f0f15cf2f70af068678` and `376b0c4c6be0ac0d25351f5f72a89c1684879260`, terminal-state validation `421707ba85465a22ba7aba5ba06d65f7898d693f`.
+
+---
+
+## 2026-11-21 — Batch 06: managed runtime startup recovery gate (FOCUSED LOCAL VALIDATION PASS)
+
+- Extracted lifespan recovery orchestration into `runtime_activation_startup.py`; synchronous recovery runs off the event loop.
+- Recovery accepts only `active`, `rolled_back` or `deactivated`. Missing method, exception and unexpected return values mark recovery failed and preserve the existing API 503 fail-closed gate.
+- Normal startup without explicit release composition records `not_configured`; this does not imply runtime readiness.
+- Added startup lifecycle tests and an API regression for invalid recovery results.
+- Source commits: `e522c1541489e50df2fcba04b77cb47eea17f239`, `ca1e8152e2c2cc21b65366d171e4351feb5345c5`, `534c47fde577d5186cf1ca4e1b410ff23f90cbac`, `246685c807de12e63dbfb78370e19fea6f50ba4b`, `f3c63ab35abdca515cf93b478c423542b55610a7`.
+- Developer-reported broader lifecycle-recovery validation passed: 49 pytest tests + 7 subtests, targeted compileall clean and Ruff `All checks passed!`; see `docs/history/VALIDATION_LOG.md`. This is a focused slice only.
+
+---
+
+## 2026-11-21 — Batch 06: fail-closed runtime recovery snapshot handling (VALIDATION PENDING)
+
+- Hardened recovery so only a schema-v1, structurally valid, installed and healthy previous activation can be restored.
+- Corrupt/unsupported backup snapshots and unhealthy previous packages now fall back to deactivation rather than aborting before registry reconciliation.
+- If pointer repair/removal fails (including symlink rejection), registry active flags are cleared before the error is propagated.
+- Added regressions for corrupt backup JSON, unsupported schema, unhealthy previous runtime and symlinked active pointer.
+- Source commits: `5bd5acc6fc9d75e5d34787587124d0b13bc18942`, `11f43d7bf498aa7effd97d5aa55b248ca6934af9`, `5547b5b2cc7d1c5ebe60309381cc0654319cf31a`, `d2d13a6eacf8f49e7f8ec77b51ea7f707dcd32d7`.
+- User-reported focused local validation passed (2026-11-21): 37 pytest tests passed in 0.74s across activation/controller/composition/API; targeted compileall completed without errors; targeted Ruff returned `All checks passed!`. This is not full Batch 06 acceptance; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-21 — Batch 06: exact-artifact runtime probe callbacks (FOCUSED LOCAL VALIDATION PASS)
+
+- Added a release-owned probe policy model bound to the complete installed artifact identity: runtime/version/target, package SHA-256, manifest sequence/digest and candidate fingerprint.
+- Added callbacks that map an executable path to exactly one managed registry record, require a matching release policy, and invoke the bounded POSIX runner with explicit health/capability arguments, timeout and environment.
+- Health evidence requires exit code 0. Capability evidence requires a unique, bounded JSON string array of capability identifiers; malformed/nonzero/missing/drifted policy results fail closed.
+- Added focused tests for policy binding, registry executable resolution, health status, capability JSON validation and nonzero probe failures.
+- No llama.cpp flags or capability mappings are guessed. This is not yet wired into release startup and does not provide Windows process supervision, OS sandboxing, packaged probe policy or inference routing.
+- Source commits: adapter `160dc73942fa3de7207d23297570d01a7f8cb6d9`, typing/import refinement `5682d7bff173c1b4ea4553809aacfd36f78a6666`, tests `a38c32b2288100eee2a65efd3825c626d499a330`, exports `b4e9a4957fc7934fd9f825ed04906ac0e7edea0b`, test import order `092d4d5743367d0e212cb9f3084e0114b6d61006`.
+- Developer-reported local validation for the signed-manifest probe-policy integration: pytest **104 passed, 38 subtests passed in 5.46s**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!** after correction commit `5b3be23a455bd6651cf4bc5b90ebadb98055aed0`. The test fixture timeout was raised to 10 seconds before the successful pytest rerun. This is a focused slice only; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-21 — Batch 06: bounded runtime probe process runner (FOCUSED LOCAL VALIDATION PASS)
+
+- Added a POSIX-only, shell-free runtime probe process runner with package-root executable containment, explicit environment allowlist, bounded arguments, 30-second maximum timeout, 64 KiB per-stream output limits enforced during streaming, and a two-process concurrency ceiling.
+- Timeout/output overflow triggers process-group termination. Nonzero exit status is returned as structured probe evidence; the runner does not invent command arguments or capability mappings.
+- Added focused tests for success, nonzero exit, timeout, output overflow, path/symlink rejection, invalid arguments/environment, timeout policy and capacity exhaustion.
+- Source commits: runner `59ccdd9d82cba92f128348e1c4a23235d5260265`, cleanup hardening `b5314176a19293e222034e0e40578b4297b30036`, environment allowlist `68d71a11457bc9bdb1da24cc390ef5ddfeca59c9`, nonblocking read handling `3d02d4100ddc78b7c8f789e6aa194b0cdf46cbf1`, invalid-Unicode input validation `96f647ad94f753c4ef05a460669dfb657ec83519`; tests `0bf5ac214da676eba70323b034013df4b48dbe6`, import cleanup `b37a0b979b203015cd3d70d12d283cd6794050a6`, invalid-Unicode regressions `be6c9f46da892ee458d6a49f7d8951b35c820ee9`.
+- Developer-reported local validation on 2026-11-21: focused pytest **9 passed in 1.75s**, targeted compileall completed without errors, and targeted Ruff returned **All checks passed!** This validates only the runner slice. NUL-byte validation was corrected in commit `f295a596beaedaab5c5d8ead1ecb805f35544e89`. The runner is not yet wired as a default activation callback and does not establish Windows support, OS sandboxing, CPU/memory quotas, production probe policy, packaged activation or inference routing.
+
+---
+
+## 2026-11-21 — Batch 06: installer and activation publication transaction serialization (FOCUSED LOCAL VALIDATION PASS)
+
+- Final user-reported local validation: **73 pytest tests passed, 11 subtests passed in 1.86s**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!**.
+- Corrected the remaining test-fixture timezone reference and Ruff findings, including the final import spacing in tests/test_runtime_manifest_v2_installer.py.
+- Final test-only correction commit: 46d598eccc07e65c35dce16acd2ed59613e72dca; preceding corrections are recorded in Validation Log.
+- This closes the focused automated validation for installer/activation lock serialization only. Concrete probes, crash recovery for interrupted installation, packaged release acceptance and managed inference routing remain open.
+
+---
+
+## 2026-11-21 — Batch 06: serialize runtime installer and activation publication transactions (FOCUSED LOCAL VALIDATION PASS)
+
+- Added a dedicated cross-process installer lock to serialize use of candidate-bound resumable archive/sidecar paths and staging across cooperating Backend installers.
+- Installer download and extraction use only the install lock; final immutable version-directory publication, registry reconciliation, atomic `register_many`, and failure cleanup also acquire the shared runtime transaction lock used by activation and registry mutation. Activation is not blocked by network download.
+- Added process-level tests for independent lock domains, recursive installer-lock rejection, and installer tests proving download does not hold the activation lock while final registry publication does. Progress callbacks remain outside the short activation transaction lock.
+- The install lock rejects same-thread recursive installation attempts. An initial developer-reported pytest run passed **73 tests / 11 subtests** and compileall completed without errors; Ruff found four test-only findings, corrected in `ef42e7ae55dd2c8c5d0efb166ac2b68b45eb21c6` and `32cbb4c7c0de545b612ef079dfc025f27e39ef3e`. The subsequent pytest rerun exposed a remaining `timezone.utc` reference (8 failures during shared test setup, 65 tests and 11 subtests passed); corrected to `UTC` in `4daabdd8ed60f4004ca2401e523f7b015179d6fe`. Final focused pytest, compileall and Ruff rerun passed; exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`. This does not implement crash recovery for interrupted installation or concrete runtime probes.
+
+---
+## 2026-11-21 — Batch 06 cross-process activation and registry transaction locking (VALIDATION PENDING)
+
+- Added an application-state-root-scoped advisory file lock shared by registry mutations and activation, rollback, recovery and status transactions.
+- The lock serializes cooperating Backend processes and threads, is reentrant within a thread, and rejects symlinked, non-regular or multiply-linked lock files. Read-only registry construction/listing remains non-provisioning.
+- Added a spawned-process exclusion test and registry lock-file lifecycle assertions.
+- Source commits: lock primitive `6931f6c2fafdf833b0d61002d1a061ac3ac6373c`, byte initialization `1a09933f02abf293ddda79a7e88d9ecafa2d352b`, import corrections `b3be69ffc521a1b514ceb1fc4fa1625b8b24f345` and `06bc132d2283f339a26857476d8c62da3d8b880e`, registry `93439eeef42a959e8448d780d5ff14c035175e34` / import ordering `d72f83d37a89b2fae66e6f811f87161de4372daf`, activation manager `7d6b4468c702adeafa4f32104e12183154b0596f`, controller `df8830070a2e83cd3bad349214dc933cb85f870a`, tests `1f3f62659edf203377caf44b399d5a37132a98d8` and `73be612604a73d4bacfd300a1fdde533706f616a`.
+- **Focused local automated validation: PASS (developer-reported).** After corrections `1c8419f638d173637fe49619df7a6eb4bf085bae`, `3f3d94c87eb983637369f0866c26108f39670a10`, and `2dfd1449997c891adbee14dbcc8808a7091eab55`, pytest passed **68 tests / 11 subtests**, targeted compileall completed without errors, and Ruff returned **All checks passed!** This does not implement concrete release-owned probes or change ADR-066 inference routing; full Batch 06 and packaged acceptance remain open.
+
+## 2026-11-21 — UMRMP Batch 06: Bound capability probe evidence (FOCUSED LOCAL VALIDATION PASS)
+
+- Added the v2 manifest maximum of 64 capability identifiers and identifier-grammar validation for probe results and signed required-capability inputs.
+- Malformed, oversized and duplicate required capability evidence fails before active-pointer publication.
+- Source commits: manager `924d2768e997c9eb84c79de333bea302abbc2c2a`, hardening `ff885ca0d7a5cd6d892d55f4d46dad8c81ca5a35`; tests `e76bd8f0a5366958a809429487ef0d95d1653224`, `7d3fd8ef9c3d29dffafdcd452c84c18103c66972`.
+- User-reported focused validation: **60 passed, 11 subtests passed**, compileall completed without errors, Ruff **All checks passed!**
+- This validates capability evidence bounds only; concrete release probes, execution timeout/isolation and packaged inference remain open.
+
+
+
+- Added a 64-item bound and signed-manifest identifier grammar validation for runtime capability probe results and required-capability inputs.
+- Duplicate required capability IDs and malformed/oversized evidence fail before active-pointer publication.
+- Commits: `924d2768e997c9eb84c79de333bea302abbc2c2a`, `ff885ca0d7a5cd6d892d55f4d46dad8c81ca5a35`, `e76bd8f0a5366958a809429487ef0d95d1653224`, `7d3fd8ef9c3d29dffafdcd452c84c18103c66972`.
+- Focused local validation is pending; no concrete platform probe or runtime readiness is claimed.
+
+
+## 2026-11-21 — Batch 06 explicit release activation composition hook (FOCUSED LOCAL VALIDATION PASS)
+
+- Added runtime_activation_composition.py to build the exact closure resolver, manager and controller over one shared ManagedRuntimeRegistry and the consent provider's trust-verified candidate lookup.
+- Added RuntimeConsentCandidateProvider.activation_storage(), which validates release configuration and opens only the existing replay checkpoint without fetching a manifest or creating state.
+- Exposed configure_release_runtime_activation() in main.py for release bootstrap before lifespan startup. It requires explicit host target and release-owned bounded non-shell health/capability callbacks; no defaults or CLI semantics are inferred.
+- The hook refuses late configuration and controller replacement. Ordinary startup remains controller-disabled; startup recovery runs only for an explicitly injected controller. ADR-066 app-bundle inference isolation is unchanged.
+- Added composition tests for no-network construction, shared registry/provider wiring, fail-closed missing release configuration, required probes and lifecycle guards.
+- Source commits: composition 970b0c4361b5d40f970089ac64ec2a97394f33fe; provider accessor d6e0e2e9a14bad30600a2c4770a93164afdd76ff; main hook 9db699b8feada4d62f2cb33713cdae320a513587; lifecycle guard 58de6e38a984490975a8c22820fed17eb7da5b03; tests 7d82e67d9196d04814e42904c154ffb34b4e50d9 and 08e07eaef4d8f314cf0a20b238ecd57924ebd0a6; final lint/import fixes f9ad009f312134c550b27417733d8e1d7216ff79, 5b7fb0e01b8fd816801a9ea8aaa132b17e70c1a7, af3f07c0e0df6ce815ae1cfe0830118183413aee, ea33164572714e9fb5479f6a2c4638c1dceb0da5, 55cc42ea6551f29ae5d0aa298fcbee656a3d3f99.
+- User-reported focused Backend validation: **56 passed, 11 subtests passed in 0.79s**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!** See docs/history/VALIDATION_LOG.md.
+
+## 2026-11-21 — Batch 06 trusted candidate lookup bridge (FOCUSED LOCAL VALIDATION PASS)
+
+- Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` as the exact signed-catalog lookup seam required by `InstalledRuntimeClosureResolver`.
+- Candidate lookup reuses the consent provider's current release configuration, existing replay checkpoint and signed-manifest/catalog verification path; it requires an exact runtime/version and complete review metadata. Missing configuration/checkpoint and unavailable candidates fail closed.
+- Factored current trusted-catalog loading for review and activation lookup. No startup network activity, replay provisioning, runtime activation, executable probing or inference routing was enabled.
+- Added focused tests for exact candidate selection, absent candidates, invalid identity and missing release configuration.
+- Commits: implementation `6ca496acbac1372afe73b11d0a28d58e56709c5f`; Ruff cleanup `448ed0e4916257fb41f39eefa2565a4b3d60bfe2`; test import ordering `9ddfb12819437d163eb7bd237629973d41b549e3`; tests `aeecc99ac672b871b0bc94ed966ea357a1d27140`.
+- User-reported focused Backend validation: 41 tests + 11 subtests passed, targeted compileall completed without errors and targeted Ruff returned `All checks passed!` after correction commit `94b71f6d467f47605714cba8261576949adb6946`. See `docs/history/VALIDATION_LOG.md`.
+
+---
+## 2026-11-21 — Batch 06 routing-boundary regression lint corrections
+
+- Corrected the test import ordering and ensured the managed active-pointer fixture is valid and newline-terminated, so the regression genuinely tests a competing managed executable.
+- Annotated `RuntimeRegistry.SUPPORTED_PLATFORMS` as `ClassVar[set[str]]` to satisfy Ruff RUF012.
+- User-reported post-fix validation: `tests/test_runtime_bootstrap.py` **8 passed**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!** See `docs/history/VALIDATION_LOG.md`.
+- Commits: `163b44c2da68729684b0cc3d0fd254fa73859fda`, `499b6389e5b16c82b3ddf3ea389766da8f19485a`.
+
+---
+## 2026-11-21 — Batch 06: Protect bundled inference routing from managed activation
+
+- Added a regression test proving that a Desktop-launched app with `MYAGENT_APP_BUNDLE_PATH` configured always resolves the llama.cpp executable from the signed app bundle, even when a different explicit executable and a managed `active-runtime.json` are present.
+- This preserves ADR-066's bundle-only macOS execution boundary. Managed activation remains a separate lifecycle state and cannot silently replace the packaged inference engine in the app-bundle launch path.
+- Source commit: `0ee61b8483141d9cf392975e79b3f1b9a41f5d70`. Focused local pytest (8 passed), compileall and Ruff all passed; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-21 — UMRMP Batch 06: Serialize Activation Controller Lifecycle Snapshots (FOCUSED LOCAL VALIDATION PASS)
+
+- Serialized controller status, activation, rollback and recovery operations. Status reads installed inventory, active identity, rollback availability and recovery marker under the same transaction lock used by activation/recovery, preventing mixed snapshots during lifecycle transitions.
+- Added a threaded regression proving status waits while the activation transaction lock is held.
+- User-reported local validation: **30 tests passed, 11 subtests passed**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!**
+- Source commits: controller `efe64095e3cd9b7726bcce35f41e7273c91fd38d`; import ordering `13563d285c1a8a9ba65c71b885ecc1c574c29481`; regression `606c27243e92baec4d1c919de16c3ef5fd153dd8`. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
+- Serialized controller status, activation, rollback and recovery operations. Status now reads installed inventory, active identity, rollback availability and recovery status under the same transaction lock used by activation/recovery, preventing mixed snapshots during a lifecycle transition.
+- Added a threaded regression proving status waits while the activation transaction lock is held.
+- Source commits: controller `efe64095e3cd9b7726bcce35f41e7273c91fd38d`; import ordering `13563d285c1a8a9ba65c71b885ecc1c574c29481`; regression `606c27243e92baec4d1c919de16c3ef5fd153dd8`.
+- Focused Backend tests, compileall and Ruff are pending developer-local validation. See `docs/history/VALIDATION_LOG.md`.
+
+---
+## 2026-11-21 — UMRMP Batch 06: Exact Installed-Closure Resolver & Activation Controller (FOCUSED LOCAL VALIDATION PASS)
+
+- Added `InstalledRuntimeClosureResolver` to map a trusted candidate's dependency-first closure to exact installed records by target, package digest, manifest identity, candidate fingerprint and entrypoint.
+- Added `RuntimeActivationController` to compose exact closure resolution with activation, rollback and recovery. Required capabilities are derived from signed package metadata.
+- User-reported focused tests passed: 29 tests + 11 subtests; targeted compileall completed without errors.
+- Ruff initially identified one `I001` import-order issue in `test_runtime_activation_controller.py`; corrected in commit `d0eb00d3050f5eb58fbc40500dc7c434851802d0`. User reran the targeted Ruff command and reported `All checks passed!`.
+- Focused local validation is PASS for 29 tests + 11 subtests, targeted compileall and targeted Ruff. Trusted-candidate lookup and bounded non-shell health/capability probes remain release-owned injection points; the controller is not wired by default. See `docs/history/VALIDATION_LOG.md`.
+
+---
+## 2026-11-21 — UMRMP Batch 06: Activation API, Startup Recovery Hook & Desktop Controls (FOCUSED LOCAL AUTOMATED VALIDATION PASS)
+
+- Added authenticated Backend endpoints for activation status, exact runtime ID/version activation and explicit rollback. Client payloads cannot supply executable paths, probe callbacks, command arguments or capability policy; responses expose only bounded installed/active runtime identities.
+- Startup now calls recover() only when a release-owned controller is injected. Recovery failure is logged and blocks activation lifecycle API operations. The controller is deliberately unset by default.
+- Desktop now reads the installed-runtime inventory and exposes explicit Activate and Roll back confirmations through authenticated service calls. Controls remain hidden when no release-owned controller is configured.
+- Added Backend API and Desktop service regression coverage. User-reported local validation: Backend 44 passed + 11 subtests, compileall and Ruff pass; Desktop 89 tests pass; scoped analyzer has 39 info-level lints and no warnings/errors. See docs/history/VALIDATION_LOG.md. Release-owned dependency-closure resolver, bounded health/capability probes, inference routing, packaged platform acceptance and real model inference remain open.
+
+---
+
+## 2026-11-21 — UMRMP Batch 06: Runtime Activation, Health Check, Rollback & Recovery (FOCUSED LOCAL AUTOMATED VALIDATION PASS; PRODUCTION INTEGRATION OPEN)
+
+- Added registry-backed `RuntimeActivationManager` for complete installed dependency closures.
+- Activation validates contained package/entrypoint paths and requires health plus capability probes before writing the active pointer.
+- Added durable last-known-good pointer snapshot, atomic pointer replacement, registry active-flag reconciliation, explicit rollback and explicit recovery from corrupt/unhealthy/mismatched pointer state.
+- Added focused tests for activation, capability mismatch, health failure, rollback, unhealthy-current recovery and corrupt-pointer recovery.
+- Developer-reported local validation after syncing through `28f11af4d8cd0ec9a785e93181f2d7139f03df48`: **35 tests passed, 11 subtests passed**; targeted compileall completed without errors; targeted Ruff reported `All checks passed!`.
+- Corrected macOS canonical-path test expectations and Ruff findings in commits `b9cdc1fb1ac92b70fc5cb699f410e9ef2e88c641`, `19262eb388e884dd8853d57fbd1abbaaba262305`, `4bb8192c03fc74b7a4045b423c6430a0bf010f7f`, `273df86d0c36df2e6ede280db54a481e11b98e21`.
+- **Status: PASS for focused local automated validation only.** Production probe composition, activation API/Desktop wiring, startup recovery invocation, packaged platform validation and real inference smoke test remain open.
+- Contract: `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`; UMRMP: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`; ADR-097.
+
+
+---
+
+## 2026-11-21 — UMRMP Batch 05: Runtime Downloader & Secure Installer (FOCUSED AUTOMATED VALIDATION PASS; PACKAGED ACCEPTANCE PENDING)
+
+- Implemented resumable candidate-bound HTTPS download, exact size/SHA-256 verification, secure bounded archive extraction, dependency-first installation, immutable version directories and atomic inactive registry publication.
+- Approval now triggers fresh signed-manifest/replay/candidate validation and one-time approval consumption before installation. Decline/Defer remain non-installing; Desktop validates installed-but-inactive results.
+- User-reported local validation: Backend **52/52 tests PASS**, Ruff and compileall PASS; Desktop focused tests **85/85 PASS**. Analyzer completed with no errors/warnings and 96 info-level lints using `flutter analyze --no-fatal-infos`. Formatter validation was not run.
+- Focused local automated scope is validated. Packaged acquisition remains pending release-owned trust configuration and replay checkpoint provisioning. Activation, health-check, rollback and inference enablement remain Batch 06 scope.
+- Contracts: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`, `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md`, `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`; ADR-096.
+
+## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog & Package Resolution (VALIDATED)
+
+- Added a pure Backend resolver over already trust-verified Runtime Manifest v2 objects. It filters exact OS/architecture/backend/ABI targets, minimum app version and explicit capabilities.
+- Candidates pin exact semantic versions and carry dependency-first required closures. Every dependency is independently checked against minimum app version and required capabilities; multiple signed versions remain separately pinned; missing or mismatched dependencies, duplicate identities, ambiguous roots and cycles fail closed.
+- Candidate fingerprints bind signed manifest sequence/digest and package artifact, entrypoint, resource, dependency, capability, license and provenance metadata. Incomplete review metadata remains visible but not review-ready.
+- Added focused tests, public exports, ADR-094 and `docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md`.
+- Commits: resolver `678706c1a9e045c0dbef2cf1e71ae4b968c19c22`; tests `adadc0ae3f2dfd78c0745e6e8049ea626cc55d2e` and fixture correction `9afab3e248aa3989891a14ffc2d8fe9034859891`; exports `c80d5fd09317d00822b113e3fc3ad698de7cc6bf`; contract `38e67561d3b5454fc1a9a7efdb621622605d281f`.
+- User-reported local validation: 44/44 focused tests PASS, targeted compileall PASS and targeted Ruff PASS. No install/API/Desktop/activation wiring or runtime acquisition was enabled; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-20 — UMRMP Batch 02: Model Inspection & Runtime Compatibility
+
+- Added engine-neutral `ModelRuntimeInspector` using approved-root inspection and bounded GGUF metadata parsing; task is an explicit input and unknown architecture/task states fail closed.
+- Added immutable model capability requirements, declarative runtime capability profiles, and exact OS/architecture/backend/ABI + format/architecture/task/capability matching with structured rejection reasons.
+- Safetensors and ONNX remain unsupported pending bounded metadata parsers. No runtime selection, installation, activation, execution, or app integration is enabled.
+- Source/test commits: `474ab982d0c6cfbfbd9ecf276b25609c1bd00e97`, `4cc7f3957987042d6a533d374257692a10b1287b`, `c8903d86816812a5b03f594cf85fbbefebd44ee9`, regex correction `4b584993aa616f589b4c3565dbc83596c8d4b090`.
+- Contract and architecture commits: `63f07c279d6e1898030d6ea32a60deba3ad7a3f9`, `c4717c55f9b10cfeb925bfd9bdc1f053bc24649c`, `22cd735295fd4f789ee9b93ec67e8ea463295399`, `6c5a5bcd8d8fb13f7f2577e2b6975f9d3af2ee4b`.
+- Follow-up hardening commits: `712544a14b73e06d734d21e8f5bc704361936862`, `9882215e29aa0cfc29fb78f6811c039d996da7bd`, `a9f95ad7cbf92fd4e06b4567e58d4b9db8f2cbd4`, `e317da76cf707da9b08d55a921f2b7b17013ec0e`, `3e90d3162e2d2b14d7027a214a570d7d3b2b0ae0`, `6bec3a546edacb66fda132ef61167f75dcb61ebc`, `29b7f8b73995d0be33f8cfed243a1a5479505c43`, `c2f3ff72dc24d3cbcc481954f29848c5fe5d360c`.
+- Developer-reported local validation: **20/20 focused tests PASS**, **46/46 adjacent regression tests PASS**, compileall completed without errors, and Ruff returned **All checks passed!** after the committed lint fixes. Batch 02's focused automated scope is validated; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-20 — Inline Chat message copy and edit/regenerate (FOCUSED AUTOMATED VALIDATION PASS)
+
+- Added Copy under user and assistant text and inline Edit with Send/Cancel under eligible user turns.
+- Editing truncates the persisted transcript at the selected user message, removes every later turn, and regenerates through the existing model-selection path using the retained prefix.
+- Backend tests 8/8; Desktop focused tests 74/74; formatter check PASS. Analyzer reports seven info-level lints only, with no errors or warnings. Manual macOS acceptance remains pending.
+- Attachment-backed and Computer Use-linked ranges are guarded to avoid losing source inputs or repeating operations. See `docs/protocols/CHAT_CONVERSATION_LIFECYCLE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+- Added Copy under user and assistant text and inline Edit with Send/Cancel under eligible user turns.
+- Editing truncates the persisted transcript at the selected user message, removes every later turn, and regenerates through the existing model-selection path using the retained prefix.
+- Attachment-backed and Computer Use-linked ranges are guarded to avoid losing source inputs or repeating operations. See `docs/protocols/CHAT_CONVERSATION_LIFECYCLE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-20 — Guard source-less image-edit handoff
+
+- A structured edit handoff without a valid source image now returns localized guidance instead of displaying internal routing metadata. Commit: 2e3a265dc1af89e5b8c0f0e4a73c676b99a4287d. Validation pending.
+
+## 2026-11-20 — Image handoff prompt wiring correction
+
+- Attached the internal image-task handoff instruction to the ordinary local text-model inference prompt. Computer Use session registration remains unchanged. Corrected test envelope fixtures to use real line breaks. Commits: 2a6069f884edc8c8745b12a5eef4832df3dbb649 and 4262d83abf60b83a465407668cee569c0f7680ab. Local validation remains pending.
+
+## 2026-11-20 — Recover image-generation intent after text-model routing (FOCUSED AUTOMATED VALIDATION PASS)
+
+- Expanded Persian generation intent to recognize delivery requests such as «یک تصویر ... به من بده», without treating generic «توضیح بده» requests as generation.
+- Added strict text-model handoff: only an exact internal envelope with an allowed image task and byte-for-byte original prompt may transfer to the exact image model already selected by the user. Intermediate text response is not shown; the original Chat turn is not duplicated.
+- No automatic model selection/substitution, cloud fallback, provider fan-out or retry. Computer Use and text-file disclosure are excluded; edit requires a valid source image.
+- Formatter check passed with 0 changed files; image-task policy tests passed **14/14**; related Chat model-router, Composer and Native Inference tests passed **98/98**; scoped analyzer reported `No issues found!`.
+- Real local-model marker compliance and end-to-end image generation/edit handoff remain pending. See docs/protocols/MULTIMODAL_CHAT_CONTRACT.md Section 3.3.
+
+## 2026-11-20 — Conversation-wide RTL/LTR alignment focused validation PASS
+
+- Fresh isolated-worktree validation: Dart formatter check **PASS** (0 changed files), conversation timeline Widget tests **22/22 PASS**.
+- Scoped analyzer reports no errors or warnings; three info-level `prefer_interpolation_to_compose_strings` lints remain at lines 949, 969 and 1568.
+- The source syntax repair is validated. Manual macOS visual acceptance across Persian/English conversations and wide/narrow windows remains pending.
+
+## 2026-11-20 — RTL/LTR source syntax repair (REVALIDATION PENDING)
+
+- Corrected literal escaped newline sequences in the conversation direction declarations in `desktop/lib/widgets/conversation_timeline.dart`.
+- Repair commit: `292808883c168438f541fd8bd25feefd3a704750`.
+- Formatter, focused Widget tests and analyzer must be rerun from latest main before acceptance.
+
+## 2026-11-20 — Conversation-wide RTL/LTR alignment (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Chat direction is inferred from user-authored message script and applied consistently to all turns, text, user image attachments and generated images; the image-generation placeholder stays centered.
+- Persian RTL and English LTR regression tests added. Formatter, focused tests and analyzer remain pending.
+
+## 2026-11-20 — Particle animation formatting and focused tests (PASS)
+
+- Both Dart files formatted; formatter verification reports **0 changed files**.
+- Focused Widget suite passed **20/20** after formatting.
+- Analyzer has no errors/warnings; three info-level style lints remain.
+- Manual macOS visual/performance acceptance remains pending.
+
+## 2026-11-20 — Particle animation focused validation (PARTIAL PASS)
+
+- Fresh isolated worktree: focused Widget suite passed **20/20**; analyzer found no errors/warnings and three info-level style lints.
+- Formatter check still reports two Dart files require formatting. Formatting and post-format revalidation remain pending.
+- Manual macOS visual/performance acceptance remains pending.
+
+## 2026-11-20 — Image particle alignment test correction (REVALIDATION PENDING)
+
+- User validation exposed a one-logical-pixel mismatch in the test expectation for the final image's left alignment (actual offset 13, expected 12). Corrected the regression assertion; production layout was not changed.
+- Test correction commit: `e5d7248ddbfe1a4790e5c2a4658d19b90dfbd45f`. Focused tests must be rerun; no PASS is claimed yet.
+
+## 2026-11-20 — Particle painter source repair
+
+- User validation exposed a truncated orphaned glass-light painter fragment and missing explicit `PointMode` import. Removed the legacy fragment and added `import 'dart:ui' show PointMode;`.
+- Repair commit: `91337a9ba74818b6eeb1e2074b7fc3a23fea4a03`. Revalidation is pending; the preceding focused Flutter test run failed to compile and is not a PASS.
+
+## 2026-11-20 — Image-generation particle morph animation and centered loading frame
+
+- Replaced the frosted-glass drifting light with a Flutter CustomPainter implementation modeled on the supplied HTML reference: 2,000 particles transition among a sphere, torus, wave sheet and trefoil knot, with continuous 3D rotation, perspective projection and shifting blue/violet/cyan hues.
+- The loading placeholder is horizontally centered in the conversation pane. The completed generated image retains the existing left-aligned transcript layout. Both states use the same 1:1 frame geometry, now capped at 380 logical pixels to match the HTML reference; Save-on-hover remains unchanged.
+- Desktop source commits: `766fb705ae439980244738b070e8ddaf07385a8a`, `f036fd1793d01140260c1f696cb483e0e6c4ebb7`, `978685765bd4a769cebf3c48d96a5c7ea14cf553`, `d951cc61098c486d712cd14daf651ccbee92bd27`, `89a76391240d6636344feb4b11452a63e211c888`, `83079de7bcb8d406635fd28ab1384963aa54b00c`, `32886cf4238f791a69516b2165ce2631b526880c`, `d5599065d5ecf6b3eb789821e6eb910b66f02d80`; Widget test commit: `d11845b5f281424deac844c6a580790a8d64db7b`.
+- Formatter, focused Widget tests, scoped analyzer, macOS rendering/performance and manual visual acceptance are pending. No validation PASS is claimed.
+
+## 2026-11-20 — Lazy Chat conversation persistence
+- Follow-up type-safety correction: explicitly reject a null create response before reading/binding its conversation map. Desktop commit: `b4f0b927892ce08e74a50f691737fb450c176208`.
+
+
+- App startup and New Chat no longer create empty Backend conversations. They reset to an ephemeral Composer draft; the first valid submitted operation creates and binds the conversation ID.
+- Backend History listing excludes empty conversation records without deleting legacy files. Added a store regression test for this visibility rule.
+- Desktop commits: `d1aaef53c33759bf029d2ed0a1e065ea5842889d`, `640b866119aaae5e77fe445750087b7c9d466493`. Backend commit: `29b7a7aacda33922d618a6fc8fba049ba9eede54`. Test commit: `5e0f8237457b119ee78c8b5ea1f7253eb83f9857`. Contract: `docs/protocols/CHAT_CONVERSATION_LIFECYCLE_CONTRACT.md`; ADR-091.
+
+## 2026-11-20 — Correct attachment/prompt adjacency regression assertion
+
+- Flutter reported equal adjacent layout boundaries for the pending attachment and prompt TextField (`453.0`), so the regression test's strict `<` assertion was incorrect. Changed both checks to `<=`; containment within the black prompt surface remains asserted.
+- Formatter and scoped analyzer passed in the developer run; the focused widget suite must be rerun against test correction commit `f9eeff66157ff67bec05741dd5d87be52a3bd0f8`. Validation remains pending.
+
+## 2026-11-20 — Place selected attachments inside the prompt input surface (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Moved pending image previews and other-file filename chips into the black prompt-input surface, directly above the prompt TextField. The prompt editor remains available below the attachment; the surrounding glass frame no longer hosts the selected-file preview.
+- Added Widget regression coverage for image and non-image placement and prompt-field continuity. Source: `bdfa0d60603027bbd3e6cc410f62bcd114f33a2c`; test: `7e8694657d92e41495b4f5b5d8f13b5339aa707c`. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+## 2026-11-20 — Generated Chat image presentation and Save As (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Generated/edit result images render directly in the Chat timeline without the assistant message bubble or the “Image generated. Save it to keep it in your local image library” instruction.
+- The Save icon is an overlay at the image's upper-right corner, hidden until pointer hover. It opens the native save dialog and exports the original PNG/JPEG/WebP bytes to the user-selected path. Cancelling the dialog leaves the transient asset unchanged; no filesystem path is written into Chat history.
+- This is a file export, not an implicit save into the managed Chat image library. The existing backend asset ownership/retention contract is unchanged.
+- Source commits: desktop/lib/main.dart 754e0cb093adc56a3de2e74d28a81ba96e55d3d0 and callback cleanup ee830566e9eb06c770326d85e955ec11aef8382b; desktop/lib/widgets/conversation_timeline.dart 7eb6d2116e5d7415387bbc27c3bf199f5563715e, key correction 867d25d55dd6fbd51470c0252971b1bf01722bdc, FilePicker API correction f7926da0b566982b762ffdb211bc2d74d5423067 and legacy diagnostic visibility correction c1890a450513154d594c7bc0c3d8f9f8f45c7bff and small-preview hover hit-area correction b6ca4a590a605fc005ac32d28830cf76959a4bb2; timeline regression test 008fa63d60e3ee62dfba8baa691f213f65106607 and legacy-message fixture correction 23d7433373f756e4d3000ad3fff12532492a5954.
+- Validation: PENDING. From desktop/, run flutter test test/widgets/conversation_timeline_test.dart, dart format --output=none --set-exit-if-changed lib/main.dart lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart, and flutter analyze lib/main.dart lib/widgets/conversation_timeline.dart. Then verify on macOS that hover reveals the icon and Save As writes the image to the chosen location.
+
+---
+
+## 2026-11-20 — MLX image-generation RAM-gate removal validation PASS
+
+- Developer-local focused Backend validation after the Ruff correction: 12/12 unit tests passed; targeted `compileall` completed without errors; targeted Ruff returned `All checks passed!`.
+- Validation log: `docs/history/VALIDATION_LOG.md`. Actual MLX-Gen/FLUX activation and generation/editing on the target Mac remain pending.
+
+## 2026-11-20 — Remove fixed MLX image-generation RAM admission threshold
+
+- Removed the hard 8 GiB available-RAM rejection from MLX-Gen activation, generation and editing. Available RAM remains reported for diagnostics but no longer blocks the request.
+- Existing safety/resource controls remain: Apple Silicon and Metal checks, pinned runtime/model integrity and capability verification, one generation at a time, bounded dimensions, process timeout/cancellation and temporary-output cleanup.
+- Low-memory generation may now fail inside MLX/Metal due to allocation pressure or OOM; this change does not guarantee that a selected model fits in physical memory.
+- Source commit: d5430797e8fff15d0519b0be16d491326a1ef9dc. Local Backend tests, compileall and Ruff are pending.
+
+## 2026-11-20 — Image-generation prompt intent precedence correction (FOCUSED VALIDATION PASS)
+
+- Corrected the edit-intent matcher that misclassified `make a car picture` as image editing because the generic verb `make` was matched before the noun `picture`.
+- Generation prompts such as `make a car picture`, `Create an image of a car` and `Draw a red sports car picture` now resolve to generation even when an earlier source image exists in the conversation.
+- Explicit edit instructions and contextual follow-up edits with a source image remain supported.
+- Source commits: classifier `a42a3b7bc0559be463ef69027c9fe2d203fda125`; regression tests `dcc80397b6697b4ce191055f22e6bb4878c9b396`.
+- Developer-local validation: dedicated policy tests **12/12 PASS**; combined four-target Flutter suite **110/110 PASS**; scoped analyzer **No issues found!**. Actual MLX-Gen/FLUX runtime generation, editing, asset lifecycle and macOS visual QA remain pending. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-20 — Chat image-edit intent and source-image continuity correction (FOCUSED VALIDATION PASS)
+
+- Chat now recognizes named-object color-change instructions (for example, `change color M to gold`) as image-edit intent instead of falling through to ordinary text/vision response handling.
+- If the current prompt has no new image attachment or explicitly selected source asset, edit dispatch can reuse the latest preceding user-authored Chat message containing valid image bytes and an `image/*` media type. Assistant messages and invalid payloads are not eligible source images.
+- The existing exact local image-model selection, native Edit endpoint and ChatAssetManager transient asset ownership remain the execution boundary; this change does not claim that the MLX-Gen runtime has been activated or that a real edit has succeeded.
+- Source commits: policy/source lookup `cf5d3b8a6c67a7884af8fe0430c5f804bdae86df`; Chat dispatch `79105a77ff35c37cb0093af687ea3b61427cf8d`; regression tests `c7af2491a2086f24993f41bb257061fcaf9a476a`; regex correction `41506a5af6438347c878b82338673baba00b36fb`.
+- Developer-local validation: dedicated policy suite **11/11 PASS**; combined four-target Flutter suite **109/109 PASS**; scoped analyzer **No issues found!**. Full FLUX runtime activation, real edit and asset lifecycle remain pending. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-20 — Focused MLX-Gen Image Provider Desktop validation PASS
+
+- Developer-local targeted Flutter suite passed **98/98 tests** across Chat model routing, Active Providers panel and NativeInferenceService tests.
+- Dart formatting was applied to seven targeted Desktop files; the repeated check-only formatter command passed with **0 files changed**.
+- Scoped Flutter analyzer completed with **0 errors and 38 info-level style lints**; this is not a zero-issue analyzer result.
+- Focused Backend validation remains 15/15 tests, compileall and Ruff PASS. Real Apple Silicon MLX-Gen activation, Generate/Edit, asset lifecycle and macOS visual QA remain pending. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-20 — Developer-local Backend validation PASS
+
+- Developer ran the focused MLX-Gen image Provider Backend suite locally: 15/15 unittest cases passed; `compileall` completed without errors; Ruff reported “All checks passed!”.
+- Desktop Flutter tests, Dart formatting check and Flutter analyzer remain pending. Apple Silicon runtime generation/editing and asset lifecycle acceptance are still separate gates.
+- Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-20 — Active Image Provider interaction polish (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The Add Image Provider dialog now excludes already-registered models, preventing duplicate-add conflicts. Toggling a selected image Provider refreshes its runtime verification detail.
+- Source commits: `136ed072b428ab516db435ee3742aa3455257dcb`, `8d7708d1a50d00d8fd02d71c323cceba53844329`, `6381be37057f087d86b8e690821f1d9ceb4696a8`.
+- Local Backend/Flutter validation remains pending.
+
+---
+
+## 2026-11-20 — Typed Provider identity validation hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The persisted image Provider store now validates the deterministic Provider ID and LocalModelRef-compatible model ID grammar before loading or saving records. Invalid registry identities fail closed.
+- Source commit: `e98792452a67149f22a34198564d7c2f5463c6b1`. Local Backend and Desktop validation remain pending.
+
+---
+
+## 2026-11-20 — Final fingerprint-state inventory hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Chat inventory now marks an image Provider executable only when the stored enabled state, exact current runtime/model fingerprints and VERIFIED capability-registry evidence all match.
+- Active Providers can inspect disabled image Providers; the panel displays whether runtime evidence is currently verified or requires revalidation.
+- Desktop service tests cover image Provider list/add/enable/remove; Provider panel and Chat specialty Widget tests cover status and selection presentation.
+- Latest source commits: inventory evidence check `0ea334c7fd00310415daa1526e45f47f59eb53dd`; Desktop service client `cf2f8bbe8a76349ded162b8a05219fdeb09538b2`; Active Providers detail/status `b81993fe319b6c1fce78431073d9807416e6328c`; provider panel interaction `a7906d2ad13a14c0e0c707e99389143ab3665411`; Native service lifecycle tests `9d49f8b7d4f21778f8acc55d44bda80d4a8c05bf`; Provider panel tests `83b79816fad6fcc38216c9a43a84be8cba69e52c`; Chat model test `15bb557d2fec8da13ff1251debb203061cfbd278`.
+- Local validation remains pending; no PASS is claimed.
+
+---
+
+## 2026-11-20 — Image Provider execution-time enforcement and Desktop lifecycle coverage (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Generate/Edit now check an existing typed Provider record at execution time. Disabled Providers cannot continue running after first capability verification; only the declared first-generation probe is allowed while a new Provider is disabled.
+- Existing Provider execution requires exact runtime/model fingerprints. Stale fingerprint bindings are rejected; they are never silently rebound. Inventory exposes runtime verification only when enabled state, exact fingerprints and VERIFIED capability evidence agree.
+- Added Backend tests for disabled-provider execution and fingerprint mismatch, plus Desktop service tests for list/add/enable/remove and a Provider panel Widget test for Enable/Remove actions.
+- Follow-up source commits: Backend execution guard `a4a5ef925f4efdd624d4adbaa2291861fd8b53d5`; Backend execution tests `7da451c8103592ba2dc4c81face6df37fa0ccc1b`; Desktop Provider service repair `dcfd055b557559b2ea15da2ce3b1413f8e3b54a6`; Desktop Provider panel completion `f4dccf8603914f339c0202211e702f505b4e6862`; Desktop Provider UI/runtime status `b81993fe319b6c1fce78431073d9807416e6328c`; Desktop service tests `9d49f8b7d4f21778f8acc55d44bda80d4a8c05bf`; Provider panel tests `83b79816fad6fcc38216c9a43a84be8cba69e52c`.
+- Local validation remains pending; no PASS is claimed.
+
+---
+
+## 2026-11-20 — Typed MLX-Gen Image Generation Provider lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a persistent, typed image Provider registry separate from generic ProviderRegistry/ProviderFactory. It stores model/runtime identity, pinned revision and exact fingerprints without storing arbitrary model paths.
+- Added authenticated add/list/enable/disable/remove endpoints. Provider creation requires a downloaded pinned artifact and matching live activation; new records start disabled. Enabling requires VERIFIED capability evidence for the same runtime/model fingerprint pair.
+- Active Providers now exposes a dedicated MLX-Gen add flow and enable/disable/remove actions. These actions never route through generic HTTP/Ollama and removal never deletes model artifacts.
+- Chat Add Model displays Image Generation Provider state and keeps its assignment independent from Text and Vision. Removing the Chat model chip does not disable the Active Provider. Disabled verified image Providers are excluded from executable Chat selection; declared first-generation verification remains available.
+- Generate/Edit continue to use the existing MLX-Gen adapter, fingerprint checks and ChatAssetManager asset lifecycle.
+- Source commits: Backend store `0735b98fdc311dde64b36e2df72c30d6a4ad9035`; Backend API final correction `044bdbb71445f37e791b0385c07adffe70fcb76c`; Backend tests `c005f5a946354c68af7b79a77410e0fdff26c132`, `ce3aa6b0c94c4be95333614ffe562b2dd987cdb1`; Desktop Provider service `23827bc58aa580857856ae10e7ccb34249e81de6`; Active Providers panel `ef61452895955159e79a6f9d5f5b5c5b4f841657`; Chat inventory `4688510c5ca51812dae9b245d0eba6bfd97dd982`; Chat picker `7c0a9cda6c16194b4fd98eb11276d9acdc26e168`; Widget regression `15bb557d2fec8da13ff1251debb203061cfbd278`.
+- Local Backend/Flutter validation, formatter/analyzer and real Apple Silicon runtime acceptance remain pending. No PASS is claimed.
+
+---
+
+## 2026-11-20 — Recognize FLUX.2 Klein Diffusers folder structure (FOCUSED BACKEND VALIDATION PASS)
+
+- Local image-folder discovery accepts the exact FLUX.2 Klein Diffusers layout (`model_index.json` + `transformer/config.json`) alongside the existing root-`config.json` layout. It validates the declared pipeline/transformer classes and requires non-empty safetensors weights.
+- A follow-up fix removed the premature root-`config.json` precondition that prevented Diffusers-layout validation from running. Source commit: `720b07e656ab848091826c7c7c6b7bc61b3a2116`.
+- Developer-local focused Backend suite passed **24/24 tests**; targeted compileall completed without errors; targeted Ruff returned **All checks passed!** See `docs/history/VALIDATION_LOG.md`.
+- Discovery remains metadata-only: the candidate stays runtime-unverified and generation-disabled until the pinned MLX-Gen capability probe succeeds. Actual model inventory response, activation, image generation/editing and asset lifecycle remain unverified.
+
+## 2026-11-20 — Local Provider specialty inventory validation
+
+- Resolved the lazy-sidebar viewport test issue. The focused Provider panel Widget suite now passes 11/11 after the test scrolls back to the Image specialty before selecting it. Three touched Desktop files were formatted; the formatter verification reports zero changes. Scoped analyzer completed with two non-blocking info-level curly-brace style findings.
+
+## 2026-11-20 — Specialty inventory Widget viewport regression follow-up
+
+- The first test correction scrolled down to the Unclassified item but left the ListView at the bottom; the test then attempted to tap the Image specialty while it was off-screen. Updated the test to scroll back to the top before selecting the Image specialty and its inventory item.
+- Follow-up test correction commit: `81b29ca56b85b6a8ea05fadbde1310840a3b9072`. Developer-local rerun is pending.
+
+## 2026-11-20 — Scroll specialty inventory in unclassified-model Widget regression
+
+- Corrected the local Provider specialty Widget test to scroll its specialty ListView before tapping the final Unclassified local models item. The UI correctly virtualizes off-screen ListView children; the prior test attempted to find an item before it had been built.
+- Test correction commit: `72477562ecb9232bb399a1edbf85f03f115d4111`. Developer-local rerun is pending.
+
+## 2026-11-20 — Preserve specialty metadata for imported local packages
+
+- Corrected read-only specialty annotation so imported package inventory rows, which are identified by `package_id`, receive the same `detected_capabilities` metadata as manually copied folders identified by `model_id`.
+- No Provider registration or runtime activation behavior changed. Ruff import-section spacing was normalized in the same source correction.
+- Source commit: `9110ea80424ae6c750c056a355b69dd343086838`. Developer-local rerun is pending.
+
+## 2026-11-19 — Unified local-model inventory validation corrections
+
+- Corrected the manually copied model-folder regression to compare canonical resolved paths on macOS.
+- Fixed the new Local Provider reconciliation module's module-docstring/import separation and removed the obsolete standalone image-model inventory section after the UI was unified.
+- Source/test commits: 693b63766d3d3a7e8acebb2b728a5c06bf9d8fa7, 7cd655c0ae3b5ce08b85f444b59ba8c8482a29e6, a2319d07f9a8eb68f5ce8c7cfd087d45d39b5a53.
+- Developer-reported initial focused Flutter test passed 10/10. Backend suite had 85/86 passing; the path assertion was corrected. Ruff reported 26 findings and Dart formatter reported three files needing formatting. Post-correction validation remains pending; no clean lint/format or complete Backend PASS is claimed.
+
+## 2026-11-19 — Refresh downloaded image-model inventory when opening Chat Add Model
+
+- Fixed stale image-model inventory in the Chat picker: Add Model now refreshes Providers and the downloaded local image-generation inventory before constructing the selection dialog, then passes the newly returned image-model list into the dialog.
+- Added a Widget regression for the refresh callback and visibility of a refreshed FLUX-like folder model in Image generation & editing. The test harness uses a desktop-sized viewport so the specialty sidebar item is in the dialog's visible hit-test area.
+- Developer-local command `flutter test test/screens/agent_home_provider_selector_test.dart` passed **12/12 tests** on commit `4b4ff5f06c3c3859cb7912c338894ac87d2784c7`.
+- Production source commit: `65ead926220af8958b57e4bf95298d0e478191e4`; regression/harness commits: `00faf76ae6c0b6af2fda7b6d041adc3039c4580e`, `71e504615d3a1e15ad92cca974ba43a6f7b8b974`, `9c9f76a616228a52f90b920b55d15fad438e3c3e`, `c266c3d51ba283062e4307897d7d5fa9e5fb538f` and `4b4ff5f06c3c3859cb7912c338894ac87d2784c7`.
+- This PASS validates the focused Widget flow with a controlled fake inventory only. Actual Backend discovery of the user's FLUX folder, MLX-Gen capability activation, real generation/editing, asset save/reload and broader Desktop validation remain pending.
+
+## 2026-11-19 — Focused Chat model/provider Flutter regression validation
+
+- Corrected the Vision Widget regression to scope specialty-label matching to the Vision sidebar and to verify the selected-model rail's vertical position below the Composer frame, matching the actual sibling layout. The stale Composer expectation for a non-existent `chat-image-generate` control was removed in the preceding test correction.
+- Developer-local four-target Flutter suite passed **93/93 tests** on `7e1791e6787eae9843f3aa75110c55ba76a46b29`.
+- Scoped analyzer has 27 info-level lints (no errors/warnings); the formatter check still reports six files needing formatting. Full Desktop and real FLUX runtime acceptance remain pending.
+
+## 2026-11-19 — Local image-folder Backend validation passes
+
+- Developer-local focused Backend suite: **22/22 tests passed** across local image-folder discovery, MLX-Gen adapter and image-generation API tests.
+- Targeted Python `compileall` completed without reported errors; targeted Ruff returned **`All checks passed!`** after the final import-spacing correction (`9db50ea6231425221a3e2855a4d968c2040e4d16`).
+- Flutter validation and real Apple Silicon FLUX runtime activation/generation/editing remain separate pending gates.
+
+## 2026-11-19 — Correct remaining Ruff I001 separator
+
+- Removed the extra empty line between the local image-folder module's final import and `_FOLDER_ID`, matching Ruff's reported expected diff. The developer's latest run had 22/22 focused tests pass and compileall complete without reported errors, while Ruff still failed `I001`; post-correction Ruff confirmation is pending.
+
+## 2026-11-19 — Normalize final local image-folder import spacing
+
+- Normalized the final blank-line layout around the `__future__`, standard-library and project imports, and module constants following Ruff `I001` feedback. Local Ruff confirmation remains pending.
+
+## 2026-11-19 — Isolate canonical-path alias test fixture and refine Ruff import layout
+
+- Fixed the macOS canonical-path alias regression fixture to allocate its symlink parent with a dedicated temporary directory, preventing collisions with stale or concurrent `/parent-alias` entries and ensuring cleanup.
+- Adjusted import-section spacing in the local image-folder resolver after Ruff continued to report `I001`. The developer's preceding run had 21/22 tests pass with the canonical-alias fixture error; Ruff remained failing. Post-correction local rerun is pending.
+
+## 2026-11-19 — Correct local image-folder Python import grouping
+
+- Added the required blank-line separation between the `__future__` import section and standard-library imports in `backend/agent/inference/local_image_folder.py` to address Ruff `I001`.
+- Developer-reported focused Backend validation immediately before this correction passed 22/22 tests and targeted `compileall`; Ruff still reported `I001`. Post-correction Ruff and regression rerun remain pending.
+
+## 2026-11-19 — Canonical managed model-root path correction
+
+- Fixed local image-folder discovery and activation to operate on the resolved canonical managed model root while preserving the configured path's safe parent-directory aliases (notably macOS `/var` to `/private/var`).
+- Added regression coverage for discovery and activation through a parent-path alias. The model-root directory itself and model folders/files remain protected against symlink traversal.
+- This corrects the developer-reported initial focused test failure; local rerun and Ruff confirmation are pending.
+
+## 2026-11-19 — Activate manually managed MLX image model folders
+
+- Chat → Add Model → Image generation & editing now lists eligible direct-child model folders copied into the configured managed model root, as well as completed Hugging Face image packages.
+- Backend resolves a deterministic folder identity inside the canonical model root, validates a JSON-object `config.json` and non-empty safetensors weights, and requires an explicit MLX-Gen text-to-image capability probe.
+- Generate and Edit revalidate the same inventory fingerprint. Existing Hugging Face model activation remains backward-compatible. GGUF Text/Vision Provider discovery is unchanged.
+- Discovery and activation do not move, rewrite or delete model files. Arbitrary formats are not implied to be supported.
+- Backend/Flutter local validation and real Apple Silicon FLUX activation, generation and editing remain pending. See ADR-089 and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-19 — Discover manually copied model folders
+
+- Added read-only discovery of direct model directories under the configured managed model root and display them in Downloaded Models with a runtime-unverified status.
+- Added a Downloaded Models refresh control. Discovery does not import, modify, hash, activate or enable generation for copied folders; symlinks are not followed and file scanning is capped at 20,000 entries.
+- Backend/API, Desktop and regression source commits: `11ffc6ee21d20eb1158695a4271aeeec20334b4d`, `76a5a8f239347f5a20ad4d641106a7f6e09b490e`, `f99fc8406e37608080001906e9387dfe45f9a9b7`, `cd8969bb7e3e1c269a6da0ee1506bb75ea9d376b`, `1802b6bd9f950056154885eff90cf99e12ac4ca5`, `1992138d45f76047ac79373f18ae71a001f392bc`, `572f9d7ac1ece9526f652d734d65757eae782fbb`.
+- Local validation and manual FLUX folder visibility verification remain pending.
+
+---
+
+## 2026-11-20 — Correct MLX image output byte-limit lookup
+
+- Fixed Generate and Edit to use the canonical MAX_IMAGE_BYTES constant from agent.inference.image_input instead of a nonexistent ChatAssetManager class attribute.
+- Existing byte-limit enforcement, WebP fallback and ChatAssetManager quotas are unchanged.
+- Source commit: 53e971f84ac9f060ebfa80e209f6764ddbc302a. Focused local validation and real generation retry are pending.
+
+## 2026-11-20 — MLX image output-size correction focused validation
+
+- Developer-reported focused Backend suite passed 35/35 tests; targeted compileall completed without reported errors and Ruff returned All checks passed! after source commit 53e971f84ac9f060ebfa80e209f6764ddbc302a.
+- Live Backend startup was blocked because MYAGENT_LOCAL_CLIENT_TOKEN was absent from the launch shell. Real MLX-Gen generation and asset lifecycle remain pending.
+
+## 2026-11-20 — Generated Chat image Save As focused validation
+
+- Focused Timeline Widget tests passed 19/19; Dart formatter check passed after formatting the three targeted files.
+- Scoped Flutter analyzer completed with no errors or warnings and three non-blocking interpolation style infos.
+- Validation used a separate worktree; macOS hover/Save As visual and filesystem verification remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-20 — Remove saved-image picker from Chat Composer
+
+- Removed the saved generated-image library button from the Composer action row and its unused picker dialog callback. Attachment input, image generation, generated-image Save As and Backend asset persistence remain unchanged.
+- Added a regression assertion that the saved-image picker key is absent from the Composer. Local Flutter validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-20 — Saved-image Composer picker removal validated
+
+- Focused Agent Home Provider-selector Widget test passed 12/12; targeted Dart formatting check passed after formatting; scoped Flutter analyzer reported no issues.
+- Validation ran in a separate worktree. Formatter-produced modifications remain local to that worktree and have not been committed. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-20 — Add local diagnostics for MLX-Gen subprocess failures
+
+- Generate/Edit subprocess failures now log the nonzero exit code and bounded stderr tail locally, while preserving stable API error codes. Source commit: `c4a5984d531de81a63ee2696e711a79d91e398da`.
+- Local Backend validation and reproduction of the reported second-generation failure are pending.
+
+## Image-generation loading presentation
+
+- Added a branded animated square frame for active local image-generation requests in the conversation timeline.
+- The placeholder and completed image share the same timeline slot and 1:1 bordered frame; completion fades the image into place. Existing Save-on-hover remains intact, and generic text-task loading is unchanged.
+- Automated and manual visual validation pending.
+
+### Image-generation loading frame follow-up
+
+- Fixed the Dart interpolation syntax in the placeholder key and explicitly threaded the active image-generation request ID into `AgentHome`, removing out-of-scope state references. Focused Flutter validation is pending rerun.
+
+### Image loading frame — state wiring correction
+
+- Fixed both `AgentHome` timeline call sites to consume the passed `activeImageGenerationRequestId` and `imageProgressLabel` instead of referencing parent-State-only variables. User-reported focused widget suite passed 20 tests, but analyzer found four scope errors; analyzer and formatter must be rerun against this correction.
+
+### Image generation loading frame — automated validation result
+
+- Focused timeline widget tests passed **20/20** and the Dart formatting check passed (0 changed files after formatting). Flutter analysis reports no errors or warnings; three non-blocking info-level interpolation lints remain. Manual macOS visual acceptance remains pending.
+
+## 2026-11-20 — Simplify image-generation loading animation
+
+- Replaced the busy orbital/scanning animation with one softly blurred, theme-colored light drifting in randomized directions beneath a semi-transparent frosted-glass surface. Movement uses smooth easing and randomized medium-duration travel segments (4.6–6.8 seconds). Existing frame geometry, result replacement and Save-on-hover remain unchanged.
+- Source commit: `cb034eb540405705961b76c3354c7fbc0b2550cc`; focused regression commit: `2492930a8377191e325e46b2c5cb2a1c50dd17b9`. Local validation and macOS visual acceptance pending.
+
+## 2026-11-20 — Icon-only Copy/Edit actions in Chat
+
+- Copy and Edit beneath message text now use icons without persistent labels; hovering each icon displays its localized tooltip. Existing clipboard and inline-edit behavior is unchanged.
+- Source: `85c71ef8d4288339b889e68c60dcaf0b2c4c9677`; regression test: `d882c46b5b7d729708b3d1289822b538f76e0b3c`. Local Flutter validation and macOS hover verification are pending.
+
+### Icon-only Chat actions — focused test result
+
+- User-reported timeline Widget tests passed **24/24**. Scoped analysis has no errors or warnings; three non-blocking interpolation info lints remain. Formatter verification must be rerun after the two reported formatting changes, and macOS hover behavior remains pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-20 — UMRMP Batch 01: Managed Runtime Registry & Data Model
+
+- Added a durable, typed inventory for installed runtime versions, separate from the existing inference executable resolver. Records bind the full platform target (OS, architecture, backend, ABI), package digest, signed manifest identity and candidate fingerprint.
+- Registry persistence is atomic and private; it requires an existing application state root, stores only managed-root-relative package/entrypoint paths, rejects unsafe/corrupt records, and enforces at most one active version per runtime/target.
+- Added focused Backend regression tests and exported the new domain types. No startup wiring, runtime acquisition, active-pointer mutation, health check, model compatibility or inference behavior was added.
+- Architecture: ADR-092. Contracts: `docs/protocols/UNIFIED_MODEL_RUNTIME_MANAGEMENT_CONTRACT.md` and `docs/protocols/RUNTIME_REGISTRY_CONTRACT.md`.
+- Source commits: `e84b2cd3520c305e458add772a007e9ac654233c`, `1da8015c0c9b2d8c68d94abd73147a3ac4c467e3`, `b124ae79d61065a85e3088747895c2888b002a34`, `46582e9bfc026a24e87e10023a8bc4bf883c90db`, `4c45cd820a88bce85b0d34863739c910710cfb35`, `b2e383fd7c241892a539fdf80a07c7ed88809a6f`; tests: `0fc8db09c01f2a6d1ae0542505823ab185557075`, `b22635ea7aeb0889598a118d40493edd93ac594b`, `a63b1162019bf26459b710d0a50188952abb3522`; exports: `74b132ab7a53e5442e31ccf99d3ca612a34e3505`.
+- User-reported local validation passed: 14/14 focused tests, compileall and Ruff (`All checks passed!`). Packaged-runtime and end-to-end acquisition acceptance remain out of scope. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-21 — UMRMP Batch 03: Trusted Runtime Catalog validation
+
+- Batch 03 focused Backend validation is complete: 44/44 catalog/manifest/dependency/loader tests passed, targeted compileall succeeded, and targeted Ruff reported `All checks passed!`.
+- The catalog remains a read-only resolver. Runtime download, installation, consent, activation and execution are not enabled by this batch. See `docs/history/VALIDATION_LOG.md` for commands and evidence.
+
+
+## 2026-11-21 — UMRMP Batch 04: User Consent & Approval Workflow
+
+- Added a lazy trusted v2 candidate provider and authenticated review/decision API. The provider re-fetches and verifies the signed manifest/replay state on explicit review and before recording each decision; candidate drift requires a new review.
+- Added candidate-bound Approve/Decline/Defer decisions, 15-minute review/approval expiry, bounded single-use review sessions, a private atomic consent journal and one-time approval consumption.
+- Active managed runtime updates require a separate confirmation dialog and explicit update-approval flag.
+- Added Desktop review UI for signed manifest/package identity, target, license, dependencies, source revision and provenance.
+- Approval remains consent-only: no download/install/activation path is called. The empty packaged acquisition config and unprovisioned replay state keep real candidate discovery fail-closed.
+- Local focused validation: Backend 142/142 tests, compileall and Ruff PASS; Desktop service tests 83/83 PASS, formatter check 0 changed files, and macOS Runner tests 10/10 PASS. Scoped Flutter analyzer exited 1 with 2 unused-field warnings and 49 info lints; this known analyzer debt is accepted and recorded, not reported as PASS.
+- Batch 04 is closed for the consent workflow scope. Packaged candidate discovery remains fail-closed until release trust configuration and the existing replay checkpoint are provisioned; runtime download/install/activation/health-check/rollback are not enabled. See ADR-095 and `docs/history/VALIDATION_LOG.md`.
+
+### 2026-11-21 — Batch 06 trusted activation-candidate lookup bridge
+
+Added `RuntimeConsentCandidateProvider.resolve_trusted_candidate(runtime_id, version)` to expose only an exact candidate from the current trust-verified catalog, reusing the consent provider's shared release-config, replay-checkpoint, manifest-verification and catalog-resolution path. The focused Backend suite passed locally: 41 tests and 11 subtests; targeted compileall completed without errors; Ruff reported `All checks passed!`. The unused patch binding found by the first Ruff run was removed in commit `94b71f6d467f47605714cba8261576949adb6946`. This does not wire the activation controller into release composition or enable packaged activation/inference routing.
+
+
+## 2026-11-21 — Batch 06 startup recovery validation
+
+- The startup recovery lifecycle gate's focused local validation is now PASS after the B023 test fix in commit `894f64bc2b1be634ba8e02f2ce9f0d244be12654`: targeted Ruff passed and the five-suite pytest run passed with 44 tests plus 3 subtests.
+- Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`. This is a focused validation result; Batch 06 and packaged production acceptance remain open.
+
+
+## 2026-11-21 — Batch 06 Windows runtime probe supervision (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Extended the runtime probe runner with a Windows-native Job Object supervisor. The process is created suspended, assigned to a kill-on-close Job Object, then resumed; inherited handles are restricted to explicit standard streams.
+- Bounded stdout/stderr reader threads preserve the 64 KiB per-stream limit and timeout contract. Remaining descendants are terminated after the primary process exits so inherited pipe handles cannot hold the probe open.
+- Added cross-platform dispatch coverage and Windows-only integration tests for normal output, timeout, output overflow and descendant cleanup. No OS sandbox or CPU/memory quota is claimed.
+- Source, test, ADR and contract commits plus required local commands are recorded in `docs/history/VALIDATION_LOG.md`. Local validation is pending; Windows-native integration still requires a Windows host.
+
+
+## 2026-11-21 — Windows runtime probe supervision: validation-driven corrections
+
+- Corrected the Windows dispatch regression so it patches the already imported Windows supervisor rather than resolving a lazy module path while the shared os.name value is patched.
+- Corrected the Windows runner lazy-import formatting, Windows module import ordering, and process cleanup conditional.
+- Source commits: e637da66ae88f0233ece2e4b3556948c6b41e2b9, 1529044c0cc17df1afae2c728d0c844886cbf328, d92186acdfaaf32a08d8b0ff32dec77a07ac669a, daf1a221996b911fe4cb2453c3f5f122448a7dbb.
+- Corrected local validation remains pending; see docs/history/VALIDATION_LOG.md.
+
+
+## 2026-11-21 — Windows runtime probe import-order correction
+
+- Follow-up macOS validation confirmed 10 focused tests passed, 4 Windows-native tests skipped, and compileall completed; Ruff exposed one remaining I001 import-order issue.
+- Corrected the Windows module import ordering in commit `e66f308ca4eacbc81a80d3406e47a67f031307b3`. Final Ruff rerun remains pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-21 — Windows runtime probe supervision: macOS validation
+
+- Focused macOS validation passed against source commit `0525dd1f7d82c4ef2fcb37af193172e691f1a0fa`: 10 tests passed, 4 Windows-native tests skipped; targeted compileall completed without errors; Ruff reported `All checks passed!`.
+- Windows-native Job Object integration remains pending a Windows host. This result does not claim OS sandboxing, CPU/memory quotas, full Batch 06 completion or packaged production acceptance. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-21 — Windows compatibility deferred until macOS product acceptance
+
+- macOS remains the primary implementation and acceptance platform. The committed Windows runtime-probe supervisor and tests are preserved; the macOS POSIX/dispatch slice is locally validated (10 passed, 4 Windows-native tests skipped; targeted compileall and Ruff passed).
+- Windows-native Job Object integration remains unvalidated because no Windows host is available. This does not block macOS implementation and does not establish full Windows compatibility.
+- A dedicated numbered Windows compatibility phase will be defined only after the complete macOS product scope and applicable acceptance gates are complete, following a fresh repository/architecture/contract audit. Until then this is a deferred roadmap candidate, not an active phase. See `docs/roadmap/ROADMAP.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-22 — UMRMP Batch 06: durable Registry publication and ambiguous installer recovery validated
+
+- Focused macOS validation passed: **59 tests + 11 subtests** across Runtime Registry, Manifest v2 Installer and Activation; targeted compileall and Ruff passed; `git diff --check` was clean.
+- The activation fsync-failure regression expectation was corrected to include the durable Registry synchronization performed during pointer recovery. Test correction commit: `eb8a41a149b38982ec06f2718058fcc3f6c57bc2`.
+- This is a focused local validation result only. POSIX Registry directory-entry durability is improved, but Windows durability, whole-package power-loss guarantees, external writers, packaged acceptance and full Batch 06 remain open. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-22 — Batch 06 Runtime Probe nested package-path symlink hardening
+
+- Recorded developer-reported macOS focused validation for the callback resolver's nested package-directory symlink regression: 14 passed, 2 subtests passed; targeted compileall completed without reported errors; Ruff passed.
+- Evidence is limited to `tests/test_runtime_probe_callbacks.py` and its targeted compile/lint scope. Windows-native, release provisioning, packaged Runtime and real inference acceptance remain open; Batch 06 is not complete.
+
+
+## 2026-11-22 — Batch 06 RuntimeProbePolicy environment validation
+
+- RuntimeProbePolicy now independently enforces the signed environment allowlist and runner-aligned value/aggregate byte limits, strict UTF-8 encodability and NUL rejection.
+- Added regressions for unsupported keys, NUL/invalid UTF-8 values, oversized individual values and aggregate overflow.
+- Source: 62fa5aa1f6364773677489ad81a226ab191f435c, b4b9f10c25fbb56ee6cc677924f22ec9cd879aee; tests: aebd1bc90b378ed8eb6c4d351db93bc5f78ea6fb, e1f3153faa1253f9efea80f0143d53f4dcd262ed.
+- Local validation is pending; Batch 06 remains open.
+
+
+## 2026-11-22 — Batch 06 RuntimeProbePolicy direct argument-vector hardening
+
+- RuntimeProbePolicy now validates direct construction of health/capability argument vectors against the RuntimeProbeRunner contract: maximum argument count, non-empty strings, NUL rejection, strict UTF-8 encodability, per-argument byte limit and aggregate byte limit.
+- The runner retains independent final validation immediately before process execution.
+- Added regressions for NUL-containing arguments, invalid Unicode surrogate input and vector size/count constraints.
+- Source: `5f0e38150e28f34bd0f208f80eff468a0837af46`, `07f9b6179468d1ab364ae37a589203000b888d33`; tests: `702856bae6872bc4aaa80fe91360027a1e539a03`, `7a2386b0822ef7f4e3609f891070927ccbe7bf5a`, `42515a00cb8118d0528302b86b80ecb22dc184f8`; Ruff correction: `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`.
+- Developer-reported focused macOS validation: 18 passed, 11 subtests passed; targeted compileall passed; targeted Ruff passed. This does not close Windows-native, release provisioning, packaged Runtime or real inference acceptance. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-22 — Batch 06 RuntimeProbePolicy timeout validation hardening
+
+- Direct `RuntimeProbePolicy` construction now rejects NaN and infinite timeout values and maps unrepresentably large numeric values to `RuntimeProbePolicyError` rather than exposing a raw conversion exception.
+- Added a regression covering NaN, positive infinity, negative infinity and a very large integer timeout.
+- Source: `7a19fc8f66908e2a549cd101d7db1a61f11e0fca`; test: `dd4bb2ca8396379441247daabe9da8a7d2381930`.
+- Developer-reported focused macOS validation: 19 passed, 15 subtests passed; targeted compileall completed without reported errors; targeted Ruff passed. Windows-native, release provisioning, packaged Runtime and real inference acceptance remain open. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-22 — Batch 06 release startup composition integration validated
+
+- Developer-reported focused macOS validation: **92 passed, 22 subtests passed in 3.57s** across Runtime Activation, probe callbacks, consent provider and Backend lifespan tests.
+- Targeted compileall completed without reported errors; targeted Ruff returned **All checks passed!**.
+- Startup exception handling was narrowed to expected release-composition failures, and lifespan tests now use flattened context managers. Commits: `d52a6f6ef30528c8170b7d3c4c188b15a83b3d7a`, `4dccb6892955c91fef1dd413c51d1ac3bbf6b8f7`.
+- This validates the focused macOS integration slice only. Production trust/replay provisioning, signed Runtime probe policy/artifacts, Windows-native acceptance, packaged lifecycle and real inference remain open; Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-22 — Batch 06 Windows-native acceptance registered for deferred execution
+
+- Registered the existing five-test Windows Job Object integration suite in `backend/tests/test_runtime_probe_windows.py` and complementary Windows dispatch/limit-structure checks in `backend/tests/test_runtime_probe_runner.py`.
+- Added exact Windows-host pytest, compileall and Ruff commands plus required OS/Python/test evidence fields to `docs/history/VALIDATION_LOG.md`.
+- No Windows host is currently available; tests remain explicitly DEFERRED. macOS skips are not Windows acceptance. Batch 06 remains OPEN.
+
+## 2026-11-22 — Batch 06 packaged release-input preflight harness
+
+- Added a read-only preflight command for actual macOS app-bundle trust configuration, pre-existing replay checkpoint, signed manifest, exact host target, complete review metadata and candidate-bound signed probe policies.
+- Added regressions for successful release-input inspection, missing signed probe policy, empty release config and missing app-state root.
+- The preflight does not provision or mutate replay state, install or execute a Runtime, enable acquisition, or claim packaged inference readiness.
+- Explicitly reports macOS hard memory isolation as unsupported and preserves ADR-066 bundled-engine inference separation.
+- Source: `d291e809927b5fce345f628c6a9d68ee45bb3`; tests: `531384cdac231c3474e914bd8b360435579d3a06`; hardening/style follow-ups: `2b68605c35e48cc5d2433b0c9ce66dd141913d88`, `0f345eefd4c18ab1364332514c589b9eaf0d56bf`.
+- Local pytest, compileall, Ruff and diff validation are pending. This does not close Batch 06.
+
+- Follow-up import-order cleanup: `32b0fba84a4ce9b0d76e0b0cca5ada9228f7ae7f`. Local validation remains pending.
+
+- Tightened the preflight evidence boundary: reports only `release_policy_inputs_verified`, explicitly discloses that app-bundle code signature, artifact bytes and actual probe execution are not checked, and rejects symlinked `Contents` resources. Source: `c6a0c63c52d8b9887081b025770784038ffd7756`; regression: `1ce36a60580e2fa5b4f2dd87107d27628e9fd79c`. Validation remains pending.
+
+- Formatting follow-ups for preflight source/tests: `fdf9f1e90f20e814d4fb69f12fcb8ada5ecd56a6`, `c8a82f72ddf5828ef6c696fcd71d49aa2f39e367`. No validation PASS is claimed.
+
+
+### 2026-11-22 — Batch 06 preflight validation-driven correction
+
+- Corrected release-config/app-state validation order and macOS canonical-path handling after the developer's local run exposed three failing tests.
+- Corrected the three Ruff findings in the preflight script/test (unused shebang, dynamic default sentinel, nested context managers).
+- Source/test commits: `7dbea02e075ba9d889180f41597023f41c738227`, `0404de306f01b067dcfd2988ec84831a487b9afd`, `629e99c39eaa86e3c79b38f93d91412693dcd7ed`, `6beb2554c41d9f73b5bfdf53d9a57e6b6489de89`.
+- The first developer-reported run was 1 passed / 3 failed and Ruff reported 3 findings. Corrected local rerun is pending; no PASS is claimed. Batch 06 remains OPEN.
+
+- Follow-up test assertion now expects the canonicalized app-state path: `59942b4068661a7cb7804b2ab69a6379ac06566a`. Local rerun remains pending.
+
+
+### 2026-11-22 — Batch 06 missing-state fixture isolation
+
+- Developer's second local run: preflight tests 3 passed / 1 failed; compileall and diff-check had no reported errors; Ruff reported all checks passed.
+- Remaining failure was a stale invalid-config fixture in the missing-app-state test. Updated it to mock successful config parsing so the test exercises only the missing-state boundary.
+- Test commit: `f78931e750ddf7f723b63acf6fac3ab6f9d22367`. Corrected local rerun remains pending; no PASS is claimed.
+
+
+## 2026-11-22 — Batch 06 packaged preflight local validation
+
+- Developer-reported macOS run of `tests/test_runtime_batch06_preflight.py`: **4 passed in 0.05s**.
+- Targeted `compileall` completed without reported errors; targeted Ruff returned **All checks passed!**; `git diff --check` reported no errors.
+- This validates the focused preflight regression suite after the missing-state fixture correction. It does not close production trust/replay, signed Runtime probe/artifact, packaged lifecycle/crash-restart/rollback, Windows-native, Darwin hard memory isolation, or real inference gates. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-22 — Batch 06 packaged acceptance harness
+
+- Added fail-closed macOS app-bundle code-signature verification to the read-only release-input preflight. A valid code signature is not conflated with approved Team ID or notarization.
+- Added an opt-in real-package activation/rollback exercise using the exact signed candidate and health/capability probe policies. It requires a pre-existing LKG rollback target and verifies exact restoration.
+- Added a separate recovery command intended to run in a fresh process after packaged relaunch/process-interruption testing.
+- Added focused unit regressions for signature failure, activation/rollback safety preconditions, exact restoration and recovery results.
+- Local validation is pending. Production trust/replay inputs, actual Runtime artifacts, Windows-native/package durability, Darwin hard memory isolation and ADR-066 real inference remain open. Batch 06 remains OPEN. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_RELEASE_SIGNING.md`.
+- Follow-up: the acceptance command is dispatched by the frozen `packaged_entrypoint.py` and explicitly included in the PyInstaller backend. Release instructions now invoke the app-bundled backend executable with `--batch06-acceptance`, rather than using source-checkout Python. Entry-point tests and local validation are pending.
+## 2026-11-22 — Windows Runtime Probe aggregate memory cap
+
+- Windows Job Objects now enforce both the existing 512 MiB per-process memory limit and a 512 MiB aggregate committed-memory limit across the supervised job/process tree.
+- Added structural regressions for both limit flags and values. Local validation and Windows-native acceptance are pending; Darwin memory isolation remains unresolved. Batch 06 remains OPEN. See ADR-105 and `docs/history/VALIDATION_LOG.md`.
+## 2026-11-22 — Explicit replay-checkpoint provisioning gate
+
+- Added an opt-in packaged-backend operation to provision the initial private sequence-zero replay checkpoint from the trust domain in the signed app-bundled public trust config.
+- Requires explicit confirmation, verifies app-bundle signature integrity, does not fetch manifests or modify trust roots, and refuses to overwrite existing state.
+- Tests and local validation are pending. The checked-in empty config remains fail-closed; no production trust values or checkpoint were fabricated. Batch 06 remains OPEN.
+## 2026-11-22 — ADR-066 bundled llama.cpp real-inference smoke gate
+
+- Added a packaged acceptance operation that verifies the bundled llama.cpp binary's signature, digest, size, architecture and release inventory, then performs actual GGUF text generation with an explicitly supplied local model.
+- The report records response length and digest without logging model output. The operation is independent of UMRMP trust/replay provisioning and does not change routing.
+- Local validation and real package/model execution are pending. This proves only llama.cpp text generation, not the complete four-engine/vision inference gate. Batch 06 remains OPEN.
+
+## 2026-11-22 — UMRMP Runtime Management entry point and model-download handoff (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added a dedicated Runtime Management navigation destination in Local AI Setup; it reuses the existing consent, installed inventory, activation and rollback controls.
+- Completed GGUF artifact/package downloads and local model imports now hand off to Runtime Management with contextual guidance. MLX image packages disclose the MLX-Gen 0.38.0 dependency and current UMRMP integration gap.
+- No trust configuration, replay state, runtime catalog or installer policy was fabricated or weakened. Model-specific compatibility resolution and automatic managed Runtime installation remain open.
+- Desktop local formatting, focused Flutter tests and analyzer validation are pending. No validation PASS is claimed.
+
+## 2026-11-22 — UMRMP Batch 07/08 Integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Connected candidate-bound approval to a durable RuntimeInstallOperationManager API with operation ID, latest/by-ID status, progress and cancellation.
+- Added explicit model compatibility API and signed Manifest v2 model_compatibility profiles bound into candidate fingerprints. Installable candidates also require signed health/capability probes across the full dependency closure; manifest draft tooling accepts explicit probe declarations.
+- Bound model-specific candidate review to managed model ID, explicit task and exact signed candidate identity.
+- Added Flutter model compatibility selection/gating and runtime install progress/recovery/cancellation UI.
+- Added focused Backend and Desktop regression tests. Local execution remains pending; no PASS is claimed.
+- Live acquisition remains fail-closed while release-owned trust config is {}, and real signed manifest/profile/artifact/replay inputs are absent.
+
+
+## 2026-11-23 — UMRMP focused Ruff validation
+
+- Recorded developer-reported local Ruff validation for the 14-file Batch 07/08 Backend scope: `All checks passed!`.
+- The result is lint-only; Python tests/compileall and Desktop validation remain pending. No Batch 06/07/08 operational acceptance is implied.
+- Detailed command scope and evidence boundary: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-23 — UMRMP focused Backend and Desktop validation
+
+- Developer-reported local Backend validation: targeted Ruff passed on the 14-file scope; seven focused unittest modules passed **151 tests**.
+- Developer-reported local Desktop validation: focused native inference service suite passed **92 tests**; Dart formatter reported **0 changed files** across three files; targeted Flutter analyzer completed with **64 info-level diagnostics** and no reported warning/error diagnostics.
+- A SQLite `ResourceWarning` for an unclosed connection appeared during one passing Backend test and remains a cleanup item.
+- These results are focused validation evidence only. No full Batch 06/07/08 operational acceptance, packaged signed Runtime lifecycle, or real inference acceptance is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-23 — UMRMP open-world model requirement discovery (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Recorded ADR-107 and amended the normative UMRMP contract: model specialties, tasks, formats and Runtime engines are open/extensible identifiers, not a product allowlist.
+- Backend model task and format identifiers now accept validated extension values. ModelInspector recognizes normalized file-extension identifiers; trusted ModelFormatInspector adapters can be injected and registered by application composition.
+- Removed fixed task restrictions from the model compatibility API and Desktop service, and removed the former built-in format/task allowlists from signed Runtime Manifest v2 model_compatibility parsing.
+- Added regression source for custom task IDs, an injected custom-format inspector and signed diffusers/video_generation compatibility declarations.
+- Validation has not been executed by the assistant. Developer-local focused tests, compileall, Ruff, Flutter analysis and diff checks remain pending. This source slice does not complete generic downloaded-model inventory, default non-GGUF adapters, automatic post-download readiness handoff or end-to-end model-to-inference routing. Batch 08 remains OPEN.
+
+Implementation commit range (directly on main): `75d871ba66b7866e482bc4dd965dd0fa0e0f669a` through `3d67353a8a2223323449a86271b0017d4e5643e4`. No branch was created. The source changes are committed, but no local test/analysis/format command was executed as part of this work.
+
+## 2026-11-23 — UMRMP generic download-to-inference flow (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Expanded Hugging Face Discovery to unfiltered model search; removed heuristic task inference from model names/tags and made specialty labels source-metadata driven.
+- Added revision-pinned generic model package file manifests for non-GGUF models, server-side metadata review, bounded pipeline/architecture metadata persistence in durable download tasks and atomic completion markers.
+- Extended managed model inventory and model-scoped compatibility to generic package identities; task metadata is resolved automatically from the pinned source revision when available.
+- Added bounded Safetensors header/config inspection alongside the existing GGUF parser.
+- Removed the remaining fixed task allowlist from Runtime consent review. Runtime acquisition capabilities now derive from trusted registered inference adapters.
+- Added adapter-aware candidate filtering, explicit model readiness state, generic managed inference dispatch, and a Desktop inference action gated on the exact active Runtime.
+- Desktop now routes completed generic packages to Runtime Management, checks compatibility automatically when task metadata is present, and rechecks after Runtime activation/rollback.
+- Added/updated Backend and Desktop regression source for generic package metadata, inventory, dynamic tasks, Safetensors inspection, adapter capability registration, consent review and managed inference dispatch.
+- Current concrete baseline remains GGUF + Safetensors inspection and GGUF text generation via `llama.cpp-cli`; Safetensors has no inference adapter. Other formats/tasks/engines require their own trusted inspectors and signed Runtime adapter support. This is not universal arbitrary-model execution.
+- No tests, compileall, Ruff, Dart format or Flutter analysis were executed by the assistant for this latest batch. Prior developer-reported PASS results apply to the earlier commit range only. Batch 08 remains OPEN.
+
+## 2026-11-23 — UMRMP generic package artifact and task binding hardening (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Generic package inventory no longer chooses the largest file as a primary model artifact. It selects a verified-size GGUF or Safetensors artifact only when a single supported weight format is present; selection within that format is deterministic.
+- Packages without a supported/unambiguous weight artifact remain visible but have no runnable path. Compatibility returns an incomplete state; consent review and inference fail closed.
+- Pinned pipeline task metadata is authoritative. Desktop preserves hyphenated task identifiers; Backend rejects client task overrides that conflict with the pinned source task.
+- Added Backend regressions for oversized config-vs-weight selection, unsupported metadata-only packages, incomplete readiness and task-source mismatch; added a Desktop service regression for hyphenated task preservation.
+- Source commits: d3c7983f22bcf1cf14da6e3e88f78e7f446f2b6c, 15f157b38c46049259a88f58194b90f9be58790e, 2a2193ccf78f744d17f6c7b0b311b77577045b8b, 6ba6b9451d508a9fa79257c44956460261a10476, 4fe0616706fcaf3ab4bd191b1a1c39a85d65c198, 85e64c0f9b5ad5c6fb22c2f9768dadf33cd5c7b9, 92731e170ba4850acd97ab754847ac137629d482, 9ffbd8c385fbf685c3663c69dd2b4c274b973491.
+- The only registered managed inference adapter remains llama.cpp-cli for GGUF text_generation. Safetensors inspection is not Safetensors inference support. Signed release trust/replay/probe inputs and real runtime artifacts remain required.
+- No local tests, compileall, Ruff, Dart format or Flutter analysis have been executed for this batch. Batch 08 remains OPEN.
+
+- Follow-up hardening: malformed pinned task metadata now fails closed in compatibility, runtime review and inference. Source commits: e808e2f4e086332511331c426e3186f203fea163, 1fc782e9e7db1b369fc3fc3354a215160ad30131. Validation remains pending.
+
+
+## 2026-11-23 — ADR-107 generic model flow focused validation
+
+- Developer-reported local Backend validation: **227/227 focused unittest tests passed**, targeted compileall over 23 files completed without errors, and Ruff passed on 15 files.
+- Developer-reported local Desktop validation: model presentation tests **15/15 PASS**, native inference service tests **95/95 PASS**, Dart formatter check **4 files / 0 changed** after formatting, and Flutter analysis **69 infos / 0 warnings / 0 errors**.
+- The validation applies to the focused source/regression scope at `425ade9e4e5aedf37f23aaf51e3cdc5172294862`. Formatter-only local changes were not committed; unrelated local Backend data was excluded.
+- This is focused validation, not operational acceptance. Production signed trust/replay inputs, real Runtime artifacts and lifecycle, platform isolation acceptance, non-GGUF inference adapters and packaged end-to-end inference remain open. ADR-107 source regression validation is PASS; Batch 08 remains OPEN.
+
+
+## 2026-11-23 — Independent Model/Runtime Storage recovery alias correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused Backend validation ran 52 tests: 49 passed, with two startup-recovery errors and one fsync fault-injection test failure. The exact failing tests and root causes are recorded in docs/history/VALIDATION_LOG.md.
+- Corrected recovery to canonicalize existing storage roots consistently with installer initialization while retaining final-root symlink/type rejection. Updated the fsync fault-injection test to compare canonical filesystem paths.
+- Local revalidation and Ruff results are pending. This is not a PASS and does not establish packaged Runtime installation or end-to-end acceptance.
+
+
+## 2026-11-23 — Independent Model/Runtime Storage Backend tests pass; Ruff import cleanup (SOURCE COMMITTED; RUFF RECHECK PENDING)
+
+- Developer-reported focused Backend suite passed **52/52 tests** after the runtime recovery path-alias correction.
+- Ruff then reported a single I001 import-format issue in runtime_bootstrap.py; the import was reformatted without behavioral changes.
+- Ruff recheck and Desktop validation remain pending. Full Runtime acquisition/activation/model inference acceptance remains separate and OPEN.
+
+
+## 2026-11-23 — Independent Model/Runtime Storage Desktop partial validation (FORMAT GATE PENDING)
+
+- Developer-reported Backend Ruff recheck passed.
+- Developer-reported Desktop service test passed: 96 tests.
+- Dart format check reported that all three target files would change. Since output was suppressed with `--output=none`, no source files were rewritten; formatting remains pending.
+- Flutter analyze printed 56 info-level diagnostics and no warning/error diagnostics in the supplied output; the process exit status was not separately captured.
+- Do not mark Desktop validation fully PASS until formatting is applied and rechecked. Full Runtime E2E remains separate and OPEN.
+
+
+## 2026-11-23 — Validation scope decision
+
+Developer confirmed Dart formatting is not required for this batch. No format-only changes will be made. The format-check differences and 56 Flutter analyzer info-level suggestions are accepted as non-blocking. Backend focused tests (52/52), Backend Ruff, and Desktop service tests (96/96) are developer-reported PASS. Full managed Runtime E2E remains OPEN.
+
+
+## 2026-11-24 — Repair duplicated Native Inference screen class body (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Desktop analyzer report exposed a malformed splice in `native_inference_screen.dart`: a byte-for-byte duplicate of 3,914 source lines had been inserted between the Runtime Discovery search method and its continuation. The duplicate also contained a second `NativeInferenceScreenState` method body and a misplaced duplicate painter declaration, prematurely closing the State class. The repair removes only that exact duplicate block, restores the split task-slug regular expression using the Backend's `[a-z][a-z0-9._-]{0,127}` contract, and leaves one canonical copy of each method and painter. No model/runtime behavior is intentionally changed.
+
+Developer-reported Flutter analysis failed before this correction with cascading scope errors and duplicate declarations. Re-run focused Flutter tests and targeted `flutter analyze`; no local validation PASS is claimed for this correction.
+
+
+## 2026-11-24 — Runtime Discovery method continuation correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The prior splice repair removed the duplicate class body but left the Runtime Discovery method's split expression incomplete. This follow-up restores the complete task-slug validation, conditional assignment, source-status update and `setState` closure. The remaining class body is retained once. Local Flutter analyzer and focused test results are still pending.
+
+
+## 2026-11-24 — Remove residual duplicate task assignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Final source inspection found one residual duplicated assignment in the reconstructed Runtime Discovery method. The duplicate line is removed; the method now has a single task assignment followed by the anchored task-slug check, source-status update, and complete async error/finally handling. Local Flutter validation remains pending.
+
+
+## 2026-11-24 — Fix Runtime Discovery const-expression compile errors (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+Developer-reported focused Desktop validation after the Native Inference screen splice repair found three compile-time const-expression issues in `discovery_runtime_section.dart`: interpolated managed-model metadata was placed inside a const widget subtree; `OutlinedButton.icon` was incorrectly invoked as const; and a conditional `widget.task` expression was placed inside a const Text. Removed only those invalid const qualifiers while retaining const on static child values. Existing focused widget coverage exercises upstream results with managed model metadata and unknown task. Developer-reported service suite reached 100 passing tests, but both focused test files failed to load because the shared screen dependency did not compile. Targeted analyzer reported 2 errors and 63 info-level lints. Re-run analyzer and both focused Flutter test files after pulling; no Desktop PASS is claimed.
+
+
+## 2026-11-24 — Universal Runtime Discovery focused Backend validation closed
+
+- Developer-reported Ruff check passed for the five targeted Runtime Discovery/API source and test files.
+- Developer-reported focused unittest suite passed **10/10**.
+- Developer-reported targeted compileall completed without diagnostics.
+- This closes the focused Backend validation gate for the current Runtime Discovery implementation. It does not claim generic Runtime installation, signed artifact acceptance, activation, readiness or end-to-end inference; those remain open.
+
+
+## 2026-11-24 — Add read-only GitHub latest Release asset discovery (VALIDATION PENDING)
+
+- Added a local API for latest stable Release metadata for exact official upstream repositories.
+- Returns bounded release identity and asset metadata; filters asset URLs to HTTPS github.com release-download paths belonging to the exact repository.
+- Publisher-provided SHA-256 is explicitly unverified; asset OS/architecture remains not assessed.
+- No download, execution, installability, trust promotion or managed Runtime lifecycle is enabled.
+- Focused service/API regression tests added. Developer-local Ruff, unittest and compileall validation pending.
+
+
+## 2026-11-24 — Fix GitHub Release asset URL userinfo filtering (VALIDATION PENDING)
+
+The developer-reported 14/15 test run exposed that the valid GitHub asset was rejected. HTTPX represents absent URL username/password as empty strings, not `None`; checking `is not None` therefore rejected every ordinary asset URL. The URL validator now rejects non-empty `url.userinfo` instead, while preserving HTTPS/host/repository-path/port/query/fragment checks. The regression fixture now also includes a credential-bearing github.com URL and asserts that only the valid repository asset remains. Ruff, focused unit tests and compileall must be rerun locally.
+
+
+## 2026-11-24 — GitHub Release metadata discovery focused Backend validation PASS
+
+Developer-reported validation on `d7a2cb0ead5d8af9aeb69b79a3e7f96e7ba2980a`: targeted Ruff passed; Runtime Discovery service/API tests passed **15/15**; targeted compileall completed without diagnostics. This closes the focused read-only Release metadata discovery validation gate only. Artifact acquisition, verification, installer adapters and managed Runtime lifecycle remain out of scope.
+
+
+## 2026-11-24 — Approve four next official Runtime targets (ROADMAP; IMPLEMENTATION PENDING)
+
+Approved Ollama (`ollama/ollama`), whisper.cpp (`ggml-org/whisper.cpp`), OpenVINO (`openvinotoolkit/openvino`) and MLX-LM (`ml-explore/mlx-lm`) as the next Runtime targets after the existing llama.cpp baseline. Added a per-runtime adapter and acceptance roadmap. This is target selection and architecture planning only: it does not make upstream artifacts installable or close managed UMRMP installation, activation, readiness or inference. Real signed Manifest v2 packages, trust roots, replay state and signed probe policies remain required. Developer-local validation is pending because this commit changes documentation only.
+
+
+## 2026-11-24 — Universal Runtime Extension Platform foundation (BATCH 1 SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Reframed Runtime support from a finite engine allowlist to a data-driven extension platform; the four previously approved engines are acceptance examples, not product limits.
+- Recorded ADR-111, Runtime Extension Descriptor v1, code gap analysis and the four-batch implementation roadmap.
+- Added strict bounded JSON parsing with duplicate-key/unknown-field rejection, immutable typed descriptor records, publisher/source origin validation, target-bound artifacts, digest/size limits, requirement and Runtime dependency declarations, allowlisted install operations, inference protocols and probe types.
+- Added focused parser regression tests. Local Ruff, unittest and compileall validation remain pending.
+- This batch does not implement remote catalog synchronization, descriptor signature verification, host/dependency resolution, generic artifact download, plugin sandboxing, UMRMP mapping or Desktop integration.
+- Source commit: d3c3a50453f6018303199516ceed312967269c05.
+
+
+## 2026-11-24 — Runtime Extension Platform Batch 1 validation and Batch 2 source
+
+- Developer-reported Descriptor v1 Batch 1 validation passed: 13/13 tests, targeted Ruff passed, and targeted compileall completed without diagnostics.
+- Added a Runtime-ID-independent connector registry with bounded registration/query/results, HTTPS origin policy and explicit unverified discovery state.
+- Added host target/requirement evaluation and deterministic dependency-first planning, with required dependency failures/cycles failing closed and optional missing dependencies surfaced as warnings.
+- Batch 2 local validation is pending. No production network connectors, signature verification, signed Extension loading, artifact download, Manifest v2 integration, installation, activation, inference or Desktop integration are claimed.
+
+ 
+## 2026-11-24 — Runtime Extension Platform Batch 3 source foundation
+
+- Added signed Extension Manifest v1 admission, strict bounded parsing, publisher-bound Ed25519 verification, dedicated extension trust-domain enforcement, signing-key and extension-ID revocation checks, and bounded WebAssembly module digest validation.
+- Added explicit capability grant checks and a fail-closed sandbox dispatch boundary. No concrete WASM runtime is included; no extension execution or OS/WASM isolation acceptance is claimed.
+- Added a bounded OpenAI-compatible Chat Completions adapter with configured origin allowlisting, loopback-only HTTP, disabled redirects/ambient proxies and bounded request/response resources.
+- Added focused tests and `docs/protocols/RUNTIME_EXTENSION_HOST_CONTRACT.md`.
+- Local validation is pending. Durable consent-backed capability grants, a concrete sandbox runtime, runtime-registry dispatch integration and Batch 4 UMRMP mapping remain open.
+
+
+## Batch 3 validation-feedback corrections (SOURCE FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer-local validation identified two misplaced Extension admission regression tests under the OpenAI protocol test class; moved them into `RuntimeExtensionHostTests`, where their fixture state is initialized.
+- Applied Ruff SIM117 by combining the HTTP client and streaming response async context managers into one parenthesized `async with` statement.
+- No behavior or acceptance scope was expanded. Re-run targeted Ruff, the focused unittest module and compileall on the corrective HEAD. Batch 3 remains unaccepted pending local validation and the documented concrete sandbox/lifecycle integration gates.
+
+
+## 2026-11-24 — Runtime Extension Host Batch 3 focused validation PASS
+
+- Developer-reported local Ruff validation passed for `runtime_extension_host.py`, `runtime_openai_protocol.py` and `test_runtime_extension_host.py` (`All checks passed!`).
+- The focused `tests.test_runtime_extension_host` suite passed **18/18**.
+- Targeted `compileall` for both implementation modules completed without diagnostics.
+- This validates only the listed source/test slice. A concrete WASM sandbox, real isolation evidence, durable consent-backed grants/revocations, runtime-registry dispatch and real sandbox integration tests remain open; Batch 3 is not fully accepted.
+
+
+## 2026-11-24 — Add concrete Wasmtime Runtime Extension sandbox (LOCAL VALIDATION PENDING)
+
+- Added a pinned Wasmtime 51.0.0 backend for executing admitted WebAssembly modules without linking host imports or configuring WASI.
+- Added per-invocation Engine/Store/Instance, memory/table/instance limits, fuel budget and epoch-based execution interruption.
+- Defined a checked Extension ABI v1 and bounded input/output memory transfers.
+- Added real-WASM integration coverage for signed-host dispatch, forbidden imports, ABI validation, output bounds and fuel exhaustion.
+- Local Ruff, focused tests and compileall are pending. This does not claim OS-process isolation or complete Batch 3 acceptance.
+
+
+## 2026-11-24 — Wasmtime sandbox focused validation PASS
+
+Developer-reported local validation on `d865afbdb89a5129163bea2abf2727b801619acb`: targeted Ruff passed; combined Runtime Extension Host and Wasmtime sandbox suites passed **29/29**; targeted compileall completed without diagnostics; pinned Wasmtime 51.0.0 installation succeeded. The epoch-timeout regression now deterministically triggers the watchdog, avoiding a timing race with fuel exhaustion. This closes only the focused Backend lint/unit/compile gate. OS-process isolation, durable consent/revocation, runtime-registry dispatch, Manifest v2 integration and full Batch 3 acceptance remain open.
+
+
+## 2026-11-24 — Durable Runtime Extension authorization and dispatch focused validation
+
+- Developer-reported local Ruff passed for the durable Extension runtime/state store, composition hook, inference adapter registry, FastAPI entry point and focused tests.
+- The combined Runtime Extension runtime, inference adapter, Extension Host and Wasmtime sandbox suites passed **45/45**.
+- Targeted compileall completed without diagnostics.
+- Validation was performed locally after fast-forwarding to `c707ebf60131ee93dae7fb84655d972ca19b6639`.
+- This validates the focused Backend source slice only; it does not claim full Batch 3 or end-to-end inference acceptance.
+
+
+## 2026-11-24 — Release-owned Runtime Extension trust and capability-consent source
+
+- Added a dedicated release-owned Extension trust config path from the signed macOS app bundle to Backend, with isolated external Debug trust and strict publisher/key/revocation validation.
+- Added bounded signed Extension ZIP package review and authenticated approve/decline, effective-grant listing and exact-package capability-revocation APIs backed by the durable Extension State Store.
+- Added a Desktop capability review panel that displays verified identity/digest, only enables the capability implemented by the current host, lists current grants and supports per-capability revocation.
+- The checked-in Release trust resource remains empty by design; production trust is not enabled until reviewed public keys and publisher mappings are supplied by Release/Security owners.
+- Source is committed for developer-local validation; no PASS is claimed for this batch yet.
+
+
+## 2026-11-24 — Runtime Extension Discovery lint corrections
+
+Applied the developer-reported Ruff corrections to the live Host Collector / Discovery / Requirement Resolver slice: use `collections.abc.Callable` and declare FastAPI query constraints through `Annotated` metadata to avoid B008. Source commits: `7db02e8dcfa13f9ff9fdf7e4712cf245f4b7ea65`, `c0255dfd4f98cac0e122a7cdedb064f265e1adff`. Pre-correction evidence: focused tests 30/30 PASS; Ruff failed on the two corrected findings; targeted compileall completed without diagnostics. Corrected-HEAD local revalidation remains pending.
+
+
+## 2026-11-24 — Runtime Extension Discovery import sorting
+
+Corrected the remaining Ruff I001 by placing `collections.abc.Callable` before `dataclasses.asdict` in `runtime_extension_discovery.py`. Commit: `ba3731d9b847d1740ee5697afa64a4fa3a386ec3`. Latest developer evidence before this correction: focused tests 30/30 PASS; compileall completed without diagnostics; Ruff reported only this I001. Corrected-HEAD revalidation pending.
+
+
+## 2026-11-24 — Host Collector / Runtime Extension Discovery focused validation PASS
+
+- Developer-reported targeted Backend Ruff passed for the Discovery, Resolution, API, application entry point and focused test files (`All checks passed!`).
+- Focused Discovery/Resolution/API unittest suites passed **30/30**.
+- Targeted `compileall -q` completed without diagnostics.
+- This closes only the focused Backend lint/unit/compile gate. Official production connectors, descriptor publisher-signature verification, signed Manifest v2 mapping and installer execution, live inference dispatch, managed engine adapters, Desktop E2E and real Release trust provisioning remain open.
+
+## 2026-11-24 — First official Runtime Extension source connector (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `OfficialLlamaCppRuntimeExtensionConnector`, registered by default in the app-owned Runtime Extension source registry.
+- The connector reads only the pinned `ggml-org/llama.cpp` latest stable Release API entry from `runtime_source_catalog.json`; it uses a bounded response, rejects redirects/duplicate JSON keys, disables ambient proxy configuration, and validates release identity plus asset host/path.
+- Descriptor v1 records are emitted only for supported archive assets with a valid SHA-256 digest reported by GitHub. Missing digests are omitted, never synthesized. Target matching does not infer CPU support from an accelerator-named asset.
+- Added focused connector tests for descriptor parsing, unverified trust state, missing digest, query filtering, redirect rejection and duplicate JSON keys.
+- This is discovery only: upstream digest metadata is not locally verified artifact integrity or publisher signature. The only source catalog entry remains llama.cpp; no additional engines, signature trust, Manifest v2 mapping or UMRMP installation are implemented in this batch.
+- Developer-local Ruff, focused unittest and compileall are pending. Exact commands are in `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — Official llama.cpp Runtime Extension connector (LOCAL VALIDATION PENDING)
+
+The default Runtime Extension source registry now includes a trusted-core connector for the pinned official llama.cpp GitHub Releases source. It emits unverified Descriptor v1 records only for supported archive assets with an upstream-reported SHA-256, with bounded metadata handling, redirect/proxy restrictions, release/asset URL validation and explicit backend target markers. Focused tests cover parsing, missing digest behavior, query filtering, redirects, duplicate JSON keys and CPU/Metal classification. Ruff, focused tests and compileall must be run locally; no PASS is claimed yet.
+
+The connector registry now supports multiple trusted-core connectors per `source_kind`, keyed by stable `connector_id`, with one aggregate result cap per source kind. Regression coverage verifies that two GitHub Release connectors can be selected together without changing the Descriptor v1 trust boundary.
+
+## 2026-11-24 — Official llama.cpp Runtime Extension connector focused validation PASS
+
+The developer-local focused Backend validation on commit `a8475702a09b4baf7e3695249f1ee89eb20f9050` is complete: targeted Ruff **PASS**, the combined official-source/registry/discovery/Descriptor v1/catalog unittest suite **42/42 PASS**, and targeted compileall completed without diagnostics. The only post-validation source correction was the Ruff-required removal of one excess blank line in the test import block. Discovery remains unverified and non-installable; publisher signatures, local artifact verification, Manifest v2 mapping, UMRMP lifecycle and broader integration remain open. Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — Publisher-bound Runtime Descriptor signature admission
+
+- Added exact-byte detached Ed25519 verification for Descriptor v1, with bounded signature envelope parsing, strict descriptor parsing, active release-key validation, publisher binding and descriptor-ID revocation.
+- Extended release-owned Extension trust configuration with optional descriptor-specific publisher bindings and revocation IDs while preserving existing config compatibility.
+- Composed the descriptor trust policy into Backend app state only when explicit descriptor publisher bindings are provisioned.
+- The Release trust resource remains `{}` and the current llama.cpp connector has no signed descriptor envelope; live discovery is still unverified/non-installable. No trust key was invented.
+- Developer-local Ruff, focused tests and compileall are pending.
+
+## 2026-11-24 — Runtime Extension → trusted UMRMP v2 candidate bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `RuntimeExtensionUMRMPBridge` to bind publisher-verified Descriptor v1 dependency plans to an exact candidate from the independently trust-verified current Manifest v2 catalog. No Manifest or signature is synthesized from Descriptor data.
+- The bridge checks exact root identity, target, required dependency closure, per-package dependency metadata, artifact URL/SHA-256/size/archive format, supported archive-installer operations, complete review metadata and signed probe policies.
+- Added measured-host plan compilation and registered source-origin/repository-pin admission to the existing discovery/source registry; the llama.cpp connector is pinned to `ggml-org/llama.cpp`.
+- Added authenticated `POST /api/v1/native-inference/runtime-consent/extension-review`. It verifies a bounded signed descriptor set and creates a normal existing UMRMP consent review session. Existing decisions, durable one-time approval, install operation manager, downloader and `RuntimeManifestV2Installer` remain the only install path.
+- Review does not download/install/activate. Approval remains subject to fresh signed Manifest/replay/candidate revalidation and existing installer safeguards.
+- Added focused bridge tests and ADR-113. Current llama.cpp discovery still has no descriptor signature envelope and Release trust remains `{}`; live extension review therefore remains unavailable until valid release trust and signed source data are supplied.
+- Local Ruff, focused unittest and compileall are pending developer-local execution. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — Runtime Extension active Runtime binding and protocol invocation API
+
+- Added authenticated `POST /api/v1/runtime-extensions/bindings` and `POST /api/v1/runtime-extensions/dispatch`.
+- Binding requires the persisted exact-package protocol capability grant and the active managed Runtime identity; Runtime ID/target are derived server-side.
+- Invocation re-admits the signed package and durable grants, then dispatches only through the app-owned `extension` protocol dispatcher.
+- Added bounded JSON/base64/package/input validation; no caller-supplied grants, executable paths, Runtime identity or arbitrary module path is accepted.
+- Hardened `bind_verified_extension` to reject inactive Runtime identities.
+- Package ZIP bytes are re-supplied per call and are not persisted by these APIs. The normal managed GGUF generation route is unchanged.
+- Developer-local validation confirmed: Ruff clean, 62 focused tests passed, compileall and `git diff --check` clean (2026-11-24). A real signed Extension inference smoke test and production Release trust are still outstanding.
+
+## 2026-11-24 — Unified Model Inventory T1 validation accepted
+
+The source-aware Hugging Face/Ollama model inventory contract and read-only aggregate inventory endpoint passed corrected-main developer-local validation: Ruff clean, 89 focused/regression tests passed, targeted compileall and `git diff --check` completed without diagnostics. The earlier Ruff import-order issue and test mock contract mismatch were corrected before this final run. T1 is accepted within its stated inventory scope; downstream compatibility, Desktop workflow, managed runtime lifecycle and real inference remain separate open work.
+
+
+## 2026-11-24 — T2 source-aware Install engine entry flow (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Runtime Discovery now resolves model selections through the canonical Unified Model Inventory, covering Hugging Face-managed packages and models present only in the local Ollama daemon.
+- Desktop preserves source kind, canonical source model ID, immutable/provider revision, artifact ID and canonical task; Ollama inventory is refreshed during Downloaded Models initialization and manual refresh.
+- Backend rejects stale and ambiguous references, validates task consistency, and reports Ollama daemon unavailability distinctly. Unknown task/architecture remain unknown while read-only discovery continues.
+- Added Backend regressions for Hugging Face and Ollama handoff, provider outage, stale identity, ambiguous revisions and task mismatch; updated Desktop service tests for source-aware query construction.
+- No compatibility result, install authorization, managed installation, activation, inference or readiness is inferred. T3 remains open.
+- Backend and Desktop developer-local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-24 — T2 Ollama SHA-256 revision length correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer-reported Backend run passed Ruff and compileall but failed one of 30 tests: the Ollama-only Runtime Discovery request returned HTTP 422. The source contract permits `sha256:` plus 64 hexadecimal characters (71 total), while the T2 API query and Desktop validator capped revision at 64. Both bounds now accept the complete provider digest; no digest verification or trust promotion is implied. Backend and Desktop local revalidation is pending.
+
+## 2026-11-24 — T3 Compatibility-backed Recommendation validated
+
+- Completed source-aware compatibility recommendation integration across Backend and Desktop, preserving source kind, canonical model identity, revision, artifact ID and task.
+- Corrected the Desktop Runtime Discovery request to use the existing runtime handoff revision/artifact identity fields.
+- Updated widget-test expectations for the reason code rendered in both the status label and explanatory text.
+- Developer-local validation on `4b48e617d312dc0803a6fcd2d0a5655491b9a485`: Backend Ruff PASS, 152 focused/regression Backend tests PASS, targeted compileall clean; Desktop focused widget/service tests PASS (119), targeted analyzer has no errors (82 info-level lints remain), and `git diff --check` PASS.
+- T3 is accepted only within this focused compatibility-recommendation scope. Full application/E2E validation, actual runtime installation/activation/readiness and live inference remain separate work.
+
+## 2026-11-24 — T4 Unified Discovery (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a Desktop service operation that composes model-scoped Legacy Runtime Discovery with measured-host Runtime Extension descriptor discovery.
+- Kept the existing Legacy model context and source identity contract unchanged.
+- Normalized Extension descriptors for the shared result list while retaining descriptor ID, publisher/source identity, trust state, compatibility state and requirement plan.
+- Enforced the Desktop boundary: Extension records are always unverified and non-installable; Extension lookup failure is reported independently and does not discard Legacy results.
+- Unified the Discovery Runtime result presentation and explicitly displays Extension provenance, trust and host compatibility.
+- Added service and widget regressions for two-source composition and non-promotion of trust/installability.
+
+Source commits: `ff78d533597a8ee2854227c7d8b65b21867ff890`, `34fc0fe2806e53473cdc7fd391f8e76262067801`, `4bdfa959a4e4d3fe077fafa041d13fe7c8750389`, `200d4652878ecbdca68c7f0048464675adc49b8e`, `f4e44d5332576b3966deb1d29fed5f54399621fa`, `d9e3da503671c38aa1793067b6201f46a01fd0fe`.
+
+Local Flutter tests/analyzer and `git diff --check` are pending. No T4 validation PASS is claimed.
+
+## 2026-11-24 — T5 Runtime Consent regression fixture correction
+
+- Corrected the Runtime Consent API test Storage fixture to instantiate the real `ManagedInferenceStorage` contract with all three roots, fixing the app bootstrap import test without changing production behavior.
+- Completed the source-scoped approval compatibility fixture with the signed Manifest sequence and digest required for exact installable Candidate binding; the approval-time candidate-removal regression remains intact.
+- Source commit: `5a38ebf6e2d4c702cc18c5a6c4bbb3d41ba9f283`.
+- Developer-local Backend revalidation is pending. No PASS is claimed; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — T5 Backend focused validation PASS
+
+- Developer-local Backend validation on source HEAD `28982dbde`: Ruff **PASS**, focused Runtime Consent/provider/UMRMP bridge/native inference unittest suite **127/127 PASS**, and targeted `compileall` **PASS**.
+- The Backend validation slice is complete. Overall T5 remains open pending Desktop Flutter tests/analyzer, root `git diff --check`, and genuine signed Release candidate evidence; no real installation/activation/readiness is claimed.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-24 — Repair duplicated T5 Desktop Native Inference service
+
+Restored `native_inference_service.dart` from the clean T4 service baseline and reapplied the T5 exact-source candidate-review method. Removed repeated/interleaved service content while preserving the T5 source selector validation and source-identity response checks. Static declaration inspection reports a single service class and no duplicate static method declarations. Commit: `ecff22273300576949a79b8ad6e0e88b2bcaeb25`. Local Dart format, Flutter tests, analyzer and root diff-check remain pending; no Desktop validation PASS is claimed.
+
+
+## 2026-11-24 — T5 Desktop focused validation results
+
+Developer-reported local results after service recovery commit `ecff22273300576949a79b8ad6e0e88b2bcaeb25`: focused Flutter tests `discovery_runtime_section_test.dart` and `native_inference_service_test.dart` passed **125/125**; targeted `flutter analyze` showed **83 info-level lint diagnostics** and no error/warning diagnostics in the supplied output; root `git diff --check` passed. Dart formatting was intentionally omitted at the developer's request. Analyzer process exit code was not supplied, so no clean analyzer PASS is claimed. Overall T5 remains OPEN pending genuine signed Release candidate evidence. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — Native-only Runtime discovery catalog integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `backend/agent/inference/runtime_discovery_catalog.json`, a bounded schema-v1 catalog of nine exact official upstream Runtime repositories and their descriptive format/task metadata.
+- Runtime Discovery now loads and validates official source identities from the JSON catalog instead of a Python hardcoded tuple; bounded public GitHub search remains available and unverified publishers remain explicitly untrusted.
+- Removed Homebrew formula discovery from the active Runtime Discovery service and removed the Homebrew installation endpoint. Runtime discovery is native-source-only; no package manager or container engine is invoked.
+- Preserved the authenticated model-scoped Desktop API and exact-repository read-only GitHub Release metadata endpoint. Release assets remain unassessed and non-installable until the existing signed UMRP v2 gates pass.
+- Added ADR-118 and updated the Runtime Discovery contract. Developer-local Ruff, Backend unit tests, compileall, focused Flutter tests/analyzer and root diff-check are pending; no validation PASS is claimed.
+
+### Native-only Runtime catalog follow-up
+
+- Removed the obsolete Homebrew installer implementation and its dedicated tests.
+- Removed the Homebrew install client, confirmation flow and discovery-card action from Desktop; Runtime discovery cards are now discovery-only and managed installation remains on the signed-candidate review path.
+- Updated the Desktop service fixture to use the official GitHub Runtime identity.
+- Follow-up source commits: `12925f6498993b21cb23222b3eb406488f5c5df6`, `8ccf43ffb40562fd5ebfaba15eed5aaa08ad5575`, `ec330706722ba5a4cb4351ade64c2b8ab150d2b6`, `42813f9f920500be92079eef99cec54f9e035e9c`, `f06668cc4c3b7917fab340b37783d2120b0811ff`, `35a5e97acd69d12044a3bab0addab9d09dd0acee`. Local Flutter/Backend validation remains pending.
+
+## 2026-11-24 — Runtime catalog lint correction
+
+- Corrected the invalid catalog source-type exception in `backend/agent/inference/runtime_discovery.py` from `RuntimeError` to `TypeError` to satisfy Ruff TRY004. Commit: `ddb8bd2087abab8ef81092ec7fc8c55ad6e9878a`. The developer's 19 focused Backend tests and `compileall` passed before this one-line correction; Ruff must be rerun after pulling the fix.
+
+## 2026-11-24 — Native-only Runtime catalog Desktop test assertion correction
+
+Corrected a stale Extension discovery widget-test expectation from the misspelled `UMRMP` to the canonical `UMRP` wording already rendered by the UI. No production behavior changed. Commit: `e7880b80d42a7a177e1e205154155674fefe2cfb`. Developer-local rerun of the two focused Flutter test files, targeted analyzer and root diff-check is pending.
+
+## 2026-11-24 — Native-only Runtime catalog focused validation
+
+Developer-local focused validation now passes: Backend Ruff and 19 tests; Desktop NativeInferenceService 115 tests and Discovery widget 10 tests; root `git diff --check`. Targeted Flutter analyzer completed with 82 info-level findings and no warning/error diagnostics in the supplied output; informational lint cleanup remains. This closes only the named focused validation scope, not real Runtime download, signed candidate review, installation, activation, readiness or inference.
+
+## 2026-11-24 — T6 managed Runtime inference UI wiring
+
+Added a model-specific managed inference panel to NativeInferenceScreen. It is exposed only for an active, compatibility-ready managed GGUF text-generation model and calls the existing authenticated managed inference service. Backend retains exact active-candidate and adapter checks. Added widget tests for prompt dispatch, busy-state and response/error rendering. Local Backend/Flutter validation and real signed-candidate/model smoke remain pending. See `docs/protocols/UMRMP_RUNTIME_INTEGRATION_AUDIT.md`.
+
+T6 follow-up: the Desktop inference panel now additionally requires explicit `readiness=ready` and `inference_adapter_available=true` alongside `model_ready=true`, GGUF and `text_generation`. Source commit: `785d9f240c5ab843ca6ff8ffdeefcd23469192aa`.
+
+## 2026-11-24 — T6 Backend validation follow-up
+
+The developer-reported T6 Backend run exposed a missing local Wasmtime wheel at application import, a brittle finite request-state mock in the Ollama image cancellation regression, and one Ruff import-order error. Source follow-ups defer the Wasmtime sandbox import until Extension host creation, make the cancellation fixture stable across lifecycle reads, and sort imports. Commits: b0ca87c629517ad3aeb953612650d997307e2079, 37768ab254c621afad500b5a08e21dc933e1a5b8, 08cae0ae49e57b6d67a505e48f35ca760bd5791f. Local revalidation is pending; T6 remains OPEN.
+
+## 2026-11-24 — T6 Backend validation PASS
+
+Developer-local focused Backend validation passed: 132 pytest tests and 42 subtests, Ruff clean, compileall clean, and git diff --check clean. Desktop validation and genuine signed-runtime/real-model operational acceptance remain pending.
+
+
+## 2026-11-24 — T6 managed Runtime → adapter → inference focused validation PASS
+
+- Developer-reported Desktop focused tests passed **118/118** across `managed_runtime_inference_section_test.dart` and `native_inference_service_test.dart` on source HEAD `191ebc2d66988406fb8856993200982fbb8ad9fb`.
+- Targeted `flutter analyze` completed with **79 info-level findings and no warning/error diagnostics**. These informational lints are non-blocking.
+- Repository-root `git diff --check` passed with no diagnostics.
+- Dart formatting was not run, per the developer's instruction; formatting is not an acceptance gate for this batch.
+- Combined with the previously recorded Backend focused result (**132 tests + 42 subtests**, Ruff clean, compileall and diff-check clean), T6's focused Backend/Desktop validation is PASS.
+
+Operational T6 acceptance remains OPEN pending genuine signed-candidate/replay provisioning, real installation and activation, signed probes, restart recovery and real model inference through the managed adapter without mocks or fallback.
+
+## 2026-11-24 — Runtime Discovery source-origin badges (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Discovery Runtime cards now show `official source` with the green success color only for exact app-allowlisted upstream project identities.
+- Community/unverified records and Runtime Extension records without verified publisher signatures show `informal source` with the orange warning color.
+- The badge is presentation-only and does not promote publisher trust, release verification, compatibility, installability or the signed UMRP installation gate.
+- Added a dedicated orange `MyAgentTokens.sourceInformal` design token and widget assertions for both labels/colors. Developer-local Flutter tests, targeted analyzer and root `git diff --check` remain pending; no validation PASS is claimed.
+
+Final color-token/UI/test commits: `88080b26a5e4c9d1751608cd39135186076cf757`, `a64e8210d040c3034ed33e42fa01cbb4ec7cf9aa`, `d4af56baea2a2241fa7434c595523616b4caa001`.
+
+Source commits: Desktop badge UI `487af5c9d5f25d92e4bd859695cb04ca08e5374a`; widget assertions `8086714d049267bb0a5c5a2a4714ac675c6d783c` and `fc70fc43c351f3024e43d838a7e6e0f0ca55c66b`. Contract/context synchronization commits: `18a51c07d7f4f9dadced7073730b621509533979`, `98fae54f2487112920c9536c5c4a2eae5f6dc28b`, `87c2cf43c4e81c41935068d0e3c132491d83ef44`, `0e2f119ff2fea6552d46b4a35d441f5dbfec058b`, `195467a8d7fb64a3f498f8b4ce159fc86f677e95`.
+Orange-token follow-up commits: `88080b26a5e4c9d1751608cd39135186076cf757` (design token), `a64e8210d040c3034ed33e42fa01cbb4ec7cf9aa` (UI), `d4af56baea2a2241fa7434c595523616b4caa001` (test). Final documentation synchronization commits are recorded in `MYAGENT_PROJECT_CONTEXT_UPDATED.md`.
+
+## 2026-11-24 — Runtime Discovery source-origin badges locally validated
+
+Developer-reported macOS validation on `55cecb62265ffa7a90fd4bcfd57fa558eaf52e39`: Discovery Runtime widget tests **10/10 PASS**; targeted Flutter analyzer completed with 3 info-level `prefer_interpolation_to_compose_strings` findings and no warning/error diagnostics; repository-root `git diff --check` PASS. No formatter run (not an acceptance gate). This closes the focused badge UI validation only; T6 signed Runtime installation/recovery and real managed-model inference remain OPEN. Full evidence: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — llama.cpp Release Candidate build preparation
+
+Added an immutable upstream source commit pin for evaluation (`b1b770d90d94cad9e9ea5b993bdbc383a522fb28`, release label `v1.0.0`) and native macOS Apple Silicon build/audit commands to the Runtime Release Runbook. The GitHub-reported commit signature is verified, but the tag is unsigned and release metadata is mutable; this is not release approval or runtime trust. Actual build/audit is blocked in the current Linux x86_64 execution environment because the builder forbids cross-compilation. No artifact or digest was fabricated. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — Prepared pinned llama.cpp macOS arm64 Build/Audit runbook
+
+Expanded the Runtime Release Runbook with an exact Metal build procedure for the developer-confirmed Apple Silicon target, including native toolchain preflight, immutable source checkout, clean submodule checks, separate archive audit, SHA-256 capture and CLI smoke tests. No Homebrew or container tooling is used. Execution remains pending on the user's Mac; no artifact or validation PASS is claimed. See `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-25 — llama.cpp macOS install RPATH correction
+
+The native macOS CLI smoke exposed a missing `LC_RPATH` despite the CLI implementation dylib being packaged under `lib/`. The builder now sets `CMAKE_INSTALL_RPATH=@loader_path/../lib`, with a focused regression assertion. The runbook records the diagnosis and a separate portability caveat for absolute Homebrew OpenSSL dependencies. Existing pre-fix artifacts are not corrected retroactively; a fresh native build and local revalidation are pending. This change does not establish runtime trust, provenance, source-artifact linkage or Release/T6 acceptance.
+
+Commits: builder `03bd228791def5e552d5f86d45721db219e0b981`; test `ab467e1903e1df3098299f470d33345f4063ad02`; runbook `948988d1044101bf8b79ea00f5919b60df8216d4`; validation record `e603948f14b3e3d48d7556d6972ebf230a2f6988`.
+
+Follow-up `1114aa0ae4d4cc52842a9fb49fa5c3d6d9d87f9a` scopes the Mach-O RPATH setting to Darwin builds only; Windows builds retain their platform-native configuration.
+
+
+## 2026-11-25 — llama.cpp v3 macOS package diagnostics
+
+- Fresh Darwin arm64 archive now carries the required relative Mach-O RPATH; extracted CLI `--version` and `--help` work without post-extraction mutation.
+- Audit report and independent SHA-256 were captured for v3.
+- Remaining blocker: executable and shared-library dependencies still point to absolute Homebrew OpenSSL 4 dylibs absent from the archive. Package portability and Release/T6 acceptance remain open; see Validation Log and Runtime Release Runbook.
+
+
+## 2026-11-25 — macOS llama.cpp OpenSSL dependency isolation
+
+- Disabled optional upstream cpp-httplib HTTPS/OpenSSL integration for Darwin native builds to prevent absolute Homebrew OpenSSL dylib dependencies in the packaged runtime.
+- Kept the setting platform-scoped; non-Darwin builds retain their prior CMake default.
+- Added regression coverage and documented the explicit no-HTTPS trade-off. Local tests and a fresh native archive validation are pending.
+- Source commits: `6329e68ec85397a0f7fd5b10ae92067a71e9518c`, `823d7572af62e1ae57a9ef69da9d8e53d6fde739`; runbook: `ffd20c91431b3996ea7c6a39af658622d13698a6`; validation record: `4d26c90d7d1638714c0259a8391a7957d92839da`.
+
+
+OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder override from the upstream CMake default on other platforms without asserting that OpenSSL was found. Commits: `83a14e49b537508c29c4efb794cbb7b9a542a782`, `6d5fdc809b96cb40168d50124916171923e4efc5`, `724394c000b55daff369305a17bfd930e43aa39e`; runbook clarification `22faf6cb9d037db1758dc6f866c5bcd810394f41`. Validation pending.
+
+## 2026-11-25 — Runtime Extension model-adapter execution implementation
+
+- Added an authenticated package-store-backed binding endpoint for `inference.model_adapter`, deriving the active Runtime candidate from the Backend and requiring exact signed declaration support plus current durable consent.
+- Added async Runtime execution leases; activation, rollback and recovery wait for all active inference leases. Lease acquisition is cancellation-safe.
+- Added the host-mediated prepare/finalize executor using separate invocations through the existing no-import Wasmtime host. It revalidates immutable package bytes, publisher signature, module digest, current consent/revocation and full Runtime candidate identity.
+- Integrated optional Extension transforms into `generate-managed` while retaining the existing trusted app-owned Runtime driver and unchanged behavior when no model-adapter binding exists.
+- Added focused tests for lease exclusion, strict guest payload validation, binding API and managed inference lease wiring.
+- Source commits: `fcdb78b991c09cc423d7f6904a772efe1ac96bb7`, `ae4d0a5059c504e901e7b41339a5e0f09dc4b27d`, `ae228c1f113a7a79cb6c1d091cec4bd1c02fd89e`, `2c0d959fd37b2e6aeb60146ad6248f657cfd202e`, `35307ab510ead64d6e667a7ac669e0a61539f5e0`, `25a290be98dbeb56d017560201cbef0cabb7ae89`, `01002b75abc4f230bd8ca70d44725855b8c21674`, `216302fc1e506702aeb59b7a210b565ff10b7b1a`.
+- **Validation: PENDING.** No test or validation PASS is claimed. See `docs/history/VALIDATION_LOG.md` for developer-local commands.
+
+
+### ADR-119 follow-up hardening — 2026-11-25
+
+- Added writer-priority to the Runtime lifecycle lease so queued activation/rollback/recovery cannot be starved by newly arriving inference requests.
+- Bounded model-adapter binding JSON streaming, required UTF-8 JSON content and kept the execution lease alive until a cancelled worker-thread binding write completes.
+- Latest source commit: `862fbb81a539a563b26e23b9b822c29dc005f7d9`. Local validation remains pending.
+
+
+## 2026-11-25 — Validation feedback and Ruff remediation
+
+- Developer-reported focused suite on commit `7804f19801c25e36499c74c3e62aea596ad4eded`: 152 passed, 20 subtests passed, one AnyIO/Pytest deprecation warning; compileall and diff-check passed.
+- Ruff reported seven issues (three import formatting and four blind-exception/silent-pass findings). Follow-up commits normalize imports and make cancellation cleanup explicit without silent exception swallowing.
+- Re-run Ruff and focused pytest against latest `main` before marking ADR-119 validated.
+
+
+## 2026-11-25 — Validation feedback and Ruff remediation
+
+- Developer-reported focused suite on commit `7804f19801c25e36499c74c3e62aea596ad4eded`: 152 passed, 20 subtests passed, one AnyIO/Pytest deprecation warning; compileall and diff-check passed.
+- Ruff reported seven issues (three import formatting and four blind-exception/silent-pass findings). Follow-up commits normalize imports and make cancellation cleanup explicit without silent exception swallowing.
+- Re-run Ruff and focused pytest against latest `main` before marking ADR-119 validated.
+
+
+## 2026-11-25 — ADR-119 focused validation progress
+
+- Developer-local focused pytest: 152 passed, 20 subtests passed, one AnyIO/Pytest deprecation warning (2.64s), on source snapshot `c5dbb0dd3a8dc081624492ecd058e2416e70c5eb`.
+- Targeted compileall and root diff-check passed on that snapshot.
+- Removed the final Ruff I001 extra-blank-line finding in `runtime_extension_model_adapter.py` (source commit `2a85514c08cea9ac18d3485bb14ac78f9841d75e`). Developer reran Ruff 0.17.6 on that commit: **All checks passed**; targeted compileall also passed.
+- A consolidated pytest and diff-check rerun on the latest commit remains requested. Real signed-package/model-backed managed inference smoke and operational ADR-119 acceptance remain pending.
+
+
+## 2026-11-25 — ADR-119 focused validation status
+
+- Focused developer-local validation passed on the synchronized macOS checkout: 152 tests and 20 subtests passed in 2.60s; one non-failing AnyIO/Pytest `CallSpec2` deprecation warning remains.
+- Ruff 0.17.6 and targeted compileall passed on source commit `2a85514c`; subsequent changes through `b18cbe5de` were documentation-only.
+- Root `git diff --check d4705ee1ffbc1a114d3502ed48c53b0b0c040c0b..HEAD` completed without diagnostics.
+- Operational acceptance is still pending a real signed Extension, active managed Runtime binding and model-backed `generate-managed` smoke test.
