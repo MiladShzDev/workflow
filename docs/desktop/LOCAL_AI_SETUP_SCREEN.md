@@ -1003,3 +1003,7 @@ Focused local Flutter validation and targeted analyzer are pending.
 ## T5 Desktop candidate-review service recovery
 
 The Desktop Native Inference service was reconstructed from the clean T4 baseline and the T5 source-scoped candidate-review method was reapplied in commit `ecff22273300576949a79b8ad6e0e88b2bcaeb25`. Candidate review forwards and verifies the exact source selector (source kind, model ID, revision and artifact ID); approval-time stale-selector checks remain in the screen and Backend review-session revalidation remains authoritative. Local formatter, focused Flutter tests, analyzer and root diff-check are pending; this source repair is not yet Desktop validation acceptance.
+
+## 2026-11-24 — Runtime Discovery source-origin badges (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Each Runtime Discovery result card displays a compact provenance badge beside the engine name: green `official source` for an exact repository identity in MYAGENT's app-owned official allowlist; orange `informal source` for public community results and Runtime Extension records whose publisher signature is not verified. This badge is informational only. It does not authenticate release artifacts or change compatibility, installability, consent, managed installation or activation. Extension trust and host-compatibility details remain separately visible. Source UI commit: `487af5c9d5f25d92e4bd859695cb04ca08e5374a`; widget tests: `fc70fc43c351f3024e43d838a7e6e0f0ca55c66b`. Local validation is pending in `docs/history/VALIDATION_LOG.md`.
