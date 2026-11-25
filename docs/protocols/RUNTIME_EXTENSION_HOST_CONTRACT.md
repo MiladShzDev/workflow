@@ -163,7 +163,7 @@ Limits: the existing 65 MiB package archive cap remains in force; protocol input
 
 ## Signed model-adapter declaration — initial slice
 
-`inference.model_adapter` is a distinct capability and is not an alias for `inference.custom_protocol`. Its signed manifest declaration advertises an adapter ABI and supported model formats/tasks. The Backend verifies that the declaration is present if and only if the capability is requested, rejects null/unknown/duplicate/malformed declarations, and exposes the verified support matrix during consent review. This slice establishes declaration and explicit consent only. It does not yet execute the extension as a managed inference adapter or expose it through `generate-managed`; the host-mediated invocation ABI, exact active-Runtime binding and adapter-registry integration remain required before execution.
+`inference.model_adapter` is a distinct capability and is not an alias for `inference.custom_protocol`. Its signed manifest declaration advertises an adapter ABI and supported model formats/tasks. The Backend verifies that the declaration is present if and only if the capability is requested, rejects null/unknown/duplicate/malformed declarations, and exposes the verified support matrix during consent review. This slice establishes declaration, explicit consent and the first durable typed binding primitive. It does not execute the extension as a managed inference adapter or expose it through `generate-managed`; package-store-backed binding API, lifecycle lease, host-mediated invocation and adapter-registry integration remain required before execution.
 
 
 ## Durable typed model-adapter binding — first implementation slice
@@ -195,7 +195,7 @@ The existing sandbox policy remains the upper bound: input payload at most 256 K
 
 ### Authorization, binding and lifecycle
 
-A model-adapter binding is a separate typed record, not a `RuntimeExtensionBinding.protocol_id` and not a custom-protocol binding. It is scoped to the complete active candidate tuple (`runtime_id`, `version`, `target`, `candidate_fingerprint`) and exact Extension identity (`extension_id`, `version`, `publisher_id`, `signing_key_id`, `module_sha256`), plus ABI, model format and task.
+A model-adapter binding is a separate typed record, not a `RuntimeExtensionBinding.protocol_id` and not a custom-protocol binding. It is scoped to the complete active candidate tuple (`runtime_id`, `version`, `target`, `candidate_fingerprint`) and exact Extension identity (`extension_id`, `version`, `publisher_id`, `signing_key_id`, `module_sha256`), plus immutable ZIP package SHA-256, ABI, model format and task.
 
 The Backend derives Runtime identity from the active Runtime Registry/controller; clients cannot choose it. Before prepare, immediately before native driver execution and before finalize, the host rechecks the exact active candidate and the durable package-scoped `inference.model_adapter` grant/revocation state, reloads the ZIP from the immutable digest store and re-admits signature, manifest and module digest. The implementation must hold an execution lease or equivalent activation lifecycle synchronization for the duration of managed inference; if that cannot be guaranteed, it must fail closed on detected Runtime drift.
 
@@ -205,4 +205,4 @@ The trusted app-owned driver alone receives the resolved executable and model pa
 
 A prepare/finalize failure is a request failure. There is no silent fallback to the unmodified prompt/result, no retry against another Runtime and no route through `inference.custom_protocol`. Existing custom-protocol packages and dispatch semantics are unchanged.
 
-**Implementation status:** design accepted by ADR-119 only. No model-adapter binding, registry wrapper, dispatcher or `generate-managed` execution code is implemented by this contract update. Required regression and real signed-package/active-Runtime smoke evidence are listed in ADR-119.
+**Implementation status:** ADR-119 is accepted. The typed durable model-adapter binding record and schema-v1-to-v2 migration are source-implemented; developer-local validation is pending. The package-store-backed binding API, execution-time revalidation/lease, two-phase dispatcher/registry wrapper and `generate-managed` execution code remain unimplemented. Required regression and real signed-package/active-Runtime smoke evidence are listed in ADR-119.
