@@ -6,7 +6,9 @@ installed registry records and delegates the activation transaction.
 """
 from __future__ import annotations
 
+import asyncio
 import threading
+from contextlib import asynccontextmanager, contextmanager
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -189,6 +191,60 @@ class RuntimeActivationController:
         self._capability_probe = capability_probe
         self._recovery_status = "not_run"
         self._lock = threading.RLock()
+        self._execution_condition = threading.Condition(threading.Lock())
+        self._active_execution_leases = 0
+        self._lifecycle_mutating = False
+
+    @contextmanager
+    def _lifecycle_mutation(self):
+        """Exclude activation/rollback/recovery while managed inference holds a lease."""
+        with self._execution_condition:
+            while self._lifecycle_mutating or self._active_execution_leases:
+                self._execution_condition.wait()
+            self._lifecycle_mutating = True
+        try:
+            yield
+        finally:
+            with self._execution_condition:
+                self._lifecycle_mutating = False
+                self._execution_condition.notify_all()
+
+    def _begin_execution_lease(self):
+        with self._execution_condition:
+            while self._lifecycle_mutating:
+                self._execution_condition.wait()
+            active = self.active_runtime()
+            if active is None:
+                raise RuntimeActivationError("runtime_execution_lease_requires_active_runtime")
+            self._active_execution_leases += 1
+            return active
+
+    def _end_execution_lease(self) -> None:
+        with self._execution_condition:
+            if self._active_execution_leases <= 0:
+                raise RuntimeActivationError("runtime_execution_lease_underflow")
+            self._active_execution_leases -= 1
+            if self._active_execution_leases == 0:
+                self._execution_condition.notify_all()
+
+    @asynccontextmanager
+    async def execution_lease(self):
+        """Hold the exact active Runtime stable for the complete async inference lifecycle."""
+        acquisition = asyncio.create_task(asyncio.to_thread(self._begin_execution_lease))
+        try:
+            active = await asyncio.shield(acquisition)
+        except asyncio.CancelledError:
+            try:
+                await asyncio.shield(acquisition)
+            except Exception:
+                pass
+            else:
+                self._end_execution_lease()
+            raise
+        try:
+            yield active
+        finally:
+            self._end_execution_lease()
 
     def status(self) -> dict[str, object]:
         # Read the pointer-derived registry state and recovery marker as one
@@ -216,7 +272,7 @@ class RuntimeActivationController:
             }
 
     def activate(self, *, runtime_id: str, version: str) -> dict[str, str]:
-        with self._lock:
+        with self._lifecycle_mutation(), self._lock:
             if runtime_id != self._primary_runtime_id:
                 raise RuntimeActivationError("runtime_activation_id_not_supported")
             resolved = self._closure_resolver.resolve(runtime_id, version)
@@ -244,7 +300,7 @@ class RuntimeActivationController:
             return root, self._manager._entrypoint_path(root)
 
     def rollback(self) -> dict[str, object]:
-        with self._lock:
+        with self._lifecycle_mutation(), self._lock:
             self._manager.rollback(
                 health_check=self._health_check,
                 capability_probe=self._capability_probe,
@@ -260,7 +316,7 @@ class RuntimeActivationController:
             }
 
     def recover(self) -> str:
-        with self._lock:
+        with self._lifecycle_mutation(), self._lock:
             self._recovery_status = self._manager.recover(
                 health_check=self._health_check,
                 capability_probe=self._capability_probe,
