@@ -1,3 +1,9 @@
+## 2026-11-25 — llama.cpp builder unit tests pass on macOS
+
+- Developer reported all 5 focused builder tests passing after normalizing temporary paths with `Path.resolve()`.
+- Real native macOS arm64/Metal build, archive audit, digest capture and CLI smoke checks are still pending.
+- No runtime trust or T6 operational acceptance is implied.
+
 ## 2026-11-25 — Make llama.cpp builder test path assertion macOS-portable
 
 - Developer-reported focused test result on the previous revision: 4 passed, 1 failed because macOS exposes the same temporary directory through `/private/var/...` and `/var/...` path spellings.
