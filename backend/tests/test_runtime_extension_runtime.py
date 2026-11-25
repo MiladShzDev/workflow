@@ -492,6 +492,13 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
             approved=True,
             capabilities=frozenset({"inference.model_adapter"}),
         )
+        with self.assertRaisesRegex(RuntimeExtensionStateError, "model_adapter_binding_inputs_invalid"):
+            self.state.bind_model_adapter(
+                self._model_adapter_binding(extension),
+                self.runtime_record,
+                extension,
+                package_sha256="f" * 64,
+            )
         with self.assertRaisesRegex(RuntimeExtensionStateError, "model_adapter_binding_runtime_mismatch"):
             self.state.bind_model_adapter(
                 self._model_adapter_binding(extension, fingerprint="d" * 64),
