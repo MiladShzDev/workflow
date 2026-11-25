@@ -226,6 +226,6 @@ The active discovery path no longer queries Homebrew formula metadata and the Ru
 
 The Discovery Runtime result card presents a source-origin badge:
 - `official source` in the success/green color only when the Backend marks the record `source_verified=true` from the exact app-owned official repository allowlist and the record is not a Runtime Extension descriptor.
-- `informal source` in the warning/orange color for public community results not in that allowlist and for Runtime Extension discovery records whose publisher signature has not been verified.
+- `informal source` in the orange `MyAgentTokens.sourceInformal` color for public community results not in that allowlist and for Runtime Extension discovery records whose publisher signature has not been verified.
 
 “Informal source” is a provenance classification for the UI; it does not assert that a publisher is malicious. Likewise, “official source” means the upstream project identity is allowlisted, not that a release asset is publisher-authenticated, compatible, installable or safe to execute. The badge never changes compatibility, trust, signed UMRP candidate admission, consent, installation, activation or readiness decisions. The Extension-specific trust and host-compatibility details remain visible separately.
