@@ -21,6 +21,7 @@ import httpx
 
 from agent.inference.runtime_discovery import _OFFICIAL_BY_REPOSITORY
 
+_GITHUB_RELEASE_ASSET_ADAPTERS = frozenset({"ggml-org/llama.cpp"})
 _MAX_RELEASE_JSON_BYTES = 2_000_000
 _MAX_ASSET_BYTES = 2 * 1024**3
 _GITHUB_ASSET_HOSTS = frozenset({
@@ -81,6 +82,8 @@ class OfficialGitHubRuntimeAcquirer:
             or repository != _OFFICIAL_BY_REPOSITORY[repository.casefold()]["repository"]
         ):
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_repository_not_allowlisted")
+        if repository not in _GITHUB_RELEASE_ASSET_ADAPTERS:
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_source_adapter_not_registered")
         if not isinstance(os_name, str) or not isinstance(architecture, str):
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_target_invalid")
         target = (os_name.strip().lower(), architecture.strip().lower())
