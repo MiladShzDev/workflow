@@ -35,16 +35,19 @@ class _Controller:
         self.mismatch_after_rollback = False
 
     @staticmethod
-    def _record(version: str, salt: str):
-        digest = lambda value: hashlib.sha256(value.encode("utf-8")).hexdigest()
+    def _digest(value: str) -> str:
+        return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+    @classmethod
+    def _record(cls, version: str, salt: str):
         return RuntimeRecord(
             runtime_id="llama.cpp-cli",
             version=version,
             target=PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
-            package_sha256=digest(f"package:{salt}"),
+            package_sha256=cls._digest(f"package:{salt}"),
             manifest_sequence=1 if version == "1.0.0" else 2,
-            manifest_sha256=digest(f"manifest:{salt}"),
-            candidate_fingerprint=digest(f"candidate:{salt}"),
+            manifest_sha256=cls._digest(f"manifest:{salt}"),
+            candidate_fingerprint=cls._digest(f"candidate:{salt}"),
             package_directory=f"llama.cpp-cli/{version}",
             entrypoint="bin/llama-cli",
             installed_at="2026-11-20T10:30:00+00:00",
