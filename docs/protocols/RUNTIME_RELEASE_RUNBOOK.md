@@ -70,47 +70,114 @@ After build, preserve the complete JSON build report, audit JSON, toolchain/vers
 
 The pin is a provisional evaluation baseline, not a release approval. The build step remains pending until it is executed on the actual native target host and the artifact/report are reviewed. The checked-in acquisition config remains `{}` and fail-closed.
 
-## 2. Build و audit برای macOS Apple Silicon
+## 2. Build و audit برای macOS Apple Silicon — pinned evaluation build
 
-دستورات نمونه زیر باید روی runner macOS arm64 اجرا شوند. مقدار `<PINNED_COMMIT>` را با commit واقعی 40 یا 64 کاراکتری جایگزین کنید؛ placeholder را اجرا نکنید.
+این دستورها برای میزبان واقعی Apple Silicon (arm64) هستند و باید در ترمینال همان Mac اجرا شوند. هیچ Homebrew، Docker یا package manager دیگری در این مسیر استفاده نمی‌شود. پیش‌نیازها Git، Xcode Command Line Tools، Apple Clang، CMake و Ninja هستند. اگر هرکدام موجود نیست، build را متوقف کنید؛ ابزارها را فقط از توزیع رسمی و امضاشده/قابل‌اعتبارسنجی تهیه کنید و نسخه و digest آن‌ها را در شواهد ثبت کنید.
 
-```bash
-git clone https://github.com/ggml-org/llama.cpp /tmp/llama.cpp
-git -C /tmp/llama.cpp checkout --detach <PINNED_COMMIT>
-git -C /tmp/llama.cpp submodule update --init --recursive
-git -C /tmp/llama.cpp status --short
+**Source pin ثابت (از tag mutable استفاده نکنید):**
+
+- Repository: https://github.com/ggml-org/llama.cpp
+- Commit: b1b770d90d94cad9e9ea5b993bdbc383a522fb28
+- Backend: Metal
+- Target: macOS arm64
+- Entry point: bin/llama-cli
+
+### 2.1 Preflight و checkout
+
+ابتدا در ریشه clone محلی MYAGENT اجرا کنید. این دستورات مسیرهای موقت اختصاصی را می‌سازند و اگر checkout قبلی وجود داشته باشد آن را overwrite نمی‌کنند:
+
+\`\`\`bash
+set -euo pipefail
+export RELEASE_ROOT="/tmp/myagent-llama-v1.0.0-darwin-arm64-metal"
+mkdir -p "$RELEASE_ROOT"
+
+test "$(uname -s)" = "Darwin"
+test "$(uname -m)" = "arm64"
+sw_vers
+uname -srm
+xcode-select -p
+xcodebuild -version
+clang --version
 cmake --version
 ninja --version
-clang --version
-```
+git --version
+python3 --version
 
-اطمینان حاصل کنید checkout پاک است و revision برابر commit مورد تأیید release است. سپس build را با Metal فعال بسازید:
+test ! -e "$RELEASE_ROOT/source"
+git clone https://github.com/ggml-org/llama.cpp "$RELEASE_ROOT/source"
+git -C "$RELEASE_ROOT/source" checkout --detach b1b770d90d94cad9e9ea5b993bdbc383a522fb28
+git -C "$RELEASE_ROOT/source" submodule update --init --recursive
 
-```bash
+test "$(git -C "$RELEASE_ROOT/source" rev-parse HEAD)" = "b1b770d90d94cad9e9ea5b993bdbc383a522fb28"
+test -z "$(git -C "$RELEASE_ROOT/source" status --porcelain --untracked-files=all)"
+git -C "$RELEASE_ROOT/source" remote -v
+git -C "$RELEASE_ROOT/source" submodule status --recursive
+\`\`\`
+
+اگر هرکدام از preflightها شکست خورد، build را اجرا نکنید. xcodebuild/Clang باید از Xcode یا Command Line Tools رسمی Apple باشند. CMake و Ninja را از منابع رسمی خودشان تهیه کنید؛ استفاده از Homebrew در این پروژه مجاز نیست.
+
+### 2.2 Build بومی Metal
+
+از ریشه Repository محلی MYAGENT:
+
+\`\`\`bash
+set -euo pipefail
 cd backend
-python scripts/build_llama_cpp_runtime.py \
-  --source /tmp/llama.cpp \
-  --revision <PINNED_COMMIT> \
-  --build-dir /tmp/myagent-llama-build \
-  --output /tmp/myagent-llama-darwin-arm64-metal.tar.gz \
-  --os darwin --architecture arm64 --backend metal
-```
+python3 scripts/build_llama_cpp_runtime.py \\
+  --source "$RELEASE_ROOT/source" \\
+  --revision b1b770d90d94cad9e9ea5b993bdbc383a522fb28 \\
+  --build-dir "$RELEASE_ROOT/build" \\
+  --output "$RELEASE_ROOT/myagent-llama-v1.0.0-darwin-arm64-metal.tar.gz" \\
+  --os darwin --architecture arm64 --backend metal \\
+  --jobs 4 --timeout 7200 \\
+  > "$RELEASE_ROOT/build-console.log" 2>&1
+\`\`\`
 
-خروجی build شامل اندازه و SHA-256 اندازه‌گیری‌شده است، اما خود اسکریپت صراحتاً اعلام می‌کند که build بازتولیدپذیر بودن binary یا پیوند قطعی source به artifact را اثبات نمی‌کند. گزارش build، نسخه toolchain، تنظیمات، logها و artifact را به‌عنوان evidence نگه دارید. اجرای مستقل rebuild و مقایسه خروجی/بررسی اختلاف‌ها باید در review انجام شود.
+Builder عمداً فقط target بومی را می‌پذیرد؛ مسیر build باید خالی/جدید و فایل خروجی نباید از قبل وجود داشته باشد. اسکریپت llama-cli و llama-server را build و هر دو را در آرشیو قرار می‌دهد. گزارش console را کامل نگه دارید؛ این گزارش ممکن است خروجی CMake/Ninja و JSON نهایی builder را با هم داشته باشد و نباید به‌عنوان یک JSON خالص parse شود.
 
-برای ثبت audit جداگانه:
+### 2.3 Audit مستقل و اندازه‌گیری digest
 
-```bash
-python scripts/audit_llama_cpp_build.py \
-  --source /tmp/llama.cpp \
-  --revision <PINNED_COMMIT> \
-  --archive /tmp/myagent-llama-darwin-arm64-metal.tar.gz \
-  --format tar.gz \
-  --entrypoint bin/llama-cli \
-  --output /tmp/myagent-llama-build-audit.json
-```
+\`\`\`bash
+set -euo pipefail
+python3 scripts/audit_llama_cpp_build.py \\
+  --source "$RELEASE_ROOT/source" \\
+  --revision b1b770d90d94cad9e9ea5b993bdbc383a522fb28 \\
+  --archive "$RELEASE_ROOT/myagent-llama-v1.0.0-darwin-arm64-metal.tar.gz" \\
+  --format tar.gz --entrypoint bin/llama-cli \\
+  --output "$RELEASE_ROOT/build-audit.json"
 
-این audit checkout و metadata آرشیو را بررسی می‌کند، اما source-artifact linkage یا trust را تأیید نمی‌کند. خروجی audit یک attestation امضاشده نیست.
+shasum -a 256 "$RELEASE_ROOT/myagent-llama-v1.0.0-darwin-arm64-metal.tar.gz" \\
+  | tee "$RELEASE_ROOT/artifact-sha256.txt"
+\`\`\`
+
+Audit مستقل، revision و cleanliness سورس و ساختار/metadata آرشیو را بررسی می‌کند. Audit، پیوند قطعی source به binary، provenance upstream، reproducible binary یا trust را اثبات نمی‌کند.
+
+### 2.4 استخراج مستقل و CLI smoke test
+
+\`\`\`bash
+set -euo pipefail
+mkdir "$RELEASE_ROOT/extracted"
+tar -xzf "$RELEASE_ROOT/myagent-llama-v1.0.0-darwin-arm64-metal.tar.gz" \\
+  -C "$RELEASE_ROOT/extracted"
+
+"$RELEASE_ROOT/extracted/bin/llama-cli" --version \\
+  > "$RELEASE_ROOT/llama-cli-version.txt" 2>&1
+"$RELEASE_ROOT/extracted/bin/llama-cli" --help \\
+  > "$RELEASE_ROOT/llama-cli-help.txt" 2>&1
+
+grep -E -- '(^|[[:space:],])-m([[:space:],]|$)' "$RELEASE_ROOT/llama-cli-help.txt"
+grep -E -- '(^|[[:space:],])-p([[:space:],]|$)' "$RELEASE_ROOT/llama-cli-help.txt"
+grep -E -- '(^|[[:space:],])-n([[:space:],]|$)' "$RELEASE_ROOT/llama-cli-help.txt"
+grep -F -- '--no-display-prompt' "$RELEASE_ROOT/llama-cli-help.txt"
+\`\`\`
+
+این smoke test فقط CLI interface را بدون مدل بررسی می‌کند. برای آزمون تولید واقعی باید یک GGUF سازگار، دارای مجوز و محلی انتخاب شود؛ مدل را در این مرحله دانلود یا به‌صورت ضمنی اضافه نکنید. اجرای CLI با مدل و prompt ثابت، پس از ثبت digest مدل و تأیید مجوز، مرحله بعدی است.
+
+### 2.5 Evidence موردنیاز برای تحویل
+
+بسته زیر را برای review نگه دارید: build-console.log، build-audit.json، artifact-sha256.txt، خروجی نسخه و help، خروجی تمام دستورات toolchain، commit/submodule state، خود آرشیو و مدل GGUF (در صورت انجام smoke inference) به همراه digest آن. قبل از انتقال، هیچ private key یا secret را در این بسته قرار ندهید.
+
+**Acceptance این مرحله:** فقط پس از اجرای واقعی روی Mac arm64، بررسی موفق audit، مشاهده و ثبت digest واقعی، و موفقیت CLI smoke test می‌توان گفت Native Build/Audit اولیه PASS است. این نتیجه هنوز Release Approval یا Runtime Trust نیست؛ signing، trust-root provisioning، Manifest v2، install/activation و restart recovery همچنان gateهای جداگانه‌اند.
 
 ## 2.1 Build و audit برای Windows x86_64 / CPU
 
