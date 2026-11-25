@@ -126,7 +126,6 @@ class RuntimeExtensionReleaseConfigTests(unittest.TestCase):
         ):
             RuntimeExtensionReleaseConfig.from_json(json.dumps(self.document))
 
-
     def _debug_config_text(self):
         document = json.loads(json.dumps(self.document))
         document["trust_store"]["trust_domain"] = (
