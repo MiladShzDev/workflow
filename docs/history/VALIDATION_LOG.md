@@ -3220,3 +3220,5 @@ Run from repository root:
 - `git diff --check`
 
 No test, analyzer or diff-check result is claimed by this source commit. Do not run `dart format`; formatting is not an acceptance gate for this project.
+
+Source commits for this pending validation slice: `487af5c9d5f25d92e4bd859695cb04ca08e5374a` (UI), `8086714d049267bb0a5c5a2a4714ac675c6d783c` and `fc70fc43c351f3024e43d838a7e6e0f0ca55c66b` (tests). Documentation commits: contract `18a51c07d7f4f9dadced7073730b621509533979`, changelog `98fae54f2487112920c9536c5c4a2eae5f6dc28b`, validation log `87c2cf43c4e81c41935068d0e3c132491d83ef44`, project context `0e2f119ff2fea6552d46b4a35d441f5dbfec058b`, root context `195467a8d7fb64a3f498f8b4ce159fc86f677e95`.
