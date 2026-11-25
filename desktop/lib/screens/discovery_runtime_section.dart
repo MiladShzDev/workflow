@@ -618,15 +618,19 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                       Text(
                         runtime['discovery_origin'] == 'runtime_extension'
                             ? 'Extension descriptor discovery only. Publisher trust and managed Runtime candidate admission are separate; this record cannot authorize installation.'
-                            : runtime['source_verified'] == true
+                            : runtime['source_verified'] == true &&
+                                      runtime['acquisition_supported'] == true
                                 ? 'Official upstream source. Download requires your consent. A completed download is not installed or active; managed installation is a separate step.'
-                                : 'Discovery only. This community source is not eligible for direct managed acquisition.',
+                                : runtime['source_verified'] == true
+                                    ? 'Official source identified. Its direct distribution adapter is not registered yet.'
+                                    : 'Discovery only. This community source is not eligible for direct managed acquisition.',
                         style: const TextStyle(
                           color: MyAgentTokens.textSecondary,
                           fontSize: 10,
                         ),
                       ),
                       if (runtime['source_verified'] == true &&
+                          runtime['acquisition_supported'] == true &&
                           runtime['discovery_origin'] != 'runtime_extension' &&
                           runtime['repository'] is String &&
                           widget.onAcquireOfficialRuntime != null)
