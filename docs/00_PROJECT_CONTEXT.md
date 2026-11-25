@@ -7432,3 +7432,7 @@ T6 remains operationally OPEN. Genuine signed Development Candidate/replay provi
 ## 2026-11-24 — Runtime Discovery source-origin badges (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Discovery Runtime cards now visually distinguish exact app-allowlisted upstream project identities with a green `official source` badge from community/unverified and unsigned Runtime Extension discovery records with an orange `informal source` badge (`#F2994A`). This is a provenance-only UI classification: it does not authenticate release assets or alter compatibility, installability, signed UMRP consent, installation, activation or readiness. Widget tests cover both labels/colors. Local Flutter test/analyzer and root diff-check are pending; see `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`.
+
+## 2026-11-24 — Runtime Discovery source-origin badge validation PASS
+
+The developer validated the source-origin badge slice on `55cecb62265ffa7a90fd4bcfd57fa558eaf52e39`: `discovery_runtime_section_test.dart` 10/10 PASS; targeted analyzer reported 3 info-level interpolation lints and no warning/error diagnostics; root `git diff --check` PASS. No formatter run. This closes only the badge slice. T6 operational acceptance remains OPEN pending genuine signed candidate/replay inputs, actual managed install/activation and signed probes, fresh-process recovery, and real GGUF inference through the active managed adapter. See `docs/history/VALIDATION_LOG.md`.
