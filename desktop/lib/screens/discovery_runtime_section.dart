@@ -4,8 +4,8 @@ import '../design_system/myagent_tokens.dart';
 
 /// Model-scoped Universal Runtime Discovery and trusted candidate review UI.
 ///
-/// Upstream search results are read-only discovery records. Installation remains
-/// gated by the existing signed-candidate review/consent flow.
+/// Official upstream results can be downloaded after explicit consent. Managed
+/// installation and activation remain separate lifecycle operations.
 class DiscoveryRuntimeSection extends StatefulWidget {
   const DiscoveryRuntimeSection({
     super.key,
@@ -21,6 +21,8 @@ class DiscoveryRuntimeSection extends StatefulWidget {
     required this.onCheckCompatibility,
     required this.onSearch,
     required this.onInstall,
+    this.onAcquireOfficialRuntime,
+    this.acquiringOfficialRuntime = false,
     this.error,
     this.message,
     this.onBrowseDownloadedModels,
@@ -38,6 +40,8 @@ class DiscoveryRuntimeSection extends StatefulWidget {
   final VoidCallback? onCheckCompatibility;
   final ValueChanged<String>? onSearch;
   final VoidCallback? onInstall;
+  final ValueChanged<String>? onAcquireOfficialRuntime;
+  final bool acquiringOfficialRuntime;
   final String? error;
   final String? message;
   final VoidCallback? onBrowseDownloadedModels;
@@ -613,13 +617,40 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                       const SizedBox(height: 6),
                       Text(
                         runtime['discovery_origin'] == 'runtime_extension'
-                            ? 'Extension descriptor discovery only. Publisher trust and signed UMRP candidate binding are separate; this record cannot authorize installation.'
-                            : 'Discovery only. ${runtime['installability_reason_code']?.toString() ?? 'No source-specific installer is available for this host.'} A catalog result does not authorize installation; managed installation requires a trusted signed UMRP v2 candidate and explicit consent.',
+                            ? 'Extension descriptor discovery only. Publisher trust and managed Runtime candidate admission are separate; this record cannot authorize installation.'
+                            : runtime['source_verified'] == true
+                                ? 'Official upstream source. Download requires your consent. A completed download is not installed or active; managed installation is a separate step.'
+                                : 'Discovery only. This community source is not eligible for direct managed acquisition.',
                         style: const TextStyle(
                           color: MyAgentTokens.textSecondary,
                           fontSize: 10,
                         ),
                       ),
+                      if (runtime['source_verified'] == true &&
+                          runtime['discovery_origin'] != 'runtime_extension' &&
+                          runtime['repository'] is String &&
+                          widget.onAcquireOfficialRuntime != null)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: FilledButton.icon(
+                            key: ValueKey(
+                              'discovery-runtime-acquire-${runtime['runtime_id']}',
+                            ),
+                            onPressed: widget.acquiringOfficialRuntime
+                                ? null
+                                : () => widget.onAcquireOfficialRuntime!(
+                                      runtime['repository'] as String,
+                                    ),
+                            icon: widget.acquiringOfficialRuntime
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : const Icon(Icons.download, size: 16),
+                            label: const Text('Download official runtime'),
+                          ),
+                        ),
 
                     ],
                   ),
