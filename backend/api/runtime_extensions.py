@@ -632,13 +632,21 @@ async def bind_model_adapter_to_active_runtime(request: Request):
                 model_format=document["model_format"],
                 task=document["task"],
             )
-            await asyncio.to_thread(
+            binding_task = asyncio.create_task(asyncio.to_thread(
                 store.bind_model_adapter,
                 binding,
                 runtime,
                 extension,
                 package_sha256=document["package_sha256"],
-            )
+            ))
+            try:
+                await asyncio.shield(binding_task)
+            except asyncio.CancelledError:
+                try:
+                    await asyncio.shield(binding_task)
+                except Exception:
+                    pass
+                raise
     except RuntimeExtensionStateError as exc:
         status = 409 if "consent" in str(exc) or "revoked" in str(exc) or "conflict" in str(exc) else 503
         raise HTTPException(status_code=status, detail={"code": str(exc).upper()}) from exc
