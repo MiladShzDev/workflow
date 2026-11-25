@@ -1,3 +1,10 @@
+## 2026-11-25 — Define host-mediated Runtime Extension model-adapter ABI
+
+- Added ADR-119 and the normative two-phase `prepare` / `finalize` contract for the signed `inference.model_adapter` capability.
+- The Extension is explicitly a bounded pre/post-processing component around an existing trusted app-owned inference driver, not a native Runtime engine or process executor.
+- Defined exact active Runtime candidate binding, separate model-adapter authorization, repeated consent/revocation/signature/digest checks, request-wide limits and activation lifecycle synchronization.
+- Documentation-only batch. No production execution code, tests, or E2E behavior changed; developer-local validation remains pending.
+
 ## 2026-11-25 — Add signed Runtime Extension model-adapter capability
 
 - Added the optional signed `model_adapter` declaration with ABI `myagent-model-adapter/1` and bounded supported-format/task lists; existing Extension Manifest v1 packages remain compatible.
