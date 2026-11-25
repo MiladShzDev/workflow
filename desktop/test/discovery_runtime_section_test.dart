@@ -1,3 +1,4 @@
+import 'package:desktop/design_system/myagent_tokens.dart';
 import 'package:desktop/screens/discovery_runtime_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -257,8 +258,8 @@ void main() {
     expect(find.text('informal source'), findsOneWidget);
     final officialBadge = tester.widget<Text>(find.text('official source'));
     final informalBadge = tester.widget<Text>(find.text('informal source'));
-    expect(officialBadge.style?.color, isNotNull);
-    expect(informalBadge.style?.color, isNotNull);
+    expect(officialBadge.style?.color, MyAgentTokens.success);
+    expect(informalBadge.style?.color, MyAgentTokens.warning);
     expect(
       find.textContaining('Discovery only. RUNTIME_RELEASE_ADAPTER_NOT_REGISTERED'),
       findsOneWidget,
