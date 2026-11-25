@@ -23,6 +23,7 @@ class DiscoveryRuntimeSection extends StatefulWidget {
     required this.onInstall,
     this.installingOfficialRuntimeId,
     this.onInstallOfficialSource,
+    this.installedEngines = const {},
     this.error,
     this.message,
     this.onBrowseDownloadedModels,
@@ -42,6 +43,9 @@ class DiscoveryRuntimeSection extends StatefulWidget {
   final VoidCallback? onInstall;
   final String? installingOfficialRuntimeId;
   final ValueChanged<String>? onInstallOfficialSource;
+
+  /// Backend-reported engine status keyed by runtime_id (read-only facts).
+  final Map<String, Map<String, dynamic>> installedEngines;
   final String? error;
   final String? message;
   final VoidCallback? onBrowseDownloadedModels;
@@ -54,6 +58,22 @@ class DiscoveryRuntimeSection extends StatefulWidget {
 class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
   final TextEditingController _searchController = TextEditingController();
   String _appliedQuery = '';
+
+  Map<String, dynamic>? _installedEngine(Map<String, dynamic> runtime) {
+    final id = runtime['runtime_id'];
+    if (id is! String) return null;
+    final engine = widget.installedEngines[id];
+    return engine != null && engine['installed'] == true ? engine : null;
+  }
+
+  static String _installedSummary(Map<String, dynamic> engine) {
+    final version = engine['version'];
+    final state = engine['ready'] == true
+        ? 'ready'
+        : 'not ready (${engine['ready_reason']})';
+    final versionText = version is String ? ' · version $version' : '';
+    return 'Installed on this computer$versionText · $state';
+  }
 
   @override
   void dispose() {
@@ -509,6 +529,12 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                       Text(runtime['vendor']?.toString() ?? 'Unknown publisher', style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),
                       if (runtime['version'] is String)
                         Text('Version: ' + runtime['version'].toString(), style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
+                      if (_installedEngine(runtime) != null)
+                        Text(
+                          _installedSummary(_installedEngine(runtime)!),
+                          key: ValueKey<String>('engine-installed-${runtime['runtime_id']}'),
+                          style: const TextStyle(color: MyAgentTokens.success, fontSize: 10, fontWeight: FontWeight.w700),
+                        ),
                       if (runtime['formats'] is List && (runtime['formats'] as List).isNotEmpty)
                         Text('Formats: ' + (runtime['formats'] as List).join(', '), style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10)),
                       if (runtime['tasks'] is List && (runtime['tasks'] as List).isNotEmpty)
@@ -530,6 +556,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                                   runtime['source'] == 'homebrew' &&
                                   runtime['source_verified'] == true &&
                                   runtime['runtime_id'] is String &&
+                                  _installedEngine(runtime) == null &&
                                   widget.installingOfficialRuntimeId == null
                               ? () => widget.onInstallOfficialSource?.call(runtime['runtime_id'] as String)
                               : null,
@@ -538,7 +565,9 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                               : const Icon(Icons.download_rounded, size: 14),
                           label: Text(widget.installingOfficialRuntimeId == runtime['runtime_id']
                               ? 'Installing…'
-                              : runtime['installable'] == true ? 'Install' : 'Install unavailable'),
+                              : _installedEngine(runtime) != null
+                                  ? 'Installed'
+                                  : runtime['installable'] == true ? 'Install' : 'Install unavailable'),
                         ),
                       ),
                     ],

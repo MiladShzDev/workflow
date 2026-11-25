@@ -23,6 +23,12 @@ _FORMULAE: dict[str, str] = {
     "homebrew:openvino": "openvino",
 }
 _FORMULA_PATTERN = re.compile(r"^[a-z0-9][a-z0-9+_.-]{0,63}$")
+_BREW_LINK_DIRECTORIES = {Path("/opt/homebrew/bin"), Path("/usr/local/bin")}
+_BREW_REAL_PATHS = {
+    Path("/opt/homebrew/bin/brew"),
+    Path("/opt/homebrew/Homebrew/bin/brew"),
+    Path("/usr/local/Homebrew/bin/brew"),
+}
 _MAX_OUTPUT = 1024 * 1024
 
 
@@ -125,15 +131,16 @@ class OfficialRuntimeSourceInstaller:
         if not discovered_brew:
             raise OfficialRuntimeSourceInstallError("homebrew_not_installed")
         brew_path = Path(discovered_brew)
-        if (
-            brew_path.is_symlink()
-            or not brew_path.is_file()
-            or not brew_path.is_absolute()
-            or brew_path.parent not in {
-                Path("/opt/homebrew/bin"),
-                Path("/usr/local/bin"),
-            }
-        ):
+        if not brew_path.is_absolute() or brew_path.parent not in _BREW_LINK_DIRECTORIES:
+            raise OfficialRuntimeSourceInstallError("homebrew_executable_path_rejected")
+        # On Intel Macs /usr/local/bin/brew is a symlink into the Homebrew
+        # repository, so a symlink is acceptable only when it resolves to one
+        # of the exact known Homebrew entry points.
+        try:
+            real_brew = brew_path.resolve(strict=True)
+        except (OSError, RuntimeError) as exc:
+            raise OfficialRuntimeSourceInstallError("homebrew_executable_path_rejected") from exc
+        if real_brew not in _BREW_REAL_PATHS or not real_brew.is_file():
             raise OfficialRuntimeSourceInstallError("homebrew_executable_path_rejected")
         brew = str(brew_path)
         reviewed = await self._verify_formula(formula)

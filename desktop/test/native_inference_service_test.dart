@@ -3192,6 +3192,73 @@ Return only the text actually captured by the trusted local observation mechanis
       expect((result['results'] as List).single['version'], '0.32.7');
     });
 
+    test('reads installed engine status and format mapping from the backend', () async {
+      await _initializeLocalBackendAuthForTest();
+      late Uri requested;
+      final client = MockClient((request) async {
+        requested = request.url;
+        return http.Response(
+          jsonEncode({
+            'engines': [
+              {
+                'runtime_id': 'bundled:llama.cpp-cli',
+                'name': 'llama.cpp (bundled)',
+                'installed': true,
+                'ready': false,
+                'ready_reason': 'BUNDLED_RUNTIME_NOT_VERIFIED',
+              },
+              {
+                'runtime_id': 'homebrew:llama.cpp',
+                'name': 'llama.cpp',
+                'installed': true,
+                'ready': false,
+                'ready_reason': 'inference_adapter_not_available',
+                'version': '6123',
+              },
+            ],
+            'format_engines': {
+              'gguf': ['bundled:llama.cpp-cli', 'homebrew:llama.cpp'],
+            },
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.getInstalledEngines(client: client);
+      expect(requested.path, '/api/v1/native-inference/runtime-discovery/engines');
+      final engines = result['engines'] as List;
+      expect(engines, hasLength(2));
+      expect(engines.last['ready_reason'], 'inference_adapter_not_available');
+      expect(
+        (result['format_engines'] as Map)['gguf'],
+        ['bundled:llama.cpp-cli', 'homebrew:llama.cpp'],
+      );
+    });
+
+    test('rejects malformed installed engine status', () async {
+      await _initializeLocalBackendAuthForTest();
+      final malformed = MockClient((_) async => http.Response(
+        jsonEncode({
+          'engines': [
+            {'runtime_id': 'homebrew:ollama', 'name': 'Ollama', 'installed': 'yes'},
+          ],
+          'format_engines': {'ollama': ['homebrew:ollama']},
+        }),
+        200,
+      ));
+      await expectLater(
+        NativeInferenceService.getInstalledEngines(client: malformed),
+        throwsA(isA<FormatException>()),
+      );
+      final unavailable = MockClient((_) async => http.Response(
+        jsonEncode({'detail': {'code': 'ENGINE_DETECTION_UNAVAILABLE'}}),
+        503,
+      ));
+      await expectLater(
+        NativeInferenceService.getInstalledEngines(client: unavailable),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
     test('rejects malformed or install-authorized upstream search records', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((_) async => http.Response(

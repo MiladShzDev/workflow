@@ -3865,6 +3865,59 @@ Fresh local AX evidence:
     }
   }
 
+  /// Reports which inference engines are really present and healthy.
+  ///
+  /// Read-only. The backend, not the Desktop, decides which engine may run
+  /// which model format (`format_engines`).
+  static Future<Map<String, dynamic>> getInstalledEngines({
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.get(
+        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/engines'),
+        headers: LocalBackendAuth.headers(),
+      ).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['engines'] is! List ||
+          decoded['format_engines'] is! Map) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException(
+          'Installed engine status unavailable: ${code ?? 'HTTP_${response.statusCode}'}.',
+        );
+      }
+      final engines = <Map<String, dynamic>>[];
+      for (final raw in decoded['engines'] as List) {
+        if (raw is! Map<String, dynamic> ||
+            raw['runtime_id'] is! String ||
+            raw['name'] is! String ||
+            raw['installed'] is! bool ||
+            raw['ready'] is! bool ||
+            raw['ready_reason'] is! String) {
+          throw const FormatException('Installed engine record is invalid.');
+        }
+        engines.add(Map<String, dynamic>.from(raw));
+      }
+      final formatEngines = <String, List<String>>{};
+      for (final entry in (decoded['format_engines'] as Map).entries) {
+        final value = entry.value;
+        if (entry.key is! String ||
+            value is! List ||
+            value.any((item) => item is! String)) {
+          throw const FormatException('Engine format mapping is invalid.');
+        }
+        formatEngines[entry.key as String] = List<String>.from(value);
+      }
+      return {'engines': engines, 'format_engines': formatEngines};
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> installOfficialRuntime({
     required String runtimeId,
     http.Client? client,

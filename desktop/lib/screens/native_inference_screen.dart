@@ -48,6 +48,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _installingOfficialRuntimeId;
   int _runtimeDiscoveryRequestGeneration = 0;
   String _runtimeDiscoveryQuery = '';
+  List<Map<String, dynamic>> _engineStatuses = const [];
+  Map<String, List<String>> _formatEngines = const {};
   String? _runtimeDiscoveryError;
   String? _runtimeConsentReviewModelId;
   String? _runtimeConsentReviewTask;
@@ -145,6 +147,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _refresh();
     _refreshManagedStorage();
     _refreshManagedModels();
+    _refreshEngineStatus();
     _refreshManagedLocalPackages();
     _refreshImageGenerationModels();
     _refreshRuntimeActivationStatus();
@@ -443,11 +446,30 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     try {
       final result = await NativeInferenceService.installOfficialRuntime(runtimeId: runtimeId);
       if (!mounted) return;
+      final detection = result['detection'];
+      final probePassed = detection is Map && detection['probe_status'] == 'passed';
+      final version = detection is Map ? detection['version'] : null;
+      final ready = detection is Map && detection['ready'] == true;
+      final reason = detection is Map ? detection['ready_reason']?.toString() : null;
       setState(() {
-        _runtimeConsentMessage = result['status'] == 'installed'
-            ? '${runtime['name']} installed through Homebrew. It is system-managed and is not yet registered, active, or ready for model inference.'
-            : 'Runtime installation did not complete.';
+        if (result['status'] != 'installed') {
+          _runtimeConsentMessage = 'Runtime installation did not complete.';
+        } else if (ready) {
+          _runtimeConsentMessage =
+              '${runtime['name']} installed through Homebrew and is ready'
+              '${version is String ? ' (version $version)' : ''}.';
+        } else {
+          _runtimeConsentMessage =
+              '${runtime['name']} installed through Homebrew'
+              '${probePassed && version is String ? ' (version $version)' : ''}. '
+              '${_engineReasonLabel(reason)}';
+        }
       });
+      await Future.wait([
+        _refreshEngineStatus(),
+        _refreshManagedModels(),
+      ]);
+      if (!mounted) return;
       await _searchRuntimeEngines(_runtimeDiscoveryQuery);
     } catch (exception) {
       if (mounted) setState(() => _runtimeDiscoveryError = exception.toString());
@@ -2135,6 +2157,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               onPressed: () async {
                 await Future.wait([
                   _refreshManagedModels(),
+                  _refreshEngineStatus(),
                   _refreshManagedLocalPackages(),
                   _refreshImageGenerationModels(),
                 ]);
@@ -2290,6 +2313,40 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   label: Text(shortName),
                   visualDensity: VisualDensity.compact,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              );
+            }
+
+            final engineState = _engineStateForModel(model);
+            final readyEngine = engineState?.ready;
+            if (readyEngine != null) {
+              final version = readyEngine['version']?.toString();
+              return Tooltip(
+                message: version == null || version.isEmpty
+                    ? readyEngine['runtime_id'].toString()
+                    : '${readyEngine['runtime_id']} · $version',
+                child: Chip(
+                  key: ValueKey<String>('engine-ready-$modelId'),
+                  avatar: const Icon(Icons.check_circle_outline_rounded, size: 14),
+                  label: Text(readyEngine['name'].toString()),
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              );
+            }
+            final pendingEngine = engineState?.installedNotReady;
+            if (pendingEngine != null) {
+              return Tooltip(
+                message: _engineReasonLabel(pendingEngine['ready_reason']?.toString()),
+                child: ActionChip(
+                  key: ValueKey<String>('engine-not-ready-$modelId'),
+                  avatar: const Icon(Icons.warning_amber_rounded, size: 14),
+                  label: Text('${pendingEngine['name']} · not ready'),
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  onPressed: modelId.isEmpty
+                      ? null
+                      : () => _openModelRuntimeDiscovery(model),
                 ),
               );
             }
@@ -2939,6 +2996,55 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  Future<void> _refreshEngineStatus() async {
+    try {
+      final result = await NativeInferenceService.getInstalledEngines();
+      if (!mounted) return;
+      setState(() {
+        _engineStatuses = List<Map<String, dynamic>>.from(result['engines'] as List);
+        _formatEngines = Map<String, List<String>>.from(result['format_engines'] as Map);
+      });
+    } catch (_) {
+      // Keep the last known engine status; the card falls back to "Install engine".
+    }
+  }
+
+  /// Resolves, from backend-provided facts only, how well the installed engines
+  /// can serve a downloaded model. Returns null when the format is unknown.
+  ({Map<String, dynamic>? ready, Map<String, dynamic>? installedNotReady})?
+      _engineStateForModel(Map<String, dynamic> model) {
+    final format = model['format'];
+    final required = format is String ? _formatEngines[format] : null;
+    if (required == null || required.isEmpty) return null;
+    Map<String, dynamic>? ready;
+    Map<String, dynamic>? installedNotReady;
+    for (final engine in _engineStatuses) {
+      if (!required.contains(engine['runtime_id'])) continue;
+      if (engine['ready'] == true) {
+        ready ??= engine;
+      } else if (engine['installed'] == true) {
+        installedNotReady ??= engine;
+      }
+    }
+    return (ready: ready, installedNotReady: installedNotReady);
+  }
+
+  static String _engineReasonLabel(String? reason) {
+    switch (reason) {
+      case 'inference_adapter_not_available':
+        return 'Installed and healthy, but MYAGENT cannot run models with a '
+            'system-installed copy of this engine yet.';
+      case 'service_not_running':
+        return 'Installed, but its background service is not running. '
+            'Start it, then refresh.';
+      case 'probe_failed':
+      case 'probe_timeout':
+        return 'Installed, but the engine did not pass its health check.';
+      default:
+        return 'Installed, but not ready (${reason ?? 'unknown'}).';
+    }
+  }
+
   Future<void> _refreshManagedModels() async {
     if (_loadingModels) return;
     setState(() => _loadingModels = true);
@@ -3317,6 +3423,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         onInstall: _reviewRuntimeCandidates,
         installingOfficialRuntimeId: _installingOfficialRuntimeId,
         onInstallOfficialSource: _installOfficialSourceRuntime,
+        installedEngines: {
+          for (final engine in _engineStatuses)
+            engine['runtime_id'] as String: engine,
+        },
         onBrowseDownloadedModels: () => setState(() => _selectedNavigationIndex = 4),
       ),
       const SizedBox(height: 14),

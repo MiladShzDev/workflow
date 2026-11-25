@@ -1,3 +1,13 @@
+## 2026-11-25 — Installed engine status, post-install detection and Desktop card state (SOURCE COMMITTED; HOST VALIDATION PENDING)
+
+- Added read-only `GET /api/v1/native-inference/runtime-discovery/engines` (bundled, Homebrew llama.cpp, Homebrew Ollama) with Cellar-bound binary resolution, bounded `--version` probe, Ollama service reachability and a backend-owned format-to-engine mapping.
+- `POST .../runtime-discovery/install` now returns `detection`; the registration/active/ready contract is unchanged.
+- Homebrew executable validation accepts a symlinked `brew` only when it resolves to a known Homebrew entry point (Intel macOS).
+- Desktop: `getInstalledEngines`, engine-aware Downloaded Models cards (ready / installed-but-not-ready / install engine), installed badge in discovery results, and refresh of engine status and model inventory after an install.
+- Restored `native_inference_service.dart`, corrupted by commit 41840a8 (a literal `$'` in a regular expression was expanded by a text-replacement tool).
+- Local validation: `tests.test_system_engines`, `test_runtime_source_install`, `test_runtime_discovery`, `test_runtime_discovery_api` pass (36) on Linux. `tests/test_native_inference_api.py::test_status_reports_runtime_unavailable_without_enabling_acquisition` fails before and after this change. Dart analyze/test and macOS Homebrew behaviour are not validated.
+- No inference path for a system-managed llama.cpp exists; it is reported as `inference_adapter_not_available`.
+
 ## 2026-11-24 — Connect Host Collector to Runtime Extension Discovery and Resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `RuntimeExtensionDiscoveryService` to collect measured local host facts through the existing `SystemProfiler`, map them into `HostCapabilityInventory`, and evaluate discovered descriptor target/dependency/requirement plans.

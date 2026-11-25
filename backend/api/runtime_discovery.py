@@ -6,11 +6,19 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from agent.inference.runtime import RuntimeRegistry
 from agent.inference.runtime_discovery import (
     RuntimeDiscoveryError,
     RuntimeDiscoveryService,
 )
 from api.local_client_auth import require_local_desktop_client
+from api.native_inference_dependencies import get_native_runtime_registry
+
+# Which engines may run which model format. The Desktop never decides this itself.
+_FORMAT_ENGINES: dict[str, list[str]] = {
+    "gguf": ["bundled:llama.cpp-cli", "homebrew:llama.cpp"],
+    "ollama": ["homebrew:ollama"],
+}
 
 router = APIRouter(
     prefix="/api/v1/native-inference/runtime-discovery",
@@ -124,6 +132,50 @@ async def search_runtime_engines(
 
 
 
+@router.get("/engines")
+async def installed_engines(
+    registry: RuntimeRegistry = Depends(get_native_runtime_registry),  # noqa: B008
+):
+    """Report which inference engines are actually present and healthy.
+
+    Read-only: nothing is installed, started, registered or activated.
+    """
+    from agent.inference.system_engines import detect_system_engines
+
+    bundled: dict = {
+        "runtime_id": "bundled:llama.cpp-cli",
+        "name": "llama.cpp (bundled)",
+        "source": "bundled",
+        "installation_scope": "application",
+        "installed": registry.executable_path is not None,
+        "version": None,
+        "inference_adapter_available": True,
+        "ready": False,
+        "ready_reason": "not_installed",
+    }
+    if registry.executable_path is not None:
+        try:
+            from api.native_inference import _verify_bundled_runtime
+
+            verification = _verify_bundled_runtime(registry)
+            bundled["ready"] = bool(verification.verified)
+            bundled["ready_reason"] = (
+                "ready" if verification.verified else str(verification.reason_code)
+            )
+        except Exception:  # noqa: BLE001 - verification problems are reported as not ready.
+            bundled["ready_reason"] = "verification_unavailable"
+    try:
+        system = await detect_system_engines()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503, detail={"code": "ENGINE_DETECTION_UNAVAILABLE"}
+        ) from exc
+    return {
+        "engines": [bundled, *system],
+        "format_engines": _FORMAT_ENGINES,
+    }
+
+
 @router.get("/releases/latest")
 async def latest_runtime_release(
     repository: str = Query(min_length=3, max_length=201),
@@ -153,7 +205,17 @@ async def install_official_runtime(payload: dict):
     ):
         raise HTTPException(status_code=422, detail={"code": "INVALID_RUNTIME_SOURCE_INSTALL_REQUEST"})
     try:
-        return await OfficialRuntimeSourceInstaller().install(payload["runtime_id"])
+        result = await OfficialRuntimeSourceInstaller().install(payload["runtime_id"])
+        # Report what is really on disk after the package manager finished. This is
+        # diagnostic only: it never registers, activates or marks the engine ready
+        # for a model, and a probe failure does not hide a completed installation.
+        try:
+            from agent.inference.system_engines import detect_system_engine
+
+            result["detection"] = await detect_system_engine(payload["runtime_id"])
+        except Exception:  # noqa: BLE001 - diagnostic only; must not hide a completed installation.
+            result["detection"] = None
+        return result
     except OfficialRuntimeSourceInstallError as exc:
         code = str(exc)
         status = 400 if code in {

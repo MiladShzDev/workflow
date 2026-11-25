@@ -158,3 +158,20 @@ The next implementation targets are Ollama (`ollama/ollama`), whisper.cpp (`ggml
 Each source requires an exact distribution adapter, immutable version/artifact resolution, OS/architecture/ABI/accelerator assessment, dependency policy, signed Manifest v2 mapping, and dedicated inference adapter/probe. The runtime-specific constraints and acceptance gates are specified in `docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md`. All four must converge on the existing UMRMP consent and managed lifecycle; no parallel installer or direct registry mutation is permitted.
 
 No signed manifest, trust root, replay checkpoint, artifact digest, dependency closure or probe policy is supplied by this target-selection change. Until genuine release-owned trust inputs exist, these targets remain discovery-only or otherwise non-installable through UMRMP.
+
+
+## 13. Installed engine status and post-install detection (SOURCE IMPLEMENTED; HOST VALIDATION PENDING)
+
+`GET /api/v1/native-inference/runtime-discovery/engines` is a read-only, authenticated report of which engines are actually present and healthy. It installs, starts, registers and activates nothing.
+
+- `bundled:llama.cpp-cli` reflects the existing bundled-runtime verification.
+- `homebrew:llama.cpp` and `homebrew:ollama` are detected only when the binary resolves into `<prefix>/Cellar/<exact formula>/<version>/bin/` under `/opt/homebrew` or `/usr/local`. A same-named executable elsewhere is ignored. The probe runs `<binary> --version` through argv (no shell) with a 10 s limit and bounded output.
+- Each record reports `installed`, `binary_verified`, `probe_status`, `version`, `inference_adapter_available`, `ready` and `ready_reason`. For Ollama, `ready` additionally requires the loopback service to answer `/api/version`.
+- `ready` is never true for a healthy system llama.cpp: the backend has no execution path that may run a system-managed llama.cpp (`/gguf/generate` accepts only the verified bundled or UMRMP-managed runtime), so it reports `inference_adapter_not_available`.
+- The response also carries `format_engines`, the backend-owned mapping from model format to the engines that may run it. The Desktop must not infer this itself.
+
+`POST .../runtime-discovery/install` now adds a `detection` object (the same record, or `null` if detection failed) after Homebrew finishes. The existing contract is unchanged: the response still reports `managed_runtime_registered=false`, `active=false` and `ready=false`.
+
+The Homebrew executable check no longer rejects every symlink. A symlinked `brew` (Intel macOS `/usr/local/bin/brew`) is accepted only when it resolves to `/opt/homebrew/bin/brew`, `/opt/homebrew/Homebrew/bin/brew` or `/usr/local/Homebrew/bin/brew`. This was not exercised on real macOS hardware.
+
+Not implemented: starting the Ollama service, an inference path for system-managed llama.cpp, and any non-Homebrew installer.

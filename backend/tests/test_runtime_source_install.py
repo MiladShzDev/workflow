@@ -46,6 +46,7 @@ class OfficialRuntimeSourceInstallerTests(unittest.IsolatedAsyncioTestCase):
             patch("agent.inference.runtime_source_install.platform.system", return_value="Darwin"),
             patch("agent.inference.runtime_source_install.shutil.which", return_value="/opt/homebrew/bin/brew"),
             patch.object(Path, "is_file", return_value=True),
+            patch.object(Path, "resolve", return_value=Path("/opt/homebrew/bin/brew")),
             patch.object(installer, "_run_brew", new=AsyncMock(side_effect=[
                 "",
                 json.dumps({"formulae": [{"installed": [{"version": "1.2.3"}]}]}),
@@ -69,9 +70,45 @@ class OfficialRuntimeSourceInstallerTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch("agent.inference.runtime_source_install.platform.system", return_value="Darwin"),
             patch("agent.inference.runtime_source_install.shutil.which", return_value="/opt/homebrew/bin/brew"),
+            patch.object(Path, "is_file", return_value=True),
+            patch.object(Path, "resolve", return_value=Path("/opt/homebrew/bin/brew")),
             self.assertRaisesRegex(OfficialRuntimeSourceInstallError, "identity_unverified"),
         ):
             await installer.install("homebrew:ollama")
+
+    async def _install_with_brew_link(self, link: str, resolved: str):
+        client = httpx.AsyncClient(transport=httpx.MockTransport(
+            lambda _request: httpx.Response(200, json={
+                "name": "ollama", "tap": "homebrew/core",
+                "versions": {"stable": "1.0"}, "deprecated": False, "disabled": False,
+            })
+        ))
+        self.addAsyncCleanup(client.aclose)
+        installer = OfficialRuntimeSourceInstaller(client=client)
+        with (
+            patch("agent.inference.runtime_source_install.platform.system", return_value="Darwin"),
+            patch("agent.inference.runtime_source_install.shutil.which", return_value=link),
+            patch.object(Path, "is_file", return_value=True),
+            patch.object(Path, "resolve", return_value=Path(resolved)),
+            patch.object(installer, "_run_brew", new=AsyncMock(side_effect=[
+                "", json.dumps({"formulae": [{"installed": [{"version": "1.0"}]}]}),
+            ])),
+        ):
+            return await installer.install("homebrew:ollama")
+
+    async def test_accepts_intel_homebrew_symlink_into_known_repository(self):
+        result = await self._install_with_brew_link(
+            "/usr/local/bin/brew", "/usr/local/Homebrew/bin/brew"
+        )
+        self.assertEqual(result["status"], "installed")
+
+    async def test_rejects_brew_symlink_resolving_outside_homebrew(self):
+        with self.assertRaisesRegex(OfficialRuntimeSourceInstallError, "path_rejected"):
+            await self._install_with_brew_link("/opt/homebrew/bin/brew", "/tmp/evil/brew")
+
+    async def test_rejects_brew_outside_known_directories(self):
+        with self.assertRaisesRegex(OfficialRuntimeSourceInstallError, "path_rejected"):
+            await self._install_with_brew_link("/tmp/brew", "/opt/homebrew/bin/brew")
 
     async def test_requires_explicit_consent(self):
         installer = OfficialRuntimeSourceInstaller()
