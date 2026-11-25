@@ -35,6 +35,7 @@ from agent.inference.runtime_extension_package_store import (
     RuntimeExtensionPackageStoreError,
 )
 from agent.inference.runtime_extension_runtime import (
+    RuntimeExtensionModelAdapterBinding,
     RuntimeExtensionStateError,
     RuntimeExtensionStateStore,
 )
@@ -530,6 +531,123 @@ async def bind_runtime_extension_to_active_runtime(request: Request):
         "publisher_id": binding.publisher_id,
         "module_sha256": binding.module_sha256,
         "protocol_id": binding.protocol_id,
+    }
+
+
+@router.post("/model-adapter/bindings")
+async def bind_model_adapter_to_active_runtime(request: Request):
+    """Bind one stored, signed model adapter to the exact active Runtime candidate."""
+    body = await request.body()
+    if not 1 <= len(body) <= 4096:
+        raise HTTPException(status_code=413, detail={"code": "MODEL_ADAPTER_BINDING_REQUEST_SIZE_INVALID"})
+    try:
+        document = json.loads(
+            body,
+            object_pairs_hook=_reject_duplicate_json_keys,
+            parse_constant=lambda _value: (_ for _ in ()).throw(ValueError("non_finite_json_number")),
+        )
+    except (UnicodeError, ValueError, RecursionError) as exc:
+        raise HTTPException(status_code=400, detail={"code": "MODEL_ADAPTER_BINDING_JSON_INVALID"}) from exc
+    if (
+        not isinstance(document, dict)
+        or set(document) != {"package_sha256", "model_format", "task"}
+        or not isinstance(document.get("package_sha256"), str)
+        or not re.fullmatch(r"[0-9a-f]{64}", document["package_sha256"])
+        or not isinstance(document.get("model_format"), str)
+        or not _PROTOCOL_ID.fullmatch(document["model_format"])
+        or not isinstance(document.get("task"), str)
+        or not _PROTOCOL_ID.fullmatch(document["task"])
+    ):
+        raise HTTPException(status_code=422, detail={"code": "MODEL_ADAPTER_BINDING_PAYLOAD_INVALID"})
+
+    host, store = _extension_components(request)
+    try:
+        package_bytes = await asyncio.to_thread(
+            _package_store(request, store).get,
+            document["package_sha256"],
+        )
+        package = await asyncio.to_thread(parse_runtime_extension_package, package_bytes)
+        manifest = parse_runtime_extension_manifest(package.manifest_payload)
+        grants = await asyncio.to_thread(
+            store.granted_capabilities,
+            manifest.extension_id,
+            manifest.version,
+            manifest.publisher_id,
+            package.signature_envelope["key_id"],
+            manifest.module_sha256,
+        )
+        if "inference.model_adapter" not in grants:
+            raise HTTPException(status_code=409, detail={"code": "EXTENSION_MODEL_ADAPTER_CONSENT_REQUIRED"})
+        extension = await asyncio.to_thread(
+            host.admit,
+            manifest_payload=package.manifest_payload,
+            signature_envelope=package.signature_envelope,
+            module=package.module,
+            granted_capabilities=grants,
+        )
+        if extension.manifest.model_adapter is None:
+            raise HTTPException(status_code=422, detail={"code": "EXTENSION_MODEL_ADAPTER_DECLARATION_REQUIRED"})
+        if (
+            document["model_format"] not in extension.manifest.model_adapter.supported_formats
+            or document["task"] not in extension.manifest.model_adapter.supported_tasks
+        ):
+            raise HTTPException(status_code=422, detail={"code": "EXTENSION_MODEL_ADAPTER_FORMAT_OR_TASK_UNSUPPORTED"})
+    except HTTPException:
+        raise
+    except RuntimeExtensionPackageStoreError as exc:
+        status = 404 if str(exc) == "extension_package_not_found" else 503
+        raise HTTPException(status_code=status, detail={"code": str(exc).upper()}) from exc
+    except RuntimeExtensionError as exc:
+        raise HTTPException(status_code=422, detail={"code": str(exc).upper()}) from exc
+    except RuntimeExtensionStateError as exc:
+        raise HTTPException(status_code=409, detail={"code": str(exc).upper()}) from exc
+    except (KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail={"code": "EXTENSION_PACKAGE_INVALID"}) from exc
+
+    controller = getattr(request.app.state, "runtime_activation_controller", None)
+    if controller is None or not callable(getattr(controller, "execution_lease", None)):
+        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_EXECUTION_LEASE_UNAVAILABLE"})
+    try:
+        async with controller.execution_lease() as active:
+            runtime, _executable = active
+            binding = RuntimeExtensionModelAdapterBinding(
+                runtime_id=runtime.runtime_id,
+                runtime_version=runtime.version,
+                target=runtime.target,
+                candidate_fingerprint=runtime.candidate_fingerprint,
+                extension_id=extension.manifest.extension_id,
+                extension_version=extension.manifest.version,
+                publisher_id=extension.manifest.publisher_id,
+                module_sha256=extension.manifest.module_sha256,
+                package_sha256=document["package_sha256"],
+                signing_key_id=extension.signing_key_id,
+                abi=extension.manifest.model_adapter.abi,
+                model_format=document["model_format"],
+                task=document["task"],
+            )
+            await asyncio.to_thread(
+                store.bind_model_adapter,
+                binding,
+                runtime,
+                extension,
+                package_sha256=document["package_sha256"],
+            )
+    except RuntimeExtensionStateError as exc:
+        status = 409 if "consent" in str(exc) or "revoked" in str(exc) or "conflict" in str(exc) else 503
+        raise HTTPException(status_code=status, detail={"code": str(exc).upper()}) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_BINDING_FAILED"}) from exc
+    return {
+        "bound": True,
+        "runtime_id": binding.runtime_id,
+        "runtime_version": binding.runtime_version,
+        "candidate_fingerprint": binding.candidate_fingerprint,
+        "extension_id": binding.extension_id,
+        "extension_version": binding.extension_version,
+        "package_sha256": binding.package_sha256,
+        "model_format": binding.model_format,
+        "task": binding.task,
+        "abi": binding.abi,
     }
 
 
