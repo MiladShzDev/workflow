@@ -2026,3 +2026,10 @@ OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder
 - Added writer-priority to the Runtime lifecycle lease so queued activation/rollback/recovery cannot be starved by newly arriving inference requests.
 - Bounded model-adapter binding JSON streaming, required UTF-8 JSON content and kept the execution lease alive until a cancelled worker-thread binding write completes.
 - Latest source commit: `862fbb81a539a563b26e23b9b822c29dc005f7d9`. Local validation remains pending.
+
+
+## 2026-11-25 — Validation feedback and Ruff remediation
+
+- Developer-reported focused suite on commit `7804f19801c25e36499c74c3e62aea596ad4eded`: 152 passed, 20 subtests passed, one AnyIO/Pytest deprecation warning; compileall and diff-check passed.
+- Ruff reported seven issues (three import formatting and four blind-exception/silent-pass findings). Follow-up commits normalize imports and make cancellation cleanup explicit without silent exception swallowing.
+- Re-run Ruff and focused pytest against latest `main` before marking ADR-119 validated.
