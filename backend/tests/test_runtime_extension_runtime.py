@@ -408,6 +408,7 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
             extension_version=extension.manifest.version,
             publisher_id=extension.manifest.publisher_id,
             module_sha256=extension.manifest.module_sha256,
+            package_sha256="e" * 64,
             signing_key_id=extension.signing_key_id,
             abi=extension.manifest.model_adapter.abi,
             model_format=model_format,
@@ -418,7 +419,7 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
         extension = self._model_adapter_extension()
         binding = self._model_adapter_binding(extension)
         with self.assertRaisesRegex(RuntimeExtensionStateError, "extension_model_adapter_consent_required"):
-            self.state.bind_model_adapter(binding, self.runtime_record, extension)
+            self.state.bind_model_adapter(binding, self.runtime_record, extension, package_sha256=binding.package_sha256)
         self.state.record_consent(
             extension,
             consent_id="model-consent-001",
@@ -476,7 +477,8 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
         )
         with self.assertRaisesRegex(RuntimeExtensionStateError, "model_adapter_binding_runtime_mismatch"):
             self.state.bind_model_adapter(
-                self._model_adapter_binding(extension), inactive, extension
+                self._model_adapter_binding(extension), inactive, extension,
+                package_sha256=self._model_adapter_binding(extension).package_sha256,
             )
 
     async def test_model_adapter_binding_rejects_candidate_and_manifest_mismatch(self):
@@ -492,18 +494,21 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
                 self._model_adapter_binding(extension, fingerprint="d" * 64),
                 self.runtime_record,
                 extension,
+                package_sha256=self._model_adapter_binding(extension).package_sha256,
             )
         with self.assertRaisesRegex(RuntimeExtensionStateError, "model_adapter_binding_extension_mismatch"):
             self.state.bind_model_adapter(
                 self._model_adapter_binding(extension, model_format="safetensors"),
                 self.runtime_record,
                 extension,
+                package_sha256=self._model_adapter_binding(extension).package_sha256,
             )
         with self.assertRaisesRegex(RuntimeExtensionStateError, "model_adapter_binding_extension_mismatch"):
             self.state.bind_model_adapter(
                 self._model_adapter_binding(extension, task="embeddings"),
                 self.runtime_record,
                 extension,
+                package_sha256=self._model_adapter_binding(extension).package_sha256,
             )
 
     async def test_model_adapter_binding_is_blocked_by_capability_revocation(self):
@@ -526,7 +531,10 @@ class RuntimeExtensionRuntimeTests(unittest.IsolatedAsyncioTestCase):
         )
         with self.assertRaisesRegex(RuntimeExtensionStateError, "extension_model_adapter_consent_required"):
             self.state.bind_model_adapter(
-                self._model_adapter_binding(extension), self.runtime_record, extension
+                self._model_adapter_binding(extension),
+                self.runtime_record,
+                extension,
+                package_sha256=self._model_adapter_binding(extension).package_sha256,
             )
 
     async def test_schema_v1_state_migrates_in_memory_without_losing_protocol_bindings(self):
