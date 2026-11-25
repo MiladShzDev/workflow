@@ -3670,3 +3670,8 @@ Source commits: `b309ccc3a6e0ba98eb6eca1d163db6c4d03e87a9`, `96d066fb303c1df77b1
 The Backend acquisition route is now wired to the existing Desktop Runtime Discovery cards. Only sources with `acquisition_supported=true` expose the download action; the first registered source is `ggml-org/llama.cpp`. Desktop presents a second explicit consent dialog, calls the authenticated acquisition endpoint, validates the returned repository/path/SHA-256 contract, and reports the exact downloaded artifact and whether the publisher digest was available. The UI separately reports that managed engine installation is still pending. Added Desktop service and widget regression tests. Other official repositories remain discoverable but do not expose a download action until their source-specific distribution adapters are registered.
 
 Latest source commit at this update: `278edf36a2f0483582a6fbd10bda2ec7d6aff27a`. **Validation remains PENDING**; no Flutter analyze/test, Backend Ruff/pytest/compileall or local diff-check has been run.
+
+
+### PR #342 — Draft review handoff
+
+Opened draft PR [#342](https://github.com/MiladShzDev/workflow/pull/342) from `feature/upstream-runtime-acquisition`, head `8eb101aa8d6b2bc9603354db8dcb8beced0bc6d3`, against main `fecbcf41926439be7b3e427064bd4d4de613dad9`. The PR contains 19 changed files and 65 commits. GitHub Actions workflow runs and commit status checks had not yet appeared at the time of this entry. Do not interpret an empty check list as success. Local macOS validation remains pending.
