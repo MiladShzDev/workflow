@@ -694,7 +694,8 @@ class RuntimeExtensionStateStore:
             raise RuntimeExtensionStateError("model_adapter_binding_inputs_invalid")
         spec = extension.manifest.model_adapter
         if (
-            binding.runtime_id != runtime.runtime_id
+            not runtime.active
+            or binding.runtime_id != runtime.runtime_id
             or binding.runtime_version != runtime.version
             or binding.target != runtime.target
             or binding.candidate_fingerprint != runtime.candidate_fingerprint
