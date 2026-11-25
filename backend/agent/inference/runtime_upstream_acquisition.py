@@ -218,7 +218,7 @@ class OfficialGitHubRuntimeAcquirer:
                     location = response.headers.get("Location")
                     if not location:
                         raise RuntimeUpstreamAcquisitionError("runtime_upstream_redirect_invalid")
-                    redirect_url = httpx.URL(location, base=response.url)
+                    redirect_url = response.url.join(location)
                     if (
                         redirect_url.scheme != "https"
                         or redirect_url.host not in _GITHUB_ASSET_HOSTS
