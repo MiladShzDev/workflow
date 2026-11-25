@@ -253,8 +253,12 @@ void main() {
     expect(find.text('Upstream Runtime results'), findsOneWidget);
     // The upstream card intentionally displays the project name and vendor.
     expect(find.text('Ollama'), findsNWidgets(2));
-    expect(find.text('OFFICIAL SOURCE'), findsOneWidget);
-    expect(find.text('UNVERIFIED SOURCE'), findsOneWidget);
+    expect(find.text('official source'), findsOneWidget);
+    expect(find.text('informal source'), findsOneWidget);
+    final officialBadge = tester.widget<Text>(find.text('official source'));
+    final informalBadge = tester.widget<Text>(find.text('informal source'));
+    expect(officialBadge.style?.color, isNotNull);
+    expect(informalBadge.style?.color, isNotNull);
     expect(
       find.textContaining('Discovery only. RUNTIME_RELEASE_ADAPTER_NOT_REGISTERED'),
       findsOneWidget,
@@ -289,7 +293,7 @@ void main() {
     ));
 
     expect(find.text('Unified Runtime results'), findsOneWidget);
-    expect(find.text('EXTENSION DISCOVERY · UNVERIFIED'), findsOneWidget);
+    expect(find.text('informal source'), findsOneWidget);
     expect(find.textContaining('Trust: unverified'), findsOneWidget);
     expect(find.textContaining('signed UMRP candidate binding'), findsOneWidget);
     expect(
