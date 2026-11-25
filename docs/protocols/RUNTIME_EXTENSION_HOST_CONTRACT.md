@@ -163,7 +163,7 @@ Limits: the existing 65 MiB package archive cap remains in force; protocol input
 
 ## Signed model-adapter declaration — initial slice
 
-`inference.model_adapter` is a distinct capability and is not an alias for `inference.custom_protocol`. Its signed manifest declaration advertises an adapter ABI and supported model formats/tasks. The Backend verifies that the declaration is present if and only if the capability is requested, rejects null/unknown/duplicate/malformed declarations, and exposes the verified support matrix during consent review. This slice establishes declaration, explicit consent and the first durable typed binding primitive. It does not execute the extension as a managed inference adapter or expose it through `generate-managed`; package-store-backed binding API, lifecycle lease, host-mediated invocation and adapter-registry integration remain required before execution.
+`inference.model_adapter` is a distinct capability and is not an alias for `inference.custom_protocol`. Its signed manifest declaration advertises an adapter ABI and supported model formats/tasks. The Backend verifies that the declaration is present if and only if the capability is requested, rejects null/unknown/duplicate/malformed declarations, and exposes the verified support matrix during consent review. The declaration, explicit consent and typed binding were the first source slice. Package-store-backed binding, lifecycle lease, host-mediated prepare/finalize execution and `generate-managed` integration are now source-implemented; developer-local validation and operational smoke evidence remain pending.
 
 
 ## Durable typed model-adapter binding — first implementation slice
@@ -205,7 +205,7 @@ The trusted app-owned driver alone receives the resolved executable and model pa
 
 A prepare/finalize failure is a request failure. There is no silent fallback to the unmodified prompt/result, no retry against another Runtime and no route through `inference.custom_protocol`. Existing custom-protocol packages and dispatch semantics are unchanged.
 
-**Implementation status:** ADR-119 is accepted. The typed durable model-adapter binding record and schema-v1-to-v2 migration are source-implemented; developer-local validation is pending. The package-store-backed binding API, execution-time revalidation/lease, two-phase dispatcher/registry wrapper and `generate-managed` execution code remain unimplemented. Required regression and real signed-package/active-Runtime smoke evidence are listed in ADR-119.
+**Implementation status:** ADR-119 is accepted. The typed binding, package-store-backed binding API, execution-time revalidation/lease, two-phase host-mediated executor and `generate-managed` integration are source-implemented on `main`. Developer-local validation and a real signed-package/model-backed smoke test remain pending. Required regression and real signed-package/active-Runtime smoke evidence are listed in ADR-119.
 
 
 ## Model-adapter execution implementation status (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
