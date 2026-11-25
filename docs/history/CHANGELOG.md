@@ -1,3 +1,11 @@
+## 2026-11-25 — Batch 06 Debug rollback identity validation passed
+
+- Developer-local Ruff check passed.
+- Focused Batch 06 Debug acceptance tests passed: 10/10.
+- Python compileall passed.
+- The latest post-pull `git diff --check` remains to be rerun; the previous run passed before the fixture-only correction.
+- This is focused harness validation, not real signed Runtime acquisition, installation, activation/recovery or managed inference acceptance.
+
 ## 2026-11-25 — Correct Batch 06 rollback identity test fixture
 
 - Fixed two regression-test assertions that incorrectly referenced `self._Controller`; they now reference the module-level `_Controller` fixture class.
