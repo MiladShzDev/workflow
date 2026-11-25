@@ -81,3 +81,15 @@ Before prepare, before calling the native driver, and before finalize, the host 
 ## Validation
 
 This ADR and its companion contract are a documentation/design batch only. No production execution code or tests are changed by this decision. Local macOS validation is pending; no model-adapter execution or E2E result is claimed.
+
+
+## Implementation progress — three execution batches (SOURCE COMMITTED TO MAIN; LOCAL VALIDATION PENDING)
+
+The implementation now includes:
+- An authenticated package-digest-based model-adapter binding endpoint. It reloads the immutable package object, verifies its digest, re-admits the exact signed package against current release trust, checks the durable package-scoped `inference.model_adapter` grant and signed format/task declaration, then binds it to the exact active Runtime candidate under an execution lease.
+- A Runtime activation execution lease. Concurrent managed inference requests may hold leases; activation, rollback and recovery wait until all leases are released. Async acquisition is cancellation-safe so a cancelled waiter cannot leak a lease.
+- A two-phase model-adapter executor. It re-loads and re-admits the bound package for each inference, rechecks full Runtime candidate identity (including `candidate_fingerprint`), consent and revocation, runs `prepare` and `finalize` in separate calls through the existing no-import Wasmtime host, and leaves executable/model-path/process authority with the trusted app-owned driver.
+- `generate-managed` now holds the Runtime lease for the complete driver/Extension execution and invokes the Extension only when an exact model-adapter binding exists. No binding preserves the trusted app-owned adapter path.
+- Focused regression coverage for lease/lifecycle exclusion, strict guest JSON/prepare validation, package-backed binding and the managed-generation lease fixture.
+
+**Validation status: PENDING.** No local Ruff, pytest, compileall, diff-check or real signed-package/model inference smoke test has been run by the assistant. The developer must run the commands recorded in `docs/history/VALIDATION_LOG.md`. The feature is source-implemented but is not validation-accepted or end-to-end accepted.
