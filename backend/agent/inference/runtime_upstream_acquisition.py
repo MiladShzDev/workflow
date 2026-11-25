@@ -18,10 +18,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from agent.inference.runtime_discovery import (
-    RuntimeDiscoveryError,
-    _OFFICIAL_BY_REPOSITORY,
-)
+from agent.inference.runtime_discovery import _OFFICIAL_BY_REPOSITORY
 
 _MAX_RELEASE_JSON_BYTES = 2_000_000
 _MAX_ASSET_BYTES = 2 * 1024**3
