@@ -1878,3 +1878,9 @@ Final Validation Log synchronization: `525b7e47bdef7e99f733e4f8c5c8aba0a496af9c`
 ## 2026-11-24 — Runtime Discovery source-origin badge validation PASS
 
 Developer-reported local macOS validation after fast-forwarding to `55cecb62265ffa7a90fd4bcfd57fa558eaf52e39`: Discovery Runtime widget test **10/10 PASS**; targeted analyzer completed with 3 info-level `prefer_interpolation_to_compose_strings` diagnostics and no warning/error diagnostics; root `git diff --check` PASS. No Dart formatter run; not an acceptance gate. The source-origin badge slice is locally validated. This does not close T6 operational acceptance, which still requires genuine signed Development Candidate/replay provisioning, actual UMRP installation/activation and signed probes, fresh-process Backend recovery, and real GGUF model output through the active managed adapter. Full evidence: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-24 — T6 Release Candidate build preparation (BUILD BLOCKED BY HOST)
+
+Repository audit confirmed the existing llama.cpp native builder and archive auditor are present and already enforce immutable source revision, exact upstream origin, clean checkout, initialized submodules, native target matching and safe output paths. A provisional evaluation pin is recorded: upstream release label `v1.0.0`, commit `b1b770d90d94cad9e9ea5b993bdbc383a522fb28`. GitHub reports the commit signature verified, but the tag object is unsigned and release metadata is not immutable; no release approval or trust is claimed.
+
+The current execution host is Linux x86_64, while the required macOS arm64/Metal build must run natively. The builder rejects cross-compilation. Therefore no artifact, digest, build report or audit result was produced. Exact native build/audit commands and required evidence are in `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md`; T6 remains OPEN pending native-host execution and release review.
