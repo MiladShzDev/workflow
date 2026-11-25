@@ -1,3 +1,23 @@
+## 2026-11-25 — llama.cpp tools install dependency correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+Developer-reported post-first-fix validation:
+- `python -m unittest tests.test_build_llama_cpp_runtime`: **5 tests passed**.
+- Native macOS arm64/Metal CMake configure succeeded; Ninja completed **277/277** steps and linked `llama-cli`.
+- Install then failed because CMake expected `libllama-batched-bench-impl.dylib`, an installable helper library from another enabled Tools subdirectory. This confirms that disabling Examples fixed the first missing example, but building only the CLI/server targets still left enabled Tools install dependencies unbuilt.
+- No runtime archive, digest, independent audit or CLI smoke result was produced.
+
+Correction committed:
+- Builder now invokes the default all-target build for the configured tree (Tests and Examples remain disabled; Tools and Server remain enabled) before `cmake --install`. This builds the enabled tools and their installable helper libraries rather than only the CLI/server executables.
+- Build report declares `build_scope=all_enabled_tools_required_by_cmake_install`.
+- Regression test asserts the build is not target-restricted and checks the report field.
+- Runbook explains why all enabled Tools targets must be built before install.
+
+Commits: builder `44428518e5c04c73d265f2316e9e77c0e216ecec`; test `3f2d22a6709f0718d6255ccf95cef33f826b7d6e`; runbook `9caf7dd13350d07e1c3c1940b18b313c0c9dc2b8`.
+
+**Validation status: PENDING.** The latest source change has not yet been pulled or tested locally. Re-run the focused unit test, then run a fresh native build with a new empty build directory and output archive. If archive creation succeeds, continue with independent audit, SHA-256 capture and CLI help/version smoke checks. No artifact/build/audit PASS or trust approval is claimed. T6 remains operationally OPEN; acquisition remains fail-closed.
+
+---
+
 ## 2026-11-25 — llama.cpp macOS arm64 build install-stage correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 Developer-reported native macOS arm64/Metal build evidence on the preceding builder revision:
