@@ -1,3 +1,10 @@
+## 2026-11-25 — Make llama.cpp builder test path assertion macOS-portable
+
+- Developer-reported focused test result on the previous revision: 4 passed, 1 failed because macOS exposes the same temporary directory through `/private/var/...` and `/var/...` path spellings.
+- Changed the test to compare resolved `Path` values rather than raw path strings.
+- Test commit: `416e1f46ef579a44c564fc0c1858bac41b3dd459`.
+- Updated test has not yet been rerun locally; native build, archive and audit remain pending.
+
 ## 2026-11-25 — Build all enabled llama.cpp tools before install
 
 - The second native build passed all 277 Ninja steps but install failed because the enabled Tools tree expected the unbuilt `libllama-batched-bench-impl.dylib`. The preceding five focused unit tests passed; no archive/audit/digest/CLI smoke output was produced.
