@@ -164,3 +164,36 @@ Limits: the existing 65 MiB package archive cap remains in force; protocol input
 ## Signed model-adapter declaration — initial slice
 
 `inference.model_adapter` is a distinct capability and is not an alias for `inference.custom_protocol`. Its signed manifest declaration advertises an adapter ABI and supported model formats/tasks. The Backend verifies that the declaration is present if and only if the capability is requested, rejects null/unknown/duplicate/malformed declarations, and exposes the verified support matrix during consent review. This slice establishes declaration and explicit consent only. It does not yet execute the extension as a managed inference adapter or expose it through `generate-managed`; the host-mediated invocation ABI, exact active-Runtime binding and adapter-registry integration remain required before execution.
+
+
+## Managed model-adapter ABI — ADR-119 (accepted design; implementation pending)
+
+The signed `inference.model_adapter` capability is a constrained pre/post-processing adapter around an existing trusted app-owned `ManagedRuntimeInferenceAdapter`. It is not a native Runtime driver and cannot read model files, select an executable, launch a process or add a new Runtime engine. A Runtime without a trusted app-owned generation driver remains unsupported.
+
+### Invocation envelope
+
+The host calls the existing no-import WASM `invoke(i32, i32) -> i64` ABI twice. Each call is a separate sandbox execution with a fresh Engine/Store/Instance. No host imports, WASI, filesystem, network, process, environment or shared guest memory are introduced.
+
+Both inputs are UTF-8 JSON objects with exact fields:
+
+- Common: `schema_version: 1`, `abi: "myagent-model-adapter/1"`, `phase: "prepare" | "finalize"`.
+- Prepare input: `model_format`, `task`, `prompt`, `generation_options`, and `runtime` containing only `runtime_id`, `version`, `target` and `candidate_fingerprint`. No model ID, path, executable, file descriptor, secret or process argument is supplied.
+- Prepare output: `schema_version: 1`, `phase: "prepare"`, `prompt`, `generation_options`. The output is a proposal, not authority. The host rejects unknown fields and validates every option against the original caller request, trusted driver's option schema and hard limits. It must not permit a guest to raise a caller-supplied limit or alter model/Runtime identity, format or task.
+- Finalize input: `schema_version: 1`, `abi`, `phase: "finalize"`, `model_format`, `task`, `generated_text`, and the same non-sensitive Runtime identity metadata. Engine-owned usage/status metadata is not exposed unless a later ABI version explicitly defines a bounded, non-sensitive field.
+- Finalize output: `schema_version: 1`, `phase: "finalize"`, `response`. Only response text is guest-editable; status, token counts, timings, model and Runtime identity remain host-owned.
+
+The existing sandbox policy remains the upper bound: input payload at most 256 KiB and output at most 1 MiB, with the configured fuel, memory, execution-time and concurrency limits. The model-adapter contract must apply stricter field-specific limits where appropriate (including prompt and response bounds) and a single overall deadline across both guest calls and native generation. JSON parsing must reject duplicate keys, invalid UTF-8, non-finite numbers, unknown fields and malformed types. Exact implementation constants must be centralized rather than duplicated between API, dispatcher and driver.
+
+### Authorization, binding and lifecycle
+
+A model-adapter binding is a separate typed record, not a `RuntimeExtensionBinding.protocol_id` and not a custom-protocol binding. It is scoped to the complete active candidate tuple (`runtime_id`, `version`, `target`, `candidate_fingerprint`) and exact Extension identity (`extension_id`, `version`, `publisher_id`, `signing_key_id`, `module_sha256`), plus ABI, model format and task.
+
+The Backend derives Runtime identity from the active Runtime Registry/controller; clients cannot choose it. Before prepare, immediately before native driver execution and before finalize, the host rechecks the exact active candidate and the durable package-scoped `inference.model_adapter` grant/revocation state, reloads the ZIP from the immutable digest store and re-admits signature, manifest and module digest. The implementation must hold an execution lease or equivalent activation lifecycle synchronization for the duration of managed inference; if that cannot be guaranteed, it must fail closed on detected Runtime drift.
+
+### Host/driver ownership
+
+The trusted app-owned driver alone receives the resolved executable and model path. It validates and clamps proposed generation options and owns process execution, cancellation, timeout, resource limits and engine-specific semantics. The Extension cannot return or modify executable paths, model paths, model selection, Runtime selection, process arguments, task or format. Finalize may transform only response text; all other response metadata is retained from the trusted driver.
+
+A prepare/finalize failure is a request failure. There is no silent fallback to the unmodified prompt/result, no retry against another Runtime and no route through `inference.custom_protocol`. Existing custom-protocol packages and dispatch semantics are unchanged.
+
+**Implementation status:** design accepted by ADR-119 only. No model-adapter binding, registry wrapper, dispatcher or `generate-managed` execution code is implemented by this contract update. Required regression and real signed-package/active-Runtime smoke evidence are listed in ADR-119.
