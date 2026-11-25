@@ -2004,3 +2004,8 @@ Managed generation now fails closed if a durable model-adapter binding exists bu
 ## 2026-11-25 — Developer validation feedback
 
 Developer-local validation against commit `7804f19801c25e36499c74c3e62aea596ad4eded`: 152 focused tests passed (20 subtests; one AnyIO/Pytest deprecation warning); compileall and diff-check passed. Ruff failed with seven findings. Source fixes were committed, latest `main` source commit `36d8e119e4ea88567955464991d04ee25ba795d3`. Re-run Ruff and focused pytest against this latest commit; previous passing tests predate cancellation cleanup changes. ADR-119 remains validation-pending.
+
+
+## 2026-11-25 — ADR-119 developer-local validation progress
+
+Developer-reported macOS evidence: focused pytest **152 passed, 20 subtests passed, 1 AnyIO/Pytest deprecation warning** (2.64s), targeted compileall PASS and root diff-check PASS on source snapshot `c5dbb0dd3a8dc081624492ecd058e2416e70c5eb`. After the final Ruff import-formatting correction, source commit `2a85514c08cea9ac18d3485bb14ac78f9841d75e`, Ruff 0.17.6 reports **All checks passed** and targeted compileall passes. A consolidated pytest + diff-check rerun on latest main is still requested; the intervening source change is whitespace-only. ADR-119 remains focused-validation partially complete, not operationally accepted. A real signed Extension + active managed Runtime + model-backed `generate-managed` smoke test remains outstanding. See `docs/history/VALIDATION_LOG.md`.
