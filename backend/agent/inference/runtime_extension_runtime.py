@@ -16,6 +16,7 @@ from threading import RLock
 from typing import Any
 
 from agent.inference.runtime_extension_host import (
+    MODEL_ADAPTER_ABI,
     RuntimeExtensionHost,
     VerifiedRuntimeExtension,
     parse_runtime_extension_manifest,
@@ -149,6 +150,96 @@ class RuntimeExtensionBinding:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class RuntimeExtensionModelAdapterBinding:
+    """Exact signed Extension binding for one active Runtime candidate/format/task."""
+
+    runtime_id: str
+    runtime_version: str
+    target: PlatformTarget
+    candidate_fingerprint: str
+    extension_id: str
+    extension_version: str
+    publisher_id: str
+    module_sha256: str
+    signing_key_id: str
+    abi: str
+    model_format: str
+    task: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.runtime_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,127}", self.runtime_id):
+            raise RuntimeExtensionStateError("model_adapter_binding_runtime_id_invalid")
+        if not isinstance(self.runtime_version, str) or not self.runtime_version or len(self.runtime_version) > 128:
+            raise RuntimeExtensionStateError("model_adapter_binding_runtime_version_invalid")
+        if not isinstance(self.target, PlatformTarget):
+            raise RuntimeExtensionStateError("model_adapter_binding_target_invalid")
+        if not isinstance(self.candidate_fingerprint, str) or not _DIGEST.fullmatch(self.candidate_fingerprint):
+            raise RuntimeExtensionStateError("model_adapter_binding_candidate_fingerprint_invalid")
+        for field in ("extension_id", "publisher_id"):
+            value = getattr(self, field)
+            if not isinstance(value, str) or not _ID.fullmatch(value):
+                raise RuntimeExtensionStateError(f"model_adapter_binding_{field}_invalid")
+        if not isinstance(self.extension_version, str) or not self.extension_version or len(self.extension_version) > 64:
+            raise RuntimeExtensionStateError("model_adapter_binding_extension_version_invalid")
+        if not isinstance(self.module_sha256, str) or not _DIGEST.fullmatch(self.module_sha256):
+            raise RuntimeExtensionStateError("model_adapter_binding_module_digest_invalid")
+        if not isinstance(self.signing_key_id, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", self.signing_key_id):
+            raise RuntimeExtensionStateError("model_adapter_binding_signing_key_invalid")
+        if self.abi != MODEL_ADAPTER_ABI:
+            raise RuntimeExtensionStateError("model_adapter_binding_abi_invalid")
+        for field in ("model_format", "task"):
+            value = getattr(self, field)
+            if not isinstance(value, str) or not _TOKEN.fullmatch(value):
+                raise RuntimeExtensionStateError(f"model_adapter_binding_{field}_invalid")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "runtime_id": self.runtime_id,
+            "runtime_version": self.runtime_version,
+            "target": _target_dict(self.target),
+            "candidate_fingerprint": self.candidate_fingerprint,
+            "extension_id": self.extension_id,
+            "extension_version": self.extension_version,
+            "publisher_id": self.publisher_id,
+            "module_sha256": self.module_sha256,
+            "signing_key_id": self.signing_key_id,
+            "abi": self.abi,
+            "model_format": self.model_format,
+            "task": self.task,
+        }
+
+    @classmethod
+    def from_dict(cls, value: Any) -> RuntimeExtensionModelAdapterBinding:
+        fields = {
+            "runtime_id", "runtime_version", "target", "candidate_fingerprint",
+            "extension_id", "extension_version", "publisher_id", "module_sha256",
+            "signing_key_id", "abi", "model_format", "task",
+        }
+        target = value.get("target") if isinstance(value, dict) else None
+        if (
+            not isinstance(value, dict) or set(value) != fields
+            or not isinstance(target, dict)
+            or set(target) != {"os_name", "architecture", "backend", "abi"}
+            or any(not isinstance(item, str) for item in target.values())
+        ):
+            raise RuntimeExtensionStateError("model_adapter_binding_record_invalid")
+        try:
+            platform_target = PlatformTarget(
+                target["os_name"], target["architecture"], target["backend"], target["abi"]
+            )
+        except (TypeError, ValueError) as exc:
+            raise RuntimeExtensionStateError("model_adapter_binding_target_invalid") from exc
+        return cls(
+            runtime_id=value["runtime_id"], runtime_version=value["runtime_version"],
+            target=platform_target, candidate_fingerprint=value["candidate_fingerprint"],
+            extension_id=value["extension_id"], extension_version=value["extension_version"],
+            publisher_id=value["publisher_id"], module_sha256=value["module_sha256"],
+            signing_key_id=value["signing_key_id"], abi=value["abi"],
+            model_format=value["model_format"], task=value["task"],
+        )
+
+
 class RuntimeExtensionStateStore:
     """Atomic, cross-process durable store for consent, revocation and bindings.
 
@@ -179,7 +270,10 @@ class RuntimeExtensionStateStore:
         return self._root
 
     def _empty(self) -> dict[str, Any]:
-        return {"schema_version": 1, "consents": [], "revocations": [], "capability_revocations": [], "bindings": []}
+        return {
+            "schema_version": 2, "consents": [], "revocations": [],
+            "capability_revocations": [], "bindings": [], "model_adapter_bindings": [],
+        }
 
     def _load(self) -> dict[str, Any]:
         if self._path.is_symlink():
@@ -195,11 +289,15 @@ class RuntimeExtensionStateStore:
             )
         except (OSError, UnicodeError, ValueError, RecursionError) as exc:
             raise RuntimeExtensionStateError("invalid_extension_state") from exc
+        legacy_fields = {"schema_version", "consents", "revocations", "capability_revocations", "bindings"}
+        current_fields = legacy_fields | {"model_adapter_bindings"}
+        if not isinstance(state, dict) or type(state.get("schema_version")) is not int:
+            raise RuntimeExtensionStateError("invalid_extension_state")
+        if state["schema_version"] == 1 and set(state) == legacy_fields:
+            state = {**state, "schema_version": 2, "model_adapter_bindings": []}
         if (
-            not isinstance(state, dict)
-            or set(state) != {"schema_version", "consents", "revocations", "capability_revocations", "bindings"}
-            or type(state["schema_version"]) is not int
-            or state["schema_version"] != 1
+            set(state) != current_fields
+            or state["schema_version"] != 2
             or not isinstance(state["consents"], list)
             or len(state["consents"]) > _MAX_CONSENTS
             or not isinstance(state["revocations"], list)
@@ -208,6 +306,8 @@ class RuntimeExtensionStateStore:
             or len(state["capability_revocations"]) > _MAX_CAPABILITY_REVOCATIONS
             or not isinstance(state["bindings"], list)
             or len(state["bindings"]) > _MAX_BINDINGS
+            or not isinstance(state["model_adapter_bindings"], list)
+            or len(state["model_adapter_bindings"]) > _MAX_BINDINGS
         ):
             raise RuntimeExtensionStateError("invalid_extension_state")
         self._validate_state(state)
@@ -292,6 +392,19 @@ class RuntimeExtensionStateStore:
         keys = [(item.runtime_id, item.runtime_version, item.target, item.protocol_id) for item in bindings]
         if len(keys) != len(set(keys)):
             raise RuntimeExtensionStateError("duplicate_extension_binding")
+        model_bindings = [
+            RuntimeExtensionModelAdapterBinding.from_dict(item)
+            for item in state["model_adapter_bindings"]
+        ]
+        model_keys = [
+            (
+                item.runtime_id, item.runtime_version, item.target,
+                item.candidate_fingerprint, item.model_format, item.task,
+            )
+            for item in model_bindings
+        ]
+        if len(model_keys) != len(set(model_keys)):
+            raise RuntimeExtensionStateError("duplicate_model_adapter_binding")
 
     def _save(self, state: dict[str, Any]) -> None:
         payload = json.dumps(
@@ -561,6 +674,95 @@ class RuntimeExtensionStateStore:
                 and binding.runtime_version == runtime_version
                 and binding.target == target
                 and binding.protocol_id == protocol_id
+            ):
+                return binding
+        return None
+
+
+    def bind_model_adapter(
+        self,
+        binding: RuntimeExtensionModelAdapterBinding,
+        runtime: RuntimeRecord,
+        extension: VerifiedRuntimeExtension,
+    ) -> None:
+        """Persist a model-adapter binding only for its exact active candidate and grant."""
+        if (
+            not isinstance(binding, RuntimeExtensionModelAdapterBinding)
+            or not isinstance(runtime, RuntimeRecord)
+            or not isinstance(extension, VerifiedRuntimeExtension)
+        ):
+            raise RuntimeExtensionStateError("model_adapter_binding_inputs_invalid")
+        spec = extension.manifest.model_adapter
+        if (
+            binding.runtime_id != runtime.runtime_id
+            or binding.runtime_version != runtime.version
+            or binding.target != runtime.target
+            or binding.candidate_fingerprint != runtime.candidate_fingerprint
+        ):
+            raise RuntimeExtensionStateError("model_adapter_binding_runtime_mismatch")
+        if (
+            spec is None
+            or binding.abi != spec.abi
+            or binding.model_format not in spec.supported_formats
+            or binding.task not in spec.supported_tasks
+            or binding.extension_id != extension.manifest.extension_id
+            or binding.extension_version != extension.manifest.version
+            or binding.publisher_id != extension.manifest.publisher_id
+            or binding.module_sha256 != extension.manifest.module_sha256
+            or binding.signing_key_id != extension.signing_key_id
+        ):
+            raise RuntimeExtensionStateError("model_adapter_binding_extension_mismatch")
+        with managed_runtime_file_lock(self._root), self._lock:
+            state = self._load()
+            if any(item["extension_id"] == binding.extension_id for item in state["revocations"]):
+                raise RuntimeExtensionStateError("extension_revoked")
+            grants = self.granted_capabilities(
+                binding.extension_id, binding.extension_version,
+                binding.publisher_id, binding.signing_key_id, binding.module_sha256,
+            )
+            if "inference.model_adapter" not in grants:
+                raise RuntimeExtensionStateError("extension_model_adapter_consent_required")
+            current = [
+                RuntimeExtensionModelAdapterBinding.from_dict(item)
+                for item in state["model_adapter_bindings"]
+            ]
+            key = (
+                binding.runtime_id, binding.runtime_version, binding.target,
+                binding.candidate_fingerprint, binding.model_format, binding.task,
+            )
+            existing = next((item for item in current if (
+                item.runtime_id, item.runtime_version, item.target,
+                item.candidate_fingerprint, item.model_format, item.task,
+            ) == key), None)
+            if existing is not None:
+                if existing != binding:
+                    raise RuntimeExtensionStateError("model_adapter_binding_conflict")
+                return
+            if len(current) >= _MAX_BINDINGS:
+                raise RuntimeExtensionStateError("model_adapter_binding_capacity_exceeded")
+            state["model_adapter_bindings"].append(binding.to_dict())
+            self._save(state)
+
+    def model_adapter_binding(
+        self,
+        runtime_id: str,
+        runtime_version: str,
+        target: PlatformTarget,
+        candidate_fingerprint: str,
+        model_format: str,
+        task: str,
+    ) -> RuntimeExtensionModelAdapterBinding | None:
+        with self._lock:
+            state = self._load()
+        for item in state["model_adapter_bindings"]:
+            binding = RuntimeExtensionModelAdapterBinding.from_dict(item)
+            if (
+                binding.runtime_id == runtime_id
+                and binding.runtime_version == runtime_version
+                and binding.target == target
+                and binding.candidate_fingerprint == candidate_fingerprint
+                and binding.model_format == model_format
+                and binding.task == task
             ):
                 return binding
         return None
