@@ -3531,3 +3531,17 @@ The developer ran the focused validation commands on macOS after pulling commit 
 The findings were addressed in follow-up commits: imports were normalized; cancelled lease acquisition now uses a completion callback to release a successfully acquired lease; cancelled binding persistence waits on a shielded `gather(..., return_exceptions=True)` so the Runtime lease is not released before the worker completes. The model-adapter package-store import was wrapped to satisfy isort formatting.
 
 **Revalidation required:** rerun Ruff and the focused pytest suite against the latest `main` before accepting ADR-119. The previous 152-pass result predates the cancellation-cleanup edits and is not evidence for those edits. Latest source commit: `36d8e119e4ea88567955464991d04ee25ba795d3`.
+
+
+## Developer-local validation report — 2026-11-25 (user-provided)
+
+The developer ran the focused validation commands on macOS after pulling commit `7804f19801c25e36499c74c3e62aea596ad4eded`.
+
+- Focused pytest suite: **152 passed, 1 warning, 20 subtests passed** (2.68s). The warning is `PytestRemovedIn10Warning` from the installed AnyIO pytest plugin importing the deprecated `CallSpec2` alias.
+- `python -m compileall -q ...`: passed (zero exit status).
+- `git diff --check d4705ee1ffbc1a114d3502ed48c53b0b0c040c0b..HEAD`: passed (zero exit status).
+- Ruff: **failed with 7 findings**: 3 import-order findings and 4 blind-exception/silent-pass findings in Runtime lease and binding cancellation cleanup.
+
+The findings were addressed in follow-up commits: imports were normalized; cancelled lease acquisition now uses a completion callback to release a successfully acquired lease; cancelled binding persistence waits on a shielded `gather(..., return_exceptions=True)` so the Runtime lease is not released before the worker completes. The model-adapter package-store import was wrapped to satisfy isort formatting.
+
+**Revalidation required:** rerun Ruff and the focused pytest suite against the latest `main` before accepting ADR-119. The previous 152-pass result predates the cancellation-cleanup edits and is not evidence for those edits. Latest source commit: `36d8e119e4ea88567955464991d04ee25ba795d3`.
