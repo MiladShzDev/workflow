@@ -176,8 +176,6 @@ class OfficialGitHubRuntimeAcquirer:
         except (httpx.HTTPError, ValueError, TypeError) as exc:
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_unavailable") from exc
         finally:
-            if redirect_response is not None:
-                await redirect_response.aclose()
             if owns_client:
                 await client.aclose()
 
@@ -309,5 +307,7 @@ class OfficialGitHubRuntimeAcquirer:
         finally:
             with suppress(OSError):
                 temp_path.unlink(missing_ok=True)
+            if redirect_response is not None:
+                await redirect_response.aclose()
             if owns_client:
                 await client.aclose()
