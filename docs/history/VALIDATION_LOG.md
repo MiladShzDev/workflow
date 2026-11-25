@@ -3235,3 +3235,13 @@ Developer-reported local macOS validation after `git pull --ff-only origin main`
 **Status: focused source-origin badge validation PASS.** The three info-level findings are recorded, not silently treated as errors. No `dart format` was run; it is not an acceptance gate. This validates the badge UI/test slice only and does not change T6 operational acceptance: genuine signed Development Candidate/replay provisioning, real UMRP install/activation and signed probes, fresh-process Backend recovery, and non-mocked inference using a real GGUF artifact through the active managed adapter remain OPEN.
 
 Validated source HEAD: `55cecb62265ffa7a90fd4bcfd57fa558eaf52e39`.
+
+## 2026-11-24 — llama.cpp Release Candidate source pin and build-host gate (BUILD NOT RUN)
+
+Repository-first audit confirmed that `backend/scripts/build_llama_cpp_runtime.py`, `backend/scripts/audit_llama_cpp_build.py` and their focused tests already exist. The builder rejects cross-compilation and requires the build host OS/architecture to exactly match the requested target.
+
+External upstream metadata inspection selected `ggml-org/llama.cpp` release label `v1.0.0` as a **provisional evaluation baseline only**: exact commit `b1b770d90d94cad9e9ea5b993bdbc383a522fb28`; the commit signature is reported verified by GitHub (`reason=valid`), while the annotated tag object `a6d1a74dbebce3a16f4f2ceddbf38c21a08d8674` is unsigned and the GitHub release metadata says `immutable=false`. No release approval or trust is inferred.
+
+**Environment evidence:** the available execution host reports `Linux x86_64`; it is not a native macOS host. The project builder explicitly rejects cross-compilation, so the macOS arm64/Metal build and archive audit were **not run**. No artifact, SHA-256, toolchain evidence, CLI smoke output or build audit report is claimed. The checked-in macOS acquisition configuration remains `{}`.
+
+**Status: BLOCKED / NOT BUILT.** The exact native macOS commands and pinned source revision are recorded in `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md`. The next required evidence is a native target-host build + independent audit, followed by review of the executable's actual CLI/probe behavior. This source pin alone is not a signed Runtime Candidate and must not be used to enable acquisition.
