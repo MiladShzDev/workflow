@@ -82,3 +82,12 @@ ADR-118 supersedes the former Homebrew source-discovery/install slice. Official 
 ## 2026-11-25 — Runtime Extension model-adapter capability
 
 The roadmap now separates model-adapter declaration/consent from executable managed inference integration. The current slice adds signed compatibility metadata and package-scoped consent; the remaining milestone is the host-mediated request/response ABI, exact active-Runtime binding and dynamic adapter registry integration. No inference execution is enabled by the declaration alone.
+
+
+## 2026-11-25 — Model-adapter execution design accepted; implementation next
+
+ADR-119 selects a host-mediated two-phase model-adapter design. The Extension is a constrained prompt/response transform around a trusted app-owned Runtime inference driver; it is not an engine or process executor. The existing no-import Wasmtime ABI is reused with separate fresh-instance `prepare` and `finalize` invocations. The driver alone owns model paths, executable access, native process lifecycle and engine-specific limits.
+
+The next implementation batch is bounded to: typed model-adapter binding in the existing Extension state store; exact active Runtime candidate binding including `candidate_fingerprint`; package/consent/signature/revocation revalidation; registry composition around the existing trusted driver; and `generate-managed` integration with a request-wide deadline and activation execution lease. The custom-protocol dispatcher remains independent.
+
+No production execution code changed in the design batch. Implementation and developer-local validation remain pending. A new Runtime engine still requires a trusted app-owned driver; this Extension ABI does not make arbitrary engines dynamically executable.
