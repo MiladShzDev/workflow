@@ -12,6 +12,7 @@ import json
 import os
 import re
 import tempfile
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -80,6 +81,8 @@ class OfficialGitHubRuntimeAcquirer:
             or repository != _OFFICIAL_BY_REPOSITORY[repository.casefold()]["repository"]
         ):
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_repository_not_allowlisted")
+        if not isinstance(os_name, str) or not isinstance(architecture, str):
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_target_invalid")
         target = (os_name.strip().lower(), architecture.strip().lower())
         if target not in _TARGET_PATTERNS:
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_target_unsupported")
@@ -304,9 +307,7 @@ class OfficialGitHubRuntimeAcquirer:
         except (httpx.HTTPError, OSError, ValueError) as exc:
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_failed") from exc
         finally:
-            try:
+            with suppress(OSError):
                 temp_path.unlink(missing_ok=True)
-            except OSError:
-                pass
             if owns_client:
                 await client.aclose()
