@@ -28,6 +28,7 @@ from agent.inference.runtime_activation_composition import (
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
 from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
 from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
+from agent.inference.runtime_registry import RuntimeRecord
 
 
 class RuntimeBatch06DebugAcceptanceError(RuntimeError):
@@ -229,13 +230,53 @@ def _build_debug_controller(
     return config, controller
 
 
+def _runtime_record_identity(record: Any) -> dict[str, object]:
+    """Return the complete installed artifact identity without exposing local paths."""
+    if not isinstance(record, RuntimeRecord) or record.active is not True:
+        raise RuntimeBatch06DebugAcceptanceError(
+            "runtime_debug_active_runtime_identity_unavailable"
+        )
+    return {
+        "runtime_id": record.runtime_id,
+        "version": record.version,
+        "target": {
+            "os_name": record.target.os_name,
+            "architecture": record.target.architecture,
+            "backend": record.target.backend,
+            "abi": record.target.abi,
+        },
+        "package_sha256": record.package_sha256,
+        "manifest_sequence": record.manifest_sequence,
+        "manifest_sha256": record.manifest_sha256,
+        "candidate_fingerprint": record.candidate_fingerprint,
+        "package_directory": record.package_directory,
+        "entrypoint": record.entrypoint,
+        "installed_at": record.installed_at,
+    }
+
+
+def _active_runtime_identity(controller: Any) -> dict[str, object]:
+    """Resolve the exact active RuntimeRecord through the trusted controller."""
+    try:
+        active = controller.active_runtime()
+    except Exception as exc:
+        raise RuntimeBatch06DebugAcceptanceError(
+            "runtime_debug_active_runtime_identity_unavailable"
+        ) from exc
+    if not isinstance(active, tuple) or len(active) != 2:
+        raise RuntimeBatch06DebugAcceptanceError(
+            "runtime_debug_active_runtime_identity_unavailable"
+        )
+    return _runtime_record_identity(active[0])
+
+
 def exercise_debug_activation_and_rollback(
     controller: Any,
     *,
     runtime_id: str,
     version: str,
 ) -> dict[str, object]:
-    """Exercise real signed probes and restore the exact previous active Runtime."""
+    """Exercise signed probes and restore the exact previous installed artifact."""
     if not isinstance(version, str) or not version.strip():
         raise RuntimeBatch06DebugAcceptanceError(
             "runtime_debug_version_required"
@@ -243,6 +284,9 @@ def exercise_debug_activation_and_rollback(
     try:
         recovery = controller.recover()
         before = controller.status()
+        previous = _active_runtime_identity(controller)
+    except RuntimeBatch06DebugAcceptanceError:
+        raise
     except Exception as exc:
         raise RuntimeBatch06DebugAcceptanceError(
             "runtime_debug_initial_recovery_failed"
@@ -252,9 +296,11 @@ def exercise_debug_activation_and_rollback(
             "runtime_debug_initial_recovery_invalid"
         )
 
-    previous = before.get("active_runtime")
+    status_previous = before.get("active_runtime")
     if (
-        not isinstance(previous, dict)
+        not isinstance(status_previous, dict)
+        or status_previous.get("runtime_id") != previous["runtime_id"]
+        or status_previous.get("version") != previous["version"]
         or previous.get("runtime_id") != runtime_id
         or not isinstance(previous.get("version"), str)
         or previous.get("version") == version
@@ -276,16 +322,26 @@ def exercise_debug_activation_and_rollback(
             raise RuntimeBatch06DebugAcceptanceError(
                 "runtime_debug_activation_result_invalid"
             )
-        if controller.status().get("active_runtime") != {
-            "runtime_id": runtime_id,
-            "version": version,
-        }:
+        active_identity = _active_runtime_identity(controller)
+        active_status = controller.status().get("active_runtime")
+        if (
+            active_identity.get("runtime_id") != runtime_id
+            or active_identity.get("version") != version
+            or active_status != {"runtime_id": runtime_id, "version": version}
+        ):
             raise RuntimeBatch06DebugAcceptanceError(
                 "runtime_debug_active_pointer_mismatch"
             )
         rollback = controller.rollback()
-        restored = controller.status().get("active_runtime")
-        if restored != previous:
+        restored = _active_runtime_identity(controller)
+        restored_status = controller.status().get("active_runtime")
+        if (
+            restored != previous
+            or restored_status != {
+                "runtime_id": previous["runtime_id"],
+                "version": previous["version"],
+            }
+        ):
             raise RuntimeBatch06DebugAcceptanceError(
                 "runtime_debug_rollback_restore_mismatch"
             )
@@ -314,7 +370,6 @@ def exercise_debug_activation_and_rollback(
             "runtime_debug_activation_or_rollback_failed"
         ) from exc
 
-
 def verify_fresh_process_recovery(
     *,
     config_path: Path,
@@ -334,16 +389,19 @@ def verify_fresh_process_recovery(
 import asyncio
 import json
 from main import app
+from scripts.runtime_batch06_debug_acceptance import _runtime_record_identity
 
 async def run():
     async with app.router.lifespan_context(app):
         state = app.state
         controller = getattr(state, "runtime_activation_controller", None)
         status = controller.status() if controller is not None else {}
+        active = controller.active_runtime() if controller is not None else None
+        active_identity = _runtime_record_identity(active[0]) if active is not None else None
         print(json.dumps({
             "recovery_status": getattr(state, "runtime_activation_recovery_status", None),
             "recovery_error": getattr(state, "runtime_activation_recovery_error", None),
-            "active_runtime": status.get("active_runtime"),
+            "active_runtime": active_identity,
             "rollback_available": status.get("rollback_available") is True,
         }, sort_keys=True))
 
@@ -421,11 +479,13 @@ def recover_in_fresh_process(
         raise RuntimeBatch06DebugAcceptanceError(
             "runtime_debug_recovery_result_invalid"
         )
+    active = controller.active_runtime()
+    active_identity = _runtime_record_identity(active[0]) if active is not None else None
     return {
         "status": "debug_runtime_controller_recovery_verified",
         "trust_domain": config.trust_store.trust_domain,
         "recovery_result": result,
-        "active_runtime": status.get("active_runtime"),
+        "active_runtime": active_identity,
         "rollback_available": status.get("rollback_available") is True,
     }
 
