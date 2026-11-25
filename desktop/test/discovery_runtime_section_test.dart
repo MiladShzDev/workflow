@@ -240,7 +240,7 @@ void main() {
           'source_url': 'https://github.com/ollama/ollama',
           'source_verified': true,
           'installable': false,
-          'repository': 'ggml-org/llama.cpp',\n          'acquisition_supported': true,
+          'repository': 'ollama/ollama',
           'installability_reason_code': 'RUNTIME_MANAGED_INSTALL_ADAPTER_NOT_REGISTERED',
         },
         {
@@ -282,11 +282,12 @@ void main() {
     await tester.pumpWidget(buildSubject(
       discoveredRuntimes: [
         {
-          'runtime_id': 'github:ollama/ollama',
-          'name': 'Ollama',
-          'vendor': 'Ollama',
-          'source_url': 'https://github.com/ollama/ollama',
-          'repository': 'ollama/ollama',
+          'runtime_id': 'github:ggml-org/llama.cpp',
+          'name': 'llama.cpp',
+          'vendor': 'ggml-org',
+          'source_url': 'https://github.com/ggml-org/llama.cpp',
+          'repository': 'ggml-org/llama.cpp',
+          'acquisition_supported': true,
           'source_verified': true,
           'installable': false,
         },
