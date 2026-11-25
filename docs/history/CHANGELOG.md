@@ -1,3 +1,10 @@
+## 2026-11-25 — Correct Batch 06 rollback identity test fixture
+
+- Fixed two regression-test assertions that incorrectly referenced `self._Controller`; they now reference the module-level `_Controller` fixture class.
+- Developer validation before this correction: Ruff, compileall and root diff-check passed; focused pytest reported 1 failed / 9 passed due solely to the fixture reference error.
+- Correction commit: `edaa9ba0e37de41060660e05fd2f5cce50cc5cac`.
+- Focused pytest and all validation commands must be rerun locally against the corrected commit; no post-fix PASS is claimed.
+
 ## 2026-11-25 — Strengthen Batch 06 Debug rollback identity verification
 
 - Replaced the Debug acceptance harness's Runtime ID/version-only rollback comparison with a full installed `RuntimeRecord` identity comparison, including target, package digest, signed Manifest sequence/digest, candidate fingerprint, package directory and entrypoint.
