@@ -74,7 +74,7 @@ The approved-package store and digest-based bind/dispatch path have been added. 
 .venv/bin/ruff check agent/inference/runtime_extension_package_store.py agent/inference/runtime_extension_runtime.py api/runtime_extensions.py tests/test_runtime_extension_package_store.py tests/test_runtime_extension_api.py
 .venv/bin/pytest -q tests/test_runtime_extension_package_store.py tests/test_runtime_extension_api.py tests/test_runtime_extension_runtime.py tests/test_runtime_extension_host.py
 .venv/bin/python -m compileall -q agent/inference/runtime_extension_package_store.py agent/inference/runtime_extension_runtime.py api/runtime_extensions.py tests/test_runtime_extension_package_store.py tests/test_runtime_extension_api.py
-git diff --check
+git diff --check d4705ee1ffbc1a114d3502ed48c53b0b0c040c0b..HEAD
 ```
 
 **Source commits:** `00d85dd184375a0c813d993c3f7acc32c2567f47`, `8dde1b158ecc03ad5083a4ea99d664d77ab975f3`, `9218c3d852d3e6b4bc0cceafe1026f3e55601970`.
@@ -3484,8 +3484,8 @@ The three source batches are committed directly to `main`. This entry records re
 Run from `backend/`:
 
 ```bash
-ruff check agent/inference/runtime_activation_controller.py agent/inference/runtime_extension_model_adapter.py agent/inference/runtime_extension_runtime.py api/runtime_extensions.py api/native_inference.py main.py tests/test_runtime_activation_controller.py tests/test_runtime_extension_model_adapter.py tests/test_runtime_extension_api.py tests/test_native_inference_api.py
-python -m pytest -q tests/test_runtime_activation_controller.py tests/test_runtime_extension_runtime.py tests/test_runtime_extension_api.py tests/test_runtime_extension_model_adapter.py tests/test_native_inference_api.py
+ruff check agent/inference/runtime_activation_controller.py agent/inference/runtime_extension_model_adapter.py agent/inference/runtime_extension_runtime.py agent/inference/runtime_extension_host.py api/runtime_extensions.py api/native_inference.py main.py tests/test_runtime_activation_controller.py tests/test_runtime_extension_host.py tests/test_runtime_extension_model_adapter.py tests/test_runtime_extension_api.py tests/test_native_inference_api.py
+python -m pytest -q tests/test_runtime_activation_controller.py tests/test_runtime_extension_host.py tests/test_runtime_extension_runtime.py tests/test_runtime_extension_api.py tests/test_runtime_extension_model_adapter.py tests/test_native_inference_api.py
 python -m compileall -q agent/inference/runtime_activation_controller.py agent/inference/runtime_extension_model_adapter.py agent/inference/runtime_extension_runtime.py api/runtime_extensions.py api/native_inference.py main.py
 ```
 
