@@ -12,6 +12,8 @@ void main() {
     bool searchingDiscovery = false,
     ValueChanged<String>? onSearch,
     VoidCallback? onInstall,
+    ValueChanged<String>? onAcquireOfficialRuntime,
+    bool acquiringOfficialRuntime = false,
     VoidCallback? onBrowseDownloadedModels,
     String? modelId = 'org/example-model',
     String? task = 'text_generation',
@@ -34,6 +36,8 @@ void main() {
               onCheckCompatibility: () {},
               onSearch: onSearch,
               onInstall: onInstall,
+              onAcquireOfficialRuntime: onAcquireOfficialRuntime,
+              acquiringOfficialRuntime: acquiringOfficialRuntime,
               onBrowseDownloadedModels: onBrowseDownloadedModels,
             ),
           ),
@@ -236,7 +240,7 @@ void main() {
           'source_url': 'https://github.com/ollama/ollama',
           'source_verified': true,
           'installable': false,
-          'installability_reason_code': 'RUNTIME_RELEASE_ADAPTER_NOT_REGISTERED',
+          'repository': 'ollama/ollama',\n          'installability_reason_code': 'RUNTIME_MANAGED_INSTALL_ADAPTER_NOT_REGISTERED',
         },
         {
           'runtime_id': 'github:community/engine',
@@ -261,15 +265,41 @@ void main() {
     expect(officialBadge.style?.color, MyAgentTokens.success);
     expect(informalBadge.style?.color, MyAgentTokens.sourceInformal);
     expect(
-      find.textContaining('Discovery only. RUNTIME_RELEASE_ADAPTER_NOT_REGISTERED'),
+      find.textContaining('Official upstream source. Download requires your consent.'),
       findsOneWidget,
     );
     expect(
-      find.textContaining('Discovery only. UPSTREAM_PUBLISHER_NOT_VERIFIED'),
+      find.textContaining('Discovery only. This community source is not eligible for direct managed acquisition.'),
       findsOneWidget,
     );
     expect(find.textContaining('gemma3'), findsOneWidget);
     expect(find.textContaining('Homebrew'), findsNothing);
+  });
+
+  testWidgets('offers download for an official upstream after explicit consent callback', (tester) async {
+    String? selectedRepository;
+    await tester.pumpWidget(buildSubject(
+      discoveredRuntimes: [
+        {
+          'runtime_id': 'github:ollama/ollama',
+          'name': 'Ollama',
+          'vendor': 'Ollama',
+          'source_url': 'https://github.com/ollama/ollama',
+          'repository': 'ollama/ollama',
+          'source_verified': true,
+          'installable': false,
+        },
+      ],
+      onAcquireOfficialRuntime: (repository) {
+        selectedRepository = repository;
+      },
+    ));
+
+    await tester.tap(
+      find.byKey(const ValueKey('discovery-runtime-acquire-github:ollama/ollama')),
+    );
+    await tester.pumpAndSettle();
+    expect(selectedRepository, 'ollama/ollama');
   });
 
   testWidgets('renders Extension discovery provenance without install authorization',
