@@ -1,3 +1,12 @@
+## 2026-11-25 — focused llama.cpp builder tests pass on macOS (NATIVE BUILD PENDING)
+
+Developer-reported local validation on the latest test portability fix:
+- `git pull --ff-only origin main`: fast-forward to the current main revision.
+- `python -m unittest tests.test_build_llama_cpp_runtime`: **5 tests passed** (`Ran 5 tests in 0.649s`, `OK`).
+- This validates the focused builder unit tests only. It does not validate a real CMake configure/build/install, archive creation, archive audit, CLI execution or runtime trust.
+
+Next required validation: run a fresh native macOS arm64/Metal build using a new empty build directory and a new archive path. If it succeeds, independently audit the archive, capture its SHA-256 and perform CLI smoke checks. Acquisition remains fail-closed; T6 operational acceptance remains OPEN.
+
 ## 2026-11-25 — macOS temporary-directory path assertion correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 Developer-reported validation after commit `506b348541f887b09b7c299c4aedc0f1bae0030e`:
