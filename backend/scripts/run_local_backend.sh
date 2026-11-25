@@ -51,9 +51,9 @@ if [[ -z "$PYTHON_BIN" ]]; then
 fi
 
 # Bind the Backend's signed-catalog resolver to the exact app version under test.
-APP_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \\
+APP_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \
   "$APP_BUNDLE/Contents/Info.plist" 2>/dev/null || true)"
-if [[ ! "$APP_VERSION" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+([+-][A-Za-z0-9.-]+)?$ ]]; then
+if [[ ! "$APP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.-]+)?$ ]]; then
   echo "ERROR: the selected desktop.app has no valid CFBundleShortVersionString." >&2
   exit 2
 fi
@@ -62,7 +62,7 @@ export MYAGENT_APP_VERSION="$APP_VERSION"
 # Never inherit arbitrary Production/Debug trust JSON into this developer Backend.
 # Only an explicitly selected external config is accepted, through the same
 # bounded loader used by the Batch 06 Debug acceptance harness.
-DEBUG_CONFIG_PATH="\${MYAGENT_DEBUG_RUNTIME_ACQUISITION_CONFIG_PATH:-}"
+DEBUG_CONFIG_PATH="${MYAGENT_DEBUG_RUNTIME_ACQUISITION_CONFIG_PATH:-}"
 if [[ -n "$DEBUG_CONFIG_PATH" ]]; then
   if ! ACQUISITION_CONFIG="$("$PYTHON_BIN" - "$DEBUG_CONFIG_PATH" "$APP_BUNDLE" <<'PY'
 import sys
