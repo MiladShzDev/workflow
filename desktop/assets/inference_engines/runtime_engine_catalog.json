@@ -31,7 +31,9 @@
         "vision",
         "embeddings"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "ollama"
+      ],
       "install_supported": false
     },
     {
@@ -45,7 +47,9 @@
       "tasks": [
         "text_generation"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "mlx-lm"
+      ],
       "install_supported": false
     },
     {
@@ -59,7 +63,9 @@
       "tasks": [
         "text_generation"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "mlc-llm"
+      ],
       "install_supported": false
     },
     {
@@ -73,7 +79,9 @@
       "tasks": [
         "automatic_speech_recognition"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "whisper.cpp"
+      ],
       "install_supported": false
     },
     {
@@ -85,7 +93,9 @@
       "tasks": [
         "text_generation"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "vllm"
+      ],
       "install_supported": false
     },
     {
@@ -98,7 +108,9 @@
         "openvino"
       ],
       "tasks": [],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "openvino"
+      ],
       "install_supported": false
     },
     {
@@ -112,7 +124,9 @@
       "tasks": [
         "text_generation"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "tensorrt-llm"
+      ],
       "install_supported": false
     },
     {
@@ -124,7 +138,9 @@
       "tasks": [
         "text_generation"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "sglang"
+      ],
       "install_supported": false
     },
     {
@@ -143,7 +159,9 @@
         "image_to_text",
         "automatic_speech_recognition"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "transformers"
+      ],
       "install_supported": false
     },
     {
@@ -161,7 +179,9 @@
         "embeddings",
         "automatic_speech_recognition"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "onnxruntime"
+      ],
       "install_supported": false
     },
     {
@@ -179,7 +199,9 @@
         "video_generation",
         "audio_generation"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "diffusers"
+      ],
       "install_supported": false
     },
     {
@@ -196,7 +218,9 @@
         "image_to_image",
         "video_generation"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "comfyui"
+      ],
       "install_supported": false
     },
     {
@@ -210,7 +234,9 @@
       "tasks": [
         "automatic_speech_recognition"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "faster-whisper"
+      ],
       "install_supported": false
     },
     {
@@ -224,7 +250,9 @@
       "tasks": [
         "text_to_speech"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "piper"
+      ],
       "install_supported": false
     },
     {
@@ -243,7 +271,9 @@
         "audio_classification",
         "training"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "pytorch"
+      ],
       "install_supported": false
     },
     {
@@ -262,7 +292,9 @@
         "audio_classification",
         "training"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "tensorflow"
+      ],
       "install_supported": false
     },
     {
@@ -279,7 +311,9 @@
         "audio_classification",
         "vision"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "executorch"
+      ],
       "install_supported": false
     },
     {
@@ -294,7 +328,9 @@
         "text_generation",
         "training"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "deepspeed"
+      ],
       "install_supported": false
     },
     {
@@ -310,7 +346,9 @@
         "text_to_speech",
         "speaker_recognition"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "nemo-speech"
+      ],
       "install_supported": false
     },
     {
@@ -327,7 +365,9 @@
         "speaker_recognition",
         "audio_classification"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "speechbrain"
+      ],
       "install_supported": false
     },
     {
@@ -343,7 +383,9 @@
         "text_to_speech",
         "speech_translation"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "espnet"
+      ],
       "install_supported": false
     },
     {
@@ -360,7 +402,9 @@
         "object_detection",
         "training"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "paddlepaddle"
+      ],
       "install_supported": false
     },
     {
@@ -377,7 +421,9 @@
         "embeddings",
         "automatic_speech_recognition"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "paddlenlp"
+      ],
       "install_supported": false
     },
     {
@@ -394,7 +440,9 @@
         "image_classification",
         "object_detection"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "tensorrt"
+      ],
       "install_supported": false
     },
     {
@@ -410,7 +458,9 @@
         "vision",
         "automatic_speech_recognition"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "onnxruntime-genai"
+      ],
       "install_supported": false
     },
     {
@@ -430,7 +480,9 @@
         "object_detection",
         "embeddings"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "triton-inference-server"
+      ],
       "install_supported": false
     },
     {
@@ -447,7 +499,9 @@
         "pose_estimation",
         "audio_classification"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "mediapipe"
+      ],
       "install_supported": false
     },
     {
@@ -466,7 +520,9 @@
         "image_classification",
         "embeddings"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "bentoml"
+      ],
       "install_supported": false
     },
     {
@@ -483,7 +539,9 @@
         "training",
         "distributed_inference"
       ],
-      "managed_runtime_ids": [],
+      "managed_runtime_ids": [
+        "ray"
+      ],
       "install_supported": false
     }
   ]
