@@ -1,3 +1,15 @@
+## 2026-11-26 — Batch 2 whisper.cpp ASR driver contract (SOURCE COMMITTED; API INTEGRATION PENDING)
+
+The source-specific whisper.cpp adapter implements `transcribe(executable, model_path, audio_path, language, threads, timeout_seconds)` and returns validated text plus bounded segment/timestamp data. It accepts only the pinned runtime's trusted executable, a non-symlink GGML `.bin` model, and WAV/MP3/FLAC/OGG audio files. Process execution uses a fixed argv list, a filtered environment, no shell, a private output directory, bounded file sizes and a 1–1800 second deadline. Timeout/cancellation terminates and reaps the owned process group.
+
+The current checked-in build lock supports only macOS 15+ arm64 as a native build baseline. The adapter therefore declares macOS arm64 CPU only; it does not claim Windows, Metal/CoreML, CUDA or other backends. Runtime health is probed with bounded `--version`.
+
+The generic text-generation API is not an ASR protocol. Until a dedicated authenticated ASR route binds app-owned audio staging, an exact managed Whisper model inventory entry and the active Runtime execution lease, `execution_ready` remains false and Registry resolution fails closed. Source implementation does not imply runtime installation or model readiness. Local tests, static checks and real ASR smoke remain pending.
+
+Official CLI reference: https://github.com/ggml-org/whisper.cpp/blob/master/examples/cli/README.md. Pinned source/host baseline: `desktop/macos/InferenceEngines/build-lock.json`.
+
+---
+
 ## 2026-11-26 — Batch 1 shared adapter lifecycle contract (SOURCE COMMITTED; FOCUSED MACOS VALIDATION PASS)
 
 The existing `ManagedRuntimeInferenceAdapterRegistry` now exposes a shared runtime health/readiness contract and stable resolution failure categories without changing the existing `supports()`, `generate()` or `resolve()` call signatures.
