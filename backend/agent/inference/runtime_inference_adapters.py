@@ -38,6 +38,8 @@ class RuntimeInferenceAdapterDescriptor:
     capabilities: tuple[str, ...]
     supported_host_targets: tuple[RuntimeInferenceHostTarget, ...] = ()
     source_repository: str | None = None
+    declared_formats: tuple[str, ...] = ()
+    declared_tasks: tuple[str, ...] = ()
     execution_state: str = "ready"
 
 
@@ -110,6 +112,8 @@ class ManagedRuntimeInferenceAdapterRegistry:
                 capabilities=adapter.runtime_capabilities,
                 supported_host_targets=getattr(adapter, "supported_host_targets", ()),
                 source_repository=getattr(adapter, "source_repository", None),
+                declared_formats=getattr(adapter, "declared_formats", formats),
+                declared_tasks=getattr(adapter, "declared_tasks", tasks),
                 execution_state=(
                     "ready" if getattr(adapter, "execution_ready", True) is True
                     else "requires_installation_and_driver"
