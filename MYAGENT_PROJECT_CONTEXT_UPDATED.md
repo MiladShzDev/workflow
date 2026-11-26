@@ -1,3 +1,15 @@
+## 2026-11-26 — Remove Signed Runtime Extensions Desktop panel
+
+The standalone Signed Runtime Extensions ZIP review / capability-grant / revocation panel has been removed from `NativeInferenceScreen`, and its dedicated Desktop widget file has been deleted. The import and panel invocation are gone. The adjacent Divider and the separate UMRPM signed Runtime candidate review / approval / installation UI remain unchanged. Backend Extension trust, consent APIs, state store, contracts and Runtime Extension lifecycle were not removed or modified.
+
+Developer-local macOS validation on the matching source state:
+- `flutter test test/managed_runtime_inference_section_test.dart`: **3/3 PASS**.
+- `git diff --check`: PASS, no diagnostics.
+- Targeted `flutter analyze lib/screens/native_inference_screen.dart lib/screens/managed_runtime_inference_section.dart`: **not clean**; it reported 3 warnings (unused `_runtimeConsentError`, `_runtimeConsentMessage`, and `_reviewRuntimeCandidates`) plus 3 info-level lints. These are recorded, not represented as a passing analyzer result.
+- The user-provided diff confirmed only the screen import/invocation removal and deletion of `runtime_extension_consent_section.dart`.
+
+Source commits on `main`: screen update `e9315f11f35733a663b09a8a2c562be7bcba3192`; widget deletion / resulting source HEAD `7c81315f480b116e89f56c1c2019169174c58f22`. No Backend consent or UMRPM install lifecycle code was changed.
+
 ## 2026-11-26 — Bundled Runtime catalog validation passed
 
 The developer ran the focused Runtime catalog validation locally on macOS against main source HEAD `380c7b180081291222d4891b03cabfc8c735517d`. Both service and widget suites passed (6 tests total), targeted analysis reported no issues across the four catalog/service/widget/test files, and `git diff --check` completed without diagnostics. Dart format was not included in the supplied command output and is not claimed. See `docs/history/VALIDATION_LOG.md`.
