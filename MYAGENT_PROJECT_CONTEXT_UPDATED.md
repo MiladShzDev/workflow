@@ -1,3 +1,7 @@
+## 2026-11-26 — Bundled Runtime catalog validation passed
+
+The developer ran the focused Runtime catalog validation locally on macOS against main source HEAD `380c7b180081291222d4891b03cabfc8c735517d`. Both service and widget suites passed (6 tests total), targeted analysis reported no issues across the four catalog/service/widget/test files, and `git diff --check` completed without diagnostics. Dart format was not included in the supplied command output and is not claimed. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-26 — Bundled Runtime catalog loading isolated from widget-test scheduling (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Bundled Runtime catalog JSON parsing and asset loading now live in `RuntimeEngineCatalog`, with a validated injectable loader on the widget. Widget tests load the real packaged asset once in suite setup, then inject the parsed immutable catalog into each widget instance; a separate service test verifies the packaged asset contains 30 unique records and rejects malformed documents. This removes repeated asynchronous platform-asset reads from individual widget-test fake-async lifecycles. No Runtime installability or managed lifecycle behavior changed. Source commits: `b2a1566418dc642d6c6502469ed2c29186ff9f2f`, `d5054f377c884fd3c7406d404eec963dc8c84fc3`, `4b1427a6639bfe222163857293b0b6140698c4cf`, `f4c2b040e2431d4c90c6e555f0bbd5e7f3409a37`. Local Flutter tests, formatter and analyzer remain pending. See Validation Log and Changelog.
