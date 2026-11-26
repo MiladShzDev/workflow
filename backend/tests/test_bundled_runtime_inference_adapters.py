@@ -65,10 +65,12 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             if item.runtime_id == "whisper.cpp"
         )
         registry.register(adapter)
-        self.assertTrue(adapter.supports(
+        self.assertFalse(adapter.supports(
             model_format="whisper",
             task="automatic_speech_recognition",
         ))
+        self.assertEqual(adapter.declared_formats, ("whisper",))
+        self.assertEqual(adapter.declared_tasks, ("automatic_speech_recognition",))
         self.assertIsNone(registry.resolve(
             "whisper.cpp",
             model_format="whisper",
@@ -100,6 +102,8 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             model_format="safetensors",
             task="text_generation",
         ))
+        self.assertEqual(adapter.declared_formats, ())
+        self.assertEqual(adapter.declared_tasks, ("text_generation",))
         self.assertEqual(adapter.supported_host_targets, ())
 
 
