@@ -277,7 +277,6 @@ class ManagedOllamaInferenceApiTests(unittest.TestCase):
             "OLLAMA_MODEL_NOT_INSTALLED",
         )
 
-
     def test_managed_route_enforces_request_deadline(self):
         async def slow_generation(**kwargs):
             await asyncio.sleep(1.2)

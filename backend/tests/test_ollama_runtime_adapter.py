@@ -465,7 +465,6 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
                 options={},
             )
 
-
     async def test_health_check_does_not_start_a_stopped_runtime(self):
         health = await self.adapter.health_check(executable=self.executable)
         self.assertFalse(health.healthy)

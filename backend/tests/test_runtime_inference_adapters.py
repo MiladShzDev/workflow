@@ -354,6 +354,12 @@ class RuntimeInferenceLifecycleContractTests(unittest.IsolatedAsyncioTestCase):
             RuntimeInferenceFailureCode.CANCELLED,
         )
 
+        self.assertEqual(
+            classify_runtime_inference_failure(
+                AdapterError("invalid_ollama_response")
+            ),
+            RuntimeInferenceFailureCode.RESPONSE_INVALID,
+        )
     async def test_host_resolution_exposes_stable_reason(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         adapter, reason = registry.resolve_for_host_with_reason(

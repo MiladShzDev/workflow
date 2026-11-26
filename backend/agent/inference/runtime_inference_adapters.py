@@ -107,11 +107,30 @@ def classify_runtime_inference_failure(
         return RuntimeInferenceFailureCode.CANCELLED
     if isinstance(error, (TimeoutError, asyncio.TimeoutError)):
         return RuntimeInferenceFailureCode.DEADLINE_EXCEEDED
-    if "timeout" in str(error).lower():
-        return RuntimeInferenceFailureCode.DEADLINE_EXCEEDED
-    if isinstance(error, RuntimeInferenceError):
-        return RuntimeInferenceFailureCode(error.code)
+    raw_code = getattr(error, "code", None)
+    if isinstance(raw_code, str):
+        try:
+            return RuntimeInferenceFailureCode(raw_code)
+        except ValueError:
+            pass
     detail = str(error).lower()
+    if "timeout" in detail:
+        return RuntimeInferenceFailureCode.DEADLINE_EXCEEDED
+    if "adapter_not_registered" in detail:
+        return RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED
+    if "adapter_not_executable" in detail:
+        return RuntimeInferenceFailureCode.ADAPTER_NOT_EXECUTABLE
+    if "model_format_unsupported" in detail:
+        return RuntimeInferenceFailureCode.MODEL_FORMAT_UNSUPPORTED
+    if "task_unsupported" in detail or "unsupported_task" in detail:
+        return RuntimeInferenceFailureCode.TASK_UNSUPPORTED
+    if "host_target_unsupported" in detail or "host_unsupported" in detail:
+        return RuntimeInferenceFailureCode.HOST_TARGET_UNSUPPORTED
+    if any(
+        token in detail
+        for token in ("invalid_response", "response_invalid", "response_too_large")
+    ):
+        return RuntimeInferenceFailureCode.RESPONSE_INVALID
     if any(
         token in detail
         for token in (
@@ -127,15 +146,9 @@ def classify_runtime_inference_failure(
         return RuntimeInferenceFailureCode.MODEL_UNAVAILABLE
     if any(
         token in detail
-        for token in ("host_target", "host_unsupported", "platform_unsupported")
-    ):
-        return RuntimeInferenceFailureCode.HOST_TARGET_UNSUPPORTED
-    if any(token in detail for token in ("task_unsupported", "unsupported_task")):
-        return RuntimeInferenceFailureCode.TASK_UNSUPPORTED
-    if any(
-        token in detail
         for token in (
-            "runtime_unavailable", "process_start_failed", "service_not_started",
+            "runtime_unavailable", "executable_unavailable",
+            "process_start_failed", "service_not_started",
         )
     ):
         return RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE
@@ -426,11 +439,16 @@ class GGUFManagedRuntimeInferenceAdapter:
                 or (os.name != "nt" and not os.access(resolved, os.X_OK))
             ):
                 raise OSError("runtime_executable_invalid")
+            creation_options = (
+                {"creationflags": subprocess.CREATE_NO_WINDOW}
+                if os.name == "nt" else {}
+            )
             process = await asyncio.create_subprocess_exec(
                 str(resolved), "--version",
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL, cwd=str(resolved.parent),
                 env={**os.environ, "NO_COLOR": "1"},
+                **creation_options,
             )
             status = await asyncio.wait_for(process.wait(), timeout=5.0)
             if status != 0:
