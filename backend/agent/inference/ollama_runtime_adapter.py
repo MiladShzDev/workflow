@@ -220,11 +220,14 @@ class OllamaManagedRuntimeProcess:
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
+                    creationflags=subprocess.CREATE_NO_WINDOW,
                 )
                 try:
-                    await asyncio.wait_for(
+                    killer_status = await asyncio.wait_for(
                         killer.wait(), timeout=self.shutdown_timeout_seconds
                     )
+                    if killer_status != 0:
+                        raise OSError("ollama_process_tree_cleanup_failed")
                 except asyncio.TimeoutError:
                     killer.kill()
                     await killer.wait()
@@ -253,6 +256,16 @@ class OllamaManagedRuntimeProcess:
                 await asyncio.wait_for(process.wait(), timeout=self.shutdown_timeout_seconds)
             except asyncio.TimeoutError as exc:
                 raise OllamaManagedRuntimeError("ollama_process_reap_timeout") from exc
+
+        if os.name != "nt":
+            try:
+                os.killpg(process.pid, 0)
+            except ProcessLookupError:
+                pass
+            except PermissionError:
+                os.killpg(process.pid, signal.SIGKILL)
+            else:
+                os.killpg(process.pid, signal.SIGKILL)
 
 
 class OllamaManagedRuntimeInferenceAdapter:
