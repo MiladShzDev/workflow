@@ -2494,10 +2494,15 @@ async def transcribe_with_active_managed_whisper(
         )
 
     model_path = Path(selected["path"])
+    def _hash_managed_whisper_model() -> str:
+        digest = hashlib.sha256()
+        with model_path.open("rb") as stream:
+            while chunk := stream.read(1024 * 1024):
+                digest.update(chunk)
+        return digest.hexdigest()
+
     try:
-        actual_digest = await asyncio.to_thread(
-            lambda: hashlib.sha256(model_path.read_bytes()).hexdigest()
-        )
+        actual_digest = await asyncio.to_thread(_hash_managed_whisper_model)
     except (OSError, RuntimeError, ValueError) as exc:
         raise HTTPException(status_code=409, detail={"code": "MANAGED_WHISPER_MODEL_UNAVAILABLE"}) from exc
     if actual_digest != selected["sha256"]:
@@ -3206,7 +3211,7 @@ async def start_hugging_face_model_package_download(payload: dict):
     if not isinstance(payload, dict) or set(payload) - {"repo_id", "revision", "files", "consent_granted", "package_type"} or not {"repo_id", "revision", "files", "consent_granted"}.issubset(payload):
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_PACKAGE_REQUEST"})
     package_type = payload.get("package_type", "gguf")
-    if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image", "model_package"}:
+    if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image", "model_package", "whisper_cpp"}:
         raise HTTPException(status_code=422, detail={"code": "UNSUPPORTED_MODEL_PACKAGE_TYPE"})
     if payload.get("consent_granted") is not True:
         raise HTTPException(status_code=400, detail={"code": "EXPLICIT_DOWNLOAD_CONSENT_REQUIRED"})
