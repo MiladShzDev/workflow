@@ -100,9 +100,9 @@ class OllamaInferenceService:
                 response = await client.post(
                     f"{self.base_url}/api/generate", json=payload
                 )
-                response.raise_for_status()
                 if len(response.content) > 8 * 1024 * 1024:
                     raise OllamaInferenceError("response_too_large")
+                response.raise_for_status()
                 result = response.json()
         except httpx.TimeoutException as exc:
             raise OllamaInferenceError("inference_timeout") from exc
