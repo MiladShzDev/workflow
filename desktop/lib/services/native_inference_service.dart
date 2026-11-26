@@ -3696,7 +3696,7 @@ Fresh local AX evidence:
       'model_id': modelId,
       'source_kind': sourceKind,
       'q': query.trim(),
-      'limit': '20',
+      'limit': '30',
       if (revision != null) 'revision': revision,
       if (artifactId != null) 'artifact_id': artifactId,
       if (task != null) 'task': task,
