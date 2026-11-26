@@ -204,7 +204,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                     key: ValueKey('discovery-runtime-acquire-$runtimeId'),
                     onPressed: widget.acquiringOfficialRuntime
                         ? null
-                        : () => widget.onAcquireOfficialRuntime!(repository),
+                        : () => widget.onAcquireOfficialRuntime!(repository!),
                     icon: widget.acquiringOfficialRuntime
                         ? const SizedBox(
                             width: 14,
