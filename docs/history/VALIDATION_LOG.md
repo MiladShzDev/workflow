@@ -1,3 +1,28 @@
+## 2026-11-26 — Ollama official release acquisition source slice (VALIDATION PENDING)
+
+**Source commits on main:**
+- d6992b29f8628fb713d651298d7c7cc45f206e70 — source-specific Ollama release asset admission.
+- b103a1e97ad3117964874180fed8d3825cec547c — focused selection/download/target regression tests.
+- 0cfb64f14a39e081336365dec55d8882985e6cf4 — formatting follow-up.
+
+**Scope:** allowlist-backed acquisition of exactly ollama/ollama → ollama-windows-amd64.zip for Windows x86_64. The test fixture covers exclusion of install.ps1, OllamaSetup.exe, ROCm/MLX variants and Windows ARM64; successful fixture download checks publisher SHA-256. macOS, Windows ARM64, installer execution, extraction, UMRP installation/activation, Desktop acquisition UI and live inference are not implemented or validated by this slice.
+
+**Developer-local commands (run from backend/):**
+```bash
+python -m unittest tests.test_runtime_upstream_acquisition -v
+ruff check agent/inference/runtime_upstream_acquisition.py tests/test_runtime_upstream_acquisition.py
+python -m compileall -q agent/inference/runtime_upstream_acquisition.py tests/test_runtime_upstream_acquisition.py
+```
+
+**Repository-root command:**
+```bash
+git diff --check a7c13b325326d566ae562ba497ea7ef8977ffce5..HEAD
+```
+
+**Result:** NOT RUN in this source-editing session. No PASS is claimed. GitHub Actions is not acceptance evidence under project rules. Real Windows installation/service lifecycle, Desktop integration, activation/readiness and model-backed smoke remain separate gates.
+
+---
+
 ## 2026-11-26 — Desktop Whisper acquisition repair: developer-local focused validation PASS
 
 **Validated checkout:** macOS developer environment, `main` at `9961baa16c8bad854c80de38cdb3a9423d64fbe0` (the checkout pulled by `git pull origin main`).

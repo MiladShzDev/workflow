@@ -1,3 +1,9 @@
+## 2026-11-26 — Ollama official release acquisition source slice (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing official-upstream acquirer now has a narrowly scoped Ollama Windows x86_64 path for the exact standalone ollama-windows-amd64.zip asset. Install scripts, the interactive EXE, GPU variants, macOS packages and Windows ARM64 fail closed. The code reuses bounded download and publisher/local digest verification; it does not install or activate the Runtime and does not add a Desktop acquisition action. Developer-local Backend validation is pending; no operational smoke is claimed. Source commits: d6992b29f8628fb713d651298d7c7cc45f206e70, b103a1e97ad3117964874180fed8d3825cec547c, 0cfb64f14a39e081336365dec55d8882985e6cf4. Full scope: docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md; validation: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-26 — Desktop Whisper acquisition repair: focused local validation PASS
 
 Developer-reported macOS validation on `main` checkout `9961baa16c8bad854c80de38cdb3a9423d64fbe0`: the focused Flutter suite passed **127/127**; targeted `flutter analyze` completed with **83 info-level findings** and no warning/error diagnostics in the supplied output (remaining findings are in `native_inference_service.dart` and `native_inference_service_test.dart`); repository-root `git diff --check` completed without diagnostics. Dart formatting was not checked. This confirms the previous parser/duplicate-declaration failure in `native_inference_screen.dart` is no longer reported. This is focused source validation only; real Runtime installation/activation and Whisper audio transcription remain open. Exact commands and scope: `docs/history/VALIDATION_LOG.md`.

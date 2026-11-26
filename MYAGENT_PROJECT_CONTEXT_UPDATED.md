@@ -1,3 +1,9 @@
+## 2026-11-26 — Ollama official release acquisition source slice (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+On main, the existing official GitHub acquirer now admits only the exact Ollama standalone Windows x86_64 ZIP asset. Installer scripts/EXE, GPU variants, macOS packages and Windows ARM64 remain rejected. This is download-only: no extraction, UMRP install, activation, Desktop action or real inference smoke is included. Developer-local Backend validation remains pending. Source commits: d6992b29f8628fb713d651298d7c7cc45f206e70, b103a1e97ad3117964874180fed8d3825cec547c, 0cfb64f14a39e081336365dec55d8882985e6cf4. See docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-26 — Desktop Whisper acquisition repair: developer-local focused validation PASS
 
 The developer pulled `main` through `9961baa16c8bad854c80de38cdb3a9423d64fbe0` and reported **127/127 focused Flutter tests passing** for NativeInferenceService, Managed Whisper ASR UI and Whisper service. Targeted analyzer completed with **83 info-level findings**, with no warning/error diagnostics in the supplied output; the remaining infos are confined to `native_inference_service.dart` and `native_inference_service_test.dart`, while the repaired screen has no reported diagnostics. Root `git diff --check` completed without diagnostics. Dart formatting was not checked. This resolves the prior screen parser/duplicate-method analyzer failure for the tested checkout but does not close real Runtime installation/activation or model-backed transcription. Exact evidence: `docs/history/VALIDATION_LOG.md`.
