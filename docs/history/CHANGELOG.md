@@ -1,3 +1,13 @@
+## 2026-11-26 — Restore managed Runtime candidate review entry point
+
+- Reconnected the existing source-aware signed Runtime candidate review method to the Native Inference screen. The action appears only when the selected model's compatibility result is installable; status and errors are now visible.
+- Preserved the existing explicit approval/decline/defer, signed-candidate verification, install-operation tracking and separate activation lifecycle. No Backend trust or installer API changed.
+- Removed the inert `_generating` tuning flag, braced the credential-refresh mounted guard, and corrected local-folder description interpolation.
+- Source commits: `954c962a6f9e595c7993887c1ada5603a326e9b6`, `6b3c69aed6596e9a18e60b22c30212311195199a`.
+- **Local validation pending:** targeted Dart formatting, focused Flutter tests and analyzer. The prior 6 analyzer findings are not considered resolved until the developer reruns the analyzer on this source.
+
+---
+
 ## 2026-11-26 — Desktop Whisper focused validation report
 
 - Developer-local macOS run on source HEAD `0a6078ec98f1bddf02d24579b1f9873a750bbc46`: the focused Flutter test command for `managed_whisper_asr_section_test.dart`, `native_inference_whisper_service_test.dart` and `native_inference_service_test.dart` **passed 125/125**.
