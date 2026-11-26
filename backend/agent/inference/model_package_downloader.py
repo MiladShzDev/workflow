@@ -173,7 +173,7 @@ class HuggingFaceModelPackageDownloader:
         package_type: str = "gguf",
         model_metadata: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image", "model_package"}:
+        if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image", "model_package", "whisper_cpp"}:
             raise ModelPackageDownloadError("unsupported_model_package_type")
         if model_metadata is None:
             model_metadata = {}
@@ -187,6 +187,14 @@ class HuggingFaceModelPackageDownloader:
         if not isinstance(files, list) or not 1 <= len(files) <= _MAX_FILES:
             raise ModelPackageDownloadError("invalid_package_file_count")
         validated = [_validate_file(item) for item in files]
+        if package_type == "whisper_cpp":
+            if (
+                repo_id != "ggerganov/whisper.cpp"
+                or model_metadata.get("pipeline_tag") != "automatic-speech-recognition"
+                or len(validated) != 1
+                or re.fullmatch(r"ggml-[a-z0-9][a-z0-9.-]{0,80}\.bin", validated[0][0]) is None
+            ):
+                raise ModelPackageDownloadError("invalid_whisper_cpp_model_package")
         if len({name for name, _, _ in validated}) != len(validated):
             raise ModelPackageDownloadError("duplicate_package_filename")
         folder = self.model_directory(model_store_root, repo_id, revision)
