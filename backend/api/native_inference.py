@@ -2341,11 +2341,11 @@ async def list_managed_whisper_models() -> dict[str, object]:
 
     try:
         storage = ManagedInferenceStorage.from_environment()
-        root = storage.model_root
-        if root.is_symlink() or not root.is_dir():
+        configured_root = storage.model_root
+        if configured_root.is_symlink() or not configured_root.is_dir():
             return {"source_kind": "managed_model_store", "models": []}
-        root = root.resolve(strict=True)
-        if root != storage.model_root or not root.is_dir():
+        root = configured_root.resolve(strict=True)
+        if not root.is_dir():
             raise ManagedInferenceStorageError("unsafe_model_store_root")
         models = []
         for package_dir in sorted(root.iterdir(), key=lambda item: item.name.casefold()):
@@ -2463,6 +2463,10 @@ async def transcribe_with_active_managed_whisper(
             status_code=422, detail={"code": "INVALID_WHISPER_TRANSCRIPTION_REQUEST"}
         )
 
+    suffix = Path(audio.filename or "").suffix.lower()
+    if suffix not in {".wav", ".mp3", ".flac", ".ogg"}:
+        raise HTTPException(status_code=422, detail={"code": "WHISPER_AUDIO_FORMAT_UNSUPPORTED"})
+
     if not _whisper_cpp_host_supported():
         raise HTTPException(
             status_code=409, detail={"code": "WHISPER_CPP_HOST_TARGET_UNSUPPORTED"}
@@ -2533,10 +2537,11 @@ async def transcribe_with_active_managed_whisper(
     try:
         model_path = Path(selected["path"])
         def _hash_managed_whisper_model() -> str:
-            if model_path.is_symlink() or model_path.resolve(strict=True) != model_path:
+            if model_path.is_symlink():
                 raise OSError("unsafe_whisper_model_path")
+            resolved_model_path = model_path.resolve(strict=True)
             descriptor = os.open(
-                model_path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+                resolved_model_path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
             )
             digest = hashlib.sha256()
             with os.fdopen(descriptor, "rb") as stream:
@@ -2553,9 +2558,6 @@ async def transcribe_with_active_managed_whisper(
         if actual_digest != selected["sha256"]:
             raise HTTPException(status_code=409, detail={"code": "MANAGED_WHISPER_MODEL_DIGEST_MISMATCH"})
 
-        suffix = Path(audio.filename or "").suffix.lower()
-        if suffix not in {".wav", ".mp3", ".flac", ".ogg"}:
-            raise HTTPException(status_code=422, detail={"code": "WHISPER_AUDIO_FORMAT_UNSUPPORTED"})
         with tempfile.TemporaryDirectory(prefix="myagent-whisper-audio-") as directory:
             audio_path = Path(directory) / f"input{suffix}"
             written = 0
