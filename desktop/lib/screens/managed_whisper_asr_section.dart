@@ -60,12 +60,11 @@ class ManagedWhisperAsrSection extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 5),
-            const Text(
+            Text(
               runtimeActive
-                  ? 'Transcribe a local audio file with the active managed whisper.cpp Runtime. '
-                  : 'Activate the managed whisper.cpp Runtime before starting a transcription. '
-              'This workflow supports WAV, MP3, FLAC and OGG on the currently declared macOS arm64 CPU target.',
-              style: TextStyle(
+                  ? 'Transcribe a local audio file with the active managed whisper.cpp Runtime. Supported formats: WAV, MP3, FLAC and OGG.'
+                  : 'Activate the managed whisper.cpp Runtime before starting a transcription. Supported formats: WAV, MP3, FLAC and OGG.',
+              style: const TextStyle(
                 color: MyAgentTokens.textSecondary,
                 fontSize: 12,
               ),
@@ -151,7 +150,7 @@ class ManagedWhisperAsrSection extends StatelessWidget {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.transcribe_rounded),
+                      : const Icon(Icons.graphic_eq_rounded),
                   label: Text(busy
                       ? 'Transcribing…'
                       : runtimeActive
