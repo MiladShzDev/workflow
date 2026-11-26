@@ -153,7 +153,7 @@ class HuggingFaceModelPackageTaskManager:
                     if total is not None and (isinstance(total, bool) or not isinstance(total, int) or total < 0):
                         continue
                     package_type = data.get("package_type", "gguf")
-                    if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image", "model_package"}:
+                    if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image", "model_package", "whisper_cpp"}:
                         continue
                     model_metadata = _validate_model_metadata(data.get("model_metadata", {}))
                     record = _Task(
