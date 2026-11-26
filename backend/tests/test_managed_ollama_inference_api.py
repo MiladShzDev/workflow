@@ -36,7 +36,9 @@ class ManagedOllamaInferenceApiTests(unittest.TestCase):
         self.record = SimpleNamespace(
             runtime_id="ollama",
             version="0.40.18",
-            target=object(),
+            target=SimpleNamespace(
+                os_name="darwin", architecture="arm64", abi="generic", backend="cpu"
+            ),
             candidate_fingerprint="f" * 64,
         )
         self.executable = Path("/trusted/runtime/ollama")
@@ -57,8 +59,8 @@ class ManagedOllamaInferenceApiTests(unittest.TestCase):
             "generation_enabled": True,
         })
         with patch(
-            "api.native_inference._current_ollama_host_identity",
-            return_value=("darwin", "arm64", "macos", "cpu"),
+            "api.native_inference._current_ollama_host_platform",
+            return_value=("darwin", "arm64"),
         ):
             response = self.client.post(
                 "/api/v1/native-inference/ollama/generate-managed",
