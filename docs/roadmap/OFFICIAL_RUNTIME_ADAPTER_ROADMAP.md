@@ -4,7 +4,7 @@ The first source-specific driver is now source-committed: app-owned `ollama serv
 
 # Official Runtime Adapter Roadmap
 
-**Status:** Target scope and direct-upstream acquisition policy approved. ADR-120 supersedes ADR-118's signed-MYAGENT-Manifest-only install gate. The first GitHub release download slice is source-implemented; typed candidate admission, managed installation integration and local validation remain pending.
+**Status:** Target scope and direct-upstream acquisition policy approved. Ollama's native text-generation driver and managed dispatch route are source-committed; local validation, trusted upstream candidate admission, managed installation, model-specific smoke and the remaining first-four drivers are pending.
 
 ## 1. Approved targets
 
