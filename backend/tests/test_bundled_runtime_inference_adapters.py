@@ -1,0 +1,89 @@
+import unittest
+
+from agent.inference.bundled_runtime_inference_adapters import (
+    BUNDLED_RUNTIME_ADAPTERS,
+    RuntimeInferenceAdapterUnavailableError,
+    build_bundled_runtime_inference_adapters,
+)
+from agent.inference.runtime_inference_adapters import (
+    GGUFManagedRuntimeInferenceAdapter,
+    ManagedRuntimeInferenceAdapterRegistry,
+)
+
+
+class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
+    def test_all_29_non_llama_projects_have_explicit_adapter_declarations(self):
+        adapters = build_bundled_runtime_inference_adapters()
+        self.assertEqual(len(adapters), 29)
+        self.assertEqual(
+            len({adapter.runtime_id for adapter in adapters}),
+            29,
+        )
+        self.assertNotIn("llama.cpp-cli", {adapter.runtime_id for adapter in adapters})
+        self.assertTrue(all(adapter.source_repository for adapter in adapters))
+
+    def test_registry_contains_30_descriptors_and_keeps_llama_ready_only(self):
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        registry.register(GGUFManagedRuntimeInferenceAdapter())
+        for adapter in build_bundled_runtime_inference_adapters():
+            registry.register(adapter)
+
+        descriptors = registry.descriptors
+        self.assertEqual(len(descriptors), 30)
+        by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
+        self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
+        self.assertEqual(
+            sum(
+                descriptor.execution_state == "requires_installation_and_driver"
+                for descriptor in descriptors
+            ),
+            29,
+        )
+
+    def test_deferred_adapter_is_not_resolved_as_executable(self):
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = next(
+            item for item in BUNDLED_RUNTIME_ADAPTERS
+            if item.runtime_id == "whisper.cpp"
+        )
+        registry.register(adapter)
+        self.assertTrue(adapter.supports(
+            model_format="whisper",
+            task="automatic_speech_recognition",
+        ))
+        self.assertIsNone(registry.resolve(
+            "whisper.cpp",
+            model_format="whisper",
+            task="automatic_speech_recognition",
+        ))
+
+    async def test_generate_fails_closed_until_installed_driver_exists(self):
+        adapter = next(
+            item for item in BUNDLED_RUNTIME_ADAPTERS
+            if item.runtime_id == "ollama"
+        )
+        with self.assertRaisesRegex(
+            RuntimeInferenceAdapterUnavailableError,
+            "runtime_adapter_requires_installation_and_driver",
+        ):
+            await adapter.generate(
+                executable=__import__("pathlib").Path("/not-installed/ollama"),
+                model_path=__import__("pathlib").Path("/not-installed/model"),
+                prompt="hello",
+                options={},
+            )
+
+    def test_empty_catalog_support_declarations_remain_fail_closed(self):
+        adapter = next(
+            item for item in BUNDLED_RUNTIME_ADAPTERS
+            if item.runtime_id == "vllm"
+        )
+        self.assertFalse(adapter.supports(
+            model_format="safetensors",
+            task="text_generation",
+        ))
+        self.assertEqual(adapter.supported_host_targets, ())
+
+
+if __name__ == "__main__":
+    unittest.main()
