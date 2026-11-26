@@ -2301,6 +2301,11 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
         model_id = validate_ollama_model_name(payload["model_id"])
     except (ModelSourceValidationError, TypeError) as exc:
         raise HTTPException(status_code=422, detail={"code": "OLLAMA_MODEL_IDENTIFIER_INVALID"}) from exc
+    if model_id.endswith(":cloud"):
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "OLLAMA_CLOUD_MODEL_NOT_SUPPORTED"},
+        )
 
     if getattr(request.app.state, "runtime_activation_recovery_status", None) not in {
         "active", "rolled_back", "deactivated"
