@@ -38,6 +38,7 @@ class OllamaInferenceService:
         prompt: str,
         image: bytes | None = None,
         before_image_send: Callable[[], None] | None = None,
+        options: dict[str, int] | None = None,
     ) -> dict[str, Any]:
         try:
             model = validate_ollama_model_name(model)
@@ -57,7 +58,25 @@ class OllamaInferenceService:
         if image is not None and not callable(before_image_send):
             raise OllamaInferenceError("image_dispatch_authorization_required")
 
+        if options is None:
+            options = {}
+        if (
+            not isinstance(options, dict)
+            or set(options) - {"num_predict", "num_ctx"}
+            or any(type(value) is not int for value in options.values())
+            or (
+                "num_predict" in options
+                and not 1 <= options["num_predict"] <= 8192
+            )
+            or (
+                "num_ctx" in options
+                and not 128 <= options["num_ctx"] <= 131072
+            )
+        ):
+            raise OllamaInferenceError("invalid_generation_options")
         payload: dict[str, Any] = {"model": model, "prompt": prompt, "stream": False}
+        if options:
+            payload["options"] = options
         try:
             async with httpx.AsyncClient(
                 timeout=httpx.Timeout(self.timeout_seconds), trust_env=False
