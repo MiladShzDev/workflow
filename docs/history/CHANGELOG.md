@@ -1,3 +1,13 @@
+## 2026-11-26 — Batch 2 first whisper.cpp ASR driver slice
+
+- Added `WhisperCppManagedRuntimeInferenceAdapter` with a fixed-argument local CLI execution contract, bounded model/audio/result sizes, JSON response validation, bounded deadline, process-group cleanup and runtime version health probe.
+- Registered the source-specific driver in the existing managed adapter registry. It supports only the explicit `whisper` + `automatic_speech_recognition` format/task contract and the currently pinned macOS arm64 CPU target.
+- Kept Registry execution fail-closed (`execution_ready=False`) until authenticated ASR API dispatch, app-owned audio staging, managed Whisper model inventory/acquisition and exact active Runtime lease integration are complete.
+- Added focused unit tests for the declared task/host, fixed CLI invocation, output parsing, invalid audio/model input and health probe.
+- **Validation:** pending developer-local execution; no PASS or real ASR smoke is claimed.
+
+---
+
 ## 2026-11-26 — Native inference Batch 1 shared lifecycle contract
 
 - Added common adapter health and readiness result types, bounded registry health inspection and exact readiness evaluation. Runtime readiness is explicitly separate from model-specific readiness.
