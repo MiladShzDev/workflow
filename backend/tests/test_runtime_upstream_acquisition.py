@@ -132,7 +132,11 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
             if request.url.host == "api.github.com":
                 return httpx.Response(200, json=release)
             if request.url.host == "github.com" and request.url.path.endswith(asset_name):
-                return httpx.Response(200, content=payload, headers={"Content-Length": str(len(payload))})
+                return httpx.Response(
+                    200,
+                    content=payload,
+                    headers={"Content-Length": str(len(payload))},
+                )
             raise AssertionError(f"Unexpected request: {request.url}")
 
         client = httpx.AsyncClient(transport=httpx.MockTransport(handler), follow_redirects=False)
