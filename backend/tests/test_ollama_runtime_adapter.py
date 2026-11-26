@@ -2,7 +2,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from agent.inference.ollama_runtime_adapter import (
     OllamaManagedRuntimeError,
@@ -65,6 +65,30 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(kwargs["env"].get("PATH") is None or isinstance(kwargs["env"]["PATH"], str))
         self.assertEqual(ready.await_count, 1)
         self.assertEqual(manager.process_id, process.pid)
+
+    async def test_health_probe_rejects_wrong_runtime_version(self):
+        process = _FakeProcess()
+        client = AsyncMock()
+        client.get.return_value = Mock(
+            status_code=200,
+            json=Mock(return_value={"version": "0.40.17"}),
+        )
+        manager_context = AsyncMock()
+        manager_context.__aenter__.return_value = client
+        manager_context.__aexit__.return_value = False
+        manager = OllamaManagedRuntimeProcess()
+        with patch(
+            "agent.inference.ollama_runtime_adapter.httpx.AsyncClient",
+            return_value=manager_context,
+        ):
+            with self.assertRaisesRegex(
+                OllamaManagedRuntimeError, "ollama_runtime_version_mismatch"
+            ):
+                await manager._wait_until_ready(
+                    process,
+                    "http://127.0.0.1:11435",
+                    expected_version="0.40.18",
+                )
 
     async def test_rejects_symlink_executable(self):
         link = Path(self.temp.name) / "ollama-link"
@@ -190,10 +214,13 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
                 model_id="qwen2.5:0.5b",
                 prompt="hello",
                 options={"max_tokens": 64, "context_size": 2048},
+                expected_version="0.40.18",
             )
 
         self.assertEqual(result, expected)
-        self.adapter.process.ensure_started.assert_awaited_once_with(self.executable)
+        self.adapter.process.ensure_started.assert_awaited_once_with(
+            self.executable, expected_version="0.40.18"
+        )
         list_models.assert_awaited_once()
         generate.assert_awaited_once_with(
             model="qwen2.5:0.5b",
