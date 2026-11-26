@@ -90,6 +90,9 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.ollama_runtime_adapter import (
         OllamaManagedRuntimeInferenceAdapter,
     )
+    from agent.inference.whisper_cpp_runtime_adapter import (
+        WhisperCppManagedRuntimeInferenceAdapter,
+    )
 
     deferred = tuple(
         BundledRuntimeInferenceAdapter(
@@ -101,4 +104,9 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         for adapter in BUNDLED_RUNTIME_ADAPTERS
         if adapter.runtime_id != "ollama"
     )
-    remaining = tuple(adapter for adapter in deferred if adapter.runtime_id != "whisper.cpp")\n    return (\n        OllamaManagedRuntimeInferenceAdapter(),\n        WhisperCppManagedRuntimeInferenceAdapter(),\n        *remaining,\n    )
+    remaining = tuple(adapter for adapter in deferred if adapter.runtime_id != "whisper.cpp")
+    return (
+        OllamaManagedRuntimeInferenceAdapter(),
+        WhisperCppManagedRuntimeInferenceAdapter(),
+        *remaining,
+    )
