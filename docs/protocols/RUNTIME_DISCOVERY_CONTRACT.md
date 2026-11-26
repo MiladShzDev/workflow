@@ -110,7 +110,7 @@ Optional identity/context parameters:
 - `artifact_id`: exact package-relative artifact identity;
 - `task`: assertion that must exactly match the canonical inventory task;
 - `q`: bounded Runtime search query;
-- `limit`: 1–20.
+- `limit`: 1–30 (defaults to 30 so the complete curated catalog is returned).
 
 Authentication: local Desktop client token.
 
@@ -216,7 +216,7 @@ The Desktop list identifies Extension provenance and displays trust/host-compati
 
 ## 14. Native-only catalog integration (2026-11-24)
 
-The official upstream project identities are loaded from `backend/agent/inference/runtime_discovery_catalog.json` (schema v1, catalog ID `myagent.native-runtime-discovery`). The catalog currently contains nine exact GitHub repositories: llama.cpp, Ollama, MLX-LM, MLC LLM, whisper.cpp, vLLM, OpenVINO, TensorRT-LLM and SGLang. Backend validates the catalog envelope, bounded size, source count, repository identity syntax, uniqueness and required metadata before exposing these entries through the existing model-scoped Runtime Discovery API. New entries require a reviewed catalog change; arbitrary GitHub search results remain unverified.
+The official upstream project identities are loaded from `backend/agent/inference/runtime_discovery_catalog.json` (schema v1, catalog ID `myagent.native-runtime-discovery`). The catalog now contains 30 exact GitHub repository identities: llama.cpp, Ollama, MLX-LM, MLC LLM, whisper.cpp, vLLM, OpenVINO, TensorRT-LLM, SGLang, Transformers, ONNX Runtime, Diffusers, ComfyUI, faster-whisper, Piper, PyTorch, TensorFlow, ExecuTorch, DeepSpeed, NVIDIA NeMo Speech, SpeechBrain, ESPnet, PaddlePaddle, PaddleNLP, TensorRT, ONNX Runtime GenAI, Triton Inference Server, MediaPipe, BentoML and Ray. The Backend discovery service and API accept/return up to 30 records, and Desktop requests the full 30-entry catalog. Backend validates the catalog envelope, bounded size, source count, repository identity syntax, uniqueness and required metadata before exposing these entries through the existing model-scoped Runtime Discovery API. New entries require a reviewed catalog change; arbitrary GitHub search results remain unverified.
 
 The active discovery path no longer queries Homebrew formula metadata and the Runtime Discovery Homebrew install endpoint has been removed. Runtime package acquisition is intended to use native host artifacts only; no Docker/container engine or external package manager is required or invoked by this path. The existing Desktop search flow continues to call the authenticated Runtime Discovery API. The exact-repository GitHub Release endpoint returns bounded metadata. ADR-120 adds `POST /api/v1/native-inference/runtime-discovery/releases/acquire` and a Desktop download action for the registered `ggml-org/llama.cpp` adapter. It resolves one unambiguous Darwin/Windows x86_64/arm64 archive and downloads it only after explicit consent. Other official projects remain discovery-only until their distribution-specific adapters are registered. GitHub release CDN redirects are restricted to the documented host allowlist; asset size is bounded and publisher SHA-256 is compared when present. If absent, MYAGENT records only its locally computed digest.
 
@@ -229,3 +229,8 @@ The Discovery Runtime result card presents a source-origin badge:
 - `informal source` in the orange `MyAgentTokens.sourceInformal` color for public community results not in that allowlist and for Runtime Extension discovery records whose publisher signature has not been verified.
 
 “Informal source” is a provenance classification for the UI; it does not assert that a publisher is malicious. Likewise, “official source” means the upstream project identity is allowlisted, not that a release asset is publisher-authenticated, compatible, installable or safe to execute. The badge never changes compatibility, trust, signed UMRP candidate admission, consent, installation, activation or readiness decisions. The Extension-specific trust and host-compatibility details remain visible separately.
+
+
+## 16. 30-engine official discovery catalog (2026-11-25)
+
+The app-owned catalog is expanded to 30 curated upstream identities. It broadens descriptive discovery across LLMs, vision, diffusion/image/video generation, speech, on-device/edge inference, model serving and distributed execution. This is a discovery inventory only: exact repository allowlisting identifies the upstream project, not its release artifacts, host compatibility, package installability or managed inference readiness. The existing native-only policy and signed/consent-gated installation lifecycle remain unchanged. Only llama.cpp currently advertises the registered direct acquisition adapter; the other 29 records remain discovery-only until their own distribution and managed-lifecycle adapters are implemented.
