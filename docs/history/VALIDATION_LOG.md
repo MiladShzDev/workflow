@@ -4,6 +4,9 @@
 - `db76d9ea26f259038c53b0c30225bc5fbf766d5a` — typed upstream provenance model.
 - `9bf77e584bd0db0bbc4cb4b0eeaa8bedde8feb2d` — focused provenance regressions.
 - `c0b7b5a9298a75e093e99e0741c1a91167feb894` — validation hardening.
+- `cf60e5bcf087f5d705c2c8d32086cd220492dc8d` — independently re-open and hash the downloaded artifact before accepting provenance.
+- `7c0aeca4927ca18e45eb81625787676227c8706a` — regressions for byte rehash and source-target binding.
+- `1f09dfac9d9b3cc42aff9238b1ee9a58a8d0136d` — correct digest-mismatch fixture coverage.
 
 **Scope:** strict binding of completed download results to the resolved official repository/release/asset/target and digest metadata; deterministic fingerprint; explicit publisher-digest-present/absent states; always non-installable provenance.
 
