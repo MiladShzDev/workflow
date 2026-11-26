@@ -4063,3 +4063,17 @@ Source correction committed directly to `main`:
 - The existing focused regression assertion already covers this identifier; no test expectation was weakened or changed.
 
 **Revalidation status: PENDING.** The 128/129 result is evidence for the pre-fix checkout only. Rerun the same focused unittest command, then Ruff, compileall and `git diff --check` against the corrected HEAD. Do not mark Batch 1 validation PASS until those reruns succeed. No real local runtime smoke or Windows validation is implied.
+
+
+## 2026-11-26 — Batch 1 Ruff follow-up (SOURCE CORRECTED; REVALIDATION PENDING)
+
+Developer-reported Ruff 0.17.x output on the corrected Batch 1 checkout identified four findings:
+- UP041: use built-in `TimeoutError` instead of its `asyncio.TimeoutError` alias in the shared deadline wrapper and llama.cpp health probe.
+- BLE001: narrow the broad health-probe exception handler to expected operational exception classes (`OSError`, `RuntimeError`, `ValueError`, `TypeError`, and `asyncio.SubprocessError`).
+- I001: sort imports in `test_runtime_inference_adapters.py`.
+
+Corrections committed to `main`:
+- `fb20abfc706712c10570812975f9a99466c80dc2` — deadline exception aliases and bounded health-probe exception handling.
+- `425464ac69f5eba1610114fe6c7e54dc0bccac27` — test import ordering.
+
+**Revalidation status: PENDING.** The Ruff findings were reported before these commits; no post-fix Ruff, focused unittest, compileall or diff-check result has yet been supplied. The previous 128/129 unittest result remains pre-fix evidence and does not validate the current HEAD. No runtime smoke or Windows validation is implied.
