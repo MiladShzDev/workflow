@@ -106,3 +106,13 @@ Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110
 Batch 1's source implementation and focused macOS source-level validation are complete. This does not establish Windows validation or a real installed-runtime smoke test. Next on the approved roadmap: Batch 2 source-specific targets (Ollama follow-through, whisper.cpp, OpenVINO and MLX-LM) under their official runtime constraints. GitHub Actions is not acceptance evidence.
 
 **No completion claim:** this roadmap does not mark any of the 29 currently unregistered projects as implemented, installed, active or ready.
+
+## 2026-11-26 — whisper.cpp managed ASR dispatch source slice (LOCAL VALIDATION PENDING)
+
+The source-specific whisper.cpp adapter is now dispatchable only through the authenticated POST /api/v1/native-inference/whisper/transcribe-managed route. The route requires the exact active signed Runtime ID whisper.cpp, a matching declared host tuple, the Runtime activation execution lease, and a model selected by opaque model ID from the app-managed inventory. It re-hashes the selected model against the digest recorded by the completed download manifest before dispatch.
+
+The existing Hugging Face model-package downloader now has a narrow whisper_cpp package type. It accepts exactly one .bin artifact from ggerganov/whisper.cpp, pinned to a 40-character revision and source metadata tagged automatic-speech-recognition. Only a completed digest-verified package is exposed by GET /api/v1/native-inference/whisper/models. The route stages WAV/MP3/FLAC/OGG uploads in an app-owned temporary directory, caps audio at 100 MiB, and applies bounded language/thread/deadline settings. Cancellation reaches the adapter, which terminates and reaps its owned process group.
+
+The Desktop service now exposes managed Whisper model inventory and transcription calls, and its existing model-package task method accepts the dedicated package type. This is a Backend/service integration slice, not yet a complete Native Inference screen workflow.
+
+Remaining gates: developer-local focused validation; actual signed Runtime package acquisition/install/activation; real model download and audio transcription smoke on macOS arm64 CPU; packaged Desktop UX; Windows and accelerator targets remain unsupported. Do not treat source implementation as operational acceptance.
