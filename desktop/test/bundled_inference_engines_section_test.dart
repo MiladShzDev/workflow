@@ -1,8 +1,15 @@
 import 'package:desktop/screens/bundled_inference_engines_section.dart';
+import 'package:desktop/services/runtime_engine_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+late List<Map<String, dynamic>> catalog;
+
 void main() {
+  setUpAll(() async {
+    catalog = await RuntimeEngineCatalog.load();
+  });
+
   Widget buildSubject({
     List<Map<String, dynamic>> installedRuntimes = const [],
     Map<String, dynamic>? activeRuntime,
@@ -15,6 +22,7 @@ void main() {
             child: BundledInferenceEnginesSection(
               installedRuntimes: installedRuntimes,
               activeRuntime: activeRuntime,
+              catalogLoader: () async => catalog,
             ),
           ),
         ),
@@ -24,16 +32,13 @@ void main() {
 
   Future<void> pumpCatalog(WidgetTester tester, Widget subject) async {
     await tester.pumpWidget(subject);
-
     final grid = find.byKey(
       const ValueKey('bundled-runtime-engine-grid'),
     );
-
     for (var attempt = 0; attempt < 20; attempt++) {
       if (grid.evaluate().isNotEmpty) return;
-      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 10));
     }
-
     fail('Bundled Runtime catalog did not finish loading.');
   }
 
