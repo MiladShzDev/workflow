@@ -9,6 +9,8 @@
 - `1f09dfac9d9b3cc42aff9238b1ee9a58a8d0136d` — correct digest-mismatch fixture coverage.
 - `e0d845c83f221f71bf3fa3ac2d3b140793caa879` — use provenance-specific fingerprint naming, separate from signed candidate fingerprints.
 - `ea1dcfcdf080beb3972b93cbcc7018d89f11de00` — regression sync for the provenance fingerprint field.
+- `7875d91981e5c7f72cbf1c5233c5f1d6b449da3f` — source formatting.
+- `9a750576772f760b5ab373a19c5b09711023a471` — test formatting.
 
 **Scope:** strict binding of completed download results to the resolved official repository/release/asset/target and digest metadata; deterministic fingerprint; explicit publisher-digest-present/absent states; always non-installable provenance.
 
