@@ -2,7 +2,7 @@
 
 The existing managed adapter registry now includes the source-specific Ollama driver in addition to llama.cpp-cli. Ollama runs as a MYAGENT-owned local process, not as an arbitrary HTTP provider: the trusted active Runtime executable is invoked with fixed `serve` argv, a filtered environment, a loopback-only dynamic port, bounded readiness probe, request concurrency and shutdown cleanup. Managed generation requires an exact active Ollama Runtime, exact host match and Runtime execution lease. The model identifier is a validated Ollama tag; the driver checks the local installed-model inventory and rejects cloud tags without pulling models.
 
-Host support declared: macOS 14+ arm64/x86_64 CPU; Windows 10 22H2+ x86_64 CPU. The release composition must select `MYAGENT_PRIMARY_RUNTIME_ID=ollama` before startup; default remains `llama.cpp-cli`. Vision, embeddings, package acquisition/installation and real inference acceptance remain open. No install or download is performed in this implementation batch.
+Host support declared: macOS 14+ arm64 (CPU/Metal) or x86_64 (CPU), and Windows 10 22H2+ x86_64 (CPU). The release composition must select `MYAGENT_PRIMARY_RUNTIME_ID=ollama` before startup; default remains `llama.cpp-cli`. Vision, embeddings, package acquisition/installation and real inference acceptance remain open. No install or download is performed in this implementation batch.
 
 ## ADR-121 — Native adapter architecture for the 30 bundled inference projects (2026-11-26; ACCEPTED ARCHITECTURE; FIRST REGISTRY SLICE SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
