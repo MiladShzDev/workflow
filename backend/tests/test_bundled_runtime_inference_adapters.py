@@ -62,11 +62,15 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             by_id["whisper.cpp"].supported_formats,
-            (),
+            ("whisper",),
         )
         self.assertEqual(
-            by_id["whisper.cpp"].declared_formats,
-            ("whisper",),
+            by_id["whisper.cpp"].supported_tasks,
+            ("automatic_speech_recognition",),
+        )
+        self.assertEqual(
+            by_id["whisper.cpp"].execution_state,
+            "requires_installation_and_driver",
         )
         self.assertEqual(
             RuntimeInferenceAdapterUnavailableError.code,
@@ -75,12 +79,13 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
 
     def test_deferred_adapter_is_not_resolved_as_executable(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
-        adapter = next(
-            item for item in BUNDLED_RUNTIME_ADAPTERS
-            if item.runtime_id == "whisper.cpp"
+        from agent.inference.whisper_cpp_runtime_adapter import (
+            WhisperCppManagedRuntimeInferenceAdapter,
         )
+
+        adapter = WhisperCppManagedRuntimeInferenceAdapter()
         registry.register(adapter)
-        self.assertFalse(adapter.supports(
+        self.assertTrue(adapter.supports(
             model_format="whisper",
             task="automatic_speech_recognition",
         ))
@@ -93,13 +98,14 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         ))
 
     async def test_generate_fails_closed_until_installed_driver_exists(self):
-        adapter = next(
-            item for item in BUNDLED_RUNTIME_ADAPTERS
-            if item.runtime_id == "whisper.cpp"
+        from agent.inference.whisper_cpp_runtime_adapter import (
+            WhisperCppManagedRuntimeInferenceAdapter,
+            WhisperCppRuntimeError,
         )
+
+        adapter = WhisperCppManagedRuntimeInferenceAdapter()
         with self.assertRaisesRegex(
-            RuntimeInferenceAdapterUnavailableError,
-            "runtime_adapter_requires_installation_and_driver",
+            WhisperCppRuntimeError, "whisper_cpp_audio_input_required"
         ):
             await adapter.generate(
                 executable=Path("/not-installed/whisper.cpp"),
