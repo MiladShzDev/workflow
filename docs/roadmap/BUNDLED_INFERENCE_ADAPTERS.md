@@ -1,3 +1,9 @@
+## Clarification — project metadata is not implemented capability (2026-11-26)
+
+The deferred adapter declarations expose the catalog values as declared_formats and declared_tasks only. They do not populate supported_formats or supported_tasks, their supports() method returns false, and registry resolution remains unavailable. This is intentional: upstream catalog metadata is not evidence that a specific MYAGENT driver implements a task or accepts a model format. All 29 remain declarations awaiting concrete drivers and source-specific tests.
+
+---
+
 ## 2026-11-26 — Batch 1 adapter declaration registry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing ManagedRuntimeInferenceAdapterRegistry now registers one explicit app-owned adapter declaration for each of the 29 non-llama.cpp catalog projects, alongside the existing llama.cpp-cli adapter. The Desktop catalog maps those 29 project cards to stable managed runtime IDs. Registry descriptors expose source repository, declared formats/tasks, exact host targets and an explicit adapter execution state.
