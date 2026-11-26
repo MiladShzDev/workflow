@@ -22,7 +22,7 @@ The 29 registry entries retain the catalog's current format/task values only as 
 
 The registry registers all 30 catalog identities without treating registration as proof of executable support. llama.cpp-cli and Ollama have source-specific execution drivers; the remaining 28 projects are represented by app-owned declarations containing stable runtime IDs, upstream repository identity and the format/task declarations already present in the curated catalog.
 
-Those 29 declarations are marked requires_installation_and_driver, are excluded by executable resolve(), declare no host target matrix, and fail closed if generate() is called. Empty catalog format/task lists are not guessed or filled. The Desktop catalog maps each project to its corresponding runtime ID, but all Install actions remain unsupported until a reviewed source-specific installation path exists.
+The remaining 28 declarations are marked requires_installation_and_driver, are excluded by executable resolve(), declare no host target matrix, and fail closed if generate() is called. Ollama is now a separate source-specific executable driver with its own exact host matrix. Empty catalog format/task lists are not guessed or filled. The Desktop catalog maps each project to its corresponding runtime ID, but all Install actions remain unsupported until a reviewed source-specific installation path exists.
 
 This refinement does not claim that all 30 native drivers have been completed. Concrete driver implementations, host-target evidence, health/readiness, timeout/cancellation/cleanup, and per-platform local smoke tests remain mandatory. No runtime files are downloaded or installed by adapter registration.
 
