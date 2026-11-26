@@ -1,3 +1,12 @@
+## 2026-11-26 — Managed Whisper model acquisition handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Hugging Face model detail contract now identifies the exact official `ggerganov/whisper.cpp` repository only when its pinned source metadata declares `automatic_speech_recognition`. It exposes root-level `ggml-*.bin` artifacts with verified source size and SHA-256/Git SHA-1 metadata; unrelated repositories and nested lookalike files do not become Whisper packages. Desktop now lets the user explicitly choose one verified artifact, sends only that file through the existing `whisper_cpp` package task, and refreshes the managed Whisper inventory after digest-verified completion.
+
+No new downloader, model store, Runtime installer, or implicit model choice was added. The existing pinned revision, Hugging Face metadata review, gated-access check, explicit download action, digest verification and managed completion marker remain in force.
+
+Source commits: `7fbbb60b1ac6d526712588d8af8066c8cfc991f5`, `fcf63cb7445c392f836dff13cc5a5206ca30454e`, `ee18f04a878702cad68799d32db444802fc686c6`, `876332409d62ee4eb1fdf62cfd6a3aff92d82989`, `31a386822de2f1e9ca6930734e173d2feaf5c373`, `8a9935cf01a3e72fc7ca63e054fd86ee60b6840d`, `85784f79a657e606aa63d0edaac6888e40b843e8`.
+
+Developer-local Backend/Dart formatting, tests, analyzer and root diff-check are pending. Real model-backed ASR remains a separate operational acceptance gate.
 ## 2026-11-26 — Managed Runtime candidate review UI: focused Desktop validation PASS
 
 - Developer-local macOS validation on `main` HEAD `cf2d6f6a761f58b308dcdcf20f69953fbf069d32`: focused Flutter regression suite **passed 128/128 tests**; targeted `flutter analyze` reported **No issues found** across 4 items; repository `git diff --check` completed without diagnostics.
