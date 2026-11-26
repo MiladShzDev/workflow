@@ -2338,16 +2338,28 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
     if getattr(request.app.state, "runtime_activation_recovery_status", None) not in {
         "active", "rolled_back", "deactivated"
     }:
-        raise HTTPException(status_code=503, detail={"code": "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE"})
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE"},
+        )
     controller = getattr(request.app.state, "runtime_activation_controller", None)
     if controller is None or not callable(getattr(controller, "active_runtime", None)):
-        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_UNAVAILABLE"})
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "MANAGED_RUNTIME_UNAVAILABLE"},
+        )
     try:
         active = await asyncio.to_thread(controller.active_runtime)
     except Exception as exc:
-        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_TRUST_REVALIDATION_FAILED"}) from exc
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "MANAGED_RUNTIME_TRUST_REVALIDATION_FAILED"},
+        ) from exc
     if active is None or not isinstance(active, tuple) or len(active) != 2:
-        raise HTTPException(status_code=409, detail={"code": "NO_ACTIVE_MANAGED_RUNTIME"})
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "NO_ACTIVE_MANAGED_RUNTIME"},
+        )
     active_record, executable = active
     if getattr(active_record, "runtime_id", None) != "ollama":
         raise HTTPException(
