@@ -10,7 +10,7 @@ Added `UpstreamRuntimeProvenance`, a frozen value object binding exact official 
 
 The provenance factory also re-opens and re-hashes the downloaded file, verifies its regular-file type and declared size, and rejects a mismatch between on-disk bytes and the download result's digest field.
 
-This does not create a signed UMRP candidate, alter Registry schema, invoke consent or install/extract the archive. Focused developer-local validation is pending.
+This does not create a signed UMRP candidate, alter Registry schema, invoke consent or install/extract the archive. Developer reported all 8 focused tests passing, with compileall and diff-check clean before the subsequent Ruff-only correction; final Ruff rerun is pending.
 
 ---
 
