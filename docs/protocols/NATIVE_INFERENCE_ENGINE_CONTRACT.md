@@ -1,10 +1,10 @@
-## 2026-11-26 — Batch 1 implementation slice: exact host-target resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-26 — Batch 1 implementation slice: exact host-target resolution (DEVELOPER LOCAL VALIDATION PASS — macOS)
 
 Added `RuntimeInferenceHostTarget` with exact `(os_name, architecture, abi, backend)` identity. Trusted adapter registration validates optional target declarations and rejects malformed/duplicate target tuples. Adapter descriptors expose only explicitly declared target tuples. `ManagedRuntimeInferenceAdapterRegistry.resolve_for_host()` now requires an exact model format, task and host tuple; missing target declarations or any mismatch return no adapter. The existing `resolve()` contract is unchanged for backward compatibility.
 
 The current llama.cpp adapter does not yet declare a verified ABI/backend target matrix. Therefore this foundation does not claim that llama.cpp, or any other adapter, has gained new Windows/macOS support. Runtime-specific target declarations and the health/execution lifecycle extensions remain subsequent Batch 1 work.
 
-Developer-local focused tests, Ruff, compileall and root `git diff --check` remain pending. No PASS is inferred.
+Developer-provided macOS evidence against main HEAD `0b2fba0029d6740e90ecb94fac80696aa58199b1`: 10 focused unittest tests passed; targeted Ruff reported `All checks passed!`; targeted compileall completed without diagnostics; root `git diff --check` completed without diagnostics. This validates only the host-target registry slice, not Windows support or the remaining health/readiness/execution lifecycle contract.
 
 ---
 ## 2026-11-26 — Native adapter contract for the 30 bundled projects (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
