@@ -42,7 +42,7 @@ Generation must be bounded by request deadline, prompt/input/output limits, conc
 ## Delivery sequence
 
 - **Batch 1 — Contract and registry foundation:** formalize the adapter descriptor and lifecycle contract, host target model, stable failure taxonomy and registry composition while retaining the existing llama.cpp adapter.
-- **Batch 2 — Cross-platform CPU runtimes:** implement only upstream-verified Windows/macOS CPU paths and their real install/health/generation tests.
+- **Batch 2 — First approved source-specific targets:** implement Ollama, whisper.cpp, OpenVINO and MLX-LM using the existing Official Runtime Adapter Roadmap; each retains its distinct distribution, host and inference-task constraints.
 - **Batch 3 — Speech and media runtimes:** add ASR/TTS/image/video adapters with task-specific input/output contracts and bounded media handling.
 - **Batch 4 — Accelerator-specific runtimes:** add Metal, CUDA, TensorRT and other backends only where host probes and official distributions prove support. Unsupported hosts remain unavailable.
 - **Batch 5 — Frameworks and local serving projects:** admit Transformers, PyTorch, TensorFlow, Triton, BentoML, Ray and similar projects only where a concrete local inference path (not training/distributed orchestration alone) is implemented and supported on the target OS.
