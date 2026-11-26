@@ -1,3 +1,13 @@
+## 2026-11-26 — Remove Signed Runtime Extensions Desktop panel
+
+- Removed the standalone Signed Runtime Extensions ZIP package review, capability grants and revocation panel from the Desktop Native Inference screen.
+- Deleted `desktop/lib/screens/runtime_extension_consent_section.dart` and removed its import/invocation from `native_inference_screen.dart`.
+- Preserved the adjacent Divider and the separate UMRPM signed Runtime candidate review / approval / installation UI.
+- Backend Extension trust, consent APIs/state, contracts and the existing Runtime Extension lifecycle were not changed.
+- Developer-local focused test passed: `flutter test test/managed_runtime_inference_section_test.dart` (**3/3**). Root `git diff --check` passed.
+- Targeted analyzer reported 3 warnings and 3 info-level lints; it is not claimed as clean. The warnings identify two unused Runtime consent fields and an unreferenced candidate-review method in `native_inference_screen.dart`.
+- Source commits: `e9315f11f35733a663b09a8a2c562be7bcba3192` (screen), `7c81315f480b116e89f56c1c2019169174c58f22` (widget deletion).
+
 ## 2026-11-26 — Validate Bundled Runtime catalog loading correction
 
 - Developer-local macOS validation against main source HEAD `380c7b180081291222d4891b03cabfc8c735517d`: service and widget tests passed, 6 total.
