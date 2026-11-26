@@ -2994,6 +2994,40 @@ Return only the text actually captured by the trusted local observation mechanis
     },
   );
 
+  test('starts a dedicated whisper_cpp package task with one selected artifact', () async {
+    final client = MockClient((request) async {
+      final payload = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(payload['package_type'], 'whisper_cpp');
+      expect(payload['repo_id'], 'ggerganov/whisper.cpp');
+      expect(payload['files'], [
+        {
+          'filename': 'ggml-base.bin',
+          'expected_sha256': 'd' * 64,
+          'size_bytes': 1024,
+        },
+      ]);
+      return http.Response(jsonEncode({
+        'download': {'task_id': 'a' * 32, 'status': 'queued'},
+        'generation_enabled': false,
+        'model_loaded': false,
+      }), 202);
+    });
+    final task = await NativeInferenceService.startHuggingFaceModelPackageTask(
+      repoId: 'ggerganov/whisper.cpp',
+      revision: 'b' * 40,
+      packageType: 'whisper_cpp',
+      files: [
+        {
+          'filename': 'ggml-base.bin',
+          'expected_sha256': 'd' * 64,
+          'size_bytes': 1024,
+        },
+      ],
+      client: client,
+    );
+    expect(task['status'], 'queued');
+  });
+
   test(
     'lists downloaded image models through the authenticated local API',
     () async {
