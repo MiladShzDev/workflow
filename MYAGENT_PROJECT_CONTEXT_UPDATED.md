@@ -1,3 +1,9 @@
+## 2026-11-25 — Official Runtime Discovery engines displayed as cards (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing Discovery Runtime UI now presents every source-verified official upstream Runtime returned by the current model-scoped discovery response in a responsive grid of cards styled after Bundled inference engines. The current app-owned catalog contains nine official project identities: llama.cpp, Ollama, MLX-LM, MLC LLM, whisper.cpp, vLLM, OpenVINO, TensorRT-LLM and SGLang. Community search results and Runtime Extension descriptors remain outside the official grid and retain their existing provenance treatment. The existing llama.cpp acquisition action remains consent-gated; no other engine is made downloadable/installable by this UI change. Backend catalog, API, trust, compatibility and lifecycle behavior are unchanged.
+
+Source commits: UI `7683541f48c8cf42f3774f13dfd9f4407756a910`; widget regression `fbdb4cc50260e5e3db85a50a738be45130af11a9`. Developer-local Flutter format/test/analyzer and root diff-check are pending. See `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-25 — Batch 06 integration validation: developer-local PASS
 
 After pulling `c3481b10fca7847ef54689bcbdf5cc2f19630d4d`, developer reported:
