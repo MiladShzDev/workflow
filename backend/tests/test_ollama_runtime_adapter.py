@@ -70,16 +70,16 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
                 new=AsyncMock(return_value="0.40.18"),
             ) as ready,
         ):
-                base_url = await manager.ensure_started(
+            base_url = await manager.ensure_started(
+                self.executable, expected_version="0.40.18"
+            )
+            self.assertTrue(base_url.startswith("http://127.0.0.1:"))
+            self.assertEqual(
+                await manager.ensure_started(
                     self.executable, expected_version="0.40.18"
-                )
-                self.assertTrue(base_url.startswith("http://127.0.0.1:"))
-                self.assertEqual(
-                    await manager.ensure_started(
-                        self.executable, expected_version="0.40.18"
-                    ),
-                    base_url,
-                )
+                ),
+                base_url,
+            )
 
         self.assertEqual(spawn.await_count, 1)
         args = spawn.await_args.args
