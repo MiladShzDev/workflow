@@ -87,6 +87,10 @@ from agent.inference.runtime_registry import (
     RuntimeRecord,
 )
 from agent.inference.system_profiler import SystemProfiler
+from agent.inference.runtime_inference_adapters import (
+    ManagedRuntimeInferenceAdapterRegistry,
+    RuntimeInferenceHostTarget,
+)
 
 __all__ = [
     "CapabilityRequirement",
@@ -104,6 +108,7 @@ __all__ = [
     "ManifestReplayState",
     "ModelCapabilityRequirements",
     "ModelFormat",
+    "ManagedRuntimeInferenceAdapterRegistry",
     "ModelInspection",
     "ModelInspector",
     "ModelRuntimeCompatibilityError",
@@ -146,6 +151,7 @@ __all__ = [
     "RuntimeRecord",
     "RuntimeRegistry",
     "RuntimeResolution",
+    "RuntimeInferenceHostTarget",
     "SystemProfile",
     "SystemProfiler",
     "TrustedRuntimeCatalogResolver",
