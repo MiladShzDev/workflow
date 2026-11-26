@@ -21,7 +21,7 @@ Native execution is either a trusted in-process integration or a MYAGENT-managed
 
 ### Lifecycle and state separation
 
-The following states remain independent: catalog-listed, adapter-registered, host-compatible, installable, installed, active, health-verified, generation-verified and ready. A state may be reported only from its own evidence. The signed Runtime Package / UMRPM acquisition, provenance, digest/signature, dependency closure, consent, installation, Registry publication, activation, rollback and readiness boundaries remain mandatory.
+The following states remain independent: catalog-listed, adapter-registered, host-compatible, installable, installed, active, health-verified, generation-verified and ready. A state may be reported only from its own evidence. The existing managed Runtime lifecycle remains mandatory, supporting both the signed Manifest v2 path where configured and ADR-120's exact official-upstream candidate path. Preserve source/release/asset identity, publisher-declared versus locally computed digest provenance, dependency closure, explicit consent, installation, Registry publication, activation, rollback and readiness. Never fabricate a signature or signed manifest digest.
 
 Only inference tasks actually implemented by an adapter may be advertised. Training-only tasks in the upstream catalog do not constitute inference support. Framework, workflow, serving and distributed-compute projects need a concrete local inference execution contract before registration.
 
