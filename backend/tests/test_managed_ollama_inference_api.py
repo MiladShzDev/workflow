@@ -162,10 +162,14 @@ class ManagedOllamaInferenceApiTests(unittest.TestCase):
                 self.adapter.generate_model = AsyncMock(
                     side_effect=OllamaManagedRuntimeError(error_code)
                 )
-                response = self.client.post(
-                    "/api/v1/native-inference/ollama/generate-managed",
-                    json={"model_id": "qwen2.5:0.5b", "prompt": "hello"},
-                )
+                with patch(
+                    "api.native_inference._current_ollama_host_platform",
+                    return_value=("darwin", "arm64"),
+                ):
+                    response = self.client.post(
+                        "/api/v1/native-inference/ollama/generate-managed",
+                        json={"model_id": "qwen2.5:0.5b", "prompt": "hello"},
+                    )
                 self.assertEqual(response.status_code, expected_status)
                 self.assertEqual(
                     response.json()["detail"]["code"],
