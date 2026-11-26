@@ -47,29 +47,29 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
     async def test_starts_exact_executable_on_loopback_and_reuses_owned_process(self):
         process = _FakeProcess()
         manager = OllamaManagedRuntimeProcess()
-        with patch.dict(
-            os.environ,
-            {
-                "OLLAMA_API_KEY": "must-not-leak",
-                "HTTP_PROXY": "http://proxy.invalid",
-                "OLLAMA_MODELS": "/tmp/ollama-models",
-            },
-            clear=False,
-        ):
-            with (
-                patch(
-                    (
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "OLLAMA_API_KEY": "must-not-leak",
+                    "HTTP_PROXY": "http://proxy.invalid",
+                    "OLLAMA_MODELS": "/tmp/ollama-models",
+                },
+                clear=False,
+            ),
+            patch(
+                (
                     "agent.inference.ollama_runtime_adapter."
                     "asyncio.create_subprocess_exec"
                 ),
-                    new=AsyncMock(return_value=process),
-                ) as spawn,
-                patch.object(
-                    manager,
-                    "_wait_until_ready",
-                    new=AsyncMock(return_value="0.40.18"),
-                ) as ready,
-            ):
+                new=AsyncMock(return_value=process),
+            ) as spawn,
+            patch.object(
+                manager,
+                "_wait_until_ready",
+                new=AsyncMock(return_value="0.40.18"),
+            ) as ready,
+        ):
                 base_url = await manager.ensure_started(
                     self.executable, expected_version="0.40.18"
                 )
@@ -124,12 +124,14 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(asyncio.CancelledError):
                     await manager.ensure_started(self.executable)
             else:
-                with patch(
-                    "agent.inference.ollama_runtime_adapter.os.killpg",
-                    side_effect=ProcessLookupError,
+                with (
+                    patch(
+                        "agent.inference.ollama_runtime_adapter.os.killpg",
+                        side_effect=ProcessLookupError,
+                    ),
+                    self.assertRaises(asyncio.CancelledError),
                 ):
-                    with self.assertRaises(asyncio.CancelledError):
-                        await manager.ensure_started(self.executable)
+                    await manager.ensure_started(self.executable)
         if os.name != "nt":
             self.assertEqual(process.terminate_calls, 1)
         self.assertIsNone(manager.process_id)
@@ -145,18 +147,20 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
         manager_context.__aenter__.return_value = client
         manager_context.__aexit__.return_value = False
         manager = OllamaManagedRuntimeProcess()
-        with patch(
-            "agent.inference.ollama_runtime_adapter.httpx.AsyncClient",
-            return_value=manager_context,
-        ):
-            with self.assertRaisesRegex(
+        with (
+            patch(
+                "agent.inference.ollama_runtime_adapter.httpx.AsyncClient",
+                return_value=manager_context,
+            ),
+            self.assertRaisesRegex(
                 OllamaManagedRuntimeError, "ollama_runtime_version_mismatch"
-            ):
-                await manager._wait_until_ready(
-                    process,
-                    "http://127.0.0.1:11435",
-                    expected_version="0.40.18",
-                )
+            ),
+        ):
+            await manager._wait_until_ready(
+                process,
+                "http://127.0.0.1:11435",
+                expected_version="0.40.18",
+            )
 
     async def test_accepts_executable_through_symlinked_parent_directory(self):
         alias = Path(self.temp.name) / "parent-link"
@@ -333,20 +337,22 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
             OllamaDiscoveryService,
         )
 
-        with patch.object(
-            OllamaDiscoveryService,
-            "list_models",
-            new=AsyncMock(side_effect=OllamaDiscoveryError("unstable human message")),
-        ):
-            with self.assertRaisesRegex(
+        with (
+            patch.object(
+                OllamaDiscoveryService,
+                "list_models",
+                new=AsyncMock(side_effect=OllamaDiscoveryError("unstable human message")),
+            ),
+            self.assertRaisesRegex(
                 OllamaManagedRuntimeError,
                 "ollama_local_model_inventory_failed",
-            ):
-                await self.adapter.generate_model(
-                    executable=self.executable,
-                    model_id="qwen2.5:0.5b",
-                    prompt="hello",
-                )
+            ),
+        ):
+            await self.adapter.generate_model(
+                executable=self.executable,
+                model_id="qwen2.5:0.5b",
+                prompt="hello",
+            )
 
     async def test_request_cancellation_releases_bounded_generation_slot(self):
         from agent.inference.ollama_discovery import OllamaDiscoveryService
@@ -363,13 +369,13 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
                 "generate",
                 new=AsyncMock(side_effect=asyncio.CancelledError),
             ),
+            self.assertRaises(asyncio.CancelledError),
         ):
-            with self.assertRaises(asyncio.CancelledError):
-                await self.adapter.generate_model(
-                    executable=self.executable,
-                    model_id="qwen2.5:0.5b",
-                    prompt="hello",
-                )
+            await self.adapter.generate_model(
+                executable=self.executable,
+                model_id="qwen2.5:0.5b",
+                prompt="hello",
+            )
         await asyncio.wait_for(
             self.adapter._generation_semaphore.acquire(), timeout=0.1
         )
@@ -390,15 +396,15 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
                 "generate",
                 new=AsyncMock(),
             ) as generate,
-        ):
-            with self.assertRaisesRegex(
+            self.assertRaisesRegex(
                 OllamaManagedRuntimeError, "ollama_model_not_installed"
-            ):
-                await self.adapter.generate_model(
-                    executable=self.executable,
-                    model_id="qwen2.5:0.5b",
-                    prompt="hello",
-                )
+            ),
+        ):
+            await self.adapter.generate_model(
+                executable=self.executable,
+                model_id="qwen2.5:0.5b",
+                prompt="hello",
+            )
         generate.assert_not_awaited()
 
     async def test_rejects_invalid_generation_bounds_before_starting_process(self):
