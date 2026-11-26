@@ -11,6 +11,7 @@
 - `ea1dcfcdf080beb3972b93cbcc7018d89f11de00` — regression sync for the provenance fingerprint field.
 - `7875d91981e5c7f72cbf1c5233c5f1d6b449da3f` — source formatting.
 - `9a750576772f760b5ab373a19c5b09711023a471` — test formatting.
+- `754c0db9b36273193a746f1e49674cd512d9081f` — final source line formatting.
 
 **Scope:** strict binding of completed download results to the resolved official repository/release/asset/target and digest metadata; deterministic fingerprint; explicit publisher-digest-present/absent states; always non-installable provenance.
 
