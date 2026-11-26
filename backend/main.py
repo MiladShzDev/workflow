@@ -324,6 +324,8 @@ def configure_release_runtime_activation(
     startup. This does not install or activate it; normal trust/replay and
     activation recovery gates remain mandatory.
     """
+    if primary_runtime_id not in {"llama.cpp-cli", "ollama"}:
+        raise ValueError("unsupported_primary_runtime_id")
     return configure_runtime_activation_controller(
         app,
         target=target,
