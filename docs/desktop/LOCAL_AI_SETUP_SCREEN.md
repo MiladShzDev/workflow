@@ -23,7 +23,7 @@ Source commits: `954c962a6f9e595c7993887c1ada5603a326e9b6`, `6b3c69aed6596e9a18e
 
 The Native Inference screen now includes a dedicated Whisper speech-to-text panel. It refreshes the Backend's completed, digest-verified managed Whisper inventory; lets the user select an inventory model and a local WAV/MP3/FLAC/OGG file; enables transcription only when the exact active managed Runtime ID is `whisper.cpp`; and displays the returned transcript or a typed error. The screen delegates inventory and multipart upload to `NativeInferenceService` and the authenticated Backend ASR route.
 
-This UI does not install or activate whisper.cpp and does not download models. Runtime installation/activation stays in the existing managed Runtime lifecycle. The Backend package API supports the dedicated Whisper package type, but the Desktop-specific Whisper model-acquisition selection/handoff is not yet connected. Current declared execution target remains macOS 15+ arm64 CPU. Flutter formatting, focused widget tests, analyzer and real model-backed transcription smoke are pending developer-local validation.
+This UI does not install or activate whisper.cpp and does not download models. Runtime installation/activation stays in the existing managed Runtime lifecycle. The later 2026-11-26 Whisper catalog acquisition handoff supersedes this earlier limitation: Desktop now offers explicit selection of one verified official GGML artifact and submits it through the existing managed package task. Local validation remains pending. Current declared execution target remains macOS 15+ arm64 CPU. Flutter formatting, focused widget tests, analyzer and real model-backed transcription smoke are pending developer-local validation.
 
 ---
 
