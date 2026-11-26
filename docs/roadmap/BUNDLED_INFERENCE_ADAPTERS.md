@@ -11,7 +11,7 @@ Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110
 
 **Target:** Windows + macOS; native local inference execution.
 **Architecture:** ADR-121 and `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
-**Current status:** Architecture accepted; Batch 1 in progress. The exact host-target registry slice is source-committed; developer-local validation is pending. No additional adapter is registered or validated.
+**Current status:** Architecture accepted; the exact host-target registry slice is source-committed and developer-locally validated on macOS (10 focused tests, Ruff, compileall and root diff-check PASS). Batch 1 remains in progress because health/readiness, failure taxonomy and cancellation/lifecycle contract work remains. No additional adapter is registered or validated.
 
 ## Baseline
 
@@ -43,6 +43,6 @@ Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110
 
 ## Current gate
 
-Batch 1 remains in progress. Its first host-target registry slice is source-committed but not locally validated. Local tests cannot be run from the GitHub source-editing session; the developer must run the commands recorded in `docs/history/VALIDATION_LOG.md` on the relevant local OS. GitHub Actions is not acceptance evidence.
+Batch 1 remains in progress. Its first host-target registry slice is source-committed and locally validated on macOS. This does not establish Windows validation or complete the remaining lifecycle contract work. The next slice is health/readiness, stable failure taxonomy and cancellation/deadline semantics. GitHub Actions is not acceptance evidence.
 
 **No completion claim:** this roadmap does not mark any of the 29 currently unregistered projects as implemented, installed, active or ready.
