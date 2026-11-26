@@ -50,6 +50,10 @@ from agent.inference.runtime_consent_workflow import (
     RuntimeConsentReview,
     RuntimeConsentWorkflowError,
 )
+from agent.inference.runtime_inference_adapters import (
+    ManagedRuntimeInferenceAdapterRegistry,
+    RuntimeInferenceHostTarget,
+)
 from agent.inference.runtime_manifest_loader import (
     TrustedRuntimePackageManifest,
     TrustedRuntimePackageManifestError,
@@ -87,10 +91,6 @@ from agent.inference.runtime_registry import (
     RuntimeRecord,
 )
 from agent.inference.system_profiler import SystemProfiler
-from agent.inference.runtime_inference_adapters import (
-    ManagedRuntimeInferenceAdapterRegistry,
-    RuntimeInferenceHostTarget,
-)
 
 __all__ = [
     "CapabilityRequirement",
@@ -103,12 +103,12 @@ __all__ = [
     "GGUFPlanningService",
     "InstalledRuntimeClosureResolver",
     "LlamaCppCliAdapter",
+    "ManagedRuntimeInferenceAdapterRegistry",
     "ManagedRuntimeRegistry",
     "ManagedRuntimeRegistryError",
     "ManifestReplayState",
     "ModelCapabilityRequirements",
     "ModelFormat",
-    "ManagedRuntimeInferenceAdapterRegistry",
     "ModelInspection",
     "ModelInspector",
     "ModelRuntimeCompatibilityError",
@@ -120,6 +120,7 @@ __all__ = [
     "ResolvedRuntimeActivation",
     "ResourceEstimate",
     "ResourcePlanner",
+    "runtime_probe_record_identity",
     "RuntimeActivationController",
     "RuntimeActivationError",
     "RuntimeActivationManager",
@@ -137,6 +138,7 @@ __all__ = [
     "RuntimeConsentIdentity",
     "RuntimeConsentReview",
     "RuntimeConsentWorkflowError",
+    "RuntimeInferenceHostTarget",
     "RuntimeManifestError",
     "RuntimeManifestReplayStoreError",
     "RuntimeManifestSignatureVerifier",
@@ -151,7 +153,6 @@ __all__ = [
     "RuntimeRecord",
     "RuntimeRegistry",
     "RuntimeResolution",
-    "RuntimeInferenceHostTarget",
     "SystemProfile",
     "SystemProfiler",
     "TrustedRuntimeCatalogResolver",
@@ -161,5 +162,4 @@ __all__ = [
     "TrustedRuntimeProbePolicyResolver",
     "UnsupportedModelState",
     "VerifiedRuntimeManifest",
-    "runtime_probe_record_identity"
 ]
