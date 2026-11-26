@@ -1,6 +1,18 @@
+## 2026-11-26 — Current implementation state: Batch 1 native adapter lifecycle contract
+
+**Implementation source commit:** `613761db1d110cc8acb8321d8b0eed54d502ee7c` on `main`.
+
+The Batch 1 shared lifecycle contract is source-committed: common adapter health/readiness types and registry probes, model-readiness separation, stable failure taxonomy and reason-preserving resolution, bounded deadlines, cancellation propagation, and llama.cpp/Ollama health probes. Managed generic inference supports request deadlines up to 1800 seconds; managed Ollama is bounded to 600 seconds by its existing inference client.
+
+**Validation for this source commit is pending developer-local execution.** The previous 156-test macOS PASS at `54592f873d87860024fbe0daa540486ca74eacf2` remains historical evidence for the earlier Ollama source state and does not validate this new Batch 1 contract change. Do not treat GitHub Actions as acceptance evidence.
+
+See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`, and the newest entry in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 **Latest validation:** Developer-local macOS focused validation PASS on `main` HEAD `54592f873d87860024fbe0daa540486ca74eacf2` — 156 Backend unittest tests, targeted Ruff, compileall and root diff-check passed. Full evidence: `docs/history/VALIDATION_LOG.md`.
 
-**Current source baseline:** `main` at `54592f873d87860024fbe0daa540486ca74eacf2`. The Ollama managed native driver and focused source-level regressions passed developer-local macOS validation (156 tests, Ruff, compileall and diff-check); real runtime installation/activation and live inference smoke remain pending.
+**Previous locally validated source baseline:** `main` at `54592f873d87860024fbe0daa540486ca74eacf2`. The Ollama managed native driver and focused source-level regressions passed developer-local macOS validation (156 tests, Ruff, compileall and diff-check); real runtime installation/activation and live inference smoke remain pending.
 
 ## 2026-11-26 — Current implementation: Ollama managed native driver
 

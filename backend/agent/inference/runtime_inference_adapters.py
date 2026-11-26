@@ -446,7 +446,9 @@ class GGUFManagedRuntimeInferenceAdapter:
         from agent.inference.gguf_inference import GGUFInferenceService
         from agent.inference.runtime import RuntimeRegistry
 
-        return await GGUFInferenceService(RuntimeRegistry(executable)).generate(
+        return await GGUFInferenceService(
+            RuntimeRegistry(executable), timeout_seconds=1800
+        ).generate(
             model_path=str(model_path),
             prompt=prompt,
             max_tokens=options.get("max_tokens", 512),
