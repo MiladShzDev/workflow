@@ -2449,6 +2449,8 @@ Fresh local AX evidence:
           decoded['revision'] is! String ||
           (decoded['revision'] as String).length != 40 ||
           decoded['gguf_files'] is! List ||
+          (decoded['package_type'] == 'whisper_cpp' &&
+              decoded['whisper_cpp_files'] is! List) ||
           decoded['download_started'] != false ||
           decoded['generation_enabled'] != false) {
         throw const FormatException(
