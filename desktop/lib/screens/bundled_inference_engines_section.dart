@@ -1,9 +1,6 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
 import '../design_system/myagent_tokens.dart';
+import '../services/runtime_engine_catalog.dart';
 
 /// Displays the app-owned, fixed catalog of official inference engine
 /// identities. Installed state is derived only from exact managed Registry IDs.
@@ -12,10 +9,12 @@ class BundledInferenceEnginesSection extends StatefulWidget {
     super.key,
     this.installedRuntimes = const [],
     this.activeRuntime,
+    this.catalogLoader = RuntimeEngineCatalog.load,
   });
 
   final List<Map<String, dynamic>> installedRuntimes;
   final Map<String, dynamic>? activeRuntime;
+  final Future<List<Map<String, dynamic>>> Function() catalogLoader;
 
   @override
   State<BundledInferenceEnginesSection> createState() =>
@@ -35,32 +34,7 @@ class _BundledInferenceEnginesSectionState
 
   Future<void> _loadCatalog() async {
     try {
-      final raw = await rootBundle.loadString(
-        'assets/inference_engines/runtime_engine_catalog.json',
-      );
-      final decoded = jsonDecode(raw);
-      if (decoded is! Map<String, dynamic> ||
-          decoded['schema_version'] != 1 ||
-          decoded['catalog_id'] != 'myagent.bundled-inference-engines' ||
-          decoded['sources'] is! List) {
-        throw const FormatException('Bundled Runtime catalog contract is invalid.');
-      }
-      final sources = (decoded['sources'] as List).map((rawSource) {
-        if (rawSource is! Map ||
-            rawSource['repository'] is! String ||
-            rawSource['name'] is! String ||
-            rawSource['description'] is! String ||
-            rawSource['vendor'] is! String ||
-            rawSource['managed_runtime_ids'] is! List ||
-            rawSource['install_supported'] != false) {
-          throw const FormatException('Bundled Runtime catalog entry is invalid.');
-        }
-        return Map<String, dynamic>.from(rawSource);
-      }).toList(growable: false);
-      if (sources.length != 30 ||
-          sources.map((source) => source['repository']).toSet().length != 30) {
-        throw const FormatException('Bundled Runtime catalog must contain 30 unique engines.');
-      }
+      final sources = await widget.catalogLoader();
       if (!mounted) return;
       setState(() => _engines = sources);
     } catch (exception) {
