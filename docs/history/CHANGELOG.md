@@ -1,3 +1,9 @@
+## 2026-11-26 — whisper.cpp focused validation PASS
+
+Developer-local macOS evidence on `main` through `7724182081005258b47ae250e35e8a5eb6674d95`: targeted Ruff passed (`All checks passed!`) and the focused unittest group passed **28/28**. The immediately preceding run also passed targeted compileall and root `git diff --check`. This closes the source-driver focused validation only; authenticated ASR dispatch, managed `.bin` model lifecycle, Runtime installation/activation and real transcription smoke remain outstanding. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — whisper.cpp lint correction
 
 - Marked the adapter's immutable audio-suffix allowlist as `ClassVar[frozenset[str]]` to satisfy Ruff `RUF012` without changing runtime behavior.
