@@ -3,7 +3,7 @@
 **Source commits on main:**
 - d6992b29f8628fb713d651298d7c7cc45f206e70 — source-specific Ollama release asset admission.
 - b103a1e97ad3117964874180fed8d3825cec547c — focused selection/download/target regression tests.
-- 0cfb64f14a39e081336365dec55d8882985e6cf4 — formatting follow-up.
+- 0cfb64f14a39e081336365dec55d8882985e6cf4 (source formatting follow-up), 529f20919feada01b4bf91f4a4a00b1765f4fc72 (test fixture formatting follow-up) — formatting follow-up.
 
 **Scope:** allowlist-backed acquisition of exactly ollama/ollama → ollama-windows-amd64.zip for Windows x86_64. The test fixture covers exclusion of install.ps1, OllamaSetup.exe, ROCm/MLX variants and Windows ARM64; successful fixture download checks publisher SHA-256. macOS, Windows ARM64, installer execution, extraction, UMRP installation/activation, Desktop acquisition UI and live inference are not implemented or validated by this slice.
 
