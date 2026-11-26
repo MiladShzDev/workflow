@@ -3,7 +3,7 @@
 **Source commits on main:**
 - d6992b29f8628fb713d651298d7c7cc45f206e70 — source-specific Ollama release asset admission.
 - b103a1e97ad3117964874180fed8d3825cec547c — focused selection/download/target regression tests.
-- 0cfb64f14a39e081336365dec55d8882985e6cf4 (source formatting), 529f20919feada01b4bf91f4a4a00b1765f4fc72 (test formatting), b86c51f3350d369f2c8ebf6ea60667d60610225b (forged GPU-asset rejection test), ce69ddff7cc0181c2e3a57f034bf7faebf829471 (test formatting) — formatting follow-up.
+- 0cfb64f14a39e081336365dec55d8882985e6cf4 (source formatting), 529f20919feada01b4bf91f4a4a00b1765f4fc72 (test formatting), b86c51f3350d369f2c8ebf6ea60667d60610225b (forged GPU-asset rejection test), ce69ddff7cc0181c2e3a57f034bf7faebf829471 (test formatting) and regression follow-ups.
 
 **Scope:** allowlist-backed acquisition of exactly ollama/ollama → ollama-windows-amd64.zip for Windows x86_64. The test fixture covers exclusion of install.ps1, OllamaSetup.exe, ROCm/MLX variants and Windows ARM64; successful fixture download checks publisher SHA-256; a forged ROCm/MLX asset is rejected again at the download boundary. macOS, Windows ARM64, installer execution, extraction, UMRP installation/activation, Desktop acquisition UI and live inference are not implemented or validated by this slice.
 
