@@ -6,6 +6,8 @@
 
 This provenance object is deliberately not a `RuntimeRecord`, signed Manifest v2 candidate, consent identity or installer input. It does not populate manifest sequence/digest/fingerprint fields and does not mutate Registry state. The release tag is a source selector, not a cryptographically immutable release ID; the fingerprint binds the observed metadata and downloaded bytes but does not make the upstream publisher trusted.
 
+The provenance factory independently opens the downloaded file without following a final-component symlink where the platform supports `O_NOFOLLOW`, checks that the opened object is a regular file of the declared size, and recomputes SHA-256 from the bytes before constructing the value object. The download result's reported digest is not trusted as the sole evidence.
+
 **Consequences:** Downstream review/consent work must consume this typed provenance explicitly, display its trust limitations, re-resolve the exact upstream release/asset immediately before approval, and keep direct-upstream provenance separate from signed-manifest identity. No installation, extraction, activation or readiness is authorized by this decision.
 
 **Status:** source committed; focused local validation pending.
