@@ -1,3 +1,9 @@
+## Clarification — declared metadata versus implemented support (2026-11-26)
+
+For the 29 deferred project declarations, the catalog format/task values are exposed only as declared_formats and declared_tasks for traceability. supported_formats and supported_tasks remain empty, supports() returns false, and resolve() cannot select these adapters. This prevents project identity or catalog metadata from being presented as implemented inference capability. A future concrete adapter must independently define and test its supported format/task matrix.
+
+---
+
 ## 2026-11-26 — Bundled project adapter declaration state (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The app composition now registers all 30 catalog identities in the existing adapter registry: the existing executable llama.cpp-cli adapter plus 29 explicit project adapter declarations. Each declaration carries a stable runtime ID, official upstream repository, and only the catalog's currently declared format/task metadata. The catalog's managed_runtime_ids now maps all 29 additional cards to those stable IDs.
