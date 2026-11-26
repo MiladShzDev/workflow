@@ -17,6 +17,8 @@ _MAX_BODY = 2 * 1024 * 1024
 _REPO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$")
 _SHA = re.compile(r"^[0-9a-fA-F]{40}$")
 _GGUF = re.compile(r"^[^/\\]{1,255}\.gguf$", re.IGNORECASE)
+_WHISPER_CPP_REPO = "ggerganov/whisper.cpp"
+_WHISPER_CPP_ARTIFACT = re.compile(r"^ggml-[a-z0-9][a-z0-9._-]{0,80}\.bin$")
 _DIGEST = re.compile(r"^(?:sha256:)?([0-9a-fA-F]{64})$")
 _GIT_SHA1 = re.compile(r"^[0-9a-fA-F]{40}$")
 _IMAGE_MODEL_EXTENSIONS = {".safetensors", ".json", ".txt", ".model", ".tiktoken", ".merges", ".vocab", ".yaml", ".yml", ".npz"}
@@ -520,6 +522,7 @@ class HuggingFaceModelCatalog:
         files = []
         image_files = []
         model_files = []
+        whisper_cpp_files = []
         for item in siblings:
             if not isinstance(item, dict):
                 continue
@@ -542,6 +545,19 @@ class HuggingFaceModelCatalog:
             if isinstance(name, str) and _GGUF.fullmatch(name):
                 size, digest = _size(item), _sha256(item)
                 files.append({"filename": name, "size_bytes": size, "sha256": digest, "downloadable": size is not None and digest is not None})
+            if (
+                repo_id == _WHISPER_CPP_REPO
+                and normalized_pipeline == "automatic-speech-recognition"
+                and isinstance(name, str)
+                and "/" not in name
+                and _WHISPER_CPP_ARTIFACT.fullmatch(name)
+            ):
+                size, digest, git_sha1 = _size(item), _sha256(item), _git_sha1(item)
+                whisper_cpp_files.append({
+                    "filename": name, "size_bytes": size, "sha256": digest,
+                    "git_sha1": git_sha1,
+                    "downloadable": size is not None and (digest is not None or git_sha1 is not None),
+                })
             if not image_generation_model or not isinstance(name, str):
                 continue
             if (
@@ -562,9 +578,14 @@ class HuggingFaceModelCatalog:
         files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
         image_files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
         model_files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
+        whisper_cpp_files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
+        is_whisper_cpp = (
+            repo_id == _WHISPER_CPP_REPO
+            and normalized_pipeline == "automatic-speech-recognition"
+        )
         return {
             "model_id": repo_id, "revision": revision.lower(),
-            "package_type": "gguf" if files else "model_package",
+            "package_type": "whisper_cpp" if is_whisper_cpp else ("gguf" if files else "model_package"),
             "model_files": model_files[:257],
             "model_files_truncated": len(model_files) > 256,
             "image_files": image_files[:257],
@@ -580,6 +601,7 @@ class HuggingFaceModelCatalog:
             "source_url": f"{_HF_WEB}/{repo_id}",
             "provenance_url": f"{_HF_WEB}/{repo_id}/commit/{revision.lower()}",
             "gguf_files": files[:100],
+            "whisper_cpp_files": whisper_cpp_files[:100],
             "trust_tier": _publisher_trust(repo_id, _TRUSTED_HF_PUBLISHERS)[0],
             "publisher_label": _publisher_trust(repo_id, _TRUSTED_HF_PUBLISHERS)[1],
             "download_started": False, "generation_enabled": False,
