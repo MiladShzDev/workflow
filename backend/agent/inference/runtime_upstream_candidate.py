@@ -14,8 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from agent.inference.runtime_upstream_acquisition import (
-    OfficialReleaseAsset,
     _GITHUB_RELEASE_ASSET_ADAPTERS,
+    OfficialReleaseAsset,
     _matches_release_asset,
 )
 
@@ -118,7 +118,7 @@ class UpstreamRuntimeProvenance:
         cls,
         asset: OfficialReleaseAsset,
         result: dict[str, object],
-    ) -> "UpstreamRuntimeProvenance":
+    ) -> UpstreamRuntimeProvenance:
         """Bind only the exact successful result returned for the resolved asset."""
         if not isinstance(asset, OfficialReleaseAsset) or not isinstance(result, dict):
             raise UpstreamRuntimeProvenanceError("upstream_download_result_invalid")
