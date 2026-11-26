@@ -243,6 +243,27 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
             options={"num_predict": 64, "num_ctx": 2048},
         )
 
+    async def test_maps_inventory_failures_to_stable_error_code(self):
+        from agent.inference.ollama_discovery import (
+            OllamaDiscoveryError,
+            OllamaDiscoveryService,
+        )
+
+        with patch.object(
+            OllamaDiscoveryService,
+            "list_models",
+            new=AsyncMock(side_effect=OllamaDiscoveryError("unstable human message")),
+        ):
+            with self.assertRaisesRegex(
+                OllamaManagedRuntimeError,
+                "ollama_local_model_inventory_failed",
+            ):
+                await self.adapter.generate_model(
+                    executable=self.executable,
+                    model_id="qwen2.5:0.5b",
+                    prompt="hello",
+                )
+
     async def test_missing_model_fails_without_generation_or_pull(self):
         from agent.inference.ollama_discovery import OllamaDiscoveryService
         from agent.inference.ollama_inference import OllamaInferenceService
