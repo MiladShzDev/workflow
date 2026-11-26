@@ -4,9 +4,9 @@ Developer-local report: all 8 focused provenance unit tests passed; compileall a
 
 ---
 
-## 2026-11-26 — Direct-upstream Runtime provenance model (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-26 — Direct-upstream Runtime provenance model (SOURCE COMMITTED; 8 UNIT TESTS PASS; RUFF RECHECK PENDING)
 
-A typed, frozen provenance record now binds exact official GitHub release metadata and the downloaded artifact digest. Publisher-declared digest matches are distinguished from locally computed-only digests. The record is explicitly metadata-only and non-installable; it is not a signed Manifest v2 candidate or Registry record. Focused local validation is pending. The provenance factory independently verifies the downloaded file's regular-file type, exact byte size and SHA-256 before accepting its typed record; it remains non-installable.
+A typed, frozen provenance record now binds exact official GitHub release metadata and the downloaded artifact digest. Publisher-declared digest matches are distinguished from locally computed-only digests. The record is explicitly metadata-only and non-installable; it is not a signed Manifest v2 candidate or Registry record. Eight focused unit tests passed; compileall and diff-check produced no diagnostics. Ruff's two reported findings were corrected, with final Ruff rerun pending. The provenance factory independently verifies the downloaded file's regular-file type, exact byte size and SHA-256 before accepting its typed record; it remains non-installable.
 
 See ADR-122, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`, the official Runtime adapter roadmap and validation log.
 
