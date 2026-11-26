@@ -1,3 +1,11 @@
+## 2026-11-26 — 29 bundled project adapter declarations committed (LOCAL VALIDATION PENDING)
+
+The existing managed adapter registry now contains 30 declared identities: executable llama.cpp-cli plus 29 non-llama.cpp project declarations. The declarations expose stable runtime IDs, upstream repository identity and the catalog's declared format/task matrix. Desktop catalog entries map to those IDs. The 29 declarations remain non-executable (requires_installation_and_driver), are not returned by generation resolution, have no claimed Windows/macOS host targets, and fail closed if invoked. No runtime executable, library or dependency was downloaded or installed. Focused developer-local validation remains pending. Concrete native drivers and lifecycle/host validation are not complete.
+
+Source commits: d5e9ba8, 188f458, 707e90e, 24a4d5a, d67dd64, bd45929. See ADR-121, Native Inference Engine Contract, Bundled Adapter Roadmap and Validation Log.
+
+---
+
 ## 2026-11-26 — Native adapter host-target registry slice locally validated
 
 Developer-provided macOS validation on `main` HEAD `0b2fba0029d6740e90ecb94fac80696aa58199b1`: focused adapter tests **10/10 PASS**, targeted Ruff **PASS**, targeted compileall **PASS**, and root `git diff --check` **PASS**. This closes validation for the exact host-target registry slice only. Batch 1 remains open for health/readiness, structured failure taxonomy and bounded cancellation/lifecycle integration. No additional runtime or Windows support is claimed.
