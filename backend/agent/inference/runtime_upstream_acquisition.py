@@ -21,7 +21,9 @@ import httpx
 
 from agent.inference.runtime_discovery import _OFFICIAL_BY_REPOSITORY
 
-_GITHUB_RELEASE_ASSET_ADAPTERS = frozenset({"ggml-org/llama.cpp"})
+_OLLAMA_REPOSITORY = "ollama/ollama"
+_OLLAMA_WINDOWS_X64_ASSET = "ollama-windows-amd64.zip"
+_GITHUB_RELEASE_ASSET_ADAPTERS = frozenset({"ggml-org/llama.cpp", _OLLAMA_REPOSITORY})
 _MAX_RELEASE_JSON_BYTES = 2_000_000
 _MAX_ASSET_BYTES = 2 * 1024**3
 _GITHUB_ASSET_HOSTS = frozenset({
@@ -36,6 +38,18 @@ _TARGET_PATTERNS = {
     ("windows", "x86_64"): re.compile(r"(?:windows|win(?:32|64)?[-_.]).*(?:x86_64|amd64|x64)|(?:x86_64|amd64|x64).*(?:windows|win(?:32|64)?[-_.])", re.I),
     ("windows", "arm64"): re.compile(r"(?:windows|win(?:32|64)?[-_.]).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:windows|win(?:32|64)?[-_.])", re.I),
 }
+
+
+def _matches_release_asset(repository: str, target: tuple[str, str], name: object) -> bool:
+    """Apply source-specific asset identity rules; filenames are not generic evidence."""
+    if not isinstance(name, str):
+        return False
+    if repository == _OLLAMA_REPOSITORY:
+        # Admit only the standalone Windows x64 archive. Other Ollama packages
+        # require separate host and installation contracts.
+        return target == ("windows", "x86_64") and name == _OLLAMA_WINDOWS_X64_ASSET
+    pattern = _TARGET_PATTERNS.get(target)
+    return pattern is not None and pattern.search(name) is not None
 
 
 class RuntimeUpstreamAcquisitionError(RuntimeError):
@@ -87,7 +101,9 @@ class OfficialGitHubRuntimeAcquirer:
         if not isinstance(os_name, str) or not isinstance(architecture, str):
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_target_invalid")
         target = (os_name.strip().lower(), architecture.strip().lower())
-        if target not in _TARGET_PATTERNS:
+        if target not in _TARGET_PATTERNS or (
+            repository == _OLLAMA_REPOSITORY and target != ("windows", "x86_64")
+        ):
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_target_unsupported")
 
         owns_client = self._client is None
@@ -144,7 +160,7 @@ class OfficialGitHubRuntimeAcquirer:
                     or not isinstance(url, str)
                     or isinstance(size, bool) or not isinstance(size, int)
                     or not 1 <= size <= self._max_asset_bytes
-                    or not _TARGET_PATTERNS[target].search(name)
+                    or not _matches_release_asset(repository, target, name)
                 ):
                     continue
                 parsed = urlsplit(url)
@@ -212,6 +228,7 @@ class OfficialGitHubRuntimeAcquirer:
             or asset.release_url != f"https://github.com/{asset.repository}/releases/tag/{asset.tag_name}"
             or (asset.publisher_sha256 is not None and (not isinstance(asset.publisher_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", asset.publisher_sha256)))
             or not isinstance(asset.name, str) or not asset.name.lower().endswith((".zip", ".tar.gz"))
+            or not _matches_release_asset(asset.repository, (asset.target_os, asset.target_architecture), asset.name)
         ):
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_asset_url_rejected")
 
