@@ -3142,7 +3142,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             max: 999,
             divisions: 998,
             label: _gpuLayers.toString(),
-            onChanged: _generating || _loadingTuning
+            onChanged: _loadingTuning
                 ? null
                 : (value) => setState(() {
                       _gpuLayers = value.round();
@@ -3163,7 +3163,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           max: 100,
           divisions: 18,
           label: '$_hardwareBudgetPercent%',
-          onChanged: _generating || _loadingTuning
+          onChanged: _loadingTuning
               ? null
               : (value) => setState(() {
                     _hardwareBudgetPercent = value.round();
@@ -3182,7 +3182,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           max: 16384,
           divisions: 31,
           label: _contextSize.toString(),
-          onChanged: _generating || _loadingTuning
+          onChanged: _loadingTuning
               ? null
               : (value) => setState(() {
                     _contextSize = value.round();
@@ -3202,7 +3202,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             DropdownMenuItem(value: 'balanced', child: Text('Balanced · default')),
             DropdownMenuItem(value: 'reasoning', child: Text('Complex reasoning · larger token budget')),
           ],
-          onChanged: _generating || _loadingTuning
+          onChanged: _loadingTuning
               ? null
               : (value) => setState(() {
                     _responseProfile = value ?? 'balanced';
