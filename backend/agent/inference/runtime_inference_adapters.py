@@ -128,7 +128,10 @@ def classify_runtime_inference_failure(
         return RuntimeInferenceFailureCode.HOST_TARGET_UNSUPPORTED
     if any(
         token in detail
-        for token in ("invalid_response", "response_invalid", "response_too_large")
+        for token in (
+            "invalid_response", "invalid_ollama_response",
+            "response_invalid", "response_too_large",
+        )
     ):
         return RuntimeInferenceFailureCode.RESPONSE_INVALID
     if any(
