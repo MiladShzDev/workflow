@@ -70,3 +70,9 @@ For each Runtime, record independently:
 - model-specific real inference test and task-level output validation.
 
 No Runtime is declared complete until all gates relevant to its supported target pass. Tests are run by the developer locally; source commits and GitHub Actions are not substitutes for local validation.
+
+## 2026-11-26 — whisper.cpp ASR dispatch integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Completed the Backend dispatch slice after the source-specific CLI driver: a dedicated whisper_cpp model-package acquisition identity restricted to ggerganov/whisper.cpp, pinned revision, one .bin artifact and ASR source metadata; completed digest-verified model inventory; authenticated multipart transcription endpoint; active whisper.cpp Runtime and exact host-target resolution; activation execution lease; bounded temporary audio staging, size/type/deadline/thread/language controls; and cancellation-safe process cleanup. Desktop service methods expose model inventory and transcription without introducing a second model store or downloader.
+
+The implementation does not claim successful local test execution or real transcription. The next acceptance step is developer-local Backend/Dart validation, followed by installation/activation of the signed Runtime and a real audio fixture smoke on the declared macOS arm64 CPU target. The Native Inference screen workflow and Windows support remain open.
