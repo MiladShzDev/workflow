@@ -1,3 +1,18 @@
+## ADR-120 — Native adapter architecture for the 30 bundled inference projects (2026-11-26; ACCEPTED ARCHITECTURE; IMPLEMENTATION NOT STARTED)
+
+**Context:** The Desktop catalog contains 30 upstream project identities, but only llama.cpp currently maps to a registered managed inference adapter. The entries are heterogeneous (native runtimes, libraries, frameworks, speech/media pipelines, workflow/serving/distributed systems), and catalog tasks include training. The user target is Windows and macOS with native local execution; that target does not prove that every upstream project supports both platforms or every host backend.
+
+**Decision:** Keep the catalog as identity/presentation metadata only. Use explicit app-owned adapters per runtime identity, extending the existing `ManagedRuntimeInferenceAdapterRegistry`; do not create a parallel registry or infer executable behavior from catalog metadata. Native execution is a MYAGENT-owned local process with a fixed argument contract or a trusted in-process library. Remote providers/arbitrary HTTP endpoints and catalog-supplied commands are out of scope. Each adapter declares exact OS/architecture/ABI/backend, formats, inference tasks, version/dependency/resource requirements, health, bounded execution, cancellation and stable errors. Windows and macOS support are independently gated per runtime; unsupported host combinations fail closed. Training-only tasks are not exposed as inference. Frameworks, workflow systems and serving/distributed projects require a concrete local inference path before registration. Preserve signed Runtime package provenance, consent, install, activation, rollback and readiness boundaries.
+
+**Consequences:** Thirty catalog entries do not imply thirty universally installable or cross-platform executables. Each card must report adapter, compatibility, installation, activation and readiness independently. The current `supports/generate` protocol is the compatibility baseline and must be versioned/evolved to cover inspection/resolution, host compatibility, health, bounded execution, cancellation and structured failures. Existing llama.cpp behavior remains compatible.
+
+**Delivery:** Batch 1 establishes the adapter contract and registry composition; later batches add verified CPU, speech/media, accelerator and framework/local-serving adapters, followed by Desktop integration and developer-local Windows/macOS acceptance. No adapter is accepted without real local execution evidence.
+
+**Contract:** `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`. Full decision and implementation boundaries: `docs/architecture/ADR-120-native-inference-adapter-architecture.md`.
+
+**Status:** Architecture accepted; implementation and local validation pending.
+
+---
 ## ADR-119 — Host-mediated Runtime Extension Model Adapter ABI (2026-11-25; ACCEPTED DESIGN; IMPLEMENTATION PENDING)
 
 **Context:** The signed `inference.model_adapter` declaration and consent exist, but no executable managed adapter is registered. The existing managed generation route selects an exact active Runtime candidate and an app-owned inference driver. The no-import Wasmtime sandbox cannot access model files or launch native processes.
