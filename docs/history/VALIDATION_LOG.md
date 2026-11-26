@@ -1,3 +1,13 @@
+## 2026-11-26 — Adapter declaration semantics correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The 29 non-llama.cpp entries now preserve catalog format/task values only in declared_formats/declared_tasks. Implemented supported_formats/supported_tasks remain empty, supports() returns false, and generation resolution excludes them. The registry descriptor explicitly carries both fields separately. This is the intended fail-closed boundary; it is not native driver implementation.
+
+Additional source commits: 6b197437a0377127bfe115cba3d6a56616192d76, 5fa7f7991e3e3ade8514a6b51e37997b9c716418, 6b50b88d0d33bd1fd30801885ccd947ecb161cd8, 1ed0e4850a3d19a42cf5e8658dcaf74e7096a930, bb37c257f46f0c3c5d7defc46124a1aa7b0c9589, 5c16b3f92f78f011408b7d21a3e6637ae9dad86f, 7b0557cd0eee2d9256da3dca997e8a7528cff492, d6b2de7d6cae80e8380a4c6928f61ee8226ff45c, 569463395bb6927acc38418069f8885a6ce844d6.
+
+Validation remains pending. Run the exact commands in the preceding validation entry against the latest main, then report actual local output. Do not infer PASS from source commits.
+
+---
+
 ## 2026-11-26 — Bundled adapter declaration registry (SOURCE COMMITTED; DEVELOPER LOCAL VALIDATION PENDING)
 
 Scope: 29 non-llama.cpp adapter declarations, existing registry descriptor execution-state reporting, FastAPI app registration and Desktop catalog runtime-ID mapping.
