@@ -20,7 +20,7 @@ The 29 registry entries retain the catalog's current format/task values only as 
 
 ## Implementation refinement — declaration is not execution readiness (2026-11-26)
 
-The first registry implementation registers all 30 catalog identities without treating registration as proof of executable support. llama.cpp-cli remains the only currently executable adapter. The other 29 projects are represented by app-owned declarations containing stable runtime IDs, upstream repository identity and the format/task declarations already present in the curated catalog.
+The registry registers all 30 catalog identities without treating registration as proof of executable support. llama.cpp-cli and Ollama have source-specific execution drivers; the remaining 28 projects are represented by app-owned declarations containing stable runtime IDs, upstream repository identity and the format/task declarations already present in the curated catalog.
 
 Those 29 declarations are marked requires_installation_and_driver, are excluded by executable resolve(), declare no host target matrix, and fail closed if generate() is called. Empty catalog format/task lists are not guessed or filled. The Desktop catalog maps each project to its corresponding runtime ID, but all Install actions remain unsupported until a reviewed source-specific installation path exists.
 
@@ -31,12 +31,12 @@ This refinement does not claim that all 30 native drivers have been completed. C
 # ADR-121 — Native adapter architecture for the 30 bundled inference projects
 
 **Date:** 2026-11-26  
-**Status:** ACCEPTED ARCHITECTURE; FIRST REGISTRY SLICE DEVELOPER-LOCAL VALIDATION PASS (macOS); BATCH 1 IN PROGRESS  
+**Status:** ACCEPTED ARCHITECTURE; REGISTRY SLICE DEVELOPER-LOCAL VALIDATION PASS (macOS); OLLAMA DRIVER SOURCE-COMMITTED; BATCH 2 LOCAL VALIDATION PENDING  
 **Scope:** Local AI Setup → System & Inference Engines → Bundled inference engines
 
 ## Context
 
-The Desktop catalog contains 30 curated upstream project identities. The catalog is a discovery/presentation inventory, not evidence that 30 native runtimes are installed, compatible, executable, or ready. Its current exact managed-runtime mapping contains only `llama.cpp-cli` for llama.cpp. The other 29 records have no registered managed inference adapter.
+The Desktop catalog contains 30 curated upstream project identities. The catalog is a discovery/presentation inventory, not evidence that 30 native runtimes are installed, compatible, executable, or ready. Its current exact managed-runtime mapping contains only `llama.cpp-cli` for llama.cpp. Ollama now has a source-specific native driver; the remaining 28 non-llama.cpp records are deferred declarations.
 
 The 30 records are heterogeneous: standalone runtimes, in-process libraries, model execution frameworks, speech pipelines, diffusion workflows, and serving/distributed systems. Some catalog tasks also describe training, which is not an inference capability. A single generic subprocess wrapper or one shared adapter that trusts catalog metadata would create false support claims and unsafe command execution.
 
