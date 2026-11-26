@@ -4205,7 +4205,7 @@ Added source coverage: backend/tests/test_whisper_cpp_managed_api.py and backend
 
 Required local commands from backend:
 ```bash
-python -m unittest tests.test_whisper_cpp_runtime_adapter tests.test_whisper_cpp_managed_api tests.test_whisper_cpp_model_package tests.test_hugging_face_model_package_download tests.test_hugging_face_model_package_tasks tests.test_native_inference_api -v
+python -m unittest tests.test_whisper_cpp_runtime_adapter tests.test_whisper_cpp_managed_api tests.test_whisper_cpp_model_package tests.test_hugging_face_model_package_download tests.test_hugging_face_download_tasks tests.test_hugging_face_model_package_recovery tests.test_native_inference_download_api tests.test_native_inference_api -v
 python -m compileall -q agent/inference/whisper_cpp_runtime_adapter.py agent/inference/model_package_downloader.py agent/inference/hugging_face_model_package_tasks.py api/native_inference.py tests/test_whisper_cpp_runtime_adapter.py tests/test_whisper_cpp_managed_api.py tests/test_whisper_cpp_model_package.py
 ruff check agent/inference/whisper_cpp_runtime_adapter.py agent/inference/model_package_downloader.py agent/inference/hugging_face_model_package_tasks.py api/native_inference.py tests/test_whisper_cpp_runtime_adapter.py tests/test_whisper_cpp_managed_api.py tests/test_whisper_cpp_model_package.py
 git diff --check
