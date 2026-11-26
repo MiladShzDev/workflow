@@ -33,6 +33,44 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(model=model, prompt=prompt), self.assertRaises(OllamaInferenceError):
                 await service.generate(model=model, prompt=prompt)
 
+    async def test_generation_options_are_bounded_and_forwarded(self):
+        request = httpx.Request("POST", "http://127.0.0.1:11434/api/generate")
+        response = httpx.Response(200, json={"response": "ok"}, request=request)
+        client = AsyncMock()
+        client.post.return_value = response
+        manager = AsyncMock()
+        manager.__aenter__.return_value = client
+        manager.__aexit__.return_value = False
+        with patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager):
+            await OllamaInferenceService().generate(
+                model="llama3.2:latest",
+                prompt="say hello",
+                options={"num_predict": 64, "num_ctx": 2048},
+            )
+        self.assertEqual(
+            client.post.await_args.kwargs["json"]["options"],
+            {"num_predict": 64, "num_ctx": 2048},
+        )
+
+    async def test_generation_options_reject_unknown_or_out_of_range_values(self):
+        service = OllamaInferenceService()
+        for options in (
+            {"num_predict": 0},
+            {"num_predict": 8193},
+            {"num_ctx": 127},
+            {"num_ctx": 131073},
+            {"temperature": 0},
+            {"num_predict": True},
+        ):
+            with self.subTest(options=options), self.assertRaisesRegex(
+                OllamaInferenceError, "invalid_generation_options"
+            ):
+                await service.generate(
+                    model="llama3.2:latest",
+                    prompt="say hello",
+                    options=options,
+                )
+
     async def test_timeout_is_reported(self):
         client = AsyncMock()
         client.post.side_effect = httpx.ReadTimeout("timed out")
