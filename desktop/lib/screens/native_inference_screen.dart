@@ -13,6 +13,7 @@ import '../services/native_inference_tuning_settings.dart';
 import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
 import 'managed_runtime_inference_section.dart';
+import 'managed_whisper_asr_section.dart';
 
 class NativeInferenceScreen extends StatefulWidget {
   const NativeInferenceScreen({super.key});
@@ -127,6 +128,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _checkingLocalOllama = false;
   List<Map<String, dynamic>> _localOllamaModels = const [];
   String? _localOllamaError;
+  bool _loadingWhisperModels = false;
+  bool _transcribingWhisper = false;
+  List<Map<String, dynamic>> _managedWhisperModels = const [];
+  String? _selectedWhisperModelId;
+  File? _selectedWhisperAudio;
+  String? _whisperError;
+  String? _whisperTranscript;
   final NativeInferenceTuningSettingsStore _tuningStore =
       NativeInferenceTuningSettingsStore();
   NativeInferenceTuningSettings _savedTuning =
@@ -145,6 +153,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _refreshManagedStorage();
     _refreshManagedModels();
     _refreshLocalOllamaModels();
+    _refreshManagedWhisperModels();
     _refreshManagedLocalPackages();
     _refreshImageGenerationModels();
     _refreshRuntimeActivationStatus();
@@ -2911,6 +2920,88 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  Future<void> _refreshManagedWhisperModels() async {
+    if (_loadingWhisperModels) return;
+    if (mounted) {
+      setState(() {
+        _loadingWhisperModels = true;
+        _whisperError = null;
+      });
+    }
+    try {
+      final models = await NativeInferenceService.listManagedWhisperModels();
+      if (!mounted) return;
+      final availableIds = models
+          .map((model) => model['model_id'])
+          .whereType<String>()
+          .toSet();
+      setState(() {
+        _managedWhisperModels = models;
+        if (_selectedWhisperModelId != null &&
+            !availableIds.contains(_selectedWhisperModelId)) {
+          _selectedWhisperModelId = null;
+        }
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() {
+        _managedWhisperModels = const [];
+        _selectedWhisperModelId = null;
+        _whisperError = exception.toString();
+      });
+    } finally {
+      if (mounted) setState(() => _loadingWhisperModels = false);
+    }
+  }
+
+  Future<void> _pickWhisperAudio() async {
+    if (_transcribingWhisper) return;
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['wav', 'mp3', 'flac', 'ogg'],
+        allowMultiple: false,
+        withData: false,
+      );
+      if (!mounted || result == null || result.files.isEmpty) return;
+      final path = result.files.single.path;
+      if (path == null || path.isEmpty) {
+        setState(() => _whisperError = 'The selected audio file has no readable local path.');
+        return;
+      }
+      setState(() {
+        _selectedWhisperAudio = File(path);
+        _whisperError = null;
+        _whisperTranscript = null;
+      });
+    } catch (exception) {
+      if (mounted) setState(() => _whisperError = exception.toString());
+    }
+  }
+
+  Future<void> _transcribeWhisperAudio() async {
+    final modelId = _selectedWhisperModelId;
+    final audioFile = _selectedWhisperAudio;
+    if (_transcribingWhisper || modelId == null || audioFile == null) return;
+    setState(() {
+      _transcribingWhisper = true;
+      _whisperError = null;
+      _whisperTranscript = null;
+    });
+    try {
+      final result = await NativeInferenceService.transcribeManagedWhisper(
+        modelId: modelId,
+        audioFile: audioFile,
+      );
+      if (!mounted) return;
+      setState(() => _whisperTranscript = result['text'] as String);
+    } catch (exception) {
+      if (mounted) setState(() => _whisperError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _transcribingWhisper = false);
+    }
+  }
+
   Future<void> _refreshImageGenerationModels() async {
     if (_loadingImageGenerationModels) return;
     setState(() {
@@ -3275,6 +3366,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Widget _systemAndEnginesSection({required Map<String, dynamic> runtime, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
+    final activeRuntime = _runtimeActivationStatus?['active_runtime'];
+    final whisperRuntimeActive = activeRuntime is Map &&
+        activeRuntime['runtime_id'] == 'whisper.cpp';
     return _section('System & Inference Engines', [
       if (error != null) ...[
         Text(error!, style: const TextStyle(color: MyAgentTokens.danger)),
@@ -3339,6 +3433,24 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _localOllamaModels.map((model) => model['model_id']).join(', '),
         ),
       ]),
+      const SizedBox(height: 14),
+      ManagedWhisperAsrSection(
+        models: _managedWhisperModels,
+        selectedModelId: _selectedWhisperModelId,
+        audioFileName: _selectedWhisperAudio?.path.split(Platform.pathSeparator).last,
+        loadingModels: _loadingWhisperModels,
+        busy: _transcribingWhisper,
+        runtimeActive: whisperRuntimeActive,
+        error: _whisperError,
+        response: _whisperTranscript,
+        onRefresh: _refreshManagedWhisperModels,
+        onSelectModel: (value) => setState(() {
+          _selectedWhisperModelId = value;
+          _whisperTranscript = null;
+        }),
+        onPickAudio: _pickWhisperAudio,
+        onTranscribe: _transcribeWhisperAudio,
+      ),
       const SizedBox(height: 14),
       if (_runtimeCompatibility?['model_ready'] == true &&
           _runtimeCompatibility?['readiness'] == 'ready' &&
