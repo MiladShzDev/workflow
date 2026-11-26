@@ -30,3 +30,7 @@ A bounded JSON catalog makes official source onboarding data-driven and reviewab
 - Local Backend and Desktop validation is required before acceptance.
 
 See `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md` and `docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md`.
+
+## 2026-11-25 catalog expansion
+
+The app-owned catalog has been expanded from nine to 30 curated official upstream project identities spanning language, vision, diffusion, speech, edge, serving and distributed execution. The existing API and Desktop caller now request and permit all 30 entries. This is a discovery-only expansion: the exact repository allowlist does not verify release artifacts or authorize installation. Only the already registered llama.cpp direct-acquisition adapter remains available; all other projects remain non-installable until their distribution-specific adapter and existing managed lifecycle integration are implemented and validated.
