@@ -1,3 +1,32 @@
+## 2026-11-26 — Bundled Runtime catalog local validation (PASS)
+
+**Validated source revision:** `380c7b180081291222d4891b03cabfc8c735517d` (main).
+
+Evidence supplied from the developer's macOS terminal:
+
+1. Command:
+   `flutter test test/services/runtime_engine_catalog_test.dart test/bundled_inference_engines_section_test.dart`
+
+   Result: `00:01 +6: All tests passed!`
+
+   Status: **PASS** — 6 tests across the packaged catalog service and Bundled engines widget.
+
+2. Command:
+   `flutter analyze lib/services/runtime_engine_catalog.dart lib/screens/bundled_inference_engines_section.dart test/services/runtime_engine_catalog_test.dart test/bundled_inference_engines_section_test.dart`
+
+   Result: `No issues found! (ran in 1.6s)`
+
+   Status: **PASS** — no analyzer issues in the four targeted files.
+
+3. Command:
+   `git diff --check`
+
+   Result: no diagnostics.
+
+   Status: **PASS**.
+
+Dart format was not included in the supplied terminal output and remains unverified. This evidence supersedes the earlier PENDING entries for the same Runtime catalog correction. It does not validate unrelated files, the full Desktop suite, Backend tests, or prior analyzer findings in `native_inference_screen.dart`.
+
 ## 2026-11-26 — Bundled Runtime asset loading and widget-test isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer-reported validation against the preceding test-helper revision:
