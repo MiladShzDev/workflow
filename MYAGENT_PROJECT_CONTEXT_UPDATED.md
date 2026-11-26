@@ -18,7 +18,7 @@ The remaining 28 non-llama.cpp entries are declarations only. Ollama is now the 
 
 ## 2026-11-26 — Bundled inference adapter declarations committed (LOCAL VALIDATION PENDING)
 
-The existing managed adapter registry now declares all 30 catalog identities: llama.cpp-cli plus 29 non-llama.cpp project adapters. The 29 declarations map official upstream repositories, stable runtime IDs and catalog-declared formats/tasks, and are registered by Backend app composition. Desktop catalog cards map to the same runtime IDs. They remain explicitly non-executable until a source-specific native driver and user-approved installation lifecycle exist; generation resolution fails closed, no host support is inferred, and no runtime files are downloaded or installed. Local validation is pending. This is not completion of the 30 native execution drivers.
+The existing managed adapter registry contains all 30 catalog identities: llama.cpp-cli, the source-specific Ollama driver, and 28 fail-closed declarations. Ollama supports managed local text generation through an app-owned `ollama serve` process and an authenticated active-Runtime route; exact host and version checks are enforced. The 28 remaining declarations are not executable. Local validation and a real Ollama runtime/model smoke remain pending; this is not completion of the 30 native execution drivers. No runtime files, dependencies or models were downloaded or installed.
 
 See ADR-121, docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md, docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md and docs/history/VALIDATION_LOG.md.
 
