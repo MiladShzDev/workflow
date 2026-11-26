@@ -1,3 +1,14 @@
+## 2026-11-26 — First source-specific bundled driver: Ollama (LOCAL VALIDATION PENDING)
+
+- Replaced Ollama's deferred declaration in app composition with a real source-specific native driver while keeping the existing single managed adapter registry.
+- Added a MYAGENT-owned `ollama serve` process supervisor: fixed argv, filtered environment, loopback-only ephemeral port, bounded API version readiness check, exact active Runtime version binding, request concurrency limit, cancellation propagation and Backend shutdown cleanup.
+- Added authenticated `POST /api/v1/native-inference/ollama/generate-managed`. It requires an active Ollama Runtime, exact host-target resolution and an execution lease. The model identifier is a validated Ollama tag; the adapter confirms it already exists in local model inventory and rejects cloud tags. It never pulls a model.
+- Added host declarations for macOS 14+ arm64 (CPU/Metal) and x86_64 (CPU), plus Windows 10 22H2+ x86_64 (CPU). No other accelerator or task support is claimed.
+- Release composition can select `MYAGENT_PRIMARY_RUNTIME_ID=ollama` before startup; default remains llama.cpp-cli.
+- Ollama vision/embeddings, source release acquisition, installer/dependency closure, Desktop selection wiring and real local smoke remain open. No runtime, package, dependency or model was downloaded or installed.
+
+Focused tests and static validation are pending developer-local execution; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-26 — Bundled adapter declaration registry local validation PASS
 
 Developer-provided macOS validation against `ab3b2782575eca252369bd6cbbaf6275c13f100b` (`main`): **16/16 focused Backend tests passed**, targeted Ruff passed, compileall completed without diagnostics, the Desktop runtime catalog parsed as valid JSON, and root `git diff --check` passed. This validates the registry/declaration slice only; the 29 non-llama.cpp records remain non-executable declarations. No driver execution, Windows validation, installation or real inference is claimed.
