@@ -1,16 +1,22 @@
-**Current source baseline:** `main` at `1f9de944a8c7ba85e3345346958c35f9f8f5c5dd`. Ollama driver implementation and focused tests are source-committed; developer-local validation remains pending. Do not treat source commits as test evidence or as a completed 30-driver implementation.
+## 2026-11-26 — Ollama managed native driver focused validation PASS
+
+The focused Backend validation was run locally by the developer on macOS against `main` HEAD `54592f873d87860024fbe0daa540486ca74eacf2`: **156/156 unittest tests passed**, targeted Ruff passed, targeted compileall passed and repository-root `git diff --check` passed. The exact commands and scope limits are recorded in `docs/history/VALIDATION_LOG.md`. Real Ollama acquisition/installation, signed activation/recovery provisioning, model availability and live inference smoke remain open; Windows execution is not validated.
+
+---
+
+**Current source baseline:** `main` at `54592f873d87860024fbe0daa540486ca74eacf2`. The Ollama managed native driver and its focused source-level regression suite have passed developer-local macOS validation; real runtime installation/activation and live inference smoke remain pending.
 
 ## 2026-11-26 — Current implementation: Ollama managed native driver
 
 ## 2026-11-26 — Batch 2 first target: managed native Ollama driver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The existing managed adapter registry now composes a source-specific `ollama` driver alongside `llama.cpp-cli`. The driver starts only the exact executable returned by the trusted active Runtime controller using fixed argv (`ollama serve`), a filtered environment, a dynamically selected loopback port and a bounded `/api/version` readiness probe. It owns the process group through Backend shutdown, bounds concurrent generation to two requests, and uses the existing local request cancellation path.
+The existing managed adapter registry composes a source-specific `ollama` driver alongside `llama.cpp-cli`; the focused driver and integration regression suite is locally validated on macOS (156 tests, Ruff, compileall and diff-check PASS). The driver starts only the exact executable returned by the trusted active Runtime controller using fixed argv (`ollama serve`), a filtered environment, a dynamically selected loopback port and a bounded `/api/version` readiness probe. It owns the process group through Backend shutdown, bounds concurrent generation to two requests, and uses the existing local request cancellation path.
 
 The new authenticated `POST /api/v1/native-inference/ollama/generate-managed` route requires the exact active Runtime ID `ollama`, an execution lease and an exact host-target match. The release composition selects its primary Runtime before startup with trusted `MYAGENT_PRIMARY_RUNTIME_ID=ollama`; the default remains `llama.cpp-cli`. Model identity is an Ollama model tag, not a filesystem path. The driver checks the local `/api/tags` inventory before generation, rejects cloud tags, and never invokes model pull. Only text generation is supported in this slice; vision and embeddings remain deferred.
 
 Host gates follow official upstream documentation: macOS 14+ arm64 (CPU/Metal) or x86_64 (CPU), and Windows 10 22H2+ x86_64 (CPU). Metal is declared only for macOS arm64; CUDA, Vulkan and other GPU backends are not declared. Official references: https://github.com/ollama/ollama/blob/main/docs/macos.mdx and https://github.com/ollama/ollama/blob/main/docs/windows.mdx.
 
-Runtime acquisition, model download, installation, activation/recovery provisioning and real inference smoke remain separate gates. This source batch does not download or install any executable, package, model or dependency. Developer-local tests, Ruff, compileall and diff-check are pending; no PASS is inferred from source commits.
+Runtime acquisition, model download, installation, activation/recovery provisioning and real inference smoke remain separate gates. This source batch does not download or install any executable, package, model or dependency. Developer-local focused source validation passed on `54592f873d87860024fbe0daa540486ca74eacf2`; this does not validate a real Ollama installation or live inference smoke.
 
 ---
 
