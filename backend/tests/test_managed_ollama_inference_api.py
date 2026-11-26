@@ -13,7 +13,7 @@ from agent.inference.ollama_runtime_adapter import (
 )
 from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
 from api.local_client_auth import require_local_desktop_client
-from api.native_inference import router
+from api.native_inference import _current_ollama_host_platform, router
 
 
 class _Controller:
@@ -36,8 +36,7 @@ class OllamaHostGateTests(unittest.TestCase):
             patch("api.native_inference.platform.mac_ver", return_value=("14.0.0", ("", "", ""), "")),
         ):
             self.assertEqual(
-                __import__("api.native_inference", fromlist=["_current_ollama_host_platform"])
-                ._current_ollama_host_platform(),
+                _current_ollama_host_platform(),
                 ("darwin", "arm64"),
             )
         with (
@@ -46,8 +45,7 @@ class OllamaHostGateTests(unittest.TestCase):
             patch("api.native_inference.platform.mac_ver", return_value=("14.4.0", ("", "", ""), "")),
         ):
             self.assertEqual(
-                __import__("api.native_inference", fromlist=["_current_ollama_host_platform"])
-                ._current_ollama_host_platform(),
+                _current_ollama_host_platform(),
                 ("darwin", "x86_64"),
             )
 
@@ -58,8 +56,7 @@ class OllamaHostGateTests(unittest.TestCase):
             patch("api.native_inference.platform.mac_ver", return_value=("13.6.0", ("", "", ""), "")),
         ):
             self.assertIsNone(
-                __import__("api.native_inference", fromlist=["_current_ollama_host_platform"])
-                ._current_ollama_host_platform()
+                _current_ollama_host_platform()
             )
         with (
             patch("api.native_inference.platform.system", return_value="Windows"),
@@ -68,8 +65,7 @@ class OllamaHostGateTests(unittest.TestCase):
             patch("api.native_inference.platform.win32_edition", return_value="ServerStandard"),
         ):
             self.assertIsNone(
-                __import__("api.native_inference", fromlist=["_current_ollama_host_platform"])
-                ._current_ollama_host_platform()
+                _current_ollama_host_platform()
             )
 
 
