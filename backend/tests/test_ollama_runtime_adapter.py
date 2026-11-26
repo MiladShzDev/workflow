@@ -58,7 +58,10 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
         ):
             with (
                 patch(
-                    "agent.inference.ollama_runtime_adapter.asyncio.create_subprocess_exec",
+                    (
+                    "agent.inference.ollama_runtime_adapter."
+                    "asyncio.create_subprocess_exec"
+                ),
                     new=AsyncMock(return_value=process),
                 ) as spawn,
                 patch.object(
@@ -105,7 +108,10 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
             spawn.side_effect = [process, killer]
         with (
             patch(
-                "agent.inference.ollama_runtime_adapter.asyncio.create_subprocess_exec",
+                (
+                    "agent.inference.ollama_runtime_adapter."
+                    "asyncio.create_subprocess_exec"
+                ),
                 new=spawn,
             ),
             patch.object(
@@ -170,7 +176,10 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
         spawn = AsyncMock(return_value=process)
         patches = [
             patch(
-                "agent.inference.ollama_runtime_adapter.asyncio.create_subprocess_exec",
+                (
+                    "agent.inference.ollama_runtime_adapter."
+                    "asyncio.create_subprocess_exec"
+                ),
                 new=spawn,
             ),
             patch.object(manager, "_wait_until_ready", new=AsyncMock()),
