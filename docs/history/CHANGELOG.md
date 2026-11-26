@@ -1,3 +1,12 @@
+## 2026-11-26 — Desktop Whisper acquisition repair validation
+
+- Developer-local macOS focused Flutter tests passed **127/127** on `main` checkout `9961baa16c8bad854c80de38cdb3a9423d64fbe0`.
+- Targeted analyzer completed with **83 info-level findings** and no warning/error diagnostics in the supplied output; findings remain in `native_inference_service.dart` and `native_inference_service_test.dart`. The repaired `native_inference_screen.dart` produced no reported diagnostics.
+- Repository-root `git diff --check` completed without diagnostics. A Dart format check was not reported.
+- This closes focused source-level test validation for the listed tests only. Real signed Runtime installation/activation and model-backed Whisper transcription remain separate open acceptance gates. Full evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — Repair Desktop Whisper acquisition source after analyzer report
 
 Reconstructed the damaged Native Inference screen package handoff after developer-local analyzer output identified an unterminated raw regular-expression literal and duplicate method declarations. The repaired flow validates the pinned 40-character revision, presents only downloadable verified Whisper candidates, requires explicit selection of one artifact, submits only that artifact as `whisper_cpp`, and refreshes the managed Whisper inventory after task completion. Existing Hugging Face access review and digest-backed Backend package-task boundaries remain in use.
