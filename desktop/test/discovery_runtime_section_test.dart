@@ -259,9 +259,9 @@ void main() {
     expect(find.text('Upstream Runtime results'), findsOneWidget);
     // The upstream card intentionally displays the project name and vendor.
     expect(find.text('Ollama'), findsNWidgets(2));
-    expect(find.text('official source'), findsOneWidget);
+    expect(find.text('OFFICIAL SOURCE'), findsOneWidget);
     expect(find.text('informal source'), findsOneWidget);
-    final officialBadge = tester.widget<Text>(find.text('official source'));
+    final officialBadge = tester.widget<Text>(find.text('OFFICIAL SOURCE'));
     final informalBadge = tester.widget<Text>(find.text('informal source'));
     expect(officialBadge.style?.color, MyAgentTokens.success);
     expect(informalBadge.style?.color, MyAgentTokens.sourceInformal);
@@ -275,6 +275,51 @@ void main() {
     );
     expect(find.textContaining('gemma3'), findsOneWidget);
     expect(find.textContaining('Homebrew'), findsNothing);
+  });
+
+  testWidgets('renders every verified official Runtime in a grid and excludes unverified sources',
+      (tester) async {
+    final official = List.generate(9, (index) => <String, dynamic>{
+      'runtime_id': 'github:official/runtime-$index',
+      'name': 'Official Runtime $index',
+      'vendor': 'Official publisher',
+      'description': 'Verified upstream inference runtime',
+      'repository': 'official/runtime-$index',
+      'source_verified': true,
+      'installable': false,
+      'formats': <String>['gguf'],
+      'tasks': <String>['text_generation'],
+    });
+    await tester.pumpWidget(buildSubject(
+      discoveredRuntimes: [
+        ...official,
+        {
+          'runtime_id': 'github:community/engine',
+          'name': 'Community Engine',
+          'source_verified': false,
+          'installable': false,
+        },
+        {
+          'runtime_id': 'extension:engine',
+          'name': 'Extension Engine',
+          'source_verified': false,
+          'discovery_origin': 'runtime_extension',
+          'installable': false,
+        },
+      ],
+    ));
+
+    expect(find.byKey(const ValueKey('discovery-runtime-official-grid')),
+        findsOneWidget);
+    expect(find.text('Official upstream Runtime engines · 9'), findsOneWidget);
+    for (var index = 0; index < official.length; index++) {
+      expect(find.text('Official Runtime $index'), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey(
+      'discovery-runtime-official-card-github:official/runtime-0',
+    )), findsOneWidget);
+    expect(find.text('Community Engine'), findsOneWidget);
+    expect(find.text('Extension Engine'), findsOneWidget);
   });
 
   testWidgets('offers download for an official upstream after explicit consent callback', (tester) async {
