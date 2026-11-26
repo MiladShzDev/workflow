@@ -4077,3 +4077,21 @@ Corrections committed to `main`:
 - `425464ac69f5eba1610114fe6c7e54dc0bccac27` — test import ordering.
 
 **Revalidation status: PENDING.** The Ruff findings were reported before these commits; no post-fix Ruff, focused unittest, compileall or diff-check result has yet been supplied. The previous 128/129 unittest result remains pre-fix evidence and does not validate the current HEAD. No runtime smoke or Windows validation is implied.
+
+
+## 2026-11-26 — Batch 1 focused unittest revalidation PASS
+
+Developer-reported macOS run on the corrected `main` checkout (`3f7c750ab` and its ancestors) completed the focused unittest command:
+
+```bash
+python -m unittest \
+  tests.test_runtime_inference_adapters \
+  tests.test_ollama_runtime_adapter \
+  tests.test_managed_ollama_inference_api \
+  tests.test_native_inference_api \
+  tests.test_main_lifespan -v
+```
+
+**Result: PASS — 129 tests, 0 failures, 0 errors, 5.322 seconds.** This includes the previously failing invalid-response classification regression. Application-lifespan tests emitted expected unavailable-runtime-state diagnostics while passing.
+
+Remaining Batch 1 validation: rerun Ruff against the six targeted source/test files after the follow-up fixes; run compileall and root `git diff --check`. The previously reported Ruff findings were pre-fix and must be rechecked. This result is macOS unit-test evidence only; it does not establish real llama.cpp/Ollama runtime smoke or Windows validation.
