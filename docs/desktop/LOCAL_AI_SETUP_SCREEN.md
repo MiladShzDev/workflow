@@ -1,3 +1,14 @@
+## 2026-11-26 — Whisper model acquisition from Hugging Face (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The model detail view recognizes the dedicated `whisper_cpp` package only for the exact official `ggerganov/whisper.cpp` repository when its pinned metadata declares `automatic_speech_recognition`. Root-level `ggml-*.bin` candidates are shown with their reviewed size and digest availability. The Download action opens an explicit artifact chooser; selecting a file submits exactly one artifact through the existing managed Hugging Face package task. After completion, Desktop refreshes the verified Managed Whisper ASR inventory.
+
+Unverified files cannot be selected. Nested lookalike paths, arbitrary repositories and generic model packages do not gain Whisper identity. Existing source revision pinning, Hugging Face gated-access review, explicit consent, digest/size verification and managed storage remain authoritative. No new download client or storage path is introduced.
+
+Local Dart formatting, focused Flutter tests and analyzer remain pending for this source update. See `docs/history/VALIDATION_LOG.md` for commands and status.
+
+---
+
+
 ## 2026-11-26 — Restore managed Runtime candidate review entry point (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Reconnected the existing source-aware signed Runtime candidate review method to the Native Inference screen. When the selected model has an installable compatibility result, the screen now exposes an explicit review action; compatibility/review status and errors are rendered in the same panel, while the existing candidate identity details, Approve/Decline/Defer actions, installation operation tracking and separate activation step remain authoritative. No trust or install API was changed.
