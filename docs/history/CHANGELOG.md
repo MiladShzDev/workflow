@@ -1,3 +1,11 @@
+## 2026-11-26 — Repair Desktop Whisper acquisition source after analyzer report
+
+Reconstructed the damaged Native Inference screen package handoff after developer-local analyzer output identified an unterminated raw regular-expression literal and duplicate method declarations. The repaired flow validates the pinned 40-character revision, presents only downloadable verified Whisper candidates, requires explicit selection of one artifact, submits only that artifact as `whisper_cpp`, and refreshes the managed Whisper inventory after task completion. Existing Hugging Face access review and digest-backed Backend package-task boundaries remain in use.
+
+Source commit: `e2162577033065eef5a5330d1821ad313f596dbe`. The developer had reported 127/127 focused tests passing on the pre-repair checkout, but analyzer failed; formatter, focused tests, analyzer and diff-check must be rerun against the repair before validation can be marked PASS.
+
+---
+
 ## 2026-11-26 — Managed Whisper model acquisition handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Hugging Face model detail contract now identifies the exact official `ggerganov/whisper.cpp` repository only when its pinned source metadata declares `automatic_speech_recognition`. It exposes root-level `ggml-*.bin` artifacts with verified source size and SHA-256/Git SHA-1 metadata; unrelated repositories and nested lookalike files do not become Whisper packages. Desktop now lets the user explicitly choose one verified artifact, sends only that file through the existing `whisper_cpp` package task, and refreshes the managed Whisper inventory after digest-verified completion.
