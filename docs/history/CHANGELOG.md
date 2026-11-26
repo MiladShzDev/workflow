@@ -1,3 +1,11 @@
+## 2026-11-26 — whisper.cpp lint correction
+
+- Marked the adapter's immutable audio-suffix allowlist as `ClassVar[frozenset[str]]` to satisfy Ruff `RUF012` without changing runtime behavior.
+- Developer-local focused tests passed **28/28** before this lint-only correction; compileall and root `git diff --check` passed. Ruff found one issue, corrected in commit `79cab3b8585fe791d7e279deae827eae6baf0d77` on `main`.
+- Post-correction Ruff and focused test rerun are pending; no full Batch 2 or real runtime smoke is claimed.
+
+---
+
 ## 2026-11-26 — Batch 2 first whisper.cpp ASR driver slice
 
 - Added `WhisperCppManagedRuntimeInferenceAdapter` with a fixed-argument local CLI execution contract, bounded model/audio/result sizes, JSON response validation, bounded deadline, process-group cleanup and runtime version health probe.
