@@ -15,9 +15,13 @@ cd backend
 python -m unittest \
   tests.test_ollama_runtime_adapter \
   tests.test_managed_ollama_inference_api \
+  tests.test_ollama_runtime_composition \
   tests.test_ollama_inference \
   tests.test_bundled_runtime_inference_adapters \
   tests.test_runtime_inference_adapters \
+  tests.test_runtime_activation_composition \
+  tests.test_runtime_activation_controller \
+  tests.test_main_lifespan \
   tests.test_native_inference_api -v
 
 .venv/bin/ruff check \
@@ -30,6 +34,7 @@ python -m unittest \
   main.py \
   tests/test_ollama_runtime_adapter.py \
   tests/test_managed_ollama_inference_api.py \
+  tests/test_ollama_runtime_composition.py \
   tests/test_ollama_inference.py \
   tests/test_bundled_runtime_inference_adapters.py \
   tests/test_runtime_inference_adapters.py \
@@ -45,6 +50,7 @@ python -m compileall -q \
   main.py \
   tests/test_ollama_runtime_adapter.py \
   tests/test_managed_ollama_inference_api.py \
+  tests/test_ollama_runtime_composition.py \
   tests/test_ollama_inference.py \
   tests/test_bundled_runtime_inference_adapters.py \
   tests/test_runtime_inference_adapters.py \
