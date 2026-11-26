@@ -4221,3 +4221,5 @@ dart format --output=none --set-exit-if-changed lib/services/native_inference_se
 flutter test test/native_inference_service_test.dart
 flutter analyze lib/services/native_inference_service.dart
 ```
+
+Final host-target gate and regression commits for this source slice: 429347f0ff2105bad94de0770d7d5c7b947def76 enforces macOS 15+ arm64 in the API before inventory/dispatch; a1aa7253eba9f8f15d09c023c85b6c2adf45de1a adds the unsupported-host regression. The implementation remains unvalidated locally; the required commands above must be run against the latest main checkout.
