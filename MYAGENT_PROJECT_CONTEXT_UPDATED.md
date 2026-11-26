@@ -1,6 +1,8 @@
 ## 2026-11-26 — Direct-upstream Runtime provenance model (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-On `main`, a frozen `UpstreamRuntimeProvenance` record now binds exact allowlisted repository/release/asset/target metadata to the downloaded byte count and SHA-256 evidence. It explicitly distinguishes a matching publisher-declared digest from a local-only digest and is always `upstream_release_metadata_only` / `installable=false`. It does not fabricate signed Manifest v2 identity, enter the managed Registry, or authorize extraction/installation. Focused developer-local validation is pending. See ADR-122 and `docs/history/VALIDATION_LOG.md`.
+On `main`, a frozen `UpstreamRuntimeProvenance` record now binds exact allowlisted repository/release/asset/target metadata to the downloaded byte count and SHA-256 evidence. It explicitly distinguishes a matching publisher-declared digest from a local-only digest and is always `upstream_release_metadata_only` / `installable=false`. The factory independently re-opens and re-hashes the downloaded archive, checking regular-file type and exact size rather than trusting only the downloader's returned digest field.
+
+It does not fabricate signed Manifest v2 identity, enter the managed Registry, or authorize extraction/installation. Focused developer-local validation is pending. See ADR-122 and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
