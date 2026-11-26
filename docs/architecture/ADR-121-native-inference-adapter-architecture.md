@@ -1,7 +1,7 @@
 # ADR-121 — Native adapter architecture for the 30 bundled inference projects
 
 **Date:** 2026-11-26  
-**Status:** ACCEPTED ARCHITECTURE; FIRST REGISTRY SLICE SOURCE COMMITTED; LOCAL VALIDATION PENDING  
+**Status:** ACCEPTED ARCHITECTURE; FIRST REGISTRY SLICE DEVELOPER-LOCAL VALIDATION PASS (macOS); BATCH 1 IN PROGRESS  
 **Scope:** Local AI Setup → System & Inference Engines → Bundled inference engines
 
 ## Context
@@ -54,7 +54,7 @@ Every batch is bounded, reviewed and validated locally by the developer before a
 
 The requested total is 30 catalog entries, not a promise of 30 universally supported Windows/macOS executables. The implementation must provide explicit adapter coverage or a precise unsupported status for every catalog entry and host profile. A card cannot become Installed, selectable or Ready solely because its upstream repository exists.
 
-Batch 1 is in progress: exact host-target typing, trusted registration validation, descriptor exposure and fail-closed host resolution are source-committed. Developer-local validation is pending. Health/readiness and execution-lifecycle contract work remains open. Native inference remains fail-closed until each real adapter has local validation evidence.
+Batch 1 is in progress: exact host-target typing, trusted registration validation, descriptor exposure and fail-closed host resolution are source-committed and developer-locally validated on macOS (10 focused tests, Ruff, compileall and root diff-check PASS on main HEAD 0b2fba0029d6740e90ecb94fac80696aa58199b1). This does not establish Windows validation or additional runtime support. Health/readiness and execution-lifecycle contract work remains open. Native inference remains fail-closed until each real adapter has local validation evidence.
 
 ## References
 
