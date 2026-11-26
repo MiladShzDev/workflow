@@ -98,7 +98,7 @@ class ManagedOllamaInferenceApiTests(unittest.TestCase):
     def test_managed_route_fails_closed_for_unsupported_host(self):
         self.adapter.generate_model = AsyncMock()
         with patch(
-            "api.native_inference._current_ollama_host_identity",
+            "api.native_inference._current_ollama_host_platform",
             return_value=None,
         ):
             response = self.client.post(
@@ -117,8 +117,8 @@ class ManagedOllamaInferenceApiTests(unittest.TestCase):
             side_effect=OllamaManagedRuntimeError("ollama_model_not_installed")
         )
         with patch(
-            "api.native_inference._current_ollama_host_identity",
-            return_value=("darwin", "arm64", "macos", "cpu"),
+            "api.native_inference._current_ollama_host_platform",
+            return_value=("darwin", "arm64"),
         ):
             response = self.client.post(
                 "/api/v1/native-inference/ollama/generate-managed",
