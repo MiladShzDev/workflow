@@ -11,7 +11,7 @@ import 'package:http/testing.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const authChannel = MethodChannel('com.myagent/backend-supervisor');
-  const authToken = 'a' * 64;
+  final authToken = 'a' * 64;
   late Directory tempDirectory;
   late File audioFile;
 
