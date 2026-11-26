@@ -1,3 +1,15 @@
+## 2026-11-26 — Move 30 official Runtime identities into Bundled inference engines
+
+- Added the fixed 30-entry official Runtime identity catalog as a Desktop asset and registered it in `pubspec.yaml`.
+- Reworked Bundled inference engines to render all 30 cards without a model-scoped search. Cards show Installed only for an exact managed Registry ID mapping; the current explicit mapping is `llama.cpp-cli` for llama.cpp.
+- Every not-installed card shows an Install button. It is disabled until a source-specific managed installer is available; the llama.cpp upstream action remains acquisition-only and is not exposed as Install.
+- Removed the Discovery Runtime Desktop section, its search/acquisition UI handoff, widget and obsolete widget test. Kept model compatibility, managed consent/installation/activation flows and Backend discovery APIs/contracts.
+- Added widget regression coverage for the 30-card catalog, exact Registry matching, active state and disabled Install action.
+
+Source commits: catalog `4028fc8142b964946345e52a85500ce32b1c099b`; asset registration `8172a3a9614dd7452f872dea33ea74efc47e82b0`; UI `7eb2a092da506869dc3d86e0165194194735c85c`; tests `e428d3f9639697f6d06b02c2fa4aa10c74d22f4a`; screen cleanup `b84d11c31ec55598022aaa07135652b6f774ae06`, `c5795cc1636c608e9a1690a94768b0f46227ed7a`; Discovery UI deletion `d9b77dc2c53393987c6b5d9df98ed75f25a7e498`, `712667cd66a73cbe2a20e0ba77d9509517564177`.
+
+**Validation: PENDING.** Developer-local Flutter format, focused widget tests, targeted analyzer and root `git diff --check` are required. No local PASS is claimed.
+
 ## 2026-11-25 — Runtime Discovery expanded to 30 official upstream engines (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Expanded the existing app-owned `runtime_discovery_catalog.json` from 9 to 30 curated upstream Runtime project identities. Coverage now spans LLM execution, general model frameworks, ONNX, diffusion/image/video, speech, edge/mobile, serving and distributed inference. The existing model-scoped discovery API now defaults to and permits 30 results; the Desktop client requests 30; Backend and Desktop regressions assert the 30-entry catalog/grid. No new discovery architecture or parallel installer was introduced.
