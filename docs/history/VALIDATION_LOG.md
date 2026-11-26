@@ -13,7 +13,7 @@
 - `9a750576772f760b5ab373a19c5b09711023a471` — test formatting.
 - `754c0db9b36273193a746f1e49674cd512d9081f` — final source line formatting.
 
-**Scope:** strict binding of completed download results to the resolved official repository/release/asset/target and digest metadata; deterministic fingerprint; explicit publisher-digest-present/absent states; always non-installable provenance.
+**Scope:** strict binding of completed download results to the resolved official repository/release/asset/target and digest metadata; independent on-disk byte rehash; deterministic provenance fingerprint; explicit publisher-digest-present/absent states; always non-installable provenance. Eight focused regression cases are included; they have not yet been executed locally.
 
 **Developer-local commands (run from backend/):**
 ```bash
