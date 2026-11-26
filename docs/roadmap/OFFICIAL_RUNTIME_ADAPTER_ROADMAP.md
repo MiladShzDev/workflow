@@ -1,3 +1,7 @@
+## 2026-11-26 — Ollama driver implementation status
+
+The first source-specific driver is now source-committed: app-owned `ollama serve` process lifecycle, local readiness probe, bounded text generation, local installed-model verification and authenticated managed inference route. Supported host profiles are macOS 14+ arm64/x86_64 CPU and Windows 10 22H2+ x86_64 CPU. The release-composed activation controller must be configured with `MYAGENT_PRIMARY_RUNTIME_ID=ollama`; the app default remains llama.cpp-cli. Vision, embeddings, upstream release acquisition, installer/dependency closure, and real host inference smoke are not complete. Local validation is pending.
+
 # Official Runtime Adapter Roadmap
 
 **Status:** Target scope and direct-upstream acquisition policy approved. ADR-120 supersedes ADR-118's signed-MYAGENT-Manifest-only install gate. The first GitHub release download slice is source-implemented; typed candidate admission, managed installation integration and local validation remain pending.
@@ -8,7 +12,7 @@ The next four Runtime targets, in addition to the existing `llama.cpp-cli` basel
 
 | Runtime ID | Exact official upstream | Intended task vertical | Distribution path to implement and assess |
 |---|---|---|---|
-| `ollama` | `ollama/ollama` | Text generation, vision and embeddings only where the actual adapter declares support | Official platform release packages; Homebrew is a system-managed fallback, not UMRMP registration |
+| `ollama` | `ollama/ollama` | Text generation (first source-specific driver implemented); vision and embeddings remain deferred | Official platform release packages; Homebrew is a system-managed fallback, not UMRMP registration |
 | `whisper.cpp` | `ggml-org/whisper.cpp` | Automatic speech recognition | Exact upstream release artifacts or a reproducible app-owned build/package |
 | `openvino` | `openvinotoolkit/openvino` | Task support must be supplied by the concrete OpenVINO model/plugin adapter; the runtime alone does not imply a task | Intel's official OpenVINO archive/repository distribution; platform and device support must be independently assessed |
 | `mlx-lm` | `ml-explore/mlx-lm` | Text generation | Pinned Python distribution in an isolated managed environment; Apple Silicon/macOS compatibility must be enforced |
