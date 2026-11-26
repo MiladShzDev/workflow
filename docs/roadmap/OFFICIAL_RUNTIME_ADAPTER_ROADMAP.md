@@ -2,7 +2,7 @@
 
 The Desktop-specific acquisition gap is now implemented at source level: official repository/task-gated catalog detail, verified root-level GGML artifact listing, explicit single-artifact selection, dedicated `whisper_cpp` task submission and post-completion refresh of the Managed Whisper inventory. The implementation reuses the existing pinned Hugging Face review and package downloader. It does not claim successful local validation or real ASR operation; developer-local Backend/Dart validation and a real audio transcription smoke remain required.
 
-Source HEAD: `9850e8862483396ddf7b8a0b84b751d0e17dac2c`. See `docs/history/VALIDATION_LOG.md`.
+Source HEAD: `1cd441846bfde9ee76159f493d9d281d29f9cd1f`. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
