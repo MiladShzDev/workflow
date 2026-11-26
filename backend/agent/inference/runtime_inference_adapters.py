@@ -170,7 +170,7 @@ async def run_with_deadline(operation, *, timeout_seconds: float):
         return await asyncio.wait_for(
             operation, timeout=float(timeout_seconds)
         )
-    except asyncio.TimeoutError as exc:
+    except TimeoutError as exc:
         raise RuntimeInferenceError(
             RuntimeInferenceFailureCode.DEADLINE_EXCEEDED, retryable=True
         ) from exc
@@ -371,7 +371,7 @@ class ManagedRuntimeInferenceAdapterRegistry:
             raise
         except RuntimeInferenceError as exc:
             return RuntimeInferenceHealth(runtime_id, False, False, exc.code)
-        except Exception:
+        except (OSError, RuntimeError, ValueError, TypeError, asyncio.SubprocessError):
             return RuntimeInferenceHealth(
                 runtime_id, False, False,
                 RuntimeInferenceFailureCode.HEALTH_CHECK_FAILED.value,
@@ -461,7 +461,7 @@ class GGUFManagedRuntimeInferenceAdapter:
                 return RuntimeInferenceHealth(
                     self.runtime_id, False, False, "RUNTIME_HEALTH_PROBE_FAILED"
                 )
-        except asyncio.TimeoutError:
+        except TimeoutError:
             if process is not None and process.returncode is None:
                 process.kill()
                 await process.wait()
