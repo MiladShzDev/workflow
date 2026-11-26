@@ -7,8 +7,8 @@ from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
     RuntimeInferenceFailureCode,
     RuntimeInferenceHealth,
-    classify_runtime_inference_failure,
     RuntimeInferenceHostTarget,
+    classify_runtime_inference_failure,
     run_with_deadline,
 )
 
