@@ -1,3 +1,11 @@
+## 2026-11-26 — whisper.cpp Desktop ASR interaction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing Backend ASR route and Desktop service methods are now connected to a screen-level workflow. The Native Inference screen refreshes the verified Whisper model inventory, allows explicit model and local audio selection, gates dispatch on the exact active `whisper.cpp` Runtime, and renders transcript/error feedback. No alternate downloader, model store, Runtime installer or activation path was introduced.
+
+Developer-local Flutter format, focused widget tests, analyzer and real model-backed transcription smoke remain pending. This closes only the source implementation of the Desktop interaction layer; it does not mark whisper.cpp operationally accepted.
+
+---
+
 ## 2026-11-26 — Batch 2 first implementation slice: whisper.cpp ASR driver (SOURCE COMMITTED; AUTHENTICATED DISPATCH AND VALIDATION PENDING)
 
 Added a source-specific `WhisperCppManagedRuntimeInferenceAdapter` for the pinned upstream `ggml-org/whisper.cpp` source (`v1.9.5`, commit `d1be6fde11ac6e0407606b4e42fe72d34add8037` from the checked-in macOS build lock). It uses the official CLI's fixed `--model`, `--file`, `--output-json`, `--output-file`, `--no-prints`, `--threads` and `--language` contract; bounds audio/model/result sizes and execution deadline; validates the JSON transcription; and terminates/reaps its owned process on timeout or cancellation.
