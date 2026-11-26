@@ -2285,3 +2285,5 @@ OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder
 - Added streamed model SHA-256 revalidation, app-owned temporary audio staging, WAV/MP3/FLAC/OGG validation, 100 MiB upload cap, language/thread/deadline bounds and cancellation cleanup.
 - Added Desktop service methods for managed Whisper inventory/transcription and focused Backend regression tests.
 - Developer-local validation and real transcription smoke are pending; no operational acceptance is claimed.
+
+- Serialized whisper.cpp transcription to one in-flight process per adapter instance and added a concurrency regression.
