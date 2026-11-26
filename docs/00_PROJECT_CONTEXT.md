@@ -8,7 +8,7 @@ Source HEAD: `9850e8862483396ddf7b8a0b84b751d0e17dac2c`. Backend/Dart formatting
 
 ## 2026-11-26 — Managed Runtime candidate review UI: developer-local validation PASS
 
-Focused macOS Desktop validation on checkout `cf2d6f6a761f58b308dcdcf20f69953fbf069d32`: **128/128 Flutter tests passed**, targeted analyzer reported **No issues found** (4 items), and `git diff --check` produced no diagnostics. A standalone Dart format check was not reported. Actual signed Runtime installation/activation and Whisper model acquisition/transcription remain unvalidated/open.
+Focused macOS Desktop validation on checkout `cf2d6f6a761f58b308dcdcf20f69953fbf069d32`: **128/128 Flutter tests passed**, targeted analyzer reported **No issues found** (4 items), and `git diff --check` produced no diagnostics. A standalone Dart format check was not reported. Actual signed Runtime installation/activation and model-backed transcription remain unvalidated/open; the Whisper acquisition source handoff is now committed and awaits its own local validation.
 
 See `docs/history/VALIDATION_LOG.md` for commands and evidence.
 
