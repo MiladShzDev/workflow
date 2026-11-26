@@ -172,7 +172,7 @@ class UpstreamRuntimeProvenance:
         return False
 
     @property
-    def candidate_fingerprint(self) -> str:
+    def provenance_fingerprint(self) -> str:
         payload = {
             "schema": "myagent.upstream-runtime-provenance.v1",
             "repository": self.repository,
@@ -206,5 +206,5 @@ class UpstreamRuntimeProvenance:
             "publisher_digest_status": self.publisher_digest_status,
             "trust_status": self.trust_status,
             "installable": False,
-            "candidate_fingerprint": self.candidate_fingerprint,
+            "provenance_fingerprint": self.provenance_fingerprint,
         }
