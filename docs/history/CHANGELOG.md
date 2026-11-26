@@ -1,3 +1,11 @@
+## 2026-11-26 — Managed whisper.cpp Desktop ASR workflow (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop Native Inference now has a dedicated Whisper ASR section backed by the existing authenticated Backend API and NativeInferenceService: verified model inventory refresh, explicit model/audio selection, exact active-Runtime gating, transcription dispatch and transcript/error rendering. It reuses existing UMRP Runtime activation and managed model-package acquisition; no parallel installer or model store was added.
+
+Scope is the Desktop interaction layer only. Flutter format, focused widget tests, analyzer and real model-backed transcription smoke require developer-local validation. The Runtime's currently declared host remains macOS 15+ arm64 CPU.
+
+---
+
 ## 2026-11-26 — whisper.cpp focused validation PASS
 
 Developer-local macOS evidence on `main` through `7724182081005258b47ae250e35e8a5eb6674d95`: targeted Ruff passed (`All checks passed!`) and the focused unittest group passed **28/28**. The immediately preceding run also passed targeted compileall and root `git diff --check`. This closes the source-driver focused validation only; authenticated ASR dispatch, managed `.bin` model lifecycle, Runtime installation/activation and real transcription smoke remain outstanding. See `docs/history/VALIDATION_LOG.md`.
