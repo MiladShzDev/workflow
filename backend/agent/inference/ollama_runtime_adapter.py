@@ -325,11 +325,19 @@ class OllamaManagedRuntimeInferenceAdapter:
             raise OllamaManagedRuntimeError("ollama_model_identifier_invalid") from exc
         if model_id.endswith(":cloud"):
             raise OllamaManagedRuntimeError("ollama_cloud_model_not_supported")
-        if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 100_000 or "\x00" in prompt:
+        if (
+            not isinstance(prompt, str)
+            or not prompt.strip()
+            or len(prompt) > 100_000
+            or "\x00" in prompt
+        ):
             raise OllamaManagedRuntimeError("ollama_prompt_invalid")
         if options is None:
             options = {}
-        if not isinstance(options, dict) or set(options) - {"max_tokens", "context_size"}:
+        if (
+            not isinstance(options, dict)
+            or set(options) - {"max_tokens", "context_size"}
+        ):
             raise OllamaManagedRuntimeError("ollama_generation_options_invalid")
         generation_options: dict[str, int] = {}
         max_tokens = options.get("max_tokens", 512)
@@ -365,7 +373,9 @@ class OllamaManagedRuntimeInferenceAdapter:
                 installed_models = await OllamaDiscoveryService(
                     base_url=base_url,
                 ).list_models()
-                if not any(item.get("model_id") == model_id for item in installed_models):
+                if not any(
+                    item.get("model_id") == model_id for item in installed_models
+                ):
                     raise OllamaManagedRuntimeError("ollama_model_not_installed")
                 return await OllamaInferenceService(
                     base_url=base_url,
