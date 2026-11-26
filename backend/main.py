@@ -162,6 +162,13 @@ async def lifespan(_app: FastAPI):
                 except asyncio.CancelledError:
                     pass
         finally:
+            ollama_adapter = getattr(_app.state, "ollama_runtime_adapter", None)
+            close_ollama = getattr(ollama_adapter, "close", None)
+            if callable(close_ollama):
+                try:
+                    await close_ollama()
+                except Exception:
+                    logger.exception("Managed Ollama process cleanup failed")
             asset_manager = getattr(_app.state, "chat_asset_manager", None)
             if asset_manager is not None:
                 asset_manager.close()
@@ -211,8 +218,11 @@ app.state.managed_runtime_inference_adapters = ManagedRuntimeInferenceAdapterReg
 app.state.managed_runtime_inference_adapters.register(
     GGUFManagedRuntimeInferenceAdapter()
 )
+app.state.ollama_runtime_adapter = None
 for _runtime_adapter in build_bundled_runtime_inference_adapters():
     app.state.managed_runtime_inference_adapters.register(_runtime_adapter)
+    if getattr(_runtime_adapter, "runtime_id", None) == "ollama":
+        app.state.ollama_runtime_adapter = _runtime_adapter
 app.state.runtime_consent_candidate_provider.register_runtime_capabilities(
     app.state.managed_runtime_inference_adapters.runtime_capabilities
 )
