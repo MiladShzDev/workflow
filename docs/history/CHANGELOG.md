@@ -5,7 +5,7 @@
 - This is source-level focused validation only. Real Ollama installation, signed acquisition, activation/recovery provisioning, model availability and live inference smoke remain unverified; Windows is not validated.
 - Full commands and evidence: `docs/history/VALIDATION_LOG.md`.
 
-## 2026-11-26 — First source-specific bundled driver: Ollama (LOCAL VALIDATION PENDING)
+## 2026-11-26 — First source-specific bundled driver: Ollama (FOCUSED LOCAL VALIDATION PASS; OPERATIONAL SMOKE PENDING)
 
 - Replaced Ollama's deferred declaration in app composition with a real source-specific native driver while keeping the existing single managed adapter registry.
 - Added a MYAGENT-owned `ollama serve` process supervisor: fixed argv, filtered environment, loopback-only ephemeral port, bounded API version readiness check, exact active Runtime version binding, request concurrency limit, cancellation propagation and Backend shutdown cleanup.
