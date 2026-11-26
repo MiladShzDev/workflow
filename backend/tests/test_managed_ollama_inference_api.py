@@ -11,7 +11,9 @@ from agent.inference.ollama_runtime_adapter import (
     OllamaManagedRuntimeError,
     OllamaManagedRuntimeInferenceAdapter,
 )
-from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
+from agent.inference.runtime_inference_adapters import (
+    ManagedRuntimeInferenceAdapterRegistry,
+)
 from api.local_client_auth import require_local_desktop_client
 from api.native_inference import _current_ollama_host_platform, router
 
@@ -269,7 +271,10 @@ class ManagedOllamaInferenceApiTests(unittest.TestCase):
                 json={"model_id": "qwen2.5:0.5b", "prompt": "hello"},
             )
         self.assertEqual(response.status_code, 404)
-        self.assertEqual(response.json()["detail"]["code"], "OLLAMA_MODEL_NOT_INSTALLED")
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "OLLAMA_MODEL_NOT_INSTALLED",
+        )
 
 
 if __name__ == "__main__":
