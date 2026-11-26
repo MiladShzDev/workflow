@@ -162,6 +162,8 @@ class WhisperCppManagedRuntimeInferenceAdapter:
             audio_path, code="whisper_cpp_audio_invalid",
             maximum_bytes=self._MAX_AUDIO_BYTES,
         )
+        if model.suffix.lower() != ".bin":
+            raise WhisperCppRuntimeError("whisper_cpp_model_format_unsupported")
         if os.name == "nt" or not os.access(executable_path, os.X_OK):
             raise WhisperCppRuntimeError("whisper_cpp_host_unsupported")
         if audio.suffix.lower() not in self._AUDIO_SUFFIXES:
