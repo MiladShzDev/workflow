@@ -1,3 +1,7 @@
+## 2026-11-26 — Adapter declaration scope clarification
+
+The 29 non-llama.cpp registry entries are declarations only. Catalog formats/tasks are retained as declared metadata, not supported capabilities; supports() returns false and generation resolution excludes them. Concrete native drivers and their per-platform support/tests remain unimplemented. No runtime files are downloaded or installed, and no completion claim is made for 30 executable adapters.
+
 ## 2026-11-26 — Bundled inference adapter declarations committed (LOCAL VALIDATION PENDING)
 
 The existing managed adapter registry now declares all 30 catalog identities: llama.cpp-cli plus 29 non-llama.cpp project adapters. The 29 declarations map official upstream repositories, stable runtime IDs and catalog-declared formats/tasks, and are registered by Backend app composition. Desktop catalog cards map to the same runtime IDs. They remain explicitly non-executable until a source-specific native driver and user-approved installation lifecycle exist; generation resolution fails closed, no host support is inferred, and no runtime files are downloaded or installed. Local validation is pending. This is not completion of the 30 native execution drivers.
