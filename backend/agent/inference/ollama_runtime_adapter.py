@@ -276,11 +276,20 @@ class OllamaManagedRuntimeInferenceAdapter:
         generation_options["num_ctx"] = context_size
 
         base_url = await self.process.ensure_started(executable)
+        from agent.inference.ollama_discovery import (
+            OllamaDiscoveryError,
+            OllamaDiscoveryService,
+        )
         from agent.inference.ollama_inference import (
             OllamaInferenceError,
             OllamaInferenceService,
         )
         try:
+            installed_models = await OllamaDiscoveryService(
+                base_url=base_url,
+            ).list_models()
+            if not any(item.get("model_id") == model_id for item in installed_models):
+                raise OllamaManagedRuntimeError("ollama_model_not_installed")
             return await OllamaInferenceService(
                 base_url=base_url,
                 timeout_seconds=600.0,
@@ -289,7 +298,9 @@ class OllamaManagedRuntimeInferenceAdapter:
                 prompt=prompt,
                 options=generation_options,
             )
-        except OllamaInferenceError as exc:
+        except OllamaManagedRuntimeError:
+            raise
+        except (OllamaDiscoveryError, OllamaInferenceError) as exc:
             raise OllamaManagedRuntimeError(str(exc)) from exc
 
     async def close(self) -> None:
