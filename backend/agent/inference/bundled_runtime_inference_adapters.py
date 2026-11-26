@@ -1,8 +1,8 @@
-"""App-owned declarations for the 29 non-llama.cpp bundled inference projects.
+"""App-owned metadata declarations for 29 non-llama.cpp bundled projects.
 
-These adapters deliberately describe format/task support without pretending that
-an executable driver or an installed runtime exists. Installation and native
-execution are separate follow-up lifecycle work.
+These entries preserve catalog format/task metadata without claiming support or
+providing an executable driver. Native execution and installation are separate
+follow-up lifecycle work.
 """
 from __future__ import annotations
 
