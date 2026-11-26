@@ -2,6 +2,7 @@
 
 The Bundled inference engines widget tests no longer use `pumpAndSettle()` while the section displays its indeterminate loading indicator. A bounded test helper waits for the fixed catalog GridView to appear before assertions. This is test-only; production UI behavior is unchanged. Developer-reported pre-fix results were 1 passed / 3 timed out; post-fix local Flutter validation is pending. Source commit: `90d9519541d3f05634d6a7bf8ebbd121bfe42941`. See `docs/history/VALIDATION_LOG.md`.
 
+
 ## 2026-11-26 — Fixed 30-engine Bundled inference catalog (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Desktop's Bundled inference engines section now renders all 30 official upstream Runtime identities from an app-owned static asset. Installed state is based on exact managed Registry runtime IDs; only `llama.cpp-cli` is currently mapped to the llama.cpp card. Other engines remain Not installed. An Install button is shown but disabled for each unsupported engine until a source-specific adapter is connected to the existing consent, Installer, Registry and activation lifecycle. The llama.cpp acquisition endpoint remains download-only and is not treated as installation.
