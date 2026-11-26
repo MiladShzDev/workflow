@@ -13,7 +13,7 @@ import signal
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceHealth,
@@ -47,7 +47,7 @@ class WhisperCppManagedRuntimeInferenceAdapter:
     _MAX_AUDIO_BYTES = 100 * 1024 * 1024
     _MAX_MODEL_BYTES = 10 * 1024 * 1024 * 1024
     _MAX_RESULT_BYTES = 10 * 1024 * 1024
-    _AUDIO_SUFFIXES = {".wav", ".mp3", ".flac", ".ogg"}
+    _AUDIO_SUFFIXES: ClassVar[frozenset[str]] = frozenset({".wav", ".mp3", ".flac", ".ogg"})
 
     def supports(self, *, model_format: str, task: str) -> bool:
         return (
