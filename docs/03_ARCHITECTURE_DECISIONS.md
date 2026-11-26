@@ -1,4 +1,4 @@
-## ADR-122 — Typed provenance boundary for direct upstream Runtime downloads (2026-11-26; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-122 — Typed provenance boundary for direct upstream Runtime downloads (2026-11-26; SOURCE COMMITTED; UNIT TESTS PASS; RUFF RECHECK PENDING)
 
 **Context:** ADR-120 introduced direct acquisition for exact allowlisted upstream release assets. The download result included repository, release tag, asset, target and digest fields as an untyped dictionary. The existing managed Registry and consent/installer path remain bound to signed Manifest v2 identity; a local SHA-256 or GitHub release digest is not a MYAGENT signature.
 
