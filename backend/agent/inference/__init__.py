@@ -50,6 +50,11 @@ from agent.inference.runtime_consent_workflow import (
     RuntimeConsentReview,
     RuntimeConsentWorkflowError,
 )
+from agent.inference.bundled_runtime_inference_adapters import (
+    BundledRuntimeInferenceAdapter,
+    RuntimeInferenceAdapterUnavailableError,
+    build_bundled_runtime_inference_adapters,
+)
 from agent.inference.runtime_inference_adapters import (
     ManagedRuntimeInferenceAdapterRegistry,
     RuntimeInferenceHostTarget,
@@ -93,6 +98,7 @@ from agent.inference.runtime_registry import (
 from agent.inference.system_profiler import SystemProfiler
 
 __all__ = [
+    "BundledRuntimeInferenceAdapter",
     "CapabilityRequirement",
     "CompatibilityStatus",
     "DurableManifestReplayStore",
@@ -137,6 +143,7 @@ __all__ = [
     "RuntimeConsentIdentity",
     "RuntimeConsentReview",
     "RuntimeConsentWorkflowError",
+    "RuntimeInferenceAdapterUnavailableError",
     "RuntimeInferenceHostTarget",
     "RuntimeManifestError",
     "RuntimeManifestReplayStoreError",
@@ -161,5 +168,6 @@ __all__ = [
     "TrustedRuntimeProbePolicyResolver",
     "UnsupportedModelState",
     "VerifiedRuntimeManifest",
+    "build_bundled_runtime_inference_adapters",
     "runtime_probe_record_identity",
 ]
