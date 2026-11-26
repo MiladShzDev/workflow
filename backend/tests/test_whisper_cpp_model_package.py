@@ -32,7 +32,7 @@ class WhisperCppModelPackageTests(unittest.TestCase):
                     model_store_root=temporary,
                     consent_granted=True,
                     package_type="whisper_cpp",
-                    model_metadata={"pipeline_tag": "automatic-speech-recognition"},
+                    model_metadata={"pipeline_tag": "automatic_speech_recognition"},
                 ))
 
     def test_downloader_rejects_non_whisper_artifact_names(self):
@@ -52,7 +52,7 @@ class WhisperCppModelPackageTests(unittest.TestCase):
                     model_store_root=temporary,
                     consent_granted=True,
                     package_type="whisper_cpp",
-                    model_metadata={"pipeline_tag": "automatic-speech-recognition"},
+                    model_metadata={"pipeline_tag": "automatic_speech_recognition"},
                 ))
 
     def test_inventory_exposes_only_completed_source_pinned_model_packages(self):
@@ -68,7 +68,7 @@ class WhisperCppModelPackageTests(unittest.TestCase):
                 "revision": "b" * 40,
                 "package_type": "whisper_cpp",
                 "status": "downloaded_and_digest_verified",
-                "model_metadata": {"pipeline_tag": "automatic-speech-recognition"},
+                "model_metadata": {"pipeline_tag": "automatic_speech_recognition"},
                 "files": [{
                     "filename": "ggml-base.bin",
                     "sha256": digest,
