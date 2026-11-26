@@ -1,8 +1,8 @@
-## 2026-11-26 — Batch 1 shared health/readiness, failure taxonomy and deadline/cancellation contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-26 — Batch 1 shared health/readiness, failure taxonomy and deadline/cancellation contract (SOURCE COMMITTED; FOCUSED MACOS VALIDATION PASS)
 
 The existing managed registry now has bounded adapter-owned health probes, explicit runtime-versus-model readiness, stable resolution/failure categories, and a shared 1–1800 second deadline helper. Generic managed inference accepts optional `timeout_seconds` (default 600; range 1–1800); managed Ollama accepts 1–600 seconds (default 600), matching its inference client limit. Deadline expiry maps to HTTP 504 / `DEADLINE_EXCEEDED`. Cancellation remains cancellation and is propagated to driver cleanup. llama.cpp now has a bounded `--version` health probe; Ollama health inspection probes only its existing owned loopback service and never starts it. An adapter without a health probe reports unknown/unready. A healthy runtime still reports model readiness as unknown until a model-specific probe is executed.
 
-This closes the source implementation slice for the shared contract only. It does not claim local validation, model-specific readiness, new host support, or completion of Batch 1 as a whole. Developer-local tests, Ruff, compileall and root `git diff --check` remain pending.
+This closes the shared contract implementation and its focused source-level validation on macOS: 129 unittest tests, targeted Ruff, compileall and root `git diff --check` passed against source HEAD `3f7c750abc6e719366514b009576a357a9e7fd4b`. It does not claim model-specific readiness, real installed-runtime smoke, Windows execution, new host support, or completion of the 30-driver roadmap. Full command evidence is in `docs/history/VALIDATION_LOG.md`.
 
 ---
 
@@ -55,7 +55,7 @@ Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110
 
 **Target:** Windows + macOS; native local inference execution.
 **Architecture:** ADR-121 and `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
-**Current status:** The registry contains 30 identities: llama.cpp-cli and Ollama have source-specific drivers; the remaining 28 project entries are fail-closed declarations. The registry/declaration slices have developer-local macOS source-level validation (10 and 16 focused tests respectively). The Ollama driver, managed API route, exact host/version gates, process ownership and tests are source-committed; its local validation and real installed-runtime smoke remain pending. Batch 1's cross-runtime lifecycle/error contract and the remaining 28 drivers are still open.
+**Current status:** The registry contains 30 identities: llama.cpp-cli and Ollama have source-specific drivers; the remaining 28 project entries are fail-closed declarations. The registry/declaration slices have developer-local macOS source-level validation (10 and 16 focused tests respectively). Batch 1's shared lifecycle/error contract has also passed focused macOS validation (129 tests, targeted Ruff, compileall and root diff-check). Real Ollama installation/inference smoke, Windows execution, and the remaining 28 drivers are still open.
 
 ## Baseline
 
@@ -87,6 +87,6 @@ Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110
 
 ## Current gate
 
-Batch 1 remains in progress. Its first host-target registry slice is source-committed and locally validated on macOS. This does not establish Windows validation or complete the remaining lifecycle contract work. The next slice is health/readiness, stable failure taxonomy and cancellation/deadline semantics. GitHub Actions is not acceptance evidence.
+Batch 1's source implementation and focused macOS source-level validation are complete. This does not establish Windows validation or a real installed-runtime smoke test. Next on the approved roadmap: Batch 2 source-specific targets (Ollama follow-through, whisper.cpp, OpenVINO and MLX-LM) under their official runtime constraints. GitHub Actions is not acceptance evidence.
 
 **No completion claim:** this roadmap does not mark any of the 29 currently unregistered projects as implemented, installed, active or ready.
