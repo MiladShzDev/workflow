@@ -1,3 +1,12 @@
+## 2026-11-26 — Whisper model acquisition handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Desktop-specific acquisition gap is now implemented at source level: official repository/task-gated catalog detail, verified root-level GGML artifact listing, explicit single-artifact selection, dedicated `whisper_cpp` task submission and post-completion refresh of the Managed Whisper inventory. The implementation reuses the existing pinned Hugging Face review and package downloader. It does not claim successful local validation or real ASR operation; developer-local Backend/Dart validation and a real audio transcription smoke remain required.
+
+Source HEAD: `85784f79a657e606aa63d0edaac6888e40b843e8`. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
+
 ## 2026-11-26 — whisper.cpp Desktop ASR interaction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing Backend ASR route and Desktop service methods are now connected to a screen-level workflow. The Native Inference screen refreshes the verified Whisper model inventory, allows explicit model and local audio selection, gates dispatch on the exact active `whisper.cpp` Runtime, and renders transcript/error feedback. The panel only uses already-managed verified models; the Desktop-specific Whisper model-acquisition selection/handoff remains pending. No alternate downloader, model store, Runtime installer or activation path was introduced.
