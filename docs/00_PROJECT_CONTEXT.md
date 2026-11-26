@@ -14,7 +14,7 @@ Runtime acquisition, model download, installation, activation/recovery provision
 
 ## 2026-11-26 — Deferred adapter declarations remain non-executable
 
-The 29 non-llama.cpp registry entries expose only declared format/task metadata; supported format/task sets remain empty, supports() returns false, and generation resolution excludes them. They are registered identity/declaration records, not completed native execution drivers. No host support, installation or runtime readiness is claimed. Local validation remains pending.
+The remaining 28 non-llama.cpp registry entries expose only declared format/task metadata; supported format/task sets remain empty, supports() returns false, and generation resolution excludes them. Ollama is the first non-llama.cpp source-specific driver, with text-generation support and exact per-host targets; its local validation and real runtime smoke are pending. No runtime is claimed installed, active or ready.
 
 ## 2026-11-26 — 29 bundled project adapter declarations committed (LOCAL VALIDATION PENDING)
 
