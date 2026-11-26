@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,7 +27,7 @@ class _Process:
 
 class WhisperCppManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
+        if os.name == "nt":\n            self.skipTest("whisper.cpp build target is not declared for Windows")\n        self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.executable = self.root / "whisper-cli"
         self.model = self.root / "ggml-base.bin"
@@ -65,9 +66,9 @@ class WhisperCppManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTest
 
         async def spawn(*args, **kwargs):
             argv.extend(args)
-            self.assertIsNone(kwargs["stdin"])
-            self.assertIsNone(kwargs["stdout"])
-            self.assertIsNone(kwargs["stderr"])
+            self.assertEqual(kwargs["stdin"], subprocess.DEVNULL)
+            self.assertEqual(kwargs["stdout"], subprocess.DEVNULL)
+            self.assertEqual(kwargs["stderr"], subprocess.DEVNULL)
             self.assertTrue(kwargs["start_new_session"])
             return _Process(wait_callback=write_result)
 
