@@ -228,7 +228,11 @@ class OfficialGitHubRuntimeAcquirer:
             or asset.release_url != f"https://github.com/{asset.repository}/releases/tag/{asset.tag_name}"
             or (asset.publisher_sha256 is not None and (not isinstance(asset.publisher_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", asset.publisher_sha256)))
             or not isinstance(asset.name, str) or not asset.name.lower().endswith((".zip", ".tar.gz"))
-            or not _matches_release_asset(asset.repository, (asset.target_os, asset.target_architecture), asset.name)
+            or not _matches_release_asset(
+                asset.repository,
+                (asset.target_os, asset.target_architecture),
+                asset.name,
+            )
         ):
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_asset_url_rejected")
 

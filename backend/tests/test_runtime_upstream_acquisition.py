@@ -90,12 +90,37 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
             "draft": False,
             "prerelease": False,
             "assets": [
-                {"name": "install.ps1", "browser_download_url": base_url + "install.ps1", "size": 20},
-                {"name": "OllamaSetup.exe", "browser_download_url": base_url + "OllamaSetup.exe", "size": 20},
-                {"name": "ollama-windows-amd64-mlx.zip", "browser_download_url": base_url + "ollama-windows-amd64-mlx.zip", "size": 20},
-                {"name": "ollama-windows-amd64-rocm.zip", "browser_download_url": base_url + "ollama-windows-amd64-rocm.zip", "size": 20},
-                {"name": "ollama-windows-arm64.zip", "browser_download_url": base_url + "ollama-windows-arm64.zip", "size": 20},
-                {"name": asset_name, "browser_download_url": asset_url, "size": len(payload), "digest": "sha256:" + digest},
+                {
+                    "name": "install.ps1",
+                    "browser_download_url": base_url + "install.ps1",
+                    "size": 20,
+                },
+                {
+                    "name": "OllamaSetup.exe",
+                    "browser_download_url": base_url + "OllamaSetup.exe",
+                    "size": 20,
+                },
+                {
+                    "name": "ollama-windows-amd64-mlx.zip",
+                    "browser_download_url": base_url + "ollama-windows-amd64-mlx.zip",
+                    "size": 20,
+                },
+                {
+                    "name": "ollama-windows-amd64-rocm.zip",
+                    "browser_download_url": base_url + "ollama-windows-amd64-rocm.zip",
+                    "size": 20,
+                },
+                {
+                    "name": "ollama-windows-arm64.zip",
+                    "browser_download_url": base_url + "ollama-windows-arm64.zip",
+                    "size": 20,
+                },
+                {
+                    "name": asset_name,
+                    "browser_download_url": asset_url,
+                    "size": len(payload),
+                    "digest": "sha256:" + digest,
+                },
             ],
         }
 
