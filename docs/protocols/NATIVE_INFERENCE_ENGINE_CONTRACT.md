@@ -1,4 +1,4 @@
-## 2026-11-26 — Batch 1 shared adapter lifecycle contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-26 — Batch 1 shared adapter lifecycle contract (SOURCE COMMITTED; FOCUSED MACOS VALIDATION PASS)
 
 The existing `ManagedRuntimeInferenceAdapterRegistry` now exposes a shared runtime health/readiness contract and stable resolution failure categories without changing the existing `supports()`, `generate()` or `resolve()` call signatures.
 
@@ -11,11 +11,11 @@ The existing `ManagedRuntimeInferenceAdapterRegistry` now exposes a shared runti
 
 This is a runtime-level health/readiness contract, not model-specific readiness or new host compatibility. Deferred declarations without health probes report health unknown and remain non-executable. Existing llama.cpp generation and the legacy registry resolution contract are preserved.
 
-Local unittest, Ruff, compileall and root diff-check are pending developer execution; no PASS is inferred from this source commit.
+Developer-local macOS source-level validation passed against source HEAD `3f7c750abc6e719366514b009576a357a9e7fd4b`: 129 focused unittest tests, targeted Ruff, compileall and root `git diff --check`. Real installed-runtime smoke, model-specific readiness and Windows execution remain separate gates; see `docs/history/VALIDATION_LOG.md`.
 
 ---
 
-## 2026-11-26 — Batch 2 first target: managed native Ollama driver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-26 — Batch 2 first target: managed native Ollama driver (SOURCE COMMITTED; FOCUSED MACOS SOURCE VALIDATION PASS; OPERATIONAL SMOKE PENDING)
 
 The existing managed adapter registry now composes a source-specific `ollama` driver alongside `llama.cpp-cli`. The driver starts only the exact executable returned by the trusted active Runtime controller using fixed argv (`ollama serve`), a filtered environment, a dynamically selected loopback port and a bounded `/api/version` readiness probe. It owns the process group through Backend shutdown, bounds concurrent generation to two requests, and uses the existing local request cancellation path.
 
@@ -23,7 +23,7 @@ The new authenticated `POST /api/v1/native-inference/ollama/generate-managed` ro
 
 Host gates follow official upstream documentation: macOS 14+ arm64 (CPU or Metal) and x86_64 (CPU), plus Windows 10 22H2+ x86_64 (CPU). Metal is declared only for macOS arm64; CUDA, Vulkan and other GPU backends are not declared. Official references: https://github.com/ollama/ollama/blob/main/docs/macos.mdx and https://github.com/ollama/ollama/blob/main/docs/windows.mdx.
 
-Runtime acquisition, model download, installation, activation/recovery provisioning and real inference smoke remain separate gates. This source batch does not download or install any executable, package, model or dependency. Developer-local tests, Ruff, compileall and diff-check are pending; no PASS is inferred from source commits.
+Runtime acquisition, model download, installation, activation/recovery provisioning and real inference smoke remain separate gates. This source batch does not download or install any executable, package, model or dependency. Developer-local macOS source-level validation passed: the Ollama-specific suite recorded 156 tests PASS, and the Batch 1 regression suite re-exercised the Ollama adapter/API within 129 tests PASS. Real installed-runtime smoke and Windows execution remain pending.
 
 ---
 
@@ -39,7 +39,7 @@ The app composition now registers all 30 catalog identities in the existing adap
 
 A project declaration is not an executable driver. Its descriptor reports execution_state=requires_installation_and_driver; resolve() excludes it from generation until a source-specific native driver is implemented and the runtime is installed. Calling its generate() fails closed with RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER. Empty format/task lists remain unsupported. No additional host targets are declared, and no Windows/macOS compatibility is inferred. No download or installation occurs in this phase.
 
-This separates: catalog-listed, adapter-declared, driver-implemented, host-compatible, installable, installed, active, health-verified, generation-verified and ready. The 28 deferred declarations do not yet satisfy the native execution acceptance gate; the Ollama driver is source-implemented but remains local-validation and real-runtime-smoke pending. Local tests and static checks remain pending.
+This separates: catalog-listed, adapter-declared, driver-implemented, host-compatible, installable, installed, active, health-verified, generation-verified and ready. The 28 deferred declarations do not yet satisfy the native execution acceptance gate; the Ollama driver is source-implemented and focused macOS source validation has passed, but real-runtime smoke remains pending.
 
 ---
 
