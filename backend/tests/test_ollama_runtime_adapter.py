@@ -191,6 +191,17 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
             )
         self.adapter.process.ensure_started.assert_not_awaited()
 
+    async def test_rejects_cloud_model_in_native_local_driver(self):
+        with self.assertRaisesRegex(
+            OllamaManagedRuntimeError, "ollama_cloud_model_not_supported"
+        ):
+            await self.adapter.generate_model(
+                executable=self.executable,
+                model_id="gemma4:cloud",
+                prompt="hello",
+            )
+        self.adapter.process.ensure_started.assert_not_awaited()
+
     async def test_path_based_generic_contract_fails_closed(self):
         with self.assertRaisesRegex(
             OllamaManagedRuntimeError, "ollama_model_identifier_required"
