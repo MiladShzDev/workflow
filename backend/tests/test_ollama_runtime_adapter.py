@@ -81,6 +81,27 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(ready.await_count, 1)
         self.assertEqual(manager.process_id, process.pid)
 
+    async def test_startup_cancellation_reaps_owned_process(self):
+        process = _FakeProcess()
+        manager = OllamaManagedRuntimeProcess()
+        with (
+            patch(
+                "agent.inference.ollama_runtime_adapter.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ),
+            patch.object(
+                manager, "_wait_until_ready", new=AsyncMock(side_effect=asyncio.CancelledError)
+            ),
+            patch(
+                "agent.inference.ollama_runtime_adapter.os.killpg",
+                side_effect=ProcessLookupError,
+            ),
+        ):
+            with self.assertRaises(asyncio.CancelledError):
+                await manager.ensure_started(self.executable)
+        self.assertEqual(process.terminate_calls, 1)
+        self.assertIsNone(manager.process_id)
+
     async def test_health_probe_rejects_wrong_runtime_version(self):
         process = _FakeProcess()
         client = AsyncMock()
@@ -266,6 +287,31 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
                     model_id="qwen2.5:0.5b",
                     prompt="hello",
                 )
+
+    async def test_request_cancellation_releases_bounded_generation_slot(self):
+        from agent.inference.ollama_discovery import OllamaDiscoveryService
+        from agent.inference.ollama_inference import OllamaInferenceService
+
+        with (
+            patch.object(
+                OllamaDiscoveryService,
+                "list_models",
+                new=AsyncMock(return_value=[{"model_id": "qwen2.5:0.5b"}]),
+            ),
+            patch.object(
+                OllamaInferenceService,
+                "generate",
+                new=AsyncMock(side_effect=asyncio.CancelledError),
+            ),
+        ):
+            with self.assertRaises(asyncio.CancelledError):
+                await self.adapter.generate_model(
+                    executable=self.executable,
+                    model_id="qwen2.5:0.5b",
+                    prompt="hello",
+                )
+        await asyncio.wait_for(self.adapter._generation_semaphore.acquire(), timeout=0.1)
+        self.adapter._generation_semaphore.release()
 
     async def test_missing_model_fails_without_generation_or_pull(self):
         from agent.inference.ollama_discovery import OllamaDiscoveryService
