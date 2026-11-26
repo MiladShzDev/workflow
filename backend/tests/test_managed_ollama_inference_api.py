@@ -28,6 +28,51 @@ class _Controller:
         yield self._active
 
 
+class OllamaHostGateTests(unittest.TestCase):
+    def test_macos_sonoma_arm64_and_intel_are_supported(self):
+        with (
+            patch("api.native_inference.platform.system", return_value="Darwin"),
+            patch("api.native_inference.platform.machine", return_value="arm64"),
+            patch("api.native_inference.platform.mac_ver", return_value=("14.0.0", ("", "", ""), "")),
+        ):
+            self.assertEqual(
+                __import__("api.native_inference", fromlist=["_current_ollama_host_platform"])
+                ._current_ollama_host_platform(),
+                ("darwin", "arm64"),
+            )
+        with (
+            patch("api.native_inference.platform.system", return_value="Darwin"),
+            patch("api.native_inference.platform.machine", return_value="x86_64"),
+            patch("api.native_inference.platform.mac_ver", return_value=("14.4.0", ("", "", ""), "")),
+        ):
+            self.assertEqual(
+                __import__("api.native_inference", fromlist=["_current_ollama_host_platform"])
+                ._current_ollama_host_platform(),
+                ("darwin", "x86_64"),
+            )
+
+    def test_old_macos_and_windows_server_are_rejected(self):
+        with (
+            patch("api.native_inference.platform.system", return_value="Darwin"),
+            patch("api.native_inference.platform.machine", return_value="arm64"),
+            patch("api.native_inference.platform.mac_ver", return_value=("13.6.0", ("", "", ""), "")),
+        ):
+            self.assertIsNone(
+                __import__("api.native_inference", fromlist=["_current_ollama_host_platform"])
+                ._current_ollama_host_platform()
+            )
+        with (
+            patch("api.native_inference.platform.system", return_value="Windows"),
+            patch("api.native_inference.platform.machine", return_value="AMD64"),
+            patch("api.native_inference.sys.getwindowsversion", return_value=SimpleNamespace(build=19045)),
+            patch("api.native_inference.platform.win32_edition", return_value="ServerStandard"),
+        ):
+            self.assertIsNone(
+                __import__("api.native_inference", fromlist=["_current_ollama_host_platform"])
+                ._current_ollama_host_platform()
+            )
+
+
 class ManagedOllamaInferenceApiTests(unittest.TestCase):
     def setUp(self):
         self.app = FastAPI()
