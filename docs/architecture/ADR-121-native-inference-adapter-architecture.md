@@ -1,3 +1,17 @@
+## Implementation refinement — first source-specific driver: Ollama (2026-11-26)
+
+## 2026-11-26 — Batch 2 first target: managed native Ollama driver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing managed adapter registry now composes a source-specific `ollama` driver alongside `llama.cpp-cli`. The driver starts only the exact executable returned by the trusted active Runtime controller using fixed argv (`ollama serve`), a filtered environment, a dynamically selected loopback port and a bounded `/api/version` readiness probe. It owns the process group through Backend shutdown, bounds concurrent generation to two requests, and uses the existing local request cancellation path.
+
+The new authenticated `POST /api/v1/native-inference/ollama/generate-managed` route requires the exact active Runtime ID `ollama`, an execution lease and an exact host-target match. The release composition selects its primary Runtime before startup with trusted `MYAGENT_PRIMARY_RUNTIME_ID=ollama`; the default remains `llama.cpp-cli`. Model identity is an Ollama model tag, not a filesystem path. The driver checks the local `/api/tags` inventory before generation, rejects cloud tags, and never invokes model pull. Only text generation is supported in this slice; vision and embeddings remain deferred.
+
+Host gates follow official upstream documentation: macOS 14+ on Apple Silicon or Intel (CPU backend declared here), and Windows 10 22H2+ x86_64 (CPU backend declared here). No GPU backend is claimed. Official references: https://github.com/ollama/ollama/blob/main/docs/macos.mdx and https://github.com/ollama/ollama/blob/main/docs/windows.mdx.
+
+Runtime acquisition, model download, installation, activation/recovery provisioning and real inference smoke remain separate gates. This source batch does not download or install any executable, package, model or dependency. Developer-local tests, Ruff, compileall and diff-check are pending; no PASS is inferred from source commits.
+
+---
+
 ## Clarification — catalog metadata remains non-authoritative (2026-11-26)
 
 The 29 registry entries retain the catalog's current format/task values only as declared metadata. They do not expose these values as supported formats/tasks, supports() returns false, and generation resolution excludes them. This preserves the ADR boundary: only a concrete, trusted driver implementation with its own tests may assert model/task support or host compatibility.
