@@ -1,10 +1,10 @@
 ## 2026-11-26 — Ollama driver implementation status
 
-The first source-specific driver is now source-committed: app-owned `ollama serve` process lifecycle, local readiness probe, bounded text generation, local installed-model verification and authenticated managed inference route. Supported host profiles are macOS 14+ arm64 (CPU/Metal) or x86_64 (CPU), and Windows 10 22H2+ x86_64 (CPU). The release-composed activation controller must be configured with `MYAGENT_PRIMARY_RUNTIME_ID=ollama`; the app default remains llama.cpp-cli. Vision, embeddings, upstream release acquisition, installer/dependency closure, and real host inference smoke are not complete. Local validation is pending.
+The first source-specific driver is now source-committed: app-owned `ollama serve` process lifecycle, local readiness probe, bounded text generation, local installed-model verification and authenticated managed inference route. Supported host profiles are macOS 14+ arm64 (CPU/Metal) or x86_64 (CPU), and Windows 10 22H2+ x86_64 (CPU). The release-composed activation controller must be configured with `MYAGENT_PRIMARY_RUNTIME_ID=ollama`; the app default remains llama.cpp-cli. Vision, embeddings, upstream release acquisition, installer/dependency closure, and real host inference smoke are not complete. Focused macOS source-level validation has passed (Ollama-specific 156-test suite and Batch 1 regression suite); real runtime smoke and Windows execution remain pending.
 
 # Official Runtime Adapter Roadmap
 
-**Status:** Target scope and direct-upstream acquisition policy approved. Ollama's native text-generation driver and managed dispatch route are source-committed; local validation, trusted upstream candidate admission, managed installation, model-specific smoke and the remaining first-four drivers are pending.
+**Status:** Target scope and direct-upstream acquisition policy approved. Ollama's native text-generation driver and managed dispatch route are source-committed with focused macOS source-level validation PASS; trusted upstream candidate admission, managed installation, model-specific smoke and the remaining first-four drivers are pending.
 
 ## 1. Approved targets
 
