@@ -1,3 +1,28 @@
+## 2026-11-26 — Direct-upstream provenance value object (VALIDATION PENDING)
+
+**Source commits on main:**
+- `db76d9ea26f259038c53b0c30225bc5fbf766d5a` — typed upstream provenance model.
+- `9bf77e584bd0db0bbc4cb4b0eeaa8bedde8feb2d` — focused provenance regressions.
+- `c0b7b5a9298a75e093e99e0741c1a91167feb894` — validation hardening.
+
+**Scope:** strict binding of completed download results to the resolved official repository/release/asset/target and digest metadata; deterministic fingerprint; explicit publisher-digest-present/absent states; always non-installable provenance.
+
+**Developer-local commands (run from backend/):**
+```bash
+python -m unittest tests.test_runtime_upstream_candidate -v
+ruff check agent/inference/runtime_upstream_candidate.py tests/test_runtime_upstream_candidate.py
+python -m compileall -q agent/inference/runtime_upstream_candidate.py tests/test_runtime_upstream_candidate.py
+```
+
+**Repository-root command:**
+```bash
+git diff --check 36a9056500369f948f2a7866c32fe9d329cf8ce8..HEAD
+```
+
+**Result:** NOT RUN in this source-editing session. No PASS is claimed. GitHub Actions is not acceptance evidence under project rules. This batch does not validate archive extraction, Registry publication, consent, installation, activation, probes or inference.
+
+---
+
 ## 2026-11-26 — Ollama official release acquisition source slice (VALIDATION PENDING)
 
 **Source commits on main:**
