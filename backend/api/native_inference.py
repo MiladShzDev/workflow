@@ -2512,9 +2512,18 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
                 },
             ) from exc
         except Exception as exc:
+            failure_category = classify_runtime_inference_failure(exc).value
+            status_code = (
+                504 if failure_category == "DEADLINE_EXCEEDED"
+                else 429 if failure_category == "RESOURCE_EXHAUSTED"
+                else 503
+            )
             raise HTTPException(
-                status_code=503,
-                detail={"code": "MANAGED_OLLAMA_INFERENCE_FAILED"},
+                status_code=status_code,
+                detail={
+                    "code": "MANAGED_OLLAMA_INFERENCE_FAILED",
+                    "failure_category": failure_category,
+                },
             ) from exc
         if not isinstance(result, dict):
             raise HTTPException(

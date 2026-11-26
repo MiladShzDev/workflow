@@ -63,8 +63,10 @@ class RuntimeInferenceFailureCode(str, Enum):
     HEALTH_CHECK_UNSUPPORTED = "HEALTH_CHECK_UNSUPPORTED"
     HEALTH_CHECK_FAILED = "HEALTH_CHECK_FAILED"
 
+
 class RuntimeInferenceError(RuntimeError):
     """A stable native-inference failure with an optional retry hint."""
+
     def __init__(
         self, code: RuntimeInferenceFailureCode, *, retryable: bool = False
     ) -> None:
@@ -76,6 +78,7 @@ class RuntimeInferenceError(RuntimeError):
 @dataclass(frozen=True, slots=True)
 class RuntimeInferenceHealth:
     """Runtime process/executable health, not model-specific readiness."""
+
     runtime_id: str
     healthy: bool | None
     ready: bool
@@ -85,6 +88,7 @@ class RuntimeInferenceHealth:
 @dataclass(frozen=True, slots=True)
 class RuntimeInferenceReadiness:
     """Keep runtime readiness separate from model-specific readiness."""
+
     runtime_id: str
     runtime_ready: bool
     model_ready: bool | None
@@ -136,6 +140,7 @@ def classify_runtime_inference_failure(
     ):
         return RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE
     return RuntimeInferenceFailureCode.EXECUTION_FAILED
+
 
 async def run_with_deadline(operation, *, timeout_seconds: float):
     """Bound an operation and preserve caller cancellation for adapter cleanup."""
