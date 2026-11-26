@@ -1,4 +1,4 @@
-"""App-owned metadata declarations for 29 non-llama.cpp bundled projects.
+"""App-owned declarations for deferred projects plus the source-specific Ollama driver.
 
 These entries preserve catalog format/task metadata without claiming support or
 providing an executable driver. Native execution and installation are separate
@@ -86,11 +86,20 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
 )
 
 
-def build_bundled_runtime_inference_adapters() -> tuple[BundledRuntimeInferenceAdapter, ...]:
-    """Return fresh adapter declarations for application composition."""
-    return tuple(BundledRuntimeInferenceAdapter(
-        runtime_id=adapter.runtime_id,
-        source_repository=adapter.source_repository,
-        declared_formats=adapter.declared_formats,
-        declared_tasks=adapter.declared_tasks,
-    ) for adapter in BUNDLED_RUNTIME_ADAPTERS)
+def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
+    """Compose the real Ollama driver and fresh fail-closed declarations for other projects."""
+    from agent.inference.ollama_runtime_adapter import (
+        OllamaManagedRuntimeInferenceAdapter,
+    )
+
+    deferred = tuple(
+        BundledRuntimeInferenceAdapter(
+            runtime_id=adapter.runtime_id,
+            source_repository=adapter.source_repository,
+            declared_formats=adapter.declared_formats,
+            declared_tasks=adapter.declared_tasks,
+        )
+        for adapter in BUNDLED_RUNTIME_ADAPTERS
+        if adapter.runtime_id != "ollama"
+    )
+    return (OllamaManagedRuntimeInferenceAdapter(), *deferred)
