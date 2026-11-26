@@ -116,3 +116,5 @@ The existing Hugging Face model-package downloader now has a narrow whisper_cpp 
 The Desktop service now exposes managed Whisper model inventory and transcription calls, and its existing model-package task method accepts the dedicated package type. This is a Backend/service integration slice, not yet a complete Native Inference screen workflow.
 
 Remaining gates: developer-local focused validation; actual signed Runtime package acquisition/install/activation; real model download and audio transcription smoke on macOS arm64 CPU; packaged Desktop UX; Windows and accelerator targets remain unsupported. Do not treat source implementation as operational acceptance.
+
+The whisper.cpp adapter serializes transcription to one in-flight process per adapter instance, preventing concurrent model loads from exhausting local memory.
