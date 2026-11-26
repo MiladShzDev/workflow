@@ -4438,3 +4438,15 @@ Follow-up source corrections on `main`:
 - `4b3b3f254316a44b6962f7cb1d51d99702a1ddc3` — combine nested test context managers.
 
 **Revalidation required:** rerun the same four local commands against the latest `main` after pulling the follow-up commits. The seven-test PASS, compileall and diff-check evidence above apply to the pre-fix commit `8e5b322`, not the updated HEAD. Ruff has not yet been rerun after the fixes; no post-fix PASS is claimed.
+
+
+## 2026-11-26 — Ollama Windows x64 acquisition focused validation PASS (user-provided)
+
+The developer reran the focused validation on macOS after pulling `341039782d856f0442ad4794851fd9b1b70e6212`.
+
+- `python -m unittest tests.test_runtime_upstream_acquisition -v`: **PASS — 7 tests, 0 failures, 0 errors** (0.015s).
+- `ruff check agent/inference/runtime_upstream_acquisition.py tests/test_runtime_upstream_acquisition.py`: **PASS — All checks passed**.
+- `python -m compileall -q agent/inference/runtime_upstream_acquisition.py tests/test_runtime_upstream_acquisition.py`: completed with no diagnostics.
+- `git diff --check a7c13b325326d566ae562ba497ea7ef8977ffce5..HEAD`: completed with no diagnostics.
+
+**Disposition:** the focused source slice passes developer-local unit, lint, compile and whitespace validation on commit `341039782d856f0442ad4794851fd9b1b70e6212`. This is not Windows-host validation and does not prove archive extraction, managed installation, Registry publication, activation, service health or real inference. Those lifecycle stages remain unimplemented for the Ollama acquisition slice.
