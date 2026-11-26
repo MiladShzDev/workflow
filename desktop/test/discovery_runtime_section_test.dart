@@ -279,7 +279,7 @@ void main() {
 
   testWidgets('renders every verified official Runtime in a grid and excludes unverified sources',
       (tester) async {
-    final official = List.generate(9, (index) => <String, dynamic>{
+    final official = List.generate(30, (index) => <String, dynamic>{
       'runtime_id': 'github:official/runtime-$index',
       'name': 'Official Runtime $index',
       'vendor': 'Official publisher',
@@ -311,7 +311,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('discovery-runtime-official-grid')),
         findsOneWidget);
-    expect(find.text('Official upstream Runtime engines · 9'), findsOneWidget);
+    expect(find.text('Official upstream Runtime engines · 30'), findsOneWidget);
     for (var index = 0; index < official.length; index++) {
       expect(find.text('Official Runtime $index'), findsOneWidget);
     }
