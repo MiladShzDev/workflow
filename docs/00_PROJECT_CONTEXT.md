@@ -18,7 +18,7 @@ The remaining 28 non-llama.cpp registry entries expose only declared format/task
 
 ## 2026-11-26 — 29 bundled project adapter declarations committed (LOCAL VALIDATION PENDING)
 
-The existing managed adapter registry now contains 30 declared identities: executable llama.cpp-cli plus 29 non-llama.cpp project declarations. The declarations expose stable runtime IDs, upstream repository identity and the catalog's declared format/task matrix. Desktop catalog entries map to those IDs. The 29 declarations remain non-executable (requires_installation_and_driver), are not returned by generation resolution, have no claimed Windows/macOS host targets, and fail closed if invoked. No runtime executable, library or dependency was downloaded or installed. Focused developer-local validation remains pending. Concrete native drivers and lifecycle/host validation are not complete.
+The existing managed adapter registry contains all 30 catalog identities: llama.cpp-cli, the executable Ollama text-generation driver, and 28 deferred project declarations. The Ollama driver is registered in the same canonical registry, starts only the trusted active executable, uses a loopback-only process lifecycle, verifies the active Runtime version and preinstalled model identity, and dispatches through the active Runtime execution lease. The 28 remaining declarations are non-executable and fail closed. No runtime executable, library, dependency or model was downloaded or installed in this batch. Ollama local validation and real runtime smoke are pending; the 30-driver goal is not complete.
 
 Source commits: d5e9ba8, 188f458, 707e90e, 24a4d5a, d67dd64, bd45929. See ADR-121, Native Inference Engine Contract, Bundled Adapter Roadmap and Validation Log.
 
