@@ -160,6 +160,40 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
                         "ollama/ollama", os_name=os_name, architecture=architecture
                     )
 
+    async def test_ollama_download_rejects_forged_gpu_variant_asset(self):
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+
+        acquirer = OfficialGitHubRuntimeAcquirer()
+        for asset_name in (
+            "ollama-windows-amd64-rocm.zip",
+            "ollama-windows-amd64-mlx.zip",
+        ):
+            with self.subTest(asset_name=asset_name):
+                asset = OfficialReleaseAsset(
+                    repository="ollama/ollama",
+                    tag_name="v0.40.18",
+                    release_url="https://github.com/ollama/ollama/releases/tag/v0.40.18",
+                    name=asset_name,
+                    download_url=(
+                        "https://github.com/ollama/ollama/releases/download/"
+                        "v0.40.18/" + asset_name
+                    ),
+                    size_bytes=1,
+                    publisher_sha256=None,
+                    target_os="windows",
+                    target_architecture="x86_64",
+                )
+                with tempfile.TemporaryDirectory() as temp:
+                    with self.assertRaisesRegex(
+                        RuntimeUpstreamAcquisitionError,
+                        "asset_url_rejected",
+                    ):
+                        await acquirer.download(
+                            asset,
+                            destination_root=temp,
+                            consent=True,
+                        )
+
     async def test_rejects_official_repository_without_registered_release_adapter(self):
         with self.assertRaisesRegex(
             RuntimeUpstreamAcquisitionError,
