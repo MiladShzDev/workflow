@@ -476,3 +476,5 @@ Whisper models use the existing Hugging Face model-package downloader and manage
 Audio is multipart-uploaded and copied to an app-owned temporary directory. Only WAV, MP3, FLAC and OGG are accepted; the staged audio limit is 100 MiB. Language is auto or a 2/3-letter code, threads are 1–16 and the deadline is 1–1800 seconds. The route removes temporary audio on success, failure or cancellation. Adapter cancellation terminates and reaps its owned process group. ASR output is text plus bounded segments; this route does not create conversation actions, modify Workspace, or send audio to a Provider.
 
 The only declared target remains macOS 15+ arm64 CPU, based on the checked-in source build lock. Windows, Metal/CoreML acceleration, and other targets are not claimed. Source implementation is committed; developer-local tests and real model-backed transcription smoke remain pending.
+
+The adapter enforces a single in-flight transcription per registered instance; waiting requests are cancellation-safe and do not spawn a second model process.
