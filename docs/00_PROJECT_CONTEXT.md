@@ -1,3 +1,9 @@
+## 2026-11-26 — whisper.cpp source-driver validation
+
+Developer-local macOS evidence on `main` through `7724182081005258b47ae250e35e8a5eb6674d95`: 28 focused unit tests and targeted Ruff passed; targeted compileall and root diff-check passed in the preceding run. Source-driver validation is closed. Operational Batch 2 acceptance remains open pending authenticated ASR dispatch, managed model lifecycle, Runtime installation/activation and real transcription smoke. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — whisper.cpp adapter local validation update
 
 Developer-local macOS report: 28 focused tests passed; compileall and root diff-check passed. Ruff reported one `RUF012` issue, corrected on `main` at `79cab3b8585fe791d7e279deae827eae6baf0d77`. Post-fix Ruff and focused test rerun are pending. Authenticated ASR route, model/install lifecycle and real transcription smoke remain open. See `docs/history/VALIDATION_LOG.md`.
