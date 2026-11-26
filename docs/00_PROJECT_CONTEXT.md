@@ -1,3 +1,13 @@
+## 2026-11-26 — Bundled Runtime catalog validation passed
+
+Developer-provided local macOS evidence for source HEAD `380c7b180081291222d4891b03cabfc8c735517d`:
+- `flutter test test/services/runtime_engine_catalog_test.dart test/bundled_inference_engines_section_test.dart`: **PASS**, all 6 tests.
+- `flutter analyze lib/services/runtime_engine_catalog.dart lib/screens/bundled_inference_engines_section.dart test/services/runtime_engine_catalog_test.dart test/bundled_inference_engines_section_test.dart`: **PASS**, no issues found.
+- `git diff --check`: **PASS**, no diagnostics.
+- Dart formatting was not shown in the submitted terminal output; it remains unverified.
+
+This supersedes the pending local-validation status for the Runtime catalog loading/widget-test correction. No claim is made about unrelated analyzer findings in `native_inference_screen.dart` or broader project suites.
+
 ## 2026-11-26 — Bundled Runtime catalog testability correction
 
 The 30-engine catalog parser/asset loader is extracted into `desktop/lib/services/runtime_engine_catalog.dart`. The Bundled engines widget accepts the production loader by default and an injectable loader for deterministic widget tests. The test suite loads the actual packaged asset once and reuses the validated catalog; a focused service test verifies the real asset and malformed-input rejection. This is a testability/layering correction only; Installed state, disabled Install behavior and managed Runtime lifecycle are unchanged. Source commits: `b2a1566418dc642d6c6502469ed2c29186ff9f2f`, `d5054f377c884fd3c7406d404eec963dc8c84fc3`, `4b1427a6639bfe222163857293b0b6140698c4cf`, `f4c2b040e2431d4c90c6e555f0bbd5e7f3409a37`. Local validation pending.
