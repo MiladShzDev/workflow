@@ -4052,3 +4052,14 @@ Opened draft PR [#342](https://github.com/MiladShzDev/workflow/pull/342) from `f
 ### Follow-up fix — escaped newline syntax error in Runtime Discovery (2026-11-25)
 
 Developer-local validation on the merged ADR-120 acquisition slice found a Python SyntaxError at `backend/agent/inference/runtime_discovery.py:283`: three policy dictionary entries had been committed as one source line containing literal `\\n` sequences. Corrected the source to three normal Python dictionary entries on branch `fix/runtime-discovery-escaped-newline`. This fix is source-committed but has not yet been locally revalidated; the developer-reported full unittest run also showed one independent `test_bundled_runtime` failure after the syntax cascade, which must be reevaluated after compileall/import succeeds.
+
+
+## 2026-11-26 — Batch 1 developer-local validation and classifier correction
+
+Developer-reported macOS validation on the Batch 1 source found **128 passing tests and 1 failing test out of 129** in the focused unittest command. The sole failure was `test_adapter_failures_map_to_stable_categories`: the classifier did not recognize the Ollama-specific error identifier `invalid_ollama_response`, and returned `EXECUTION_FAILED` instead of `RESPONSE_INVALID`.
+
+Source correction committed directly to `main`:
+- `41be43800907f87e21b1a1329e649cf0f2dea533` — add the exact Ollama invalid-response identifier to the shared response-invalid classification tokens.
+- The existing focused regression assertion already covers this identifier; no test expectation was weakened or changed.
+
+**Revalidation status: PENDING.** The 128/129 result is evidence for the pre-fix checkout only. Rerun the same focused unittest command, then Ruff, compileall and `git diff --check` against the corrected HEAD. Do not mark Batch 1 validation PASS until those reruns succeed. No real local runtime smoke or Windows validation is implied.
