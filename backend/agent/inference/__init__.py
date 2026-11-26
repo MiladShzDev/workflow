@@ -1,5 +1,10 @@
 """Native inference foundation and explicit runtime package contracts."""
 
+from agent.inference.bundled_runtime_inference_adapters import (
+    BundledRuntimeInferenceAdapter,
+    RuntimeInferenceAdapterUnavailableError,
+    build_bundled_runtime_inference_adapters,
+)
 from agent.inference.gguf_parser import GGUFMetadata, GGUFMetadataParser, GGUFParseError
 from agent.inference.gguf_planning import GGUFPlanningResult, GGUFPlanningService
 from agent.inference.inspector import ModelInspector
@@ -49,11 +54,6 @@ from agent.inference.runtime_consent_workflow import (
     RuntimeConsentIdentity,
     RuntimeConsentReview,
     RuntimeConsentWorkflowError,
-)
-from agent.inference.bundled_runtime_inference_adapters import (
-    BundledRuntimeInferenceAdapter,
-    RuntimeInferenceAdapterUnavailableError,
-    build_bundled_runtime_inference_adapters,
 )
 from agent.inference.runtime_inference_adapters import (
     ManagedRuntimeInferenceAdapterRegistry,
