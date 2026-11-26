@@ -2131,15 +2131,30 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
     if not isinstance(model_format, str) or not model_format:
         model_format = Path(selected["path"]).suffix.lower().lstrip(".")
     adapters = getattr(request.app.state, "managed_runtime_inference_adapters", None)
-    adapter = (
-        adapters.resolve(active_record.runtime_id, model_format=model_format, task=task)
-        if callable(getattr(adapters, "resolve", None))
-        else None
-    )
+    resolution_reason = "ADAPTER_NOT_REGISTERED"
+    adapter = None
+    reason_resolver = getattr(adapters, "resolve_with_reason", None)
+    if callable(reason_resolver):
+        adapter, resolution_reason = reason_resolver(
+            active_record.runtime_id,
+            model_format=model_format,
+            task=task,
+        )
+    else:
+        resolver = getattr(adapters, "resolve", None)
+        if callable(resolver):
+            adapter = resolver(
+                active_record.runtime_id,
+                model_format=model_format,
+                task=task,
+            )
     if adapter is None:
         raise HTTPException(
             status_code=409,
-            detail={"code": "MANAGED_RUNTIME_INFERENCE_ADAPTER_UNAVAILABLE"},
+            detail={
+                "code": "MANAGED_RUNTIME_INFERENCE_ADAPTER_UNAVAILABLE",
+                "failure_category": resolution_reason or "EXECUTION_FAILED",
+            },
         )
 
     request_metadata = _local_cu_metadata({
@@ -2418,28 +2433,46 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
     runtime_target = getattr(active_record, "target", None)
     adapters = getattr(request.app.state, "managed_runtime_inference_adapters", None)
     adapter = None
-    if (
+    resolution_reason = "HOST_TARGET_UNSUPPORTED"
+    host_matches = (
         host is not None
         and runtime_target is not None
         and (host[0], host[1]) == (
             getattr(runtime_target, "os_name", None),
             getattr(runtime_target, "architecture", None),
         )
-        and callable(getattr(adapters, "resolve_for_host", None))
-    ):
-        adapter = adapters.resolve_for_host(
-            "ollama",
-            model_format="ollama",
-            task="text_generation",
-            os_name=runtime_target.os_name,
-            architecture=runtime_target.architecture,
-            abi=runtime_target.abi,
-            backend=runtime_target.backend,
-        )
+    )
+    if host_matches:
+        host_resolver = getattr(adapters, "resolve_for_host_with_reason", None)
+        if callable(host_resolver):
+            adapter, resolution_reason = host_resolver(
+                "ollama",
+                model_format="ollama",
+                task="text_generation",
+                os_name=runtime_target.os_name,
+                architecture=runtime_target.architecture,
+                abi=runtime_target.abi,
+                backend=runtime_target.backend,
+            )
+        else:
+            resolver = getattr(adapters, "resolve_for_host", None)
+            if callable(resolver):
+                adapter = resolver(
+                    "ollama",
+                    model_format="ollama",
+                    task="text_generation",
+                    os_name=runtime_target.os_name,
+                    architecture=runtime_target.architecture,
+                    abi=runtime_target.abi,
+                    backend=runtime_target.backend,
+                )
     if adapter is None or not callable(getattr(adapter, "generate_model", None)):
         raise HTTPException(
             status_code=409,
-            detail={"code": "OLLAMA_ADAPTER_UNAVAILABLE_FOR_HOST"},
+            detail={
+                "code": "OLLAMA_ADAPTER_UNAVAILABLE_FOR_HOST",
+                "failure_category": resolution_reason or "HOST_TARGET_UNSUPPORTED",
+            },
         )
 
     execution_lease = getattr(controller, "execution_lease", None)
