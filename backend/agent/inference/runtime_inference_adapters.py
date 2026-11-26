@@ -8,6 +8,27 @@ from typing import Any, Protocol
 
 
 @dataclass(frozen=True, slots=True)
+class RuntimeInferenceHostTarget:
+    """One exact, verified native host target supported by an adapter."""
+
+    os_name: str
+    architecture: str
+    abi: str
+    backend: str
+
+    def __post_init__(self) -> None:
+        for field_name in ("os_name", "architecture", "abi", "backend"):
+            value = getattr(self, field_name)
+            if (
+                not isinstance(value, str)
+                or value != value.strip()
+                or value != value.lower()
+                or re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", value) is None
+            ):
+                raise ValueError("runtime_inference_host_target_invalid")
+
+
+@dataclass(frozen=True, slots=True)
 class RuntimeInferenceAdapterDescriptor:
     """Declarative execution capabilities contributed by one app-owned adapter."""
 
@@ -15,6 +36,7 @@ class RuntimeInferenceAdapterDescriptor:
     supported_formats: tuple[str, ...]
     supported_tasks: tuple[str, ...]
     capabilities: tuple[str, ...]
+    supported_host_targets: tuple[RuntimeInferenceHostTarget, ...] = ()
 
 
 class ManagedRuntimeInferenceAdapter(Protocol):
@@ -44,6 +66,7 @@ class ManagedRuntimeInferenceAdapterRegistry:
 
     def register(self, adapter: ManagedRuntimeInferenceAdapter) -> None:
         runtime_id = getattr(adapter, "runtime_id", None)
+        host_targets = getattr(adapter, "supported_host_targets", ())
         if (
             not isinstance(runtime_id, str)
             or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,127}", runtime_id)
@@ -55,6 +78,9 @@ class ManagedRuntimeInferenceAdapterRegistry:
                 or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", value)
                 for value in getattr(adapter, "runtime_capabilities", ())
             )
+            or not isinstance(host_targets, tuple)
+            or any(not isinstance(target, RuntimeInferenceHostTarget) for target in host_targets)
+            or len(set(host_targets)) != len(host_targets)
             or runtime_id in self._adapters
         ):
             raise ValueError("managed_runtime_inference_adapter_invalid_or_duplicate")
@@ -87,6 +113,7 @@ class ManagedRuntimeInferenceAdapterRegistry:
                 supported_formats=formats,
                 supported_tasks=tasks,
                 capabilities=adapter.runtime_capabilities,
+                supported_host_targets=getattr(adapter, "supported_host_targets", ()),
             ))
         return tuple(sorted(descriptors, key=lambda item: item.runtime_id))
 
@@ -134,6 +161,32 @@ class ManagedRuntimeInferenceAdapterRegistry:
     ) -> ManagedRuntimeInferenceAdapter | None:
         adapter = self._adapters.get(runtime_id)
         if adapter is None or adapter.supports(model_format=model_format, task=task) is not True:
+            return None
+        return adapter
+
+    def resolve_for_host(
+        self,
+        runtime_id: str,
+        *,
+        model_format: str,
+        task: str,
+        os_name: str,
+        architecture: str,
+        abi: str,
+        backend: str,
+    ) -> ManagedRuntimeInferenceAdapter | None:
+        """Resolve only when model/task and the exact native host tuple are declared."""
+        adapter = self.resolve(runtime_id, model_format=model_format, task=task)
+        if adapter is None:
+            return None
+        target = RuntimeInferenceHostTarget(
+            os_name=os_name,
+            architecture=architecture,
+            abi=abi,
+            backend=backend,
+        )
+        supported_targets = getattr(adapter, "supported_host_targets", ())
+        if not supported_targets or target not in supported_targets:
             return None
         return adapter
 
