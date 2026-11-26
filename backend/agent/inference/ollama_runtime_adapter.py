@@ -247,13 +247,13 @@ class OllamaManagedRuntimeProcess:
                     )
                     if killer_status != 0:
                         raise OSError("ollama_process_tree_cleanup_failed")
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     killer.kill()
                     await killer.wait()
                     raise
             else:
                 os.killpg(process.pid, signal.SIGTERM)
-        except (OSError, asyncio.TimeoutError):
+        except (OSError, TimeoutError):
             try:
                 process.terminate()
             except ProcessLookupError:
@@ -263,7 +263,7 @@ class OllamaManagedRuntimeProcess:
             await asyncio.wait_for(
                 process.wait(), timeout=self.shutdown_timeout_seconds
             )
-        except asyncio.TimeoutError:
+        except TimeoutError:
             try:
                 if os.name != "nt":
                     os.killpg(process.pid, signal.SIGKILL)
@@ -275,7 +275,7 @@ class OllamaManagedRuntimeProcess:
                 await asyncio.wait_for(
                     process.wait(), timeout=self.shutdown_timeout_seconds
                 )
-            except asyncio.TimeoutError as exc:
+            except TimeoutError as exc:
                 raise OllamaManagedRuntimeError("ollama_process_reap_timeout") from exc
 
         if os.name != "nt":
@@ -385,7 +385,7 @@ class OllamaManagedRuntimeInferenceAdapter:
             await asyncio.wait_for(
                 self._generation_semaphore.acquire(), timeout=0.1
             )
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             raise OllamaManagedRuntimeError(
                 "ollama_generation_capacity_exceeded"
             ) from exc
