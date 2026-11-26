@@ -466,3 +466,13 @@ python -m unittest \
 ```
 
 This is user-reported evidence, not an assistant-run test. The provided output does not identify the skipped test or its reason. Treat this as focused unit-test evidence only; it does not establish real GGUF generation, hardware acceleration, runtime acquisition/activation/rollback, or Desktop/Provider integration. Next validation: inspect the skip reason and run the opt-in real-runtime smoke test only when a local executable and approved model are explicitly configured. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## whisper.cpp managed ASR route — 2026-11-26
+
+The source-specific whisper.cpp adapter is reachable only through authenticated POST /api/v1/native-inference/whisper/transcribe-managed. The route resolves the exact active managed Runtime through RuntimeActivationController, requires runtime ID whisper.cpp, resolves the adapter against the active record's exact (OS, architecture, ABI, backend) tuple, and holds the Runtime execution lease for the full transcription. Activation/rollback therefore cannot replace the executable while the request is executing.
+
+Whisper models use the existing Hugging Face model-package downloader and managed model root. The dedicated whisper_cpp package type is restricted to the exact source repository ggerganov/whisper.cpp, a pinned 40-hex revision, one root-level ggml-*.bin artifact and source metadata pipeline tag automatic-speech-recognition. The downloader verifies the reviewed source digest and size before publishing the completion marker. The read-only Whisper inventory exposes only completed downloaded_and_digest_verified packages. Before each dispatch, Backend streams SHA-256 over the selected model and compares it with the completion manifest; the client supplies only the opaque model ID, never a path.
+
+Audio is multipart-uploaded and copied to an app-owned temporary directory. Only WAV, MP3, FLAC and OGG are accepted; the staged audio limit is 100 MiB. Language is auto or a 2/3-letter code, threads are 1–16 and the deadline is 1–1800 seconds. The route removes temporary audio on success, failure or cancellation. Adapter cancellation terminates and reaps its owned process group. ASR output is text plus bounded segments; this route does not create conversation actions, modify Workspace, or send audio to a Provider.
+
+The only declared target remains macOS 15+ arm64 CPU, based on the checked-in source build lock. Windows, Metal/CoreML acceleration, and other targets are not claimed. Source implementation is committed; developer-local tests and real model-backed transcription smoke remain pending.
