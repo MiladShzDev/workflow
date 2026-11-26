@@ -57,8 +57,7 @@ class OllamaManagedRuntimeProcess:
         try:
             resolved = value.resolve(strict=True)
             if (
-                resolved != value
-                or not resolved.is_file()
+                not resolved.is_file()
                 or (
                     os.name == "nt"
                     and resolved.suffix.lower() != ".exe"
