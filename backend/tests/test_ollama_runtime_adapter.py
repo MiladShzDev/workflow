@@ -1,0 +1,207 @@
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+from agent.inference.ollama_runtime_adapter import (
+    OllamaManagedRuntimeError,
+    OllamaManagedRuntimeInferenceAdapter,
+    OllamaManagedRuntimeProcess,
+)
+
+
+class _FakeProcess:
+    def __init__(self):
+        self.pid = 45678
+        self.returncode = None
+        self.terminate_calls = 0
+        self.kill_calls = 0
+
+    async def wait(self):
+        return self.returncode
+
+    def terminate(self):
+        self.terminate_calls += 1
+        self.returncode = 0
+
+    def kill(self):
+        self.kill_calls += 1
+        self.returncode = -9
+
+
+class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.executable = Path(self.temp.name) / ("ollama.exe" if os.name == "nt" else "ollama")
+        self.executable.write_bytes(b"test executable")
+        if os.name != "nt":
+            self.executable.chmod(0o700)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    async def test_starts_exact_executable_on_loopback_and_reuses_owned_process(self):
+        process = _FakeProcess()
+        manager = OllamaManagedRuntimeProcess()
+        with (
+            patch(
+                "agent.inference.ollama_runtime_adapter.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ) as spawn,
+            patch.object(manager, "_wait_until_ready", new=AsyncMock()) as ready,
+        ):
+            base_url = await manager.ensure_started(self.executable)
+            self.assertTrue(base_url.startswith("http://127.0.0.1:"))
+            self.assertEqual(await manager.ensure_started(self.executable), base_url)
+
+        self.assertEqual(spawn.await_count, 1)
+        args = spawn.await_args.args
+        kwargs = spawn.await_args.kwargs
+        self.assertEqual(args, (str(self.executable.resolve()), "serve"))
+        self.assertEqual(kwargs["env"]["OLLAMA_HOST"], base_url.removeprefix("http://") )
+        self.assertIs(kwargs["stdout"], __import__("subprocess").DEVNULL)
+        self.assertIs(kwargs["stderr"], __import__("subprocess").DEVNULL)
+        self.assertTrue(kwargs["env"].get("PATH") is None or isinstance(kwargs["env"]["PATH"], str))
+        self.assertEqual(ready.await_count, 1)
+        self.assertEqual(manager.process_id, process.pid)
+
+    async def test_rejects_symlink_executable(self):
+        link = Path(self.temp.name) / "ollama-link"
+        link.symlink_to(self.executable)
+        manager = OllamaManagedRuntimeProcess()
+        with self.assertRaisesRegex(OllamaManagedRuntimeError, "ollama_executable_identity_invalid"):
+            await manager.ensure_started(link)
+
+    async def test_close_terminates_and_reaps_owned_process_group(self):
+        process = _FakeProcess()
+        manager = OllamaManagedRuntimeProcess()
+        with (
+            patch(
+                "agent.inference.ollama_runtime_adapter.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ),
+            patch.object(manager, "_wait_until_ready", new=AsyncMock()),
+            patch(
+                "agent.inference.ollama_runtime_adapter.os.killpg",
+                side_effect=ProcessLookupError,
+            ),
+        ):
+            await manager.ensure_started(self.executable)
+            await manager.close()
+
+        self.assertEqual(process.terminate_calls, 1)
+        self.assertIsNone(manager.process_id)
+
+
+class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.adapter = OllamaManagedRuntimeInferenceAdapter()
+        self.adapter.process.ensure_started = AsyncMock(
+            return_value="http://127.0.0.1:11435"
+        )
+        self.executable = Path("/trusted/runtime/ollama")
+
+    def test_declares_only_evidenced_text_generation_contract(self):
+        self.assertTrue(self.adapter.supports(model_format="ollama", task="text_generation"))
+        self.assertFalse(self.adapter.supports(model_format="gguf", task="text_generation"))
+        self.assertFalse(self.adapter.supports(model_format="ollama", task="embeddings"))
+        self.assertEqual(self.adapter.source_repository, "ollama/ollama")
+        self.assertEqual(self.adapter.supported_tasks, ("text_generation",))
+        self.assertEqual(
+            {(target.os_name, target.architecture, target.abi, target.backend)
+             for target in self.adapter.supported_host_targets},
+            {
+                ("darwin", "arm64", "macos", "cpu"),
+                ("windows", "x86_64", "msvc", "cpu"),
+            },
+        )
+
+    async def test_generates_only_after_exact_model_is_found_in_local_inventory(self):
+        from agent.inference.ollama_discovery import OllamaDiscoveryService
+        from agent.inference.ollama_inference import OllamaInferenceService
+
+        expected = {
+            "status": "completed",
+            "model_id": "qwen2.5:0.5b",
+            "response": "local answer",
+            "generation_enabled": True,
+        }
+        with (
+            patch.object(
+                OllamaDiscoveryService,
+                "list_models",
+                new=AsyncMock(return_value=[{"model_id": "qwen2.5:0.5b"}]),
+            ) as list_models,
+            patch.object(
+                OllamaInferenceService,
+                "generate",
+                new=AsyncMock(return_value=expected),
+            ) as generate,
+        ):
+            result = await self.adapter.generate_model(
+                executable=self.executable,
+                model_id="qwen2.5:0.5b",
+                prompt="hello",
+                options={"max_tokens": 64, "context_size": 2048},
+            )
+
+        self.assertEqual(result, expected)
+        self.adapter.process.ensure_started.assert_awaited_once_with(self.executable)
+        list_models.assert_awaited_once()
+        generate.assert_awaited_once_with(
+            model="qwen2.5:0.5b",
+            prompt="hello",
+            options={"num_predict": 64, "num_ctx": 2048},
+        )
+
+    async def test_missing_model_fails_without_generation_or_pull(self):
+        from agent.inference.ollama_discovery import OllamaDiscoveryService
+        from agent.inference.ollama_inference import OllamaInferenceService
+
+        with (
+            patch.object(
+                OllamaDiscoveryService,
+                "list_models",
+                new=AsyncMock(return_value=[]),
+            ),
+            patch.object(
+                OllamaInferenceService,
+                "generate",
+                new=AsyncMock(),
+            ) as generate,
+        ):
+            with self.assertRaisesRegex(
+                OllamaManagedRuntimeError, "ollama_model_not_installed"
+            ):
+                await self.adapter.generate_model(
+                    executable=self.executable,
+                    model_id="qwen2.5:0.5b",
+                    prompt="hello",
+                )
+        generate.assert_not_awaited()
+
+    async def test_rejects_invalid_generation_bounds_before_starting_process(self):
+        with self.assertRaisesRegex(OllamaManagedRuntimeError, "ollama_max_tokens_invalid"):
+            await self.adapter.generate_model(
+                executable=self.executable,
+                model_id="qwen2.5:0.5b",
+                prompt="hello",
+                options={"max_tokens": 0},
+            )
+        self.adapter.process.ensure_started.assert_not_awaited()
+
+    async def test_path_based_generic_contract_fails_closed(self):
+        with self.assertRaisesRegex(
+            OllamaManagedRuntimeError, "ollama_model_identifier_required"
+        ):
+            await self.adapter.generate(
+                executable=self.executable,
+                model_path=Path("/models/qwen.gguf"),
+                prompt="hello",
+                options={},
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
