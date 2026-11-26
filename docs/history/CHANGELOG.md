@@ -4,7 +4,7 @@ The Hugging Face model detail contract now identifies the exact official `ggerga
 
 No new downloader, model store, Runtime installer, or implicit model choice was added. The existing pinned revision, Hugging Face metadata review, gated-access check, explicit download action, digest verification and managed completion marker remain in force.
 
-Source commits: `7fbbb60b1ac6d526712588d8af8066c8cfc991f5`, `fcf63cb7445c392f836dff13cc5a5206ca30454e`, `ee18f04a878702cad68799d32db444802fc686c6`, `876332409d62ee4eb1fdf62cfd6a3aff92d82989`, `31a386822de2f1e9ca6930734e173d2feaf5c373`, `8a9935cf01a3e72fc7ca63e054fd86ee60b6840d`, `85784f79a657e606aa63d0edaac6888e40b843e8`, `9850e8862483396ddf7b8a0b84b751d0e17dac2c`, `1cd441846bfde9ee76159f493d9d281d29f9cd1f`, `2c1ce7d2e93a4912981f29b63641ae9053f37a81`, `08b2d72c8ca25ac2dd12c1c5cb8d716ecf780246`.
+Source commits: `7fbbb60b1ac6d526712588d8af8066c8cfc991f5`, `fcf63cb7445c392f836dff13cc5a5206ca30454e`, `ee18f04a878702cad68799d32db444802fc686c6`, `876332409d62ee4eb1fdf62cfd6a3aff92d82989`, `31a386822de2f1e9ca6930734e173d2feaf5c373`, `8a9935cf01a3e72fc7ca63e054fd86ee60b6840d`, `85784f79a657e606aa63d0edaac6888e40b843e8`, `9850e8862483396ddf7b8a0b84b751d0e17dac2c`, `1cd441846bfde9ee76159f493d9d281d29f9cd1f`, `2c1ce7d2e93a4912981f29b63641ae9053f37a81`, `08b2d72c8ca25ac2dd12c1c5cb8d716ecf780246`, `93d42ccc77d5f1a57e532ca792827157e17a3ad8`.
 
 Developer-local Backend/Dart formatting, tests, analyzer and root diff-check are pending. Real model-backed ASR remains a separate operational acceptance gate.
 ## 2026-11-26 — Managed Runtime candidate review UI: focused Desktop validation PASS
