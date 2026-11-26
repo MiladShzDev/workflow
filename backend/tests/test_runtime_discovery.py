@@ -16,7 +16,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(client.aclose)
         service = RuntimeDiscoveryService(client=client)
         result = await service.search()
-        self.assertEqual(len(result.results), 9)
+        self.assertEqual(len(result.results), 30)
         self.assertTrue(all(item["source_verified"] for item in result.results))
         self.assertTrue(next(item for item in result.results if item["repository"] == "ggml-org/llama.cpp")["acquisition_supported"])
         self.assertTrue(all(item["acquisition_supported"] is False for item in result.results if item["repository"] != "ggml-org/llama.cpp"))
@@ -27,6 +27,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         ))
         self.assertNotIn("homebrew_formulae", result.source_status)
         self.assertTrue(all(item["source"] == "github" for item in result.results))
+        self.assertEqual(len({item["repository"] for item in result.results}), 30)
 
     async def test_query_combines_official_projects_and_unverified_github_results(self):
         def handler(request: httpx.Request):
