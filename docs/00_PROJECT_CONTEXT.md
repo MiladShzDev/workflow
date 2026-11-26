@@ -1,3 +1,9 @@
+## 2026-11-26 — whisper.cpp adapter local validation update
+
+Developer-local macOS report: 28 focused tests passed; compileall and root diff-check passed. Ruff reported one `RUF012` issue, corrected on `main` at `79cab3b8585fe791d7e279deae827eae6baf0d77`. Post-fix Ruff and focused test rerun are pending. Authenticated ASR route, model/install lifecycle and real transcription smoke remain open. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — Batch 2 started: whisper.cpp ASR driver source slice
 
 A source-specific whisper.cpp adapter is committed in the existing registry. It implements bounded CLI-backed ASR using the pinned upstream source and declares only macOS 15+ arm64 CPU. Registry dispatch remains fail-closed until authenticated ASR API/audio staging/model inventory/active lease integration is complete. Local validation and real runtime smoke are pending. See `docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md`, `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`, and `docs/history/VALIDATION_LOG.md`.
