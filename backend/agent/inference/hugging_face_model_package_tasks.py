@@ -174,7 +174,7 @@ class HuggingFaceModelPackageTaskManager:
             self._prune()
 
     async def start(self, *, repo_id: str, revision: str, files: list[dict[str, Any]], model_store_root: str, hf_token: str | None = None, package_type: str = "gguf", model_metadata: dict[str, Any] | None = None) -> dict[str, Any]:
-        if package_type not in {"gguf", "mlx_image", "model_package"}:
+        if package_type not in {"gguf", "mlx_image", "model_package", "whisper_cpp"}:
             raise ValueError("unsupported_model_package_type")
         try:
             model_metadata = _validate_model_metadata(model_metadata or {})
