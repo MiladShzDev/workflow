@@ -175,7 +175,7 @@ class OllamaManagedRuntimeProcess:
         self._process = None
         self._executable = None
         self._base_url = None
-        if process is None or process.returncode is not None:
+        if process is None:
             return
 
         try:
@@ -233,6 +233,7 @@ class OllamaManagedRuntimeInferenceAdapter:
 
     def __init__(self, process: OllamaManagedRuntimeProcess | None = None) -> None:
         self.process = process or OllamaManagedRuntimeProcess()
+        self._generation_semaphore = asyncio.Semaphore(2)
 
     def supports(self, *, model_format: str, task: str) -> bool:
         return model_format == "ollama" and task == "text_generation"
@@ -262,7 +263,8 @@ class OllamaManagedRuntimeInferenceAdapter:
             raise OllamaManagedRuntimeError("ollama_model_identifier_invalid") from exc
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 100_000 or "\x00" in prompt:
             raise OllamaManagedRuntimeError("ollama_prompt_invalid")
-        options = options or {}
+        if options is None:
+            options = {}
         if not isinstance(options, dict) or set(options) - {"max_tokens", "context_size"}:
             raise OllamaManagedRuntimeError("ollama_generation_options_invalid")
         generation_options: dict[str, int] = {}
@@ -285,19 +287,20 @@ class OllamaManagedRuntimeInferenceAdapter:
             OllamaInferenceService,
         )
         try:
-            installed_models = await OllamaDiscoveryService(
-                base_url=base_url,
-            ).list_models()
-            if not any(item.get("model_id") == model_id for item in installed_models):
-                raise OllamaManagedRuntimeError("ollama_model_not_installed")
-            return await OllamaInferenceService(
-                base_url=base_url,
-                timeout_seconds=600.0,
-            ).generate(
-                model=model_id,
-                prompt=prompt,
-                options=generation_options,
-            )
+            async with self._generation_semaphore:
+                installed_models = await OllamaDiscoveryService(
+                    base_url=base_url,
+                ).list_models()
+                if not any(item.get("model_id") == model_id for item in installed_models):
+                    raise OllamaManagedRuntimeError("ollama_model_not_installed")
+                return await OllamaInferenceService(
+                    base_url=base_url,
+                    timeout_seconds=600.0,
+                ).generate(
+                    model=model_id,
+                    prompt=prompt,
+                    options=generation_options,
+                )
         except OllamaManagedRuntimeError:
             raise
         except (OllamaDiscoveryError, OllamaInferenceError) as exc:
