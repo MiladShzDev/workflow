@@ -1,3 +1,12 @@
+## 2026-11-26 — Batch 1 started: exact native host-target registry
+
+Source implementation now adds a typed `RuntimeInferenceHostTarget` (OS, architecture, ABI, backend), validates adapter-declared target tuples during trusted registration, includes declared targets in adapter descriptors, and adds `resolve_for_host()` for exact model/task/host matching. Existing `resolve()` behavior and llama.cpp adapter registration remain backward-compatible. The existing llama.cpp adapter intentionally declares no new host tuple, so this slice does not infer Windows/macOS ABI/backend support.
+
+Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110678c6e0cde3492c77264ee20a5636c0d039d`; public exports `647036b3c10246712e1003b25108db585c2da025`.
+
+**Validation:** developer-local focused tests, Ruff, compileall and `git diff --check` have not been run in this source-editing session. Batch 1 remains IN PROGRESS / VALIDATION PENDING. No new runtime support is claimed.
+
+---
 # Bundled Native Inference Adapters — Implementation Roadmap
 
 **Target:** Windows + macOS; native local inference execution.
