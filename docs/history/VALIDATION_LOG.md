@@ -1,3 +1,40 @@
+## 2026-11-26 — Managed Whisper model acquisition handoff (SOURCE COMMITTED; VALIDATION PENDING)
+
+**Source HEAD for this slice:** `85784f79a657e606aa63d0edaac6888e40b843e8` on `main`.
+
+**Scope:** exact official-repository/task-gated Whisper catalog classification; safe root-level GGML artifact metadata; explicit single-artifact selection in Desktop; dedicated `whisper_cpp` package-task handoff; post-download managed Whisper inventory refresh; focused Backend and Desktop service regression tests.
+
+**Developer-local commands (pending; run in the stated working directories):**
+
+From `backend/`:
+
+```bash
+python -m unittest tests.test_model_catalog -v
+.venv/bin/ruff check agent/inference/model_catalog.py tests/test_model_catalog.py
+python -m compileall -q agent/inference/model_catalog.py tests/test_model_catalog.py
+```
+
+From `desktop/`:
+
+```bash
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+flutter test test/native_inference_service_test.dart test/managed_whisper_asr_section_test.dart test/native_inference_whisper_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+```
+
+From repository root:
+
+```bash
+git diff --check
+```
+
+**Result:** NOT RUN in the source-editing environment. No PASS is claimed for this slice. The previously reported 128/128 Flutter tests and clean analyzer apply to checkout `cf2d6f6a761f58b308dcdcf20f69953fbf069d32`, before these changes.
+
+**Operational boundary:** source-level catalog/acquisition handoff only. Actual download, inventory publication, signed Runtime installation/activation and model-backed audio transcription still require developer-local smoke evidence.
+
+---
+
+
 ## 2026-11-26 — Managed Runtime candidate review UI reconnection: developer-local Flutter validation PASS
 
 **Validated checkout:** macOS developer environment, fast-forwarded from `0a6078ec9` to `cf2d6f6a761f58b308dcdcf20f69953fbf069d32` on `main`.
