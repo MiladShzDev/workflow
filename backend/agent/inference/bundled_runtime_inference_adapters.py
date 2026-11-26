@@ -54,7 +54,6 @@ class BundledRuntimeInferenceAdapter:
 # 30-project catalog. Empty source declarations remain unsupported; they are
 # not filled from guesses. No OS/ABI/backend target is claimed without evidence.
 BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
-    BundledRuntimeInferenceAdapter("ollama", "ollama/ollama", ("ollama",), ("text_generation", "vision", "embeddings")),
     BundledRuntimeInferenceAdapter("mlx-lm", "ml-explore/mlx-lm", ("mlx",), ("text_generation",)),
     BundledRuntimeInferenceAdapter("mlc-llm", "mlc-ai/mlc-llm", ("mlc",), ("text_generation",)),
     BundledRuntimeInferenceAdapter("whisper.cpp", "ggml-org/whisper.cpp", ("whisper",), ("automatic_speech_recognition",)),
