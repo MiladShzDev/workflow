@@ -7,6 +7,9 @@ from datetime import datetime
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from agent.inference.bundled_runtime_inference_adapters import (
+    build_bundled_runtime_inference_adapters,
+)
 from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
 from agent.inference.runtime_activation_composition import (
     configure_runtime_activation_controller,
@@ -208,6 +211,8 @@ app.state.managed_runtime_inference_adapters = ManagedRuntimeInferenceAdapterReg
 app.state.managed_runtime_inference_adapters.register(
     GGUFManagedRuntimeInferenceAdapter()
 )
+for _runtime_adapter in build_bundled_runtime_inference_adapters():
+    app.state.managed_runtime_inference_adapters.register(_runtime_adapter)
 app.state.runtime_consent_candidate_provider.register_runtime_capabilities(
     app.state.managed_runtime_inference_adapters.runtime_capabilities
 )
