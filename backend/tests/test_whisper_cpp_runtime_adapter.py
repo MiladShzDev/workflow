@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import subprocess
@@ -135,6 +136,34 @@ class WhisperCppManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTest
                 audio_path=self.audio,
                 threads=0,
             )
+
+    async def test_transcriptions_are_serialized_by_adapter_semaphore(self):
+        active = 0
+        maximum_active = 0
+
+        async def fake_transcribe(**kwargs):
+            nonlocal active, maximum_active
+            del kwargs
+            active += 1
+            maximum_active = max(maximum_active, active)
+            await asyncio.sleep(0.01)
+            active -= 1
+            return {"status": "completed", "text": "ok"}
+
+        self.adapter._transcribe_unlocked = fake_transcribe
+        await asyncio.gather(
+            self.adapter.transcribe(
+                executable=self.executable,
+                model_path=self.model,
+                audio_path=self.audio,
+            ),
+            self.adapter.transcribe(
+                executable=self.executable,
+                model_path=self.model,
+                audio_path=self.audio,
+            ),
+        )
+        self.assertEqual(maximum_active, 1)
 
     async def test_health_probe_uses_bounded_version_command(self):
         async def spawn(*args, **kwargs):
