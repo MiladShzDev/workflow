@@ -1,3 +1,9 @@
+## 2026-11-26 — Desktop Whisper acquisition repair: focused local validation PASS
+
+Developer-reported macOS validation on `main` checkout `9961baa16c8bad854c80de38cdb3a9423d64fbe0`: the focused Flutter suite passed **127/127**; targeted `flutter analyze` completed with **83 info-level findings** and no warning/error diagnostics in the supplied output (remaining findings are in `native_inference_service.dart` and `native_inference_service_test.dart`); repository-root `git diff --check` completed without diagnostics. Dart formatting was not checked. This confirms the previous parser/duplicate-declaration failure in `native_inference_screen.dart` is no longer reported. This is focused source validation only; real Runtime installation/activation and Whisper audio transcription remain open. Exact commands and scope: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — Desktop Whisper acquisition source repair (SOURCE COMMITTED; REVALIDATION PENDING)
 
 Developer-local testing on the pre-repair source checkout reported 127/127 focused Flutter tests passing, but `flutter analyze` exposed a malformed raw regular-expression literal and duplicate package-task method declarations in `native_inference_screen.dart`. The screen's syntax was repaired in source commit `e2162577033065eef5a5330d1821ad313f596dbe`. The one-file verified GGML chooser and dedicated Whisper task handoff are now represented once in the screen implementation. Do not treat the earlier passing tests as validation of this repair; formatting, focused tests, analyzer and `git diff --check` are pending rerun.
