@@ -14,7 +14,7 @@ from agent.inference.runtime_inference_adapters import (
 
 
 class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
-    def test_all_29_non_llama_projects_have_explicit_adapter_declarations(self):
+    def test_all_29_non_llama_projects_have_an_explicit_driver_or_declaration(self):
         adapters = build_bundled_runtime_inference_adapters()
         self.assertEqual(len(adapters), 29)
         self.assertEqual(
@@ -37,10 +37,10 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             for runtime_id in source["managed_runtime_ids"]
         }
         adapter_ids = {adapter.runtime_id for adapter in BUNDLED_RUNTIME_ADAPTERS}
-        self.assertEqual(mapped_ids, adapter_ids)
+        self.assertEqual(mapped_ids, adapter_ids | {"ollama"})
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_and_keeps_llama_ready_only(self):
+    def test_registry_contains_30_descriptors_with_ollama_and_llama_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -50,12 +50,15 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
+        self.assertEqual(by_id["ollama"].execution_state, "ready")
+        self.assertEqual(by_id["ollama"].supported_formats, ("ollama",))
+        self.assertEqual(by_id["ollama"].supported_tasks, ("text_generation",))
         self.assertEqual(
             sum(
                 descriptor.execution_state == "requires_installation_and_driver"
                 for descriptor in descriptors
             ),
-            29,
+            28,
         )
         self.assertEqual(
             by_id["whisper.cpp"].supported_formats,
@@ -92,7 +95,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
     async def test_generate_fails_closed_until_installed_driver_exists(self):
         adapter = next(
             item for item in BUNDLED_RUNTIME_ADAPTERS
-            if item.runtime_id == "ollama"
+            if item.runtime_id == "whisper.cpp"
         )
         with self.assertRaisesRegex(
             RuntimeInferenceAdapterUnavailableError,
