@@ -1,3 +1,11 @@
+## 2026-11-26 — Managed whisper.cpp ASR screen workflow (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Native Inference screen now includes a dedicated Whisper speech-to-text panel. It refreshes the Backend's completed, digest-verified managed Whisper inventory; lets the user select an inventory model and a local WAV/MP3/FLAC/OGG file; enables transcription only when the exact active managed Runtime ID is `whisper.cpp`; and displays the returned transcript or a typed error. The screen delegates inventory and multipart upload to `NativeInferenceService` and the authenticated Backend ASR route.
+
+This UI does not install or activate whisper.cpp and does not download models. Runtime installation/activation stays in the existing managed Runtime lifecycle; model acquisition stays in the existing consent-gated model-package flow. Current declared execution target remains macOS 15+ arm64 CPU. Flutter formatting, focused widget tests, analyzer and real model-backed transcription smoke are pending developer-local validation.
+
+---
+
 ## 2026-11-26 — Bundled inference engine catalog loading
 
 The fixed 30-entry Runtime catalog is parsed and loaded by `RuntimeEngineCatalog`, separate from the presentation widget. `BundledInferenceEnginesSection` uses this loader by default and supports injecting a loader for deterministic tests. This preserves the app-owned JSON asset as the production source of truth and does not alter Registry matching, Install enablement, activation or managed inference lifecycle. Widget tests reuse the parsed asset loaded in suite setup; the service test directly validates the packaged asset.
