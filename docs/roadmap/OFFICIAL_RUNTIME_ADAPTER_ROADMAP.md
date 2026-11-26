@@ -6,9 +6,9 @@ Developer-local Flutter format, focused widget tests, analyzer and real model-ba
 
 ---
 
-## 2026-11-26 — Batch 2 first whisper.cpp ASR driver slice (SOURCE COMMITTED; DISPATCH/INSTALL/VALIDATION PENDING)
+## 2026-11-26 — Batch 2 first whisper.cpp ASR driver slice (INITIAL SOURCE STATE; SUPERSEDED BY LATER API/DESKTOP INTEGRATION)
 
-A source-specific `WhisperCppManagedRuntimeInferenceAdapter` now implements bounded local transcription using the official whisper.cpp CLI's JSON output mode. It is registered beside the Ollama driver in the canonical managed adapter registry, but remains `execution_ready=False` until an authenticated ASR route, safe audio staging, model inventory/acquisition and active Runtime lease dispatch are integrated. The checked-in source pin is v1.9.5 at `d1be6fde11ac6e0407606b4e42fe72d34add8037`; the only declared host target is macOS 15+ arm64 CPU per the existing build lock. Windows and accelerator targets are not claimed. Source validation and real ASR smoke are pending.
+A source-specific `WhisperCppManagedRuntimeInferenceAdapter` now implements bounded local transcription using the official whisper.cpp CLI's JSON output mode. It was initially registered with `execution_ready=False`; the later ASR API integration section below records the authenticated route, safe audio staging, managed model inventory and active Runtime lease dispatch now committed. The checked-in source pin is v1.9.5 at `d1be6fde11ac6e0407606b4e42fe72d34add8037`; the only declared host target is macOS 15+ arm64 CPU per the existing build lock. Windows and accelerator targets are not claimed. Source validation and real ASR smoke are pending.
 
 ---
 
