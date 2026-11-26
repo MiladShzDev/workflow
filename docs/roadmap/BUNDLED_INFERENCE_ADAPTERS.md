@@ -1,3 +1,9 @@
+## 2026-11-26 — Declaration registry focused validation PASS
+
+Developer-provided macOS validation against `ab3b2782575eca252369bd6cbbaf6275c13f100b` (`main`): 16 focused Backend unit tests passed; targeted Ruff passed; targeted compileall completed without diagnostics; the 30-entry Desktop runtime catalog parsed as valid JSON; repository-root `git diff --check` passed. This validates only registry/declaration semantics and catalog consistency. The 29 non-llama.cpp records remain fail-closed declarations, not executable drivers; Windows validation and real runtime inference are not established.
+
+---
+
 ## Clarification — project metadata is not implemented capability (2026-11-26)
 
 The deferred adapter declarations expose the catalog values as declared_formats and declared_tasks only. They do not populate supported_formats or supported_tasks, their supports() method returns false, and registry resolution remains unavailable. This is intentional: upstream catalog metadata is not evidence that a specific MYAGENT driver implements a task or accepts a model format. All 29 remain declarations awaiting concrete drivers and source-specific tests.
@@ -29,7 +35,7 @@ Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110
 
 **Target:** Windows + macOS; native local inference execution.
 **Architecture:** ADR-121 and `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
-**Current status:** Architecture accepted; the exact host-target registry slice is source-committed and developer-locally validated on macOS (10 focused tests, Ruff, compileall and root diff-check PASS). Batch 1 remains in progress because health/readiness, failure taxonomy and cancellation/lifecycle contract work remains. No additional adapter is registered or validated.
+**Current status:** Architecture accepted. The exact host-target registry slice and the 29 deferred declaration/registration slice have developer-local macOS source-level validation (10 tests for the former; 16 focused tests plus Ruff, compileall, catalog JSON parse and root diff-check for the latter). Batch 1 remains in progress: health/readiness, stable failure taxonomy, cancellation/deadline semantics and lifecycle integration remain open. No additional executable native driver is implemented or validated.
 
 ## Baseline
 
