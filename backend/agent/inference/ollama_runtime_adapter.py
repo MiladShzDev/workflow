@@ -59,7 +59,14 @@ class OllamaManagedRuntimeProcess:
             if (
                 resolved != value
                 or not resolved.is_file()
-                or not os.access(resolved, os.X_OK)
+                or (
+                    os.name == "nt"
+                    and resolved.suffix.lower() != ".exe"
+                )
+                or (
+                    os.name != "nt"
+                    and not os.access(resolved, os.X_OK)
+                )
             ):
                 raise OllamaManagedRuntimeError("ollama_executable_identity_invalid")
         except (OSError, RuntimeError, ValueError) as exc:
