@@ -4196,3 +4196,19 @@ python -m unittest \
 **Result: PASS — 129 tests, 0 failures, 0 errors, 5.322 seconds.** This includes the previously failing invalid-response classification regression. Application-lifespan tests emitted expected unavailable-runtime-state diagnostics while passing.
 
 Remaining Batch 1 validation: rerun Ruff against the six targeted source/test files after the follow-up fixes; run compileall and root `git diff --check`. The previously reported Ruff findings were pre-fix and must be rechecked. This result is macOS unit-test evidence only; it does not establish real llama.cpp/Ollama runtime smoke or Windows validation.
+
+## 2026-11-26 — whisper.cpp managed ASR API source integration (VALIDATION PENDING)
+
+Source implementation on main: commits b1e2bb3fbbf76c5a33e66a17947239aa79775d64, b1408791abbe9904404733e496f974ef5d3a1176, 07a4e119e8875a29e2d653127ed2a018c08f97a0, 05f830b007fcb90d228b85221365d2a2ae636a84, 68c762d1b3bdc9fca0d5ffc807cdcc45dffdf416, 9b890403edecd32ad737b92893b3dc6b49da8b2d, 47a32cca713f03f62e5ffcfa12f85b34baaf98bd, e466e33cff7eb08010ad870e53ce5b697792aeba, 7db33511f72638fd4451f442e4118af9a28639cb, 49cdc8a1f23abd4ce2587850f96087b1ae9e35d1, 19aa70c4b3fec4d45f225c1c4e3c6cc7713076e7, 23ed88f4c353959ab2ca5d62e4b56aaf1b92eccd, and ffac0c89431bafd1262c8f139cb36d6fe6ad82e6.
+
+Added source coverage: backend/tests/test_whisper_cpp_managed_api.py and backend/tests/test_whisper_cpp_model_package.py, in addition to the prior driver tests. This environment did not execute the repository test suite, Ruff, compileall, Dart formatter/analyzer or git diff --check; all are pending developer-local execution.
+
+Required local commands from backend:
+```bash
+python -m unittest tests.test_whisper_cpp_runtime_adapter tests.test_whisper_cpp_managed_api tests.test_whisper_cpp_model_package tests.test_hugging_face_model_package_download tests.test_hugging_face_model_package_tasks tests.test_native_inference_api -v
+python -m compileall -q agent/inference/whisper_cpp_runtime_adapter.py agent/inference/model_package_downloader.py agent/inference/hugging_face_model_package_tasks.py api/native_inference.py tests/test_whisper_cpp_runtime_adapter.py tests/test_whisper_cpp_managed_api.py tests/test_whisper_cpp_model_package.py
+ruff check agent/inference/whisper_cpp_runtime_adapter.py agent/inference/model_package_downloader.py agent/inference/hugging_face_model_package_tasks.py api/native_inference.py tests/test_whisper_cpp_runtime_adapter.py tests/test_whisper_cpp_managed_api.py tests/test_whisper_cpp_model_package.py
+git diff --check
+```
+
+Status: SOURCE COMMITTED; LOCAL VALIDATION PENDING. No real signed Runtime installation/activation or audio transcription smoke has been run. Windows and accelerator execution remain unsupported.
