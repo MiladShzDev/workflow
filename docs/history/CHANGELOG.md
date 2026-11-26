@@ -5,6 +5,7 @@
 - Developer-reported pre-fix run: 1 widget test passed, 3 timed out at `pumpAndSettle()`; `git diff --check` completed without diagnostics. Post-fix local validation remains pending.
 - Source commit: `90d9519541d3f05634d6a7bf8ebbd121bfe42941`.
 
+
 ## 2026-11-26 — Move 30 official Runtime identities into Bundled inference engines
 
 - Added the fixed 30-entry official Runtime identity catalog as a Desktop asset and registered it in `pubspec.yaml`.
