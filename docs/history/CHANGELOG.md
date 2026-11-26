@@ -1,3 +1,11 @@
+## 2026-11-26 — Typed provenance for direct upstream Runtime downloads
+
+Added `UpstreamRuntimeProvenance`, a frozen value object binding exact official repository/release/asset/target metadata to the downloaded byte count and SHA-256 evidence. It preserves the distinction between a publisher-declared digest match and a locally computed digest when the publisher supplies no digest. The deterministic fingerprint is not a signature, and the provenance always remains `upstream_release_metadata_only` / `installable=false`.
+
+This does not create a signed UMRP candidate, alter Registry schema, invoke consent or install/extract the archive. Focused developer-local validation is pending.
+
+---
+
 ## 2026-11-26 — Ollama official release acquisition: Windows x64 source slice (SOURCE COMMITTED; FOCUSED MACOS VALIDATION PASS; OPERATIONAL ACCEPTANCE PENDING)
 
 Added a source-specific Ollama branch to the existing OfficialGitHubRuntimeAcquirer. It admits only the exact official ollama/ollama repository and the standalone ollama-windows-amd64.zip asset for Windows x86_64. The resolver explicitly rejects macOS, Windows ARM64, OllamaSetup.exe, install scripts, and Ollama GPU-variant archives (ROCm/MLX); the download path repeats the same source/target/asset identity checks before writing bytes. The existing bounded download, restricted HTTPS redirect, exact size, local SHA-256 and publisher SHA-256 verification behavior is reused.
