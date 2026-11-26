@@ -11,7 +11,7 @@ Source commits: `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`, `4110678c6e0cde3492c
 ---
 ## 2026-11-26 — Define native adapter architecture for 30 bundled inference projects
 
-- Added ADR-120 and the Native Inference Engine Contract extension for Windows + macOS native-local adapter implementation.
+- Added ADR-121 and the Native Inference Engine Contract extension for Windows + macOS native-local adapter implementation.
 - Confirmed the Desktop catalog contains 30 upstream project identities while only `llama.cpp-cli` is currently registered as a managed inference adapter; the remaining 29 are not represented as implemented or ready.
 - Established per-runtime host gating, trusted app-owned adapter identities, native process/in-process execution, capability and task separation, bounded lifecycle/cancellation, and preservation of the signed Runtime package/consent/install/activation boundaries.
 - Added `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` with implementation batches and per-adapter acceptance gates.
