@@ -51,7 +51,8 @@ class OllamaHostGateTests(unittest.TestCase):
 
     def test_windows_10_22h2_home_and_pro_are_supported(self):
         for edition in ("Core", "Professional"):
-            with self.subTest(edition=edition), (
+            with (
+                self.subTest(edition=edition),
                 patch("api.native_inference.platform.system", return_value="Windows"),
                 patch("api.native_inference.platform.machine", return_value="AMD64"),
                 patch(
