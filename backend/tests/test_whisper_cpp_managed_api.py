@@ -20,6 +20,10 @@ async def _lease(runtime):
 
 class WhisperCppManagedApiTests(unittest.TestCase):
     def setUp(self):
+        self.host_support_patch = patch(
+            "api.native_inference._whisper_cpp_host_supported", return_value=True
+        )
+        self.host_support_patch.start()
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.model = self.root / "ggml-base.bin"
@@ -77,6 +81,7 @@ class WhisperCppManagedApiTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+        self.host_support_patch.stop()
 
     def test_authenticated_managed_route_dispatches_through_active_runtime_lease(self):
         with patch(
@@ -143,6 +148,27 @@ class WhisperCppManagedApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()["detail"]["code"], "ACTIVE_RUNTIME_IS_NOT_WHISPER_CPP")
+        self.adapter.transcribe.assert_not_awaited()
+
+    def test_unsupported_host_is_rejected_before_inventory_or_driver(self):
+        with patch(
+            "api.native_inference._whisper_cpp_host_supported",
+            return_value=False,
+        ), patch(
+            "api.native_inference.list_managed_whisper_models",
+            new_callable=AsyncMock,
+        ) as inventory:
+            response = self.client.post(
+                "/api/v1/native-inference/whisper/transcribe-managed",
+                data={"model_id": self.inventory["models"][0]["model_id"]},
+                files={"audio": ("sample.wav", b"RIFF-audio-fixture", "audio/wav")},
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "WHISPER_CPP_HOST_TARGET_UNSUPPORTED",
+        )
+        inventory.assert_not_awaited()
         self.adapter.transcribe.assert_not_awaited()
 
     def test_unsupported_audio_extension_is_rejected(self):
