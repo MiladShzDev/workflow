@@ -1,3 +1,35 @@
+## 2026-11-26 — Native adapter contract for the 30 bundled projects (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
+
+The 30-entry Desktop asset is an upstream project identity catalog. It is not a runtime registry and does not establish installability, compatibility, execution support or readiness. At present, only `llama.cpp-cli` is registered as a managed inference adapter.
+
+The accepted architecture is defined in ADR-120: `docs/architecture/ADR-120-native-inference-adapter-architecture.md`. The user-selected target is Windows + macOS with native local execution. Platform support is evaluated independently for each runtime, architecture, ABI and backend; a runtime that cannot prove support on a host must remain unavailable on that host.
+
+### Adapter identity and capability contract
+
+Each app-owned adapter must expose a stable runtime identity and explicit upstream project mapping, supported host targets, accepted model formats, inference tasks, version/dependency requirements, execution mode, health/readiness evidence, bounded execution and cancellation. The app-owned registry is `ManagedRuntimeInferenceAdapterRegistry`; no parallel registry is permitted. Catalog data cannot register an adapter or provide executable paths, commands, environment variables or process arguments.
+
+Native execution is either a trusted in-process integration or a MYAGENT-managed local process with fixed adapter-owned argument construction. Arbitrary shell commands, remote providers and arbitrary HTTP endpoints are not native adapters. All process execution must use argument arrays without a shell, bounded output, explicit timeouts, cancellation and process cleanup.
+
+### Lifecycle and state separation
+
+The following states remain independent: catalog-listed, adapter-registered, host-compatible, installable, installed, active, health-verified, generation-verified and ready. A state may be reported only from its own evidence. The signed Runtime Package / UMRPM acquisition, provenance, digest/signature, dependency closure, consent, installation, Registry publication, activation, rollback and readiness boundaries remain mandatory.
+
+Only inference tasks actually implemented by an adapter may be advertised. Training-only tasks in the upstream catalog do not constitute inference support. Framework, workflow, serving and distributed-compute projects need a concrete local inference execution contract before registration.
+
+### Platform and validation requirements
+
+Windows and macOS are independent targets. Do not infer platform support from repository presence, language/runtime availability or another platform's test. Each adapter requires host-specific compatibility tests and at least one real local smoke test per claimed target; local validation is performed by the developer, not inferred from GitHub Actions. Until those tests are supplied, status remains implementation/validation pending.
+
+### Current implementation baseline
+
+- Catalog entries: 30.
+- Registered managed inference adapter identities: 1 (`llama.cpp-cli`).
+- Additional registered adapters: 0.
+- Real Windows/macOS validation for additional adapters: none recorded.
+
+**Status:** Contract accepted for implementation planning; no new runtime support is claimed by this document.
+
+---
 ## 2026-10-26 — CPU identity reporting (VALIDATION PENDING)
 
 The status API may report `platform.processor()` as the CPU model/identifier when the host runtime supplies a non-empty string. This is descriptive metadata only and does not prove instruction-set extensions or GPU backend availability. Missing values must remain unknown, not inferred. Local validation is pending.
