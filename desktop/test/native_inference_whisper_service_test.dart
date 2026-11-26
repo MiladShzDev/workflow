@@ -8,6 +8,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+class _CapturingMultipartClient extends http.BaseClient {
+  http.BaseRequest? capturedRequest;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    capturedRequest = request;
+    return http.StreamedResponse(
+      Stream<List<int>>.value(
+        utf8.encode(
+          jsonEncode({
+            'status': 'completed',
+            'task': 'automatic_speech_recognition',
+            'text': 'recognized words',
+          }),
+        ),
+      ),
+      200,
+      request: request,
+    );
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const authChannel = MethodChannel('com.myagent/backend-supervisor');
@@ -55,30 +77,7 @@ void main() {
   });
 
   test('sends multipart transcription to the authenticated ASR route', () async {
-    final client = MockClient((request) async {
-      expect(request, isA<http.MultipartRequest>());
-      final multipart = request as http.MultipartRequest;
-      expect(multipart.method, 'POST');
-      expect(multipart.headers['Authorization'], 'Bearer $authToken');
-      expect(
-        multipart.url.path,
-        '/api/v1/native-inference/whisper/transcribe-managed',
-      );
-      expect(multipart.fields['model_id'], 'source@revision#ggml-base.bin');
-      expect(multipart.fields['language'], 'en');
-      expect(multipart.fields['threads'], '3');
-      expect(multipart.fields['timeout_seconds'], '90');
-      expect(multipart.files, hasLength(1));
-      expect(multipart.files.single.field, 'audio');
-      return http.Response(
-        jsonEncode({
-          'status': 'completed',
-          'task': 'automatic_speech_recognition',
-          'text': 'recognized words',
-        }),
-        200,
-      );
-    });
+    final client = _CapturingMultipartClient();
 
     final result = await NativeInferenceService.transcribeManagedWhisper(
       modelId: 'source@revision#ggml-base.bin',
@@ -90,6 +89,21 @@ void main() {
     );
 
     expect(result['text'], 'recognized words');
+    final request = client.capturedRequest;
+    expect(request, isA<http.MultipartRequest>());
+    final multipart = request! as http.MultipartRequest;
+    expect(multipart.method, 'POST');
+    expect(multipart.headers['Authorization'], 'Bearer $authToken');
+    expect(
+      multipart.url.path,
+      '/api/v1/native-inference/whisper/transcribe-managed',
+    );
+    expect(multipart.fields['model_id'], 'source@revision#ggml-base.bin');
+    expect(multipart.fields['language'], 'en');
+    expect(multipart.fields['threads'], '3');
+    expect(multipart.fields['timeout_seconds'], '90');
+    expect(multipart.files, hasLength(1));
+    expect(multipart.files.single.field, 'audio');
   });
 
   test('rejects unsupported audio before making a request', () async {
