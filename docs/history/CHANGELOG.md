@@ -2,6 +2,8 @@
 
 Added `UpstreamRuntimeProvenance`, a frozen value object binding exact official repository/release/asset/target metadata to the downloaded byte count and SHA-256 evidence. It preserves the distinction between a publisher-declared digest match and a locally computed digest when the publisher supplies no digest. The deterministic fingerprint is not a signature, and the provenance always remains `upstream_release_metadata_only` / `installable=false`.
 
+The provenance factory also re-opens and re-hashes the downloaded file, verifies its regular-file type and declared size, and rejects a mismatch between on-disk bytes and the download result's digest field.
+
 This does not create a signed UMRP candidate, alter Registry schema, invoke consent or install/extract the archive. Focused developer-local validation is pending.
 
 ---
