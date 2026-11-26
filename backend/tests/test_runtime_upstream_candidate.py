@@ -52,12 +52,12 @@ class UpstreamRuntimeProvenanceTests(unittest.TestCase):
         self.assertEqual(provenance.trust_status, "upstream_release_metadata_only")
         self.assertFalse(provenance.installable)
         self.assertEqual(provenance.to_dict()["source_kind"], "direct_upstream_release")
-        self.assertRegex(provenance.candidate_fingerprint, r"^[0-9a-f]{64}$")
+        self.assertRegex(provenance.provenance_fingerprint, r"^[0-9a-f]{64}$")
 
     def test_fingerprint_is_deterministic(self):
         first = UpstreamRuntimeProvenance.from_download(self.asset, self.result)
         second = UpstreamRuntimeProvenance.from_download(self.asset, dict(self.result))
-        self.assertEqual(first.candidate_fingerprint, second.candidate_fingerprint)
+        self.assertEqual(first.provenance_fingerprint, second.provenance_fingerprint)
 
     def test_rejects_download_identity_drift(self):
         forged = dict(self.result, asset_name="ollama-windows-amd64-rocm.zip")
