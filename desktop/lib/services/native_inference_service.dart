@@ -1759,7 +1759,7 @@ Fresh local AX evidence:
   }) async {
     if (!RegExp(r'^[0-9a-f]{40}$').hasMatch(revision) ||
         repoId.trim().isEmpty ||
-        !const {'gguf', 'mlx_image', 'model_package'}.contains(packageType) ||
+        !const {'gguf', 'mlx_image', 'model_package', 'whisper_cpp'}.contains(packageType) ||
         files.isEmpty ||
         files.length > 256) {
       throw ArgumentError(
