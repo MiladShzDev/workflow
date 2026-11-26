@@ -12,11 +12,11 @@ See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/roadmap/BUNDLED_
 
 ## 2026-11-26 — Batch 1 shared lifecycle contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-**Implementation source commit series:** `613761db1d110cc8acb8321d8b0eed54d502ee7c` (core contract), `88d821619f91f579c7dacb0b46cab88a9e275099`, `3091f5608fa48db0c470ef0f91634691c9556acb`, `61c2721d585644b3eca2c261e027fa6e5552d5d0`, `039922d2393932f9238a41d75188e920e59a066c`, `afeb01fedf709bc866da2d71860f15c206dad288` on `main`.
+**Implementation source commit series:** `613761db1d110cc8acb8321d8b0eed54d502ee7c` (core contract), `88d821619f91f579c7dacb0b46cab88a9e275099`, `3091f5608fa48db0c470ef0f91634691c9556acb`, `61c2721d585644b3eca2c261e027fa6e5552d5d0`, `039922d2393932f9238a41d75188e920e59a066c`, `afeb01fedf709bc866da2d71860f15c206dad288`, `c6d85a7d37098df86848c75488ae51a1d1a41789` on `main`.
 
 **Scope:** common runtime health/readiness types and registry probes, stable failure taxonomy and reason-preserving resolution, bounded deadline helper, managed generic/Ollama API deadline integration, llama.cpp/Ollama health probes, and focused regression tests.
 
-**Validation status:** NOT RUN by assistant. No local execution environment for this private repository is available in this session. The developer must run the following locally against final implementation source HEAD `afeb01fedf709bc866da2d71860f15c206dad288` (`main`); GitHub Actions is not acceptance evidence.
+**Validation status:** NOT RUN by assistant. No local execution environment for this private repository is available in this session. The developer must run the following locally against final implementation source HEAD `c6d85a7d37098df86848c75488ae51a1d1a41789` (`main`); GitHub Actions is not acceptance evidence.
 
 From `backend/`:
 
