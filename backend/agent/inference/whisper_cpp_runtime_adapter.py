@@ -42,8 +42,8 @@ class WhisperCppManagedRuntimeInferenceAdapter:
     supported_host_targets = (
         RuntimeInferenceHostTarget("darwin", "arm64", "macos-arm64", "cpu"),
     )
-    # Registry dispatch remains disabled until the authenticated ASR API path is wired.
-    execution_ready = False
+    # Authenticated ASR dispatch is composed through the managed Runtime lease route.
+    execution_ready = True
     _MAX_AUDIO_BYTES = 100 * 1024 * 1024
     _MAX_MODEL_BYTES = 10 * 1024 * 1024 * 1024
     _MAX_RESULT_BYTES = 10 * 1024 * 1024
