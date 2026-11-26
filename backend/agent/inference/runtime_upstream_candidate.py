@@ -64,7 +64,8 @@ class UpstreamRuntimeProvenance:
         ):
             raise UpstreamRuntimeProvenanceError("upstream_asset_name_invalid")
         expected_asset_prefix = (
-            f"https://github.com/{self.repository}/releases/download/{self.release_tag}/"
+            f"https://github.com/{self.repository}/releases/download/"
+            f"{self.release_tag}/"
         )
         if (
             not isinstance(self.asset_url, str)
