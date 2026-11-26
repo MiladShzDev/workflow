@@ -102,7 +102,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             "runtime_adapter_requires_installation_and_driver",
         ):
             await adapter.generate(
-                executable=Path("/not-installed/ollama"),
+                executable=Path("/not-installed/whisper.cpp"),
                 model_path=Path("/not-installed/model"),
                 prompt="hello",
                 options={},
