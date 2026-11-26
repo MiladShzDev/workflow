@@ -118,6 +118,7 @@ class OllamaManagedRuntimeProcess:
                 and self._base_url is not None
             ):
                 if normalized_expected is not None and self._version != normalized_expected:
+                    await self._stop_locked()
                     raise OllamaManagedRuntimeError("ollama_runtime_version_mismatch")
                 return self._base_url
             if self._process is not None:
@@ -129,7 +130,9 @@ class OllamaManagedRuntimeProcess:
             env["OLLAMA_HOST"] = f"127.0.0.1:{port}"
             creation_options: dict[str, Any] = {}
             if os.name == "nt":
-                creation_options["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+                creation_options["creationflags"] = (
+                    subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
+                )
             else:
                 creation_options["start_new_session"] = True
             try:
@@ -178,7 +181,7 @@ class OllamaManagedRuntimeProcess:
                     if response.status_code == 200:
                         payload = response.json()
                         if isinstance(payload, dict) and isinstance(payload.get("version"), str):
-                            version = payload["version"]
+                            version = payload["version"].strip()
                             if expected_version is not None and version != expected_version:
                                 raise OllamaManagedRuntimeError(
                                     "ollama_runtime_version_mismatch"
