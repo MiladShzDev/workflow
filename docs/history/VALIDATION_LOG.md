@@ -1,3 +1,29 @@
+## 2026-11-26 — Whisper acquisition analyzer failure and source repair (REVALIDATION PENDING)
+
+**Developer-reported checkout:** `93d42ccc77d5f1a57e532ca792827157e17a3ad8` on `main`.
+
+**Observed local results (reported by developer):**
+- Focused Flutter tests: **127/127 passed** for `native_inference_service_test.dart`, `managed_whisper_asr_section_test.dart`, and `native_inference_whisper_service_test.dart`.
+- Targeted `flutter analyze` failed with a malformed raw regular-expression literal near line 4374 in `native_inference_screen.dart`, followed by cascading parser errors and duplicate method declarations. This analyzer failure takes precedence over the passing tests; the screen implementation was not analyzer-clean.
+- `git diff --check` was clean on the pre-repair checkout only; it is not evidence for the repair commit.
+
+**Source repair:** commit `e2162577033065eef5a5330d1821ad313f596dbe` reconstructs the Desktop Whisper artifact chooser, validates the pinned revision, explicitly selects exactly one digest/size-verified GGML artifact, submits the dedicated `whisper_cpp` task, and refreshes the Managed Whisper inventory on completion. The malformed fragment and duplicate tail were removed by restoring the known-good surrounding implementation and applying the intended Whisper-specific branch once.
+
+**Status:** source committed on `main`; formatter, focused Flutter tests, targeted analyzer and root `git diff --check` are **PENDING rerun against the repair and latest documentation HEAD**. The 127 passing tests above do not establish analyzer success. Do not claim validation PASS until the new local output is supplied.
+
+From `desktop/`:
+```bash
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+flutter test test/native_inference_service_test.dart test/managed_whisper_asr_section_test.dart test/native_inference_whisper_service_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+```
+From repository root:
+```bash
+git diff --check
+```
+
+---
+
 ## 2026-11-26 — Managed Whisper model acquisition handoff (SOURCE COMMITTED; VALIDATION PENDING)
 
 **Source HEAD for this slice:** `93d42ccc77d5f1a57e532ca792827157e17a3ad8` on `main`.
