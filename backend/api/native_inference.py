@@ -2359,7 +2359,7 @@ async def list_managed_whisper_models() -> dict[str, object]:
                     or not isinstance(manifest.get("revision"), str)
                     or re.fullmatch(r"[0-9a-f]{40}", manifest["revision"]) is None
                     or not isinstance(model_metadata, dict)
-                    or model_metadata.get("pipeline_tag") != "automatic-speech-recognition"
+                    or model_metadata.get("pipeline_tag") != "automatic_speech_recognition"
                     or not isinstance(manifest.get("files"), list)
                     or len(manifest["files"]) != 1
                 ):
