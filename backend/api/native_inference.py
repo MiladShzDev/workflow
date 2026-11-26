@@ -2238,6 +2238,164 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
     return await _run_registered_local_inference(request_id, run_inference)
 
 
+def _current_ollama_host_identity() -> tuple[str, str, str, str] | None:
+    """Return only host tuples explicitly supported by the Ollama driver."""
+    os_name = platform.system().lower()
+    machine = platform.machine().lower()
+    architecture = {
+        "amd64": "x86_64",
+        "x86_64": "x86_64",
+        "aarch64": "arm64",
+        "arm64": "arm64",
+    }.get(machine)
+    if os_name == "windows" and architecture == "x86_64":
+        return os_name, architecture, "msvc", "cpu"
+    if os_name == "darwin" and architecture == "arm64":
+        return os_name, architecture, "macos", "cpu"
+    return None
+
+
+@router.post(
+    "/ollama/generate-managed",
+    dependencies=[Depends(require_local_desktop_client)],
+)
+async def generate_with_active_managed_ollama(payload: dict, request: Request):
+    """Run only an already-installed model through MYAGENT-owned Ollama process."""
+    from agent.inference.model_sources import (
+        ModelSourceValidationError,
+        validate_ollama_model_name,
+    )
+    from agent.inference.ollama_runtime_adapter import OllamaManagedRuntimeError
+
+    if (
+        not isinstance(payload, dict)
+        or set(payload) - {"model_id", "prompt", "max_tokens", "context_size", "request_id"}
+        or not {"model_id", "prompt"}.issubset(payload)
+        or not isinstance(payload.get("prompt"), str)
+        or not payload["prompt"].strip()
+        or len(payload["prompt"]) > 100_000
+        or "\x00" in payload["prompt"]
+        or (
+            "max_tokens" in payload
+            and (type(payload["max_tokens"]) is not int or not 1 <= payload["max_tokens"] <= 8192)
+        )
+        or (
+            "context_size" in payload
+            and (type(payload["context_size"]) is not int or not 128 <= payload["context_size"] <= 131072)
+        )
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_MANAGED_OLLAMA_REQUEST"})
+    try:
+        model_id = validate_ollama_model_name(payload["model_id"])
+    except (ModelSourceValidationError, TypeError) as exc:
+        raise HTTPException(status_code=422, detail={"code": "OLLAMA_MODEL_IDENTIFIER_INVALID"}) from exc
+
+    if getattr(request.app.state, "runtime_activation_recovery_status", None) not in {
+        "active", "rolled_back", "deactivated"
+    }:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE"})
+    controller = getattr(request.app.state, "runtime_activation_controller", None)
+    if controller is None or not callable(getattr(controller, "active_runtime", None)):
+        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_UNAVAILABLE"})
+    try:
+        active = await asyncio.to_thread(controller.active_runtime)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_TRUST_REVALIDATION_FAILED"}) from exc
+    if active is None or not isinstance(active, tuple) or len(active) != 2:
+        raise HTTPException(status_code=409, detail={"code": "NO_ACTIVE_MANAGED_RUNTIME"})
+    active_record, executable = active
+    if getattr(active_record, "runtime_id", None) != "ollama":
+        raise HTTPException(status_code=409, detail={"code": "OLLAMA_RUNTIME_NOT_ACTIVE"})
+
+    host = _current_ollama_host_identity()
+    adapters = getattr(request.app.state, "managed_runtime_inference_adapters", None)
+    adapter = None
+    if host is not None and callable(getattr(adapters, "resolve_for_host", None)):
+        adapter = adapters.resolve_for_host(
+            "ollama",
+            model_format="ollama",
+            task="text_generation",
+            os_name=host[0],
+            architecture=host[1],
+            abi=host[2],
+            backend=host[3],
+        )
+    if adapter is None or not callable(getattr(adapter, "generate_model", None)):
+        raise HTTPException(status_code=409, detail={"code": "OLLAMA_ADAPTER_UNAVAILABLE_FOR_HOST"})
+
+    execution_lease = getattr(controller, "execution_lease", None)
+    if not callable(execution_lease):
+        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_EXECUTION_LEASE_UNAVAILABLE"})
+    metadata = _local_cu_metadata({
+        "request_id": payload.get("request_id"),
+        "computer_use_enabled": False,
+    })
+    request_id = _register_local_inference_request(
+        metadata,
+        payload["prompt"],
+        provider="managed-local-ollama",
+        computer_use_enabled=False,
+        provider_model_id=model_id,
+    )
+    options = {
+        "max_tokens": payload.get("max_tokens", 512),
+        "context_size": payload.get("context_size", 4096),
+    }
+
+    async def run_inference():
+        try:
+            async with execution_lease() as leased_runtime:
+                if (
+                    not isinstance(leased_runtime, tuple)
+                    or len(leased_runtime) != 2
+                    or (
+                        leased_runtime[0].runtime_id,
+                        leased_runtime[0].version,
+                        leased_runtime[0].target,
+                        leased_runtime[0].candidate_fingerprint,
+                    ) != (
+                        active_record.runtime_id,
+                        active_record.version,
+                        active_record.target,
+                        active_record.candidate_fingerprint,
+                    )
+                ):
+                    raise HTTPException(
+                        status_code=409,
+                        detail={"code": "ACTIVE_RUNTIME_CHANGED_BEFORE_INFERENCE"},
+                    )
+                result = await adapter.generate_model(
+                    executable=executable,
+                    model_id=model_id,
+                    prompt=payload["prompt"],
+                    options=options,
+                )
+        except HTTPException:
+            raise
+        except OllamaManagedRuntimeError as exc:
+            code = str(exc).upper()
+            status_code = 404 if str(exc) == "ollama_model_not_installed" else 503
+            raise HTTPException(status_code=status_code, detail={"code": code}) from exc
+        except Exception as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={"code": "MANAGED_OLLAMA_INFERENCE_FAILED"},
+            ) from exc
+        if not isinstance(result, dict):
+            raise HTTPException(status_code=503, detail={"code": "MANAGED_OLLAMA_RESPONSE_INVALID"})
+        return {
+            **result,
+            "runtime_id": active_record.runtime_id,
+            "runtime_version": active_record.version,
+            "candidate_fingerprint": active_record.candidate_fingerprint,
+            "runtime_source": "managed",
+            "model_id": model_id,
+            "task": "text_generation",
+        }
+
+    return await _run_registered_local_inference(request_id, run_inference)
+
+
 @router.post("/gguf/vision-generate")
 async def generate_with_local_gguf_vision(
     payload: dict,
