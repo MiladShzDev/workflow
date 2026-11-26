@@ -461,8 +461,6 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(weights["sha256"], "a" * 64)
         self.assertTrue(weights["downloadable"])
 
-
-
     async def test_whisper_cpp_detail_exposes_only_root_level_digest_verified_bin_artifacts(self):
         revision = "f" * 40
         payload = {
