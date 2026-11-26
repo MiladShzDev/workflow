@@ -50,14 +50,18 @@ class UpstreamRuntimeProvenance:
             or self.repository not in _GITHUB_RELEASE_ASSET_ADAPTERS
         ):
             raise UpstreamRuntimeProvenanceError("upstream_repository_not_allowlisted")
-        if not isinstance(self.release_tag, str) or not _TAG.fullmatch(self.release_tag):
+        if not isinstance(self.release_tag, str) or not _TAG.fullmatch(
+            self.release_tag
+        ):
             raise UpstreamRuntimeProvenanceError("upstream_release_tag_invalid")
         expected_release_url = (
             f"https://github.com/{self.repository}/releases/tag/{self.release_tag}"
         )
         if self.release_url != expected_release_url:
             raise UpstreamRuntimeProvenanceError("upstream_release_url_mismatch")
-        if not isinstance(self.asset_name, str) or not _ASSET.fullmatch(self.asset_name):
+        if not isinstance(self.asset_name, str) or not _ASSET.fullmatch(
+            self.asset_name
+        ):
             raise UpstreamRuntimeProvenanceError("upstream_asset_name_invalid")
         expected_asset_prefix = (
             f"https://github.com/{self.repository}/releases/download/{self.release_tag}/"
@@ -86,17 +90,26 @@ class UpstreamRuntimeProvenance:
             or not 1 <= self.size_bytes <= 2 * 1024**3
         ):
             raise UpstreamRuntimeProvenanceError("upstream_asset_size_invalid")
-        if not isinstance(self.artifact_sha256, str) or not _SHA256.fullmatch(self.artifact_sha256):
+        if not isinstance(self.artifact_sha256, str) or not _SHA256.fullmatch(
+            self.artifact_sha256
+        ):
             raise UpstreamRuntimeProvenanceError("upstream_artifact_digest_invalid")
         if self.publisher_sha256 is not None and (
             not isinstance(self.publisher_sha256, str)
             or not _SHA256.fullmatch(self.publisher_sha256)
         ):
             raise UpstreamRuntimeProvenanceError("upstream_publisher_digest_invalid")
-        expected_status = "verified" if self.publisher_sha256 is not None else "not_provided"
+        expected_status = (
+            "verified" if self.publisher_sha256 is not None else "not_provided"
+        )
         if self.publisher_digest_status != expected_status:
-            raise UpstreamRuntimeProvenanceError("upstream_publisher_digest_status_invalid")
-        if self.publisher_sha256 is not None and self.publisher_sha256 != self.artifact_sha256:
+            raise UpstreamRuntimeProvenanceError(
+                "upstream_publisher_digest_status_invalid"
+            )
+        if (
+            self.publisher_sha256 is not None
+            and self.publisher_sha256 != self.artifact_sha256
+        ):
             raise UpstreamRuntimeProvenanceError("upstream_publisher_digest_mismatch")
 
     @classmethod
@@ -113,7 +126,9 @@ class UpstreamRuntimeProvenance:
             "version": asset.tag_name,
             "asset_name": asset.name,
             "size_bytes": asset.size_bytes,
-            "publisher_digest_status": "verified" if asset.publisher_sha256 else "not_provided",
+            "publisher_digest_status": (
+                "verified" if asset.publisher_sha256 else "not_provided"
+            ),
             "source_url": asset.release_url,
             "download_url": asset.download_url,
             "target": {
@@ -124,7 +139,9 @@ class UpstreamRuntimeProvenance:
         if any(result.get(key) != value for key, value in expected.items()):
             raise UpstreamRuntimeProvenanceError("upstream_download_identity_mismatch")
         reported_digest = result.get("sha256")
-        if not isinstance(reported_digest, str) or not _SHA256.fullmatch(reported_digest):
+        if not isinstance(reported_digest, str) or not _SHA256.fullmatch(
+            reported_digest
+        ):
             raise UpstreamRuntimeProvenanceError("upstream_download_digest_invalid")
         artifact_path = result.get("path")
         if not isinstance(artifact_path, str) or not Path(artifact_path).is_absolute():
@@ -137,8 +154,13 @@ class UpstreamRuntimeProvenance:
             descriptor = os.open(path, flags)
             with os.fdopen(descriptor, "rb") as stream:
                 metadata = os.fstat(stream.fileno())
-                if not stat.S_ISREG(metadata.st_mode) or metadata.st_size != asset.size_bytes:
-                    raise UpstreamRuntimeProvenanceError("upstream_download_size_mismatch")
+                if (
+                    not stat.S_ISREG(metadata.st_mode)
+                    or metadata.st_size != asset.size_bytes
+                ):
+                    raise UpstreamRuntimeProvenanceError(
+                        "upstream_download_size_mismatch"
+                    )
                 digest_state = hashlib.sha256()
                 while chunk := stream.read(1024 * 1024):
                     digest_state.update(chunk)
@@ -146,9 +168,13 @@ class UpstreamRuntimeProvenance:
         except UpstreamRuntimeProvenanceError:
             raise
         except OSError as exc:
-            raise UpstreamRuntimeProvenanceError("upstream_download_path_unavailable") from exc
+            raise UpstreamRuntimeProvenanceError(
+                "upstream_download_path_unavailable"
+            ) from exc
         if digest != reported_digest:
-            raise UpstreamRuntimeProvenanceError("upstream_download_artifact_digest_mismatch")
+            raise UpstreamRuntimeProvenanceError(
+                "upstream_download_artifact_digest_mismatch"
+            )
         return cls(
             repository=asset.repository,
             release_tag=asset.tag_name,
