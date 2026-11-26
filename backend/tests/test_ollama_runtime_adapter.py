@@ -60,7 +60,11 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
                     "agent.inference.ollama_runtime_adapter.asyncio.create_subprocess_exec",
                     new=AsyncMock(return_value=process),
                 ) as spawn,
-                patch.object(manager, "_wait_until_ready", new=AsyncMock(return_value="0.40.18")) as ready,
+                patch.object(
+                    manager,
+                    "_wait_until_ready",
+                    new=AsyncMock(return_value="0.40.18"),
+                ) as ready,
             ):
                 base_url = await manager.ensure_started(
                     self.executable, expected_version="0.40.18"
@@ -152,7 +156,9 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
         except OSError:
             self.skipTest("symlink creation is unavailable on this host")
         manager = OllamaManagedRuntimeProcess()
-        with self.assertRaisesRegex(OllamaManagedRuntimeError, "ollama_executable_identity_invalid"):
+        with self.assertRaisesRegex(
+            OllamaManagedRuntimeError, "ollama_executable_identity_invalid"
+        ):
             await manager.ensure_started(link)
 
     async def test_close_terminates_and_reaps_owned_process_group(self):
