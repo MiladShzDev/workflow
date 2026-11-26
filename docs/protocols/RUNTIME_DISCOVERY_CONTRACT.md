@@ -8,6 +8,8 @@ Trust semantics are explicit:
 - `trust_status=upstream_release_metadata_only` and `installable=false` are invariant.
 - The release tag remains a tag selector; the fingerprint does not prove that the upstream tag cannot be moved.
 
+Before creating the provenance record, the factory re-opens the reported downloaded path, rejects a final-component symlink, checks the opened file is regular and has the declared size, then recomputes SHA-256 and compares it with the download result. A caller-supplied digest field alone is not accepted as byte evidence.
+
 The value object is not accepted by the signed Manifest v2 Registry, consent or installer APIs. It does not synthesize manifest sequence, manifest digest or signed candidate fingerprint fields, and it does not publish a Registry record. Extraction, archive validation, consent integration, installation, activation and readiness remain separate work.
 
 Focused tests and local Ruff/compileall validation are pending developer execution; see `docs/history/VALIDATION_LOG.md`.
