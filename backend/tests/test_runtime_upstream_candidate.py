@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import tempfile
 import unittest
+from pathlib import Path
 
 from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
 from agent.inference.runtime_upstream_candidate import (
@@ -11,7 +13,11 @@ from agent.inference.runtime_upstream_candidate import (
 
 
 class UpstreamRuntimeProvenanceTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp_dir.cleanup)
+        self.artifact_path = Path(self.temp_dir.name) / "runtime.zip"
+        self.artifact_path.write_bytes(b"archive")
         self.digest = hashlib.sha256(b"archive").hexdigest()
         self.asset = OfficialReleaseAsset(
             repository="ollama/ollama",
@@ -31,7 +37,7 @@ class UpstreamRuntimeProvenanceTests(unittest.TestCase):
             "repository": "ollama/ollama",
             "version": "v0.40.18",
             "asset_name": "ollama-windows-amd64.zip",
-            "path": "/private/runtime-download.zip",
+            "path": str(self.artifact_path),
             "size_bytes": 7,
             "sha256": self.digest,
             "publisher_digest_status": "verified",
@@ -67,6 +73,13 @@ class UpstreamRuntimeProvenanceTests(unittest.TestCase):
         ):
             UpstreamRuntimeProvenance.from_download(self.asset, forged)
 
+    def test_rejects_changed_bytes_even_when_result_claims_original_digest(self):
+        self.artifact_path.write_bytes(b"tampered")
+        with self.assertRaisesRegex(
+            UpstreamRuntimeProvenanceError, "artifact_digest_mismatch"
+        ):
+            UpstreamRuntimeProvenance.from_download(self.asset, self.result)
+
     def test_rejects_unregistered_repository_and_target_asset_pair(self):
         with self.assertRaisesRegex(
             UpstreamRuntimeProvenanceError, "repository_not_allowlisted"
@@ -79,6 +92,24 @@ class UpstreamRuntimeProvenanceTests(unittest.TestCase):
                 asset_url="https://github.com/openvinotoolkit/openvino/releases/download/2026.1/openvino-windows-x64.zip",
                 target_os="windows",
                 target_architecture="x86_64",
+                size_bytes=7,
+                publisher_sha256=None,
+                artifact_sha256=self.digest,
+                publisher_digest_status="not_provided",
+            )
+
+    def test_rejects_ollama_asset_for_wrong_target(self):
+        with self.assertRaisesRegex(
+            UpstreamRuntimeProvenanceError, "target_asset_mismatch"
+        ):
+            UpstreamRuntimeProvenance(
+                repository="ollama/ollama",
+                release_tag="v0.40.18",
+                release_url=self.asset.release_url,
+                asset_name=self.asset.name,
+                asset_url=self.asset.download_url,
+                target_os="darwin",
+                target_architecture="arm64",
                 size_bytes=7,
                 publisher_sha256=None,
                 artifact_sha256=self.digest,
