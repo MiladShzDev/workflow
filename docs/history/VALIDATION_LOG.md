@@ -9,7 +9,7 @@
 From `backend/`:
 
 ```bash
-python -m unittest tests.test_model_catalog -v
+python -m unittest tests.test_model_catalog tests.test_whisper_cpp_model_package -v
 .venv/bin/ruff check agent/inference/model_catalog.py tests/test_model_catalog.py
 python -m compileall -q agent/inference/model_catalog.py tests/test_model_catalog.py
 ```
