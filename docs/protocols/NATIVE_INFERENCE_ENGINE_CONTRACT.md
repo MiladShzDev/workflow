@@ -1,3 +1,12 @@
+## 2026-11-26 — Batch 1 implementation slice: exact host-target resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `RuntimeInferenceHostTarget` with exact `(os_name, architecture, abi, backend)` identity. Trusted adapter registration validates optional target declarations and rejects malformed/duplicate target tuples. Adapter descriptors expose only explicitly declared target tuples. `ManagedRuntimeInferenceAdapterRegistry.resolve_for_host()` now requires an exact model format, task and host tuple; missing target declarations or any mismatch return no adapter. The existing `resolve()` contract is unchanged for backward compatibility.
+
+The current llama.cpp adapter does not yet declare a verified ABI/backend target matrix. Therefore this foundation does not claim that llama.cpp, or any other adapter, has gained new Windows/macOS support. Runtime-specific target declarations and the health/execution lifecycle extensions remain subsequent Batch 1 work.
+
+Developer-local focused tests, Ruff, compileall and root `git diff --check` remain pending. No PASS is inferred.
+
+---
 ## 2026-11-26 — Native adapter contract for the 30 bundled projects (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
 
 The 30-entry Desktop asset is an upstream project identity catalog. It is not a runtime registry and does not establish installability, compatibility, execution support or readiness. At present, only `llama.cpp-cli` is registered as a managed inference adapter.
