@@ -2955,14 +2955,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Future<void> _pickWhisperAudio() async {
     if (_transcribingWhisper) return;
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const ['wav', 'mp3', 'flac', 'ogg'],
-        allowMultiple: false,
-        withData: false,
       );
-      if (!mounted || result == null || result.files.isEmpty) return;
-      final path = result.files.single.path;
+      if (!mounted || picked == null) return;
+      final path = picked.path;
       if (path == null || path.isEmpty) {
         setState(
           () => _whisperError =
