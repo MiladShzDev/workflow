@@ -2700,11 +2700,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _statusRow('Provenance', detail['provenance_url']?.toString() ?? 'Unavailable'),
         if (detail['description'] is String)
           Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(detail['description'] as String)),
-        if (files.isEmpty) Text(packageType == 'mlx_image'
-            ? 'No supported MLX image model files were listed for this revision.'
-            : packageType == 'gguf'
-                ? 'No GGUF files were listed for this revision.'
-                : 'No downloadable model package files with verified source digests were listed for this revision.'),
+        if (files.isEmpty) Text(packageType == 'whisper_cpp'
+            ? 'No root-level GGML Whisper model files were listed for this revision.'
+            : packageType == 'mlx_image'
+                ? 'No supported MLX image model files were listed for this revision.'
+                : packageType == 'gguf'
+                    ? 'No GGUF files were listed for this revision.'
+                    : 'No downloadable model package files with verified source digests were listed for this revision.'),
         if (packageType == 'mlx_image' && files.any((file) => file['downloadable'] != true))
           const Text('Some supported files lack a verified digest or size. The complete package cannot be downloaded safely.', style: TextStyle(color: MyAgentTokens.warning)),
         if ((packageType == 'mlx_image' && detail['image_files_truncated'] == true) ||
@@ -2746,7 +2748,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   Text(progress == null ? 'Downloading · ${_humanBytes(received)}' : 'Downloading ${progress.toStringAsFixed(0)}% · ${_humanBytes(received)} / ${_humanBytes(total)}'),
                 ])
               : FilledButton.icon(
-                  onPressed: repo.isEmpty || _packageStartingModels.contains(repo) || _managedStorage?['model_root_ready'] != true || files.isEmpty || files.length > 256 || (packageType == 'mlx_image' && detail['image_files_truncated'] == true) || (packageType == 'model_package' && detail['model_files_truncated'] == true) || files.any((file) => file['downloadable'] != true)
+                  onPressed: repo.isEmpty || _packageStartingModels.contains(repo) || _managedStorage?['model_root_ready'] != true || files.isEmpty || files.length > 256 || (packageType == 'mlx_image' && detail['image_files_truncated'] == true) || (packageType == 'model_package' && detail['model_files_truncated'] == true) || (packageType == 'whisper_cpp' ? !files.any((file) => file['downloadable'] == true) : files.any((file) => file['downloadable'] != true))
                     ? null : () => _startHuggingFaceModelPackage(detail),
                   icon: _packageStartingModels.contains(repo) ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_outlined),
                   label: Text(
@@ -2754,7 +2756,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                         ? 'Downloaded'
                         : const {'cancelled', 'interrupted', 'failed'}.contains(task?['status'])
                             ? 'Resume'
-                            : 'Download all',
+                            : packageType == 'whisper_cpp'
+                                ? 'Choose Whisper model file'
+                                : 'Download all',
                   ),
                 )),
           ]);
