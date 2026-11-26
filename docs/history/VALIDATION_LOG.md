@@ -64,7 +64,7 @@ git diff --check
 
 **Result:** NOT RUN by assistant; developer-local validation is pending. No PASS is claimed.
 
-Final implementation source HEAD: `2cd0f3c66396eca280d851b629ce97db322ef2c5` (`main`). No Ollama executable, package, dependency or model was downloaded or installed by this source batch. A real Ollama runtime/model smoke test and Windows host run remain separate acceptance gates.
+Final implementation source HEAD: `1f9de944a8c7ba85e3345346958c35f9f8f5c5dd` (`main`). No Ollama executable, package, dependency or model was downloaded or installed by this source batch. A real Ollama runtime/model smoke test and Windows host run remain separate acceptance gates.
 
 ---
 
