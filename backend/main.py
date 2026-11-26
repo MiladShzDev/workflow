@@ -98,7 +98,15 @@ async def lifespan(_app: FastAPI):
             # This is a local-only operation: it requires the release trust config
             # and an already-existing replay checkpoint, and never fetches a manifest.
             target = _app.state.runtime_consent_candidate_provider.activation_target()
-            configure_release_runtime_activation(target=target)
+            primary_runtime_id = os.environ.get(
+                "MYAGENT_PRIMARY_RUNTIME_ID", "llama.cpp-cli"
+            )
+            if primary_runtime_id not in {"llama.cpp-cli", "ollama"}:
+                raise ValueError("unsupported_primary_runtime_id")
+            configure_release_runtime_activation(
+                target=target,
+                primary_runtime_id=primary_runtime_id,
+            )
         except (OSError, TypeError, ValueError, RuntimeError) as exc:
             # Keep the rest of Backend available, but lifecycle APIs stay fail-closed.
             composition_error = "release_composition_unavailable"
@@ -308,16 +316,18 @@ def configure_release_runtime_extensions():
 def configure_release_runtime_activation(
     *,
     target: PlatformTarget,
+    primary_runtime_id: str = "llama.cpp-cli",
 ):
-    """Configure activation using the trusted signed manifest's probe policy.
+    """Configure the selected primary Runtime using trusted release probe policy.
 
-    Lifespan invokes this after local trust/replay configuration and exact host
-    target resolution succeed. Release launchers may still inject a controller
-    before startup when they own a more specific target composition.
+    The release launcher selects one exact app-supported Runtime identity before
+    startup. This does not install or activate it; normal trust/replay and
+    activation recovery gates remain mandatory.
     """
     return configure_runtime_activation_controller(
         app,
         target=target,
+        primary_runtime_id=primary_runtime_id,
     )
 
 
