@@ -1,3 +1,10 @@
+## Whisper catalog-to-managed-model handoff — 2026-11-26
+
+The Hugging Face detail endpoint classifies a package as `whisper_cpp` only when the repository is exactly `ggerganov/whisper.cpp` and the pinned model metadata declares `automatic_speech_recognition`. It returns only root-level names matching `ggml-*.bin` in the dedicated `whisper_cpp_files` list, with upstream size and available SHA-256/Git SHA-1. Desktop requires an explicit user choice and submits exactly one artifact to the existing model-package task endpoint.
+
+The task endpoint independently reviews the selected filename at the immutable revision and compares the user-visible catalog digest/size with fresh Hugging Face metadata before starting the existing downloader. The downloader retains its strict one-file official-source rule and writes into the same managed model root. A completed digest-verified package is then surfaced by the existing authenticated Whisper inventory. Catalog discovery alone never starts a download or enables ASR.
+
+
 ## 2026-11-24 — T3 Compatibility-backed Runtime Recommendation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Extended `POST /api/v1/native-inference/models/runtime-compatibility` to accept exact source identity (source kind, model ID, revision and artifact ID) and re-resolve it against the unified model inventory. Legacy managed-model callers remain supported.
