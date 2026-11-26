@@ -1,3 +1,11 @@
+## 2026-11-26 — Signed Runtime Extensions Desktop panel removed
+
+The standalone Desktop Signed Runtime Extensions package-review, capability-grant and revocation panel is removed. The dedicated widget file and its screen import/invocation are deleted. The separate UMRPM Runtime candidate review and installation-approval UI remains in place. Backend Extension trust/consent services, APIs, state persistence and contracts are unchanged.
+
+Focused developer-local evidence: `managed_runtime_inference_section_test.dart` passed 3/3; root `git diff --check` emitted no diagnostics. Targeted analyzer reported 3 warnings (two unused Runtime consent state fields and the unreferenced `_reviewRuntimeCandidates` method) and 3 info-level lints; analyzer is not recorded as PASS.
+
+Source commits: `e9315f11f35733a663b09a8a2c562be7bcba3192` (screen), `7c81315f480b116e89f56c1c2019169174c58f22` (widget deletion and resulting main HEAD).
+
 ## 2026-11-26 — Bundled Runtime catalog validation passed
 
 Developer-provided local macOS evidence for source HEAD `380c7b180081291222d4891b03cabfc8c735517d`:
