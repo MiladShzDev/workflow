@@ -1,8 +1,10 @@
 """Application-owned dispatch boundary for already-active managed runtimes."""
 from __future__ import annotations
 
+import asyncio
 import re
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -43,6 +45,116 @@ class RuntimeInferenceAdapterDescriptor:
     execution_state: str = "ready"
 
 
+class RuntimeInferenceFailureCode(str, Enum):
+    """Stable transport-independent failure categories for native inference."""
+
+    ADAPTER_NOT_REGISTERED = "ADAPTER_NOT_REGISTERED"
+    ADAPTER_NOT_EXECUTABLE = "ADAPTER_NOT_EXECUTABLE"
+    MODEL_FORMAT_UNSUPPORTED = "MODEL_FORMAT_UNSUPPORTED"
+    TASK_UNSUPPORTED = "TASK_UNSUPPORTED"
+    HOST_TARGET_UNSUPPORTED = "HOST_TARGET_UNSUPPORTED"
+    RUNTIME_UNAVAILABLE = "RUNTIME_UNAVAILABLE"
+    MODEL_UNAVAILABLE = "MODEL_UNAVAILABLE"
+    RESOURCE_EXHAUSTED = "RESOURCE_EXHAUSTED"
+    DEADLINE_EXCEEDED = "DEADLINE_EXCEEDED"
+    CANCELLED = "CANCELLED"
+    EXECUTION_FAILED = "EXECUTION_FAILED"
+    RESPONSE_INVALID = "RESPONSE_INVALID"
+    HEALTH_CHECK_UNSUPPORTED = "HEALTH_CHECK_UNSUPPORTED"
+    HEALTH_CHECK_FAILED = "HEALTH_CHECK_FAILED"
+
+class RuntimeInferenceError(RuntimeError):
+    """A stable native-inference failure with an optional retry hint."""
+    def __init__(
+        self, code: RuntimeInferenceFailureCode, *, retryable: bool = False
+    ) -> None:
+        self.code = code.value
+        self.retryable = retryable
+        super().__init__(self.code)
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeInferenceHealth:
+    """Runtime process/executable health, not model-specific readiness."""
+    runtime_id: str
+    healthy: bool | None
+    ready: bool
+    reason_code: str
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeInferenceReadiness:
+    """Keep runtime readiness separate from model-specific readiness."""
+    runtime_id: str
+    runtime_ready: bool
+    model_ready: bool | None
+    reason_code: str
+
+    @property
+    def ready(self) -> bool:
+        return self.runtime_ready and self.model_ready is True
+
+
+def classify_runtime_inference_failure(
+    error: BaseException,
+) -> RuntimeInferenceFailureCode:
+    """Normalize adapter-specific failures into the shared stable taxonomy."""
+    if isinstance(error, asyncio.CancelledError):
+        return RuntimeInferenceFailureCode.CANCELLED
+    if isinstance(error, (TimeoutError, asyncio.TimeoutError)):
+        return RuntimeInferenceFailureCode.DEADLINE_EXCEEDED
+    if "timeout" in str(error).lower():
+        return RuntimeInferenceFailureCode.DEADLINE_EXCEEDED
+    if isinstance(error, RuntimeInferenceError):
+        return RuntimeInferenceFailureCode(error.code)
+    detail = str(error).lower()
+    if any(
+        token in detail
+        for token in (
+            "capacity", "out_of_memory", "insufficient_memory",
+            "resource_exhausted",
+        )
+    ):
+        return RuntimeInferenceFailureCode.RESOURCE_EXHAUSTED
+    if any(
+        token in detail
+        for token in ("model_not_installed", "model_unavailable", "model_not_found")
+    ):
+        return RuntimeInferenceFailureCode.MODEL_UNAVAILABLE
+    if any(
+        token in detail
+        for token in ("host_target", "host_unsupported", "platform_unsupported")
+    ):
+        return RuntimeInferenceFailureCode.HOST_TARGET_UNSUPPORTED
+    if any(token in detail for token in ("task_unsupported", "unsupported_task")):
+        return RuntimeInferenceFailureCode.TASK_UNSUPPORTED
+    if any(
+        token in detail
+        for token in (
+            "runtime_unavailable", "process_start_failed", "service_not_started",
+        )
+    ):
+        return RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE
+    return RuntimeInferenceFailureCode.EXECUTION_FAILED
+
+async def run_with_deadline(operation, *, timeout_seconds: float):
+    """Bound an operation and preserve caller cancellation for adapter cleanup."""
+    if (
+        isinstance(timeout_seconds, bool)
+        or not isinstance(timeout_seconds, (int, float))
+        or not 1 <= timeout_seconds <= 1800
+    ):
+        raise ValueError("runtime_inference_deadline_invalid")
+    try:
+        return await asyncio.wait_for(
+            operation, timeout=float(timeout_seconds)
+        )
+    except TimeoutError as exc:
+        raise RuntimeInferenceError(
+            RuntimeInferenceFailureCode.DEADLINE_EXCEEDED, retryable=True
+        ) from exc
+
+
 class ManagedRuntimeInferenceAdapter(Protocol):
     """Trusted adapter for one runtime identity and its model execution contract."""
 
@@ -50,6 +162,10 @@ class ManagedRuntimeInferenceAdapter(Protocol):
     runtime_capabilities: tuple[str, ...]
 
     def supports(self, *, model_format: str, task: str) -> bool: ...
+
+    async def health_check(
+        self, *, executable: Path | None
+    ) -> RuntimeInferenceHealth: ...
 
     async def generate(
         self,
@@ -156,47 +272,104 @@ class ManagedRuntimeInferenceAdapterRegistry:
             raise TypeError("runtime_protocol_dispatch_result_invalid")
         return result
 
-    def resolve(
-        self,
-        runtime_id: str,
-        *,
-        model_format: str,
-        task: str,
-    ) -> ManagedRuntimeInferenceAdapter | None:
+    def resolve_with_reason(self, runtime_id: str, *, model_format: str, task: str):
+        """Resolve an executable adapter and retain a stable rejection reason."""
         adapter = self._adapters.get(runtime_id)
-        if (
-            adapter is None
-            or getattr(adapter, "execution_ready", True) is not True
-            or adapter.supports(model_format=model_format, task=task) is not True
-        ):
-            return None
+        if adapter is None:
+            return None, RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED.value
+        if getattr(adapter, "execution_ready", True) is not True:
+            return None, RuntimeInferenceFailureCode.ADAPTER_NOT_EXECUTABLE.value
+        if adapter.supports(model_format=model_format, task=task) is not True:
+            if model_format not in getattr(adapter, "supported_formats", ()):
+                return None, RuntimeInferenceFailureCode.MODEL_FORMAT_UNSUPPORTED.value
+            if task not in getattr(adapter, "supported_tasks", ()):
+                return None, RuntimeInferenceFailureCode.TASK_UNSUPPORTED.value
+            return None, RuntimeInferenceFailureCode.EXECUTION_FAILED.value
+        return adapter, None
+
+    def resolve(self, runtime_id: str, *, model_format: str, task: str):
+        adapter, _ = self.resolve_with_reason(
+            runtime_id, model_format=model_format, task=task
+        )
         return adapter
 
-    def resolve_for_host(
-        self,
-        runtime_id: str,
-        *,
-        model_format: str,
-        task: str,
-        os_name: str,
-        architecture: str,
-        abi: str,
-        backend: str,
-    ) -> ManagedRuntimeInferenceAdapter | None:
-        """Resolve only when model/task and the exact native host tuple are declared."""
-        adapter = self.resolve(runtime_id, model_format=model_format, task=task)
-        if adapter is None:
-            return None
-        target = RuntimeInferenceHostTarget(
-            os_name=os_name,
-            architecture=architecture,
-            abi=abi,
-            backend=backend,
+    def resolve_for_host_with_reason(
+        self, runtime_id: str, *, model_format: str, task: str,
+        os_name: str, architecture: str, abi: str, backend: str,
+    ):
+        """Resolve only against an exact, explicitly declared host tuple."""
+        adapter, reason = self.resolve_with_reason(
+            runtime_id, model_format=model_format, task=task
         )
-        supported_targets = getattr(adapter, "supported_host_targets", ())
-        if not supported_targets or target not in supported_targets:
-            return None
+        if adapter is None:
+            return None, reason
+        try:
+            target = RuntimeInferenceHostTarget(os_name, architecture, abi, backend)
+        except ValueError:
+            return None, RuntimeInferenceFailureCode.HOST_TARGET_UNSUPPORTED.value
+        if target not in getattr(adapter, "supported_host_targets", ()):
+            return None, RuntimeInferenceFailureCode.HOST_TARGET_UNSUPPORTED.value
+        return adapter, None
+
+    def resolve_for_host(
+        self, runtime_id: str, *, model_format: str, task: str,
+        os_name: str, architecture: str, abi: str, backend: str,
+    ):
+        adapter, _ = self.resolve_for_host_with_reason(
+            runtime_id, model_format=model_format, task=task,
+            os_name=os_name, architecture=architecture, abi=abi, backend=backend,
+        )
         return adapter
+
+    async def health_check(
+        self, runtime_id: str, *, executable: Path | None,
+        timeout_seconds: float = 5.0,
+    ) -> RuntimeInferenceHealth:
+        """Run an adapter-owned bounded probe; registration alone never proves health."""
+        adapter = self._adapters.get(runtime_id)
+        if adapter is None:
+            return RuntimeInferenceHealth(runtime_id, None, False, RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED.value)
+        probe = getattr(adapter, "health_check", None)
+        if not callable(probe):
+            return RuntimeInferenceHealth(runtime_id, None, False, RuntimeInferenceFailureCode.HEALTH_CHECK_UNSUPPORTED.value)
+        try:
+            result = await run_with_deadline(probe(executable=executable), timeout_seconds=timeout_seconds)
+        except asyncio.CancelledError:
+            raise
+        except RuntimeInferenceError as exc:
+            return RuntimeInferenceHealth(runtime_id, False, False, exc.code)
+        except Exception:
+            return RuntimeInferenceHealth(runtime_id, False, False, RuntimeInferenceFailureCode.HEALTH_CHECK_FAILED.value)
+        if not isinstance(result, RuntimeInferenceHealth) or result.runtime_id != runtime_id:
+            return RuntimeInferenceHealth(runtime_id, False, False, RuntimeInferenceFailureCode.HEALTH_CHECK_FAILED.value)
+        return result
+
+    async def readiness_for_host(
+        self, runtime_id: str, *, model_format: str, task: str,
+        os_name: str, architecture: str, abi: str, backend: str,
+        executable: Path | None, health_timeout_seconds: float = 5.0,
+    ) -> RuntimeInferenceReadiness:
+        """Report runtime readiness without claiming model-specific readiness."""
+        adapter, reason = self.resolve_for_host_with_reason(
+            runtime_id, model_format=model_format, task=task,
+            os_name=os_name, architecture=architecture, abi=abi, backend=backend,
+        )
+        if adapter is None:
+            return RuntimeInferenceReadiness(
+                runtime_id, False, None, reason or "ADAPTER_UNAVAILABLE"
+            )
+        health = await self.health_check(
+            runtime_id,
+            executable=executable,
+            timeout_seconds=health_timeout_seconds,
+        )
+        if not health.ready:
+            return RuntimeInferenceReadiness(
+                runtime_id, False, None, health.reason_code
+            )
+        return RuntimeInferenceReadiness(
+            runtime_id, True, None, "MODEL_READINESS_REQUIRES_MODEL_PROBE"
+        )
 
 
 class GGUFManagedRuntimeInferenceAdapter:
@@ -209,6 +382,58 @@ class GGUFManagedRuntimeInferenceAdapter:
 
     def supports(self, *, model_format: str, task: str) -> bool:
         return model_format == "gguf" and task == "text_generation"
+
+    async def health_check(
+        self, *, executable: Path | None
+    ) -> RuntimeInferenceHealth:
+        """Verify the trusted llama.cpp executable with a bounded version probe."""
+        import os
+        import subprocess
+        if (
+            not isinstance(executable, Path)
+            or not executable.is_absolute()
+            or executable.is_symlink()
+        ):
+            return RuntimeInferenceHealth(
+                self.runtime_id, False, False, "RUNTIME_EXECUTABLE_UNAVAILABLE"
+            )
+        process = None
+        try:
+            resolved = executable.resolve(strict=True)
+            if (
+                not resolved.is_file()
+                or (os.name == "nt" and resolved.suffix.lower() != ".exe")
+                or (os.name != "nt" and not os.access(resolved, os.X_OK))
+            ):
+                raise OSError("runtime_executable_invalid")
+            process = await asyncio.create_subprocess_exec(
+                str(resolved), "--version",
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL, cwd=str(resolved.parent),
+                env={**os.environ, "NO_COLOR": "1"},
+            )
+            status = await asyncio.wait_for(process.wait(), timeout=5.0)
+            if status != 0:
+                return RuntimeInferenceHealth(
+                    self.runtime_id, False, False, "RUNTIME_HEALTH_PROBE_FAILED"
+                )
+        except TimeoutError:
+            if process is not None and process.returncode is None:
+                process.kill()
+                await process.wait()
+            return RuntimeInferenceHealth(
+                self.runtime_id, False, False, "RUNTIME_HEALTH_PROBE_TIMEOUT"
+            )
+        except asyncio.CancelledError:
+            if process is not None and process.returncode is None:
+                process.kill()
+                await process.wait()
+            raise
+        except (OSError, RuntimeError, ValueError):
+            return RuntimeInferenceHealth(
+                self.runtime_id, False, False, "RUNTIME_EXECUTABLE_UNAVAILABLE"
+            )
+        return RuntimeInferenceHealth(self.runtime_id, True, True, "RUNTIME_HEALTHY")
 
     async def generate(
         self,

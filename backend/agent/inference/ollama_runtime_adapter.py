@@ -20,7 +20,10 @@ from agent.inference.model_sources import (
     ModelSourceValidationError,
     validate_ollama_model_name,
 )
-from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceHealth,
+    RuntimeInferenceHostTarget,
+)
 
 
 class OllamaManagedRuntimeError(RuntimeError):
@@ -416,6 +419,39 @@ class OllamaManagedRuntimeInferenceAdapter:
                 raise OllamaManagedRuntimeError(str(exc)) from exc
         finally:
             self._generation_semaphore.release()
+
+    async def health_check(
+        self, *, executable: Path | None = None
+    ) -> RuntimeInferenceHealth:
+        """Probe the already-owned local service without starting a new process."""
+        del executable
+        process = self.process._process
+        base_url = self.process._base_url
+        version = self.process._version
+        if (
+            process is None
+            or process.returncode is not None
+            or base_url is None
+            or version is None
+        ):
+            return RuntimeInferenceHealth(
+                self.runtime_id, False, False, "RUNTIME_PROCESS_NOT_STARTED"
+            )
+        try:
+            async with httpx.AsyncClient(
+                timeout=httpx.Timeout(1.0), trust_env=False
+            ) as client:
+                response = await client.get(f"{base_url}/api/version")
+                payload = response.json() if response.status_code == 200 else None
+        except (httpx.HTTPError, ValueError):
+            return RuntimeInferenceHealth(
+                self.runtime_id, False, False, "RUNTIME_HEALTH_PROBE_FAILED"
+            )
+        healthy = isinstance(payload, dict) and payload.get("version") == version
+        return RuntimeInferenceHealth(
+            self.runtime_id, healthy, healthy,
+            "RUNTIME_HEALTHY" if healthy else "RUNTIME_VERSION_MISMATCH",
+        )
 
     async def close(self) -> None:
         await self.process.close()

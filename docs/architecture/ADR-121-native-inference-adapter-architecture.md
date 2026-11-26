@@ -1,3 +1,11 @@
+## 2026-11-26 — Batch 1 lifecycle contract implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The accepted adapter contract is now extended in the existing registry with `RuntimeInferenceHealth`, `RuntimeInferenceReadiness`, stable failure categories and exact resolution-reason methods. Health checks are bounded and adapter-owned. Runtime readiness is not model readiness: model readiness remains unknown until a model-specific probe supplies evidence. The shared deadline wrapper bounds generic managed inference and managed Ollama inference; cancellation propagates unchanged to adapter cleanup. llama.cpp and Ollama implement runtime-level health probes. Existing `resolve()`, `supports()`, `generate()`, llama.cpp generation behavior and managed execution leases remain backward-compatible.
+
+No parallel registry, generic subprocess driver, new Runtime identity, new platform claim, installer, or model capability is introduced. Local validation is pending.
+
+---
+
 ## 2026-11-26 — Batch 2 first target: managed native Ollama driver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing managed adapter registry now composes a source-specific `ollama` driver alongside `llama.cpp-cli`. The driver starts only the exact executable returned by the trusted active Runtime controller using fixed argv (`ollama serve`), a filtered environment, a dynamically selected loopback port and a bounded `/api/version` readiness probe. It owns the process group through Backend shutdown, bounds concurrent generation to two requests, and uses the existing local request cancellation path.

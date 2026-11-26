@@ -1,3 +1,14 @@
+## 2026-11-26 — Native inference Batch 1 shared lifecycle contract
+
+- Added common adapter health and readiness result types, bounded registry health inspection and exact readiness evaluation. Runtime readiness is explicitly separate from model-specific readiness.
+- Added stable adapter resolution/failure categories and reason-preserving resolution methods while retaining legacy `resolve()` behavior.
+- Added a shared 1–1800 second deadline wrapper. Generic managed and managed Ollama generation accept optional `timeout_seconds` (default 600) and return HTTP 504 / `DEADLINE_EXCEEDED` on expiry.
+- Preserved cancellation propagation so llama.cpp and other drivers can clean up owned work. Added a bounded llama.cpp version probe and an Ollama loopback health probe that does not start the service.
+- Added focused tests for deadlines, caller cancellation, health/readiness separation, missing health probes, stable resolution reasons and Ollama deadline handling.
+- **Validation:** developer-local tests, Ruff, compileall and root diff-check have not yet been run against this source commit. No PASS is claimed.
+
+---
+
 ## 2026-11-26 — Ollama managed native driver focused validation PASS
 
 - Developer-local macOS validation passed on `main` HEAD `54592f873d87860024fbe0daa540486ca74eacf2`: targeted Ruff clean; the 10-module focused Backend unittest suite passed **156/156**; targeted compileall and repository-root `git diff --check` passed.

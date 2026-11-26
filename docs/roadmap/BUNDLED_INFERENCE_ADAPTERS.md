@@ -1,3 +1,11 @@
+## 2026-11-26 — Batch 1 shared health/readiness, failure taxonomy and deadline/cancellation contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing managed registry now has bounded adapter-owned health probes, explicit runtime-versus-model readiness, stable resolution/failure categories, and a shared 1–1800 second deadline helper. Generic managed inference accepts optional `timeout_seconds` (default 600; range 1–1800); managed Ollama accepts 1–600 seconds (default 600), matching its inference client limit. Deadline expiry maps to HTTP 504 / `DEADLINE_EXCEEDED`. Cancellation remains cancellation and is propagated to driver cleanup. llama.cpp now has a bounded `--version` health probe; Ollama health inspection probes only its existing owned loopback service and never starts it. An adapter without a health probe reports unknown/unready. A healthy runtime still reports model readiness as unknown until a model-specific probe is executed.
+
+This closes the source implementation slice for the shared contract only. It does not claim local validation, model-specific readiness, new host support, or completion of Batch 1 as a whole. Developer-local tests, Ruff, compileall and root `git diff --check` remain pending.
+
+---
+
 ## 2026-11-26 — Batch 2 first target: managed native Ollama driver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing managed adapter registry now composes a source-specific `ollama` driver alongside `llama.cpp-cli`. The driver starts only the exact executable returned by the trusted active Runtime controller using fixed argv (`ollama serve`), a filtered environment, a dynamically selected loopback port and a bounded `/api/version` readiness probe. It owns the process group through Backend shutdown, bounds concurrent generation to two requests, and uses the existing local request cancellation path.

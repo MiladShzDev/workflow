@@ -26,6 +26,11 @@ from agent.inference.ollama_discovery import (
     OllamaDiscoveryService,
 )
 from agent.inference.runtime import RuntimeRegistry
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceError,
+    classify_runtime_inference_failure,
+    run_with_deadline,
+)
 from agent.inference.system_profiler import SystemProfiler
 from api.local_client_auth import require_local_desktop_client
 from api.native_inference_dependencies import get_native_runtime_registry
@@ -2008,7 +2013,7 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
     """Dispatch only through an exact active signed Runtime and its trusted adapter."""
     allowed = {
         "model_id", "prompt", "task", "max_tokens", "threads", "gpu_layers",
-        "context_size", "request_id",
+        "context_size", "request_id", "timeout_seconds",
     }
     if (
         not isinstance(payload, dict)
@@ -2021,6 +2026,14 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
         or not payload["prompt"].strip()
         or len(payload["prompt"]) > 100_000
         or "\x00" in payload["prompt"]
+        or (
+            "timeout_seconds" in payload
+            and (
+                isinstance(payload["timeout_seconds"], bool)
+                or not isinstance(payload["timeout_seconds"], (int, float))
+                or not 1 <= payload["timeout_seconds"] <= 1800
+            )
+        )
         or (
             payload.get("task") is not None
             and (
@@ -2229,9 +2242,18 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
         except HTTPException:
             raise
         except Exception as exc:
+            failure_category = classify_runtime_inference_failure(exc).value
+            status_code = (
+                504 if failure_category == "DEADLINE_EXCEEDED"
+                else 429 if failure_category == "RESOURCE_EXHAUSTED"
+                else 503
+            )
             raise HTTPException(
-                status_code=503,
-                detail={"code": "MANAGED_RUNTIME_INFERENCE_FAILED"},
+                status_code=status_code,
+                detail={
+                    "code": "MANAGED_RUNTIME_INFERENCE_FAILED",
+                    "failure_category": failure_category,
+                },
             ) from exc
         if not isinstance(result, dict):
             raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_INFERENCE_RESPONSE_INVALID"})
@@ -2248,7 +2270,21 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
             request.app.state.native_inference_generation_verified = True
         return result
 
-    return await _run_registered_local_inference(request_id, run_inference)
+    async def run_with_request_deadline():
+        try:
+            return await run_with_deadline(
+                run_inference(),
+                timeout_seconds=payload.get("timeout_seconds", 600),
+            )
+        except RuntimeInferenceError as exc:
+            raise HTTPException(
+                status_code=504 if exc.code == "DEADLINE_EXCEEDED" else 503,
+                detail={"code": exc.code},
+            ) from exc
+
+    return await _run_registered_local_inference(
+        request_id, run_with_request_deadline
+    )
 
 
 def _current_ollama_host_platform() -> tuple[str, str] | None:
@@ -2297,12 +2333,23 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
     if (
         not isinstance(payload, dict)
         or set(payload)
-        - {"model_id", "prompt", "max_tokens", "context_size", "request_id"}
+        - {
+            "model_id", "prompt", "max_tokens", "context_size",
+            "request_id", "timeout_seconds",
+        }
         or not {"model_id", "prompt"}.issubset(payload)
         or not isinstance(payload.get("prompt"), str)
         or not payload["prompt"].strip()
         or len(payload["prompt"]) > 100_000
         or "\x00" in payload["prompt"]
+        or (
+            "timeout_seconds" in payload
+            and (
+                isinstance(payload["timeout_seconds"], bool)
+                or not isinstance(payload["timeout_seconds"], (int, float))
+                or not 1 <= payload["timeout_seconds"] <= 600
+            )
+        )
         or (
             "max_tokens" in payload
             and (
@@ -2459,7 +2506,10 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
             }.get(error_code, 503)
             raise HTTPException(
                 status_code=status_code,
-                detail={"code": error_code.upper()},
+                detail={
+                    "code": error_code.upper(),
+                    "failure_category": classify_runtime_inference_failure(exc).value,
+                },
             ) from exc
         except Exception as exc:
             raise HTTPException(
@@ -2481,7 +2531,21 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
             "task": "text_generation",
         }
 
-    return await _run_registered_local_inference(request_id, run_inference)
+    async def run_with_request_deadline():
+        try:
+            return await run_with_deadline(
+                run_inference(),
+                timeout_seconds=payload.get("timeout_seconds", 600),
+            )
+        except RuntimeInferenceError as exc:
+            raise HTTPException(
+                status_code=504 if exc.code == "DEADLINE_EXCEEDED" else 503,
+                detail={"code": exc.code},
+            ) from exc
+
+    return await _run_registered_local_inference(
+        request_id, run_with_request_deadline
+    )
 
 
 @router.post("/gguf/vision-generate")

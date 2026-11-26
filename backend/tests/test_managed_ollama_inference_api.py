@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -274,6 +275,30 @@ class ManagedOllamaInferenceApiTests(unittest.TestCase):
         self.assertEqual(
             response.json()["detail"]["code"],
             "OLLAMA_MODEL_NOT_INSTALLED",
+        )
+
+
+    def test_managed_route_enforces_request_deadline(self):
+        async def slow_generation(**kwargs):
+            await asyncio.sleep(1.2)
+            return {"status": "completed", "response": "late"}
+
+        self.adapter.generate_model = AsyncMock(side_effect=slow_generation)
+        with patch(
+            "api.native_inference._current_ollama_host_platform",
+            return_value=("darwin", "arm64"),
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/ollama/generate-managed",
+                json={
+                    "model_id": "qwen2.5:0.5b",
+                    "prompt": "hello",
+                    "timeout_seconds": 1,
+                },
+            )
+        self.assertEqual(response.status_code, 504, response.text)
+        self.assertEqual(
+            response.json()["detail"]["code"], "DEADLINE_EXCEEDED"
         )
 
 

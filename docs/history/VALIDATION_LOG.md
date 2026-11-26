@@ -1,3 +1,27 @@
+## 2026-11-26 — Batch 1 shared lifecycle contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** common runtime health/readiness types and registry probes, stable failure taxonomy and reason-preserving resolution, bounded deadline helper, managed generic/Ollama API deadline integration, llama.cpp/Ollama health probes, and focused regression tests.
+
+**Validation status:** NOT RUN by assistant. No local execution environment for this private repository is available in this session. The developer must run the following locally against the resulting `main` HEAD; GitHub Actions is not acceptance evidence.
+
+From `backend/`:
+
+```bash
+python -m unittest tests.test_runtime_inference_adapters tests.test_ollama_runtime_adapter tests.test_managed_ollama_inference_api tests.test_native_inference_api tests.test_main_lifespan -v
+.venv/bin/ruff check agent/inference/runtime_inference_adapters.py agent/inference/ollama_runtime_adapter.py api/native_inference.py tests/test_runtime_inference_adapters.py tests/test_ollama_runtime_adapter.py tests/test_managed_ollama_inference_api.py
+python -m compileall -q agent/inference/runtime_inference_adapters.py agent/inference/ollama_runtime_adapter.py api/native_inference.py tests/test_runtime_inference_adapters.py tests/test_managed_ollama_inference_api.py main.py
+```
+
+From repository root:
+
+```bash
+git diff --check
+```
+
+Expected focused coverage includes stable resolution reasons, health unknown when no probe exists, runtime-ready/model-readiness separation, deadline expiry, caller cancellation propagation, llama.cpp version-probe cleanup, Ollama process health inspection and existing API/lifespan regressions. Real runtime smoke and Windows host validation remain separate acceptance gates.
+
+---
+
 ## 2026-11-26 — Ollama managed native driver focused validation PASS
 
 Developer-provided local macOS validation against `main` HEAD `54592f873d87860024fbe0daa540486ca74eacf2`:
