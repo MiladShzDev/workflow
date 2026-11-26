@@ -328,18 +328,29 @@ class ManagedRuntimeInferenceAdapterRegistry:
         """Run an adapter-owned bounded probe; registration alone never proves health."""
         adapter = self._adapters.get(runtime_id)
         if adapter is None:
-            return RuntimeInferenceHealth(runtime_id, None, False, RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED.value)
+            return RuntimeInferenceHealth(
+                runtime_id, None, False,
+                RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED.value,
+            )
         probe = getattr(adapter, "health_check", None)
         if not callable(probe):
-            return RuntimeInferenceHealth(runtime_id, None, False, RuntimeInferenceFailureCode.HEALTH_CHECK_UNSUPPORTED.value)
+            return RuntimeInferenceHealth(
+                runtime_id, None, False,
+                RuntimeInferenceFailureCode.HEALTH_CHECK_UNSUPPORTED.value,
+            )
         try:
-            result = await run_with_deadline(probe(executable=executable), timeout_seconds=timeout_seconds)
+            result = await run_with_deadline(
+                probe(executable=executable), timeout_seconds=timeout_seconds
+            )
         except asyncio.CancelledError:
             raise
         except RuntimeInferenceError as exc:
             return RuntimeInferenceHealth(runtime_id, False, False, exc.code)
         except Exception:
-            return RuntimeInferenceHealth(runtime_id, False, False, RuntimeInferenceFailureCode.HEALTH_CHECK_FAILED.value)
+            return RuntimeInferenceHealth(
+                runtime_id, False, False,
+                RuntimeInferenceFailureCode.HEALTH_CHECK_FAILED.value,
+            )
         if not isinstance(result, RuntimeInferenceHealth) or result.runtime_id != runtime_id:
             return RuntimeInferenceHealth(runtime_id, False, False, RuntimeInferenceFailureCode.HEALTH_CHECK_FAILED.value)
         return result

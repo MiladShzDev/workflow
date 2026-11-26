@@ -281,6 +281,34 @@ class RuntimeInferenceLifecycleContractTests(unittest.IsolatedAsyncioTestCase):
             readiness.reason_code, "MODEL_READINESS_REQUIRES_MODEL_PROBE"
         )
 
+    async def test_registry_health_probe_deadline_is_reported(self):
+        class SlowHealthAdapter:
+            runtime_id = "runtime.slow-health"
+            runtime_capabilities = ()
+
+            def supports(self, *, model_format, task):
+                return True
+
+            async def generate(self, **kwargs):
+                return {}
+
+            async def health_check(self, *, executable):
+                await asyncio.sleep(10)
+                return RuntimeInferenceHealth(
+                    self.runtime_id, True, True, "RUNTIME_HEALTHY"
+                )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        registry.register(SlowHealthAdapter())
+        health = await registry.health_check(
+            "runtime.slow-health", executable=None, timeout_seconds=1
+        )
+        self.assertFalse(health.ready)
+        self.assertEqual(
+            health.reason_code,
+            RuntimeInferenceFailureCode.DEADLINE_EXCEEDED.value,
+        )
+
     async def test_registry_does_not_infer_health_when_adapter_has_no_probe(self):
         class AdapterWithoutHealth:
             runtime_id = "runtime.no-health"
@@ -342,3 +370,7 @@ class RuntimeInferenceLifecycleContractTests(unittest.IsolatedAsyncioTestCase):
             reason,
             RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED.value,
         )
+
+
+if __name__ == "__main__":
+    unittest.main()
