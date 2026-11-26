@@ -1,3 +1,9 @@
+## 2026-11-26 — whisper.cpp host-floor enforcement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The managed ASR route now enforces the build-lock minimum host of macOS 15+ arm64 before reading the Whisper model inventory or dispatching. The unsupported-host regression was added in commit a1aa7253eba9f8f15d09c023c85b6c2adf45de1a; API gate commit 429347f0ff2105bad94de0770d7d5c7b947def76. Latest source commit for this slice: a1aa7253eba9f8f15d09c023c85b6c2adf45de1a. Backend and Desktop local validation remains pending.
+
+---
+
 ## 2026-11-26 — whisper.cpp Desktop client source sync (LOCAL VALIDATION PENDING)
 
 Desktop NativeInferenceService now has authenticated model-inventory and multipart transcription methods. The first insertion was found corrupted during source review and was repaired in commit e08248b3411a19db2c1fa75bafb13c4d86b992ea before finalizing this slice. Follow-up source hardening includes no-follow model hashing/private audio staging (026a6b7f8e7cf8665ba2e4fdadbd45e5178c4b56) and official quantized model filename support (0c164c827f7d7a502d9c6993c871054000e3a6dc, 6f9d45537afb763ba6920d56cad06a2ca90aa5fd). The current implementation head for this slice is e08248b3411a19db2c1fa75bafb13c4d86b992ea. Backend and Desktop local validation remains pending; see docs/history/VALIDATION_LOG.md.
