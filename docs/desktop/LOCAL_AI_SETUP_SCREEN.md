@@ -55,13 +55,13 @@ Local Flutter test, analyzer, formatter and diff validation remain pending. T2 i
 ---
 
 
-## Universal Runtime Discovery
+## Runtime catalog presentation in Desktop
 
-The Discovery Runtime search queries upstream Runtime project sources rather than filtering only the signed model-compatibility candidate list. Downloaded Models handoff preserves the exact source kind and model identity for Hugging Face, Ollama and local-file inventory entries. Hugging Face handoff includes the immutable revision and package-relative artifact ID when present; Ollama handoff includes the exact daemon model name and only a syntactically valid provider digest. The canonical task is passed only when known.
+The Desktop Discovery Runtime search section has been removed. The fixed 30-entry official Runtime identity catalog is now displayed in Bundled inference engines and is independent of the selected model or an upstream search request.
 
-The Backend revalidates the selection against the unified source-aware model inventory. Stale references, ambiguous revision/artifact matches, task mismatches and Ollama daemon unavailability have distinct failure responses. Incomplete metadata remains unknown and does not block read-only Runtime source discovery.
+Installed state is derived from exact managed Runtime Registry IDs. The only current card mapping is `llama.cpp-cli` to llama.cpp; no name-based or fuzzy matching is used. Not-installed cards show an Install button, disabled until the corresponding source-specific installer is connected to the existing consent, Installer, Registry and activation lifecycle. The existing llama.cpp direct-upstream action downloads an archive only and does not count as installation.
 
-Results distinguish exact official project/formula identities from unverified public GitHub repositories. They are discovery-only; this flow does not create a signed candidate or enable installation. Current source and installation limits are specified in the Runtime Discovery Contract.
+The Backend Runtime Discovery API and its source-aware model compatibility contracts remain available for internal/service workflows; removing the Desktop section does not promote discovery results to install candidates or change managed Runtime lifecycle authorization.
 
 ## 2026-11-24 — T2 Downloaded Models handoff (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
