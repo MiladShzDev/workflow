@@ -1,3 +1,20 @@
+## 2026-11-26 — Native adapter host-target registry slice: consolidated developer-local validation PASS
+
+**Validated source HEAD:** `0b2fba0029d6740e90ecb94fac80696aa58199b1` (`main`); developer-provided macOS terminal evidence.
+
+From `backend/`:
+- `python -m unittest tests.test_runtime_inference_adapters -v`: **PASS — 10 tests**.
+- Targeted Ruff on the three inference adapter files: **PASS — All checks passed!**
+- Targeted `python -m compileall -q ...`: **PASS**, no diagnostics.
+
+From repository root:
+- `git diff --check`: **PASS**, no diagnostics.
+- `git pull --ff-only origin main`: fast-forward from `83e44b7fa` to `0b2fba002`.
+
+This closes local source-level validation for the exact host-target registry slice only. It does not complete all of Batch 1, establish new Windows support, or validate any additional runtime adapter. Health/readiness, stable execution failure taxonomy, deadline/cancellation semantics and lifecycle integration remain open.
+
+---
+
 ## 2026-11-26 — Native adapter host-target registry slice: developer-local validation report
 
 Developer-provided macOS terminal evidence on the source revision before the export-order-only Ruff correction:
