@@ -57,6 +57,18 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             ),
             29,
         )
+        self.assertEqual(
+            by_id["whisper.cpp"].supported_formats,
+            (),
+        )
+        self.assertEqual(
+            by_id["whisper.cpp"].declared_formats,
+            ("whisper",),
+        )
+        self.assertEqual(
+            RuntimeInferenceAdapterUnavailableError.code,
+            "RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER",
+        )
 
     def test_deferred_adapter_is_not_resolved_as_executable(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
