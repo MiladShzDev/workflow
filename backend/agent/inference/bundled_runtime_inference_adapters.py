@@ -1,0 +1,99 @@
+"""App-owned declarations for the 29 non-llama.cpp bundled inference projects.
+
+These adapters deliberately describe format/task support without pretending that
+an executable driver or an installed runtime exists. Installation and native
+execution are separate follow-up lifecycle work.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
+
+
+class RuntimeInferenceAdapterUnavailableError(RuntimeError):
+    """A project adapter is declared but has no installed native execution driver."""
+
+    code = "RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER"
+
+
+@dataclass(frozen=True, slots=True)
+class BundledRuntimeInferenceAdapter:
+    """Fail-closed adapter declaration for one official bundled runtime project."""
+
+    runtime_id: str
+    source_repository: str
+    supported_formats: tuple[str, ...]
+    supported_tasks: tuple[str, ...]
+    runtime_capabilities: tuple[str, ...] = ()
+    supported_host_targets: tuple[RuntimeInferenceHostTarget, ...] = ()
+    execution_ready: bool = False
+
+    def supports(self, *, model_format: str, task: str) -> bool:
+        return (
+            bool(self.supported_formats)
+            and bool(self.supported_tasks)
+            and model_format in self.supported_formats
+            and task in self.supported_tasks
+        )
+
+    async def generate(
+        self,
+        *,
+        executable: Path,
+        model_path: Path,
+        prompt: str,
+        options: dict[str, Any],
+    ) -> dict[str, Any]:
+        del executable, model_path, prompt, options
+        raise RuntimeInferenceAdapterUnavailableError(
+            "runtime_adapter_requires_installation_and_driver"
+        )
+
+
+# The format/task declarations intentionally mirror the reviewed app-owned
+# 30-project catalog. Empty source declarations remain unsupported; they are
+# not filled from guesses. No OS/ABI/backend target is claimed without evidence.
+BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
+    BundledRuntimeInferenceAdapter("ollama", "ollama/ollama", ("ollama",), ("text_generation", "vision", "embeddings")),
+    BundledRuntimeInferenceAdapter("mlx-lm", "ml-explore/mlx-lm", ("mlx",), ("text_generation",)),
+    BundledRuntimeInferenceAdapter("mlc-llm", "mlc-ai/mlc-llm", ("mlc",), ("text_generation",)),
+    BundledRuntimeInferenceAdapter("whisper.cpp", "ggml-org/whisper.cpp", ("whisper",), ("automatic_speech_recognition",)),
+    BundledRuntimeInferenceAdapter("vllm", "vllm-project/vllm", (), ("text_generation",)),
+    BundledRuntimeInferenceAdapter("openvino", "openvinotoolkit/openvino", ("onnx", "openvino"), ()),
+    BundledRuntimeInferenceAdapter("tensorrt-llm", "NVIDIA/TensorRT-LLM", ("tensorrt",), ("text_generation",)),
+    BundledRuntimeInferenceAdapter("sglang", "sgl-project/sglang", (), ("text_generation",)),
+    BundledRuntimeInferenceAdapter("transformers", "huggingface/transformers", ("safetensors", "pytorch"), ("text_generation", "text_classification", "image_classification", "image_to_text", "automatic_speech_recognition")),
+    BundledRuntimeInferenceAdapter("onnxruntime", "microsoft/onnxruntime", ("onnx",), ("text_generation", "image_classification", "object_detection", "embeddings", "automatic_speech_recognition")),
+    BundledRuntimeInferenceAdapter("diffusers", "huggingface/diffusers", ("safetensors", "diffusers"), ("text_to_image", "image_to_image", "video_generation", "audio_generation")),
+    BundledRuntimeInferenceAdapter("comfyui", "Comfy-Org/ComfyUI", ("safetensors", "diffusers"), ("text_to_image", "image_to_image", "video_generation")),
+    BundledRuntimeInferenceAdapter("faster-whisper", "SYSTRAN/faster-whisper", ("ctranslate2",), ("automatic_speech_recognition",)),
+    BundledRuntimeInferenceAdapter("piper", "OHF-Voice/piper1-gpl", ("onnx",), ("text_to_speech",)),
+    BundledRuntimeInferenceAdapter("pytorch", "pytorch/pytorch", ("pytorch", "safetensors"), ("text_generation", "image_classification", "object_detection", "audio_classification", "training")),
+    BundledRuntimeInferenceAdapter("tensorflow", "tensorflow/tensorflow", ("saved_model", "tflite"), ("text_generation", "image_classification", "object_detection", "audio_classification", "training")),
+    BundledRuntimeInferenceAdapter("executorch", "pytorch/executorch", ("executorch",), ("text_generation", "image_classification", "audio_classification", "vision")),
+    BundledRuntimeInferenceAdapter("deepspeed", "deepspeedai/DeepSpeed", ("pytorch",), ("text_generation", "training")),
+    BundledRuntimeInferenceAdapter("nemo-speech", "NVIDIA-NeMo/Speech", ("pytorch",), ("automatic_speech_recognition", "text_to_speech", "speaker_recognition")),
+    BundledRuntimeInferenceAdapter("speechbrain", "speechbrain/speechbrain", ("pytorch",), ("automatic_speech_recognition", "text_to_speech", "speaker_recognition", "audio_classification")),
+    BundledRuntimeInferenceAdapter("espnet", "espnet/espnet", ("pytorch",), ("automatic_speech_recognition", "text_to_speech", "speech_translation")),
+    BundledRuntimeInferenceAdapter("paddlepaddle", "PaddlePaddle/Paddle", ("paddle",), ("text_generation", "image_classification", "object_detection", "training")),
+    BundledRuntimeInferenceAdapter("paddlenlp", "PaddlePaddle/PaddleNLP", ("paddle",), ("text_generation", "text_classification", "embeddings", "automatic_speech_recognition")),
+    BundledRuntimeInferenceAdapter("tensorrt", "NVIDIA/TensorRT", ("onnx", "tensorrt"), ("text_generation", "image_classification", "object_detection")),
+    BundledRuntimeInferenceAdapter("onnxruntime-genai", "microsoft/onnxruntime-genai", ("onnx",), ("text_generation", "vision", "automatic_speech_recognition")),
+    BundledRuntimeInferenceAdapter("triton-inference-server", "triton-inference-server/server", ("onnx", "tensorrt", "pytorch", "tensorflow"), ("text_generation", "image_classification", "object_detection", "embeddings")),
+    BundledRuntimeInferenceAdapter("mediapipe", "google-ai-edge/mediapipe", ("tflite",), ("vision", "object_detection", "pose_estimation", "audio_classification")),
+    BundledRuntimeInferenceAdapter("bentoml", "bentoml/BentoML", ("pytorch", "onnx", "tensorflow", "safetensors"), ("text_generation", "image_classification", "embeddings")),
+    BundledRuntimeInferenceAdapter("ray", "ray-project/ray", ("pytorch", "tensorflow"), ("text_generation", "training", "distributed_inference")),
+)
+
+
+def build_bundled_runtime_inference_adapters() -> tuple[BundledRuntimeInferenceAdapter, ...]:
+    """Return fresh adapter declarations for application composition."""
+    return tuple(BundledRuntimeInferenceAdapter(
+        runtime_id=adapter.runtime_id,
+        source_repository=adapter.source_repository,
+        supported_formats=adapter.supported_formats,
+        supported_tasks=adapter.supported_tasks,
+    ) for adapter in BUNDLED_RUNTIME_ADAPTERS)
