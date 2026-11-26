@@ -1,10 +1,67 @@
+## 2026-11-26 — Native inference Batch 1 shared lifecycle contract: developer-local macOS validation PASS
+
+**Validated source HEAD:** `3f7c750abc6e719366514b009576a357a9e7fd4b` on `main`. The developer pulled this revision with `git pull --ff-only origin main` (fast-forward from `a92a071e9`).
+
+**Scope:** shared health/readiness and model-readiness separation, failure taxonomy and stable resolution reasons, deadline/cancellation behavior, llama.cpp/Ollama health probes, managed inference API compatibility, and selected application lifespan/native inference regressions.
+
+**Developer-reported commands and results:**
+
+From `backend/`:
+
+```bash
+python -m unittest \
+  tests.test_runtime_inference_adapters \
+  tests.test_ollama_runtime_adapter \
+  tests.test_managed_ollama_inference_api \
+  tests.test_native_inference_api \
+  tests.test_main_lifespan -v
+```
+
+Result: **129 tests passed** (`Ran 129 tests in 5.322s — OK`). The lifespan tests emitted expected test-environment messages about unavailable Runtime Extension state/composition; all corresponding tests passed.
+
+```bash
+.venv/bin/ruff check \
+  agent/inference/runtime_inference_adapters.py \
+  agent/inference/ollama_runtime_adapter.py \
+  api/native_inference.py \
+  tests/test_runtime_inference_adapters.py \
+  tests/test_ollama_runtime_adapter.py \
+  tests/test_managed_ollama_inference_api.py
+```
+
+Result: **PASS** — `All checks passed!`
+
+```bash
+python -m compileall -q \
+  agent/inference/runtime_inference_adapters.py \
+  agent/inference/ollama_runtime_adapter.py \
+  api/native_inference.py \
+  tests/test_runtime_inference_adapters.py \
+  tests/test_managed_ollama_inference_api.py \
+  main.py
+```
+
+Result: **PASS** — completed without diagnostics.
+
+From repository root:
+
+```bash
+git diff --check
+```
+
+Result: **PASS** — completed without diagnostics.
+
+**Status: PASS — Batch 1 source-level focused validation is closed for the tested macOS checkout.** This evidence does not establish a real installed-runtime smoke test, model-specific readiness, Windows execution, or additional runtime/accelerator support. Those remain separate acceptance gates. GitHub Actions is not used as acceptance evidence.
+
+---
+
 ## 2026-11-26 — Current implementation state: Batch 1 native adapter lifecycle contract
 
 **Implementation source commit:** `613761db1d110cc8acb8321d8b0eed54d502ee7c` on `main`.
 
 The Batch 1 shared lifecycle contract is source-committed: common adapter health/readiness types and registry probes, model-readiness separation, stable failure taxonomy and reason-preserving resolution, bounded deadlines, cancellation propagation, and llama.cpp/Ollama health probes. Managed generic inference supports request deadlines up to 1800 seconds; managed Ollama is bounded to 600 seconds by its existing inference client.
 
-**Validation for this source commit is pending developer-local execution.** The previous 156-test macOS PASS at `54592f873d87860024fbe0daa540486ca74eacf2` remains historical evidence for the earlier Ollama source state and does not validate this new Batch 1 contract change. Do not treat GitHub Actions as acceptance evidence.
+**Validation:** developer-local macOS focused validation PASS on source HEAD `3f7c750abc6e719366514b009576a357a9e7fd4b`: 129 unittest tests, targeted Ruff, compileall and root `git diff --check` all passed. This supersedes the earlier pending status for Batch 1 source validation; real runtime smoke and Windows execution remain separate gates. Do not treat GitHub Actions as acceptance evidence.
 
 See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`, and the newest entry in `docs/history/VALIDATION_LOG.md`.
 
@@ -16,7 +73,7 @@ See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/roadmap/BUNDLED_
 
 **Scope:** common runtime health/readiness types and registry probes, stable failure taxonomy and reason-preserving resolution, bounded deadline helper, managed generic/Ollama API deadline integration, llama.cpp/Ollama health probes, and focused regression tests.
 
-**Validation status:** NOT RUN by assistant. No local execution environment for this private repository is available in this session. The developer must run the following locally against final implementation source HEAD `c6d85a7d37098df86848c75488ae51a1d1a41789` (`main`); GitHub Actions is not acceptance evidence.
+**Validation status:** DEVELOPER-LOCAL MACOS PASS against source HEAD `3f7c750abc6e719366514b009576a357a9e7fd4b`; see the validation entry above for exact commands and evidence. The earlier request to run the suite is superseded. GitHub Actions is not acceptance evidence.
 
 From `backend/`:
 
