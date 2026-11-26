@@ -2287,3 +2287,5 @@ OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder
 - Developer-local validation and real transcription smoke are pending; no operational acceptance is claimed.
 
 - Serialized whisper.cpp transcription to one in-flight process per adapter instance and added a concurrency regression.
+
+- Added the pinned python-multipart 0.0.32 Backend dependency required by FastAPI multipart parsing; the route rejects unsupported hosts before model inventory/dispatch and serializes model hashing, audio staging and inference to one active request.
