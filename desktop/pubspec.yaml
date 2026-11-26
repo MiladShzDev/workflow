@@ -71,6 +71,7 @@ flutter:
   assets:
     - assets/web_interaction/provider_catalog.json
     - assets/inference_engines/bundled_engines_manifest.json
+    - assets/inference_engines/runtime_engine_catalog.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:
