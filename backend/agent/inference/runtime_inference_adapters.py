@@ -154,7 +154,7 @@ async def run_with_deadline(operation, *, timeout_seconds: float):
         return await asyncio.wait_for(
             operation, timeout=float(timeout_seconds)
         )
-    except TimeoutError as exc:
+    except asyncio.TimeoutError as exc:
         raise RuntimeInferenceError(
             RuntimeInferenceFailureCode.DEADLINE_EXCEEDED, retryable=True
         ) from exc
@@ -168,10 +168,6 @@ class ManagedRuntimeInferenceAdapter(Protocol):
 
     def supports(self, *, model_format: str, task: str) -> bool: ...
 
-    async def health_check(
-        self, *, executable: Path | None
-    ) -> RuntimeInferenceHealth: ...
-
     async def generate(
         self,
         *,
@@ -180,6 +176,14 @@ class ManagedRuntimeInferenceAdapter(Protocol):
         prompt: str,
         options: dict[str, Any],
     ) -> dict[str, Any]: ...
+
+
+class RuntimeInferenceHealthProbe(Protocol):
+    """Optional extension implemented by adapters with a verifiable health probe."""
+
+    async def health_check(
+        self, *, executable: Path | None
+    ) -> RuntimeInferenceHealth: ...
 
 
 class ManagedRuntimeInferenceAdapterRegistry:
@@ -433,7 +437,7 @@ class GGUFManagedRuntimeInferenceAdapter:
                 return RuntimeInferenceHealth(
                     self.runtime_id, False, False, "RUNTIME_HEALTH_PROBE_FAILED"
                 )
-        except TimeoutError:
+        except asyncio.TimeoutError:
             if process is not None and process.returncode is None:
                 process.kill()
                 await process.wait()
