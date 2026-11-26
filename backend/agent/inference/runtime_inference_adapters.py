@@ -100,7 +100,7 @@ class ManagedRuntimeInferenceAdapterRegistry:
 
     @property
     def descriptors(self) -> tuple[RuntimeInferenceAdapterDescriptor, ...]:
-        """Return only explicitly declared adapter capabilities, never catalog claims."""
+        """Separate implemented support from traceable project metadata declarations."""
         descriptors = []
         for adapter in self._adapters.values():
             formats = getattr(adapter, "supported_formats", ())
