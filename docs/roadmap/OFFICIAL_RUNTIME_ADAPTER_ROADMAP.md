@@ -2,6 +2,8 @@
 
 A typed, immutable provenance record now binds a completed direct GitHub release download to its exact allowlisted repository, release tag/URL, asset identity/URL, host target, byte size and SHA-256 evidence. The deterministic fingerprint is an identity checksum over the recorded metadata and artifact digest, not a publisher signature. Publisher digest absence remains explicit.
 
+The provenance factory independently re-hashes the on-disk archive (regular-file and exact-size checks) rather than trusting only the downloader's returned digest field.
+
 This is an intermediate trust/provenance model only. It is deliberately non-installable and is not accepted by the signed Manifest v2 Registry, consent workflow or installer. The current Ollama Windows x64 download therefore remains a downloaded archive, not an installed Runtime. The next bounded slice must design a separate explicit review/consent contract for this provenance without weakening signed-manifest verification. Archive extraction and managed installation are not part of this commit.
 
 Developer-local tests, Ruff, compileall and diff-check are pending. Exact commands: `docs/history/VALIDATION_LOG.md`.
