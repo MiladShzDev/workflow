@@ -4,7 +4,6 @@ from pathlib import Path
 
 from agent.inference.bundled_runtime_inference_adapters import (
     BUNDLED_RUNTIME_ADAPTERS,
-    RuntimeInferenceAdapterUnavailableError,
     build_bundled_runtime_inference_adapters,
 )
 from agent.inference.runtime_inference_adapters import (
