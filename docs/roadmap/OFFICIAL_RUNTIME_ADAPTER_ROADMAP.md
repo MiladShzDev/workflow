@@ -1,3 +1,9 @@
+## 2026-11-26 — Batch 2 first whisper.cpp ASR driver slice (SOURCE COMMITTED; DISPATCH/INSTALL/VALIDATION PENDING)
+
+A source-specific `WhisperCppManagedRuntimeInferenceAdapter` now implements bounded local transcription using the official whisper.cpp CLI's JSON output mode. It is registered beside the Ollama driver in the canonical managed adapter registry, but remains `execution_ready=False` until an authenticated ASR route, safe audio staging, model inventory/acquisition and active Runtime lease dispatch are integrated. The checked-in source pin is v1.9.5 at `d1be6fde11ac6e0407606b4e42fe72d34add8037`; the only declared host target is macOS 15+ arm64 CPU per the existing build lock. Windows and accelerator targets are not claimed. Source validation and real ASR smoke are pending.
+
+---
+
 ## 2026-11-26 — Ollama driver implementation status
 
 The first source-specific driver is now source-committed: app-owned `ollama serve` process lifecycle, local readiness probe, bounded text generation, local installed-model verification and authenticated managed inference route. Supported host profiles are macOS 14+ arm64 (CPU/Metal) or x86_64 (CPU), and Windows 10 22H2+ x86_64 (CPU). The release-composed activation controller must be configured with `MYAGENT_PRIMARY_RUNTIME_ID=ollama`; the app default remains llama.cpp-cli. Vision, embeddings, upstream release acquisition, installer/dependency closure, and real host inference smoke are not complete. Focused macOS source-level validation has passed (Ollama-specific 156-test suite and Batch 1 regression suite); real runtime smoke and Windows execution remain pending.
