@@ -76,21 +76,36 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
     async def test_close_terminates_and_reaps_owned_process_group(self):
         process = _FakeProcess()
         manager = OllamaManagedRuntimeProcess()
-        with (
+        spawn = AsyncMock(return_value=process)
+        patches = [
             patch(
                 "agent.inference.ollama_runtime_adapter.asyncio.create_subprocess_exec",
-                new=AsyncMock(return_value=process),
+                new=spawn,
             ),
             patch.object(manager, "_wait_until_ready", new=AsyncMock()),
-            patch(
+        ]
+        if os.name == "nt":
+            killer = _FakeProcess()
+            spawn.side_effect = [process, killer]
+        else:
+            patches.append(patch(
                 "agent.inference.ollama_runtime_adapter.os.killpg",
                 side_effect=ProcessLookupError,
-            ),
-        ):
-            await manager.ensure_started(self.executable)
-            await manager.close()
+            ))
+        with patches[0], patches[1]:
+            if os.name != "nt":
+                patches[2].start()
+            try:
+                await manager.ensure_started(self.executable)
+                await manager.close()
+            finally:
+                if os.name != "nt":
+                    patches[2].stop()
 
-        self.assertEqual(process.terminate_calls, 1)
+        if os.name == "nt":
+            self.assertEqual(spawn.await_count, 2)
+        else:
+            self.assertEqual(process.terminate_calls, 1)
         self.assertIsNone(manager.process_id)
 
 
@@ -117,6 +132,35 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
                 ("darwin", "x86_64", "generic", "cpu"),
                 ("windows", "x86_64", "generic", "cpu"),
             },
+        )
+
+    def test_registry_resolves_only_exact_declared_host_target(self):
+        from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        registry.register(self.adapter)
+        self.assertIs(
+            registry.resolve_for_host(
+                "ollama",
+                model_format="ollama",
+                task="text_generation",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="metal",
+            ),
+            self.adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "ollama",
+                model_format="ollama",
+                task="text_generation",
+                os_name="darwin",
+                architecture="arm64",
+                abi="generic",
+                backend="metal",
+            )
         )
 
     async def test_generates_only_after_exact_model_is_found_in_local_inventory(self):
