@@ -49,7 +49,7 @@ Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110
 
 **Target:** Windows + macOS; native local inference execution.
 **Architecture:** ADR-121 and `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
-**Current status:** Architecture accepted. The exact host-target registry slice and the 29 deferred declaration/registration slice have developer-local macOS source-level validation (10 tests for the former; 16 focused tests plus Ruff, compileall, catalog JSON parse and root diff-check for the latter). Batch 1 remains in progress: health/readiness, stable failure taxonomy, cancellation/deadline semantics and lifecycle integration remain open. No additional executable native driver is implemented or validated.
+**Current status:** The registry contains 30 identities: llama.cpp-cli and Ollama have source-specific drivers; the remaining 28 project entries are fail-closed declarations. The registry/declaration slices have developer-local macOS source-level validation (10 and 16 focused tests respectively). The Ollama driver, managed API route, exact host/version gates, process ownership and tests are source-committed; its local validation and real installed-runtime smoke remain pending. Batch 1's cross-runtime lifecycle/error contract and the remaining 28 drivers are still open.
 
 ## Baseline
 
