@@ -10,9 +10,18 @@ import stat
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+)
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, StrictStr
 
@@ -2426,12 +2435,12 @@ async def list_managed_whisper_model_inventory():
 )
 async def transcribe_with_active_managed_whisper(
     request: Request,
-    model_id: str = Form(...),
-    audio: UploadFile = File(...),
-    language: str = Form("auto"),
-    threads: int = Form(4),
-    timeout_seconds: int = Form(600),
-    request_id: str | None = Form(None),
+    model_id: Annotated[str, Form()],
+    audio: Annotated[UploadFile, File()],
+    language: Annotated[str, Form()] = "auto",
+    threads: Annotated[int, Form()] = 4,
+    timeout_seconds: Annotated[int, Form()] = 600,
+    request_id: Annotated[str | None, Form()] = None,
 ):
     """Transcribe a bounded audio upload through the exact active signed whisper.cpp Runtime."""
     if (
