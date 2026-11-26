@@ -1,3 +1,11 @@
+## 2026-11-26 — Validate Bundled Runtime catalog loading correction
+
+- Developer-local macOS validation against main source HEAD `380c7b180081291222d4891b03cabfc8c735517d`: service and widget tests passed, 6 total.
+- Targeted Flutter analyzer passed with no issues across the catalog service, Bundled engines widget and both test files.
+- `git diff --check` passed without diagnostics.
+- Dart formatting was not included in the supplied output and is not claimed.
+- This validation supersedes the PENDING status recorded for the catalog-loading/widget-test correction. It does not imply a full-project test or analyzer pass.
+
 ## 2026-11-26 — Isolate Bundled Runtime catalog loading from widget tests
 
 - Extracted JSON asset loading and strict 30-entry schema validation into `RuntimeEngineCatalog`.
