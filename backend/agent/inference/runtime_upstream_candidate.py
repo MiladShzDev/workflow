@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import stat
 from dataclasses import dataclass
+from pathlib import Path
 
 from agent.inference.runtime_upstream_acquisition import (
     OfficialReleaseAsset,
@@ -120,9 +123,32 @@ class UpstreamRuntimeProvenance:
         }
         if any(result.get(key) != value for key, value in expected.items()):
             raise UpstreamRuntimeProvenanceError("upstream_download_identity_mismatch")
-        digest = result.get("sha256")
-        if not isinstance(digest, str) or not _SHA256.fullmatch(digest):
+        reported_digest = result.get("sha256")
+        if not isinstance(reported_digest, str) or not _SHA256.fullmatch(reported_digest):
             raise UpstreamRuntimeProvenanceError("upstream_download_digest_invalid")
+        artifact_path = result.get("path")
+        if not isinstance(artifact_path, str) or not Path(artifact_path).is_absolute():
+            raise UpstreamRuntimeProvenanceError("upstream_download_path_invalid")
+        path = Path(artifact_path)
+        if path.is_symlink():
+            raise UpstreamRuntimeProvenanceError("upstream_download_path_unsafe")
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+        try:
+            descriptor = os.open(path, flags)
+            with os.fdopen(descriptor, "rb") as stream:
+                metadata = os.fstat(stream.fileno())
+                if not stat.S_ISREG(metadata.st_mode) or metadata.st_size != asset.size_bytes:
+                    raise UpstreamRuntimeProvenanceError("upstream_download_size_mismatch")
+                digest_state = hashlib.sha256()
+                while chunk := stream.read(1024 * 1024):
+                    digest_state.update(chunk)
+                digest = digest_state.hexdigest()
+        except UpstreamRuntimeProvenanceError:
+            raise
+        except OSError as exc:
+            raise UpstreamRuntimeProvenanceError("upstream_download_path_unavailable") from exc
+        if digest != reported_digest:
+            raise UpstreamRuntimeProvenanceError("upstream_download_artifact_digest_mismatch")
         return cls(
             repository=asset.repository,
             release_tag=asset.tag_name,
