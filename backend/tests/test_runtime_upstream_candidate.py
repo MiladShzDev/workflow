@@ -1,0 +1,107 @@
+from __future__ import annotations
+
+import hashlib
+import unittest
+
+from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+from agent.inference.runtime_upstream_candidate import (
+    UpstreamRuntimeProvenance,
+    UpstreamRuntimeProvenanceError,
+)
+
+
+class UpstreamRuntimeProvenanceTests(unittest.TestCase):
+    def setUp(self):
+        self.digest = hashlib.sha256(b"archive").hexdigest()
+        self.asset = OfficialReleaseAsset(
+            repository="ollama/ollama",
+            tag_name="v0.40.18",
+            release_url="https://github.com/ollama/ollama/releases/tag/v0.40.18",
+            name="ollama-windows-amd64.zip",
+            download_url=(
+                "https://github.com/ollama/ollama/releases/download/"
+                "v0.40.18/ollama-windows-amd64.zip"
+            ),
+            size_bytes=7,
+            publisher_sha256=self.digest,
+            target_os="windows",
+            target_architecture="x86_64",
+        )
+        self.result = {
+            "repository": "ollama/ollama",
+            "version": "v0.40.18",
+            "asset_name": "ollama-windows-amd64.zip",
+            "path": "/private/runtime-download.zip",
+            "size_bytes": 7,
+            "sha256": self.digest,
+            "publisher_digest_status": "verified",
+            "source_url": self.asset.release_url,
+            "download_url": self.asset.download_url,
+            "target": {"os": "windows", "architecture": "x86_64"},
+        }
+
+    def test_binds_exact_download_and_marks_as_non_installable(self):
+        provenance = UpstreamRuntimeProvenance.from_download(self.asset, self.result)
+        self.assertEqual(provenance.artifact_sha256, self.digest)
+        self.assertEqual(provenance.trust_status, "upstream_release_metadata_only")
+        self.assertFalse(provenance.installable)
+        self.assertEqual(provenance.to_dict()["source_kind"], "direct_upstream_release")
+        self.assertRegex(provenance.candidate_fingerprint, r"^[0-9a-f]{64}$")
+
+    def test_fingerprint_is_deterministic(self):
+        first = UpstreamRuntimeProvenance.from_download(self.asset, self.result)
+        second = UpstreamRuntimeProvenance.from_download(self.asset, dict(self.result))
+        self.assertEqual(first.candidate_fingerprint, second.candidate_fingerprint)
+
+    def test_rejects_download_identity_drift(self):
+        forged = dict(self.result, asset_name="ollama-windows-amd64-rocm.zip")
+        with self.assertRaisesRegex(
+            UpstreamRuntimeProvenanceError, "download_identity_mismatch"
+        ):
+            UpstreamRuntimeProvenance.from_download(self.asset, forged)
+
+    def test_rejects_publisher_digest_mismatch(self):
+        forged = dict(self.result, sha256="0" * 64)
+        with self.assertRaisesRegex(
+            UpstreamRuntimeProvenanceError, "publisher_digest_mismatch"
+        ):
+            UpstreamRuntimeProvenance.from_download(self.asset, forged)
+
+    def test_rejects_unregistered_repository_and_target_asset_pair(self):
+        with self.assertRaisesRegex(
+            UpstreamRuntimeProvenanceError, "repository_not_allowlisted"
+        ):
+            UpstreamRuntimeProvenance(
+                repository="openvinotoolkit/openvino",
+                release_tag="2026.1",
+                release_url="https://github.com/openvinotoolkit/openvino/releases/tag/2026.1",
+                asset_name="openvino-windows-x64.zip",
+                asset_url="https://github.com/openvinotoolkit/openvino/releases/download/2026.1/openvino-windows-x64.zip",
+                target_os="windows",
+                target_architecture="x86_64",
+                size_bytes=7,
+                publisher_sha256=None,
+                artifact_sha256=self.digest,
+                publisher_digest_status="not_provided",
+            )
+
+    def test_records_local_digest_without_claiming_publisher_verification(self):
+        asset = OfficialReleaseAsset(
+            repository="ollama/ollama",
+            tag_name="v0.40.18",
+            release_url=self.asset.release_url,
+            name=self.asset.name,
+            download_url=self.asset.download_url,
+            size_bytes=7,
+            publisher_sha256=None,
+            target_os="windows",
+            target_architecture="x86_64",
+        )
+        result = dict(self.result, publisher_digest_status="not_provided")
+        provenance = UpstreamRuntimeProvenance.from_download(asset, result)
+        self.assertEqual(provenance.publisher_digest_status, "not_provided")
+        self.assertEqual(provenance.artifact_sha256, self.digest)
+
+
+if __name__ == "__main__":
+    unittest.main()
