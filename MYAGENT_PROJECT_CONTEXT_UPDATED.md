@@ -1,3 +1,12 @@
+## 2026-11-26 — Bundled inference adapter declarations committed (LOCAL VALIDATION PENDING)
+
+The existing managed adapter registry now declares all 30 catalog identities: llama.cpp-cli plus 29 non-llama.cpp project adapters. The 29 declarations map official upstream repositories, stable runtime IDs and catalog-declared formats/tasks, and are registered by Backend app composition. Desktop catalog cards map to the same runtime IDs. They remain explicitly non-executable until a source-specific native driver and user-approved installation lifecycle exist; generation resolution fails closed, no host support is inferred, and no runtime files are downloaded or installed. Local validation is pending. This is not completion of the 30 native execution drivers.
+
+See ADR-121, docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md, docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md and docs/history/VALIDATION_LOG.md.
+
+Source commits: d5e9ba8695b2bcbaddb21cae05f078b8d74fd7f3, 188f458164e1425e631ac325b13476769d8be8db, 707e90e3d25e56d4de18d3ca8a0412be56eade80, 24a4d5a96a5507c9be54a983ae3855b0dc73ac3d, d67dd64db5cc200d5a429c9564793dec69ac0a70, bd45929b93a69bc17a1e0d99d072a3cb5383d2a2.
+
+---
 ## 2026-11-26 — Native adapter host-target registry slice locally validated
 
 Developer-provided macOS validation on `main` HEAD `0b2fba0029d6740e90ecb94fac80696aa58199b1`: focused adapter tests **10/10 PASS**, targeted Ruff **PASS**, targeted compileall **PASS**, and root `git diff --check` **PASS**. This validates only the exact host-target registry slice; Batch 1 lifecycle contract work remains open. No additional runtime or Windows support is claimed.
