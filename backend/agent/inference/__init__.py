@@ -120,7 +120,6 @@ __all__ = [
     "ResolvedRuntimeActivation",
     "ResourceEstimate",
     "ResourcePlanner",
-    "runtime_probe_record_identity",
     "RuntimeActivationController",
     "RuntimeActivationError",
     "RuntimeActivationManager",
@@ -162,4 +161,5 @@ __all__ = [
     "TrustedRuntimeProbePolicyResolver",
     "UnsupportedModelState",
     "VerifiedRuntimeManifest",
+    "runtime_probe_record_identity",
 ]
