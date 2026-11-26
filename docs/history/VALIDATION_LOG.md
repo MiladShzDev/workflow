@@ -1,4 +1,16 @@
-## 2026-11-26 — Native adapter host-target registry slice (VALIDATION PENDING)
+## 2026-11-26 — Native adapter host-target registry slice: developer-local validation report
+
+Developer-provided macOS terminal evidence on the source revision before the export-order-only Ruff correction:
+- `python -m unittest tests.test_runtime_inference_adapters -v`: **PASS — 10 tests**.
+- Targeted `python -m compileall -q ...`: **PASS** (silent successful completion).
+- Repository-root `git diff --check`: **PASS** (no diagnostics).
+- Targeted Ruff: **FAIL — 2 auto-fixable style findings** in `agent/inference/__init__.py`: `I001` import ordering and `RUF022` sorted `__all__`.
+
+Corrective source commit on `main`: `4779097eb66f421450ef6c3dd0737315b8abccde`. The correction only sorts the package import block and public export names; no runtime behavior was changed.
+
+**Status:** unit tests, compileall and diff-check are evidenced PASS on the immediately preceding source snapshot. Ruff re-run and consolidated validation against the corrected HEAD are **PENDING**. Do not mark the batch fully validated until the developer reruns the targeted Ruff, unittest, compileall and root diff-check commands on the corrected commit.
+
+---
 
 **Scope:** `RuntimeInferenceHostTarget`, trusted adapter target registration, descriptor exposure and exact `resolve_for_host()` matching.
 
