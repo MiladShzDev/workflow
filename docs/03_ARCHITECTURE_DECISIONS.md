@@ -4,7 +4,7 @@ The existing managed adapter registry now includes the source-specific Ollama dr
 
 Host support declared: macOS 14+ arm64 (CPU/Metal) or x86_64 (CPU), and Windows 10 22H2+ x86_64 (CPU). The release composition must select `MYAGENT_PRIMARY_RUNTIME_ID=ollama` before startup; default remains `llama.cpp-cli`. Vision, embeddings, package acquisition/installation and real inference acceptance remain open. No install or download is performed in this implementation batch.
 
-## ADR-121 — Native adapter architecture for the 30 bundled inference projects (2026-11-26; ACCEPTED ARCHITECTURE; FIRST REGISTRY SLICE SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-121 — Native adapter architecture for the 30 bundled inference projects (2026-11-26; ACCEPTED ARCHITECTURE; OLLAMA DRIVER SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Context:** The Desktop catalog contains 30 upstream project identities, but only llama.cpp currently maps to a registered managed inference adapter. The entries are heterogeneous (native runtimes, libraries, frameworks, speech/media pipelines, workflow/serving/distributed systems), and catalog tasks include training. The user target is Windows and macOS with native local execution; that target does not prove that every upstream project supports both platforms or every host backend.
 
