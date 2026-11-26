@@ -1,4 +1,6 @@
-**Current source baseline:** `main` at `1f9de944a8c7ba85e3345346958c35f9f8f5c5dd`. Ollama driver implementation and focused tests are source-committed; developer-local validation remains pending. Do not treat source commits as test evidence or as a completed 30-driver implementation.
+**Latest validation:** Developer-local macOS focused validation PASS on `main` HEAD `54592f873d87860024fbe0daa540486ca74eacf2` — 156 Backend unittest tests, targeted Ruff, compileall and root diff-check passed. Full evidence: `docs/history/VALIDATION_LOG.md`.
+
+**Current source baseline:** `main` at `54592f873d87860024fbe0daa540486ca74eacf2`. The Ollama managed native driver and focused source-level regressions passed developer-local macOS validation (156 tests, Ruff, compileall and diff-check); real runtime installation/activation and live inference smoke remain pending.
 
 ## 2026-11-26 — Current implementation: Ollama managed native driver
 
@@ -10,7 +12,7 @@ The new authenticated `POST /api/v1/native-inference/ollama/generate-managed` ro
 
 Host gates follow official upstream documentation: macOS 14+ arm64 (CPU/Metal) or x86_64 (CPU), and Windows 10 22H2+ x86_64 (CPU). Metal is declared only for macOS arm64; CUDA, Vulkan and other GPU backends are not declared. Official references: https://github.com/ollama/ollama/blob/main/docs/macos.mdx and https://github.com/ollama/ollama/blob/main/docs/windows.mdx.
 
-Runtime acquisition, model download, installation, activation/recovery provisioning and real inference smoke remain separate gates. This source batch does not download or install any executable, package, model or dependency. Developer-local tests, Ruff, compileall and diff-check are pending; no PASS is inferred from source commits.
+Runtime acquisition, model download, installation, activation/recovery provisioning and real inference smoke remain separate gates. This source batch does not download or install any executable, package, model or dependency. Developer-local focused source validation passed on `54592f873d87860024fbe0daa540486ca74eacf2`; real Ollama installation and live inference smoke remain pending.
 
 ---
 
