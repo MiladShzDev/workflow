@@ -61,8 +61,8 @@ class OllamaHostGateTests(unittest.TestCase):
         with (
             patch("api.native_inference.platform.system", return_value="Windows"),
             patch("api.native_inference.platform.machine", return_value="AMD64"),
-            patch("api.native_inference.sys.getwindowsversion", return_value=SimpleNamespace(build=19045)),
-            patch("api.native_inference.platform.win32_edition", return_value="ServerStandard"),
+            patch("api.native_inference.sys.getwindowsversion", return_value=SimpleNamespace(build=19045), create=True),
+            patch("api.native_inference.platform.win32_edition", return_value="ServerStandard", create=True),
         ):
             self.assertIsNone(
                 _current_ollama_host_platform()
