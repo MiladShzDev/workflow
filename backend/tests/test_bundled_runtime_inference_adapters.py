@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from agent.inference.bundled_runtime_inference_adapters import (
     BUNDLED_RUNTIME_ADAPTERS,
@@ -67,8 +68,8 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             "runtime_adapter_requires_installation_and_driver",
         ):
             await adapter.generate(
-                executable=__import__("pathlib").Path("/not-installed/ollama"),
-                model_path=__import__("pathlib").Path("/not-installed/model"),
+                executable=Path("/not-installed/ollama"),
+                model_path=Path("/not-installed/model"),
                 prompt="hello",
                 options={},
             )
