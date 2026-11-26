@@ -4223,3 +4223,5 @@ flutter analyze lib/services/native_inference_service.dart
 ```
 
 Final host-target gate and regression commits for this source slice: 429347f0ff2105bad94de0770d7d5c7b947def76 enforces macOS 15+ arm64 in the API before inventory/dispatch; a1aa7253eba9f8f15d09c023c85b6c2adf45de1a adds the unsupported-host regression. The implementation remains unvalidated locally; the required commands above must be run against the latest main checkout.
+
+Concurrency hardening: commits a3d03439d7688cefba7722bb2e2b133c9cd69efe and a4b29e9a4e7bceb8d7e66d6a0752aaaee01a970c add a one-at-a-time transcription semaphore; 9c0c9ac7fbbbee9e203ba8bc2e421a8da2f03010 adds its regression. These changes have not been executed locally. Latest source commit: 9c0c9ac7fbbbee9e203ba8bc2e421a8da2f03010.
