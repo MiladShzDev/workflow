@@ -1,3 +1,19 @@
+## 2026-11-26 — Typed direct-upstream provenance (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Backend now defines a frozen `UpstreamRuntimeProvenance` value object for a completed official GitHub asset download. Its schema binds the exact allowlisted repository, release tag and release URL, asset name and URL, target OS/architecture, declared byte size, publisher-provided SHA-256 when available, locally computed artifact SHA-256, digest status and deterministic candidate fingerprint.
+
+Trust semantics are explicit:
+- `publisher_digest_status=verified` means the downloaded bytes match a SHA-256 value declared by the upstream release API. It is not a publisher signature or a MYAGENT trust-root verification.
+- `publisher_digest_status=not_provided` means only the local artifact SHA-256 is available.
+- `trust_status=upstream_release_metadata_only` and `installable=false` are invariant.
+- The release tag remains a tag selector; the fingerprint does not prove that the upstream tag cannot be moved.
+
+The value object is not accepted by the signed Manifest v2 Registry, consent or installer APIs. It does not synthesize manifest sequence, manifest digest or signed candidate fingerprint fields, and it does not publish a Registry record. Extraction, archive validation, consent integration, installation, activation and readiness remain separate work.
+
+Focused tests and local Ruff/compileall validation are pending developer execution; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — Ollama official release acquisition: Windows x64 source slice (SOURCE COMMITTED; FOCUSED MACOS VALIDATION PASS; OPERATIONAL ACCEPTANCE PENDING)
 
 Added a source-specific Ollama branch to the existing OfficialGitHubRuntimeAcquirer. It admits only the exact official ollama/ollama repository and the standalone ollama-windows-amd64.zip asset for Windows x86_64. The resolver explicitly rejects macOS, Windows ARM64, OllamaSetup.exe, install scripts, and Ollama GPU-variant archives (ROCm/MLX); the download path repeats the same source/target/asset identity checks before writing bytes. The existing bounded download, restricted HTTPS redirect, exact size, local SHA-256 and publisher SHA-256 verification behavior is reused.
