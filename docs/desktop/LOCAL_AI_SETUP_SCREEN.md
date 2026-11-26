@@ -1,3 +1,13 @@
+## 2026-11-26 — Restore managed Runtime candidate review entry point (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Reconnected the existing source-aware signed Runtime candidate review method to the Native Inference screen. When the selected model has an installable compatibility result, the screen now exposes an explicit review action; compatibility/review status and errors are rendered in the same panel, while the existing candidate identity details, Approve/Decline/Defer actions, installation operation tracking and separate activation step remain authoritative. No trust or install API was changed.
+
+The same bounded cleanup removes an inert `_generating` flag from tuning-control guards (they now follow the actual `_loadingTuning` state), braces the credential refresh mounted guard, and uses interpolation for the local-folder inventory description. The previously reported three unused-code warnings and three info-level lints are addressed in source; developer-local formatting, Flutter tests and analyzer rerun are pending. This does not claim a clean analyzer result or operational Runtime installation.
+
+Source commits: `954c962a6f9e595c7993887c1ada5603a326e9b6`, `6b3c69aed6596e9a18e60b22c30212311195199a`.
+
+---
+
 ## 2026-11-26 — Managed whisper.cpp ASR screen workflow (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Native Inference screen now includes a dedicated Whisper speech-to-text panel. It refreshes the Backend's completed, digest-verified managed Whisper inventory; lets the user select an inventory model and a local WAV/MP3/FLAC/OGG file; enables transcription only when the exact active managed Runtime ID is `whisper.cpp`; and displays the returned transcript or a typed error. The screen delegates inventory and multipart upload to `NativeInferenceService` and the authenticated Backend ASR route.
