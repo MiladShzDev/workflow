@@ -62,7 +62,9 @@ git diff --check
 
 **Expected validation coverage:** process launch argv/environment/loopback/readiness/version check, process-tree cleanup, model pre-existence/no-pull gate, bounded options/concurrency, cloud-model rejection, exact active Runtime lease and host target, API error mapping, and existing Ollama/registry/API regressions.
 
-**Result:** NOT RUN by assistant; developer-local validation is pending. No PASS is claimed. No Ollama executable, package, dependency or model was downloaded or installed by this source batch. A real Ollama runtime/model smoke test and Windows host run remain separate acceptance gates.
+**Result:** NOT RUN by assistant; developer-local validation is pending. No PASS is claimed.
+
+Final implementation source HEAD: `2cd0f3c66396eca280d851b629ce97db322ef2c5` (`main`). No Ollama executable, package, dependency or model was downloaded or installed by this source batch. A real Ollama runtime/model smoke test and Windows host run remain separate acceptance gates.
 
 ---
 
