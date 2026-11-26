@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 late List<Map<String, dynamic>> catalog;
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUpAll(() async {
     catalog = await RuntimeEngineCatalog.load();
   });
