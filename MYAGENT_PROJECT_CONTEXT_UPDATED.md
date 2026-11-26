@@ -1,3 +1,9 @@
+## 2026-11-26 — Provenance validation update
+
+Developer-local report confirms 8 focused provenance tests passed, with compileall and diff-check producing no diagnostics. Two Ruff findings were corrected on `main` in commit `11680b517632000fcbe882ac8b894ec180f5d348`; post-fix Ruff validation remains pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — Direct-upstream Runtime provenance model (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 On `main`, a frozen `UpstreamRuntimeProvenance` record now binds exact allowlisted repository/release/asset/target metadata to the downloaded byte count and SHA-256 evidence. It explicitly distinguishes a matching publisher-declared digest from a local-only digest and is always `upstream_release_metadata_only` / `installable=false`. The factory independently re-opens and re-hashes the downloaded archive, checking regular-file type and exact size rather than trusting only the downloader's returned digest field.
