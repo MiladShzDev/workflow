@@ -2,6 +2,7 @@
 
 The fixed 30-engine Bundled inference widget tests now wait for the catalog GridView through a bounded pump helper instead of `pumpAndSettle()`, which timed out while the indeterminate loading indicator kept scheduling frames. Production UI behavior is unchanged. Developer-reported pre-fix result: 1 test passed, 3 timed out; root `git diff --check` completed without diagnostics. Source commit: `90d9519541d3f05634d6a7bf8ebbd121bfe42941`. Post-fix local formatter, focused test and analyzer validation remain pending. See Desktop setup documentation, Changelog and Validation Log.
 
+
 ## 2026-11-26 — Move the fixed 30-engine catalog into Bundled inference engines (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Desktop now loads a fixed 30-entry official Runtime project catalog from an app-owned asset and renders it in Bundled inference engines, independent of model selection or a Discovery Runtime search. Each card reports Installed only when its declared managed Runtime ID exactly matches the installed Runtime Registry inventory; the only currently registered mapping is `llama.cpp-cli` → `llama.cpp`. All other entries remain Not installed unless a future exact mapping and managed installer are implemented. Every not-installed card shows an Install button, currently disabled because no source-specific managed installer is available; llama.cpp's existing direct-upstream path downloads an archive only and does not install it.
