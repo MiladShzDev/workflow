@@ -67,14 +67,24 @@ class UpstreamRuntimeProvenanceTests(unittest.TestCase):
             UpstreamRuntimeProvenance.from_download(self.asset, forged)
 
     def test_rejects_publisher_digest_mismatch(self):
-        forged = dict(self.result, sha256="0" * 64)
+        forged_asset = OfficialReleaseAsset(
+            repository=self.asset.repository,
+            tag_name=self.asset.tag_name,
+            release_url=self.asset.release_url,
+            name=self.asset.name,
+            download_url=self.asset.download_url,
+            size_bytes=self.asset.size_bytes,
+            publisher_sha256="0" * 64,
+            target_os=self.asset.target_os,
+            target_architecture=self.asset.target_architecture,
+        )
         with self.assertRaisesRegex(
             UpstreamRuntimeProvenanceError, "publisher_digest_mismatch"
         ):
-            UpstreamRuntimeProvenance.from_download(self.asset, forged)
+            UpstreamRuntimeProvenance.from_download(forged_asset, self.result)
 
     def test_rejects_changed_bytes_even_when_result_claims_original_digest(self):
-        self.artifact_path.write_bytes(b"tampered")
+        self.artifact_path.write_bytes(b"tamper!")
         with self.assertRaisesRegex(
             UpstreamRuntimeProvenanceError, "artifact_digest_mismatch"
         ):
