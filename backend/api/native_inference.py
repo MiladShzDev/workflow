@@ -2034,7 +2034,10 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
     if getattr(request.app.state, "runtime_activation_recovery_status", None) not in {
         "active", "rolled_back", "deactivated"
     }:
-        raise HTTPException(status_code=503, detail={"code": "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE"})
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE"},
+        )
 
     inventory = await list_managed_gguf_models()
     models = inventory.get("models") if isinstance(inventory, dict) else None
@@ -2067,13 +2070,22 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
 
     controller = getattr(request.app.state, "runtime_activation_controller", None)
     if controller is None or not callable(getattr(controller, "active_runtime", None)):
-        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_UNAVAILABLE"})
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "MANAGED_RUNTIME_UNAVAILABLE"},
+        )
     try:
         active = await asyncio.to_thread(controller.active_runtime)
     except Exception as exc:
-        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_TRUST_REVALIDATION_FAILED"}) from exc
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "MANAGED_RUNTIME_TRUST_REVALIDATION_FAILED"},
+        ) from exc
     if active is None:
-        raise HTTPException(status_code=409, detail={"code": "NO_ACTIVE_MANAGED_RUNTIME"})
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "NO_ACTIVE_MANAGED_RUNTIME"},
+        )
     active_record, executable = active
 
     provider = getattr(request.app.state, "runtime_consent_candidate_provider", None)
@@ -2284,7 +2296,8 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
 
     if (
         not isinstance(payload, dict)
-        or set(payload) - {"model_id", "prompt", "max_tokens", "context_size", "request_id"}
+        or set(payload)
+        - {"model_id", "prompt", "max_tokens", "context_size", "request_id"}
         or not {"model_id", "prompt"}.issubset(payload)
         or not isinstance(payload.get("prompt"), str)
         or not payload["prompt"].strip()
@@ -2292,18 +2305,30 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
         or "\x00" in payload["prompt"]
         or (
             "max_tokens" in payload
-            and (type(payload["max_tokens"]) is not int or not 1 <= payload["max_tokens"] <= 8192)
+            and (
+                type(payload["max_tokens"]) is not int
+                or not 1 <= payload["max_tokens"] <= 8192
+            )
         )
         or (
             "context_size" in payload
-            and (type(payload["context_size"]) is not int or not 128 <= payload["context_size"] <= 131072)
+            and (
+                type(payload["context_size"]) is not int
+                or not 128 <= payload["context_size"] <= 131072
+            )
         )
     ):
-        raise HTTPException(status_code=422, detail={"code": "INVALID_MANAGED_OLLAMA_REQUEST"})
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "INVALID_MANAGED_OLLAMA_REQUEST"},
+        )
     try:
         model_id = validate_ollama_model_name(payload["model_id"])
     except (ModelSourceValidationError, TypeError) as exc:
-        raise HTTPException(status_code=422, detail={"code": "OLLAMA_MODEL_IDENTIFIER_INVALID"}) from exc
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "OLLAMA_MODEL_IDENTIFIER_INVALID"},
+        ) from exc
     if model_id.endswith(":cloud"):
         raise HTTPException(
             status_code=422,
@@ -2325,7 +2350,10 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
         raise HTTPException(status_code=409, detail={"code": "NO_ACTIVE_MANAGED_RUNTIME"})
     active_record, executable = active
     if getattr(active_record, "runtime_id", None) != "ollama":
-        raise HTTPException(status_code=409, detail={"code": "OLLAMA_RUNTIME_NOT_ACTIVE"})
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "OLLAMA_RUNTIME_NOT_ACTIVE"},
+        )
 
     host = _current_ollama_host_platform()
     runtime_target = getattr(active_record, "target", None)
@@ -2350,11 +2378,17 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
             backend=runtime_target.backend,
         )
     if adapter is None or not callable(getattr(adapter, "generate_model", None)):
-        raise HTTPException(status_code=409, detail={"code": "OLLAMA_ADAPTER_UNAVAILABLE_FOR_HOST"})
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "OLLAMA_ADAPTER_UNAVAILABLE_FOR_HOST"},
+        )
 
     execution_lease = getattr(controller, "execution_lease", None)
     if not callable(execution_lease):
-        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_EXECUTION_LEASE_UNAVAILABLE"})
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "MANAGED_RUNTIME_EXECUTION_LEASE_UNAVAILABLE"},
+        )
     metadata = _local_cu_metadata({
         "request_id": payload.get("request_id"),
         "computer_use_enabled": False,
@@ -2421,7 +2455,10 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
                 detail={"code": "MANAGED_OLLAMA_INFERENCE_FAILED"},
             ) from exc
         if not isinstance(result, dict):
-            raise HTTPException(status_code=503, detail={"code": "MANAGED_OLLAMA_RESPONSE_INVALID"})
+            raise HTTPException(
+                status_code=503,
+                detail={"code": "MANAGED_OLLAMA_RESPONSE_INVALID"},
+            )
         return {
             **result,
             "runtime_id": active_record.runtime_id,
