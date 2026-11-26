@@ -462,6 +462,60 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(weights["downloadable"])
 
 
+
+    async def test_whisper_cpp_detail_exposes_only_root_level_digest_verified_bin_artifacts(self):
+        revision = "f" * 40
+        payload = {
+            "sha": revision,
+            "pipeline_tag": "automatic-speech-recognition",
+            "siblings": [
+                {"rfilename": "ggml-base.bin", "size": 1024,
+                 "lfs": {"oid": "sha256:" + "a" * 64}},
+                {"rfilename": "ggml-small.bin", "size": 2048, "blobId": "b" * 40},
+                {"rfilename": "nested/ggml-large.bin", "size": 4096,
+                 "lfs": {"oid": "sha256:" + "c" * 64}},
+                {"rfilename": "../ggml-escape.bin", "size": 4096,
+                 "lfs": {"oid": "sha256:" + "d" * 64}},
+                {"rfilename": "README.md", "size": 10, "blobId": "e" * 40},
+            ],
+        }
+        with patch(
+            "agent.inference.model_catalog._json_get",
+            new_callable=AsyncMock,
+            return_value=payload,
+        ):
+            detail = await HuggingFaceModelCatalog().detail(
+                "ggerganov/whisper.cpp", revision,
+            )
+        self.assertEqual(detail["package_type"], "whisper_cpp")
+        self.assertEqual(
+            [item["filename"] for item in detail["whisper_cpp_files"]],
+            ["ggml-base.bin", "ggml-small.bin"],
+        )
+        self.assertTrue(all(item["downloadable"] for item in detail["whisper_cpp_files"]))
+        self.assertEqual(detail["whisper_cpp_files"][0]["sha256"], "a" * 64)
+        self.assertEqual(detail["whisper_cpp_files"][1]["git_sha1"], "b" * 40)
+
+    async def test_whisper_cpp_package_identity_is_not_inferred_for_other_repositories(self):
+        revision = "a" * 40
+        payload = {
+            "sha": revision,
+            "pipeline_tag": "automatic-speech-recognition",
+            "siblings": [
+                {"rfilename": "ggml-base.bin", "size": 1024,
+                 "lfs": {"oid": "sha256:" + "b" * 64}},
+            ],
+        }
+        with patch(
+            "agent.inference.model_catalog._json_get",
+            new_callable=AsyncMock,
+            return_value=payload,
+        ):
+            detail = await HuggingFaceModelCatalog().detail("community/whisper", revision)
+        self.assertEqual(detail["package_type"], "model_package")
+        self.assertEqual(detail["whisper_cpp_files"], [])
+
+
 class ModelRecommendationTests(unittest.IsolatedAsyncioTestCase):
     async def test_recommendations_prioritize_fitting_size_verified_artifact(self):
         service = HuggingFaceModelCatalog()
