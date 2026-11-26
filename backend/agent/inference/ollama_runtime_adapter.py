@@ -358,10 +358,10 @@ class OllamaManagedRuntimeInferenceAdapter:
                 )
             except OllamaManagedRuntimeError:
                 raise
-        except OllamaDiscoveryError as exc:
-            raise OllamaManagedRuntimeError(
-                "ollama_local_model_inventory_failed"
-            ) from exc
+            except OllamaDiscoveryError as exc:
+                raise OllamaManagedRuntimeError(
+                    "ollama_local_model_inventory_failed"
+                ) from exc
             except OllamaInferenceError as exc:
                 raise OllamaManagedRuntimeError(str(exc)) from exc
         finally:
