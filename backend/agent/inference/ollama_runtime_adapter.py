@@ -188,7 +188,14 @@ class OllamaManagedRuntimeProcess:
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                 )
-                await asyncio.wait_for(killer.wait(), timeout=self.shutdown_timeout_seconds)
+                try:
+                    await asyncio.wait_for(
+                        killer.wait(), timeout=self.shutdown_timeout_seconds
+                    )
+                except asyncio.TimeoutError:
+                    killer.kill()
+                    await killer.wait()
+                    raise
             else:
                 os.killpg(process.pid, signal.SIGTERM)
         except (OSError, asyncio.TimeoutError):
@@ -261,6 +268,8 @@ class OllamaManagedRuntimeInferenceAdapter:
             model_id = validate_ollama_model_name(model_id)
         except ModelSourceValidationError as exc:
             raise OllamaManagedRuntimeError("ollama_model_identifier_invalid") from exc
+        if model_id.endswith(":cloud"):
+            raise OllamaManagedRuntimeError("ollama_cloud_model_not_supported")
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 100_000 or "\x00" in prompt:
             raise OllamaManagedRuntimeError("ollama_prompt_invalid")
         if options is None:
