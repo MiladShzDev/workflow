@@ -5,7 +5,7 @@
 - Added a shared 1–1800 second deadline wrapper. Generic managed and managed Ollama generation accept optional `timeout_seconds` (default 600) and return HTTP 504 / `DEADLINE_EXCEEDED` on expiry.
 - Preserved cancellation propagation so llama.cpp and other drivers can clean up owned work. Added a bounded llama.cpp version probe and an Ollama loopback health probe that does not start the service.
 - Added focused tests for deadlines, caller cancellation, health/readiness separation, missing health probes, stable resolution reasons and Ollama deadline handling.
-- **Validation:** developer-local tests, Ruff, compileall and root diff-check have not yet been run against this source commit. No PASS is claimed.
+- **Validation:** developer-local macOS focused validation PASS against source HEAD `3f7c750abc6e719366514b009576a357a9e7fd4b`: 129 unittest tests passed; targeted Ruff reported `All checks passed!`; targeted compileall and repository-root `git diff --check` completed without diagnostics. Real runtime smoke and Windows execution remain unvalidated. Full evidence: `docs/history/VALIDATION_LOG.md`.
 
 ---
 
