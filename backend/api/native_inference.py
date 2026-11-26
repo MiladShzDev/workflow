@@ -2251,7 +2251,10 @@ def _current_ollama_host_platform() -> tuple[str, str] | None:
     }.get(machine)
     if os_name == "windows" and architecture == "x86_64":
         try:
-            if sys.getwindowsversion().build >= 19045:
+            if (
+                sys.getwindowsversion().build >= 19045
+                and platform.win32_edition() in {"Core", "Professional"}
+            ):
                 return os_name, architecture
         except (AttributeError, OSError):
             return None
