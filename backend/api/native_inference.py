@@ -2255,7 +2255,7 @@ def _current_ollama_host_identity() -> tuple[str, str, str, str] | None:
                 return os_name, architecture, "msvc", "cpu"
         except (AttributeError, OSError):
             return None
-    if os_name == "darwin" and architecture == "arm64":
+    if os_name == "darwin" and architecture in {"arm64", "x86_64"}:
         try:
             version_parts = tuple(
                 int(part) for part in platform.mac_ver()[0].split(".")[:2]
