@@ -190,7 +190,7 @@ class HuggingFaceModelPackageDownloader:
         if package_type == "whisper_cpp":
             if (
                 repo_id != "ggerganov/whisper.cpp"
-                or model_metadata.get("pipeline_tag") != "automatic-speech-recognition"
+                or model_metadata.get("pipeline_tag") != "automatic_speech_recognition"
                 or len(validated) != 1
                 or re.fullmatch(r"ggml-[a-z0-9][a-z0-9._-]{0,80}\.bin", validated[0][0]) is None
             ):
