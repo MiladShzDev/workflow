@@ -64,8 +64,8 @@ class ManagedWhisperAsrSection extends StatelessWidget {
             const SizedBox(height: 5),
             Text(
               runtimeActive
-                  ? 'Transcribe a local audio file with the active managed whisper.cpp Runtime. Supported formats: WAV, MP3, FLAC and OGG.'
-                  : 'Activate the managed whisper.cpp Runtime before starting a transcription. Supported formats: WAV, MP3, FLAC and OGG.',
+                  ? 'Transcribe a local audio file with the active managed whisper.cpp Runtime. Supported formats: WAV, MP3, FLAC and OGG. Only already-managed verified models are selectable; model acquisition is not exposed here yet.'
+                  : 'Activate the managed whisper.cpp Runtime before starting a transcription. Only already-managed verified models are selectable; model acquisition is not exposed here yet.',
               style: const TextStyle(
                 color: MyAgentTokens.textSecondary,
                 fontSize: 12,
