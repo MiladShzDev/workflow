@@ -11,7 +11,7 @@ Developer-local focused tests, Ruff, compileall and root `git diff --check` rema
 
 The 30-entry Desktop asset is an upstream project identity catalog. It is not a runtime registry and does not establish installability, compatibility, execution support or readiness. At present, only `llama.cpp-cli` is registered as a managed inference adapter.
 
-The accepted architecture is defined in ADR-120: `docs/architecture/ADR-120-native-inference-adapter-architecture.md`. The user-selected target is Windows + macOS with native local execution. Platform support is evaluated independently for each runtime, architecture, ABI and backend; a runtime that cannot prove support on a host must remain unavailable on that host.
+The accepted architecture is defined in ADR-121: `docs/architecture/ADR-121-native-inference-adapter-architecture.md`. The user-selected target is Windows + macOS with native local execution. Platform support is evaluated independently for each runtime, architecture, ABI and backend; a runtime that cannot prove support on a host must remain unavailable on that host.
 
 ### Adapter identity and capability contract
 
