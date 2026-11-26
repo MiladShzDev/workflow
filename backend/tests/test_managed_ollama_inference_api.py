@@ -83,6 +83,7 @@ class ManagedOllamaInferenceApiTests(unittest.TestCase):
             model_id="qwen2.5:0.5b",
             prompt="hello",
             options={"max_tokens": 64, "context_size": 2048},
+            expected_version="0.40.18",
         )
 
     def test_managed_route_rejects_non_ollama_active_runtime(self):
