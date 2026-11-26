@@ -24,8 +24,8 @@ Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110
 ## Batches
 
 1. **Adapter contract and registry foundation:** evolve the existing `ManagedRuntimeInferenceAdapterRegistry` contract compatibly; add typed target/capability descriptors, stable failure codes, health/readiness and cancellation contracts; retain llama.cpp behavior.
-2. **Cross-platform CPU runtimes:** implement source-verified local CPU paths and host-specific tests.
-3. **Speech and media:** add ASR/TTS/image/video paths with task-specific bounded payload contracts.
+2. **First approved source-specific targets:** implement Ollama, whisper.cpp, OpenVINO and MLX-LM using the exact constraints and acceptance gates in `docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md`; do not flatten their service, ASR, device/plugin or Apple-Silicon package models into one generic adapter.
+3. **Remaining speech and media projects:** add ASR/TTS/image/video paths with task-specific bounded payload contracts.
 4. **Accelerator runtimes:** add Metal/CUDA/TensorRT and other acceleration only with real host probes and official distribution evidence.
 5. **Frameworks and local serving:** implement concrete locally owned inference execution where appropriate; do not claim training or distributed orchestration as inference support.
 6. **Desktop integration and acceptance:** show truthful adapter/compatibility/install/active/ready states and connect the existing model compatibility, consent, install and activation lifecycle.
