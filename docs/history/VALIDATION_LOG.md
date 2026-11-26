@@ -4422,3 +4422,19 @@ Concurrency hardening: commits a3d03439d7688cefba7722bb2e2b133c9cd69efe and a4b2
 The authenticated route now also serializes model hashing, temporary audio staging and dispatch through an app-owned one-slot semaphore; cleanup releases the slot and closes the upload on every path. Commits: db0eea5db8cbfc567605cfde0cfdc5bfc0e5eb50 and 484bd1e366d9809050dc7f6cb5e2801840ca808a. Latest source commit: 484bd1e366d9809050dc7f6cb5e2801840ca808a. Local validation remains pending.
 
 Source-metadata normalization correction: the Hugging Face review service canonicalizes pipeline_tag hyphens to underscores. The whisper_cpp downloader and inventory now require automatic_speech_recognition accordingly; regression fixtures use the canonical value. Commits: 2750d25184b71c16a892bc7cf4365f7e0430f33c, 3f0a9f01655537f69da6ca36e3dce5ece64a7a87, b2b97fd573137f99bbdcb35bec10fa24bbda6691. Local validation remains pending.
+
+
+## 2026-11-26 — Ollama acquisition developer-local validation report (user-provided)
+
+The developer ran the focused checks on macOS after synchronizing commit `8e5b32277ce3e469c11c8d14c63677e559d6bf19`.
+
+- `python -m unittest tests.test_runtime_upstream_acquisition -v`: **PASS — 7 tests, 0 failures, 0 errors** (0.011s).
+- Targeted `python -m compileall -q agent/inference/runtime_upstream_acquisition.py tests/test_runtime_upstream_acquisition.py`: completed with no diagnostics.
+- Root `git diff --check a7c13b325326d566ae562ba497ea7ef8977ffce5..HEAD`: completed with no diagnostics.
+- Targeted Ruff: **FAILED — 9 findings**: four `re.I` alias style findings (FURB167), one nested conditional (SIM102), one synchronous file-I/O finding in the async downloader (ASYNC230), and three nested context-manager findings in tests (SIM117).
+
+Follow-up source corrections on `main`:
+- `8a49d08c42396eec9a7cc4680bd9d0b1c531e995` — use `re.IGNORECASE`, combine the Content-Length condition, and move archive open/write/flush/fsync/close operations to `asyncio.to_thread` so blocking filesystem operations do not run on the event loop.
+- `4b3b3f254316a44b6962f7cb1d51d99702a1ddc3` — combine nested test context managers.
+
+**Revalidation required:** rerun the same four local commands against the latest `main` after pulling the follow-up commits. The seven-test PASS, compileall and diff-check evidence above apply to the pre-fix commit `8e5b322`, not the updated HEAD. Ruff has not yet been rerun after the fixes; no post-fix PASS is claimed.
