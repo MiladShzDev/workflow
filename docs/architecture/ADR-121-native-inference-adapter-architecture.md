@@ -1,3 +1,9 @@
+## 2026-11-26 — Batch 2 whisper.cpp ASR source driver (SOURCE COMMITTED; VALIDATION PENDING)
+
+A source-specific whisper.cpp adapter now implements a bounded CLI-backed ASR method and is composed in the existing registry. It does not reuse the text-generation `generate()` contract for audio. Until the dedicated authenticated ASR dispatch path and model/audio ownership are integrated, the adapter remains non-executable in Registry resolution (`execution_ready=False`). The currently pinned build-lock evidence supports only macOS 15+ arm64 CPU; no additional host or accelerator target is inferred. This preserves the accepted single-registry and fail-closed architecture.
+
+---
+
 ## 2026-11-26 — Batch 1 lifecycle contract implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The accepted adapter contract is now extended in the existing registry with `RuntimeInferenceHealth`, `RuntimeInferenceReadiness`, stable failure categories and exact resolution-reason methods. Health checks are bounded and adapter-owned. Runtime readiness is not model readiness: model readiness remains unknown until a model-specific probe supplies evidence. The shared deadline wrapper bounds generic managed inference and managed Ollama inference; cancellation propagates unchanged to adapter cleanup. llama.cpp and Ollama implement runtime-level health probes. Existing `resolve()`, `supports()`, `generate()`, llama.cpp generation behavior and managed execution leases remain backward-compatible.
