@@ -1,3 +1,33 @@
+## 2026-11-26 — Managed Runtime candidate review UI reconnection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source HEAD for this slice:** `6b3c69aed6596e9a18e60b22c30212311195199a` on `main` (source changes: `954c962a6f9e595c7993887c1ada5603a326e9b6`, `6b3c69aed6596e9a18e60b22c30212311195199a`).
+
+**Scope:** reconnect the screen-level signed Runtime candidate review entry point to the existing compatibility-gated review method; render compatibility/review errors and messages; remove the inert tuning generation flag; address the six developer-reported analyzer findings without changing Backend trust, installer or activation contracts.
+
+**Developer-local validation required from `desktop/`:**
+
+```bash
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart
+
+flutter test \\
+  test/managed_whisper_asr_section_test.dart \\
+  test/native_inference_whisper_service_test.dart \\
+  test/native_inference_service_test.dart \\
+  test/managed_runtime_inference_section_test.dart
+
+flutter analyze \\
+  lib/screens/managed_whisper_asr_section.dart \\
+  lib/screens/native_inference_screen.dart \\
+  test/managed_whisper_asr_section_test.dart \\
+  test/native_inference_whisper_service_test.dart
+```
+
+**Result:** NOT RUN in the source-editing environment. Formatting, test execution and analyzer are pending. The previous developer report (125/125 tests; analyzer 6 findings) applies to the earlier source HEAD `0a6078ec98f1bddf02d24579b1f9873a750bbc46`, not this change. Do not claim a test or analyzer PASS until rerun locally.
+
+**Operational boundary:** this restores access to the already-existing signed candidate review/consent UI. It does not provide a real signed candidate, install or activate a Runtime, validate a packaged model, or establish real inference. Whisper Desktop model acquisition/handoff remains a separate open slice.
+
+---
+
 ## 2026-11-26 — whisper.cpp source-driver focused validation PASS (developer-local)
 
 **Checkout:** macOS developer environment, synchronized from `origin/main` through `7724182081005258b47ae250e35e8a5eb6674d95` (including the `ClassVar[frozenset[str]]` Ruff correction).
