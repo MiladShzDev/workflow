@@ -1,4 +1,4 @@
-## 2026-11-26 — Direct-upstream provenance value object (VALIDATION PENDING)
+## 2026-11-26 — Direct-upstream provenance value object (UNIT TESTS PASS; RUFF RECHECK PENDING)
 
 **Source commits on main:**
 - `db76d9ea26f259038c53b0c30225bc5fbf766d5a` — typed upstream provenance model.
@@ -12,6 +12,7 @@
 - `7875d91981e5c7f72cbf1c5233c5f1d6b449da3f` — source formatting.
 - `9a750576772f760b5ab373a19c5b09711023a471` — test formatting.
 - `754c0db9b36273193a746f1e49674cd512d9081f` — final source line formatting.
+- `11680b517632000fcbe882ac8b894ec180f5d348` — fix the two Ruff findings reported by developer-local validation.
 
 **Scope:** strict binding of completed download results to the resolved official repository/release/asset/target and digest metadata; independent on-disk byte rehash; deterministic provenance fingerprint; explicit publisher-digest-present/absent states; always non-installable provenance. Eight focused regression cases are included; they have not yet been executed locally.
 
@@ -27,7 +28,13 @@ python -m compileall -q agent/inference/runtime_upstream_candidate.py tests/test
 git diff --check 36a9056500369f948f2a7866c32fe9d329cf8ce8..HEAD
 ```
 
-**Result:** NOT RUN in this source-editing session. No PASS is claimed. GitHub Actions is not acceptance evidence under project rules. This batch does not validate archive extraction, Registry publication, consent, installation, activation, probes or inference.
+**Developer-local evidence received (before the final lint-only source correction):**
+- `python -m unittest tests.test_runtime_upstream_candidate -v` — PASS; 8 tests, 0.003s.
+- `python -m compileall -q agent/inference/runtime_upstream_candidate.py tests/test_runtime_upstream_candidate.py` — no diagnostics (PASS).
+- `git diff --check 36a9056500369f948f2a7866c32fe9d329cf8ce8..HEAD` — no diagnostics (PASS).
+- `ruff check agent/inference/runtime_upstream_candidate.py tests/test_runtime_upstream_candidate.py` — initially FAIL; reported I001 import ordering and UP037 quoted forward annotation. Both findings were corrected in commit `11680b517632000fcbe882ac8b894ec180f5d348`. A post-fix Ruff rerun is still pending.
+
+**Current status:** focused unit tests, compileall and diff-check have developer-provided PASS evidence for the pre-format-fix source; final Ruff validation is pending. Re-run all four commands against current `main` before closing this batch. GitHub Actions is not acceptance evidence under project rules. This batch does not validate archive extraction, Registry publication, consent, installation, activation, probes or inference.
 
 ---
 
