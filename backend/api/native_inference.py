@@ -2239,8 +2239,8 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
     return await _run_registered_local_inference(request_id, run_inference)
 
 
-def _current_ollama_host_identity() -> tuple[str, str, str, str] | None:
-    """Return only host tuples explicitly supported by the Ollama driver."""
+def _current_ollama_host_platform() -> tuple[str, str] | None:
+    """Return an OS/architecture only after enforcing Ollama's minimum host OS."""
     os_name = platform.system().lower()
     machine = platform.machine().lower()
     architecture = {
@@ -2252,7 +2252,7 @@ def _current_ollama_host_identity() -> tuple[str, str, str, str] | None:
     if os_name == "windows" and architecture == "x86_64":
         try:
             if sys.getwindowsversion().build >= 19045:
-                return os_name, architecture, "msvc", "cpu"
+                return os_name, architecture
         except (AttributeError, OSError):
             return None
     if os_name == "darwin" and architecture in {"arm64", "x86_64"}:
@@ -2263,7 +2263,7 @@ def _current_ollama_host_identity() -> tuple[str, str, str, str] | None:
         except ValueError:
             return None
         if version_parts >= (14, 0):
-            return os_name, architecture, "macos", "cpu"
+            return os_name, architecture
     return None
 
 
@@ -2319,18 +2319,27 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
     if getattr(active_record, "runtime_id", None) != "ollama":
         raise HTTPException(status_code=409, detail={"code": "OLLAMA_RUNTIME_NOT_ACTIVE"})
 
-    host = _current_ollama_host_identity()
+    host = _current_ollama_host_platform()
+    runtime_target = getattr(active_record, "target", None)
     adapters = getattr(request.app.state, "managed_runtime_inference_adapters", None)
     adapter = None
-    if host is not None and callable(getattr(adapters, "resolve_for_host", None)):
+    if (
+        host is not None
+        and runtime_target is not None
+        and (host[0], host[1]) == (
+            getattr(runtime_target, "os_name", None),
+            getattr(runtime_target, "architecture", None),
+        )
+        and callable(getattr(adapters, "resolve_for_host", None))
+    ):
         adapter = adapters.resolve_for_host(
             "ollama",
             model_format="ollama",
             task="text_generation",
-            os_name=host[0],
-            architecture=host[1],
-            abi=host[2],
-            backend=host[3],
+            os_name=runtime_target.os_name,
+            architecture=runtime_target.architecture,
+            abi=runtime_target.abi,
+            backend=runtime_target.backend,
         )
     if adapter is None or not callable(getattr(adapter, "generate_model", None)):
         raise HTTPException(status_code=409, detail={"code": "OLLAMA_ADAPTER_UNAVAILABLE_FOR_HOST"})
