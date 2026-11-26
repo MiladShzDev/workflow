@@ -1,3 +1,11 @@
+## 2026-11-26 — Managed whisper.cpp Desktop ASR workflow (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop Native Inference now has a dedicated Whisper ASR section backed by the existing authenticated Backend API and NativeInferenceService: verified model inventory refresh, explicit model/audio selection, exact active-Runtime gating, transcription dispatch and transcript/error rendering. It reuses existing UMRP Runtime activation and managed model-package acquisition; no parallel installer or model store was added.
+
+Scope is the Desktop interaction layer only. Flutter format, focused widget tests, analyzer and real model-backed transcription smoke require developer-local validation. The Runtime's currently declared host remains macOS 15+ arm64 CPU.
+
+---
+
 ## 2026-11-26 — Whisper source metadata normalization fix (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Hugging Face metadata review canonicalizes pipeline_tag hyphens to underscores. The whisper_cpp package gate and inventory now require automatic_speech_recognition, matching the actual review contract. Source commits: 2750d25184b71c16a892bc7cf4365f7e0430f33c, 3f0a9f01655537f69da6ca36e3dce5ece64a7a87, b2b97fd573137f99bbdcb35bec10fa24bbda6691. Local validation remains pending.
