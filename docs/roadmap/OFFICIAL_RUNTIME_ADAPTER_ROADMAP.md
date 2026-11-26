@@ -1,3 +1,11 @@
+## 2026-11-26 — whisper.cpp Desktop ASR interaction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing Backend ASR route and Desktop service methods are now connected to a screen-level workflow. The Native Inference screen refreshes the verified Whisper model inventory, allows explicit model and local audio selection, gates dispatch on the exact active `whisper.cpp` Runtime, and renders transcript/error feedback. No alternate downloader, model store, Runtime installer or activation path was introduced.
+
+Developer-local Flutter format, focused widget tests, analyzer and real model-backed transcription smoke remain pending. This closes only the source implementation of the Desktop interaction layer; it does not mark whisper.cpp operationally accepted.
+
+---
+
 ## 2026-11-26 — Batch 2 first whisper.cpp ASR driver slice (SOURCE COMMITTED; DISPATCH/INSTALL/VALIDATION PENDING)
 
 A source-specific `WhisperCppManagedRuntimeInferenceAdapter` now implements bounded local transcription using the official whisper.cpp CLI's JSON output mode. It is registered beside the Ollama driver in the canonical managed adapter registry, but remains `execution_ready=False` until an authenticated ASR route, safe audio staging, model inventory/acquisition and active Runtime lease dispatch are integrated. The checked-in source pin is v1.9.5 at `d1be6fde11ac6e0407606b4e42fe72d34add8037`; the only declared host target is macOS 15+ arm64 CPU per the existing build lock. Windows and accelerator targets are not claimed. Source validation and real ASR smoke are pending.
