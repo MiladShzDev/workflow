@@ -1,6 +1,6 @@
 ## 2026-11-26 — Typed direct-upstream provenance (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The Backend now defines a frozen `UpstreamRuntimeProvenance` value object for a completed official GitHub asset download. Its schema binds the exact allowlisted repository, release tag and release URL, asset name and URL, target OS/architecture, declared byte size, publisher-provided SHA-256 when available, locally computed artifact SHA-256, digest status and deterministic candidate fingerprint.
+The Backend now defines a frozen `UpstreamRuntimeProvenance` value object for a completed official GitHub asset download. Its schema binds the exact allowlisted repository, release tag and release URL, asset name and URL, target OS/architecture, declared byte size, publisher-provided SHA-256 when available, locally computed artifact SHA-256, digest status and deterministic provenance fingerprint.
 
 Trust semantics are explicit:
 - `publisher_digest_status=verified` means the downloaded bytes match a SHA-256 value declared by the upstream release API. It is not a publisher signature or a MYAGENT trust-root verification.
