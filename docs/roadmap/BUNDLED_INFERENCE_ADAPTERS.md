@@ -11,7 +11,7 @@ Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110
 
 **Target:** Windows + macOS; native local inference execution.
 **Architecture:** ADR-121 and `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
-**Current status:** Architecture accepted; implementation Batch 1 not yet started. No additional adapter is registered or validated.
+**Current status:** Architecture accepted; Batch 1 in progress. The exact host-target registry slice is source-committed; developer-local validation is pending. No additional adapter is registered or validated.
 
 ## Baseline
 
@@ -39,10 +39,10 @@ Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110
 - Bounded input/output, deadline, concurrency, resource policy, cancellation and process cleanup.
 - Health/readiness and structured error/reason codes.
 - Unit/regression tests plus developer-local real runtime smoke on each claimed platform.
-- Existing signed package, consent, install, activation, rollback and generation verification boundaries preserved.
+- Existing managed lifecycle preserved, including signed Manifest v2 and ADR-120 exact upstream candidate provenance, explicit consent, install, activation, rollback and generation verification.
 
 ## Current gate
 
-Batch 1 is queued. Local tests cannot be run from the GitHub source-editing session; the developer must run the commands provided with each batch on the relevant local OS. GitHub Actions is not acceptance evidence.
+Batch 1 remains in progress. Its first host-target registry slice is source-committed but not locally validated. Local tests cannot be run from the GitHub source-editing session; the developer must run the commands recorded in `docs/history/VALIDATION_LOG.md` on the relevant local OS. GitHub Actions is not acceptance evidence.
 
 **No completion claim:** this roadmap does not mark any of the 29 currently unregistered projects as implemented, installed, active or ready.
