@@ -1,3 +1,14 @@
+## 2026-11-26 — Batch 1 native adapter host-target registry validation (DEVELOPER LOCAL PASS)
+
+Developer-provided macOS validation against `main` HEAD `0b2fba0029d6740e90ecb94fac80696aa58199b1`:
+- Focused unittest: **10 passed**.
+- Targeted Ruff: **All checks passed**.
+- Targeted compileall: **PASS**, no diagnostics.
+- Root `git diff --check`: **PASS**, no diagnostics.
+
+This validates only the host-target registry slice. It does not establish Windows host validation or close Batch 1; lifecycle health/readiness, failure taxonomy and cancellation remain subsequent work.
+
+---
 ## 2026-11-26 — Batch 1 native adapter host-target registry foundation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added the typed exact native host tuple `(OS, architecture, ABI, backend)` to the managed inference adapter contract.
