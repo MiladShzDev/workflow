@@ -1,3 +1,13 @@
+## 2026-11-26 — Direct-upstream provenance value object (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+A typed, immutable provenance record now binds a completed direct GitHub release download to its exact allowlisted repository, release tag/URL, asset identity/URL, host target, byte size and SHA-256 evidence. The deterministic fingerprint is an identity checksum over the recorded metadata and artifact digest, not a publisher signature. Publisher digest absence remains explicit.
+
+This is an intermediate trust/provenance model only. It is deliberately non-installable and is not accepted by the signed Manifest v2 Registry, consent workflow or installer. The current Ollama Windows x64 download therefore remains a downloaded archive, not an installed Runtime. The next bounded slice must design a separate explicit review/consent contract for this provenance without weakening signed-manifest verification. Archive extraction and managed installation are not part of this commit.
+
+Developer-local tests, Ruff, compileall and diff-check are pending. Exact commands: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — Ollama official release acquisition: Windows x64 source slice (SOURCE COMMITTED; FOCUSED MACOS VALIDATION PASS; OPERATIONAL ACCEPTANCE PENDING)
 
 Added a source-specific Ollama branch to the existing OfficialGitHubRuntimeAcquirer. It admits only the exact official ollama/ollama repository and the standalone ollama-windows-amd64.zip asset for Windows x86_64. The resolver explicitly rejects macOS, Windows ARM64, OllamaSetup.exe, install scripts, and Ollama GPU-variant archives (ROCm/MLX); the download path repeats the same source/target/asset identity checks before writing bytes. The existing bounded download, restricted HTTPS redirect, exact size, local SHA-256 and publisher SHA-256 verification behavior is reused.
