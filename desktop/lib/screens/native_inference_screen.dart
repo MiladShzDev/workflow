@@ -2922,12 +2922,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _refreshManagedWhisperModels() async {
     if (!mounted || _loadingWhisperModels) return;
-    if (mounted) {
-      setState(() {
-        _loadingWhisperModels = true;
-        _whisperError = null;
-      });
-    }
+    setState(() {
+      _loadingWhisperModels = true;
+      _whisperError = null;
+    });
     try {
       final models = await NativeInferenceService.listManagedWhisperModels();
       if (!mounted) return;
