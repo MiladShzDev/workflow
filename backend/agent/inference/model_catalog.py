@@ -578,7 +578,13 @@ class HuggingFaceModelCatalog:
         files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
         image_files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
         model_files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
-        whisper_cpp_files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
+        whisper_cpp_files.sort(
+            key=lambda f: (
+                f["size_bytes"] is None,
+                f["size_bytes"] or 0,
+                f["filename"].lower(),
+            )
+        )
         is_whisper_cpp = (
             repo_id == _WHISPER_CPP_REPO
             and normalized_pipeline == "automatic-speech-recognition"
