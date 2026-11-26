@@ -1,3 +1,13 @@
+## 2026-11-26 — whisper.cpp managed ASR API and model lifecycle slice (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Backend now accepts only a source-pinned whisper_cpp model package from ggerganov/whisper.cpp, inventories completed digest-verified models, and exposes authenticated multipart transcription through the exact active whisper.cpp Runtime and its execution lease. Audio staging is temporary and bounded; model SHA-256 is rechecked before execution. Desktop NativeInferenceService now has Whisper model-inventory/transcription methods, and python-multipart is pinned in Backend requirements.
+
+Implementation commits: b1e2bb3fbbf76c5a33e66a17947239aa79775d64, b1408791abbe9904404733e496f974ef5d3a1176, 07a4e119e8875a29e2d653127ed2a018c08f97a0, 05f830b007fcb90d228b85221365d2a2ae636a84, 68c762d1b3bdc9fca0d5ffc807cdcc45dffdf416, 9b890403edecd32ad737b92893b3dc6b49da8b2d, 47a32cca713f03f62e5ffcfa12f85b34baaf98bd, e466e33cff7eb08010ad870e53ce5b697792aeba, 7db33511f72638fd4451f442e4118af9a28639cb, 49cdc8a1f23abd4ce2587850f96087b1ae9e35d1, 19aa70c4b3fec4d45f225c1c4e3c6cc7713076e7, 23ed88f4c353959ab2ca5d62e4b56aaf1b92eccd, ffac0c89431bafd1262c8f139cb36d6fe6ad82e6.
+
+Validation has not yet been executed locally for this slice. New focused tests, Ruff, compileall, Dart format/analyze and git diff --check are pending. Real signed Runtime installation/activation, actual model acquisition and transcription smoke remain separate gates. The Native Inference screen workflow is not yet complete. See docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-26 — whisper.cpp source-driver focused validation PASS
 
 Developer-local macOS validation on `main` through `7724182081005258b47ae250e35e8a5eb6674d95`: targeted Ruff passed and 28 focused Backend unit tests passed. Targeted compileall and root `git diff --check` also passed in the preceding run. The adapter is source-validated, but not operationally accepted: authenticated ASR dispatch, managed model acquisition/inventory, signed Runtime installation/activation and real transcription smoke remain open. See `docs/history/VALIDATION_LOG.md`.
