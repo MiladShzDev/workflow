@@ -2390,6 +2390,7 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
                     model_id=model_id,
                     prompt=payload["prompt"],
                     options=options,
+                    expected_version=active_record.version,
                 )
         except HTTPException:
             raise
