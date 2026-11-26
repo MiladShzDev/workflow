@@ -93,7 +93,9 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
         manager = OllamaManagedRuntimeProcess()
         spawn = AsyncMock(return_value=process)
         if os.name == "nt":
-            spawn.side_effect = [process, _FakeProcess()]
+            killer = _FakeProcess()
+            killer.returncode = 0
+            spawn.side_effect = [process, killer]
         with (
             patch(
                 "agent.inference.ollama_runtime_adapter.asyncio.create_subprocess_exec",
@@ -164,6 +166,7 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
         ]
         if os.name == "nt":
             killer = _FakeProcess()
+            killer.returncode = 0
             spawn.side_effect = [process, killer]
         else:
             patches.append(patch(
