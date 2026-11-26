@@ -1,3 +1,9 @@
+## 2026-11-26 — Desktop Whisper acquisition source repair (SOURCE COMMITTED; REVALIDATION PENDING)
+
+Developer-local testing on the pre-repair source checkout reported 127/127 focused Flutter tests passing, but `flutter analyze` exposed a malformed raw regular-expression literal and duplicate package-task method declarations in `native_inference_screen.dart`. The screen's syntax was repaired in source commit `e2162577033065eef5a5330d1821ad313f596dbe`. The one-file verified GGML chooser and dedicated Whisper task handoff are now represented once in the screen implementation. Do not treat the earlier passing tests as validation of this repair; formatting, focused tests, analyzer and `git diff --check` are pending rerun.
+
+---
+
 ## 2026-11-26 — Whisper model acquisition from Hugging Face (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The model detail view recognizes the dedicated `whisper_cpp` package only for the exact official `ggerganov/whisper.cpp` repository when its pinned metadata declares `automatic_speech_recognition`. Root-level `ggml-*.bin` candidates are shown with their reviewed size and digest availability. The Download action opens an explicit artifact chooser; selecting a file submits exactly one artifact through the existing managed Hugging Face package task. After completion, Desktop refreshes the verified Managed Whisper ASR inventory.
