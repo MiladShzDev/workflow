@@ -1,3 +1,18 @@
+## 2026-11-26 — whisper.cpp adapter first developer-local validation report (PARTIAL; Ruff FIX COMMITTED, RECHECK PENDING)
+
+**Validated source before the lint correction:** developer pulled `main` through `f948f0e8aa97ab8e8eca948ddb06db2bb9667e4e`.
+
+From `backend/`:
+
+- Focused unittest command covering `test_whisper_cpp_runtime_adapter`, `test_bundled_runtime_inference_adapters` and `test_runtime_inference_adapters`: **28 tests passed** (`Ran 28 tests ... OK`).
+- Targeted Ruff: **FAIL**, one `RUF012` finding for mutable class attribute `_AUDIO_SUFFIXES`.
+- Targeted compileall: **PASS**, no diagnostics.
+- Repository-root `git diff --check`: **PASS**, no diagnostics.
+
+**Correction committed directly to `main`:** `79cab3b8585fe791d7e279deae827eae6baf0d77`. `_AUDIO_SUFFIXES` is now an immutable `frozenset[str]` annotated with `ClassVar`. The developer must pull this commit and rerun targeted Ruff and the same focused unittest command before this source slice can be marked locally validated. No real whisper.cpp install or transcription smoke is claimed.
+
+---
+
 ## 2026-11-26 — whisper.cpp ASR driver source slice (VALIDATION PENDING)
 
 **Source commits:** `7d2b560f9488782bae472d14446d19a98a11c917` through `a25cb31feff8d3d1cea49fca24ffd962f1dc0080` on `main`.
