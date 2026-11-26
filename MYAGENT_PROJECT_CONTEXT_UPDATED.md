@@ -1,3 +1,9 @@
+## 2026-11-26 — whisper.cpp source-driver focused validation PASS
+
+Developer-local macOS validation on `main` through `7724182081005258b47ae250e35e8a5eb6674d95`: targeted Ruff passed and 28 focused Backend unit tests passed. Targeted compileall and root `git diff --check` also passed in the preceding run. The adapter is source-validated, but not operationally accepted: authenticated ASR dispatch, managed model acquisition/inventory, signed Runtime installation/activation and real transcription smoke remain open. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — whisper.cpp adapter local validation update
 
 Developer-local macOS report: **28/28 focused Backend tests passed**, targeted compileall passed, and repository-root `git diff --check` passed. Targeted Ruff identified one `RUF012` mutable class-attribute issue; fixed on `main` in `79cab3b8585fe791d7e279deae827eae6baf0d77`. Post-fix Ruff and focused test rerun are pending. Authenticated ASR dispatch, installation/model lifecycle and real transcription smoke remain incomplete. See `docs/history/VALIDATION_LOG.md`.
