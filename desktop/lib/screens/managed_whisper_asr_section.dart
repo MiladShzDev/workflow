@@ -15,6 +15,7 @@ class ManagedWhisperAsrSection extends StatelessWidget {
     required this.audioFileName,
     required this.loadingModels,
     required this.busy,
+    required this.runtimeActive,
     required this.onRefresh,
     required this.onSelectModel,
     required this.onPickAudio,
@@ -28,6 +29,7 @@ class ManagedWhisperAsrSection extends StatelessWidget {
   final String? audioFileName;
   final bool loadingModels;
   final bool busy;
+  final bool runtimeActive;
   final VoidCallback onRefresh;
   final ValueChanged<String?> onSelectModel;
   final VoidCallback onPickAudio;
@@ -59,7 +61,9 @@ class ManagedWhisperAsrSection extends StatelessWidget {
             ),
             const SizedBox(height: 5),
             const Text(
-              'Transcribe a local audio file with the active managed whisper.cpp Runtime. '
+              runtimeActive
+                  ? 'Transcribe a local audio file with the active managed whisper.cpp Runtime. '
+                  : 'Activate the managed whisper.cpp Runtime before starting a transcription. '
               'This workflow supports WAV, MP3, FLAC and OGG on the currently declared macOS arm64 CPU target.',
               style: TextStyle(
                 color: MyAgentTokens.textSecondary,
@@ -136,6 +140,7 @@ class ManagedWhisperAsrSection extends StatelessWidget {
                 FilledButton.icon(
                   key: const ValueKey('managed-whisper-transcribe'),
                   onPressed: busy ||
+                          !runtimeActive ||
                           !selectedModelExists ||
                           audioFileName == null
                       ? null
@@ -147,7 +152,11 @@ class ManagedWhisperAsrSection extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.transcribe_rounded),
-                  label: Text(busy ? 'Transcribing…' : 'Transcribe'),
+                  label: Text(busy
+                      ? 'Transcribing…'
+                      : runtimeActive
+                          ? 'Transcribe'
+                          : 'Runtime inactive'),
                 ),
               ],
             ),
