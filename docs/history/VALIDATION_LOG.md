@@ -1,3 +1,30 @@
+## 2026-11-25 — Runtime Discovery 30-engine catalog expansion (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits are listed in the corresponding Changelog entry. The Backend catalog now has 30 curated official upstream identities; the discovery service/API and Desktop request limit were raised to 30; Backend and Desktop regression expectations were updated.
+
+Required developer-local validation after pulling latest `main`:
+
+From `backend/`:
+```sh
+.venv/bin/ruff check agent/inference/runtime_discovery.py api/runtime_discovery.py tests/test_runtime_discovery.py tests/test_runtime_discovery_api.py
+.venv/bin/pytest -q tests/test_runtime_discovery.py tests/test_runtime_discovery_api.py
+.venv/bin/python -m compileall -q agent/inference/runtime_discovery.py api/runtime_discovery.py tests/test_runtime_discovery.py tests/test_runtime_discovery_api.py
+```
+
+From `desktop/`:
+```sh
+dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/discovery_runtime_section.dart test/native_inference_service_test.dart test/discovery_runtime_section_test.dart
+flutter test test/native_inference_service_test.dart test/discovery_runtime_section_test.dart
+flutter analyze lib/services/native_inference_service.dart lib/screens/discovery_runtime_section.dart test/native_inference_service_test.dart test/discovery_runtime_section_test.dart
+```
+
+From repository root:
+```sh
+git diff --check
+```
+
+**Status: SOURCE + REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** Do not report PASS until these commands run locally against the latest `main`. This batch only expands discovery visibility and result limits; it does not make 29 additional Runtime sources downloadable/installable or change the existing managed installation lifecycle.
+
 ## 2026-11-25 — Official Runtime Discovery card grid (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Source commits:
