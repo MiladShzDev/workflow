@@ -101,4 +101,4 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         for adapter in BUNDLED_RUNTIME_ADAPTERS
         if adapter.runtime_id != "ollama"
     )
-    return (OllamaManagedRuntimeInferenceAdapter(), *deferred)
+    remaining = tuple(adapter for adapter in deferred if adapter.runtime_id != "whisper.cpp")\n    return (\n        OllamaManagedRuntimeInferenceAdapter(),\n        WhisperCppManagedRuntimeInferenceAdapter(),\n        *remaining,\n    )
