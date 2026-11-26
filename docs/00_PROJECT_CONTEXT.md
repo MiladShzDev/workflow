@@ -1,3 +1,9 @@
+## 2026-11-26 — Direct-upstream Runtime provenance model (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+A typed, frozen provenance record now binds exact official GitHub release metadata and the downloaded artifact digest. Publisher-declared digest matches are distinguished from locally computed-only digests. The record is explicitly metadata-only and non-installable; it is not a signed Manifest v2 candidate or Registry record. Focused local validation is pending. See ADR-122, `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`, the official Runtime adapter roadmap and validation log.
+
+---
+
 ## 2026-11-26 — Ollama official release acquisition source slice (SOURCE COMMITTED; FOCUSED MACOS VALIDATION PASS; OPERATIONAL ACCEPTANCE PENDING)
 
 The existing official-upstream acquirer now has a narrowly scoped Ollama Windows x86_64 path for the exact standalone ollama-windows-amd64.zip asset. Install scripts, the interactive EXE, GPU variants, macOS packages and Windows ARM64 fail closed. The code reuses bounded download and publisher/local digest verification; it does not install or activate the Runtime and does not add a Desktop acquisition action. Developer-local Backend validation is pending; no operational smoke is claimed. Source commits: d6992b29f8628fb713d651298d7c7cc45f206e70, b103a1e97ad3117964874180fed8d3825cec547c, 0cfb64f14a39e081336365dec55d8882985e6cf4 (source formatting), 529f20919feada01b4bf91f4a4a00b1765f4fc72 (test formatting), b86c51f3350d369f2c8ebf6ea60667d60610225b (forged GPU-asset rejection test), ce69ddff7cc0181c2e3a57f034bf7faebf829471 (test formatting). Full scope: docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md; validation: docs/history/VALIDATION_LOG.md.
