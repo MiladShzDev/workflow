@@ -1,4 +1,4 @@
-## ADR-120 — Native adapter architecture for the 30 bundled inference projects (2026-11-26; ACCEPTED ARCHITECTURE; IMPLEMENTATION NOT STARTED)
+## ADR-121 — Native adapter architecture for the 30 bundled inference projects (2026-11-26; ACCEPTED ARCHITECTURE; IMPLEMENTATION NOT STARTED)
 
 **Context:** The Desktop catalog contains 30 upstream project identities, but only llama.cpp currently maps to a registered managed inference adapter. The entries are heterogeneous (native runtimes, libraries, frameworks, speech/media pipelines, workflow/serving/distributed systems), and catalog tasks include training. The user target is Windows and macOS with native local execution; that target does not prove that every upstream project supports both platforms or every host backend.
 
@@ -8,7 +8,7 @@
 
 **Delivery:** Batch 1 establishes the adapter contract and registry composition; later batches add verified CPU, speech/media, accelerator and framework/local-serving adapters, followed by Desktop integration and developer-local Windows/macOS acceptance. No adapter is accepted without real local execution evidence.
 
-**Contract:** `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`. Full decision and implementation boundaries: `docs/architecture/ADR-120-native-inference-adapter-architecture.md`.
+**Contract:** `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`. Full decision and implementation boundaries: `docs/architecture/ADR-121-native-inference-adapter-architecture.md`.
 
 **Status:** Architecture accepted; implementation and local validation pending.
 
