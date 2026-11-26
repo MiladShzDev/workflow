@@ -6,7 +6,7 @@ The existing managed adapter registry now composes a source-specific `ollama` dr
 
 The new authenticated `POST /api/v1/native-inference/ollama/generate-managed` route requires the exact active Runtime ID `ollama`, an execution lease and an exact host-target match. The release composition selects its primary Runtime before startup with trusted `MYAGENT_PRIMARY_RUNTIME_ID=ollama`; the default remains `llama.cpp-cli`. Model identity is an Ollama model tag, not a filesystem path. The driver checks the local `/api/tags` inventory before generation, rejects cloud tags, and never invokes model pull. Only text generation is supported in this slice; vision and embeddings remain deferred.
 
-Host gates follow official upstream documentation: macOS 14+ arm64 (CPU or Metal) and x86_64 (CPU), plus Windows 10 22H2+ x86_64 (CPU). No GPU backend is claimed. Official references: https://github.com/ollama/ollama/blob/main/docs/macos.mdx and https://github.com/ollama/ollama/blob/main/docs/windows.mdx.
+Host gates follow official upstream documentation: macOS 14+ arm64 (CPU or Metal) and x86_64 (CPU), plus Windows 10 22H2+ x86_64 (CPU). Metal is declared only for macOS arm64; CUDA, Vulkan and other GPU backends are not declared. Official references: https://github.com/ollama/ollama/blob/main/docs/macos.mdx and https://github.com/ollama/ollama/blob/main/docs/windows.mdx.
 
 Runtime acquisition, model download, installation, activation/recovery provisioning and real inference smoke remain separate gates. This source batch does not download or install any executable, package, model or dependency. Developer-local tests, Ruff, compileall and diff-check are pending; no PASS is inferred from source commits.
 
