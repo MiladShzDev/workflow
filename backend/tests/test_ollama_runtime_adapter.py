@@ -112,9 +112,10 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
             {(target.os_name, target.architecture, target.abi, target.backend)
              for target in self.adapter.supported_host_targets},
             {
-                ("darwin", "arm64", "macos", "cpu"),
-                ("darwin", "x86_64", "macos", "cpu"),
-                ("windows", "x86_64", "msvc", "cpu"),
+                ("darwin", "arm64", "generic", "cpu"),
+                ("darwin", "arm64", "macos-arm64", "metal"),
+                ("darwin", "x86_64", "generic", "cpu"),
+                ("windows", "x86_64", "generic", "cpu"),
             },
         )
 
