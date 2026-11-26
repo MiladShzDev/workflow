@@ -95,6 +95,132 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
     }).toList(growable: false);
   }
 
+  Widget _officialRuntimeCard(Map<String, dynamic> runtime) {
+    final runtimeId = runtime['runtime_id']?.toString() ?? 'unknown-runtime';
+    final name = runtime['name']?.toString() ?? 'Unknown Runtime';
+    final repository = runtime['repository']?.toString();
+    final acquisitionSupported = runtime['acquisition_supported'] == true &&
+        repository != null &&
+        repository.isNotEmpty &&
+        widget.onAcquireOfficialRuntime != null;
+
+    return Card(
+      key: ValueKey('discovery-runtime-official-card-$runtimeId'),
+      color: MyAgentTokens.surfaceRaised,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
+        side: BorderSide(color: MyAgentTokens.glassBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: MyAgentTokens.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: MyAgentTokens.success.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'OFFICIAL SOURCE',
+                    style: TextStyle(
+                      color: MyAgentTokens.success,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              runtime['vendor']?.toString() ?? 'Official upstream project',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: Text(
+                runtime['description']?.toString() ?? 'Description unavailable',
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 11,
+                  height: 1.3,
+                ),
+              ),
+            ),
+            if (runtime['formats'] is List && (runtime['formats'] as List).isNotEmpty)
+              Text(
+                'Formats: ${(runtime['formats'] as List).join(', ')}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10),
+              ),
+            if (runtime['tasks'] is List && (runtime['tasks'] as List).isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text(
+                  'Tasks: ${(runtime['tasks'] as List).join(', ')}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 10),
+                ),
+              ),
+            const SizedBox(height: 6),
+            Text(
+              acquisitionSupported
+                  ? 'Official source verified. Download requires your explicit consent; installation and activation are separate.'
+                  : 'Official project identity verified. A direct distribution adapter is not registered yet.',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 10),
+            ),
+            if (acquisitionSupported)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    key: ValueKey('discovery-runtime-acquire-$runtimeId'),
+                    onPressed: widget.acquiringOfficialRuntime
+                        ? null
+                        : () => widget.onAcquireOfficialRuntime!(repository),
+                    icon: widget.acquiringOfficialRuntime
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.download_rounded, size: 16),
+                    label: const Text('Download official runtime'),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
   bool _candidateInstallable(Map candidate) =>
       candidate['compatible'] != false &&
       candidate['installable'] == true &&
@@ -235,6 +361,16 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
   Widget build(BuildContext context) {
     final compatibility = widget.compatibility;
     final candidates = _candidates;
+    final officialRuntimes = widget.discoveredRuntimes
+        .where((runtime) =>
+            runtime['source_verified'] == true &&
+            runtime['discovery_origin'] != 'runtime_extension')
+        .toList(growable: false);
+    final otherRuntimes = widget.discoveredRuntimes
+        .where((runtime) =>
+            runtime['source_verified'] != true ||
+            runtime['discovery_origin'] == 'runtime_extension')
+        .toList(growable: false);
     final hasModel = widget.modelId != null && widget.modelId!.isNotEmpty;
     final taskLabel = widget.task ?? "Not identified";
     final modelFormat = widget.modelContext?['format']?.toString() ?? 'unknown';
@@ -479,9 +615,33 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
                     .toList(growable: false),
               ),
             ),
-          if (widget.discoveredRuntimes.isNotEmpty) ...[
+          if (officialRuntimes.isNotEmpty) ...[
             Text(
-              widget.discoveredRuntimes.any(
+              'Official upstream Runtime engines · ${officialRuntimes.length}',
+              style: const TextStyle(
+                color: MyAgentTokens.textPrimary,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            GridView.builder(
+              key: const ValueKey('discovery-runtime-official-grid'),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 320,
+                mainAxisExtent: 250,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+              ),
+              itemCount: officialRuntimes.length,
+              itemBuilder: (context, index) =>
+                  _officialRuntimeCard(officialRuntimes[index]),
+            ),
+          ],
+          if (otherRuntimes.isNotEmpty) ...[
+            Text(
+              otherRuntimes.any(
                 (runtime) => runtime['discovery_origin'] == 'runtime_extension',
               )
                   ? 'Unified Runtime results'
@@ -492,7 +652,7 @@ class _DiscoveryRuntimeSectionState extends State<DiscoveryRuntimeSection> {
               ),
             ),
             const SizedBox(height: 8),
-            for (final runtime in widget.discoveredRuntimes)
+            for (final runtime in otherRuntimes)
               Card(
                 color: MyAgentTokens.surfaceRaised,
                 child: Padding(
