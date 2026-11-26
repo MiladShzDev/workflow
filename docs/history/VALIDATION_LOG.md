@@ -1,3 +1,19 @@
+## 2026-11-26 — Native adapter host-target registry slice (VALIDATION PENDING)
+
+**Scope:** `RuntimeInferenceHostTarget`, trusted adapter target registration, descriptor exposure and exact `resolve_for_host()` matching.
+
+**Source commits:** `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`, `4110678c6e0cde3492c77264ee20a5636c0d039d`, `647036b3c10246712e1003b25108db585c2da025`.
+
+**Developer-local commands (run from `backend/`):**
+- `python -m unittest tests.test_runtime_inference_adapters -v`
+- `.venv/bin/ruff check agent/inference/runtime_inference_adapters.py agent/inference/__init__.py tests/test_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/runtime_inference_adapters.py agent/inference/__init__.py tests/test_runtime_inference_adapters.py`
+- `git diff --check` (from repository root)
+
+**Result:** Not run in this source-editing session. Test count, Ruff, compileall and diff-check are **PENDING**. Do not treat source commits or GitHub Actions as local validation evidence.
+
+---
+
 ## 2026-11-26 — Remove Signed Runtime Extensions Desktop panel (focused local validation)
 
 **Validated source revision:** `7c81315f480b116e89f56c1c2019169174c58f22` (`main`).
