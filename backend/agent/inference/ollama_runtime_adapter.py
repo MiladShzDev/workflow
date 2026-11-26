@@ -63,7 +63,9 @@ class OllamaManagedRuntimeProcess:
             ):
                 raise OllamaManagedRuntimeError("ollama_executable_identity_invalid")
         except (OSError, RuntimeError, ValueError) as exc:
-            raise OllamaManagedRuntimeError("ollama_executable_identity_invalid") from exc
+            raise OllamaManagedRuntimeError(
+                "ollama_executable_identity_invalid"
+            ) from exc
         return resolved
 
     @staticmethod
@@ -117,7 +119,10 @@ class OllamaManagedRuntimeProcess:
                 and self._executable == resolved
                 and self._base_url is not None
             ):
-                if normalized_expected is not None and self._version != normalized_expected:
+                if (
+                    normalized_expected is not None
+                    and self._version != normalized_expected
+                ):
                     await self._stop_locked()
                     raise OllamaManagedRuntimeError("ollama_runtime_version_mismatch")
                 return self._base_url
@@ -177,14 +182,22 @@ class OllamaManagedRuntimeProcess:
         ) as client:
             while loop.time() < deadline:
                 if process.returncode is not None:
-                    raise OllamaManagedRuntimeError("ollama_process_exited_before_ready")
+                    raise OllamaManagedRuntimeError(
+                        "ollama_process_exited_before_ready"
+                    )
                 try:
                     response = await client.get(f"{base_url}/api/version")
                     if response.status_code == 200:
                         payload = response.json()
-                        if isinstance(payload, dict) and isinstance(payload.get("version"), str):
+                        if (
+                            isinstance(payload, dict)
+                            and isinstance(payload.get("version"), str)
+                        ):
                             version = payload["version"].strip()
-                            if expected_version is not None and version != expected_version:
+                            if (
+                                expected_version is not None
+                                and version != expected_version
+                            ):
                                 raise OllamaManagedRuntimeError(
                                     "ollama_runtime_version_mismatch"
                                 )
@@ -253,7 +266,9 @@ class OllamaManagedRuntimeProcess:
             except (OSError, ProcessLookupError):
                 pass
             try:
-                await asyncio.wait_for(process.wait(), timeout=self.shutdown_timeout_seconds)
+                await asyncio.wait_for(
+                    process.wait(), timeout=self.shutdown_timeout_seconds
+                )
             except asyncio.TimeoutError as exc:
                 raise OllamaManagedRuntimeError("ollama_process_reap_timeout") from exc
 
