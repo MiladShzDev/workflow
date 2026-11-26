@@ -49,6 +49,9 @@ class WhisperCppManagedRuntimeInferenceAdapter:
     _MAX_RESULT_BYTES = 10 * 1024 * 1024
     _AUDIO_SUFFIXES: ClassVar[frozenset[str]] = frozenset({".wav", ".mp3", ".flac", ".ogg"})
 
+    def __init__(self) -> None:
+        self._semaphore = asyncio.Semaphore(1)
+
     def supports(self, *, model_format: str, task: str) -> bool:
         return (
             model_format == "whisper"
@@ -142,6 +145,27 @@ class WhisperCppManagedRuntimeInferenceAdapter:
             await process.wait()
 
     async def transcribe(
+        self,
+        *,
+        executable: Path,
+        model_path: Path,
+        audio_path: Path,
+        language: str = "auto",
+        threads: int = 4,
+        timeout_seconds: float = 600.0,
+    )
+        async with self._semaphore:
+            return await self._transcribe_unlocked(
+                executable=executable,
+                model_path=model_path,
+                audio_path=audio_path,
+                language=language,
+                threads=threads,
+                timeout_seconds=timeout_seconds,
+            )
+
+
+    async def _transcribe_unlocked(
         self,
         *,
         executable: Path,
