@@ -1,3 +1,17 @@
+## ADR-122 — Typed provenance boundary for direct upstream Runtime downloads (2026-11-26; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** ADR-120 introduced direct acquisition for exact allowlisted upstream release assets. The download result included repository, release tag, asset, target and digest fields as an untyped dictionary. The existing managed Registry and consent/installer path remain bound to signed Manifest v2 identity; a local SHA-256 or GitHub release digest is not a MYAGENT signature.
+
+**Decision:** Introduce a frozen, validated `UpstreamRuntimeProvenance` value object for successfully downloaded direct-upstream artifacts. It binds exact allowlisted repository, release tag/URL, asset name/URL, supported target, byte size, publisher-declared SHA-256 (when present), locally computed artifact SHA-256, digest status and a deterministic fingerprint. The object reports `upstream_release_metadata_only` and is always non-installable. A missing publisher digest remains `not_provided`; a matching publisher-declared digest is described only as digest verification, not publisher signature/authentication.
+
+This provenance object is deliberately not a `RuntimeRecord`, signed Manifest v2 candidate, consent identity or installer input. It does not populate manifest sequence/digest/fingerprint fields and does not mutate Registry state. The release tag is a source selector, not a cryptographically immutable release ID; the fingerprint binds the observed metadata and downloaded bytes but does not make the upstream publisher trusted.
+
+**Consequences:** Downstream review/consent work must consume this typed provenance explicitly, display its trust limitations, re-resolve the exact upstream release/asset immediately before approval, and keep direct-upstream provenance separate from signed-manifest identity. No installation, extraction, activation or readiness is authorized by this decision.
+
+**Status:** source committed; focused local validation pending.
+
+---
+
 ## ADR-121 implementation status update — Ollama driver (2026-11-26; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing managed adapter registry now includes the source-specific Ollama driver in addition to llama.cpp-cli. Ollama runs as a MYAGENT-owned local process, not as an arbitrary HTTP provider: the trusted active Runtime executable is invoked with fixed `serve` argv, a filtered environment, a loopback-only dynamic port, bounded readiness probe, request concurrency and shutdown cleanup. Managed generation requires an exact active Ollama Runtime, exact host match and Runtime execution lease. The model identifier is a validated Ollama tag; the driver checks the local installed-model inventory and rejects cloud tags without pulling models.
