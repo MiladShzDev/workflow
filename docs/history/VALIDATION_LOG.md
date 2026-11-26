@@ -1,6 +1,6 @@
 ## 2026-11-26 — Managed Whisper model acquisition handoff (SOURCE COMMITTED; VALIDATION PENDING)
 
-**Source HEAD for this slice:** `1cd441846bfde9ee76159f493d9d281d29f9cd1f` on `main`.
+**Source HEAD for this slice:** `2c1ce7d2e93a4912981f29b63641ae9053f37a81` on `main`.
 
 **Scope:** exact official-repository/task-gated Whisper catalog classification; safe root-level GGML artifact metadata; explicit single-artifact selection in Desktop; dedicated `whisper_cpp` package-task handoff; post-download managed Whisper inventory refresh; focused Backend and Desktop service regression tests.
 
