@@ -1,3 +1,9 @@
+## Clarification — catalog metadata remains non-authoritative (2026-11-26)
+
+The 29 registry entries retain the catalog's current format/task values only as declared metadata. They do not expose these values as supported formats/tasks, supports() returns false, and generation resolution excludes them. This preserves the ADR boundary: only a concrete, trusted driver implementation with its own tests may assert model/task support or host compatibility.
+
+---
+
 ## Implementation refinement — declaration is not execution readiness (2026-11-26)
 
 The first registry implementation registers all 30 catalog identities without treating registration as proof of executable support. llama.cpp-cli remains the only currently executable adapter. The other 29 projects are represented by app-owned declarations containing stable runtime IDs, upstream repository identity and the format/task declarations already present in the curated catalog.
