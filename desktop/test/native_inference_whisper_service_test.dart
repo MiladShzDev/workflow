@@ -1,16 +1,24 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:desktop/services/local_backend_auth.dart';
 import 'package:desktop/services/native_inference_service.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const authChannel = MethodChannel('com.myagent/backend-supervisor');
+  const authToken = 'a' * 64;
   late Directory tempDirectory;
   late File audioFile;
 
   setUp(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(authChannel, (_) async => authToken);
+    expect(await LocalBackendAuth.initialize(), isTrue);
     tempDirectory = await Directory.systemTemp.createTemp('whisper-service-test-');
     audioFile = File('${tempDirectory.path}/sample.wav');
     await audioFile.writeAsBytes(List<int>.filled(64, 1));
@@ -18,11 +26,14 @@ void main() {
 
   tearDown(() async {
     await tempDirectory.delete(recursive: true);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(authChannel, null);
   });
 
   test('lists only the managed Whisper inventory response', () async {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
+      expect(request.headers['Authorization'], 'Bearer $authToken');
       expect(request.url.path, '/api/v1/native-inference/whisper/models');
       return http.Response(
         jsonEncode({
@@ -48,6 +59,7 @@ void main() {
       expect(request, isA<http.MultipartRequest>());
       final multipart = request as http.MultipartRequest;
       expect(multipart.method, 'POST');
+      expect(multipart.headers['Authorization'], 'Bearer $authToken');
       expect(
         multipart.url.path,
         '/api/v1/native-inference/whisper/transcribe-managed',
