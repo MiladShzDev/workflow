@@ -50,9 +50,9 @@ class BundledRuntimeInferenceAdapter:
         )
 
 
-# The format/task declarations intentionally mirror the reviewed app-owned
-# 30-project catalog. Empty source declarations remain unsupported; they are
-# not filled from guesses. No OS/ABI/backend target is claimed without evidence.
+# The remaining 28 deferred declarations mirror catalog format/task metadata.
+# Ollama's concrete driver is composed separately. Empty declarations remain
+# unsupported; no OS/ABI/backend target is guessed for deferred projects.
 BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
     BundledRuntimeInferenceAdapter("mlx-lm", "ml-explore/mlx-lm", ("mlx",), ("text_generation",)),
     BundledRuntimeInferenceAdapter("mlc-llm", "mlc-ai/mlc-llm", ("mlc",), ("text_generation",)),
