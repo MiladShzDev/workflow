@@ -374,7 +374,10 @@ class ManagedRuntimeInferenceAdapterRegistry:
                 RuntimeInferenceFailureCode.HEALTH_CHECK_FAILED.value,
             )
         if not isinstance(result, RuntimeInferenceHealth) or result.runtime_id != runtime_id:
-            return RuntimeInferenceHealth(runtime_id, False, False, RuntimeInferenceFailureCode.HEALTH_CHECK_FAILED.value)
+            return RuntimeInferenceHealth(
+                runtime_id, False, False,
+                RuntimeInferenceFailureCode.HEALTH_CHECK_FAILED.value,
+            )
         return result
 
     async def readiness_for_host(
