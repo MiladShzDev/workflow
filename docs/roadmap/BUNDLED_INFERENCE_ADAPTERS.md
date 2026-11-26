@@ -10,7 +10,7 @@ Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110
 # Bundled Native Inference Adapters — Implementation Roadmap
 
 **Target:** Windows + macOS; native local inference execution.
-**Architecture:** ADR-120 and `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
+**Architecture:** ADR-121 and `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
 **Current status:** Architecture accepted; implementation Batch 1 not yet started. No additional adapter is registered or validated.
 
 ## Baseline
