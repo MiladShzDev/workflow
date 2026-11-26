@@ -413,10 +413,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeCompatibility = null;
       _managedRuntimeInferenceError = null;
       _managedRuntimeInferenceResponse = null;
-      _runtimeDiscoveryResults = const [];
-      _runtimeDiscoveryModelContext = null;
-      _runtimeDiscoverySourceStatus = const {};
-      _runtimeDiscoveryError = null;
       _runtimeConsentError = null;
       _runtimeConsentMessage = null;
       _runtimeConsentReviewModelId = null;
@@ -2161,7 +2157,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeConsentCandidates = const [];
       _selectedNavigationIndex = 0;
     });
-    await _searchRuntimeEngines('');
     await _checkRuntimeCompatibility();
   }
 
