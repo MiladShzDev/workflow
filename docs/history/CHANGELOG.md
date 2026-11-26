@@ -1,3 +1,12 @@
+## 2026-11-26 — Desktop Whisper focused validation report
+
+- Developer-local macOS run on source HEAD `0a6078ec98f1bddf02d24579b1f9873a750bbc46`: the focused Flutter test command for `managed_whisper_asr_section_test.dart`, `native_inference_whisper_service_test.dart` and `native_inference_service_test.dart` **passed 125/125**.
+- The corresponding targeted `flutter analyze` completed with **6 findings** (3 warnings and 3 info): two unused runtime-consent fields, one unused runtime-candidate review method, a field that could be final, an if statement needing braces, and string concatenation that should use interpolation. Analyzer-clean status is not claimed; these should be reviewed in a separate cleanup batch.
+- Real Runtime installation/activation, Whisper model acquisition handoff, model-backed transcription smoke and Windows support remain unvalidated/open.
+- Full developer-provided commands and evidence: `docs/history/DESKTOP_WHISPER_VALIDATION_2026-11-26.md`.
+
+---
+
 ## 2026-11-26 — Whisper multipart test transport correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The transcription service correctly sends an `http.MultipartRequest` through `Client.send()`. The test previously used `MockClient`, whose handler receives a flattened `http.Request` after streaming, so asserting the original multipart type was invalid. Replaced that test transport with a focused `BaseClient` capture that inspects the multipart request before serialization while returning the expected streamed API response. Commit: `1b7e5db97d4a65d61ef037c2510e2de8b14cf369`. Local Flutter rerun remains pending; no PASS is claimed.
