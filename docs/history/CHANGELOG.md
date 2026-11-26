@@ -1,3 +1,12 @@
+## 2026-11-26 — Managed Runtime candidate review UI: focused Desktop validation PASS
+
+- Developer-local macOS validation on `main` HEAD `cf2d6f6a761f58b308dcdcf20f69953fbf069d32`: focused Flutter regression suite **passed 128/128 tests**; targeted `flutter analyze` reported **No issues found** across 4 items; repository `git diff --check` completed without diagnostics.
+- The six analyzer findings previously reported for `native_inference_screen.dart` are cleared in the analyzed scope.
+- A standalone Dart format check was not reported and is not claimed. Real signed Runtime installation/activation, Whisper model acquisition and model-backed transcription remain open.
+- Full commands and evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — Restore managed Runtime candidate review entry point
 
 - Reconnected the existing source-aware signed Runtime candidate review method to the Native Inference screen. The action appears only when the selected model's compatibility result is installable; status and errors are now visible.
