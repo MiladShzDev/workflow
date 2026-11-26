@@ -1,4 +1,4 @@
-**Current source baseline:** `main` at `bf2f993ef23834643564207de748075c3f3b6262`. Ollama driver implementation and focused tests are source-committed; developer-local validation remains pending. Do not treat source commits as test evidence or as a completed 30-driver implementation.
+**Current source baseline:** `main` at `2cd0f3c66396eca280d851b629ce97db322ef2c5`. Ollama driver implementation and focused tests are source-committed; developer-local validation remains pending. Do not treat source commits as test evidence or as a completed 30-driver implementation.
 
 ## 2026-11-26 — Current implementation: Ollama managed native driver
 
