@@ -77,7 +77,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             "RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER",
         )
 
-    def test_deferred_adapter_is_not_resolved_as_executable(self):
+    def test_whisper_driver_stays_unresolvable_until_authenticated_asr_route_exists(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         from agent.inference.whisper_cpp_runtime_adapter import (
             WhisperCppManagedRuntimeInferenceAdapter,
@@ -97,7 +97,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             task="automatic_speech_recognition",
         ))
 
-    async def test_generate_fails_closed_until_installed_driver_exists(self):
+    async def test_whisper_generic_text_generate_rejects_missing_audio_input(self):
         from agent.inference.whisper_cpp_runtime_adapter import (
             WhisperCppManagedRuntimeInferenceAdapter,
             WhisperCppRuntimeError,
