@@ -71,6 +71,25 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
                     options=options,
                 )
 
+    async def test_oversized_response_is_rejected(self):
+        request = httpx.Request("POST", "http://127.0.0.1:11434/api/generate")
+        response = httpx.Response(
+            200,
+            content=b"x" * (8 * 1024 * 1024 + 1),
+            request=request,
+        )
+        client = AsyncMock()
+        client.post.return_value = response
+        manager = AsyncMock()
+        manager.__aenter__.return_value = client
+        manager.__aexit__.return_value = False
+        with patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager):
+            with self.assertRaisesRegex(OllamaInferenceError, "response_too_large"):
+                await OllamaInferenceService().generate(
+                    model="llama3.2:latest",
+                    prompt="say hello",
+                )
+
     async def test_timeout_is_reported(self):
         client = AsyncMock()
         client.post.side_effect = httpx.ReadTimeout("timed out")
