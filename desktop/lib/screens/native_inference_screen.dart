@@ -13,7 +13,6 @@ import '../services/native_inference_tuning_settings.dart';
 import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
 import 'managed_runtime_inference_section.dart';
-import 'runtime_extension_consent_section.dart';
 
 class NativeInferenceScreen extends StatefulWidget {
   const NativeInferenceScreen({super.key});
@@ -3366,7 +3365,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           ),
         ),
       const SizedBox(height: 14),
-      const RuntimeExtensionConsentSection(),
       const Divider(height: 28),
       if (_runtimeConsentCandidates.isNotEmpty)
         const Text(
