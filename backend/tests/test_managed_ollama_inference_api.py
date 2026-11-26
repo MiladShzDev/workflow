@@ -153,6 +153,25 @@ class ManagedOllamaInferenceApiTests(unittest.TestCase):
         )
         self.adapter.generate_model.assert_not_awaited()
 
+    def test_managed_route_maps_timeout_and_capacity_errors(self):
+        for error_code, expected_status in (
+            ("inference_timeout", 504),
+            ("ollama_generation_capacity_exceeded", 429),
+        ):
+            with self.subTest(error_code=error_code):
+                self.adapter.generate_model = AsyncMock(
+                    side_effect=OllamaManagedRuntimeError(error_code)
+                )
+                response = self.client.post(
+                    "/api/v1/native-inference/ollama/generate-managed",
+                    json={"model_id": "qwen2.5:0.5b", "prompt": "hello"},
+                )
+                self.assertEqual(response.status_code, expected_status)
+                self.assertEqual(
+                    response.json()["detail"]["code"],
+                    error_code.upper(),
+                )
+
     def test_managed_route_rejects_cloud_model_identifiers(self):
         self.adapter.generate_model = AsyncMock()
         response = self.client.post(
