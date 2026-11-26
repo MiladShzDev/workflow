@@ -6,6 +6,7 @@ import os
 import platform
 import re
 import stat
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -2249,9 +2250,20 @@ def _current_ollama_host_identity() -> tuple[str, str, str, str] | None:
         "arm64": "arm64",
     }.get(machine)
     if os_name == "windows" and architecture == "x86_64":
-        return os_name, architecture, "msvc", "cpu"
+        try:
+            if sys.getwindowsversion().build >= 19045:
+                return os_name, architecture, "msvc", "cpu"
+        except (AttributeError, OSError):
+            return None
     if os_name == "darwin" and architecture == "arm64":
-        return os_name, architecture, "macos", "cpu"
+        try:
+            version_parts = tuple(
+                int(part) for part in platform.mac_ver()[0].split(".")[:2]
+            )
+        except ValueError:
+            return None
+        if version_parts >= (14, 0):
+            return os_name, architecture, "macos", "cpu"
     return None
 
 
