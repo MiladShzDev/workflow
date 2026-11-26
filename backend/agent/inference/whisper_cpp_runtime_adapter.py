@@ -260,7 +260,8 @@ class WhisperCppManagedRuntimeInferenceAdapter:
                 "segments": segments,
                 "task": "automatic_speech_recognition",
                 "runtime_id": self.runtime_id,
-                "generation_enabled": True,
+                "transcription_enabled": True,
+                "generation_enabled": False,
             }
 
     async def generate(
