@@ -9,16 +9,16 @@
 ```bash
 dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart
 
-flutter test \\
-  test/managed_whisper_asr_section_test.dart \\
-  test/native_inference_whisper_service_test.dart \\
-  test/native_inference_service_test.dart \\
+flutter test \
+  test/managed_whisper_asr_section_test.dart \
+  test/native_inference_whisper_service_test.dart \
+  test/native_inference_service_test.dart \
   test/managed_runtime_inference_section_test.dart
 
-flutter analyze \\
-  lib/screens/managed_whisper_asr_section.dart \\
-  lib/screens/native_inference_screen.dart \\
-  test/managed_whisper_asr_section_test.dart \\
+flutter analyze \
+  lib/screens/managed_whisper_asr_section.dart \
+  lib/screens/native_inference_screen.dart \
+  test/managed_whisper_asr_section_test.dart \
   test/native_inference_whisper_service_test.dart
 ```
 
