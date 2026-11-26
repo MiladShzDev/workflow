@@ -1,3 +1,9 @@
+## 2026-11-26 — whisper.cpp Desktop client source sync (LOCAL VALIDATION PENDING)
+
+Desktop NativeInferenceService now has authenticated model-inventory and multipart transcription methods. The first insertion was found corrupted during source review and was repaired in commit e08248b3411a19db2c1fa75bafb13c4d86b992ea before finalizing this slice. Follow-up source hardening includes no-follow model hashing/private audio staging (026a6b7f8e7cf8665ba2e4fdadbd45e5178c4b56) and official quantized model filename support (0c164c827f7d7a502d9c6993c871054000e3a6dc, 6f9d45537afb763ba6920d56cad06a2ca90aa5fd). The current implementation head for this slice is e08248b3411a19db2c1fa75bafb13c4d86b992ea. Backend and Desktop local validation remains pending; see docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-26 — whisper.cpp managed ASR API and model lifecycle slice (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Backend now accepts only a source-pinned whisper_cpp model package from ggerganov/whisper.cpp, inventories completed digest-verified models, and exposes authenticated multipart transcription through the exact active whisper.cpp Runtime and its execution lease. Audio staging is temporary and bounded; model SHA-256 is rechecked before execution. Desktop NativeInferenceService now has Whisper model-inventory/transcription methods, and python-multipart is pinned in Backend requirements.
