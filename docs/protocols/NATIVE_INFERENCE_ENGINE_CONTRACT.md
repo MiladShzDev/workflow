@@ -1,3 +1,13 @@
+## 2026-11-26 — Bundled project adapter declaration state (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The app composition now registers all 30 catalog identities in the existing adapter registry: the existing executable llama.cpp-cli adapter plus 29 explicit project adapter declarations. Each declaration carries a stable runtime ID, official upstream repository, and only the catalog's currently declared format/task metadata. The catalog's managed_runtime_ids now maps all 29 additional cards to those stable IDs.
+
+A project declaration is not an executable driver. Its descriptor reports execution_state=requires_installation_and_driver; resolve() excludes it from generation until a source-specific native driver is implemented and the runtime is installed. Calling its generate() fails closed with RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER. Empty format/task lists remain unsupported. No additional host targets are declared, and no Windows/macOS compatibility is inferred. No download or installation occurs in this phase.
+
+This separates: catalog-listed, adapter-declared, driver-implemented, host-compatible, installable, installed, active, health-verified, generation-verified and ready. The 29 declarations do not yet satisfy the native execution acceptance gate. Local tests and static checks remain pending.
+
+---
+
 ## 2026-11-26 — Batch 1 implementation slice: exact host-target resolution (DEVELOPER LOCAL VALIDATION PASS — macOS)
 
 Added `RuntimeInferenceHostTarget` with exact `(os_name, architecture, abi, backend)` identity. Trusted adapter registration validates optional target declarations and rejects malformed/duplicate target tuples. Adapter descriptors expose only explicitly declared target tuples. `ManagedRuntimeInferenceAdapterRegistry.resolve_for_host()` now requires an exact model format, task and host tuple; missing target declarations or any mismatch return no adapter. The existing `resolve()` contract is unchanged for backward compatibility.
