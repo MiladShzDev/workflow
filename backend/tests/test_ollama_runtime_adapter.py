@@ -84,22 +84,30 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
     async def test_startup_cancellation_reaps_owned_process(self):
         process = _FakeProcess()
         manager = OllamaManagedRuntimeProcess()
+        spawn = AsyncMock(return_value=process)
+        if os.name == "nt":
+            spawn.side_effect = [process, _FakeProcess()]
         with (
             patch(
                 "agent.inference.ollama_runtime_adapter.asyncio.create_subprocess_exec",
-                new=AsyncMock(return_value=process),
+                new=spawn,
             ),
             patch.object(
                 manager, "_wait_until_ready", new=AsyncMock(side_effect=asyncio.CancelledError)
             ),
-            patch(
-                "agent.inference.ollama_runtime_adapter.os.killpg",
-                side_effect=ProcessLookupError,
-            ),
         ):
-            with self.assertRaises(asyncio.CancelledError):
-                await manager.ensure_started(self.executable)
-        self.assertEqual(process.terminate_calls, 1)
+            if os.name == "nt":
+                with self.assertRaises(asyncio.CancelledError):
+                    await manager.ensure_started(self.executable)
+            else:
+                with patch(
+                    "agent.inference.ollama_runtime_adapter.os.killpg",
+                    side_effect=ProcessLookupError,
+                ):
+                    with self.assertRaises(asyncio.CancelledError):
+                        await manager.ensure_started(self.executable)
+        if os.name != "nt":
+            self.assertEqual(process.terminate_calls, 1)
         self.assertIsNone(manager.process_id)
 
     async def test_health_probe_rejects_wrong_runtime_version(self):
