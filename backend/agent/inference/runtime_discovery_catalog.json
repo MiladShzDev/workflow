@@ -8,40 +8,62 @@
       "name": "llama.cpp",
       "vendor": "ggml-org",
       "description": "LLM inference in C/C++",
-      "formats": ["gguf"],
-      "tasks": ["text_generation"]
+      "formats": [
+        "gguf"
+      ],
+      "tasks": [
+        "text_generation"
+      ]
     },
     {
       "repository": "ollama/ollama",
       "name": "Ollama",
       "vendor": "Ollama",
       "description": "Local model runner and model-serving application",
-      "formats": ["ollama"],
-      "tasks": ["text_generation", "vision", "embeddings"]
+      "formats": [
+        "ollama"
+      ],
+      "tasks": [
+        "text_generation",
+        "vision",
+        "embeddings"
+      ]
     },
     {
       "repository": "ml-explore/mlx-lm",
       "name": "MLX-LM",
       "vendor": "Apple MLX community",
       "description": "Run language models with MLX",
-      "formats": ["mlx"],
-      "tasks": ["text_generation"]
+      "formats": [
+        "mlx"
+      ],
+      "tasks": [
+        "text_generation"
+      ]
     },
     {
       "repository": "mlc-ai/mlc-llm",
       "name": "MLC LLM",
       "vendor": "MLC AI",
       "description": "Universal LLM deployment engine with machine-learning compilation",
-      "formats": ["mlc"],
-      "tasks": ["text_generation"]
+      "formats": [
+        "mlc"
+      ],
+      "tasks": [
+        "text_generation"
+      ]
     },
     {
       "repository": "ggml-org/whisper.cpp",
       "name": "whisper.cpp",
       "vendor": "ggml-org",
       "description": "Whisper inference in C/C++",
-      "formats": ["whisper"],
-      "tasks": ["automatic_speech_recognition"]
+      "formats": [
+        "whisper"
+      ],
+      "tasks": [
+        "automatic_speech_recognition"
+      ]
     },
     {
       "repository": "vllm-project/vllm",
@@ -49,14 +71,19 @@
       "vendor": "vLLM project",
       "description": "High-throughput LLM inference and serving engine",
       "formats": [],
-      "tasks": ["text_generation"]
+      "tasks": [
+        "text_generation"
+      ]
     },
     {
       "repository": "openvinotoolkit/openvino",
       "name": "OpenVINO",
       "vendor": "Intel OpenVINO",
       "description": "Toolkit for optimizing and deploying AI inference",
-      "formats": ["onnx", "openvino"],
+      "formats": [
+        "onnx",
+        "openvino"
+      ],
       "tasks": []
     },
     {
@@ -64,8 +91,12 @@
       "name": "TensorRT-LLM",
       "vendor": "NVIDIA",
       "description": "LLM inference runtime optimized for NVIDIA GPUs",
-      "formats": ["tensorrt"],
-      "tasks": ["text_generation"]
+      "formats": [
+        "tensorrt"
+      ],
+      "tasks": [
+        "text_generation"
+      ]
     },
     {
       "repository": "sgl-project/sglang",
@@ -73,7 +104,326 @@
       "vendor": "SGLang project",
       "description": "Serving framework for LLMs and multimodal models",
       "formats": [],
-      "tasks": ["text_generation"]
+      "tasks": [
+        "text_generation"
+      ]
+    },
+    {
+      "repository": "huggingface/transformers",
+      "name": "Transformers",
+      "vendor": "Hugging Face",
+      "description": "Model execution framework for text, vision, audio and multimodal inference and training",
+      "formats": [
+        "safetensors",
+        "pytorch"
+      ],
+      "tasks": [
+        "text_generation",
+        "text_classification",
+        "image_classification",
+        "image_to_text",
+        "automatic_speech_recognition"
+      ]
+    },
+    {
+      "repository": "microsoft/onnxruntime",
+      "name": "ONNX Runtime",
+      "vendor": "Microsoft",
+      "description": "Cross-platform inference and training accelerator for ONNX models",
+      "formats": [
+        "onnx"
+      ],
+      "tasks": [
+        "text_generation",
+        "image_classification",
+        "object_detection",
+        "embeddings",
+        "automatic_speech_recognition"
+      ]
+    },
+    {
+      "repository": "huggingface/diffusers",
+      "name": "Diffusers",
+      "vendor": "Hugging Face",
+      "description": "Diffusion pipelines for image, video and audio generation",
+      "formats": [
+        "safetensors",
+        "diffusers"
+      ],
+      "tasks": [
+        "text_to_image",
+        "image_to_image",
+        "video_generation",
+        "audio_generation"
+      ]
+    },
+    {
+      "repository": "Comfy-Org/ComfyUI",
+      "name": "ComfyUI",
+      "vendor": "Comfy-Org",
+      "description": "Node-based local inference backend and workflow engine for diffusion models",
+      "formats": [
+        "safetensors",
+        "diffusers"
+      ],
+      "tasks": [
+        "text_to_image",
+        "image_to_image",
+        "video_generation"
+      ]
+    },
+    {
+      "repository": "SYSTRAN/faster-whisper",
+      "name": "faster-whisper",
+      "vendor": "SYSTRAN",
+      "description": "Optimized Whisper speech recognition using CTranslate2",
+      "formats": [
+        "ctranslate2"
+      ],
+      "tasks": [
+        "automatic_speech_recognition"
+      ]
+    },
+    {
+      "repository": "OHF-Voice/piper1-gpl",
+      "name": "Piper",
+      "vendor": "Open Home Foundation",
+      "description": "Fast local neural text-to-speech engine",
+      "formats": [
+        "onnx"
+      ],
+      "tasks": [
+        "text_to_speech"
+      ]
+    },
+    {
+      "repository": "pytorch/pytorch",
+      "name": "PyTorch",
+      "vendor": "PyTorch Foundation",
+      "description": "Tensor and neural-network execution framework with CPU and accelerator backends",
+      "formats": [
+        "pytorch",
+        "safetensors"
+      ],
+      "tasks": [
+        "text_generation",
+        "image_classification",
+        "object_detection",
+        "audio_classification",
+        "training"
+      ]
+    },
+    {
+      "repository": "tensorflow/tensorflow",
+      "name": "TensorFlow",
+      "vendor": "Google",
+      "description": "Machine-learning execution framework with CPU, GPU and Lite deployment paths",
+      "formats": [
+        "saved_model",
+        "tflite"
+      ],
+      "tasks": [
+        "text_generation",
+        "image_classification",
+        "object_detection",
+        "audio_classification",
+        "training"
+      ]
+    },
+    {
+      "repository": "pytorch/executorch",
+      "name": "ExecuTorch",
+      "vendor": "PyTorch Foundation",
+      "description": "On-device inference runtime for mobile, embedded and edge platforms",
+      "formats": [
+        "executorch"
+      ],
+      "tasks": [
+        "text_generation",
+        "image_classification",
+        "audio_classification",
+        "vision"
+      ]
+    },
+    {
+      "repository": "deepspeedai/DeepSpeed",
+      "name": "DeepSpeed",
+      "vendor": "DeepSpeed",
+      "description": "Distributed deep-learning optimization library for training and inference",
+      "formats": [
+        "pytorch"
+      ],
+      "tasks": [
+        "text_generation",
+        "training"
+      ]
+    },
+    {
+      "repository": "NVIDIA-NeMo/Speech",
+      "name": "NVIDIA NeMo Speech",
+      "vendor": "NVIDIA NeMo",
+      "description": "Speech AI toolkit for recognition, synthesis and speaker tasks",
+      "formats": [
+        "pytorch"
+      ],
+      "tasks": [
+        "automatic_speech_recognition",
+        "text_to_speech",
+        "speaker_recognition"
+      ]
+    },
+    {
+      "repository": "speechbrain/speechbrain",
+      "name": "SpeechBrain",
+      "vendor": "SpeechBrain",
+      "description": "Speech toolkit for recognition, synthesis, enhancement and speaker processing",
+      "formats": [
+        "pytorch"
+      ],
+      "tasks": [
+        "automatic_speech_recognition",
+        "text_to_speech",
+        "speaker_recognition",
+        "audio_classification"
+      ]
+    },
+    {
+      "repository": "espnet/espnet",
+      "name": "ESPnet",
+      "vendor": "ESPnet",
+      "description": "End-to-end speech processing toolkit",
+      "formats": [
+        "pytorch"
+      ],
+      "tasks": [
+        "automatic_speech_recognition",
+        "text_to_speech",
+        "speech_translation"
+      ]
+    },
+    {
+      "repository": "PaddlePaddle/Paddle",
+      "name": "PaddlePaddle",
+      "vendor": "Baidu PaddlePaddle",
+      "description": "Deep-learning framework for training and cross-platform model deployment",
+      "formats": [
+        "paddle"
+      ],
+      "tasks": [
+        "text_generation",
+        "image_classification",
+        "object_detection",
+        "training"
+      ]
+    },
+    {
+      "repository": "PaddlePaddle/PaddleNLP",
+      "name": "PaddleNLP",
+      "vendor": "PaddlePaddle",
+      "description": "NLP and large-language-model execution and tooling library",
+      "formats": [
+        "paddle"
+      ],
+      "tasks": [
+        "text_generation",
+        "text_classification",
+        "embeddings",
+        "automatic_speech_recognition"
+      ]
+    },
+    {
+      "repository": "NVIDIA/TensorRT",
+      "name": "TensorRT",
+      "vendor": "NVIDIA",
+      "description": "High-performance deep-learning inference SDK for NVIDIA GPUs",
+      "formats": [
+        "onnx",
+        "tensorrt"
+      ],
+      "tasks": [
+        "text_generation",
+        "image_classification",
+        "object_detection"
+      ]
+    },
+    {
+      "repository": "microsoft/onnxruntime-genai",
+      "name": "ONNX Runtime GenAI",
+      "vendor": "Microsoft",
+      "description": "Generative AI execution API and generation loop built on ONNX Runtime",
+      "formats": [
+        "onnx"
+      ],
+      "tasks": [
+        "text_generation",
+        "vision",
+        "automatic_speech_recognition"
+      ]
+    },
+    {
+      "repository": "triton-inference-server/server",
+      "name": "Triton Inference Server",
+      "vendor": "NVIDIA",
+      "description": "Multi-framework inference serving for GPU and CPU deployments",
+      "formats": [
+        "onnx",
+        "tensorrt",
+        "pytorch",
+        "tensorflow"
+      ],
+      "tasks": [
+        "text_generation",
+        "image_classification",
+        "object_detection",
+        "embeddings"
+      ]
+    },
+    {
+      "repository": "google-ai-edge/mediapipe",
+      "name": "MediaPipe",
+      "vendor": "Google AI Edge",
+      "description": "On-device and streaming inference solutions for vision, audio and perception",
+      "formats": [
+        "tflite"
+      ],
+      "tasks": [
+        "vision",
+        "object_detection",
+        "pose_estimation",
+        "audio_classification"
+      ]
+    },
+    {
+      "repository": "bentoml/BentoML",
+      "name": "BentoML",
+      "vendor": "BentoML",
+      "description": "Model-serving runtime for packaging and deploying inference APIs",
+      "formats": [
+        "pytorch",
+        "onnx",
+        "tensorflow",
+        "safetensors"
+      ],
+      "tasks": [
+        "text_generation",
+        "image_classification",
+        "embeddings"
+      ]
+    },
+    {
+      "repository": "ray-project/ray",
+      "name": "Ray",
+      "vendor": "Anyscale / Ray",
+      "description": "Distributed compute runtime and AI libraries for scalable training and inference",
+      "formats": [
+        "pytorch",
+        "tensorflow"
+      ],
+      "tasks": [
+        "text_generation",
+        "training",
+        "distributed_inference"
+      ]
     }
   ]
 }
