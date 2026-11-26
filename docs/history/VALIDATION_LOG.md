@@ -1,3 +1,15 @@
+## 2026-11-26 — Ollama managed native driver focused validation PASS
+
+Developer-provided local macOS validation against `main` HEAD `54592f873d87860024fbe0daa540486ca74eacf2`:
+
+- `ruff check agent/inference/ollama_runtime_adapter.py tests/test_ollama_runtime_adapter.py tests/test_main_lifespan.py`: **PASS** (`All checks passed!`).
+- Focused Backend unittest suite covering Ollama process/adapter/API/composition, managed adapter registry, runtime activation composition/controller, app lifespan and native inference API: **156 tests passed** (`Ran 156 tests ... OK`).
+- `python -m compileall -q agent/inference/ollama_runtime_adapter.py main.py`: **PASS**, no diagnostics.
+- Repository-root `git diff --check`: **PASS**, no diagnostics.
+- `git pull --ff-only origin main` completed as a fast-forward from `8f9981f80` to `54592f873`; local `git rev-parse HEAD` matched the validated source SHA exactly.
+
+This closes the named source-level focused validation scope for the Ollama managed native driver and its listed regression surface. The lifespan tests emitted expected test-environment log messages about unavailable Runtime Extension state/composition, but both tests passed. This evidence does **not** establish a real Ollama executable installation, signed Runtime acquisition, activation/recovery provisioning, model availability or live inference smoke. Windows execution is not validated.
+
 ## 2026-11-26 — Batch 2 Ollama managed native driver (SOURCE COMMITTED; DEVELOPER LOCAL VALIDATION PENDING)
 
 Scope: source-specific Ollama process supervisor/driver, exact host target matrix, active-Runtime version binding, managed Ollama inference API route, Backend app shutdown cleanup, and focused driver/API/regression tests.
