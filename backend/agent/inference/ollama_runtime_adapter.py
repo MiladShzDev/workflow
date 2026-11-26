@@ -234,9 +234,10 @@ class OllamaManagedRuntimeInferenceAdapter:
     declared_tasks = ("text_generation",)
     execution_ready = True
     supported_host_targets = (
-        RuntimeInferenceHostTarget("darwin", "arm64", "macos", "cpu"),
-        RuntimeInferenceHostTarget("darwin", "x86_64", "macos", "cpu"),
-        RuntimeInferenceHostTarget("windows", "x86_64", "msvc", "cpu"),
+        RuntimeInferenceHostTarget("darwin", "arm64", "generic", "cpu"),
+        RuntimeInferenceHostTarget("darwin", "arm64", "macos-arm64", "metal"),
+        RuntimeInferenceHostTarget("darwin", "x86_64", "generic", "cpu"),
+        RuntimeInferenceHostTarget("windows", "x86_64", "generic", "cpu"),
     )
 
     def __init__(self, process: OllamaManagedRuntimeProcess | None = None) -> None:
