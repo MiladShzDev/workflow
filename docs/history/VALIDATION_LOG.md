@@ -1,3 +1,23 @@
+## 2026-11-26 — Fixed 30-engine Bundled inference catalog (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+No Flutter or local repository validation has been executed by the assistant. The developer will run the checks on macOS.
+
+From `desktop/`:
+
+```sh
+dart format --output=none --set-exit-if-changed lib/screens/bundled_inference_engines_section.dart lib/screens/native_inference_screen.dart test/bundled_inference_engines_section_test.dart
+flutter test test/bundled_inference_engines_section_test.dart
+flutter analyze lib/screens/bundled_inference_engines_section.dart lib/screens/native_inference_screen.dart test/bundled_inference_engines_section_test.dart
+```
+
+From repository root:
+
+```sh
+git diff --check
+```
+
+The focused widget suite covers: exactly 30 fixed catalog cards; exact Registry-ID matching for Installed state; active-state presentation; and disabled Install buttons where no managed installer exists. The Runtime Discovery UI widget/test were deleted. Backend discovery API and contracts were not changed. No validation PASS is inferred from GitHub source commits.
+
 ## 2026-11-25 — Runtime Discovery 30-engine catalog expansion (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Source commits are listed in the corresponding Changelog entry. The Backend catalog now has 30 curated official upstream identities; the discovery service/API and Desktop request limit were raised to 30; Backend and Desktop regression expectations were updated.
