@@ -17,15 +17,16 @@ from api.native_inference import _current_ollama_host_platform, router
 
 
 class _Controller:
-    def __init__(self, active):
+    def __init__(self, active, leased=None):
         self._active = active
+        self._leased = active if leased is None else leased
 
     def active_runtime(self):
         return self._active
 
     @asynccontextmanager
     async def execution_lease(self):
-        yield self._active
+        yield self._leased
 
 
 class OllamaHostGateTests(unittest.TestCase):
@@ -148,6 +149,33 @@ class ManagedOllamaInferenceApiTests(unittest.TestCase):
             options={"max_tokens": 64, "context_size": 2048},
             expected_version="0.40.18",
         )
+
+    def test_managed_route_rejects_runtime_identity_change_before_dispatch(self):
+        changed = SimpleNamespace(
+            runtime_id="ollama",
+            version="0.40.17",
+            target=self.record.target,
+            candidate_fingerprint="g" * 64,
+        )
+        self.app.state.runtime_activation_controller = _Controller(
+            self.active,
+            leased=(changed, self.executable),
+        )
+        self.adapter.generate_model = AsyncMock()
+        with patch(
+            "api.native_inference._current_ollama_host_platform",
+            return_value=("darwin", "arm64"),
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/ollama/generate-managed",
+                json={"model_id": "qwen2.5:0.5b", "prompt": "hello"},
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "ACTIVE_RUNTIME_CHANGED_BEFORE_INFERENCE",
+        )
+        self.adapter.generate_model.assert_not_awaited()
 
     def test_managed_route_rejects_non_ollama_active_runtime(self):
         self.record.runtime_id = "llama.cpp-cli"
