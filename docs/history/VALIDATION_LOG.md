@@ -1,3 +1,21 @@
+## 2026-11-26 — Bundled adapter declaration registry: developer-local validation PASS
+
+**Validated source HEAD:** `ab3b2782575eca252369bd6cbbaf6275c13f100b` (`main`); developer-provided macOS terminal evidence.
+
+Commands and results:
+- `git pull --ff-only origin main`: **PASS**, fast-forward from `c6c5585d1` to `ab3b27825`.
+- `python -m unittest tests.test_runtime_inference_adapters tests.test_bundled_runtime_inference_adapters -v` (from `backend/`): **PASS — 16 tests**.
+- Targeted Ruff for the registry, declaration module, app entry point and two focused test modules: **PASS — All checks passed!**
+- Targeted `python -m compileall -q ...`: **PASS**, silent successful completion.
+- Repository-root JSON parse of `desktop/assets/inference_engines/runtime_engine_catalog.json`: **PASS**, no diagnostics.
+- Repository-root `git diff --check`: **PASS**, no diagnostics.
+
+This closes local source-level validation for the registry/declaration slice only. It does not validate any real native driver, runtime installation, activation, readiness, real inference, or Windows host behavior. The 29 non-llama.cpp entries remain non-executable declarations and fail closed pending source-specific drivers. No runtime, executable, package, model or dependency was downloaded or installed.
+
+Evidence: developer-provided macOS terminal output in the project conversation, 2026-11-26.
+
+---
+
 ## 2026-11-26 — Adapter declaration semantics correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The 29 non-llama.cpp entries now preserve catalog format/task values only in declared_formats/declared_tasks. Implemented supported_formats/supported_tasks remain empty, supports() returns false, and generation resolution excludes them. The registry descriptor explicitly carries both fields separately. This is the intended fail-closed boundary; it is not native driver implementation.
