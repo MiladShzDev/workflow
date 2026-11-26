@@ -1,6 +1,6 @@
 ## 2026-11-26 — whisper.cpp Desktop ASR interaction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The existing Backend ASR route and Desktop service methods are now connected to a screen-level workflow. The Native Inference screen refreshes the verified Whisper model inventory, allows explicit model and local audio selection, gates dispatch on the exact active `whisper.cpp` Runtime, and renders transcript/error feedback. No alternate downloader, model store, Runtime installer or activation path was introduced.
+The existing Backend ASR route and Desktop service methods are now connected to a screen-level workflow. The Native Inference screen refreshes the verified Whisper model inventory, allows explicit model and local audio selection, gates dispatch on the exact active `whisper.cpp` Runtime, and renders transcript/error feedback. The panel only uses already-managed verified models; the Desktop-specific Whisper model-acquisition selection/handoff remains pending. No alternate downloader, model store, Runtime installer or activation path was introduced.
 
 Developer-local Flutter format, focused widget tests, analyzer and real model-backed transcription smoke remain pending. This closes only the source implementation of the Desktop interaction layer; it does not mark whisper.cpp operationally accepted.
 
