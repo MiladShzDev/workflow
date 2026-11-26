@@ -1,3 +1,9 @@
+## 2026-11-26 — whisper.cpp concurrency bound (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The source-specific driver now serializes ASR to one in-flight subprocess per adapter instance, preventing concurrent Whisper model loads from exhausting memory. A focused concurrency regression was added. Source commits: a3d03439d7688cefba7722bb2e2b133c9cd69efe, a4b29e9a4e7bceb8d7e66d6a0752aaaee01a970c, 9c0c9ac7fbbbee9e203ba8bc2e421a8da2f03010. Latest source commit: 9c0c9ac7fbbbee9e203ba8bc2e421a8da2f03010. Local Backend/Desktop validation remains pending.
+
+---
+
 ## 2026-11-26 — whisper.cpp host-floor enforcement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The managed ASR route now enforces the build-lock minimum host of macOS 15+ arm64 before reading the Whisper model inventory or dispatching. The unsupported-host regression was added in commit a1aa7253eba9f8f15d09c023c85b6c2adf45de1a; API gate commit 429347f0ff2105bad94de0770d7d5c7b947def76. Latest source commit for this slice: a1aa7253eba9f8f15d09c023c85b6c2adf45de1a. Backend and Desktop local validation remains pending.
