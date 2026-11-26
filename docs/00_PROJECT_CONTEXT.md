@@ -1,3 +1,7 @@
+## 2026-11-26 — Deferred adapter declarations remain non-executable
+
+The 29 non-llama.cpp registry entries expose only declared format/task metadata; supported format/task sets remain empty, supports() returns false, and generation resolution excludes them. They are registered identity/declaration records, not completed native execution drivers. No host support, installation or runtime readiness is claimed. Local validation remains pending.
+
 ## 2026-11-26 — 29 bundled project adapter declarations committed (LOCAL VALIDATION PENDING)
 
 The existing managed adapter registry now contains 30 declared identities: executable llama.cpp-cli plus 29 non-llama.cpp project declarations. The declarations expose stable runtime IDs, upstream repository identity and the catalog's declared format/task matrix. Desktop catalog entries map to those IDs. The 29 declarations remain non-executable (requires_installation_and_driver), are not returned by generation resolution, have no claimed Windows/macOS host targets, and fail closed if invoked. No runtime executable, library or dependency was downloaded or installed. Focused developer-local validation remains pending. Concrete native drivers and lifecycle/host validation are not complete.
