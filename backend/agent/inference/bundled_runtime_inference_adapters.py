@@ -25,19 +25,16 @@ class BundledRuntimeInferenceAdapter:
 
     runtime_id: str
     source_repository: str
-    supported_formats: tuple[str, ...]
-    supported_tasks: tuple[str, ...]
+    declared_formats: tuple[str, ...]
+    declared_tasks: tuple[str, ...]
     runtime_capabilities: tuple[str, ...] = ()
     supported_host_targets: tuple[RuntimeInferenceHostTarget, ...] = ()
     execution_ready: bool = False
 
     def supports(self, *, model_format: str, task: str) -> bool:
-        return (
-            bool(self.supported_formats)
-            and bool(self.supported_tasks)
-            and model_format in self.supported_formats
-            and task in self.supported_tasks
-        )
+        # Project metadata alone is not proof of an implemented native driver.
+        del model_format, task
+        return False
 
     async def generate(
         self,
@@ -94,6 +91,6 @@ def build_bundled_runtime_inference_adapters() -> tuple[BundledRuntimeInferenceA
     return tuple(BundledRuntimeInferenceAdapter(
         runtime_id=adapter.runtime_id,
         source_repository=adapter.source_repository,
-        supported_formats=adapter.supported_formats,
-        supported_tasks=adapter.supported_tasks,
+        declared_formats=adapter.declared_formats,
+        declared_tasks=adapter.declared_tasks,
     ) for adapter in BUNDLED_RUNTIME_ADAPTERS)
