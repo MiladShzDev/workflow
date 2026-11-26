@@ -1,3 +1,7 @@
+## 2026-11-26 — Bundled adapter declaration registry local validation PASS
+
+Developer-provided macOS validation against `ab3b2782575eca252369bd6cbbaf6275c13f100b` (`main`): **16/16 focused Backend tests passed**, targeted Ruff passed, compileall completed without diagnostics, the Desktop runtime catalog parsed as valid JSON, and root `git diff --check` passed. This validates the registry/declaration slice only; the 29 non-llama.cpp records remain non-executable declarations. No driver execution, Windows validation, installation or real inference is claimed.
+
 ## 2026-11-26 — Separate adapter metadata from implemented support
 
 The deferred 29 project records now expose catalog formats/tasks only as declared metadata. The descriptor keeps implemented supported formats/tasks empty, the adapters return false from supports(), and registry resolution excludes them. This avoids presenting upstream catalog metadata as implemented runtime capability. Focused local validation remains pending.
