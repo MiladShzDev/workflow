@@ -16,9 +16,9 @@ from agent.inference.runtime_upstream_acquisition import (
     _matches_release_asset,
 )
 
-_SHA256 = re.compile(r"[0-9a-f]{64}\\Z")
-_TAG = re.compile(r"[A-Za-z0-9._-]{1,128}\\Z")
-_ASSET = re.compile(r"[A-Za-z0-9._-]{1,256}\\Z")
+_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+_TAG = re.compile(r"[A-Za-z0-9._-]{1,128}\Z")
+_ASSET = re.compile(r"[A-Za-z0-9._-]{1,256}\Z")
 
 
 class UpstreamRuntimeProvenanceError(ValueError):
@@ -42,7 +42,10 @@ class UpstreamRuntimeProvenance:
     publisher_digest_status: str
 
     def __post_init__(self) -> None:
-        if self.repository not in _GITHUB_RELEASE_ASSET_ADAPTERS:
+        if (
+            not isinstance(self.repository, str)
+            or self.repository not in _GITHUB_RELEASE_ASSET_ADAPTERS
+        ):
             raise UpstreamRuntimeProvenanceError("upstream_repository_not_allowlisted")
         if not isinstance(self.release_tag, str) or not _TAG.fullmatch(self.release_tag):
             raise UpstreamRuntimeProvenanceError("upstream_release_tag_invalid")
@@ -63,7 +66,9 @@ class UpstreamRuntimeProvenance:
         ):
             raise UpstreamRuntimeProvenanceError("upstream_asset_url_mismatch")
         if (
-            self.target_os not in {"darwin", "windows"}
+            not isinstance(self.target_os, str)
+            or not isinstance(self.target_architecture, str)
+            or self.target_os not in {"darwin", "windows"}
             or self.target_architecture not in {"arm64", "x86_64"}
             or not _matches_release_asset(
                 self.repository,
@@ -78,9 +83,12 @@ class UpstreamRuntimeProvenance:
             or not 1 <= self.size_bytes <= 2 * 1024**3
         ):
             raise UpstreamRuntimeProvenanceError("upstream_asset_size_invalid")
-        if not _SHA256.fullmatch(self.artifact_sha256):
+        if not isinstance(self.artifact_sha256, str) or not _SHA256.fullmatch(self.artifact_sha256):
             raise UpstreamRuntimeProvenanceError("upstream_artifact_digest_invalid")
-        if self.publisher_sha256 is not None and not _SHA256.fullmatch(self.publisher_sha256):
+        if self.publisher_sha256 is not None and (
+            not isinstance(self.publisher_sha256, str)
+            or not _SHA256.fullmatch(self.publisher_sha256)
+        ):
             raise UpstreamRuntimeProvenanceError("upstream_publisher_digest_invalid")
         expected_status = "verified" if self.publisher_sha256 is not None else "not_provided"
         if self.publisher_digest_status != expected_status:
