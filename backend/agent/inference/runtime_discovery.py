@@ -108,7 +108,7 @@ class RuntimeDiscoveryService:
             or not isinstance(limit, int)
             or isinstance(limit, bool)
             or limit < 1
-            or limit > 20
+            or limit > 30
         ):
             raise ValueError("runtime_discovery_query_invalid")
         return query.strip()
