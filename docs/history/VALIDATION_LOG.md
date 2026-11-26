@@ -7,6 +7,8 @@
 - `cf60e5bcf087f5d705c2c8d32086cd220492dc8d` — independently re-open and hash the downloaded artifact before accepting provenance.
 - `7c0aeca4927ca18e45eb81625787676227c8706a` — regressions for byte rehash and source-target binding.
 - `1f09dfac9d9b3cc42aff9238b1ee9a58a8d0136d` — correct digest-mismatch fixture coverage.
+- `e0d845c83f221f71bf3fa3ac2d3b140793caa879` — use provenance-specific fingerprint naming, separate from signed candidate fingerprints.
+- `ea1dcfcdf080beb3972b93cbcc7018d89f11de00` — regression sync for the provenance fingerprint field.
 
 **Scope:** strict binding of completed download results to the resolved official repository/release/asset/target and digest metadata; deterministic fingerprint; explicit publisher-digest-present/absent states; always non-installable provenance.
 
