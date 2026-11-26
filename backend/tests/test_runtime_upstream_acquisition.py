@@ -158,8 +158,10 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
         acquirer = OfficialGitHubRuntimeAcquirer()
         targets = (("darwin", "arm64"), ("darwin", "x86_64"), ("windows", "arm64"))
         for os_name, architecture in targets:
-            with self.subTest(os_name=os_name, architecture=architecture):
-                with self.assertRaisesRegex(RuntimeUpstreamAcquisitionError, "target_unsupported"):
+            with (
+                self.subTest(os_name=os_name, architecture=architecture),
+                self.assertRaisesRegex(RuntimeUpstreamAcquisitionError, "target_unsupported"),
+            ):
                     await acquirer.resolve_latest(
                         "ollama/ollama", os_name=os_name, architecture=architecture
                     )
@@ -187,11 +189,13 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
                     target_os="windows",
                     target_architecture="x86_64",
                 )
-                with tempfile.TemporaryDirectory() as temp:
-                    with self.assertRaisesRegex(
+                with (
+                    tempfile.TemporaryDirectory() as temp,
+                    self.assertRaisesRegex(
                         RuntimeUpstreamAcquisitionError,
                         "asset_url_rejected",
-                    ):
+                    ),
+                ):
                         await acquirer.download(
                             asset,
                             destination_root=temp,
@@ -221,6 +225,8 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
             target_os="darwin",
             target_architecture="arm64",
         )
-        with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaisesRegex(RuntimeUpstreamAcquisitionError, "consent_required"):
+        with (
+            tempfile.TemporaryDirectory() as temp,
+            self.assertRaisesRegex(RuntimeUpstreamAcquisitionError, "consent_required"),
+        ):
                 await OfficialGitHubRuntimeAcquirer().download(asset, destination_root=temp, consent=False)
