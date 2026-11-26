@@ -14,7 +14,7 @@ Runtime acquisition, model download, installation, activation/recovery provision
 
 ## 2026-11-26 — Adapter declaration scope clarification
 
-The 29 non-llama.cpp registry entries are declarations only. Catalog formats/tasks are retained as declared metadata, not supported capabilities; supports() returns false and generation resolution excludes them. Concrete native drivers and their per-platform support/tests remain unimplemented. No runtime files are downloaded or installed, and no completion claim is made for 30 executable adapters.
+The remaining 28 non-llama.cpp entries are declarations only. Ollama is now the first non-llama.cpp source-specific driver, with text-generation support and exact CPU/Metal host targets; its local validation and real runtime smoke remain pending. No runtime files are downloaded or installed, and no completion claim is made for 30 executable adapters.
 
 ## 2026-11-26 — Bundled inference adapter declarations committed (LOCAL VALIDATION PENDING)
 
