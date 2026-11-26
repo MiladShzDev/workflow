@@ -1,3 +1,65 @@
+## 2026-11-26 — Batch 2 Ollama managed native driver (SOURCE COMMITTED; DEVELOPER LOCAL VALIDATION PENDING)
+
+Scope: source-specific Ollama process supervisor/driver, exact host target matrix, active-Runtime version binding, managed Ollama inference API route, Backend app shutdown cleanup, and focused driver/API/regression tests.
+
+Source commits (main):
+- Driver and registration: `2f0786105dea567a1c64039b5062dafbc9602fc6`, `c43372ac5c7f62209ae2685d88585458e6d48847`, `571ef8f13a9fda0f611605933878923b97282d01`
+- Managed route and app lifecycle: `aa9a41862c0403f155c58847bd72d49463a62454`, `ec054d32edf9355bd67321e6c401bf542712b005`, `2c0787f127f49e75c10d7d8b76a8feca4205f68a`, `c4f222d63bf1e533b5c5d6494128320d3df67aac`, `5a1fa64f58c618dcb0863f6731b4b45a1cd3d1c9`
+- Tests and hardening: `a67794b904a5539f606dbcbc70ce41b073911bdc`, `6cce53299f6a564267bb3fc9bfe615ce3d8c225c`, `8631e537556baf4755f5b19d88ef5b9982762d60`, `af8ddf8e03c829c368073828e9b18a6abcf5ca19`, `2676d486bb7a5e69ef12a663a178d41c885d5983`, `9948ac1a296c9bbeac55a8965f2c21dfc16770c4`, `be4afac50da6fe566aed97ce1f1db4875e50123b`, `3c8691bbb50d515f9a2983ff6cf131090efb0f96`, `865bd8881c8a8abfbee36845f5aa09181bdd2a5f`, `9d8728c9d703160b7c199c9e676abd0969d53f16`, `9834a96562b0cfd63a004927766a7886511ad319`, `f25d9ee036bb98c13c5c45ff7d5c24331a09f74e`, `fbfc29d473a0b6cfeefd168cdbb767f1afb49a2f`, `f1afd8fbe0e23ef2eeaa0a12e2dad1928bfea57f`, `94e80beeae183b322fa7d97a76474a7bfad45dfc`, `59c30817e4b72f696b757203bd2ff5532f0a99ea`.
+
+Developer-local validation commands (run from repository root unless noted):
+
+```bash
+git pull --ff-only origin main
+cd backend
+python -m unittest \
+  tests.test_ollama_runtime_adapter \
+  tests.test_managed_ollama_inference_api \
+  tests.test_ollama_inference \
+  tests.test_bundled_runtime_inference_adapters \
+  tests.test_runtime_inference_adapters \
+  tests.test_native_inference_api -v
+
+.venv/bin/ruff check \
+  agent/inference/ollama_runtime_adapter.py \
+  agent/inference/ollama_inference.py \
+  agent/inference/bundled_runtime_inference_adapters.py \
+  agent/inference/runtime_inference_adapters.py \
+  agent/inference/runtime_activation_composition.py \
+  api/native_inference.py \
+  main.py \
+  tests/test_ollama_runtime_adapter.py \
+  tests/test_managed_ollama_inference_api.py \
+  tests/test_ollama_inference.py \
+  tests/test_bundled_runtime_inference_adapters.py \
+  tests/test_runtime_inference_adapters.py \
+  tests/test_native_inference_api.py
+
+python -m compileall -q \
+  agent/inference/ollama_runtime_adapter.py \
+  agent/inference/ollama_inference.py \
+  agent/inference/bundled_runtime_inference_adapters.py \
+  agent/inference/runtime_inference_adapters.py \
+  agent/inference/runtime_activation_composition.py \
+  api/native_inference.py \
+  main.py \
+  tests/test_ollama_runtime_adapter.py \
+  tests/test_managed_ollama_inference_api.py \
+  tests/test_ollama_inference.py \
+  tests/test_bundled_runtime_inference_adapters.py \
+  tests/test_runtime_inference_adapters.py \
+  tests/test_native_inference_api.py
+
+cd ..
+git diff --check
+```
+
+**Expected validation coverage:** process launch argv/environment/loopback/readiness/version check, process-tree cleanup, model pre-existence/no-pull gate, bounded options/concurrency, cloud-model rejection, exact active Runtime lease and host target, API error mapping, and existing Ollama/registry/API regressions.
+
+**Result:** NOT RUN by assistant; developer-local validation is pending. No PASS is claimed. No Ollama executable, package, dependency or model was downloaded or installed by this source batch. A real Ollama runtime/model smoke test and Windows host run remain separate acceptance gates.
+
+---
+
 ## 2026-11-26 — Bundled adapter declaration registry: developer-local validation PASS
 
 **Validated source HEAD:** `ab3b2782575eca252369bd6cbbaf6275c13f100b` (`main`); developer-provided macOS terminal evidence.
