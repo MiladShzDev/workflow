@@ -1,3 +1,14 @@
+## 2026-11-26 — Batch 1 native adapter host-target registry foundation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added the typed exact native host tuple `(OS, architecture, ABI, backend)` to the managed inference adapter contract.
+- Trusted adapter registration rejects malformed or duplicate host target declarations; descriptors expose only adapter-declared targets.
+- Added exact `resolve_for_host()` matching across runtime identity, model format, task and host tuple. Missing declarations and mismatches fail closed.
+- Preserved the existing `resolve()` behavior and llama.cpp adapter registration. No new runtime was registered and no platform support was inferred.
+- Local developer validation remains pending; no test, analyzer or diff-check PASS is claimed.
+
+Source commits: `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`, `4110678c6e0cde3492c77264ee20a5636c0d039d`, `647036b3c10246712e1003b25108db585c2da025`.
+
+---
 ## 2026-11-26 — Define native adapter architecture for 30 bundled inference projects
 
 - Added ADR-120 and the Native Inference Engine Contract extension for Windows + macOS native-local adapter implementation.
