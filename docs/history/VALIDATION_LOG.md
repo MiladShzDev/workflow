@@ -1,3 +1,25 @@
+## 2026-11-26 — Bundled adapter declaration registry (SOURCE COMMITTED; DEVELOPER LOCAL VALIDATION PENDING)
+
+Scope: 29 non-llama.cpp adapter declarations, existing registry descriptor execution-state reporting, FastAPI app registration and Desktop catalog runtime-ID mapping.
+
+Source commits: d5e9ba8695b2bcbaddb21cae05f078b8d74fd7f3, 188f458164e1425e631ac325b13476769d8be8db, 707e90e3d25e56d4de18d3ca8a0412be56eade80, 24a4d5a96a5507c9be54a983ae3855b0dc73ac3d, d67dd64db5cc200d5a429c9564793dec69ac0a70, bd45929b93a69bc17a1e0d99d072a3cb5383d2a2.
+
+Commands (from repository root unless noted):
+
+    cd backend
+    python -m unittest tests.test_runtime_inference_adapters tests.test_bundled_runtime_inference_adapters -v
+    .venv/bin/ruff check agent/inference/runtime_inference_adapters.py agent/inference/bundled_runtime_inference_adapters.py main.py tests/test_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py
+    python -m compileall -q agent/inference/runtime_inference_adapters.py agent/inference/bundled_runtime_inference_adapters.py main.py tests/test_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py
+    cd ..
+    python -m json.tool desktop/assets/inference_engines/runtime_engine_catalog.json > /dev/null
+    git diff --check
+
+Result: Not run in this source-editing session. Test count, Ruff, compileall, JSON parse and root diff-check are PENDING. Do not mark PASS until developer-local output is supplied.
+
+Important boundary: this validates only declaration/registration contracts when run. It does not validate any of the 29 native drivers, Windows/macOS host support, installation, activation, real inference, or health/readiness.
+
+---
+
 ## 2026-11-26 — Native adapter host-target registry slice: consolidated developer-local validation PASS
 
 **Validated source HEAD:** `0b2fba0029d6740e90ecb94fac80696aa58199b1` (`main`); developer-provided macOS terminal evidence.
