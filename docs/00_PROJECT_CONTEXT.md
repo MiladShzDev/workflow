@@ -1,3 +1,13 @@
+## 2026-11-26 — Fixed 30-engine Bundled inference catalog (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop's Bundled inference engines section now renders all 30 official upstream Runtime identities from an app-owned static asset. Installed state is based on exact managed Registry runtime IDs; only `llama.cpp-cli` is currently mapped to the llama.cpp card. Other engines remain Not installed. An Install button is shown but disabled for each unsupported engine until a source-specific adapter is connected to the existing consent, Installer, Registry and activation lifecycle. The llama.cpp acquisition endpoint remains download-only and is not treated as installation.
+
+The Discovery Runtime UI widget and search handoff were removed from Desktop. The model compatibility workflow and Backend discovery API/contract remain intact. No Backend installer, parallel Registry or lifecycle was added.
+
+Source commits: `4028fc8142b964946345e52a85500ce32b1c099b`, `8172a3a9614dd7452f872dea33ea74efc47e82b0`, `7eb2a092da506869dc3d86e0165194194735c85c`, `e428d3f9639697f6d06b02c2fa4aa10c74d22f4a`, `b84d11c31ec55598022aaa07135652b6f774ae06`, `c5795cc1636c608e9a1690a94768b0f46227ed7a`, `d9b77dc2c53393987c6b5d9df98ed75f25a7e498`, `712667cd66a73cbe2a20e0ba77d9509517564177`.
+
+**Validation: PENDING on developer macOS.** Required commands are recorded in `docs/history/VALIDATION_LOG.md`; no Flutter test/analyzer/format or local diff-check PASS is claimed.
+
 ## 2026-11-25 — Runtime Discovery catalog expanded to 30 engines (LOCAL VALIDATION PENDING)
 
 The existing official upstream Runtime catalog and model-scoped Discovery Runtime grid now cover 30 curated project identities. The API defaults to and permits 30 results, and Desktop requests the full catalog. The 30 records span language, general ML, ONNX, diffusion/image/video, speech, edge/mobile, serving and distributed inference. This is discovery-only: repository allowlisting does not verify release artifacts or establish host compatibility/installability/readiness. Only llama.cpp retains its existing registered direct-acquisition adapter; the other 29 remain discovery-only. Backend/Desktop local validation is pending. See `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`, ADR-118, Changelog and Validation Log.
