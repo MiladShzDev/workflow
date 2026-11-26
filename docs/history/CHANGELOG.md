@@ -1,3 +1,12 @@
+## 2026-11-26 — Isolate Bundled Runtime catalog loading from widget tests
+
+- Extracted JSON asset loading and strict 30-entry schema validation into `RuntimeEngineCatalog`.
+- Injected the catalog loader into `BundledInferenceEnginesSection`, retaining the production asset loader as the default.
+- Updated widget tests to load the actual catalog once per test suite and inject the immutable parsed result into each widget instance.
+- Added service tests for the packaged asset's 30 unique identities, exact llama.cpp managed mapping, non-installable catalog entries and malformed-document rejection.
+- Developer-reported previous attempt: first widget test passed, three later tests could not observe the GridView; analyzer reported 3 warnings and 3 info-level lints; `git diff --check` passed. Revalidation after this correction is pending.
+- Source commits: `b2a1566418dc642d6c6502469ed2c29186ff9f2f`, `d5054f377c884fd3c7406d404eec963dc8c84fc3`, `4b1427a6639bfe222163857293b0b6140698c4cf`, `f4c2b040e2431d4c90c6e555f0bbd5e7f3409a37`.
+
 ## 2026-11-26 — Fix Bundled Runtime widget-test synchronization
 
 - Replaced `pumpAndSettle()` in the fixed-catalog widget tests with a bounded helper that waits for the catalog GridView to appear.
