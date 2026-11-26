@@ -7,6 +7,7 @@ It does not claim that a locally computed digest is an upstream authenticity pro
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
@@ -33,10 +34,10 @@ _GITHUB_ASSET_HOSTS = frozenset({
     "github-releases.githubusercontent.com",
 })
 _TARGET_PATTERNS = {
-    ("darwin", "arm64"): re.compile(r"(?:macos|darwin).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:macos|darwin)", re.I),
-    ("darwin", "x86_64"): re.compile(r"(?:macos|darwin).*(?:x86_64|amd64|x64)|(?:x86_64|amd64|x64).*(?:macos|darwin)", re.I),
-    ("windows", "x86_64"): re.compile(r"(?:windows|win(?:32|64)?[-_.]).*(?:x86_64|amd64|x64)|(?:x86_64|amd64|x64).*(?:windows|win(?:32|64)?[-_.])", re.I),
-    ("windows", "arm64"): re.compile(r"(?:windows|win(?:32|64)?[-_.]).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:windows|win(?:32|64)?[-_.])", re.I),
+    ("darwin", "arm64"): re.compile(r"(?:macos|darwin).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:macos|darwin)", re.IGNORECASE),
+    ("darwin", "x86_64"): re.compile(r"(?:macos|darwin).*(?:x86_64|amd64|x64)|(?:x86_64|amd64|x64).*(?:macos|darwin)", re.IGNORECASE),
+    ("windows", "x86_64"): re.compile(r"(?:windows|win(?:32|64)?[-_.]).*(?:x86_64|amd64|x64)|(?:x86_64|amd64|x64).*(?:windows|win(?:32|64)?[-_.])", re.IGNORECASE),
+    ("windows", "arm64"): re.compile(r"(?:windows|win(?:32|64)?[-_.]).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:windows|win(?:32|64)?[-_.])", re.IGNORECASE),
 }
 
 
@@ -289,10 +290,12 @@ class OfficialGitHubRuntimeAcquirer:
                 if final.scheme != "https" or final.hostname not in _GITHUB_ASSET_HOSTS:
                     raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_host_rejected")
                 content_length = download_response.headers.get("Content-Length")
-                if content_length is not None:
-                    if not content_length.isdigit() or int(content_length) != asset.size_bytes:
-                        raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_size_mismatch")
-                with temp_path.open("wb") as output:
+                if content_length is not None and (
+                    not content_length.isdigit() or int(content_length) != asset.size_bytes
+                ):
+                    raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_size_mismatch")
+                output = await asyncio.to_thread(temp_path.open, "wb")
+                try:
                     async for chunk in download_response.aiter_bytes(1024 * 1024):
                         if callable(cancelled) and cancelled():
                             raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_cancelled")
@@ -300,11 +303,13 @@ class OfficialGitHubRuntimeAcquirer:
                         if received > asset.size_bytes or received > self._max_asset_bytes:
                             raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_size_limit")
                         digest.update(chunk)
-                        output.write(chunk)
+                        await asyncio.to_thread(output.write, chunk)
                         if callable(progress):
                             progress({"stage": "downloading", "completed": received, "total": asset.size_bytes})
-                    output.flush()
-                    os.fsync(output.fileno())
+                    await asyncio.to_thread(output.flush)
+                    await asyncio.to_thread(os.fsync, output.fileno())
+                finally:
+                    await asyncio.to_thread(output.close)
                 if received != asset.size_bytes:
                     raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_size_mismatch")
                 actual_digest = digest.hexdigest()
