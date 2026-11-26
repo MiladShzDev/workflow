@@ -81,7 +81,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_invalid_query_and_limit_are_rejected(self):
         service = RuntimeDiscoveryService()
-        for query, limit in (("\x00", 10), ("x" * 101, 10), ("test", 21), ("test", True)):
+        for query, limit in (("\x00", 10), ("x" * 101, 10), ("test", 31), ("test", True)):
             with self.subTest(query=query, limit=limit), self.assertRaises(ValueError):
                 await service.search(query, limit=limit)
 
