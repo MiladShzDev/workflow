@@ -20,7 +20,7 @@ For the 28 remaining deferred project declarations, the catalog format/task valu
 
 ## 2026-11-26 — Bundled project adapter declaration state (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The app composition now registers all 30 catalog identities in the existing adapter registry: the existing executable llama.cpp-cli adapter, the source-specific Ollama driver, and 28 deferred project declarations. Each declaration carries a stable runtime ID, official upstream repository, and only the catalog's currently declared format/task metadata. The catalog's managed_runtime_ids now maps all 29 additional cards to those stable IDs.
+The app composition now registers all 30 catalog identities in the existing adapter registry: the existing executable llama.cpp-cli adapter, the source-specific Ollama driver, and 28 deferred project declarations. Each declaration carries a stable runtime ID, official upstream repository, and only the catalog's currently declared format/task metadata. The catalog's managed_runtime_ids maps all non-llama cards to stable IDs; Ollama is bound to its concrete driver and the other 28 remain deferred.
 
 A project declaration is not an executable driver. Its descriptor reports execution_state=requires_installation_and_driver; resolve() excludes it from generation until a source-specific native driver is implemented and the runtime is installed. Calling its generate() fails closed with RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER. Empty format/task lists remain unsupported. No additional host targets are declared, and no Windows/macOS compatibility is inferred. No download or installation occurs in this phase.
 
