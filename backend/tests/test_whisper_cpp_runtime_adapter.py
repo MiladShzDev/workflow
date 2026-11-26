@@ -27,7 +27,9 @@ class _Process:
 
 class WhisperCppManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        if os.name == "nt":\n            self.skipTest("whisper.cpp build target is not declared for Windows")\n        self.temp = tempfile.TemporaryDirectory()
+        if os.name == "nt":
+            self.skipTest("whisper.cpp build target is not declared for Windows")
+        self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.executable = self.root / "whisper-cli"
         self.model = self.root / "ggml-base.bin"
