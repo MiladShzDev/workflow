@@ -3258,6 +3258,7 @@ Return only the text actually captured by the trusted local observation mechanis
         expect(request.url.queryParameters['revision'], 'a' * 40);
         expect(request.url.queryParameters['artifact_id'], 'model.gguf');
         expect(request.url.queryParameters['q'], 'ollama');
+        expect(request.url.queryParameters['limit'], '30');
         return http.Response(
           jsonEncode({
             'model_context': {
