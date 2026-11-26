@@ -2357,7 +2357,7 @@ async def list_managed_whisper_models() -> dict[str, object]:
                 if (
                     not isinstance(filename, str)
                     or Path(filename).name != filename
-                    or re.fullmatch(r"ggml-[a-z0-9][a-z0-9.-]{0,80}\.bin", filename) is None
+                    or re.fullmatch(r"ggml-[a-z0-9][a-z0-9._-]{0,80}\.bin", filename) is None
                     or not isinstance(digest, str)
                     or re.fullmatch(r"[0-9a-f]{64}", digest) is None
                     or isinstance(size_bytes, bool)
