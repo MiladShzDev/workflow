@@ -1,3 +1,10 @@
+## 2026-11-26 — Batch 1 native adapter host-target registry foundation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing managed inference adapter registry now supports explicit exact host target declarations `(OS, architecture, ABI, backend)`, validated at trusted registration and exposed in adapter descriptors. `resolve_for_host()` requires an exact runtime/model-format/task/host match and fails closed when no host matrix is declared. Existing `resolve()` and llama.cpp registration remain unchanged. No additional runtime or new Windows/macOS support is claimed. Developer-local tests and static checks remain pending. See ADR-120, `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, and `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`.
+
+Source commits: `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`, `4110678c6e0cde3492c77264ee20a5636c0d039d`, `647036b3c10246712e1003b25108db585c2da025`.
+
+---
 ## 2026-11-26 — ADR-120: native adapters for 30 bundled inference projects (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
 
 Accepted the Windows + macOS native-local execution architecture for the 30-entry Bundled inference engines catalog. The catalog is project identity metadata, not runtime support evidence. The existing managed adapter registry remains canonical; only `llama.cpp-cli` is currently registered. Each adapter must declare verified host targets, formats/tasks, local execution lifecycle, health, bounds and cancellation. Platform support is per-runtime and fail-closed. See ADR-120, `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, and `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`. No additional adapter or platform support is claimed.
