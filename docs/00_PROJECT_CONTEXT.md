@@ -1,3 +1,9 @@
+## 2026-11-26 — whisper.cpp request-level resource serialization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The managed ASR API now serializes model hashing, temporary audio staging and Runtime dispatch through an app-owned one-slot semaphore, closes the upload and releases the slot on all paths. Commits: db0eea5db8cbfc567605cfde0cfdc5bfc0e5eb50 and 484bd1e366d9809050dc7f6cb5e2801840ca808a. Latest source commit: 484bd1e366d9809050dc7f6cb5e2801840ca808a. Backend and Desktop local validation remains pending.
+
+---
+
 ## 2026-11-26 — whisper.cpp concurrency bound (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The source-specific driver now serializes ASR to one in-flight subprocess per adapter instance, preventing concurrent Whisper model loads from exhausting memory. A focused concurrency regression was added. Source commits: a3d03439d7688cefba7722bb2e2b133c9cd69efe, a4b29e9a4e7bceb8d7e66d6a0752aaaee01a970c, 9c0c9ac7fbbbee9e203ba8bc2e421a8da2f03010. Latest source commit: 9c0c9ac7fbbbee9e203ba8bc2e421a8da2f03010. Local Backend/Desktop validation remains pending.
