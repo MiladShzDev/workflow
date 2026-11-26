@@ -6,13 +6,13 @@ Developer-local Flutter format, focused widget tests, analyzer and real model-ba
 
 ---
 
-## 2026-11-26 — Batch 2 first implementation slice: whisper.cpp ASR driver (SOURCE COMMITTED; AUTHENTICATED DISPATCH AND VALIDATION PENDING)
+## 2026-11-26 — Batch 2 first implementation slice: whisper.cpp ASR driver (INITIAL SOURCE STATE; SUPERSEDED BY LATER API/DESKTOP INTEGRATION)
 
 Added a source-specific `WhisperCppManagedRuntimeInferenceAdapter` for the pinned upstream `ggml-org/whisper.cpp` source (`v1.9.5`, commit `d1be6fde11ac6e0407606b4e42fe72d34add8037` from the checked-in macOS build lock). It uses the official CLI's fixed `--model`, `--file`, `--output-json`, `--output-file`, `--no-prints`, `--threads` and `--language` contract; bounds audio/model/result sizes and execution deadline; validates the JSON transcription; and terminates/reaps its owned process on timeout or cancellation.
 
 The only declared target is macOS arm64 CPU, matching the current checked-in build-lock target (macOS 15+). No Windows, Metal, CoreML, CUDA or other accelerator support is claimed. The driver accepts only a resolved GGML `.bin` model and WAV/MP3/FLAC/OGG audio. It does not download models or accept arbitrary CLI arguments.
 
-**Important integration boundary:** the ASR-specific `transcribe()` method is implemented and registered, but `execution_ready=False` deliberately keeps Registry dispatch closed until the authenticated ASR API, app-owned audio staging, managed Whisper model inventory/acquisition, and active Runtime execution-lease path are connected. This is not yet a user-runnable ASR vertical, installation flow, or smoke-test pass.
+**Initial integration boundary:** at the first driver-only commit, `execution_ready=False` deliberately kept Registry dispatch closed. The later ASR API and Desktop integration entries in this roadmap supersede that initial state. Runtime installation, Desktop model-acquisition handoff, local validation and real transcription smoke remain separate gates.
 
 Source commits: `7d2b560f9488782bae472d14446d19a98a11c917`, `4477ef32f231d5b937dd904c02427c47efefa07b`, `fbf07f4426a70a046b8ea2d900f092f4901b49c3`, `ce2083ccdc44d95f08a8e02f13ff42a58bfa50e3`, `aaa1433d10b8174b4bb4b3fa06a4f1f71bdea572`, `fef1d58fa48af41a43726fd95ceef50c26709e48`, `a27509e274a706d34543372dc244c8d5fab9a458`, `7cb813d683039f66c563a91d7e893017a5a2b35b`, `a25cb31feff8d3d1cea49fca24ffd962f1dc0080`.
 
