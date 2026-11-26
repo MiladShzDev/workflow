@@ -25,7 +25,7 @@
 - Release composition can select `MYAGENT_PRIMARY_RUNTIME_ID=ollama` before startup; default remains llama.cpp-cli.
 - Ollama vision/embeddings, source release acquisition, installer/dependency closure, Desktop selection wiring and real local smoke remain open. No runtime, package, dependency or model was downloaded or installed.
 
-Focused tests and static validation are pending developer-local execution; see `docs/history/VALIDATION_LOG.md`.
+Focused developer-local macOS source validation passed (Ollama-specific suite: 156 tests; subsequent Batch 1 regression suite: 129 tests; targeted Ruff, compileall and root diff-check passed). Real installed-runtime smoke, model availability, acquisition/activation integration and Windows execution remain pending; see `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-26 — Bundled adapter declaration registry local validation PASS
 
