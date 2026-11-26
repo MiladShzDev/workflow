@@ -1,3 +1,10 @@
+## Whisper model acquisition selector — 2026-11-26
+
+The read-only Hugging Face model detail contract exposes `package_type=whisper_cpp` only for `ggerganov/whisper.cpp` with pinned `automatic_speech_recognition` metadata. The `whisper_cpp_files` collection contains only root-level `ggml-*.bin` artifacts and carries upstream size plus available SHA-256/Git SHA-1. Desktop presents an explicit single-file choice; the existing package-task API re-reviews the selected file against the same immutable revision and the downloader independently enforces the official repository, one-file limit and ASR metadata.
+
+The package completion marker and authenticated Whisper inventory remain the only admission path to ASR. Generic model inventory, model readiness, Runtime installation and activation are not implied by catalog visibility or successful download.
+
+
 ## 2026-11-26 — Batch 2 whisper.cpp ASR API and Desktop integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The source-specific whisper.cpp adapter implements bounded CLI transcription for the pinned upstream and declares only macOS 15+ arm64 CPU. The Backend now exposes an authenticated ASR-specific model inventory and multipart transcription route. The route accepts only completed digest-verified managed Whisper model packages, validates bounded WAV/MP3/FLAC/OGG input, rechecks the model SHA-256, and dispatches through the exact active whisper.cpp Runtime and execution lease with bounded request-level resource serialization.
