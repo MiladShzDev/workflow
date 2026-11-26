@@ -1,4 +1,4 @@
-## 2026-11-26 — Ollama official release acquisition source slice (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-26 — Ollama official release acquisition source slice (SOURCE COMMITTED; FOCUSED MACOS VALIDATION PASS; OPERATIONAL ACCEPTANCE PENDING)
 
 On main, the existing official GitHub acquirer now admits only the exact Ollama standalone Windows x86_64 ZIP asset. Installer scripts/EXE, GPU variants, macOS packages and Windows ARM64 remain rejected. This is download-only: no extraction, UMRP install, activation, Desktop action or real inference smoke is included. Developer-local Backend validation remains pending. Source commits: d6992b29f8628fb713d651298d7c7cc45f206e70, b103a1e97ad3117964874180fed8d3825cec547c, 0cfb64f14a39e081336365dec55d8882985e6cf4 (source formatting), 529f20919feada01b4bf91f4a4a00b1765f4fc72 (test formatting), b86c51f3350d369f2c8ebf6ea60667d60610225b (forged GPU-asset rejection test), ce69ddff7cc0181c2e3a57f034bf7faebf829471 (test formatting). See docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md and docs/history/VALIDATION_LOG.md.
 
