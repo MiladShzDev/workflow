@@ -44,9 +44,12 @@ void main() {
     );
   }
 
-  testWidgets('dispatches transcription for selected model and audio', (tester) async {
+  testWidgets(
+      'dispatches transcription for selected model and audio', (tester) async {
     var dispatched = false;
-    await tester.pumpWidget(buildSubject(onTranscribe: () => dispatched = true));
+    await tester.pumpWidget(
+      buildSubject(onTranscribe: () => dispatched = true),
+    );
 
     final button = tester.widget<FilledButton>(
       find.byKey(const ValueKey('managed-whisper-transcribe')),
@@ -57,20 +60,27 @@ void main() {
     expect(dispatched, isTrue);
   });
 
-  testWidgets('keeps transcription disabled until a model and audio are selected', (tester) async {
+  testWidgets(
+      'keeps transcription disabled until a model and audio are selected',
+      (tester) async {
     await tester.pumpWidget(buildSubject(
       availableModels: const [],
       selectedModelId: null,
     ));
 
-    expect(find.byKey(const ValueKey('managed-whisper-no-models')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('managed-whisper-no-models')),
+      findsOneWidget,
+    );
     final button = tester.widget<FilledButton>(
       find.byKey(const ValueKey('managed-whisper-transcribe')),
     );
     expect(button.onPressed, isNull);
   });
 
-  testWidgets('requires whisper.cpp to be the active managed Runtime', (tester) async {
+  testWidgets(
+      'requires whisper.cpp to be the active managed Runtime',
+      (tester) async {
     await tester.pumpWidget(buildSubject(runtimeActive: false));
 
     final button = tester.widget<FilledButton>(
@@ -80,7 +90,9 @@ void main() {
     expect(find.text('Runtime inactive'), findsOneWidget);
   });
 
-  testWidgets('disables controls while transcription is running', (tester) async {
+  testWidgets(
+      'disables controls while transcription is running',
+      (tester) async {
     await tester.pumpWidget(buildSubject(busy: true));
 
     final button = tester.widget<FilledButton>(
@@ -100,7 +112,9 @@ void main() {
     expect(find.text('Recognized speech'), findsOneWidget);
   });
 
-  testWidgets('refresh and audio selection callbacks are exposed', (tester) async {
+  testWidgets(
+      'refresh and audio selection callbacks are exposed',
+      (tester) async {
     var refreshed = false;
     var picked = false;
     await tester.pumpWidget(buildSubject(
