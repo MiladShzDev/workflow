@@ -1,3 +1,15 @@
+## 2026-11-26 — whisper.cpp ASR driver source slice (VALIDATION PENDING)
+
+**Source commits:** `7d2b560f9488782bae472d14446d19a98a11c917` through `a25cb31feff8d3d1cea49fca24ffd962f1dc0080` on `main`.
+
+**Scope:** fixed-argv whisper.cpp CLI adapter, GGML model/audio validation, bounded JSON result parsing, timeout/cancellation process cleanup, macOS arm64 CPU host declaration, registry composition and unit tests.
+
+**Validation status:** NOT RUN by assistant; no local checkout/execution environment is available in this session. Developer-local tests, Ruff, compileall and root `git diff --check` are pending. No PASS is inferred from GitHub source commits or Actions.
+
+**Operational status:** authenticated ASR route, app-owned audio staging, managed model inventory/acquisition, install/activation and real transcription smoke remain incomplete. The adapter is intentionally `execution_ready=False` until dispatch integration exists. The checked-in build lock supports only a macOS 15+ arm64 native build baseline; Windows and accelerator execution are not claimed.
+
+---
+
 ## 2026-11-26 — Native inference Batch 1 shared lifecycle contract: developer-local macOS validation PASS
 
 **Validated source HEAD:** `3f7c750abc6e719366514b009576a357a9e7fd4b` on `main`. The developer pulled this revision with `git pull --ff-only origin main` (fast-forward from `a92a071e9`).
