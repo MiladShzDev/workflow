@@ -1,0 +1,176 @@
+"""Typed provenance for downloaded official Runtime release artifacts.
+
+This record is descriptive evidence only. It is deliberately not a UMRP candidate,
+does not carry signed-manifest identity, and cannot authorize installation.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import dataclass
+
+from agent.inference.runtime_upstream_acquisition import (
+    OfficialReleaseAsset,
+    _GITHUB_RELEASE_ASSET_ADAPTERS,
+    _matches_release_asset,
+)
+
+_SHA256 = re.compile(r"[0-9a-f]{64}\\Z")
+_TAG = re.compile(r"[A-Za-z0-9._-]{1,128}\\Z")
+_ASSET = re.compile(r"[A-Za-z0-9._-]{1,256}\\Z")
+
+
+class UpstreamRuntimeProvenanceError(ValueError):
+    """Downloaded release metadata cannot form a valid provenance record."""
+
+
+@dataclass(frozen=True, slots=True)
+class UpstreamRuntimeProvenance:
+    """Bound release/asset/target/digest identity without signed-manifest claims."""
+
+    repository: str
+    release_tag: str
+    release_url: str
+    asset_name: str
+    asset_url: str
+    target_os: str
+    target_architecture: str
+    size_bytes: int
+    publisher_sha256: str | None
+    artifact_sha256: str
+    publisher_digest_status: str
+
+    def __post_init__(self) -> None:
+        if self.repository not in _GITHUB_RELEASE_ASSET_ADAPTERS:
+            raise UpstreamRuntimeProvenanceError("upstream_repository_not_allowlisted")
+        if not isinstance(self.release_tag, str) or not _TAG.fullmatch(self.release_tag):
+            raise UpstreamRuntimeProvenanceError("upstream_release_tag_invalid")
+        expected_release_url = (
+            f"https://github.com/{self.repository}/releases/tag/{self.release_tag}"
+        )
+        if self.release_url != expected_release_url:
+            raise UpstreamRuntimeProvenanceError("upstream_release_url_mismatch")
+        if not isinstance(self.asset_name, str) or not _ASSET.fullmatch(self.asset_name):
+            raise UpstreamRuntimeProvenanceError("upstream_asset_name_invalid")
+        expected_asset_prefix = (
+            f"https://github.com/{self.repository}/releases/download/{self.release_tag}/"
+        )
+        if (
+            not isinstance(self.asset_url, str)
+            or not self.asset_url.startswith(expected_asset_prefix)
+            or self.asset_url[len(expected_asset_prefix):] != self.asset_name
+        ):
+            raise UpstreamRuntimeProvenanceError("upstream_asset_url_mismatch")
+        if (
+            self.target_os not in {"darwin", "windows"}
+            or self.target_architecture not in {"arm64", "x86_64"}
+            or not _matches_release_asset(
+                self.repository,
+                (self.target_os, self.target_architecture),
+                self.asset_name,
+            )
+        ):
+            raise UpstreamRuntimeProvenanceError("upstream_target_asset_mismatch")
+        if (
+            isinstance(self.size_bytes, bool)
+            or not isinstance(self.size_bytes, int)
+            or not 1 <= self.size_bytes <= 2 * 1024**3
+        ):
+            raise UpstreamRuntimeProvenanceError("upstream_asset_size_invalid")
+        if not _SHA256.fullmatch(self.artifact_sha256):
+            raise UpstreamRuntimeProvenanceError("upstream_artifact_digest_invalid")
+        if self.publisher_sha256 is not None and not _SHA256.fullmatch(self.publisher_sha256):
+            raise UpstreamRuntimeProvenanceError("upstream_publisher_digest_invalid")
+        expected_status = "verified" if self.publisher_sha256 is not None else "not_provided"
+        if self.publisher_digest_status != expected_status:
+            raise UpstreamRuntimeProvenanceError("upstream_publisher_digest_status_invalid")
+        if self.publisher_sha256 is not None and self.publisher_sha256 != self.artifact_sha256:
+            raise UpstreamRuntimeProvenanceError("upstream_publisher_digest_mismatch")
+
+    @classmethod
+    def from_download(
+        cls,
+        asset: OfficialReleaseAsset,
+        result: dict[str, object],
+    ) -> "UpstreamRuntimeProvenance":
+        """Bind only the exact successful result returned for the resolved asset."""
+        if not isinstance(asset, OfficialReleaseAsset) or not isinstance(result, dict):
+            raise UpstreamRuntimeProvenanceError("upstream_download_result_invalid")
+        expected = {
+            "repository": asset.repository,
+            "version": asset.tag_name,
+            "asset_name": asset.name,
+            "size_bytes": asset.size_bytes,
+            "publisher_digest_status": "verified" if asset.publisher_sha256 else "not_provided",
+            "source_url": asset.release_url,
+            "download_url": asset.download_url,
+            "target": {
+                "os": asset.target_os,
+                "architecture": asset.target_architecture,
+            },
+        }
+        if any(result.get(key) != value for key, value in expected.items()):
+            raise UpstreamRuntimeProvenanceError("upstream_download_identity_mismatch")
+        digest = result.get("sha256")
+        if not isinstance(digest, str) or not _SHA256.fullmatch(digest):
+            raise UpstreamRuntimeProvenanceError("upstream_download_digest_invalid")
+        return cls(
+            repository=asset.repository,
+            release_tag=asset.tag_name,
+            release_url=asset.release_url,
+            asset_name=asset.name,
+            asset_url=asset.download_url,
+            target_os=asset.target_os,
+            target_architecture=asset.target_architecture,
+            size_bytes=asset.size_bytes,
+            publisher_sha256=asset.publisher_sha256,
+            artifact_sha256=digest,
+            publisher_digest_status=str(expected["publisher_digest_status"]),
+        )
+
+    @property
+    def trust_status(self) -> str:
+        return "upstream_release_metadata_only"
+
+    @property
+    def installable(self) -> bool:
+        return False
+
+    @property
+    def candidate_fingerprint(self) -> str:
+        payload = {
+            "schema": "myagent.upstream-runtime-provenance.v1",
+            "repository": self.repository,
+            "release_tag": self.release_tag,
+            "release_url": self.release_url,
+            "asset_name": self.asset_name,
+            "asset_url": self.asset_url,
+            "target_os": self.target_os,
+            "target_architecture": self.target_architecture,
+            "size_bytes": self.size_bytes,
+            "publisher_sha256": self.publisher_sha256,
+            "artifact_sha256": self.artifact_sha256,
+            "publisher_digest_status": self.publisher_digest_status,
+        }
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        return hashlib.sha256(canonical).hexdigest()
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "schema": "myagent.upstream-runtime-provenance.v1",
+            "source_kind": "direct_upstream_release",
+            "repository": self.repository,
+            "release_tag": self.release_tag,
+            "release_url": self.release_url,
+            "asset_name": self.asset_name,
+            "asset_url": self.asset_url,
+            "target": {"os": self.target_os, "architecture": self.target_architecture},
+            "size_bytes": self.size_bytes,
+            "publisher_sha256": self.publisher_sha256,
+            "artifact_sha256": self.artifact_sha256,
+            "publisher_digest_status": self.publisher_digest_status,
+            "trust_status": self.trust_status,
+            "installable": False,
+            "candidate_fingerprint": self.candidate_fingerprint,
+        }
