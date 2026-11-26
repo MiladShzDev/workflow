@@ -2334,6 +2334,7 @@ async def list_managed_whisper_models() -> dict[str, object]:
                 if marker.is_symlink() or not marker.is_file() or marker.stat().st_size > 1024 * 1024:
                     continue
                 manifest = json.loads(marker.read_text(encoding="utf-8"))
+                model_metadata = manifest.get("model_metadata") if isinstance(manifest, dict) else None
                 if (
                     not isinstance(manifest, dict)
                     or manifest.get("repo_id") != "ggerganov/whisper.cpp"
@@ -2341,8 +2342,8 @@ async def list_managed_whisper_models() -> dict[str, object]:
                     or manifest.get("status") != "downloaded_and_digest_verified"
                     or not isinstance(manifest.get("revision"), str)
                     or re.fullmatch(r"[0-9a-f]{40}", manifest["revision"]) is None
-                    or manifest.get("model_metadata", {}).get("pipeline_tag")
-                    != "automatic-speech-recognition"
+                    or not isinstance(model_metadata, dict)
+                    or model_metadata.get("pipeline_tag") != "automatic-speech-recognition"
                     or not isinstance(manifest.get("files"), list)
                     or len(manifest["files"]) != 1
                 ):
@@ -2511,18 +2512,6 @@ async def transcribe_with_active_managed_whisper(
     suffix = Path(audio.filename or "").suffix.lower()
     if suffix not in {".wav", ".mp3", ".flac", ".ogg"}:
         raise HTTPException(status_code=422, detail={"code": "WHISPER_AUDIO_FORMAT_UNSUPPORTED"})
-    request_metadata = _local_cu_metadata({
-        "request_id": request_id,
-        "computer_use_enabled": False,
-    })
-    registered_request_id = _register_local_inference_request(
-        request_metadata,
-        "Transcribe audio",
-        provider="managed-whisper-cpp",
-        computer_use_enabled=False,
-        provider_model_id=model_id,
-    )
-
     try:
         with tempfile.TemporaryDirectory(prefix="myagent-whisper-audio-") as directory:
             audio_path = Path(directory) / f"input{suffix}"
@@ -2541,6 +2530,17 @@ async def transcribe_with_active_managed_whisper(
             if written < 1:
                 raise HTTPException(status_code=422, detail={"code": "WHISPER_AUDIO_EMPTY"})
 
+            request_metadata = _local_cu_metadata({
+                "request_id": request_id,
+                "computer_use_enabled": False,
+            })
+            registered_request_id = _register_local_inference_request(
+                request_metadata,
+                "Transcribe audio",
+                provider="managed-whisper-cpp",
+                computer_use_enabled=False,
+                provider_model_id=model_id,
+            )
             execution_lease = getattr(controller, "execution_lease", None)
             if not callable(execution_lease):
                 raise HTTPException(
