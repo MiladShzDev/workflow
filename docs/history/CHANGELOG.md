@@ -1,3 +1,7 @@
+## 2026-11-26 — Clarify deferred adapter metadata boundaries
+
+The 29 project entries expose catalog formats/tasks only as declared metadata. They do not claim supported formats/tasks; supports() returns false and generation resolution excludes them until concrete native drivers and tests exist. No host compatibility or runtime readiness is claimed.
+
 ## 2026-11-26 — Register 29 deferred bundled runtime adapter declarations
 
 Added app-owned registry declarations for the 29 non-llama.cpp projects in the fixed 30-entry Bundled inference catalog. Each declaration has a stable runtime ID, official upstream repository and the catalog's currently declared model formats/tasks. The Desktop catalog maps all 29 cards to those IDs. Adapter descriptors distinguish requires_installation_and_driver from the existing llama.cpp-cli driver; deferred adapters cannot be resolved for generation and return a stable fail-closed error if called directly. No host support, installability or executable availability is inferred. No download or installation is performed.
