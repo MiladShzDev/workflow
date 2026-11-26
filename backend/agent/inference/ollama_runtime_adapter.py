@@ -128,6 +128,8 @@ class OllamaManagedRuntimeProcess:
             base_url = f"http://127.0.0.1:{port}"
             env = self._environment()
             env["OLLAMA_HOST"] = f"127.0.0.1:{port}"
+            env["OLLAMA_MAX_QUEUE"] = "2"
+            env["OLLAMA_NUM_PARALLEL"] = "2"
             creation_options: dict[str, Any] = {}
             if os.name == "nt":
                 creation_options["creationflags"] = (
@@ -332,7 +334,15 @@ class OllamaManagedRuntimeInferenceAdapter:
             OllamaInferenceService,
         )
         try:
-            async with self._generation_semaphore:
+            await asyncio.wait_for(
+                self._generation_semaphore.acquire(), timeout=0.1
+            )
+        except asyncio.TimeoutError as exc:
+            raise OllamaManagedRuntimeError(
+                "ollama_generation_capacity_exceeded"
+            ) from exc
+        try:
+            try:
                 installed_models = await OllamaDiscoveryService(
                     base_url=base_url,
                 ).list_models()
@@ -346,14 +356,16 @@ class OllamaManagedRuntimeInferenceAdapter:
                     prompt=prompt,
                     options=generation_options,
                 )
-        except OllamaManagedRuntimeError:
-            raise
+            except OllamaManagedRuntimeError:
+                raise
         except OllamaDiscoveryError as exc:
             raise OllamaManagedRuntimeError(
                 "ollama_local_model_inventory_failed"
             ) from exc
-        except OllamaInferenceError as exc:
-            raise OllamaManagedRuntimeError(str(exc)) from exc
+            except OllamaInferenceError as exc:
+                raise OllamaManagedRuntimeError(str(exc)) from exc
+        finally:
+            self._generation_semaphore.release()
 
     async def close(self) -> None:
         await self.process.close()
