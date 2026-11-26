@@ -12,7 +12,6 @@ import '../services/native_inference_service.dart';
 import '../services/native_inference_tuning_settings.dart';
 import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
-import 'discovery_runtime_section.dart';
 import 'managed_runtime_inference_section.dart';
 import 'runtime_extension_consent_section.dart';
 
@@ -50,13 +49,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _managedRuntimeInferenceBusy = false;
   String? _managedRuntimeInferenceError;
   String? _managedRuntimeInferenceResponse;
-  List<Map<String, dynamic>> _runtimeDiscoveryResults = const [];
-  Map<String, dynamic>? _runtimeDiscoveryModelContext;
-  Map<String, dynamic> _runtimeDiscoverySourceStatus = const {};
-  bool _searchingRuntimeDiscovery = false;
-  bool _acquiringOfficialRuntime = false;
-  int _runtimeDiscoveryRequestGeneration = 0;
-  String? _runtimeDiscoveryError;
   String? _runtimeConsentReviewModelId;
   String? _runtimeConsentReviewTask;
   bool _checkingRuntimeCompatibility = false;
@@ -397,119 +389,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }
     } finally {
       if (mounted) setState(() => _managedRuntimeInferenceBusy = false);
-    }
-  }
-
-  Future<void> _searchRuntimeEngines(String query) async {
-    final modelId = _runtimeHandoffModelId;
-    final sourceModelId = _runtimeHandoffSourceModelId;
-    final sourceKind = _runtimeHandoffSourceKind;
-    if (modelId == null ||
-        modelId.trim().isEmpty ||
-        sourceModelId == null ||
-        sourceModelId.trim().isEmpty ||
-        sourceKind == null) {
-      return;
-    }
-    final requestGeneration = ++_runtimeDiscoveryRequestGeneration;
-    setState(() {
-      _searchingRuntimeDiscovery = true;
-      _runtimeDiscoveryError = null;
-      _runtimeDiscoverySourceStatus = const {};
-    });
-    try {
-      final result = await NativeInferenceService.searchUnifiedRuntimeEngines(
-        modelId: sourceModelId,
-        sourceKind: sourceKind,
-        revision: _runtimeHandoffRevision,
-        artifactId: _runtimeHandoffArtifactId,
-        task: _runtimeHandoffTask,
-        query: query,
-      );
-      if (!mounted ||
-          _runtimeHandoffModelId != modelId ||
-          _runtimeHandoffSourceModelId != sourceModelId ||
-          _runtimeHandoffSourceKind != sourceKind ||
-          requestGeneration != _runtimeDiscoveryRequestGeneration) {
-        return;
-      }
-      setState(() {
-        _runtimeDiscoveryResults = List<Map<String, dynamic>>.from(
-          result['results'] as List,
-        );
-        _runtimeDiscoveryModelContext = Map<String, dynamic>.from(
-          result['model_context'] as Map,
-        );
-        final discoveredTask = _runtimeDiscoveryModelContext?['task'];
-        _runtimeHandoffTask = discoveredTask is String &&
-                RegExp(r'^[a-z][a-z0-9._-]{0,127}$').hasMatch(discoveredTask)
-            ? discoveredTask
-            : null;
-        _runtimeDiscoverySourceStatus = Map<String, dynamic>.from(
-          result['source_status'] as Map,
-        );
-      });
-    } catch (exception) {
-      if (!mounted ||
-          _runtimeHandoffModelId != modelId ||
-          requestGeneration != _runtimeDiscoveryRequestGeneration) {
-        return;
-      }
-      setState(() => _runtimeDiscoveryError = exception.toString());
-    } finally {
-      if (mounted && requestGeneration == _runtimeDiscoveryRequestGeneration) {
-        setState(() => _searchingRuntimeDiscovery = false);
-      }
-    }
-  }
-  Future<void> _acquireOfficialRuntime(String repository) async {
-    final consent = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Download official Runtime?'),
-        content: Text(
-          'MYAGENT will download the latest stable release asset for '
-          '$repository from its allowlisted official GitHub repository. '
-          'The file will be stored in managed Runtime download storage. '
-          'This action does not install or activate the Runtime.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Consent and download'),
-          ),
-        ],
-      ),
-    );
-    if (consent != true || !mounted) return;
-    setState(() {
-      _acquiringOfficialRuntime = true;
-      _runtimeDiscoveryError = null;
-      _runtimeConsentMessage = null;
-    });
-    try {
-      final result = await NativeInferenceService.acquireOfficialRuntimeRelease(
-        repository: repository,
-        consent: true,
-      );
-      if (!mounted) return;
-      final asset = result['asset'] as Map<String, dynamic>;
-      setState(() {
-        _runtimeConsentMessage =
-            'Downloaded ${asset['asset_name']} · SHA-256 ${asset['sha256']} '
-            '(publisher digest: ${asset['publisher_digest_status']}). '
-            'Not installed or activated. File: ${asset['path']}';
-      });
-    } catch (exception) {
-      if (mounted) {
-        setState(() => _runtimeDiscoveryError = exception.toString());
-      }
-    } finally {
-      if (mounted) setState(() => _acquiringOfficialRuntime = false);
     }
   }
 
@@ -3443,11 +3322,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning,
       ),
       _statusRow(
-        'Official upstream downloads',
-        'Available with explicit consent',
-        color: MyAgentTokens.success,
-      ),
-      _statusRow(
         'Managed engine installation',
         acquisitionEnabled
             ? 'Legacy signed-candidate path configured'
@@ -3472,25 +3346,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
       ]),
       const SizedBox(height: 14),
-      DiscoveryRuntimeSection(
-        modelId: _runtimeHandoffModelId,
-        task: _runtimeHandoffTask,
-        compatibility: _runtimeCompatibility,
-        discoveredRuntimes: _runtimeDiscoveryResults,
-        modelContext: _runtimeDiscoveryModelContext,
-        sourceStatus: _runtimeDiscoverySourceStatus,
-        searchingDiscovery: _searchingRuntimeDiscovery,
-        checkingCompatibility: _checkingRuntimeCompatibility,
-        reviewingCandidates: _reviewingRuntimeCandidates,
-        error: _runtimeConsentError ?? _runtimeDiscoveryError,
-        message: _runtimeConsentMessage,
-        onCheckCompatibility: _checkRuntimeCompatibility,
-        onSearch: _searchRuntimeEngines,
-        onInstall: _reviewRuntimeCandidates,
-        onAcquireOfficialRuntime: _acquireOfficialRuntime,
-        acquiringOfficialRuntime: _acquiringOfficialRuntime,
-        onBrowseDownloadedModels: () => setState(() => _selectedNavigationIndex = 4),
-      ),
       if (_runtimeCompatibility?['model_ready'] == true &&
           _runtimeCompatibility?['readiness'] == 'ready' &&
           _runtimeCompatibility?['inference_adapter_available'] == true &&
