@@ -14,7 +14,7 @@
 - `754c0db9b36273193a746f1e49674cd512d9081f` — final source line formatting.
 - `11680b517632000fcbe882ac8b894ec180f5d348` — fix the two Ruff findings reported by developer-local validation.
 
-**Scope:** strict binding of completed download results to the resolved official repository/release/asset/target and digest metadata; independent on-disk byte rehash; deterministic provenance fingerprint; explicit publisher-digest-present/absent states; always non-installable provenance. Eight focused regression cases are included; they have not yet been executed locally.
+**Scope:** strict binding of completed download results to the resolved official repository/release/asset/target and digest metadata; independent on-disk byte rehash; deterministic provenance fingerprint; explicit publisher-digest-present/absent states; always non-installable provenance. Eight focused regression cases were executed locally and all passed (see evidence below).
 
 **Developer-local commands (run from backend/):**
 ```bash
