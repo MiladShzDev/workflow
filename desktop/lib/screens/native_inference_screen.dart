@@ -4474,12 +4474,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           .toSet();
       if (detail['package_type'] == 'whisper_cpp') {
         await _refreshManagedWhisperModels();
-        if (mounted) {
-          setState(() {
-            _catalogError =
-                'Whisper model downloaded and digest-verified. It is now available in the Managed Whisper ASR section.';
-          });
-        }
         return;
       }
       if (detail['package_type'] == 'mlx_image') {
