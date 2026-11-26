@@ -3,6 +3,7 @@ import unittest
 from agent.inference.runtime_inference_adapters import (
     GGUFManagedRuntimeInferenceAdapter,
     ManagedRuntimeInferenceAdapterRegistry,
+    RuntimeInferenceHostTarget,
 )
 
 
@@ -22,6 +23,9 @@ class RuntimeInferenceAdapterRegistryTests(unittest.TestCase):
         self.assertEqual(descriptor.supported_formats, ("gguf",))
         self.assertEqual(descriptor.supported_tasks, ("text_generation",))
         self.assertEqual(descriptor.capabilities, ("gguf-inference",))
+        # The existing adapter has no explicit ABI/backend matrix yet. Do not
+        # infer one from the OS allowlist or upstream repository metadata.
+        self.assertEqual(descriptor.supported_host_targets, ())
 
     def test_resolution_requires_exact_runtime_format_and_task(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
@@ -49,6 +53,98 @@ class RuntimeInferenceAdapterRegistryTests(unittest.TestCase):
                 task="video_generation",
             )
         )
+
+    def test_host_resolution_requires_exact_declared_target(self):
+        class TestAdapter:
+            runtime_id = "runtime.test"
+            runtime_capabilities = ("test-inference",)
+            supported_formats = ("onnx",)
+            supported_tasks = ("image_classification",)
+            supported_host_targets = (
+                RuntimeInferenceHostTarget("windows", "x86_64", "msvc", "cpu"),
+                RuntimeInferenceHostTarget("darwin", "arm64", "macos", "cpu"),
+            )
+
+            def supports(self, *, model_format, task):
+                return model_format in self.supported_formats and task in self.supported_tasks
+
+            async def generate(self, **kwargs):
+                return {"response": "test"}
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = TestAdapter()
+        registry.register(adapter)
+
+        common = {
+            "runtime_id": "runtime.test",
+            "model_format": "onnx",
+            "task": "image_classification",
+        }
+        self.assertIs(
+            registry.resolve_for_host(
+                **common,
+                os_name="windows",
+                architecture="x86_64",
+                abi="msvc",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                **common,
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        for host in (
+            {"os_name": "linux", "architecture": "x86_64", "abi": "glibc", "backend": "cpu"},
+            {"os_name": "windows", "architecture": "arm64", "abi": "msvc", "backend": "cpu"},
+            {"os_name": "windows", "architecture": "x86_64", "abi": "msvc", "backend": "cuda"},
+        ):
+            with self.subTest(host=host):
+                self.assertIsNone(registry.resolve_for_host(**common, **host))
+
+    def test_host_resolution_fails_closed_when_adapter_has_no_host_matrix(self):
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        registry.register(GGUFManagedRuntimeInferenceAdapter())
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "llama.cpp-cli",
+                model_format="gguf",
+                task="text_generation",
+                os_name="windows",
+                architecture="x86_64",
+                abi="msvc",
+                backend="cpu",
+            )
+        )
+
+    def test_rejects_malformed_or_duplicate_host_target_declarations(self):
+        with self.assertRaisesRegex(ValueError, "runtime_inference_host_target_invalid"):
+            RuntimeInferenceHostTarget("Windows", "x86_64", "msvc", "cpu")
+
+        class InvalidAdapter:
+            runtime_id = "runtime.invalid"
+            runtime_capabilities = ("test-inference",)
+            supported_host_targets = (
+                RuntimeInferenceHostTarget("windows", "x86_64", "msvc", "cpu"),
+                RuntimeInferenceHostTarget("windows", "x86_64", "msvc", "cpu"),
+            )
+
+            def supports(self, *, model_format, task):
+                return True
+
+            async def generate(self, **kwargs):
+                return {}
+
+        with self.assertRaisesRegex(
+            ValueError, "managed_runtime_inference_adapter_invalid_or_duplicate"
+        ):
+            ManagedRuntimeInferenceAdapterRegistry().register(InvalidAdapter())
 
     def test_model_metadata_cannot_register_an_inference_adapter(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
