@@ -2403,9 +2403,18 @@ async def generate_with_active_managed_ollama(payload: dict, request: Request):
         except HTTPException:
             raise
         except OllamaManagedRuntimeError as exc:
-            code = str(exc).upper()
-            status_code = 404 if str(exc) == "ollama_model_not_installed" else 503
-            raise HTTPException(status_code=status_code, detail={"code": code}) from exc
+            error_code = str(exc)
+            status_code = {
+                "ollama_model_not_installed": 404,
+                "inference_timeout": 504,
+                "ollama_generation_capacity_exceeded": 429,
+                "response_too_large": 502,
+                "invalid_ollama_response": 502,
+            }.get(error_code, 503)
+            raise HTTPException(
+                status_code=status_code,
+                detail={"code": error_code.upper()},
+            ) from exc
         except Exception as exc:
             raise HTTPException(
                 status_code=503,
