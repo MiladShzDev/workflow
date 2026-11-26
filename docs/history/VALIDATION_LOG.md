@@ -1,3 +1,35 @@
+## 2026-11-26 — Desktop Whisper acquisition repair: developer-local focused validation PASS
+
+**Validated checkout:** macOS developer environment, `main` at `9961baa16c8bad854c80de38cdb3a9423d64fbe0` (the checkout pulled by `git pull origin main`).
+
+**Developer-reported results:**
+- Focused Flutter tests: **127/127 passed** across `native_inference_service_test.dart`, `managed_whisper_asr_section_test.dart`, and `native_inference_whisper_service_test.dart`.
+- Targeted `flutter analyze` completed with **83 info-level diagnostics** and no warning/error diagnostics in the supplied output. All 83 findings are in `lib/services/native_inference_service.dart` and `test/native_inference_service_test.dart`; none are reported in `lib/screens/native_inference_screen.dart`. These informational lints remain outstanding and are not represented as a clean analyzer run.
+- Repository-root `git diff --check`: completed without diagnostics.
+- Dart format check was not included in the reported commands; formatting status is therefore not established.
+
+**Disposition:** the repaired Desktop Whisper acquisition screen is focused-test validated and the previous parser/duplicate-declaration analyzer failure is no longer present in this run. The 83 informational lints remain. This evidence covers only the named Flutter tests, analyzer targets and diff check; it does not prove a real model download, signed Runtime installation/activation, or model-backed audio transcription. No such operational acceptance is claimed.
+
+**Commands reported (from `desktop/`):**
+```bash
+flutter test \
+  test/native_inference_service_test.dart \
+  test/managed_whisper_asr_section_test.dart \
+  test/native_inference_whisper_service_test.dart
+
+flutter analyze \
+  lib/screens/native_inference_screen.dart \
+  lib/services/native_inference_service.dart \
+  test/native_inference_service_test.dart
+```
+
+From repository root:
+```bash
+git diff --check
+```
+
+---
+
 ## 2026-11-26 — Whisper acquisition analyzer failure and source repair (REVALIDATION PENDING)
 
 **Developer-reported checkout:** `93d42ccc77d5f1a57e532ca792827157e17a3ad8` on `main`.
