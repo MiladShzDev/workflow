@@ -1,3 +1,4 @@
+import asyncio
 import os
 import subprocess
 import tempfile
@@ -75,6 +76,8 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("OLLAMA_API_KEY", kwargs["env"])
         self.assertNotIn("HTTP_PROXY", kwargs["env"])
         self.assertEqual(kwargs["env"]["OLLAMA_MODELS"], "/tmp/ollama-models")
+        self.assertEqual(kwargs["env"]["OLLAMA_MAX_QUEUE"], "2")
+        self.assertEqual(kwargs["env"]["OLLAMA_NUM_PARALLEL"], "2")
         self.assertEqual(ready.await_count, 1)
         self.assertEqual(manager.process_id, process.pid)
 
@@ -310,6 +313,18 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
                 prompt="hello",
             )
         self.adapter.process.ensure_started.assert_not_awaited()
+
+    async def test_rejects_generation_when_bounded_capacity_is_full(self):
+        self.adapter._generation_semaphore = asyncio.Semaphore(0)
+        with self.assertRaisesRegex(
+            OllamaManagedRuntimeError, "ollama_generation_capacity_exceeded"
+        ):
+            await self.adapter.generate_model(
+                executable=self.executable,
+                model_id="qwen2.5:0.5b",
+                prompt="hello",
+            )
+        self.adapter.process.ensure_started.assert_awaited_once()
 
     async def test_rejects_falsey_non_mapping_generation_options(self):
         with self.assertRaisesRegex(
