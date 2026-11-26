@@ -49,6 +49,27 @@ class OllamaHostGateTests(unittest.TestCase):
                 ("darwin", "x86_64"),
             )
 
+    def test_windows_10_22h2_home_and_pro_are_supported(self):
+        for edition in ("Core", "Professional"):
+            with self.subTest(edition=edition), (
+                patch("api.native_inference.platform.system", return_value="Windows"),
+                patch("api.native_inference.platform.machine", return_value="AMD64"),
+                patch(
+                    "api.native_inference.sys.getwindowsversion",
+                    return_value=SimpleNamespace(build=19045),
+                    create=True,
+                ),
+                patch(
+                    "api.native_inference.platform.win32_edition",
+                    return_value=edition,
+                    create=True,
+                ),
+            ):
+                self.assertEqual(
+                    _current_ollama_host_platform(),
+                    ("windows", "x86_64"),
+                )
+
     def test_old_macos_and_windows_server_are_rejected(self):
         with (
             patch("api.native_inference.platform.system", return_value="Darwin"),
