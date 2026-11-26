@@ -1,3 +1,7 @@
+## 2026-11-26 — Bundled Runtime catalog testability correction
+
+The 30-engine catalog parser/asset loader is extracted into `desktop/lib/services/runtime_engine_catalog.dart`. The Bundled engines widget accepts the production loader by default and an injectable loader for deterministic widget tests. The test suite loads the actual packaged asset once and reuses the validated catalog; a focused service test verifies the real asset and malformed-input rejection. This is a testability/layering correction only; Installed state, disabled Install behavior and managed Runtime lifecycle are unchanged. Source commits: `b2a1566418dc642d6c6502469ed2c29186ff9f2f`, `d5054f377c884fd3c7406d404eec963dc8c84fc3`, `4b1427a6639bfe222163857293b0b6140698c4cf`, `f4c2b040e2431d4c90c6e555f0bbd5e7f3409a37`. Local validation pending.
+
 ## 2026-11-26 — Bundled Runtime widget-test synchronization correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 The Bundled inference engines widget tests no longer use `pumpAndSettle()` while the section displays its indeterminate loading indicator. A bounded test helper waits for the fixed catalog GridView to appear before assertions. This is test-only; production UI behavior is unchanged. Developer-reported pre-fix results were 1 passed / 3 timed out; post-fix local Flutter validation is pending. Source commit: `90d9519541d3f05634d6a7bf8ebbd121bfe42941`. See `docs/history/VALIDATION_LOG.md`.
