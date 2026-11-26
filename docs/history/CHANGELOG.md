@@ -1,3 +1,10 @@
+## 2026-11-26 — Ollama managed native driver focused validation PASS
+
+- Developer-local macOS validation passed on `main` HEAD `54592f873d87860024fbe0daa540486ca74eacf2`: targeted Ruff clean; the 10-module focused Backend unittest suite passed **156/156**; targeted compileall and repository-root `git diff --check` passed.
+- The suite covers Ollama process lifecycle, symlinked-parent executable resolution, managed generation and API contracts, release composition, runtime activation and native inference regressions.
+- This is source-level focused validation only. Real Ollama installation, signed acquisition, activation/recovery provisioning, model availability and live inference smoke remain unverified; Windows is not validated.
+- Full commands and evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-26 — First source-specific bundled driver: Ollama (LOCAL VALIDATION PENDING)
 
 - Replaced Ollama's deferred declaration in app composition with a real source-specific native driver while keeping the existing single managed adapter registry.
