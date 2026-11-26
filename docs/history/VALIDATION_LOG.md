@@ -20,6 +20,9 @@ flutter analyze \
   lib/screens/native_inference_screen.dart \
   test/managed_whisper_asr_section_test.dart \
   test/native_inference_whisper_service_test.dart
+
+# From repository root
+git diff --check
 ```
 
 **Result:** NOT RUN in the source-editing environment. Formatting, test execution and analyzer are pending. The previous developer report (125/125 tests; analyzer 6 findings) applies to the earlier source HEAD `0a6078ec98f1bddf02d24579b1f9873a750bbc46`, not this change. Do not claim a test or analyzer PASS until rerun locally.
