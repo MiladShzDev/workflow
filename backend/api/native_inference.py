@@ -2305,6 +2305,22 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
 
 
 
+def _whisper_cpp_host_supported() -> bool:
+    """Enforce the build-lock host floor before resolving the signed Runtime."""
+    if (
+        platform.system().lower() != "darwin"
+        or platform.machine().lower() not in {"arm64", "aarch64"}
+    ):
+        return False
+    try:
+        version = tuple(
+            int(part) for part in platform.mac_ver()[0].split(".")[:2]
+        )
+    except (TypeError, ValueError):
+        return False
+    return version >= (15, 0)
+
+
 async def list_managed_whisper_models() -> dict[str, object]:
     """Expose only digest-verified whisper.cpp packages from the pinned HF source."""
     import json
@@ -2438,6 +2454,10 @@ async def transcribe_with_active_managed_whisper(
             status_code=422, detail={"code": "INVALID_WHISPER_TRANSCRIPTION_REQUEST"}
         )
 
+    if not _whisper_cpp_host_supported():
+        raise HTTPException(
+            status_code=409, detail={"code": "WHISPER_CPP_HOST_TARGET_UNSUPPORTED"}
+        )
     if getattr(request.app.state, "runtime_activation_recovery_status", None) not in {
         "active", "rolled_back", "deactivated"
     }:
