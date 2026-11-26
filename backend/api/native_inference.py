@@ -2514,137 +2514,149 @@ async def transcribe_with_active_managed_whisper(
             },
         )
 
-    model_path = Path(selected["path"])
-    def _hash_managed_whisper_model() -> str:
-        if model_path.is_symlink() or model_path.resolve(strict=True) != model_path:
-            raise OSError("unsafe_whisper_model_path")
-        descriptor = os.open(
-            model_path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
-        )
-        digest = hashlib.sha256()
-        with os.fdopen(descriptor, "rb") as stream:
-            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
-                raise OSError("unsafe_whisper_model_file")
-            while chunk := stream.read(1024 * 1024):
-                digest.update(chunk)
-        return digest.hexdigest()
-
+    semaphore = getattr(
+        request.app.state, "whisper_transcription_semaphore", None
+    )
+    if semaphore is None:
+        semaphore = asyncio.Semaphore(1)
+        request.app.state.whisper_transcription_semaphore = semaphore
+    await semaphore.acquire()
     try:
-        actual_digest = await asyncio.to_thread(_hash_managed_whisper_model)
-    except (OSError, RuntimeError, ValueError) as exc:
-        raise HTTPException(status_code=409, detail={"code": "MANAGED_WHISPER_MODEL_UNAVAILABLE"}) from exc
-    if actual_digest != selected["sha256"]:
-        raise HTTPException(status_code=409, detail={"code": "MANAGED_WHISPER_MODEL_DIGEST_MISMATCH"})
-
-    suffix = Path(audio.filename or "").suffix.lower()
-    if suffix not in {".wav", ".mp3", ".flac", ".ogg"}:
-        raise HTTPException(status_code=422, detail={"code": "WHISPER_AUDIO_FORMAT_UNSUPPORTED"})
-    try:
-        with tempfile.TemporaryDirectory(prefix="myagent-whisper-audio-") as directory:
-            audio_path = Path(directory) / f"input{suffix}"
-            written = 0
-            with audio_path.open("xb") as stream:
-                os.chmod(audio_path, 0o600)
-                while True:
-                    chunk = await audio.read(1024 * 1024)
-                    if not chunk:
-                        break
-                    written += len(chunk)
-                    if written > 100 * 1024 * 1024:
-                        raise HTTPException(
-                            status_code=413, detail={"code": "WHISPER_AUDIO_TOO_LARGE"}
-                        )
-                    stream.write(chunk)
-            if written < 1:
-                raise HTTPException(status_code=422, detail={"code": "WHISPER_AUDIO_EMPTY"})
-
-            request_metadata = _local_cu_metadata({
-                "request_id": request_id,
-                "computer_use_enabled": False,
-            })
-            registered_request_id = _register_local_inference_request(
-                request_metadata,
-                "Transcribe audio",
-                provider="managed-whisper-cpp",
-                computer_use_enabled=False,
-                provider_model_id=model_id,
+        model_path = Path(selected["path"])
+        def _hash_managed_whisper_model() -> str:
+            if model_path.is_symlink() or model_path.resolve(strict=True) != model_path:
+                raise OSError("unsafe_whisper_model_path")
+            descriptor = os.open(
+                model_path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
             )
-            execution_lease = getattr(controller, "execution_lease", None)
-            if not callable(execution_lease):
-                raise HTTPException(
-                    status_code=503, detail={"code": "MANAGED_RUNTIME_EXECUTION_LEASE_UNAVAILABLE"}
-                )
+            digest = hashlib.sha256()
+            with os.fdopen(descriptor, "rb") as stream:
+                if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                    raise OSError("unsafe_whisper_model_file")
+                while chunk := stream.read(1024 * 1024):
+                    digest.update(chunk)
+            return digest.hexdigest()
 
-            async def run_transcription():
-                try:
-                    async with execution_lease() as leased_runtime:
-                        if (
-                            not isinstance(leased_runtime, tuple)
-                            or len(leased_runtime) != 2
-                            or (
-                                leased_runtime[0].runtime_id,
-                                leased_runtime[0].version,
-                                leased_runtime[0].target,
-                                leased_runtime[0].candidate_fingerprint,
-                            ) != (
-                                active_record.runtime_id,
-                                active_record.version,
-                                active_record.target,
-                                active_record.candidate_fingerprint,
-                            )
-                        ):
+        try:
+            actual_digest = await asyncio.to_thread(_hash_managed_whisper_model)
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise HTTPException(status_code=409, detail={"code": "MANAGED_WHISPER_MODEL_UNAVAILABLE"}) from exc
+        if actual_digest != selected["sha256"]:
+            raise HTTPException(status_code=409, detail={"code": "MANAGED_WHISPER_MODEL_DIGEST_MISMATCH"})
+
+        suffix = Path(audio.filename or "").suffix.lower()
+        if suffix not in {".wav", ".mp3", ".flac", ".ogg"}:
+            raise HTTPException(status_code=422, detail={"code": "WHISPER_AUDIO_FORMAT_UNSUPPORTED"})
+        try:
+            with tempfile.TemporaryDirectory(prefix="myagent-whisper-audio-") as directory:
+                audio_path = Path(directory) / f"input{suffix}"
+                written = 0
+                with audio_path.open("xb") as stream:
+                    os.chmod(audio_path, 0o600)
+                    while True:
+                        chunk = await audio.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        written += len(chunk)
+                        if written > 100 * 1024 * 1024:
                             raise HTTPException(
-                                status_code=409,
-                                detail={"code": "ACTIVE_RUNTIME_CHANGED_BEFORE_INFERENCE"},
+                                status_code=413, detail={"code": "WHISPER_AUDIO_TOO_LARGE"}
                             )
-                        result = await run_with_deadline(
-                            adapter.transcribe(
-                                executable=executable,
-                                model_path=model_path,
-                                audio_path=audio_path,
-                                language=language,
-                                threads=threads,
-                                timeout_seconds=float(timeout_seconds),
-                            ),
-                            timeout_seconds=float(timeout_seconds),
-                        )
-                except HTTPException:
-                    raise
-                except asyncio.CancelledError:
-                    raise
-                except Exception as exc:
-                    category = classify_runtime_inference_failure(exc).value
-                    raise HTTPException(
-                        status_code=504 if category == "DEADLINE_EXCEEDED" else 503,
-                        detail={
-                            "code": "MANAGED_WHISPER_TRANSCRIPTION_FAILED",
-                            "failure_category": category,
-                        },
-                    ) from exc
-                if not isinstance(result, dict) or not isinstance(result.get("text"), str) or not result["text"].strip():
-                    raise HTTPException(
-                        status_code=503, detail={"code": "MANAGED_WHISPER_RESPONSE_INVALID"}
-                    )
-                return {
-                    **result,
-                    "runtime_id": active_record.runtime_id,
-                    "runtime_version": active_record.version,
-                    "candidate_fingerprint": active_record.candidate_fingerprint,
-                    "runtime_source": "managed",
-                    "model_id": model_id,
-                    "model_source": {
-                        "repository": selected["source_repository"],
-                        "revision": selected["source_revision"],
-                        "artifact_id": selected["artifact_id"],
-                        "sha256": selected["sha256"],
-                    },
-                }
+                        stream.write(chunk)
+                if written < 1:
+                    raise HTTPException(status_code=422, detail={"code": "WHISPER_AUDIO_EMPTY"})
 
-            return await _run_registered_local_inference(
-                registered_request_id, run_transcription
-            )
+                request_metadata = _local_cu_metadata({
+                    "request_id": request_id,
+                    "computer_use_enabled": False,
+                })
+                registered_request_id = _register_local_inference_request(
+                    request_metadata,
+                    "Transcribe audio",
+                    provider="managed-whisper-cpp",
+                    computer_use_enabled=False,
+                    provider_model_id=model_id,
+                )
+                execution_lease = getattr(controller, "execution_lease", None)
+                if not callable(execution_lease):
+                    raise HTTPException(
+                        status_code=503, detail={"code": "MANAGED_RUNTIME_EXECUTION_LEASE_UNAVAILABLE"}
+                    )
+
+                async def run_transcription():
+                    try:
+                        async with execution_lease() as leased_runtime:
+                            if (
+                                not isinstance(leased_runtime, tuple)
+                                or len(leased_runtime) != 2
+                                or (
+                                    leased_runtime[0].runtime_id,
+                                    leased_runtime[0].version,
+                                    leased_runtime[0].target,
+                                    leased_runtime[0].candidate_fingerprint,
+                                ) != (
+                                    active_record.runtime_id,
+                                    active_record.version,
+                                    active_record.target,
+                                    active_record.candidate_fingerprint,
+                                )
+                            ):
+                                raise HTTPException(
+                                    status_code=409,
+                                    detail={"code": "ACTIVE_RUNTIME_CHANGED_BEFORE_INFERENCE"},
+                                )
+                            result = await run_with_deadline(
+                                adapter.transcribe(
+                                    executable=executable,
+                                    model_path=model_path,
+                                    audio_path=audio_path,
+                                    language=language,
+                                    threads=threads,
+                                    timeout_seconds=float(timeout_seconds),
+                                ),
+                                timeout_seconds=float(timeout_seconds),
+                            )
+                    except HTTPException:
+                        raise
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception as exc:
+                        category = classify_runtime_inference_failure(exc).value
+                        raise HTTPException(
+                            status_code=504 if category == "DEADLINE_EXCEEDED" else 503,
+                            detail={
+                                "code": "MANAGED_WHISPER_TRANSCRIPTION_FAILED",
+                                "failure_category": category,
+                            },
+                        ) from exc
+                    if not isinstance(result, dict) or not isinstance(result.get("text"), str) or not result["text"].strip():
+                        raise HTTPException(
+                            status_code=503, detail={"code": "MANAGED_WHISPER_RESPONSE_INVALID"}
+                        )
+                    return {
+                        **result,
+                        "runtime_id": active_record.runtime_id,
+                        "runtime_version": active_record.version,
+                        "candidate_fingerprint": active_record.candidate_fingerprint,
+                        "runtime_source": "managed",
+                        "model_id": model_id,
+                        "model_source": {
+                            "repository": selected["source_repository"],
+                            "revision": selected["source_revision"],
+                            "artifact_id": selected["artifact_id"],
+                            "sha256": selected["sha256"],
+                        },
+                    }
+
+                return await _run_registered_local_inference(
+                    registered_request_id, run_transcription
+                )
+        finally:
+            await audio.close()
+
     finally:
         await audio.close()
+        semaphore.release()
 
 
 
