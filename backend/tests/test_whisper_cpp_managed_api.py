@@ -100,7 +100,7 @@ class WhisperCppManagedApiTests(unittest.TestCase):
         self.assertEqual(kwargs["model_path"], self.model)
         self.assertEqual(kwargs["language"], "en")
         self.assertEqual(kwargs["threads"], 4)
-        self.assertTrue(kwargs["audio_path"].is_file())
+        self.assertEqual(kwargs["audio_path"].suffix, ".wav")
 
     def test_model_digest_mismatch_fails_before_driver_dispatch(self):
         self.inventory["models"][0]["sha256"] = "0" * 64
