@@ -1,0 +1,129 @@
+import unittest
+from contextlib import asynccontextmanager
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from agent.inference.ollama_runtime_adapter import (
+    OllamaManagedRuntimeError,
+    OllamaManagedRuntimeInferenceAdapter,
+)
+from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
+from api.local_client_auth import require_local_desktop_client
+from api.native_inference import router
+
+
+class _Controller:
+    def __init__(self, active):
+        self._active = active
+
+    def active_runtime(self):
+        return self._active
+
+    @asynccontextmanager
+    async def execution_lease(self):
+        yield self._active
+
+
+class ManagedOllamaInferenceApiTests(unittest.TestCase):
+    def setUp(self):
+        self.app = FastAPI()
+        self.app.include_router(router)
+        self.app.dependency_overrides[require_local_desktop_client] = lambda: None
+        self.record = SimpleNamespace(
+            runtime_id="ollama",
+            version="0.40.18",
+            target=object(),
+            candidate_fingerprint="f" * 64,
+        )
+        self.executable = Path("/trusted/runtime/ollama")
+        self.active = (self.record, self.executable)
+        self.adapter = OllamaManagedRuntimeInferenceAdapter()
+        self.adapters = ManagedRuntimeInferenceAdapterRegistry()
+        self.adapters.register(self.adapter)
+        self.app.state.runtime_activation_recovery_status = "active"
+        self.app.state.runtime_activation_controller = _Controller(self.active)
+        self.app.state.managed_runtime_inference_adapters = self.adapters
+        self.client = TestClient(self.app)
+
+    def test_managed_route_uses_exact_active_runtime_lease_and_host_adapter(self):
+        self.adapter.generate_model = AsyncMock(return_value={
+            "status": "completed",
+            "model_id": "qwen2.5:0.5b",
+            "response": "local response",
+            "generation_enabled": True,
+        })
+        with patch(
+            "api.native_inference._current_ollama_host_identity",
+            return_value=("darwin", "arm64", "macos", "cpu"),
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/ollama/generate-managed",
+                json={
+                    "model_id": "qwen2.5:0.5b",
+                    "prompt": "hello",
+                    "max_tokens": 64,
+                    "context_size": 2048,
+                },
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(body["runtime_id"], "ollama")
+        self.assertEqual(body["runtime_version"], "0.40.18")
+        self.assertEqual(body["candidate_fingerprint"], "f" * 64)
+        self.assertEqual(body["runtime_source"], "managed")
+        self.adapter.generate_model.assert_awaited_once_with(
+            executable=self.executable,
+            model_id="qwen2.5:0.5b",
+            prompt="hello",
+            options={"max_tokens": 64, "context_size": 2048},
+        )
+
+    def test_managed_route_rejects_non_ollama_active_runtime(self):
+        self.record.runtime_id = "llama.cpp-cli"
+        response = self.client.post(
+            "/api/v1/native-inference/ollama/generate-managed",
+            json={"model_id": "qwen2.5:0.5b", "prompt": "hello"},
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "OLLAMA_RUNTIME_NOT_ACTIVE")
+
+    def test_managed_route_fails_closed_for_unsupported_host(self):
+        self.adapter.generate_model = AsyncMock()
+        with patch(
+            "api.native_inference._current_ollama_host_identity",
+            return_value=None,
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/ollama/generate-managed",
+                json={"model_id": "qwen2.5:0.5b", "prompt": "hello"},
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "OLLAMA_ADAPTER_UNAVAILABLE_FOR_HOST",
+        )
+        self.adapter.generate_model.assert_not_awaited()
+
+    def test_managed_route_maps_missing_local_model_without_pulling(self):
+        self.adapter.generate_model = AsyncMock(
+            side_effect=OllamaManagedRuntimeError("ollama_model_not_installed")
+        )
+        with patch(
+            "api.native_inference._current_ollama_host_identity",
+            return_value=("darwin", "arm64", "macos", "cpu"),
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/ollama/generate-managed",
+                json={"model_id": "qwen2.5:0.5b", "prompt": "hello"},
+            )
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"]["code"], "OLLAMA_MODEL_NOT_INSTALLED")
+
+
+if __name__ == "__main__":
+    unittest.main()
