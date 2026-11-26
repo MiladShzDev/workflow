@@ -1,3 +1,43 @@
+## 2026-11-26 — Managed Runtime candidate review UI reconnection: developer-local Flutter validation PASS
+
+**Validated checkout:** macOS developer environment, fast-forwarded from `0a6078ec9` to `cf2d6f6a761f58b308dcdcf20f69953fbf069d32` on `main`.
+
+**Commands and results** (from `desktop/`, except where noted):
+
+```bash
+flutter test \
+  test/managed_whisper_asr_section_test.dart \
+  test/native_inference_whisper_service_test.dart \
+  test/native_inference_service_test.dart \
+  test/managed_runtime_inference_section_test.dart
+```
+
+Result: **PASS — 128 tests passed** (`00:01 +128: All tests passed!`).
+
+```bash
+flutter analyze \
+  lib/screens/managed_whisper_asr_section.dart \
+  lib/screens/native_inference_screen.dart \
+  test/managed_whisper_asr_section_test.dart \
+  test/native_inference_whisper_service_test.dart
+```
+
+Result: **PASS — No issues found!** (4 items analyzed, 1.7s). This closes the six previously reported analyzer findings in the analyzed scope.
+
+```bash
+git diff --check
+```
+
+Result: **PASS** — no diagnostics.
+
+**Formatting note:** a standalone `dart format --output=none --set-exit-if-changed` command was not included in the developer's report; formatting is therefore not independently recorded as validated.
+
+**Disposition:** the focused Desktop Runtime-candidate/Whisper regression validation is **PASS** for the exact checkout above. This does not establish a real signed Runtime installation/activation, Whisper model acquisition, model-backed transcription, or Windows support. Desktop Whisper model acquisition/handoff remains open. Package resolver output noted 22 newer versions incompatible with current dependency constraints; no dependency upgrade was performed.
+
+**Evidence:** developer-provided macOS terminal output in the project conversation, 2026-11-26.
+
+---
+
 ## 2026-11-26 — Managed Runtime candidate review UI reconnection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Source HEAD for this slice:** `6b3c69aed6596e9a18e60b22c30212311195199a` on `main` (source changes: `954c962a6f9e595c7993887c1ada5603a326e9b6`, `6b3c69aed6596e9a18e60b22c30212311195199a`).
