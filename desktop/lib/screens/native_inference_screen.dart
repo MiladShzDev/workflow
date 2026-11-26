@@ -124,7 +124,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String _activeCatalogQuery = '';
   int _recommendationsPage = 0;
   bool _loadingModels = false;
-  bool _generating = false;
   bool _checkingLocalOllama = false;
   List<Map<String, dynamic>> _localOllamaModels = const [];
   String? _localOllamaError;
@@ -758,12 +757,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Future<void> _refreshHuggingFaceCredentialStatus() async {
     try {
       final configured = await NativeInferenceService.getHuggingFaceCredentialStatus();
-      if (mounted) setState(() {
-        _huggingFaceTokenConfigured = configured;
-        _huggingFaceCredentialError = null;
-      });
+      if (mounted) {
+        setState(() {
+          _huggingFaceTokenConfigured = configured;
+          _huggingFaceCredentialError = null;
+        });
+      }
     } catch (exception) {
-      if (mounted) setState(() => _huggingFaceCredentialError = exception.toString());
+      if (mounted) {
+        setState(() => _huggingFaceCredentialError = exception.toString());
+      }
     }
   }
 
@@ -904,9 +907,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             'size_bytes': size,
             'format': 'local folder',
             'artifact_type': 'local_folder',
-            'description': 'Folder detected in managed model storage · $fileCount files · $specialty' +
-                (complete ? '' : ' (inventory capped)') +
-                '. Runtime compatibility has not been verified.',
+            'description':
+                'Folder detected in managed model storage · $fileCount files · $specialty'
+                '${complete ? '' : ' (inventory capped)'}. Runtime compatibility has not been verified.',
             'source_kind': 'Copied into MYAGENT model storage',
           };
         });
@@ -3115,7 +3118,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             DropdownMenuItem(value: 'cpu', child: Text('CPU only')),
             DropdownMenuItem(value: 'gpu', child: Text('GPU / Metal offload layers')),
           ],
-          onChanged: _generating || _loadingTuning
+          onChanged: _loadingTuning
               ? null
               : (value) => setState(() {
                     _hardwareTarget = value ?? 'auto';
@@ -3432,6 +3435,79 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _localOllamaModels.map((model) => model['model_id']).join(', '),
         ),
       ]),
+      if (_runtimeHandoffModelId != null) ...[
+        const SizedBox(height: 14),
+        Card(
+          key: const ValueKey('managed-runtime-compatibility-review'),
+          color: MyAgentTokens.surface,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Managed Runtime compatibility',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Model: ${_runtimeHandoffSourceModelId ?? _runtimeHandoffModelId} · Task: ${_runtimeHandoffTask ?? 'not identified'}',
+                  style: const TextStyle(
+                    color: MyAgentTokens.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+                if (_checkingRuntimeCompatibility)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: LinearProgressIndicator(),
+                  ),
+                if (_runtimeConsentMessage != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      _runtimeConsentMessage!,
+                      style: const TextStyle(
+                        color: MyAgentTokens.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                if (_runtimeConsentError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      _runtimeConsentError!,
+                      style: const TextStyle(
+                        color: MyAgentTokens.danger,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                if (_runtimeCompatibility?['installable'] == true)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('review-managed-runtime-candidates'),
+                      onPressed: _checkingRuntimeCompatibility ||
+                              _reviewingRuntimeCandidates
+                          ? null
+                          : _reviewRuntimeCandidates,
+                      icon: _reviewingRuntimeCandidates
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.verified_user_outlined),
+                      label: const Text('Review signed Runtime candidates'),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
       const SizedBox(height: 14),
       ManagedWhisperAsrSection(
         models: _managedWhisperModels,
