@@ -1,0 +1,65 @@
+# ADR-120 — Native adapter architecture for the 30 bundled inference projects
+
+**Date:** 2026-11-26  
+**Status:** ACCEPTED ARCHITECTURE; IMPLEMENTATION NOT STARTED  
+**Scope:** Local AI Setup → System & Inference Engines → Bundled inference engines
+
+## Context
+
+The Desktop catalog contains 30 curated upstream project identities. The catalog is a discovery/presentation inventory, not evidence that 30 native runtimes are installed, compatible, executable, or ready. Its current exact managed-runtime mapping contains only `llama.cpp-cli` for llama.cpp. The other 29 records have no registered managed inference adapter.
+
+The 30 records are heterogeneous: standalone runtimes, in-process libraries, model execution frameworks, speech pipelines, diffusion workflows, and serving/distributed systems. Some catalog tasks also describe training, which is not an inference capability. A single generic subprocess wrapper or one shared adapter that trusts catalog metadata would create false support claims and unsafe command execution.
+
+The requested product target is Windows and macOS, with native local execution. This does not imply that every upstream project supports both operating systems, CPU architectures, accelerators, or all catalog tasks.
+
+## Decision
+
+1. **Keep the 30-entry Desktop catalog as project identity only.** A catalog record never registers executable code, an adapter, an install source, a model format, a supported task, or a platform capability by itself.
+2. **Use one trusted app-owned adapter identity per executable runtime identity.** An adapter may share an internal driver implementation with another adapter only when the upstream execution contract, artifact format, lifecycle, and security properties are demonstrably equivalent. Each public runtime identity remains explicit and independently testable.
+3. **Native execution means local execution owned by MYAGENT.** Supported modes are an app-managed native process with a fixed, validated executable/argument contract, or a trusted in-process library integration. Remote providers and arbitrary user-configured HTTP endpoints are out of scope. A locally managed serving process may be considered only when MYAGENT owns its complete process lifecycle and it is not silently treated as a remote provider.
+4. **Never use catalog-supplied commands or arbitrary shell strings.** Executable identity, fixed argument construction, environment allowlist, working directory, model-path access, resource limits, cancellation and process-tree cleanup belong to trusted adapter code. Use argument arrays and no shell. Do not execute model metadata or provider output.
+5. **Treat Windows and macOS as independent target profiles.** Each adapter declares exact supported OS, architecture, ABI, accelerator/backend and minimum runtime requirements. A project may support Windows only, macOS only, both, or neither for a specific host profile. Unsupported combinations fail closed with stable reason codes; no cross-platform support is inferred from the catalog.
+6. **Separate framework, task and model-format capabilities.** Register only inference tasks actually implemented by the adapter. Training-only catalog tasks are not exposed through the inference API. A project that is primarily a toolkit, workflow engine, distributed scheduler or server must provide a concrete local inference execution contract before it can be registered as an inference adapter.
+7. **Preserve the existing signed Runtime Package / UMRPM lifecycle.** Acquisition, package provenance, signature/digest verification, dependency closure, explicit consent, install, Registry publication, activation, rollback and readiness remain distinct. Adapter availability is not installability; installation is not activation; activation is not successful generation.
+8. **Extend the existing application-owned `ManagedRuntimeInferenceAdapterRegistry`; do not create a parallel registry.** The current `supports/generate` protocol is the compatibility baseline, but it must be evolved through a versioned contract to include deterministic inspection/resolution, host compatibility, health/readiness, bounded execution, cancellation and structured errors. Preserve existing llama.cpp behavior and compatibility.
+9. **Keep capability reporting evidence-based.** A runtime is reported as supported only when its adapter is registered and its exact host/model/task requirements are satisfied. Installed/active/ready/generation-verified are separate states and require their existing evidence gates.
+
+## Required adapter contract
+
+Each adapter must declare:
+
+- stable `runtime_id` and upstream project identity;
+- supported OS, architecture, ABI, execution mode and verified backend requirements;
+- accepted model formats, model architectures where known, and inference tasks;
+- executable/library identity and supported version range;
+- dependency and resource requirements;
+- bounded inspect/resolve, health-check, execute and cancel behavior;
+- stable error/reason codes and observability fields;
+- security policy for model paths, temporary files, environment and process lifecycle.
+
+Generation must be bounded by request deadline, prompt/input/output limits, concurrency limits and resource policy. Cancellation must terminate owned work and release resources. No adapter may mutate Workspace; inference output returns through the existing Provider/Agent boundary.
+
+## Delivery sequence
+
+- **Batch 1 — Contract and registry foundation:** formalize the adapter descriptor and lifecycle contract, host target model, stable failure taxonomy and registry composition while retaining the existing llama.cpp adapter.
+- **Batch 2 — Cross-platform CPU runtimes:** implement only upstream-verified Windows/macOS CPU paths and their real install/health/generation tests.
+- **Batch 3 — Speech and media runtimes:** add ASR/TTS/image/video adapters with task-specific input/output contracts and bounded media handling.
+- **Batch 4 — Accelerator-specific runtimes:** add Metal, CUDA, TensorRT and other backends only where host probes and official distributions prove support. Unsupported hosts remain unavailable.
+- **Batch 5 — Frameworks and local serving projects:** admit Transformers, PyTorch, TensorFlow, Triton, BentoML, Ray and similar projects only where a concrete local inference path (not training/distributed orchestration alone) is implemented and supported on the target OS.
+- **Batch 6 — Desktop integration and acceptance:** show truthful adapter/install/active/ready states, connect selection to the existing model compatibility and consent flows, and run developer-local validation on Windows and macOS.
+
+Every batch is bounded, reviewed and validated locally by the developer before acceptance. No source-level or catalog-only evidence is represented as a successful real inference run.
+
+## Consequences
+
+The requested total is 30 catalog entries, not a promise of 30 universally supported Windows/macOS executables. The implementation must provide explicit adapter coverage or a precise unsupported status for every catalog entry and host profile. A card cannot become Installed, selectable or Ready solely because its upstream repository exists.
+
+The first implementation batch must establish the common contract and registry composition before adding runtime-specific execution. Native inference remains fail-closed until a real adapter and its local validation evidence exist.
+
+## References
+
+- `desktop/assets/inference_engines/runtime_engine_catalog.json`
+- `backend/agent/inference/runtime_inference_adapters.py`
+- `backend/agent/inference/runtime.py`
+- `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`
+- `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`
