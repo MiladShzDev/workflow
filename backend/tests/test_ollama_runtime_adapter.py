@@ -1,4 +1,5 @@
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,25 +45,36 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
     async def test_starts_exact_executable_on_loopback_and_reuses_owned_process(self):
         process = _FakeProcess()
         manager = OllamaManagedRuntimeProcess()
-        with (
-            patch(
-                "agent.inference.ollama_runtime_adapter.asyncio.create_subprocess_exec",
-                new=AsyncMock(return_value=process),
-            ) as spawn,
-            patch.object(manager, "_wait_until_ready", new=AsyncMock()) as ready,
+        with patch.dict(
+            os.environ,
+            {
+                "OLLAMA_API_KEY": "must-not-leak",
+                "HTTP_PROXY": "http://proxy.invalid",
+                "OLLAMA_MODELS": "/tmp/ollama-models",
+            },
+            clear=False,
         ):
-            base_url = await manager.ensure_started(self.executable)
-            self.assertTrue(base_url.startswith("http://127.0.0.1:"))
-            self.assertEqual(await manager.ensure_started(self.executable), base_url)
+            with (
+                patch(
+                    "agent.inference.ollama_runtime_adapter.asyncio.create_subprocess_exec",
+                    new=AsyncMock(return_value=process),
+                ) as spawn,
+                patch.object(manager, "_wait_until_ready", new=AsyncMock()) as ready,
+            ):
+                base_url = await manager.ensure_started(self.executable)
+                self.assertTrue(base_url.startswith("http://127.0.0.1:"))
+                self.assertEqual(await manager.ensure_started(self.executable), base_url)
 
         self.assertEqual(spawn.await_count, 1)
         args = spawn.await_args.args
         kwargs = spawn.await_args.kwargs
         self.assertEqual(args, (str(self.executable.resolve()), "serve"))
         self.assertEqual(kwargs["env"]["OLLAMA_HOST"], base_url.removeprefix("http://") )
-        self.assertIs(kwargs["stdout"], __import__("subprocess").DEVNULL)
-        self.assertIs(kwargs["stderr"], __import__("subprocess").DEVNULL)
-        self.assertTrue(kwargs["env"].get("PATH") is None or isinstance(kwargs["env"]["PATH"], str))
+        self.assertIs(kwargs["stdout"], subprocess.DEVNULL)
+        self.assertIs(kwargs["stderr"], subprocess.DEVNULL)
+        self.assertNotIn("OLLAMA_API_KEY", kwargs["env"])
+        self.assertNotIn("HTTP_PROXY", kwargs["env"])
+        self.assertEqual(kwargs["env"]["OLLAMA_MODELS"], "/tmp/ollama-models")
         self.assertEqual(ready.await_count, 1)
         self.assertEqual(manager.process_id, process.pid)
 
@@ -275,6 +287,18 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
                 executable=self.executable,
                 model_id="gemma4:cloud",
                 prompt="hello",
+            )
+        self.adapter.process.ensure_started.assert_not_awaited()
+
+    async def test_rejects_falsey_non_mapping_generation_options(self):
+        with self.assertRaisesRegex(
+            OllamaManagedRuntimeError, "ollama_generation_options_invalid"
+        ):
+            await self.adapter.generate_model(
+                executable=self.executable,
+                model_id="qwen2.5:0.5b",
+                prompt="hello",
+                options=[],
             )
         self.adapter.process.ensure_started.assert_not_awaited()
 
