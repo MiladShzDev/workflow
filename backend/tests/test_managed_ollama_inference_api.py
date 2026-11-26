@@ -112,6 +112,19 @@ class ManagedOllamaInferenceApiTests(unittest.TestCase):
         )
         self.adapter.generate_model.assert_not_awaited()
 
+    def test_managed_route_rejects_cloud_model_identifiers(self):
+        self.adapter.generate_model = AsyncMock()
+        response = self.client.post(
+            "/api/v1/native-inference/ollama/generate-managed",
+            json={"model_id": "gemma4:cloud", "prompt": "hello"},
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "OLLAMA_CLOUD_MODEL_NOT_SUPPORTED",
+        )
+        self.adapter.generate_model.assert_not_awaited()
+
     def test_managed_route_maps_missing_local_model_without_pulling(self):
         self.adapter.generate_model = AsyncMock(
             side_effect=OllamaManagedRuntimeError("ollama_model_not_installed")
