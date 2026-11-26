@@ -1,3 +1,13 @@
+## 2026-11-26 — Move the fixed 30-engine catalog into Bundled inference engines (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop now loads a fixed 30-entry official Runtime project catalog from an app-owned asset and renders it in Bundled inference engines, independent of model selection or a Discovery Runtime search. Each card reports Installed only when its declared managed Runtime ID exactly matches the installed Runtime Registry inventory; the only currently registered mapping is `llama.cpp-cli` → `llama.cpp`. All other entries remain Not installed unless a future exact mapping and managed installer are implemented. Every not-installed card shows an Install button, currently disabled because no source-specific managed installer is available; llama.cpp's existing direct-upstream path downloads an archive only and does not install it.
+
+The Discovery Runtime Desktop section, widget and widget test were removed. Model compatibility, consent/installer lifecycle, activation, managed inference and the Backend Runtime Discovery API/contracts were not deleted. No parallel installer or Registry was introduced.
+
+Source commits: catalog asset `4028fc8142b964946345e52a85500ce32b1c099b`; pubspec `8172a3a9614dd7452f872dea33ea74efc47e82b0`; Bundled UI `7eb2a092da506869dc3d86e0165194194735c85c`; widget tests `e428d3f9639697f6d06b02c2fa4aa10c74d22f4a`; screen removal `b84d11c31ec55598022aaa07135652b6f774ae06`, `c5795cc1636c608e9a1690a94768b0f46227ed7a`; Discovery widget/test deletion `d9b77dc2c53393987c6b5d9df98ed75f25a7e498`, `712667cd66a73cbe2a20e0ba77d9509517564177`.
+
+Developer-local Flutter format/test/analyzer and root diff-check are pending. The UI migration does not establish that any additional Runtime is installable, installed, active or ready. See Desktop setup documentation, Changelog and Validation Log.
+
 ## 2026-11-25 — Runtime Discovery catalog expanded to 30 engines (LOCAL VALIDATION PENDING)
 
 The existing official upstream Runtime catalog and model-scoped Discovery Runtime grid now cover 30 curated project identities. The API defaults to and permits 30 results, and Desktop requests the full catalog. The 30 records span language, general ML, ONNX, diffusion/image/video, speech, edge/mobile, serving and distributed inference. This is discovery-only: repository allowlisting does not verify release artifacts or establish host compatibility/installability/readiness. Only llama.cpp retains its existing registered direct-acquisition adapter; the other 29 remain discovery-only. Backend/Desktop local validation is pending. See `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`, ADR-118, Changelog and Validation Log.
