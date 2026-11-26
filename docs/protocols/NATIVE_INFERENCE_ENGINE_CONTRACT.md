@@ -24,7 +24,7 @@ The app composition now registers all 30 catalog identities in the existing adap
 
 A project declaration is not an executable driver. Its descriptor reports execution_state=requires_installation_and_driver; resolve() excludes it from generation until a source-specific native driver is implemented and the runtime is installed. Calling its generate() fails closed with RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER. Empty format/task lists remain unsupported. No additional host targets are declared, and no Windows/macOS compatibility is inferred. No download or installation occurs in this phase.
 
-This separates: catalog-listed, adapter-declared, driver-implemented, host-compatible, installable, installed, active, health-verified, generation-verified and ready. The 29 declarations do not yet satisfy the native execution acceptance gate. Local tests and static checks remain pending.
+This separates: catalog-listed, adapter-declared, driver-implemented, host-compatible, installable, installed, active, health-verified, generation-verified and ready. The 28 deferred declarations do not yet satisfy the native execution acceptance gate; the Ollama driver is source-implemented but remains local-validation and real-runtime-smoke pending. Local tests and static checks remain pending.
 
 ---
 
