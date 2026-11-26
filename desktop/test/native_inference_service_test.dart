@@ -994,6 +994,35 @@ Return only the text actually captured by the trusted local observation mechanis
     },
   );
 
+  test('preserves the dedicated Whisper package and verified artifact list', () async {
+    final revision = 'a' * 40;
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/native-inference/hugging-face/catalog/detail');
+      return http.Response(jsonEncode({
+        'model_id': 'ggerganov/whisper.cpp',
+        'revision': revision,
+        'package_type': 'whisper_cpp',
+        'gguf_files': [],
+        'whisper_cpp_files': [
+          {
+            'filename': 'ggml-base.bin',
+            'size_bytes': 1024,
+            'sha256': 'b' * 64,
+            'downloadable': true,
+          },
+        ],
+        'download_started': false,
+        'generation_enabled': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(
+      repoId: 'ggerganov/whisper.cpp',
+      client: client,
+    );
+    expect(detail['package_type'], 'whisper_cpp');
+    expect((detail['whisper_cpp_files'] as List).single['filename'], 'ggml-base.bin');
+  });
+
   test(
     'downloads only with explicit consent and enforces verified response contract',
     () async {
