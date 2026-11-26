@@ -1,3 +1,27 @@
+## 2026-11-25 — Official Runtime Discovery card grid (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits:
+- Desktop grid: `7683541f48c8cf42f3774f13dfd9f4407756a910`
+- Widget regression: `fbdb4cc50260e5e3db85a50a738be45130af11a9`
+
+The existing model-scoped Runtime Discovery response already exposes the nine exact official upstream identities from `backend/agent/inference/runtime_discovery_catalog.json`. Desktop now filters the existing response by `source_verified=true` and excludes Runtime Extension descriptors from the official grid. It renders those official engines as responsive cards using the visual treatment of Bundled inference engines. Community and Extension records remain in their existing separate discovery list and retain their non-authoritative status.
+
+No Backend API/catalog or trust/install/lifecycle behavior changed. A source-verified official repository identity is not a publisher-verified release artifact, compatible host package, installable Runtime, installed Runtime or active Runtime.
+
+Required developer-local validation from `desktop/`:
+```sh
+dart format --output=none --set-exit-if-changed lib/screens/discovery_runtime_section.dart test/discovery_runtime_section_test.dart
+flutter test test/discovery_runtime_section_test.dart
+flutter analyze lib/screens/discovery_runtime_section.dart test/discovery_runtime_section_test.dart
+```
+
+Then from repository root:
+```sh
+git diff --check
+```
+
+**Status: SOURCE + REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No Flutter test, analyzer, formatter or diff-check PASS is claimed.
+
 ## 2026-11-25 — Batch 06 Debug / Preflight / Activation integration validation PASS
 
 Developer-local validation on macOS after pulling `c3481b10fca7847ef54689bcbdf5cc2f19630d4d`:
