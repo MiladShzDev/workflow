@@ -35,7 +35,8 @@ class _FakeProcess:
 class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.executable = Path(self.temp.name) / ("ollama.exe" if os.name == "nt" else "ollama")
+        executable_name = "ollama.exe" if os.name == "nt" else "ollama"
+        self.executable = Path(self.temp.name) / executable_name
         self.executable.write_bytes(b"test executable")
         if os.name != "nt":
             self.executable.chmod(0o700)
@@ -108,7 +109,9 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
                 new=spawn,
             ),
             patch.object(
-                manager, "_wait_until_ready", new=AsyncMock(side_effect=asyncio.CancelledError)
+                manager,
+                "_wait_until_ready",
+                new=AsyncMock(side_effect=asyncio.CancelledError),
             ),
         ):
             if os.name == "nt":
@@ -346,7 +349,9 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
                     model_id="qwen2.5:0.5b",
                     prompt="hello",
                 )
-        await asyncio.wait_for(self.adapter._generation_semaphore.acquire(), timeout=0.1)
+        await asyncio.wait_for(
+            self.adapter._generation_semaphore.acquire(), timeout=0.1
+        )
         self.adapter._generation_semaphore.release()
 
     async def test_missing_model_fails_without_generation_or_pull(self):
@@ -376,7 +381,9 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
         generate.assert_not_awaited()
 
     async def test_rejects_invalid_generation_bounds_before_starting_process(self):
-        with self.assertRaisesRegex(OllamaManagedRuntimeError, "ollama_max_tokens_invalid"):
+        with self.assertRaisesRegex(
+            OllamaManagedRuntimeError, "ollama_max_tokens_invalid"
+        ):
             await self.adapter.generate_model(
                 executable=self.executable,
                 model_id="qwen2.5:0.5b",
