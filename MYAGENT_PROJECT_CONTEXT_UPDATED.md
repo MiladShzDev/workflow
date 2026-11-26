@@ -1,3 +1,9 @@
+## 2026-11-26 — Whisper source metadata normalization fix (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Hugging Face metadata review canonicalizes pipeline_tag hyphens to underscores. The whisper_cpp package gate and inventory now require automatic_speech_recognition, matching the actual review contract. Source commits: 2750d25184b71c16a892bc7cf4365f7e0430f33c, 3f0a9f01655537f69da6ca36e3dce5ece64a7a87, b2b97fd573137f99bbdcb35bec10fa24bbda6691. Local validation remains pending.
+
+---
+
 ## 2026-11-26 — whisper.cpp request-level resource serialization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The managed ASR API now serializes model hashing, temporary audio staging and Runtime dispatch through an app-owned one-slot semaphore, closes the upload and releases the slot on all paths. Commits: db0eea5db8cbfc567605cfde0cfdc5bfc0e5eb50 and 484bd1e366d9809050dc7f6cb5e2801840ca808a. Latest source commit: 484bd1e366d9809050dc7f6cb5e2801840ca808a. Backend and Desktop local validation remains pending.
