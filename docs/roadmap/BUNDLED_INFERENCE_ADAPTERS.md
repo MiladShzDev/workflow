@@ -20,7 +20,7 @@ Developer-provided macOS validation against `ab3b2782575eca252369bd6cbbaf6275c13
 
 ## Clarification — project metadata is not implemented capability (2026-11-26)
 
-The deferred adapter declarations expose the catalog values as declared_formats and declared_tasks only. They do not populate supported_formats or supported_tasks, their supports() method returns false, and registry resolution remains unavailable. This is intentional: upstream catalog metadata is not evidence that a specific MYAGENT driver implements a task or accepts a model format. All 29 remain declarations awaiting concrete drivers and source-specific tests.
+The deferred adapter declarations expose the catalog values as declared_formats and declared_tasks only. They do not populate supported_formats or supported_tasks, their supports() method returns false, and registry resolution remains unavailable. This is intentional: upstream catalog metadata is not evidence that a specific MYAGENT driver implements a task or accepts a model format. The remaining 28 projects remain declarations awaiting concrete drivers and source-specific tests; Ollama has a separate source-specific text-generation driver.
 
 ---
 
