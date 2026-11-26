@@ -1,3 +1,8 @@
+## 2026-11-26 — ADR-120: native adapters for 30 bundled inference projects (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
+
+Accepted the Windows + macOS native-local execution architecture for the 30-entry Bundled inference engines catalog. The catalog is project identity metadata, not runtime support evidence. The existing managed adapter registry remains canonical; only `llama.cpp-cli` is currently registered. Each adapter must declare verified host targets, formats/tasks, local execution lifecycle, health, bounds and cancellation. Platform support is per-runtime and fail-closed. See ADR-120, `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, and `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`. No additional adapter or platform support is claimed.
+
+---
 ## 2026-11-26 — Remove Signed Runtime Extensions Desktop panel
 
 The standalone Signed Runtime Extensions ZIP review / capability-grant / revocation panel has been removed from `NativeInferenceScreen`, and its dedicated Desktop widget file has been deleted. The import and panel invocation are gone. The adjacent Divider and the separate UMRPM signed Runtime candidate review / approval / installation UI remain unchanged. Backend Extension trust, consent APIs, state store, contracts and Runtime Extension lifecycle were not removed or modified.
