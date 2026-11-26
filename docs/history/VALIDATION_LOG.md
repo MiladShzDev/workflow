@@ -1,3 +1,20 @@
+## 2026-11-26 — whisper.cpp source-driver focused validation PASS (developer-local)
+
+**Checkout:** macOS developer environment, synchronized from `origin/main` through `7724182081005258b47ae250e35e8a5eb6674d95` (including the `ClassVar[frozenset[str]]` Ruff correction).
+
+**Commands from `backend/`:**
+
+```bash
+.venv/bin/ruff check agent/inference/whisper_cpp_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_whisper_cpp_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+python -m unittest tests.test_whisper_cpp_runtime_adapter tests.test_bundled_runtime_inference_adapters tests.test_runtime_inference_adapters -v
+```
+
+**Results:** Ruff `All checks passed!`; unittest **28 tests, OK** (2.067s). The developer's immediately preceding run on the same source also reported targeted `compileall` with no diagnostics and repository-root `git diff --check` with no diagnostics.
+
+**Disposition:** source-driver focused validation PASS on macOS. This validates the CLI adapter's fixed arguments, JSON parsing, host declaration, input rejection and health-probe unit behavior. It does **not** establish a real whisper.cpp installation, an authenticated ASR API path, managed model acquisition/inventory, signed Runtime activation, actual audio transcription, or Windows support. Those remain open in Batch 2.
+
+---
+
 ## 2026-11-26 — whisper.cpp adapter first developer-local validation report (PARTIAL; Ruff FIX COMMITTED, RECHECK PENDING)
 
 **Validated source before the lint correction:** developer pulled `main` through `f948f0e8aa97ab8e8eca948ddb06db2bb9667e4e`.
