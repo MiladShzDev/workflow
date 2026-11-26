@@ -1,3 +1,15 @@
+## 2026-11-26 — Batch 1 adapter declaration registry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing ManagedRuntimeInferenceAdapterRegistry now registers one explicit app-owned adapter declaration for each of the 29 non-llama.cpp catalog projects, alongside the existing llama.cpp-cli adapter. The Desktop catalog maps those 29 project cards to stable managed runtime IDs. Registry descriptors expose source repository, declared formats/tasks, exact host targets and an explicit adapter execution state.
+
+These 29 declarations are deliberately NOT executable drivers: execution_ready is false, resolve() fails closed for them, and direct generate() returns the stable RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER failure. Empty format/task declarations remain unsupported. No OS/architecture/ABI/backend target is claimed. No executable, library, package, model or dependency is downloaded or installed; Desktop Install remains unsupported/disabled.
+
+Source commits: d5e9ba8695b2bcbaddb21cae05f078b8d74fd7f3; 188f458164e1425e631ac325b13476769d8be8db; 707e90e3d25e56d4de18d3ca8a0412be56eade80; 24a4d5a96a5507c9be54a983ae3855b0dc73ac3d; d67dd64db5cc200d5a429c9564793dec69ac0a70; bd45929b93a69bc17a1e0d99d072a3cb5383d2a2.
+
+Validation: focused unittest, Ruff, compileall and root git diff --check are pending developer-local execution. This batch establishes explicit adapter declarations only; it does not complete native execution adapters or claim any new runtime is installable, compatible, installed, active or ready.
+
+---
+
 ## 2026-11-26 — Batch 1 started: exact native host-target registry
 
 Source implementation now adds a typed `RuntimeInferenceHostTarget` (OS, architecture, ABI, backend), validates adapter-declared target tuples during trusted registration, includes declared targets in adapter descriptors, and adds `resolve_for_host()` for exact model/task/host matching. Existing `resolve()` behavior and llama.cpp adapter registration remain backward-compatible. The existing llama.cpp adapter intentionally declares no new host tuple, so this slice does not infer Windows/macOS ABI/backend support.
