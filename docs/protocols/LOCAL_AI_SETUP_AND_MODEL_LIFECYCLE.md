@@ -420,6 +420,6 @@ Focused Backend and Desktop validation is pending developer-local execution; com
 
 ## whisper.cpp model acquisition and ASR — 2026-11-26
 
-The existing Hugging Face model-package task flow now accepts the dedicated whisper_cpp package type. It is restricted to the official ggerganov/whisper.cpp repository, a pinned revision, one ggml-*.bin artifact, and source metadata tagged automatic-speech-recognition. The normal metadata review, explicit consent, digest/size verification, managed model root and completion marker are reused; no parallel downloader or storage location is introduced.
+The existing Hugging Face model-package task flow now accepts the dedicated whisper_cpp package type. It is restricted to the official ggerganov/whisper.cpp repository, a pinned revision, one ggml-*.bin artifact, and source metadata tagged automatic_speech_recognition. The normal metadata review, explicit consent, digest/size verification, managed model root and completion marker are reused; no parallel downloader or storage location is introduced.
 
 GET /api/v1/native-inference/whisper/models exposes only completed digest-verified packages. Authenticated POST /api/v1/native-inference/whisper/transcribe-managed accepts a bounded WAV/MP3/FLAC/OGG upload and opaque model ID, then dispatches only through the exact active whisper.cpp Runtime and execution lease. Desktop service methods expose inventory and transcription calls. A dedicated screen-level selection/workflow and real runtime/model-backed smoke are still pending.
