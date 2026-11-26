@@ -40,12 +40,14 @@ class ManagedWhisperAsrSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final availableModels = models
-        .where((model) =>
-            model['model_id'] is String &&
-            (model['model_id'] as String).isNotEmpty)
+        .where(
+          (model) =>
+              model['model_id'] is String &&
+              (model['model_id'] as String).isNotEmpty,
+        )
         .toList(growable: false);
-    final selectedModelExists = availableModels
-        .any((model) => model['model_id'] == selectedModelId);
+    final selectedModelExists =
+        availableModels.any((model) => model['model_id'] == selectedModelId);
 
     return Card(
       key: const ValueKey('managed-whisper-asr-panel'),
@@ -75,8 +77,7 @@ class ManagedWhisperAsrSection extends StatelessWidget {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     key: const ValueKey('managed-whisper-model-select'),
-                    initialValue:
-                        selectedModelExists ? selectedModelId : null,
+                    initialValue: selectedModelExists ? selectedModelId : null,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Managed Whisper model',
@@ -84,13 +85,15 @@ class ManagedWhisperAsrSection extends StatelessWidget {
                     ),
                     hint: const Text('Select a verified model'),
                     items: availableModels
-                        .map((model) => DropdownMenuItem<String>(
-                              value: model['model_id'] as String,
-                              child: Text(
-                                model['model_id'] as String,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ))
+                        .map(
+                          (model) => DropdownMenuItem<String>(
+                            value: model['model_id'] as String,
+                            child: Text(
+                              model['model_id'] as String,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        )
                         .toList(growable: false),
                     onChanged: busy ? null : onSelectModel,
                   ),
@@ -151,11 +154,13 @@ class ManagedWhisperAsrSection extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.graphic_eq_rounded),
-                  label: Text(busy
-                      ? 'Transcribing…'
-                      : runtimeActive
-                          ? 'Transcribe'
-                          : 'Runtime inactive'),
+                  label: Text(
+                    busy
+                        ? 'Transcribing…'
+                        : runtimeActive
+                            ? 'Transcribe'
+                            : 'Runtime inactive',
+                  ),
                 ),
               ],
             ),
