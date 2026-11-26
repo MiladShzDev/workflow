@@ -4212,3 +4212,12 @@ git diff --check
 ```
 
 Status: SOURCE COMMITTED; LOCAL VALIDATION PENDING. No real signed Runtime installation/activation or audio transcription smoke has been run. Windows and accelerator execution remain unsupported.
+
+Desktop service source follow-up: commit e08248b3411a19db2c1fa75bafb13c4d86b992ea adds the multipart client call and repairs the initial insertion. Additional source hardening commits: 026a6b7f8e7cf8665ba2e4fdadbd45e5178c4b56 (no-follow model hashing/private audio staging), 0c164c827f7d7a502d9c6993c871054000e3a6dc and 6f9d45537afb763ba6920d56cad06a2ca90aa5fd (official quantized .bin model filenames). Documentation sync: 85e2e3734e94ecbc572c3db664fc848229a5cdca.
+
+Additional Desktop validation from desktop/:
+```bash
+dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart
+flutter test test/native_inference_service_test.dart
+flutter analyze lib/services/native_inference_service.dart
+```
