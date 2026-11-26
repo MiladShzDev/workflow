@@ -77,7 +77,9 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
         args = spawn.await_args.args
         kwargs = spawn.await_args.kwargs
         self.assertEqual(args, (str(self.executable.resolve()), "serve"))
-        self.assertEqual(kwargs["env"]["OLLAMA_HOST"], base_url.removeprefix("http://") )
+        self.assertEqual(
+            kwargs["env"]["OLLAMA_HOST"], base_url.removeprefix("http://")
+        )
         self.assertIs(kwargs["stdout"], subprocess.DEVNULL)
         self.assertIs(kwargs["stderr"], subprocess.DEVNULL)
         self.assertNotIn("OLLAMA_API_KEY", kwargs["env"])
@@ -199,14 +201,22 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
         self.executable = Path("/trusted/runtime/ollama")
 
     def test_declares_only_evidenced_text_generation_contract(self):
-        self.assertTrue(self.adapter.supports(model_format="ollama", task="text_generation"))
-        self.assertFalse(self.adapter.supports(model_format="gguf", task="text_generation"))
-        self.assertFalse(self.adapter.supports(model_format="ollama", task="embeddings"))
+        self.assertTrue(
+            self.adapter.supports(model_format="ollama", task="text_generation")
+        )
+        self.assertFalse(
+            self.adapter.supports(model_format="gguf", task="text_generation")
+        )
+        self.assertFalse(
+            self.adapter.supports(model_format="ollama", task="embeddings")
+        )
         self.assertEqual(self.adapter.source_repository, "ollama/ollama")
         self.assertEqual(self.adapter.supported_tasks, ("text_generation",))
         self.assertEqual(
-            {(target.os_name, target.architecture, target.abi, target.backend)
-             for target in self.adapter.supported_host_targets},
+            {
+                (target.os_name, target.architecture, target.abi, target.backend)
+                for target in self.adapter.supported_host_targets
+            },
             {
                 ("darwin", "arm64", "generic", "cpu"),
                 ("darwin", "arm64", "macos-arm64", "metal"),
@@ -216,7 +226,9 @@ class OllamaManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
         )
 
     def test_registry_resolves_only_exact_declared_host_target(self):
-        from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
+        from agent.inference.runtime_inference_adapters import (
+            ManagedRuntimeInferenceAdapterRegistry,
+        )
 
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(self.adapter)
