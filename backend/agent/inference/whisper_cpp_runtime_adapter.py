@@ -153,7 +153,7 @@ class WhisperCppManagedRuntimeInferenceAdapter:
         language: str = "auto",
         threads: int = 4,
         timeout_seconds: float = 600.0,
-    )
+    ) -> dict[str, Any]:
         async with self._semaphore:
             return await self._transcribe_unlocked(
                 executable=executable,
