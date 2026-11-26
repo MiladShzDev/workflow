@@ -1,9 +1,4 @@
-"""App-owned declarations for deferred projects plus the source-specific Ollama driver.
-
-These entries preserve catalog format/task metadata without claiming support or
-providing an executable driver. Native execution and installation are separate
-follow-up lifecycle work.
-"""
+"""App-owned source-specific drivers and fail-closed bundled project declarations."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -50,9 +45,9 @@ class BundledRuntimeInferenceAdapter:
         )
 
 
-# The remaining 28 deferred declarations mirror catalog format/task metadata.
-# Ollama's concrete driver is composed separately. Empty declarations remain
-# unsupported; no OS/ABI/backend target is guessed for deferred projects.
+# Catalog metadata remains available for traceability. The whisper.cpp catalog
+# record is replaced at composition by its source-specific ASR adapter; the
+# other 27 deferred entries remain non-executable. No host target is guessed.
 BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
     BundledRuntimeInferenceAdapter("mlx-lm", "ml-explore/mlx-lm", ("mlx",), ("text_generation",)),
     BundledRuntimeInferenceAdapter("mlc-llm", "mlc-ai/mlc-llm", ("mlc",), ("text_generation",)),
@@ -86,7 +81,7 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
 
 
 def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
-    """Compose the real Ollama driver and fresh fail-closed declarations for other projects."""
+    """Compose source-specific Ollama/Whisper drivers and fail-closed declarations."""
     from agent.inference.ollama_runtime_adapter import (
         OllamaManagedRuntimeInferenceAdapter,
     )
