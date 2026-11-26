@@ -1,3 +1,16 @@
+## 2026-11-26 — Bundled Runtime asset loading and widget-test isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-reported validation against the preceding test-helper revision:
+- Focused widget suite: first test passed; the remaining three failed because the GridView never appeared within the bounded wait.
+- Targeted analyzer: 2 warnings for unused Runtime consent fields, 1 warning for the unreferenced `_reviewRuntimeCandidates` method, and 3 info-level lints (`prefer_final_fields`, `curly_braces_in_flow_control_structures`, `prefer_interpolation_to_compose_strings`).
+- Root `git diff --check`: completed without diagnostics.
+
+The failure showed that waiting for the GridView was not sufficient. The production widget repeatedly initiated asynchronous `rootBundle` asset reads within separate widget-test fake-async lifecycles. Catalog loading and schema validation have now been extracted to `RuntimeEngineCatalog`; widget tests load the actual packaged asset once in `setUpAll` and inject the parsed catalog into each widget. A separate service test verifies the actual packaged 30-entry asset and malformed-document rejection.
+
+Source commits: `b2a1566418dc642d6c6502469ed2c29186ff9f2f`, `d5054f377c884fd3c7406d404eec963dc8c84fc3`, `4b1427a6639bfe222163857293b0b6140698c4cf`, `f4c2b040e2431d4c90c6e555f0bbd5e7f3409a37`.
+
+**Status: LOCAL REVALIDATION PENDING.** Run Dart formatting, both focused Runtime catalog tests, targeted analyzer and root `git diff --check`. No post-change PASS is claimed.
+
 ## 2026-11-26 — Bundled Runtime widget-test synchronization correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 Developer-provided macOS validation output for the fixed 30-engine catalog reported:
