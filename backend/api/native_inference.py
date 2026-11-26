@@ -2496,8 +2496,15 @@ async def transcribe_with_active_managed_whisper(
 
     model_path = Path(selected["path"])
     def _hash_managed_whisper_model() -> str:
+        if model_path.is_symlink() or model_path.resolve(strict=True) != model_path:
+            raise OSError("unsafe_whisper_model_path")
+        descriptor = os.open(
+            model_path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        )
         digest = hashlib.sha256()
-        with model_path.open("rb") as stream:
+        with os.fdopen(descriptor, "rb") as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                raise OSError("unsafe_whisper_model_file")
             while chunk := stream.read(1024 * 1024):
                 digest.update(chunk)
         return digest.hexdigest()
@@ -2517,6 +2524,7 @@ async def transcribe_with_active_managed_whisper(
             audio_path = Path(directory) / f"input{suffix}"
             written = 0
             with audio_path.open("xb") as stream:
+                os.chmod(audio_path, 0o600)
                 while True:
                     chunk = await audio.read(1024 * 1024)
                     if not chunk:
