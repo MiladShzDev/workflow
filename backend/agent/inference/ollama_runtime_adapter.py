@@ -263,9 +263,15 @@ class OllamaManagedRuntimeProcess:
             except ProcessLookupError:
                 pass
             except PermissionError:
-                os.killpg(process.pid, signal.SIGKILL)
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
             else:
-                os.killpg(process.pid, signal.SIGKILL)
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
 
 
 class OllamaManagedRuntimeInferenceAdapter:
