@@ -1,3 +1,8 @@
+## 2026-11-26 — Native adapter host-target registry slice locally validated
+
+Developer-provided macOS validation on `main` HEAD `0b2fba0029d6740e90ecb94fac80696aa58199b1`: focused adapter tests **10/10 PASS**, targeted Ruff **PASS**, targeted compileall **PASS**, and root `git diff --check` **PASS**. This closes validation for the exact host-target registry slice only. Batch 1 remains open for health/readiness, structured failure taxonomy and bounded cancellation/lifecycle integration. No additional runtime or Windows support is claimed.
+
+---
 ## 2026-11-26 — Batch 1 native adapter host-target registry foundation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing managed inference adapter registry now supports explicit exact host target declarations `(OS, architecture, ABI, backend)`, validated at trusted registration and exposed in adapter descriptors. `resolve_for_host()` requires an exact runtime/model-format/task/host match and fails closed when no host matrix is declared. Existing `resolve()` and llama.cpp registration remain unchanged. No additional runtime or new Windows/macOS support is claimed. Developer-local tests and static checks remain pending. See ADR-121, the Native Inference Engine Contract and the bundled adapter roadmap.
