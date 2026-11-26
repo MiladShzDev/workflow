@@ -1,3 +1,11 @@
+## 2026-11-25 — Show official Runtime Discovery engines in a card grid
+
+- Updated the existing Discovery Runtime section to render all source-verified official upstream Runtime records in a responsive card grid modeled on the Bundled inference engines cards.
+- The grid displays upstream name, publisher, description, supported formats/tasks and the existing acquisition state. The llama.cpp download action remains available only when the existing Backend record explicitly reports acquisition support and still requires the existing consent dialog.
+- Unverified community results and Runtime Extension descriptors remain visible in their separate discovery list; they are not promoted into the official grid.
+- No Backend catalog, trust, compatibility, acquisition, installation or activation behavior changed.
+- Added a widget regression covering the verified-only grid and retention of non-official discovery results. Developer-local Flutter tests/analyzer/format and root diff-check are pending.
+
 ## 2026-11-25 — Batch 06 integration validation passed
 
 - Developer-local focused integration suite: **36 passed in 0.79s** across Debug acceptance, Release acceptance/preflight, Activation composition, and Backend lifespan tests.
