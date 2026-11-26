@@ -1,3 +1,9 @@
+## 2026-11-25 — Official Runtime Discovery engines displayed as cards (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing model-scoped Discovery Runtime UI now renders all source-verified official upstream Runtime results in a responsive card grid styled after Bundled inference engines. The app-owned discovery catalog currently contains nine official project identities: llama.cpp, Ollama, MLX-LM, MLC LLM, whisper.cpp, vLLM, OpenVINO, TensorRT-LLM and SGLang. Unverified community results and Runtime Extension descriptors remain separate and are not presented as official. Only the existing llama.cpp result retains its explicitly consent-gated acquisition action; this UI change does not make other engines installable or alter Backend discovery, trust, compatibility or lifecycle contracts.
+
+Developer-local Desktop formatting, widget tests, analyzer and root diff-check are pending. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
 ## 2026-11-25 — ADR-119 slice 1: typed durable model-adapter binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing Runtime Extension state store now persists a separate typed model-adapter binding scoped to exact active Runtime candidate identity including `candidate_fingerprint`, exact signed Extension identity, immutable ZIP package digest, ABI, model format and task. New bindings require active Runtime state, matching signed declaration and durable `inference.model_adapter` consent. Existing schema-v1 state migrates in memory to schema v2 while preserving protocol bindings. Focused regression tests are committed; developer-local validation is pending. No API binding endpoint, execution lease, WASM prepare/finalize or managed generation integration is implemented. See ADR-119, the Runtime Extension Host Contract and Validation Log.
