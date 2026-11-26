@@ -2921,7 +2921,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Future<void> _refreshManagedWhisperModels() async {
-    if (_loadingWhisperModels) return;
+    if (!mounted || _loadingWhisperModels) return;
     if (mounted) {
       setState(() {
         _loadingWhisperModels = true;
@@ -2966,7 +2966,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted || result == null || result.files.isEmpty) return;
       final path = result.files.single.path;
       if (path == null || path.isEmpty) {
-        setState(() => _whisperError = 'The selected audio file has no readable local path.');
+        setState(
+          () => _whisperError =
+              'The selected audio file has no readable local path.',
+        );
         return;
       }
       setState(() {
@@ -3437,7 +3440,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ManagedWhisperAsrSection(
         models: _managedWhisperModels,
         selectedModelId: _selectedWhisperModelId,
-        audioFileName: _selectedWhisperAudio?.path.split(Platform.pathSeparator).last,
+        audioFileName: _selectedWhisperAudio?.path
+            .split(Platform.pathSeparator)
+            .last,
         loadingModels: _loadingWhisperModels,
         busy: _transcribingWhisper,
         runtimeActive: whisperRuntimeActive,
