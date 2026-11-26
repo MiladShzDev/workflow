@@ -1,3 +1,9 @@
+## 2026-11-26 — Register 29 deferred bundled runtime adapter declarations
+
+Added app-owned registry declarations for the 29 non-llama.cpp projects in the fixed 30-entry Bundled inference catalog. Each declaration has a stable runtime ID, official upstream repository and the catalog's currently declared model formats/tasks. The Desktop catalog maps all 29 cards to those IDs. Adapter descriptors distinguish requires_installation_and_driver from the existing llama.cpp-cli driver; deferred adapters cannot be resolved for generation and return a stable fail-closed error if called directly. No host support, installability or executable availability is inferred. No download or installation is performed.
+
+Source commits: d5e9ba8, 188f458, 707e90e, 24a4d5a, d67dd64, bd45929. Local validation pending.
+
 ## 2026-11-26 — Batch 1 native adapter host-target registry validation (DEVELOPER LOCAL PASS)
 
 Developer-provided macOS validation against `main` HEAD `0b2fba0029d6740e90ecb94fac80696aa58199b1`:
