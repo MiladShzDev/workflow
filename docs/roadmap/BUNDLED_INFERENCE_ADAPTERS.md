@@ -6,7 +6,7 @@ This closes the shared contract implementation and its focused source-level vali
 
 ---
 
-## 2026-11-26 — Batch 2 first target: managed native Ollama driver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-26 — Batch 2 first target: managed native Ollama driver (SOURCE COMMITTED; FOCUSED MACOS SOURCE VALIDATION PASS; OPERATIONAL SMOKE PENDING)
 
 The existing managed adapter registry now composes a source-specific `ollama` driver alongside `llama.cpp-cli`. The driver starts only the exact executable returned by the trusted active Runtime controller using fixed argv (`ollama serve`), a filtered environment, a dynamically selected loopback port and a bounded `/api/version` readiness probe. It owns the process group through Backend shutdown, bounds concurrent generation to two requests, and uses the existing local request cancellation path.
 
@@ -14,7 +14,7 @@ The new authenticated `POST /api/v1/native-inference/ollama/generate-managed` ro
 
 Host gates follow official upstream documentation: macOS 14+ arm64 (CPU/Metal) or x86_64 (CPU), and Windows 10 22H2+ x86_64 (CPU). Metal is declared only for macOS arm64; CUDA, Vulkan and other GPU backends are not declared. Official references: https://github.com/ollama/ollama/blob/main/docs/macos.mdx and https://github.com/ollama/ollama/blob/main/docs/windows.mdx.
 
-Runtime acquisition, model download, installation, activation/recovery provisioning and real inference smoke remain separate gates. This source batch does not download or install any executable, package, model or dependency. Developer-local tests, Ruff, compileall and diff-check are pending; no PASS is inferred from source commits.
+Runtime acquisition, model download, installation, activation/recovery provisioning and real inference smoke remain separate gates. This source batch does not download or install any executable, package, model or dependency. Focused developer-local macOS source validation passed: the earlier Ollama-specific suite recorded 156 tests PASS, and the Batch 1 regression suite also re-exercised the Ollama adapter/API tests as part of 129 tests PASS. Ruff, compileall and root diff-check passed on the Batch 1 source HEAD. Real installed-runtime inference smoke remains pending.
 
 ---
 
@@ -48,7 +48,7 @@ Source implementation now adds a typed `RuntimeInferenceHostTarget` (OS, archite
 
 Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110678c6e0cde3492c77264ee20a5636c0d039d`; public exports `647036b3c10246712e1003b25108db585c2da025`.
 
-**Validation:** developer-local focused tests, Ruff, compileall and `git diff --check` have not been run in this source-editing session. Batch 1 remains IN PROGRESS / VALIDATION PENDING. No new runtime support is claimed.
+**Validation:** developer-local macOS focused source validation PASS against source HEAD `3f7c750abc6e719366514b009576a357a9e7fd4b` (129 tests, targeted Ruff, compileall and root `git diff --check`). Batch 1 source validation is closed; real runtime smoke and Windows execution remain pending. No new runtime support beyond the implemented source drivers is claimed.
 
 ---
 # Bundled Native Inference Adapters — Implementation Roadmap
