@@ -37,6 +37,8 @@ class RuntimeInferenceAdapterDescriptor:
     supported_tasks: tuple[str, ...]
     capabilities: tuple[str, ...]
     supported_host_targets: tuple[RuntimeInferenceHostTarget, ...] = ()
+    source_repository: str | None = None
+    execution_state: str = "ready"
 
 
 class ManagedRuntimeInferenceAdapter(Protocol):
@@ -99,21 +101,19 @@ class ManagedRuntimeInferenceAdapterRegistry:
         """Return only explicitly declared adapter capabilities, never catalog claims."""
         descriptors = []
         for adapter in self._adapters.values():
-            formats = getattr(adapter, "supported_formats", None)
-            tasks = getattr(adapter, "supported_tasks", None)
-            if (
-                not isinstance(formats, tuple)
-                or not formats
-                or not isinstance(tasks, tuple)
-                or not tasks
-            ):
-                continue
+            formats = getattr(adapter, "supported_formats", ())
+            tasks = getattr(adapter, "supported_tasks", ())
             descriptors.append(RuntimeInferenceAdapterDescriptor(
                 runtime_id=adapter.runtime_id,
                 supported_formats=formats,
                 supported_tasks=tasks,
                 capabilities=adapter.runtime_capabilities,
                 supported_host_targets=getattr(adapter, "supported_host_targets", ()),
+                source_repository=getattr(adapter, "source_repository", None),
+                execution_state=(
+                    "ready" if getattr(adapter, "execution_ready", True) is True
+                    else "requires_installation_and_driver"
+                ),
             ))
         return tuple(sorted(descriptors, key=lambda item: item.runtime_id))
 
@@ -160,7 +160,11 @@ class ManagedRuntimeInferenceAdapterRegistry:
         task: str,
     ) -> ManagedRuntimeInferenceAdapter | None:
         adapter = self._adapters.get(runtime_id)
-        if adapter is None or adapter.supports(model_format=model_format, task=task) is not True:
+        if (
+            adapter is None
+            or getattr(adapter, "execution_ready", True) is not True
+            or adapter.supports(model_format=model_format, task=task) is not True
+        ):
             return None
         return adapter
 
