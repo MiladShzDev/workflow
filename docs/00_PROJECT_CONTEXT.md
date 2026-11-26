@@ -1,3 +1,11 @@
+## 2026-11-26 — Managed Runtime candidate review UI reconnection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Native Inference screen again exposes the existing signed Runtime candidate review action for a selected model only after compatibility reports `installable=true`; review/install status and errors are visible. Existing explicit candidate approval, verified installation tracking and separate activation boundaries are unchanged. Inert tuning state and the reported analyzer cleanup items were corrected in source. Local Dart formatting, focused Flutter tests and targeted analyzer are pending; no PASS is claimed.
+
+Source commits: `954c962a6f9e595c7993887c1ada5603a326e9b6`, `6b3c69aed6596e9a18e60b22c30212311195199a`.
+
+---
+
 ## 2026-11-26 — Whisper multipart test transport correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The transcription service correctly sends an `http.MultipartRequest` through `Client.send()`. The test previously used `MockClient`, whose handler receives a flattened `http.Request` after streaming, so asserting the original multipart type was invalid. Replaced that test transport with a focused `BaseClient` capture that inspects the multipart request before serialization while returning the expected streamed API response. Commit: `1b7e5db97d4a65d61ef037c2510e2de8b14cf369`. Local Flutter rerun remains pending; no PASS is claimed.
