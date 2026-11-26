@@ -2,15 +2,17 @@
 import asyncio
 import base64
 import binascii
+import hashlib
 import os
 import platform
 import re
 import stat
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, StrictStr
 
@@ -2300,6 +2302,317 @@ async def generate_with_active_managed_runtime(payload: dict, request: Request):
     return await _run_registered_local_inference(
         request_id, run_with_request_deadline
     )
+
+
+
+async def list_managed_whisper_models() -> dict[str, object]:
+    """Expose only digest-verified whisper.cpp packages from the pinned HF source."""
+    import json
+
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
+
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        root = storage.model_root
+        if root.is_symlink() or not root.is_dir():
+            return {"source_kind": "managed_model_store", "models": []}
+        root = root.resolve(strict=True)
+        if root != storage.model_root or not root.is_dir():
+            raise ManagedInferenceStorageError("unsafe_model_store_root")
+        models = []
+        for package_dir in sorted(root.iterdir(), key=lambda item: item.name.casefold()):
+            try:
+                if package_dir.is_symlink() or not package_dir.is_dir():
+                    continue
+                package_root = package_dir.resolve(strict=True)
+                if package_root.parent != root:
+                    continue
+                marker = package_root / ".myagent-package-complete.json"
+                if marker.is_symlink() or not marker.is_file() or marker.stat().st_size > 1024 * 1024:
+                    continue
+                manifest = json.loads(marker.read_text(encoding="utf-8"))
+                if (
+                    not isinstance(manifest, dict)
+                    or manifest.get("repo_id") != "ggerganov/whisper.cpp"
+                    or manifest.get("package_type") != "whisper_cpp"
+                    or manifest.get("status") != "downloaded_and_digest_verified"
+                    or not isinstance(manifest.get("revision"), str)
+                    or re.fullmatch(r"[0-9a-f]{40}", manifest["revision"]) is None
+                    or manifest.get("model_metadata", {}).get("pipeline_tag")
+                    != "automatic-speech-recognition"
+                    or not isinstance(manifest.get("files"), list)
+                    or len(manifest["files"]) != 1
+                ):
+                    continue
+                entry = manifest["files"][0]
+                if not isinstance(entry, dict):
+                    continue
+                filename = entry.get("filename")
+                digest = entry.get("sha256")
+                size_bytes = entry.get("size_bytes")
+                if (
+                    not isinstance(filename, str)
+                    or Path(filename).name != filename
+                    or re.fullmatch(r"ggml-[a-z0-9][a-z0-9.-]{0,80}\.bin", filename) is None
+                    or not isinstance(digest, str)
+                    or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+                    or isinstance(size_bytes, bool)
+                    or not isinstance(size_bytes, int)
+                    or not 1 <= size_bytes <= 10 * 1024 * 1024 * 1024
+                ):
+                    continue
+                artifact = package_root / filename
+                if artifact.is_symlink() or not artifact.is_file():
+                    continue
+                resolved = artifact.resolve(strict=True)
+                if (
+                    package_root not in resolved.parents
+                    or resolved.stat().st_size != size_bytes
+                ):
+                    continue
+                models.append({
+                    "model_id": f"ggerganov/whisper.cpp@{manifest['revision']}#{filename}",
+                    "path": str(resolved),
+                    "sha256": digest,
+                    "size_bytes": size_bytes,
+                    "source_repository": "ggerganov/whisper.cpp",
+                    "source_revision": manifest["revision"],
+                    "artifact_id": filename,
+                    "package_id": package_root.name,
+                    "format": "whisper",
+                    "task": "automatic_speech_recognition",
+                    "generation_enabled": False,
+                })
+            except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError):
+                continue
+        return {"source_kind": "managed_model_store", "models": models}
+    except ManagedInferenceStorageError as exc:
+        raise HTTPException(
+            status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}
+        ) from exc
+
+
+@router.get(
+    "/whisper/models",
+    dependencies=[Depends(require_local_desktop_client)],
+)
+async def list_managed_whisper_model_inventory():
+    return await list_managed_whisper_models()
+
+
+@router.post(
+    "/whisper/transcribe-managed",
+    dependencies=[Depends(require_local_desktop_client)],
+)
+async def transcribe_with_active_managed_whisper(
+    request: Request,
+    model_id: str = Form(...),
+    audio: UploadFile = File(...),
+    language: str = Form("auto"),
+    threads: int = Form(4),
+    timeout_seconds: int = Form(600),
+    request_id: str | None = Form(None),
+):
+    """Transcribe a bounded audio upload through the exact active signed whisper.cpp Runtime."""
+    if (
+        not isinstance(model_id, str)
+        or not model_id.strip()
+        or len(model_id) > 1024
+        or not isinstance(language, str)
+        or not (
+            language == "auto"
+            or (len(language) in (2, 3) and language.isascii() and language.isalpha())
+        )
+        or isinstance(threads, bool)
+        or not isinstance(threads, int)
+        or not 1 <= threads <= 16
+        or isinstance(timeout_seconds, bool)
+        or not isinstance(timeout_seconds, int)
+        or not 1 <= timeout_seconds <= 1800
+    ):
+        raise HTTPException(
+            status_code=422, detail={"code": "INVALID_WHISPER_TRANSCRIPTION_REQUEST"}
+        )
+
+    if getattr(request.app.state, "runtime_activation_recovery_status", None) not in {
+        "active", "rolled_back", "deactivated"
+    }:
+        raise HTTPException(
+            status_code=503, detail={"code": "RUNTIME_ACTIVATION_RECOVERY_UNAVAILABLE"}
+        )
+    inventory = await list_managed_whisper_models()
+    models = inventory.get("models")
+    selected = next(
+        (
+            item for item in models
+            if isinstance(item, dict) and item.get("model_id") == model_id
+        ),
+        None,
+    ) if isinstance(models, list) else None
+    if selected is None:
+        raise HTTPException(status_code=404, detail={"code": "MANAGED_WHISPER_MODEL_NOT_FOUND"})
+
+    controller = getattr(request.app.state, "runtime_activation_controller", None)
+    if controller is None or not callable(getattr(controller, "active_runtime", None)):
+        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_UNAVAILABLE"})
+    try:
+        active = await asyncio.to_thread(controller.active_runtime)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503, detail={"code": "MANAGED_RUNTIME_TRUST_REVALIDATION_FAILED"}
+        ) from exc
+    if active is None:
+        raise HTTPException(status_code=409, detail={"code": "NO_ACTIVE_MANAGED_RUNTIME"})
+    active_record, executable = active
+    if active_record.runtime_id != "whisper.cpp":
+        raise HTTPException(status_code=409, detail={"code": "ACTIVE_RUNTIME_IS_NOT_WHISPER_CPP"})
+
+    adapters = getattr(request.app.state, "managed_runtime_inference_adapters", None)
+    target = active_record.target
+    resolver = getattr(adapters, "resolve_for_host_with_reason", None)
+    if not callable(resolver):
+        raise HTTPException(status_code=503, detail={"code": "MANAGED_RUNTIME_ADAPTER_REGISTRY_UNAVAILABLE"})
+    adapter, reason = resolver(
+        active_record.runtime_id,
+        model_format="whisper",
+        task="automatic_speech_recognition",
+        os_name=target.os_name,
+        architecture=target.architecture,
+        abi=target.abi,
+        backend=target.backend,
+    )
+    if adapter is None or not callable(getattr(adapter, "transcribe", None)):
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "MANAGED_WHISPER_ADAPTER_UNAVAILABLE",
+                "failure_category": reason or "ADAPTER_NOT_EXECUTABLE",
+            },
+        )
+
+    model_path = Path(selected["path"])
+    try:
+        actual_digest = await asyncio.to_thread(
+            lambda: hashlib.sha256(model_path.read_bytes()).hexdigest()
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=409, detail={"code": "MANAGED_WHISPER_MODEL_UNAVAILABLE"}) from exc
+    if actual_digest != selected["sha256"]:
+        raise HTTPException(status_code=409, detail={"code": "MANAGED_WHISPER_MODEL_DIGEST_MISMATCH"})
+
+    suffix = Path(audio.filename or "").suffix.lower()
+    if suffix not in {".wav", ".mp3", ".flac", ".ogg"}:
+        raise HTTPException(status_code=422, detail={"code": "WHISPER_AUDIO_FORMAT_UNSUPPORTED"})
+    request_metadata = _local_cu_metadata({
+        "request_id": request_id,
+        "computer_use_enabled": False,
+    })
+    registered_request_id = _register_local_inference_request(
+        request_metadata,
+        "Transcribe audio",
+        provider="managed-whisper-cpp",
+        computer_use_enabled=False,
+        provider_model_id=model_id,
+    )
+
+    try:
+        with tempfile.TemporaryDirectory(prefix="myagent-whisper-audio-") as directory:
+            audio_path = Path(directory) / f"input{suffix}"
+            written = 0
+            with audio_path.open("xb") as stream:
+                while True:
+                    chunk = await audio.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    written += len(chunk)
+                    if written > 100 * 1024 * 1024:
+                        raise HTTPException(
+                            status_code=413, detail={"code": "WHISPER_AUDIO_TOO_LARGE"}
+                        )
+                    stream.write(chunk)
+            if written < 1:
+                raise HTTPException(status_code=422, detail={"code": "WHISPER_AUDIO_EMPTY"})
+
+            execution_lease = getattr(controller, "execution_lease", None)
+            if not callable(execution_lease):
+                raise HTTPException(
+                    status_code=503, detail={"code": "MANAGED_RUNTIME_EXECUTION_LEASE_UNAVAILABLE"}
+                )
+
+            async def run_transcription():
+                try:
+                    async with execution_lease() as leased_runtime:
+                        if (
+                            not isinstance(leased_runtime, tuple)
+                            or len(leased_runtime) != 2
+                            or (
+                                leased_runtime[0].runtime_id,
+                                leased_runtime[0].version,
+                                leased_runtime[0].target,
+                                leased_runtime[0].candidate_fingerprint,
+                            ) != (
+                                active_record.runtime_id,
+                                active_record.version,
+                                active_record.target,
+                                active_record.candidate_fingerprint,
+                            )
+                        ):
+                            raise HTTPException(
+                                status_code=409,
+                                detail={"code": "ACTIVE_RUNTIME_CHANGED_BEFORE_INFERENCE"},
+                            )
+                        result = await run_with_deadline(
+                            adapter.transcribe(
+                                executable=executable,
+                                model_path=model_path,
+                                audio_path=audio_path,
+                                language=language,
+                                threads=threads,
+                                timeout_seconds=float(timeout_seconds),
+                            ),
+                            timeout_seconds=float(timeout_seconds),
+                        )
+                except HTTPException:
+                    raise
+                except asyncio.CancelledError:
+                    raise
+                except Exception as exc:
+                    category = classify_runtime_inference_failure(exc).value
+                    raise HTTPException(
+                        status_code=504 if category == "DEADLINE_EXCEEDED" else 503,
+                        detail={
+                            "code": "MANAGED_WHISPER_TRANSCRIPTION_FAILED",
+                            "failure_category": category,
+                        },
+                    ) from exc
+                if not isinstance(result, dict) or not isinstance(result.get("text"), str) or not result["text"].strip():
+                    raise HTTPException(
+                        status_code=503, detail={"code": "MANAGED_WHISPER_RESPONSE_INVALID"}
+                    )
+                return {
+                    **result,
+                    "runtime_id": active_record.runtime_id,
+                    "runtime_version": active_record.version,
+                    "candidate_fingerprint": active_record.candidate_fingerprint,
+                    "runtime_source": "managed",
+                    "model_id": model_id,
+                    "model_source": {
+                        "repository": selected["source_repository"],
+                        "revision": selected["source_revision"],
+                        "artifact_id": selected["artifact_id"],
+                        "sha256": selected["sha256"],
+                    },
+                }
+
+            return await _run_registered_local_inference(
+                registered_request_id, run_transcription
+            )
+    finally:
+        await audio.close()
+
 
 
 def _current_ollama_host_platform() -> tuple[str, str] | None:
