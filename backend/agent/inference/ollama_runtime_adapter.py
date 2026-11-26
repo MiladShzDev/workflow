@@ -235,6 +235,7 @@ class OllamaManagedRuntimeInferenceAdapter:
     execution_ready = True
     supported_host_targets = (
         RuntimeInferenceHostTarget("darwin", "arm64", "macos", "cpu"),
+        RuntimeInferenceHostTarget("darwin", "x86_64", "macos", "cpu"),
         RuntimeInferenceHostTarget("windows", "x86_64", "msvc", "cpu"),
     )
 
