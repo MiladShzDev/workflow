@@ -1,3 +1,11 @@
+## 2026-11-26 — Managed Runtime candidate review UI: developer-local validation PASS
+
+Focused macOS Desktop validation on checkout `cf2d6f6a761f58b308dcdcf20f69953fbf069d32`: **128/128 Flutter tests passed**, targeted analyzer reported **No issues found** (4 items), and `git diff --check` produced no diagnostics. A standalone Dart format check was not reported. Actual signed Runtime installation/activation and Whisper model acquisition/transcription remain unvalidated/open.
+
+See `docs/history/VALIDATION_LOG.md` for commands and evidence.
+
+---
+
 ## 2026-11-26 — Managed Runtime candidate review UI reconnection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Native Inference screen again exposes the existing signed Runtime candidate review action for a selected model only after compatibility reports `installable=true`; review/install status and errors are visible. Existing explicit candidate approval, verified installation tracking and separate activation boundaries are unchanged. Inert tuning state and the reported analyzer cleanup items were corrected in source. Local Dart formatting, focused Flutter tests and targeted analyzer are pending; no PASS is claimed.
