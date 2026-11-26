@@ -2,7 +2,7 @@
 
 The Hugging Face catalog and Desktop now support acquisition of a managed whisper.cpp model: exact official repository and ASR metadata gate, root-level GGML artifact list with source digest/size, explicit one-file selection, existing `whisper_cpp` package-task handoff, and refresh of the Managed Whisper inventory after successful digest-verified completion. The existing pinned revision, metadata review, consent, downloader and model store are reused.
 
-Source HEAD: `08b2d72c8ca25ac2dd12c1c5cb8d716ecf780246`. Backend/Dart formatting, tests and analyzer for this slice are pending. The prior 128/128 Desktop test and clean analyzer report applies to checkout `cf2d6f6a761f58b308dcdcf20f69953fbf069d32`, before this acquisition change. Real Runtime installation/activation and model-backed transcription remain separate acceptance gates. Evidence/commands: `docs/history/VALIDATION_LOG.md`.
+Source HEAD: `93d42ccc77d5f1a57e532ca792827157e17a3ad8`. Backend/Dart formatting, tests and analyzer for this slice are pending. The prior 128/128 Desktop test and clean analyzer report applies to checkout `cf2d6f6a761f58b308dcdcf20f69953fbf069d32`, before this acquisition change. Real Runtime installation/activation and model-backed transcription remain separate acceptance gates. Evidence/commands: `docs/history/VALIDATION_LOG.md`.
 
 ---
 
