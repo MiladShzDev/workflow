@@ -97,9 +97,14 @@ class UpstreamRuntimeProvenanceTests(unittest.TestCase):
             UpstreamRuntimeProvenance(
                 repository="openvinotoolkit/openvino",
                 release_tag="2026.1",
-                release_url="https://github.com/openvinotoolkit/openvino/releases/tag/2026.1",
+                release_url=(
+                    "https://github.com/openvinotoolkit/openvino/releases/tag/2026.1"
+                ),
                 asset_name="openvino-windows-x64.zip",
-                asset_url="https://github.com/openvinotoolkit/openvino/releases/download/2026.1/openvino-windows-x64.zip",
+                asset_url=(
+                    "https://github.com/openvinotoolkit/openvino/releases/download/"
+                    "2026.1/openvino-windows-x64.zip"
+                ),
                 target_os="windows",
                 target_architecture="x86_64",
                 size_bytes=7,
