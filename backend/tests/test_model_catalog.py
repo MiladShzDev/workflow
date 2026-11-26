@@ -515,6 +515,18 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(detail["package_type"], "model_package")
         self.assertEqual(detail["whisper_cpp_files"], [])
 
+        payload["pipeline_tag"] = "text-to-speech"
+        with patch(
+            "agent.inference.model_catalog._json_get",
+            new_callable=AsyncMock,
+            return_value=payload,
+        ):
+            wrong_task = await HuggingFaceModelCatalog().detail(
+                "ggerganov/whisper.cpp", revision,
+            )
+        self.assertEqual(wrong_task["package_type"], "model_package")
+        self.assertEqual(wrong_task["whisper_cpp_files"], [])
+
 
 class ModelRecommendationTests(unittest.IsolatedAsyncioTestCase):
     async def test_recommendations_prioritize_fitting_size_verified_artifact(self):
