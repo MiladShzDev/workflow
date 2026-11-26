@@ -34,7 +34,10 @@ class OllamaHostGateTests(unittest.TestCase):
         with (
             patch("api.native_inference.platform.system", return_value="Darwin"),
             patch("api.native_inference.platform.machine", return_value="arm64"),
-            patch("api.native_inference.platform.mac_ver", return_value=("14.0.0", ("", "", ""), "")),
+            patch(
+                "api.native_inference.platform.mac_ver",
+                return_value=("14.0.0", ("", "", ""), ""),
+            ),
         ):
             self.assertEqual(
                 _current_ollama_host_platform(),
@@ -43,7 +46,10 @@ class OllamaHostGateTests(unittest.TestCase):
         with (
             patch("api.native_inference.platform.system", return_value="Darwin"),
             patch("api.native_inference.platform.machine", return_value="x86_64"),
-            patch("api.native_inference.platform.mac_ver", return_value=("14.4.0", ("", "", ""), "")),
+            patch(
+                "api.native_inference.platform.mac_ver",
+                return_value=("14.4.0", ("", "", ""), ""),
+            ),
         ):
             self.assertEqual(
                 _current_ollama_host_platform(),
@@ -76,7 +82,10 @@ class OllamaHostGateTests(unittest.TestCase):
         with (
             patch("api.native_inference.platform.system", return_value="Darwin"),
             patch("api.native_inference.platform.machine", return_value="arm64"),
-            patch("api.native_inference.platform.mac_ver", return_value=("13.6.0", ("", "", ""), "")),
+            patch(
+                "api.native_inference.platform.mac_ver",
+                return_value=("13.6.0", ("", "", ""), ""),
+            ),
         ):
             self.assertIsNone(
                 _current_ollama_host_platform()
@@ -84,8 +93,16 @@ class OllamaHostGateTests(unittest.TestCase):
         with (
             patch("api.native_inference.platform.system", return_value="Windows"),
             patch("api.native_inference.platform.machine", return_value="AMD64"),
-            patch("api.native_inference.sys.getwindowsversion", return_value=SimpleNamespace(build=19045), create=True),
-            patch("api.native_inference.platform.win32_edition", return_value="ServerStandard", create=True),
+            patch(
+                "api.native_inference.sys.getwindowsversion",
+                return_value=SimpleNamespace(build=19045),
+                create=True,
+            ),
+            patch(
+                "api.native_inference.platform.win32_edition",
+                return_value="ServerStandard",
+                create=True,
+            ),
         ):
             self.assertIsNone(
                 _current_ollama_host_platform()
