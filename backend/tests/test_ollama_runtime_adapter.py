@@ -158,6 +158,18 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
                     expected_version="0.40.18",
                 )
 
+    async def test_accepts_executable_through_symlinked_parent_directory(self):
+        alias = Path(self.temp.name) / "parent-link"
+        try:
+            alias.symlink_to(self.temp.name, target_is_directory=True)
+        except OSError:
+            self.skipTest("directory symlink creation is unavailable on this host")
+
+        resolved = OllamaManagedRuntimeProcess._resolve_executable(
+            alias / self.executable.name
+        )
+        self.assertEqual(resolved, self.executable.resolve())
+
     async def test_rejects_symlink_executable(self):
         link = Path(self.temp.name) / "ollama-link"
         try:
