@@ -1,10 +1,13 @@
-import unittest
 import base64
+import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
 import httpx
 
-from agent.inference.ollama_inference import OllamaInferenceError, OllamaInferenceService
+from agent.inference.ollama_inference import (
+    OllamaInferenceError,
+    OllamaInferenceService,
+)
 
 
 class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
