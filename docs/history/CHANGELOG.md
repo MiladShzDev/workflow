@@ -2276,3 +2276,12 @@ OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder
 ### Review handoff
 
 - Opened draft PR [#342](https://github.com/MiladShzDev/workflow/pull/342) for the first direct-upstream llama.cpp acquisition slice. It is intentionally not merged; CI/local validation and the subsequent managed-install integration remain outstanding.
+
+## 2026-11-26 — Managed whisper.cpp ASR dispatch
+
+- Added the dedicated whisper_cpp model-package type to the existing Hugging Face download task/downloader flow, restricted to ggerganov/whisper.cpp, one pinned .bin artifact, and source metadata identifying automatic speech recognition.
+- Added read-only inventory for completed digest-verified Whisper packages and an authenticated multipart transcription endpoint that resolves only an opaque model ID.
+- Bound transcription to the exact active signed whisper.cpp Runtime, exact declared host target and Runtime activation execution lease.
+- Added streamed model SHA-256 revalidation, app-owned temporary audio staging, WAV/MP3/FLAC/OGG validation, 100 MiB upload cap, language/thread/deadline bounds and cancellation cleanup.
+- Added Desktop service methods for managed Whisper inventory/transcription and focused Backend regression tests.
+- Developer-local validation and real transcription smoke are pending; no operational acceptance is claimed.
