@@ -1,3 +1,34 @@
+## 2026-11-26 — Remove Signed Runtime Extensions Desktop panel (focused local validation)
+
+**Validated source revision:** `7c81315f480b116e89f56c1c2019169174c58f22` (`main`).
+
+Developer-provided macOS terminal evidence after removing the standalone Signed Runtime Extensions Desktop panel:
+
+1. From `desktop/`:
+   `flutter test test/managed_runtime_inference_section_test.dart`
+
+   Result: `00:01 +3: All tests passed!`
+
+   Status: **PASS — 3 tests**.
+
+2. From `desktop/`:
+   `flutter analyze lib/screens/native_inference_screen.dart lib/screens/managed_runtime_inference_section.dart`
+
+   Result: 6 issues: 3 warnings (`_runtimeConsentError` unused field, `_runtimeConsentMessage` unused field, `_reviewRuntimeCandidates` unused element) and 3 info-level lints (`prefer_final_fields`, `curly_braces_in_flow_control_structures`, `prefer_interpolation_to_compose_strings`).
+
+   Status: **NOT PASS**. The analyzer findings are recorded explicitly; no claim of a clean analyzer run is made. The three warnings concern unused code in the screen and were not broadened into changes to the separate UMRPM Runtime candidate installation flow.
+
+3. Repository root:
+   `git diff --check`
+
+   Result: no diagnostics.
+
+   Status: **PASS**.
+
+The user-provided diff showed only removal of the `runtime_extension_consent_section.dart` import and `RuntimeExtensionConsentSection()` invocation from `native_inference_screen.dart`, plus deletion of the dedicated 387-line widget file. The adjacent Divider and separate `Review & approve installation` Runtime candidate UI remain. No Backend APIs, Extension consent services/state, UMRPM installer, Registry or activation lifecycle files were changed.
+
+Source commits: screen update `e9315f11f35733a663b09a8a2c562be7bcba3192`; widget deletion `7c81315f480b116e89f56c1c2019169174c58f22`.
+
 ## 2026-11-26 — Bundled Runtime catalog local validation (PASS)
 
 **Validated source revision:** `380c7b180081291222d4891b03cabfc8c735517d` (main).
