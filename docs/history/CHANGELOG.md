@@ -1,3 +1,7 @@
+## 2026-11-26 — Separate adapter metadata from implemented support
+
+The deferred 29 project records now expose catalog formats/tasks only as declared metadata. The descriptor keeps implemented supported formats/tasks empty, the adapters return false from supports(), and registry resolution excludes them. This avoids presenting upstream catalog metadata as implemented runtime capability. Focused local validation remains pending.
+
 ## 2026-11-26 — Clarify deferred adapter metadata boundaries
 
 The 29 project entries expose catalog formats/tasks only as declared metadata. They do not claim supported formats/tasks; supports() returns false and generation resolution excludes them until concrete native drivers and tests exist. No host compatibility or runtime readiness is claimed.
