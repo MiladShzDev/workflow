@@ -1,3 +1,7 @@
+## 2026-11-26 — Bundled inference engine catalog loading
+
+The fixed 30-entry Runtime catalog is parsed and loaded by `RuntimeEngineCatalog`, separate from the presentation widget. `BundledInferenceEnginesSection` uses this loader by default and supports injecting a loader for deterministic tests. This preserves the app-owned JSON asset as the production source of truth and does not alter Registry matching, Install enablement, activation or managed inference lifecycle. Widget tests reuse the parsed asset loaded in suite setup; the service test directly validates the packaged asset.
+
 
 ## 2026-11-24 — T5 source-aware signed Candidate review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
