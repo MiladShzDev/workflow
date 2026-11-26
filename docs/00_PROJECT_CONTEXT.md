@@ -1,3 +1,9 @@
+## 2026-11-26 — Batch 2 started: whisper.cpp ASR driver source slice
+
+A source-specific whisper.cpp adapter is committed in the existing registry. It implements bounded CLI-backed ASR using the pinned upstream source and declares only macOS 15+ arm64 CPU. Registry dispatch remains fail-closed until authenticated ASR API/audio staging/model inventory/active lease integration is complete. Local validation and real runtime smoke are pending. See `docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md`, `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — Current implementation state: Batch 1 native adapter lifecycle contract
 
 **Implementation source commit series:** `613761db1d110cc8acb8321d8b0eed54d502ee7c` (core contract), `88d821619f91f579c7dacb0b46cab88a9e275099`, `3091f5608fa48db0c470ef0f91634691c9556acb`, `61c2721d585644b3eca2c261e027fa6e5552d5d0`, `039922d2393932f9238a41d75188e920e59a066c`, `afeb01fedf709bc866da2d71860f15c206dad288`, `c6d85a7d37098df86848c75488ae51a1d1a41789` on `main`.
