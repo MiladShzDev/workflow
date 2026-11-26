@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -22,6 +23,22 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertNotIn("llama.cpp-cli", {adapter.runtime_id for adapter in adapters})
         self.assertTrue(all(adapter.source_repository for adapter in adapters))
+
+    def test_desktop_catalog_maps_exactly_to_backend_adapter_ids(self):
+        catalog_path = (
+            Path(__file__).resolve().parents[2]
+            / "desktop/assets/inference_engines/runtime_engine_catalog.json"
+        )
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        mapped_ids = {
+            runtime_id
+            for source in catalog["sources"]
+            if source["repository"] != "ggml-org/llama.cpp"
+            for runtime_id in source["managed_runtime_ids"]
+        }
+        adapter_ids = {adapter.runtime_id for adapter in BUNDLED_RUNTIME_ADAPTERS}
+        self.assertEqual(mapped_ids, adapter_ids)
+        self.assertEqual(len(catalog["sources"]), 30)
 
     def test_registry_contains_30_descriptors_and_keeps_llama_ready_only(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
