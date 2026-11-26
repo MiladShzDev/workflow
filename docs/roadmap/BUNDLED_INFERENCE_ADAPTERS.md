@@ -1,3 +1,9 @@
+## 2026-11-26 — Managed Whisper catalog acquisition handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The exact official `ggerganov/whisper.cpp` model detail is now classified as `whisper_cpp` only with pinned ASR task metadata. Root-level `ggml-*.bin` artifacts expose verified size/digest metadata; Desktop requires explicit selection of one file and submits it through the existing managed package task. Completed packages refresh the dedicated verified Whisper inventory. Local Backend/Dart validation and real transcription smoke remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — whisper.cpp Desktop ASR interaction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing Backend ASR route and Desktop service methods are now connected to a screen-level workflow. The Native Inference screen refreshes the verified Whisper model inventory, allows explicit model and local audio selection, gates dispatch on the exact active `whisper.cpp` Runtime, and renders transcript/error feedback. The panel only uses already-managed verified models; the Desktop-specific Whisper model-acquisition selection/handoff remains pending. No alternate downloader, model store, Runtime installer or activation path was introduced.
