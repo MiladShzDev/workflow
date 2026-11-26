@@ -47,6 +47,7 @@ class OllamaManagedRuntimeProcess:
         self._process: asyncio.subprocess.Process | None = None
         self._executable: Path | None = None
         self._base_url: str | None = None
+        self._version: str | None = None
         self._lock = asyncio.Lock()
 
     @staticmethod
@@ -96,8 +97,19 @@ class OllamaManagedRuntimeProcess:
     def process_id(self) -> int | None:
         return self._process.pid if self._process is not None else None
 
-    async def ensure_started(self, executable: Path) -> str:
+    async def ensure_started(
+        self, executable: Path, *, expected_version: str | None = None
+    ) -> str:
         resolved = self._resolve_executable(executable)
+        if expected_version is not None and (
+            not isinstance(expected_version, str)
+            or not expected_version.strip()
+            or len(expected_version) > 64
+        ):
+            raise OllamaManagedRuntimeError("ollama_expected_version_invalid")
+        normalized_expected = (
+            expected_version.removeprefix("v") if expected_version is not None else None
+        )
         async with self._lock:
             if (
                 self._process is not None
@@ -105,6 +117,8 @@ class OllamaManagedRuntimeProcess:
                 and self._executable == resolved
                 and self._base_url is not None
             ):
+                if normalized_expected is not None and self._version != normalized_expected:
+                    raise OllamaManagedRuntimeError("ollama_runtime_version_mismatch")
                 return self._base_url
             if self._process is not None:
                 await self._stop_locked()
@@ -136,7 +150,9 @@ class OllamaManagedRuntimeProcess:
             self._executable = resolved
             self._base_url = base_url
             try:
-                await self._wait_until_ready(process, base_url)
+                self._version = await self._wait_until_ready(
+                    process, base_url, expected_version=normalized_expected
+                )
             except BaseException:
                 await self._stop_locked()
                 raise
@@ -146,7 +162,9 @@ class OllamaManagedRuntimeProcess:
         self,
         process: asyncio.subprocess.Process,
         base_url: str,
-    ) -> None:
+        *,
+        expected_version: str | None = None,
+    ) -> str:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + self.startup_timeout_seconds
         async with httpx.AsyncClient(
@@ -160,7 +178,16 @@ class OllamaManagedRuntimeProcess:
                     if response.status_code == 200:
                         payload = response.json()
                         if isinstance(payload, dict) and isinstance(payload.get("version"), str):
-                            return
+                            version = payload["version"]
+                            if expected_version is not None and version != expected_version:
+                                raise OllamaManagedRuntimeError(
+                                    "ollama_runtime_version_mismatch"
+                                )
+                            if not version.strip() or len(version) > 64:
+                                raise OllamaManagedRuntimeError(
+                                    "ollama_runtime_version_invalid"
+                                )
+                            return version
                 except (httpx.HTTPError, ValueError):
                     pass
                 await asyncio.sleep(0.1)
@@ -175,6 +202,7 @@ class OllamaManagedRuntimeProcess:
         self._process = None
         self._executable = None
         self._base_url = None
+        self._version = None
         if process is None:
             return
 
@@ -265,6 +293,7 @@ class OllamaManagedRuntimeInferenceAdapter:
         model_id: str,
         prompt: str,
         options: dict[str, Any] | None = None,
+        expected_version: str | None = None,
     ) -> dict[str, Any]:
         try:
             model_id = validate_ollama_model_name(model_id)
@@ -288,7 +317,9 @@ class OllamaManagedRuntimeInferenceAdapter:
         generation_options["num_predict"] = max_tokens
         generation_options["num_ctx"] = context_size
 
-        base_url = await self.process.ensure_started(executable)
+        base_url = await self.process.ensure_started(
+            executable, expected_version=expected_version
+        )
         from agent.inference.ollama_discovery import (
             OllamaDiscoveryError,
             OllamaDiscoveryService,
