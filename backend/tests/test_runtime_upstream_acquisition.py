@@ -77,13 +77,67 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
                 "ggml-org/llama.cpp", os_name="darwin", architecture="arm64"
             )
 
+    async def test_ollama_resolves_only_windows_x64_standalone_archive_and_downloads(self):
+        payload = b"ollama standalone windows runtime archive"
+        digest = hashlib.sha256(payload).hexdigest()
+        tag = "v0.40.18"
+        base_url = "https://github.com/ollama/ollama/releases/download/" + tag + "/"
+        asset_name = "ollama-windows-amd64.zip"
+        asset_url = base_url + asset_name
+        release = {
+            "tag_name": tag,
+            "html_url": "https://github.com/ollama/ollama/releases/tag/" + tag,
+            "draft": False,
+            "prerelease": False,
+            "assets": [
+                {"name": "install.ps1", "browser_download_url": base_url + "install.ps1", "size": 20},
+                {"name": "OllamaSetup.exe", "browser_download_url": base_url + "OllamaSetup.exe", "size": 20},
+                {"name": "ollama-windows-amd64-mlx.zip", "browser_download_url": base_url + "ollama-windows-amd64-mlx.zip", "size": 20},
+                {"name": "ollama-windows-amd64-rocm.zip", "browser_download_url": base_url + "ollama-windows-amd64-rocm.zip", "size": 20},
+                {"name": "ollama-windows-arm64.zip", "browser_download_url": base_url + "ollama-windows-arm64.zip", "size": 20},
+                {"name": asset_name, "browser_download_url": asset_url, "size": len(payload), "digest": "sha256:" + digest},
+            ],
+        }
+
+        def handler(request: httpx.Request):
+            if request.url.host == "api.github.com":
+                return httpx.Response(200, json=release)
+            if request.url.host == "github.com" and request.url.path.endswith(asset_name):
+                return httpx.Response(200, content=payload, headers={"Content-Length": str(len(payload))})
+            raise AssertionError(f"Unexpected request: {request.url}")
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler), follow_redirects=False)
+        self.addAsyncCleanup(client.aclose)
+        acquirer = OfficialGitHubRuntimeAcquirer(client=client)
+        asset = await acquirer.resolve_latest(
+            "ollama/ollama", os_name="windows", architecture="x86_64"
+        )
+        self.assertEqual(asset.name, asset_name)
+        self.assertEqual(asset.publisher_sha256, digest)
+
+        with tempfile.TemporaryDirectory() as temp:
+            result = await acquirer.download(asset, destination_root=temp, consent=True)
+            downloaded = Path(result["path"]).read_bytes()
+        self.assertEqual(downloaded, payload)
+        self.assertEqual(result["publisher_digest_status"], "verified")
+
+    async def test_ollama_rejects_unimplemented_host_targets(self):
+        acquirer = OfficialGitHubRuntimeAcquirer()
+        targets = (("darwin", "arm64"), ("darwin", "x86_64"), ("windows", "arm64"))
+        for os_name, architecture in targets:
+            with self.subTest(os_name=os_name, architecture=architecture):
+                with self.assertRaisesRegex(RuntimeUpstreamAcquisitionError, "target_unsupported"):
+                    await acquirer.resolve_latest(
+                        "ollama/ollama", os_name=os_name, architecture=architecture
+                    )
+
     async def test_rejects_official_repository_without_registered_release_adapter(self):
         with self.assertRaisesRegex(
             RuntimeUpstreamAcquisitionError,
             "source_adapter_not_registered",
         ):
             await OfficialGitHubRuntimeAcquirer().resolve_latest(
-                "ollama/ollama", os_name="darwin", architecture="arm64"
+                "openvinotoolkit/openvino", os_name="windows", architecture="x86_64"
             )
 
     async def test_download_requires_explicit_consent(self):
