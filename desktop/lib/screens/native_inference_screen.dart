@@ -4825,10 +4825,11 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
         });
       }
     }
-    final downloadableCount =
-        rawFiles.where((value) => value is Map && value['downloadable'] == true).length;
+    final downloadableCount = selectedRawFiles
+        .where((value) => value is Map && value['downloadable'] == true)
+        .length;
     if (files.isEmpty ||
-        files.length != rawFiles.length ||
+        files.length != selectedRawFiles.length ||
         files.length != downloadableCount) {
       setState(() => _catalogError =
           'All downloadable model files must include a verified source digest and known size.');
