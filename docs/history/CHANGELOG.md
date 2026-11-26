@@ -1,3 +1,12 @@
+## 2026-11-25 — Runtime Discovery expanded to 30 official upstream engines (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Expanded the existing app-owned `runtime_discovery_catalog.json` from 9 to 30 curated upstream Runtime project identities. Coverage now spans LLM execution, general model frameworks, ONNX, diffusion/image/video, speech, edge/mobile, serving and distributed inference. The existing model-scoped discovery API now defaults to and permits 30 results; the Desktop client requests 30; Backend and Desktop regressions assert the 30-entry catalog/grid. No new discovery architecture or parallel installer was introduced.
+
+**Important lifecycle boundary:** all 30 records are official-project identity allowlist entries, not proof of release-artifact authenticity, host compatibility, installability or inference readiness. Only the pre-existing `ggml-org/llama.cpp` direct-acquisition adapter remains registered. The other 29 entries are displayed as discovery-only until their source-specific distribution adapters are connected to the existing managed consent/installer/Registry/lifecycle path. No Runtime installation behavior changed.
+
+Source commits: catalog `674b10fa4c03ed93586d451e539241c7be8ca2d5`; Backend limit/service `20f5af4d61a70fbde132b3b3383feaccd7c12676`, `9aac3f8aca4fe30b5668eff99169a7f7b1837c92`; Desktop request `0e83085f1e5ac41020c18f9fff9aeefd1f561f03`; Backend regression `3f9a31ee058eb708cb372e6510fbd27b514bc03a`, follow-up `414c366e8d3fd95aa52c1b9f165bafa073acac4f`; Desktop grid regression `dd55a40c050541e38dacfa9cbf1093179d153346`; Desktop service regression `aaf493833600726ccd8577ef0205b8e789d446f4`; contract `c0afea7054e385a079dee309b14c46f723625f1e`; ADR `29b84fc1f792fe5ccad8c3b0ce744b57d283c40f`.
+
+**Validation: PENDING on developer macOS.** Run the focused Backend Ruff/pytest/compileall commands, Desktop formatter/widget/service tests/analyzer and root `git diff --check` recorded in `docs/history/VALIDATION_LOG.md`. No local PASS is claimed.
 ## 2026-11-25 — Show official Runtime Discovery engines in a card grid
 
 - Updated the existing Discovery Runtime section to render all source-verified official upstream Runtime records in a responsive card grid modeled on the Bundled inference engines cards.
