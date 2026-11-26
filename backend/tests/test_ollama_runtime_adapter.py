@@ -92,7 +92,10 @@ class OllamaManagedRuntimeProcessTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_rejects_symlink_executable(self):
         link = Path(self.temp.name) / "ollama-link"
-        link.symlink_to(self.executable)
+        try:
+            link.symlink_to(self.executable)
+        except OSError:
+            self.skipTest("symlink creation is unavailable on this host")
         manager = OllamaManagedRuntimeProcess()
         with self.assertRaisesRegex(OllamaManagedRuntimeError, "ollama_executable_identity_invalid"):
             await manager.ensure_started(link)
