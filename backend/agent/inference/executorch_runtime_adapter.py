@@ -250,7 +250,7 @@ class ExecuTorchManagedRuntimeInferenceAdapter:
                 if total > self._MAX_RESULT_BYTES:
                     await self._terminate(process)
                     raise ExecuTorchRuntimeError(
-                        "executorch_output_limit_exceeded"
+                        "executorch_response_too_large"
                     )
                 chunks.append(chunk)
             remaining = deadline - asyncio.get_running_loop().time()
@@ -264,7 +264,7 @@ class ExecuTorchManagedRuntimeInferenceAdapter:
             if process is not None:
                 await self._terminate(process)
             raise ExecuTorchRuntimeError(
-                "executorch_deadline_exceeded"
+                "executorch_timeout"
             ) from exc
         except asyncio.CancelledError:
             if process is not None:
