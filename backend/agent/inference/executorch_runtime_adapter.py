@@ -38,7 +38,7 @@ class ExecuTorchManagedRuntimeInferenceAdapter:
     )
     execution_ready = True
 
-    _MAX_PROMPT_CHARS = 100_000
+    _MAX_PROMPT_BYTES = 100_000
     _MAX_RESULT_BYTES = 1_000_000
     _MAX_MODEL_BYTES = 100 * 1024 * 1024 * 1024
     _MAX_TOKENIZER_BYTES = 64 * 1024 * 1024
@@ -337,11 +337,15 @@ class ExecuTorchManagedRuntimeInferenceAdapter:
                 raise ExecuTorchRuntimeError("executorch_host_unsupported")
             interpreter = self._interpreter(executable)
             model, tokenizer = self._model_directory(model_path)
-            if (
-                not isinstance(prompt, str)
-                or not prompt.strip()
-                or len(prompt) > self._MAX_PROMPT_CHARS
-            ):
+            if not isinstance(prompt, str) or not prompt.strip():
+                raise ExecuTorchRuntimeError("executorch_prompt_invalid")
+            try:
+                prompt_size = len(prompt.encode("utf-8"))
+            except UnicodeEncodeError as exc:
+                raise ExecuTorchRuntimeError(
+                    "executorch_prompt_invalid"
+                ) from exc
+            if prompt_size > self._MAX_PROMPT_BYTES:
                 raise ExecuTorchRuntimeError("executorch_prompt_invalid")
             if (
                 not isinstance(options, dict)
