@@ -1,3 +1,17 @@
+## ADR-123 — Two-Phase Runtime Adapter and Provisioning Boundary (2026-11-27)
+
+**Decision:** Separate Phase I inference-adapter implementation from Phase II Runtime acquisition and installation. Phase I owns the shared adapter contract, the 30 catalog identities' source-specific inference drivers, exact host/task/format support, health/readiness, bounded execution, cancellation and fail-closed behavior. It must not download, extract, install, provision, activate or roll back Runtime artifacts. Phase II owns exact official source resolution, consent, provenance and artifact verification, dependency closure, managed installation, Registry publication, activation, health/capability probes, rollback and recovery.
+
+**Context:** The previous roadmap combined adapter work with installation work, obscuring the boundary between an inference driver and Runtime provisioning. The catalog contains heterogeneous projects and does not imply 30 standalone installable engines.
+
+**Rationale:** Independent boundaries prevent adapter registration from causing filesystem/network mutation, preserve fail-closed support claims, and allow adapters to be implemented/tested before a supported distribution exists.
+
+**Consequences:** Existing acquisition/provenance/installer code is preserved and classified as Phase II. The existing managed adapter registry and UMRP lifecycle remain authoritative; no parallel registry or installer is introduced. UI/cards/catalog remain unchanged. Adapter support, installability, installed state, activation, health and model readiness remain independent.
+
+**Status:** Accepted. See `docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md`, `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`.
+
+---
+
 ## ADR-122 — Typed provenance boundary for direct upstream Runtime downloads (2026-11-26; SOURCE COMMITTED; UNIT TESTS PASS; RUFF RECHECK PENDING)
 
 **Context:** ADR-120 introduced direct acquisition for exact allowlisted upstream release assets. The download result included repository, release tag, asset, target and digest fields as an untyped dictionary. The existing managed Registry and consent/installer path remain bound to signed Manifest v2 identity; a local SHA-256 or GitHub release digest is not a MYAGENT signature.
