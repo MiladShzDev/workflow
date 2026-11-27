@@ -60,7 +60,7 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
     BundledRuntimeInferenceAdapter("whisper.cpp", "ggml-org/whisper.cpp", ("whisper",), ("automatic_speech_recognition",)),
     BundledRuntimeInferenceAdapter("vllm", "vllm-project/vllm", (), ("text_generation",)),
     BundledRuntimeInferenceAdapter("openvino", "openvinotoolkit/openvino", ("onnx", "openvino"), ()),
-    BundledRuntimeInferenceAdapter("tensorrt-llm", "NVIDIA/TensorRT-LLM", ("tensorrt",), ("text_generation",)),
+    BundledRuntimeInferenceAdapter("tensorrt-llm", "NVIDIA/TensorRT-LLM", ("safetensors",), ("text_generation",)),
     BundledRuntimeInferenceAdapter("sglang", "sgl-project/sglang", (), ("text_generation",)),
     BundledRuntimeInferenceAdapter("transformers", "huggingface/transformers", ("safetensors", "pytorch"), ("text_generation", "text_classification", "image_classification", "image_to_text", "automatic_speech_recognition")),
     BundledRuntimeInferenceAdapter("onnxruntime", "microsoft/onnxruntime", ("onnx",), ("text_generation", "image_classification", "object_detection", "embeddings", "automatic_speech_recognition")),
@@ -112,6 +112,9 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.sglang_runtime_adapter import (
         SglangManagedRuntimeInferenceAdapter,
     )
+    from agent.inference.tensorrt_llm_runtime_adapter import (
+        TensorRtLlmManagedRuntimeInferenceAdapter,
+    )
     from agent.inference.transformers_runtime_adapter import (
         TransformersManagedRuntimeInferenceAdapter,
     )
@@ -138,7 +141,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         if adapter.runtime_id not in {
             "whisper.cpp", "faster-whisper", "mlx-lm", "openvino",
             "onnxruntime-genai", "piper", "mlc-llm", "transformers", "vllm",
-            "sglang"
+            "sglang", "tensorrt-llm"
         }
     )
     return (
@@ -153,5 +156,6 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         TransformersManagedRuntimeInferenceAdapter(),
         VllmManagedRuntimeInferenceAdapter(),
         SglangManagedRuntimeInferenceAdapter(),
+        TensorRtLlmManagedRuntimeInferenceAdapter(),
         *remaining,
     )
