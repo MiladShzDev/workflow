@@ -8,7 +8,11 @@
 - `backend/tests/test_ray_runtime_adapter.py`
 - `backend/tests/test_bundled_runtime_inference_adapters.py`
 
-**Implementation status:** source and registry composition are committed. BentoML and Ray each expose only the fixed app-owned `pytorch` + `embeddings` contract on Linux x86_64 CPU. SpeechBrain and ESPnet remain deferred. No local validation command has been executed by the assistant or reported by the developer for this batch; **no PASS is claimed**.
+**Implementation status:** source and registry composition are committed. BentoML and Ray each expose only the fixed app-owned `pytorch` + `embeddings` contract on Linux x86_64 CPU. SpeechBrain and ESPnet remain deferred.
+
+**Initial developer-local validation (macOS):** 54 tests ran; 52 passed and two model-preflight tests errored because the adapters rejected the canonical `/var` → `/private/var` system alias. Ruff reported two `TRY004` findings for non-object JSON values and one `I001` import-order finding. Targeted compileall and root `git diff --check` completed without diagnostics.
+
+**Remediation committed to `main`:** both adapters now allow only the canonical macOS `/var` alias and continue rejecting arbitrary symlinked parents; non-dictionary JSON values raise `TypeError`; the bundled registry import is normalized; explicit symlinked-parent regression tests were added for both adapters. The post-fix local rerun is pending; **no post-fix PASS is claimed**.
 
 **Required developer-local validation** (run from `backend/`):
 
