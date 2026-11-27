@@ -61,7 +61,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("embeddings", tensorflow_source["tasks"])
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_eighteen_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_nineteen_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -71,7 +71,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
         self.assertEqual(
-            sum(item.adapter_state == "implemented" for item in descriptors), 18
+            sum(item.adapter_state == "implemented" for item in descriptors), 19
         )
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
@@ -134,6 +134,19 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             ("darwin", "arm64", "macos-arm64", "cpu"),
         )
         self.assertEqual(by_id["openvino"].supported_host_targets[0].backend, "cpu")
+        self.assertEqual(by_id["pytorch"].adapter_state, "implemented")
+        self.assertEqual(by_id["pytorch"].execution_state, "ready")
+        self.assertEqual(by_id["pytorch"].supported_formats, ("pytorch",))
+        self.assertEqual(by_id["pytorch"].supported_tasks, ("embeddings",))
+        self.assertEqual(
+            (
+                by_id["pytorch"].supported_host_targets[0].os_name,
+                by_id["pytorch"].supported_host_targets[0].architecture,
+                by_id["pytorch"].supported_host_targets[0].abi,
+                by_id["pytorch"].supported_host_targets[0].backend,
+            ),
+            ("darwin", "arm64", "macos-arm64", "cpu"),
+        )
         self.assertEqual(by_id["piper"].adapter_state, "implemented")
         self.assertEqual(by_id["piper"].execution_state, "ready")
         self.assertEqual(by_id["piper"].supported_formats, ("onnx",))
@@ -186,7 +199,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 12)
+        self.assertEqual(len(deferred), 11)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
