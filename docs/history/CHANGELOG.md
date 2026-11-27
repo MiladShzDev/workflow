@@ -3,7 +3,8 @@
 - Tightened the managed interpreter contract: the Python executable must be located directly in a `bin` directory and the corresponding venv must contain a non-symlink `pyvenv.cfg`. This prevents a non-venv interpreter from passing because an unrelated ancestor happens to contain that file.
 - Added/retained regression coverage for non-venv interpreter rejection without creating files outside the test's temporary directory.
 - Corrected lazy-import ordering in the bundled adapter registry and combined nested unittest context managers to satisfy Ruff.
-- Developer-local pre-fix evidence: 20 focused tests, 18 passed, one failed (non-venv interpreter rejection), one opt-in real-model smoke skipped; Ruff reported I001 and SIM117. Post-fix unittest and Ruff reruns are pending; no PASS is claimed.
+- Corrected the regression to assert the isolation exception at `_interpreter()` and separately verify that `health_check()` converts it into an unhealthy health result rather than propagating it.
+- Developer-local pre-fix evidence: 20 focused tests, 18 passed, one failed because the test expected an exception from `health_check()`, one opt-in real-model smoke skipped; Ruff reported I001 and SIM117. Post-fix unittest and Ruff reruns are pending; no PASS is claimed.
 ## 2026-11-27 — ONNX Runtime GenAI model-root preflight hardening
 
 - Require `genai_config.json`, `model.onnx` and `tokenizer.json` as root-level model files; nested files no longer satisfy the adapter's model contract.
