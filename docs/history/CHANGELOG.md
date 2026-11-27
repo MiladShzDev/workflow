@@ -2659,3 +2659,10 @@ Added a narrow macOS arm64 CPU TensorFlow Lite adapter for local BERT-style text
 ## 2026-11-27 — PyTorch TorchScript embeddings adapter
 
 Added a source-specific PyTorch adapter for offline BERT-style embeddings from a local TorchScript bundle on macOS arm64 CPU. Backend and Desktop catalogs now declare the embeddings task; registry inventory is 19 implemented drivers and 11 deferred declarations. Local validation and real model-backed smoke remain pending.
+
+## 2026-11-27 — Diffusers CogVideoX video adapter source update
+
+- Added and registered a task-specific offline Diffusers CogVideoX text-to-video adapter for local model artifacts on Linux x86_64 CUDA.
+- Added bounded generation options, local-only model loading, process-group timeout/cancellation cleanup and MP4 signature/size validation.
+- Registry inventory is now 20 implemented drivers and 10 fail-closed declarations across the unchanged 30 catalog identities.
+- Video-specific Chat asset persistence/API and Desktop playback are not implemented by this change. Local validation and real model-backed CUDA smoke remain pending.
