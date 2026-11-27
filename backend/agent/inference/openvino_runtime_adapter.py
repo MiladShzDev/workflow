@@ -56,8 +56,11 @@ class OpenVinoManagedRuntimeInferenceAdapter:
         "if device not in ov.Core().available_devices: "
         "raise RuntimeError('openvino_device_unavailable')\n"
         "pipe=ov_genai.LLMPipeline(sys.argv[1],device)\n"
-        "text=pipe.generate(sys.argv[3],max_new_tokens=int(sys.argv[4]))\n"
-        "if not isinstance(text,str): raise TypeError('openvino_text_result_invalid')\n"
+        "result=pipe.generate(sys.argv[3],max_new_tokens=int(sys.argv[4]))\n"
+        "texts=getattr(result,'texts',None)\n"
+        "if texts is None or len(texts)!=1 or not isinstance(texts[0],str): "
+        "raise TypeError('openvino_text_result_invalid')\n"
+        "text=texts[0]\n"
         "print(json.dumps({'text':text,'device':device},ensure_ascii=False))\n"
     )
 
