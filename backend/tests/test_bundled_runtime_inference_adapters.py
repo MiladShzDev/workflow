@@ -84,7 +84,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("automatic_speech_recognition", nemo_source["tasks"])
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_twenty_seven_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_twenty_eight_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -106,7 +106,19 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             ("linux", "x86_64", "generic", "cuda"),
         )
         self.assertEqual(
-            sum(item.adapter_state == "implemented" for item in descriptors), 27
+            sum(item.adapter_state == "implemented" for item in descriptors), 28
+        )
+        self.assertEqual(by_id["bentoml"].adapter_state, "implemented")
+        self.assertEqual(by_id["bentoml"].supported_formats, ("pytorch",))
+        self.assertEqual(by_id["bentoml"].supported_tasks, ("embeddings",))
+        self.assertEqual(
+            (
+                by_id["bentoml"].supported_host_targets[0].os_name,
+                by_id["bentoml"].supported_host_targets[0].architecture,
+                by_id["bentoml"].supported_host_targets[0].abi,
+                by_id["bentoml"].supported_host_targets[0].backend,
+            ),
+            ("linux", "x86_64", "generic", "cpu"),
         )
         self.assertEqual(by_id["ray"].adapter_state, "implemented")
         self.assertEqual(by_id["ray"].supported_formats, ("pytorch",))
@@ -274,7 +286,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 3)
+        self.assertEqual(len(deferred), 2)
         self.assertEqual(
             {
                 item.runtime_id: item.deferred_reason
@@ -283,7 +295,6 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             {
                 "speechbrain": "speechbrain_hyperpyyaml_dynamic_import_execution_not_admitted",
                 "espnet": "espnet_model_config_and_python_class_execution_not_admitted",
-                "bentoml": "bentoml_user_service_import_and_server_execution_not_admitted",
             },
         )
         self.assertTrue(all(
@@ -1001,6 +1012,40 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             "source_specific_inference_driver_not_implemented",
         )
 
+
+    def test_bentoml_driver_is_registered_only_for_linux_x86_64_cpu_embeddings(self):
+        from agent.inference.bentoml_runtime_adapter import BentoMLManagedInferenceAdapter
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = BentoMLManagedInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve("bentoml", model_format="pytorch", task="embeddings"),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "bentoml",
+                model_format="pytorch",
+                task="embeddings",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "bentoml",
+                model_format="pytorch",
+                task="embeddings",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="cpu",
+            )
+        )
 
     def test_ray_driver_is_registered_only_for_linux_x86_64_cpu_embeddings(self):
         from agent.inference.ray_runtime_adapter import RayManagedInferenceAdapter
