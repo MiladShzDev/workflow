@@ -247,7 +247,12 @@ class PiperManagedRuntimeInferenceAdapter:
                     if not 44 <= output_path.stat().st_size <= self._MAX_AUDIO_BYTES:
                         raise PiperRuntimeError("piper_audio_output_invalid")
                     with wave.open(str(output_path), "rb") as wav_file:
-                        if wav_file.getnchannels() != 1 or wav_file.getsampwidth() != 2:
+                        if (
+                            wav_file.getnchannels() != 1
+                            or wav_file.getsampwidth() != 2
+                            or wav_file.getframerate() <= 0
+                            or wav_file.getnframes() <= 0
+                        ):
                             raise PiperRuntimeError("piper_audio_format_invalid")
                     audio = output_path.read_bytes()
                 except (OSError, EOFError, wave.Error) as exc:
