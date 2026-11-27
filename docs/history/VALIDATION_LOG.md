@@ -1,3 +1,18 @@
+## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (FOCUSED LOCAL VALIDATION PASS; PRODUCTION RELEASE BLOCKED)
+
+**Scope:** Desktop engine-card install gating, exact Runtime candidate review, model-scoped consent, durable install-operation progress/recovery/cancellation, and the existing Backend consent/operation APIs.
+
+**Developer-reported macOS validation:**
+- From `desktop/`, `flutter test test/bundled_inference_engines_section_test.dart test/native_inference_service_test.dart` — **PASS**, 126 tests; output: `All tests passed!`.
+- From `desktop/`, `flutter analyze lib/screens/bundled_inference_engines_section.dart lib/screens/native_inference_screen.dart` — **PASS**, `No issues found!`.
+- Backend focused tests, reported earlier against the unchanged Backend implementation: `python -m unittest tests.test_runtime_consent_api tests.test_runtime_install_operations -v` — **PASS**, 33 tests (22 consent API + 11 install operation manager).
+
+The first Desktop validation attempt exposed one obsolete legacy acquisition test that omitted the required `reviewFingerprint`; that stale test was removed in `ae25ccc3ef70e30d387a1b6fc86493ea6a3b5313`. An analyzer warning for a redundant non-null assertion was corrected in `8ea604f3fc743936c34fd8b0376d2c90b3661451`. The successful Flutter test/analyzer run above was supplied after those fixes.
+
+**Result:** focused Desktop and Backend source validation is PASS. This does not establish a real signed production candidate, package download/install, Runtime activation, health, or model-backed inference. Production release-owned trust configuration, replay checkpoint, approved signed artifacts and endpoint remain unprovisioned; acquisition remains fail-closed. No production readiness is claimed.
+
+---
+
 ## 2026-11-27 — BentoML and Ray fixed local embeddings adapters (VALIDATION PENDING)
 
 **Scope:**
