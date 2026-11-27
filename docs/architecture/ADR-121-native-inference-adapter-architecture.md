@@ -34,7 +34,7 @@ Runtime acquisition, model download, installation, activation/recovery provision
 
 ## Clarification — catalog metadata remains non-authoritative (2026-11-26)
 
-The 28 deferred registry entries retain the catalog's current format/task values only as declared metadata. They do not expose these values as supported formats/tasks, supports() returns false, and generation resolution excludes them. This preserves the ADR boundary: only a concrete, trusted driver implementation with its own tests may assert model/task support or host compatibility.
+The 25 deferred registry entries retain the catalog's current format/task values only as declared metadata. They do not expose these values as supported formats/tasks, supports() returns false, and generation resolution excludes them. This preserves the ADR boundary: only a concrete, trusted driver implementation with its own tests may assert model/task support or host compatibility.
 
 ---
 
