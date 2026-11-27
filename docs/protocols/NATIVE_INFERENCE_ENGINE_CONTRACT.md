@@ -14,6 +14,12 @@ The main-branch registry contains 30 identities. Five have source-specific infer
 
 ---
 
+## ONNX Runtime GenAI driver contract (2026-11-27)
+
+`onnxruntime-genai` is implemented only for `onnx-genai` + `text_generation` on `darwin/arm64/macos-arm64/cpu`. The adapter requires an app-managed Python venv and a local model directory with `genai_config.json`, `model.onnx` and `tokenizer.json`. It invokes the upstream Python API in an isolated child process, uses an offline environment, limits prompt/model traversal/output/options/deadline, and owns process-group cleanup on timeout or cancellation. It returns generated tokens only (excluding the prompt).
+
+The declared format is deliberately `onnx-genai`, not generic `onnx`. No generic ONNX graph execution, vision/audio task, Windows/Linux host, CUDA/DirectML/Metal backend, package acquisition or model download is enabled. The upstream Python API is preview; source compatibility and real model-backed smoke remain validation gates.
+
 ## Registry adapter admission validation (2026-11-27)
 
 `ManagedRuntimeInferenceAdapterRegistry.register()` rejects malformed implementation metadata before registration:
