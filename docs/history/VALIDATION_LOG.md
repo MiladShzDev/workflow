@@ -1,3 +1,18 @@
+## 2026-11-27 — PaddlePaddle adapter local validation (UNIT/SYNTAX/DIFF PASS; RUFF FIX COMMITTED, RERUN PENDING)
+
+Developer-reported validation from `backend/` on macOS:
+
+- `python -m unittest tests.test_bundled_runtime_inference_adapters -v` — **PASS**: 34 tests ran in 0.098s; all 34 passed, zero failures or errors.
+- `ruff check agent/inference/paddlepaddle_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py` — **initially FAILED** with Ruff `SIM113` at the model-directory traversal counter (manual loop counter should use `enumerate()`).
+- `python -m compileall -q agent/inference/paddlepaddle_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py` — **PASS**: completed without diagnostics.
+- `git diff --check` — **PASS**: completed without whitespace diagnostics.
+
+The `SIM113` issue was corrected on `main` by replacing the manual counter with `enumerate(root.rglob("*"), start=1)`. Fix commit: `5a158a6ff11792b555ad49f213167fdacbe23057`. The developer must rerun targeted Ruff (and preferably the focused unittest, compileall and diff-check commands) against this commit before the PaddlePaddle source-validation gate is marked fully PASS. The test evidence above predates the lint-only fix; it is not a post-fix rerun.
+
+This is source/registry validation only. Real Linux x86_64 CPU model-backed classification, Paddle runtime availability, model/preprocessing compatibility, Desktop integration and operational acceptance remain unverified. No package or model acquisition is performed.
+
+---
+
 ## 2026-11-27 — PaddleNLP adapter source batch (LOCAL VALIDATION PENDING)
 
 Added and registered `PaddleNlpManagedInferenceAdapter` for local PaddleNLP embeddings on Linux x86_64 CPU. Regression coverage includes registry resolution/host rejection, local artifact preflight, unsupported generation-control rejection and catalog metadata. No local validation PASS is claimed yet; the assistant did not execute the developer's environment commands.
