@@ -1,3 +1,13 @@
+## 2026-11-27 — ADR-123 Phase II Runtime Installability Audit
+
+- Added `docs/roadmap/RUNTIME_INSTALLABILITY_AUDIT.md` as the canonical Batch 1 output for all 30 Runtime catalog identities.
+- Recorded official upstream repository, current Adapter host tuple, distribution family, known execution dependencies and unresolved installability evidence per Runtime.
+- Explicitly separated Adapter target from verified install target; the audit does not authorize acquisition, installation, activation or model execution.
+- Updated ADR-123 and the Runtime roadmap to activate Phase II at Batch 1. Existing Signed Manifest v2, consent, installer and activation boundaries remain canonical; no parallel installer was introduced.
+- Local validation, official release-by-release package verification and real installation smoke remain pending.
+
+---
+
 ## 2026-11-27 — Fixed BentoML and Ray local embeddings drivers (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 - Added and registered BentoML and Ray adapters for the narrow `pytorch` + `embeddings` contract on Linux x86_64 CPU.
