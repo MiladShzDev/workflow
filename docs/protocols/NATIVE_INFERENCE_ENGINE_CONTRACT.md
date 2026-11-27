@@ -10,7 +10,7 @@ Adapter implementation, installability, installation, activation, runtime health
 
 ## Current Phase-I source status (2026-11-27)
 
-The main-branch registry contains 30 identities. Five have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm` and `openvino`. The remaining 25 are fail-closed declarations with no supported format/task or host matrix. Deferred descriptors report `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented` and compatibility `execution_state=adapter_not_implemented`. They fail resolution and direct generation with `ADAPTER_NOT_IMPLEMENTED`; this state does not imply anything about installation.
+The main-branch registry contains 30 identities. Six have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm`, `openvino` and `onnxruntime-genai`. The remaining 24 are fail-closed declarations with no supported format/task or host matrix. Deferred descriptors report `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented` and compatibility `execution_state=adapter_not_implemented`. They fail resolution and direct generation with `ADAPTER_NOT_IMPLEMENTED`; this state does not imply anything about installation.
 
 ---
 
