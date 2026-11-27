@@ -128,10 +128,14 @@ class TransformersManagedRuntimeInferenceAdapter:
                 raise TransformersRuntimeError("transformers_model_path_invalid")
             config = model / "config.json"
             tokenizer = model / "tokenizer.json"
+            single = model / "model.safetensors"
+            index = model / "model.safetensors.index.json"
+            if any(path.is_symlink() for path in (config, tokenizer, single, index)):
+                raise TransformersRuntimeError(
+                    "transformers_model_symlink_rejected"
+                )
             if (
-                config.is_symlink()
-                or tokenizer.is_symlink()
-                or not config.is_file()
+                not config.is_file()
                 or not tokenizer.is_file()
                 or config.stat().st_size > cls._MAX_CONFIG_BYTES
                 or tokenizer.stat().st_size > cls._MAX_TOKENIZER_BYTES
@@ -147,9 +151,7 @@ class TransformersManagedRuntimeInferenceAdapter:
             ):
                 raise TransformersRuntimeError("transformers_model_artifacts_invalid")
 
-            single = model / "model.safetensors"
-            index = model / "model.safetensors.index.json"
-            if single.is_file() and not single.is_symlink():
+            if single.is_file():
                 weight_files = {single.name}
                 if index.exists():
                     raise TransformersRuntimeError(
