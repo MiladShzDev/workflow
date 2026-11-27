@@ -108,6 +108,9 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.ollama_runtime_adapter import (
         OllamaManagedRuntimeInferenceAdapter,
     )
+    from agent.inference.onnxruntime_runtime_adapter import (
+        OnnxRuntimeManagedInferenceAdapter,
+    )
     from agent.inference.onnxruntime_genai_runtime_adapter import (
         OnnxRuntimeGenAiManagedInferenceAdapter,
     )
@@ -149,7 +152,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         if adapter.runtime_id not in {
             "whisper.cpp", "faster-whisper", "mlx-lm", "openvino",
             "onnxruntime-genai", "piper", "mlc-llm", "transformers", "vllm",
-            "sglang", "tensorrt-llm", "deepspeed", "executorch"
+            "sglang", "tensorrt-llm", "deepspeed", "executorch", "onnxruntime"
         }
     )
     return (
@@ -167,5 +170,6 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         TensorRtLlmManagedRuntimeInferenceAdapter(),
         DeepSpeedManagedRuntimeInferenceAdapter(),
         ExecuTorchManagedRuntimeInferenceAdapter(),
+        OnnxRuntimeManagedInferenceAdapter(),
         *remaining,
     )
