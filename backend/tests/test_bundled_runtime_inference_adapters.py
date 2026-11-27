@@ -66,19 +66,29 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(by_id["openvino"].adapter_state, "implemented")
         self.assertEqual(by_id["openvino"].supported_formats, ("openvino",))
         self.assertEqual(by_id["openvino"].supported_tasks, ("text_generation",))
+        self.assertEqual(
+            by_id["onnxruntime-genai"].supported_formats, ("onnx-genai",)
+        )
+        self.assertEqual(
+            by_id["onnxruntime-genai"].supported_tasks, ("text_generation",)
+        )
+        self.assertEqual(
+            by_id["onnxruntime-genai"].supported_host_targets[0].backend, "cpu"
+        )
+        self.assertEqual(by_id["onnxruntime-genai"].adapter_state, "implemented")
         self.assertEqual(by_id["openvino"].supported_host_targets[0].backend, "cpu")
         self.assertEqual(
             sum(
                 descriptor.adapter_state == "deferred"
                 for descriptor in descriptors
             ),
-            25,
+            24,
         )
         deferred = [
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 25)
+        self.assertEqual(len(deferred), 24)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -165,6 +175,46 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 "mlx-lm", model_format="mlx", task="text_generation",
                 os_name="darwin", architecture="x86_64",
                 abi="macos-x86_64", backend="cpu",
+            )
+        )
+
+    def test_onnxruntime_genai_driver_is_registered_for_apple_silicon_cpu(self):
+        from agent.inference.onnxruntime_genai_runtime_adapter import (
+            OnnxRuntimeGenAiManagedInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = OnnxRuntimeGenAiManagedInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "onnxruntime-genai",
+                model_format="onnx-genai",
+                task="text_generation",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "onnxruntime-genai",
+                model_format="onnx-genai",
+                task="text_generation",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "onnxruntime-genai",
+                model_format="onnx-genai",
+                task="text_generation",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="metal",
             )
         )
 
