@@ -1,3 +1,9 @@
+## 2026-11-27 — Register OpenVINO in the composed runtime adapter set
+
+Developer-local feedback found that the OpenVINO adapter was imported but omitted from the composition return tuple, causing two bundled-registry count assertions to fail and Ruff to report an unused import. Registered the adapter in the returned tuple and corrected the deferred declaration count comment in source commit `eea25ad3d7544a7feac244af1ce2bff2528c8517`. The 8 dedicated OpenVINO adapter tests had passed in the reported run; registry tests and Ruff failed before this correction. Post-correction local validation is pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-27 — Add OpenVINO GenAI CPU text-generation driver
 
 Added a source-specific OpenVINO GenAI driver to the managed inference adapter composition for macOS arm64 CPU. It uses an app-managed Python venv, validates converted OpenVINO IR model artifacts, discovers installed devices through OpenVINO Core, and invokes LLMPipeline through a fixed offline subprocess with bounded inputs/output/deadline and cleanup, extracting text from the current DecodedResults.texts API. It accepts the existing managed inference route's default tuning payload and returns its completion/response contract. Added focused driver and registry tests. Only the OpenVINO model format and text-generation task are enabled; generic ONNX graphs and macOS GPU/NPU are not claimed. Local validation is pending; package/model provisioning, Desktop installation and real inference smoke are separate open gates. Evidence/commands: docs/history/VALIDATION_LOG.md.
