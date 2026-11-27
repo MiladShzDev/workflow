@@ -153,6 +153,9 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.tensorrt_runtime_adapter import (
         TensorRTManagedInferenceAdapter,
     )
+    from agent.inference.triton_runtime_adapter import (
+        TritonManagedInferenceAdapter,
+    )
     from agent.inference.transformers_runtime_adapter import (
         TransformersManagedRuntimeInferenceAdapter,
     )
@@ -181,7 +184,8 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
             "onnxruntime-genai", "piper", "mlc-llm", "transformers", "vllm",
             "sglang", "tensorrt-llm", "deepspeed", "executorch", "onnxruntime",
             "mediapipe", "tensorflow", "pytorch", "diffusers", "paddlenlp",
-            "paddlepaddle", "nemo-speech", "tensorrt", "comfyui"
+            "paddlepaddle", "nemo-speech", "tensorrt", "comfyui",
+            "triton-inference-server"
         }
     )
     return (
@@ -209,5 +213,6 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         NemoSpeechManagedInferenceAdapter(),
         TensorRTManagedInferenceAdapter(),
         ComfyUIManagedInferenceAdapter(),
+        TritonManagedInferenceAdapter(),
         *remaining,
     )
