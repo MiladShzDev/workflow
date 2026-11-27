@@ -58,7 +58,7 @@ Added a source-specific `onnxruntime-genai` text-generation adapter for the exac
 
 The official PyPI release page exposes macOS 12+ ARM64 wheels for CPython 3.11–3.14; the official GenAI Python API documents model loading, tokenization, generation parameters and `Model.generate()`. No Windows, Linux, CUDA, DirectML, Metal or generic ONNX support is claimed by this adapter. The Python API is documented as preview and may change. The driver does not acquire or install the package or model.
 
-Source commits: adapter `d7f39cfdaba9bc7e1591c9aa34fd3faee9b8f2e5`; output-slice correction `ec896b055bbc698e9e6d0fe58feafcff65a27f86`; registry composition `1af5852e0e74c98c522b97bd274310b993c3eacb`. Tests: `0984beebea8c4d5165502ddf5ca40a551751f10c` and `b731ec5e9f26e5ac5728053367ae188dca9c99e1`. Local unittest, Ruff, compileall and model-backed inference smoke remain pending.
+Source commits: adapter `d7f39cfdaba9bc7e1591c9aa34fd3faee9b8f2e5`; output-slice correction `ec896b055bbc698e9e6d0fe58feafcff65a27f86`; registry composition `1af5852e0e74c98c522b97bd274310b993c3eacb`; duplicate-declaration correction `588bc950ee59cb0003fd8b30da4627080bcb129d`. Tests: `0984beebea8c4d5165502ddf5ca40a551751f10c` and `b731ec5e9f26e5ac5728053367ae188dca9c99e1`. Local unittest, Ruff, compileall and model-backed inference smoke remain pending.
 
 ## Consequences
 
