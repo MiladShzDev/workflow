@@ -4,6 +4,8 @@
 - Capability, supported-format/task and declared-format/task metadata must be unique tuples of normalized identifiers.
 - Deferred declarations require a stable snake-case reason and cannot advertise executable formats, tasks or host targets; implemented adapters cannot carry a deferred reason.
 - Added regression tests for invalid implementation states and contradictory/malformed metadata.
+- Source commits: `833fc6aa7e84cbc1b8d150d4d1a09ea3c29996b2`, `ddd29b800872e1546b66b688eeb2e3b55f5f2ee5`, `1396479468e2bffa81b7926925eb26413e433667`.
+- Test commits: `728edfc900d69dbec0bc71b59ec3afe11080682a`, `d99f0320c5c7e33de9cdc73f6f0da2e04ce17ce7`, `08d68d4246a25139a29921d4eece272d3c4f9241`.
 - Local tests, Ruff and compileall have not been run in this environment; no PASS is claimed.
 
 ## 2026-11-27 — Phase I adapter-state separation (ADR-123)
