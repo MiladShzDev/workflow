@@ -1,3 +1,13 @@
+## 2026-11-27 — TensorRT static-engine CUDA image-classification adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Added and registered a narrow TensorRT adapter for a prebuilt local `model.plan` plus explicit preprocessing manifest. It supports only one static image input and one static output on Linux x86_64 CUDA. Dynamic shapes, multi-I/O graphs, custom plugin loading, engine building and generic text generation/object detection are unsupported. TensorRT plans are executable artifacts; only plans approved by the app's trusted model-artifact path may be passed to the adapter. The adapter does not independently verify provenance/signatures. Local validation, API/Desktop dispatch integration and real CUDA model smoke remain pending.
+
+The registry now has 24 implemented drivers and 6 fail-closed declarations across 30 catalog identities. Remaining deferred identities: ComfyUI, SpeechBrain, ESPnet, Triton Inference Server, BentoML and Ray.
+
+Official API basis: https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/python-api-docs.html.
+
+---
+
 ## 2026-11-27 — NeMo Speech local CPU ASR adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Added and registered `NemoSpeechManagedInferenceAdapter` for local NeMo `.nemo` ASR checkpoints on `linux/x86_64/generic/cpu`. The narrow contract accepts one local 16 kHz mono PCM WAV file and one local NeMo archive containing `model_config.yaml` and `model_weights.ckpt`; it uses the documented `ASRModel.restore_from(..., map_location='cpu')` and `model.transcribe(audio=[...], batch_size=1)` path. CUDA is disabled in the isolated child environment, and execution is offline, serialized, deadline/output bounded and process-group cancellation-safe. Archive members are inspected without extraction and unsafe paths, links, special files, excessive file counts and expanded size are rejected. Generic text generation, TTS, speaker recognition, GPU, other hosts, model downloads and dependency installation are not supported. Registry inventory: 23 implemented drivers and 7 deferred declarations across 30 catalog identities. Local unittest, Ruff, compileall and diff-check are pending; real model-backed Linux ASR and operational acceptance remain unverified.
