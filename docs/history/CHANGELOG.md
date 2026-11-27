@@ -2710,3 +2710,10 @@ Developer-reported macOS validation passed: 30/30 bundled-adapter unit/regressio
 ## 2026-11-27 — PaddlePaddle CPU image-classification adapter (source committed; validation pending)
 
 Added a narrow Paddle Inference driver for local combined `inference.pdmodel` / `inference.pdiparams` bundles on Linux x86_64 CPU. The driver uses an explicit preprocessing manifest and fixed image-classification contract; it does not imply generic Paddle execution, object detection, training or GPU support. Registry inventory is now 22 implemented and 8 deferred. Local validation and model-backed smoke remain pending.
+
+
+## 2026-11-27 — TensorRT focused local validation complete
+
+- Developer-reported macOS validation: 48 focused adapter/registry tests passed; targeted Ruff reported `All checks passed!`; targeted compileall and root `git diff --check` completed without diagnostics.
+- The initial test import-order finding was fixed on `main` in commit `9b5b7d388673491626866312abb9d1d50ef79baa`; the developer reran Ruff after pulling the fix and confirmed PASS.
+- Focused source validation is closed. Linux x86_64 CUDA model-backed classification, trusted model-plan approval, API/Desktop dispatch integration and operational acceptance remain unverified. See `docs/history/VALIDATION_LOG.md`.
