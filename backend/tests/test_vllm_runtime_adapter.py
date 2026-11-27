@@ -72,6 +72,12 @@ class VllmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             RuntimeInferenceFailureCode.DEADLINE_EXCEEDED,
         )
 
+    def test_preserves_explicit_empty_cuda_visibility_mask(self):
+        with patch.dict("os.environ", {"CUDA_VISIBLE_DEVICES": ""}, clear=True):
+            environment = self.adapter._environment(self.executable)
+        self.assertIn("CUDA_VISIBLE_DEVICES", environment)
+        self.assertEqual(environment["CUDA_VISIBLE_DEVICES"], "")
+
     def test_requires_managed_venv_interpreter(self):
         system_python = self.root / "python3"
         system_python.write_text("not a venv", encoding="utf-8")
