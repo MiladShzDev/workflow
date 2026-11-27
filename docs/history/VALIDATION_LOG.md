@@ -1,3 +1,25 @@
+## 2026-11-27 — Triton ONNX embeddings adapter (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+**Scope:** `backend/agent/inference/triton_runtime_adapter.py`, `backend/tests/test_triton_runtime_adapter.py`, registry composition and bundled registry regression tests.
+
+**Developer-local validation:** Not yet supplied. No PASS is claimed.
+
+Run from `backend/`:
+
+```bash
+python -m unittest tests.test_triton_runtime_adapter tests.test_bundled_runtime_inference_adapters -v
+ruff check agent/inference/triton_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_triton_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+python -m compileall -q agent/inference/triton_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_triton_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+```
+
+Run from repository root:
+
+```bash
+git diff --check
+```
+
+**Expected evidence, not a result:** focused unit/registry tests, targeted Ruff, targeted compileall and root diff-check must all pass on the same pulled `main` revision. Then perform a Linux x86_64 CPU smoke with the already-managed Triton server and an app-approved local ONNX BERT-style graph; verify the model is served only on loopback and the embedding output is finite and dimensionally correct. API/Desktop dispatch and operational acceptance remain separate gates. GitHub Actions is not a substitute for developer-local evidence.
+
 ## 2026-11-27 — TensorRT local validation report (user-run)
 
 User ran the focused commands on macOS Apple Silicon. Results:
