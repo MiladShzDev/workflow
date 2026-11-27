@@ -1,3 +1,7 @@
+Transformers adapter follow-up: the import/readiness probe also verifies the Accelerate dependency required by low_cpu_mem_usage=True; the health regression fixture was updated. Source commit 5943c19f64da99e70f6f44e5a91be8ea218b8877; test commit 5b677a3b35d486b4d1e7eb04119d339365cfbc40. Local validation remains pending.
+
+---
+
 ## 2026-11-27 — Transformers CPU adapter source batch (LOCAL VALIDATION PENDING)
 
 Scope: Added and registered a source-specific Transformers causal-language-model adapter. The implementation is restricted to safetensors text generation on Linux x86_64 CPU, requires an app-managed Python venv and an already-provisioned local model directory with config.json, tokenizer.json and either a single model.safetensors or a valid root-level sharded safetensors index. It runs fully offline, disables remote model code, rejects pickle weight formats and symlinked artifacts, and applies bounded options/output/deadline with process-group cleanup. No package, Runtime or model provisioning is included.
