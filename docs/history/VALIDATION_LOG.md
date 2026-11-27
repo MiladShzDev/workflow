@@ -1,8 +1,22 @@
-## 2026-11-27 — DeepSpeed follow-up after developer unittest run (CORRECTION COMMITTED; REVALIDATION PENDING)
+## 2026-11-27 — DeepSpeed focused local validation PASS
+
+Developer-reported local validation from `backend/` on macOS with Python 3.14.6 after pulling main through `7ee64db4129b6412efa4ae39938110e0450c506d`:
+
+- `python -m unittest tests.test_deepspeed_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — PASS: 37 tests ran in 0.127s; all 37 passed, zero failures or errors.
+- Targeted Ruff check across the DeepSpeed adapter, Transformers base adapter, bundled adapter registry and both focused test modules — PASS: `All checks passed!`.
+- Targeted `python -m compileall -q` across the same five Python files — PASS: completed without diagnostics.
+
+This closes focused DeepSpeed adapter/registry unit-regression, lint and syntax validation for the developer's pulled checkout. It does not establish actual Linux x86_64 CUDA model-backed inference, GPU operational behavior, model readiness, dependency provisioning, Desktop integration or operational acceptance. The developer supplied the evidence; the assistant did not execute these commands.
+
+The prior failing run (28 passed, 7 errors, 2 failures) is retained below as historical evidence and was corrected by commits `53e99a8a9518b499ac127e94754e21ca70727bb4`, `f60354ce1beefd8a70fb31bc14dfc3a059e5dece` and `b7e4a12a6d17a05698e6e2fd01e3745c4fa77f34`.
+
+---
+
+## 2026-11-27 — DeepSpeed first post-correction run (FAILURE; SUPERSEDED BY PASS ABOVE)
 
 Developer-local macOS/Python 3.14.6 feedback after the syntax correction: the focused command ran 37 tests with 28 passing, 7 errors and 2 failures. The errors showed that the DeepSpeed tests patched `asyncio.create_subprocess_exec` through the DeepSpeed module even though subprocess execution is implemented in the inherited Transformers adapter; all seven patch targets now point to the defining module. The missing-executable health result was masked by host rejection on macOS; DeepSpeed health checks now report `RUNTIME_EXECUTABLE_UNAVAILABLE` before evaluating host support when no executable is supplied. The registry regression expected 17 deferred entries despite asserting 14 implemented drivers in a 30-descriptor registry; corrected the deferred count to 16.
 
-Correction commits: test patch targets `53e99a8a9518b499ac127e94754e21ca70727bb4`; health-check precedence `f60354ce1beefd8a70fb31bc14dfc3a059e5dece`; registry count `b7e4a12a6d17a05698e6e2fd01e3745c4fa77f34`. The supplied unittest run is a failing pre-correction result, not a PASS. Developer-local unittest, Ruff and compileall reruns remain pending. No validation PASS is claimed.
+Correction commits: test patch targets `53e99a8a9518b499ac127e94754e21ca70727bb4`; health-check precedence `f60354ce1beefd8a70fb31bc14dfc3a059e5dece`; registry count `b7e4a12a6d17a05698e6e2fd01e3745c4fa77f34`. The supplied run was the first post-syntax-fix run before the follow-up corrections; it is historical and superseded by the successful validation recorded above.
 
 Rerun from `backend/`:
 - `python -m unittest tests.test_deepspeed_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
