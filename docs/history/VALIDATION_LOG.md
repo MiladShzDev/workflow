@@ -1,17 +1,19 @@
-## 2026-11-27 — TensorFlow Lite focused validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-27 — TensorFlow Lite focused local validation PASS
 
 Added and registered `TensorFlowLiteManagedInferenceAdapter` for BERT-style TFLite text embeddings on the exact `darwin/arm64/macos-arm64/cpu` target. It requires an existing app-managed Python environment with TensorFlow and Tokenizers, plus local `model.tflite`, `config.json` and `tokenizer.json`. Preflight validates the TFLite FlatBuffer `TFL3` identifier, artifact sizes, symlink absence and bounded configuration. Execution is offline and isolated in an owned subprocess, uses the TensorFlow Lite Interpreter with CPU execution, bounded threads/deadline/output and one in-flight request. It accepts only static rank-2 int32/int64 token inputs (`input_ids`/`input_word_ids`, optional `attention_mask` and `token_type_ids`/`segment_ids`) and finite float rank-2 or rank-3 outputs; rank-3 output is attention-mask mean pooled. Dynamic input shapes and unsupported graph contracts fail closed. Health checks verify TensorFlow/Tokenizers imports and CPU device availability, not model readiness. No model/package acquisition or provisioning is included.
 
-The TensorFlow identity's task metadata now includes `embeddings` in both Backend and Desktop catalogs. Catalog identity count remains 30; inventory is 18 implemented drivers and 12 fail-closed declarations. TensorFlow 2.21.0 macOS arm64 wheels are published for CPython 3.10–3.13; model-backed execution therefore requires a compatible managed Python environment. Official references: https://www.tensorflow.org/api_docs/python/tf/lite/Interpreter and https://pypi.org/project/tensorflow/2.21.0/.
+The TensorFlow identity's task metadata includes `embeddings` in both Backend and Desktop catalogs. Catalog identity count remains 30; inventory is 18 implemented drivers and 12 fail-closed declarations. TensorFlow 2.21.0 macOS arm64 wheels are published for CPython 3.10–3.13; model-backed execution therefore requires a compatible managed Python environment. Official references: https://www.tensorflow.org/api_docs/python/tf/lite/Interpreter and https://pypi.org/project/tensorflow/2.21.0/.
 
-Developer-local validation is **PENDING**. Run from `backend/` after pulling current `main`:
+Developer-reported local validation from `backend/` on macOS after pulling `main` through `8ef2a991c065113dd09e2054ea485d92b9542277`:
 
-- `python -m unittest tests.test_tensorflow_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
-- `ruff check agent/inference/tensorflow_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_tensorflow_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
-- `python -m compileall -q agent/inference/tensorflow_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_tensorflow_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
-- `git diff --check 74279feccc2203fb3caf9212e4693db11af2a8e4..HEAD` (from repository root)
+- `python -m unittest tests.test_tensorflow_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **PASS**: 34 tests ran in 0.110s; all 34 passed, zero failures or errors.
+- Targeted Ruff across the TensorFlow adapter, bundled registry and both focused test modules — **PASS**: `All checks passed!`.
+- Targeted `python -m compileall -q` across the same four Python files — **PASS**: completed without diagnostics.
+- `git diff --check 74279feccc2203fb3caf9212e4693db11af2a8e4..HEAD` — **PASS**: completed without whitespace diagnostics.
 
-Real model-backed TFLite embedding, tokenizer/model compatibility, embedding quality, package provisioning, Desktop integration and operational acceptance remain unverified. Do not infer PASS from source commits or CI.
+This closes focused TensorFlow Lite adapter/registry unit-regression, lint, syntax and whitespace checks for the developer's tested checkout. The evidence was supplied by the developer; the assistant did not execute these commands.
+
+Real model-backed TFLite embedding, tokenizer/model compatibility, embedding quality, package provisioning, Desktop integration and operational acceptance remain unverified. Do not infer PASS for those gates from this focused validation.
 
 ---
 ## 2026-11-27 — MediaPipe TextEmbedder focused local validation PASS
