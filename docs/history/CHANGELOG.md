@@ -1,10 +1,12 @@
+- Transformers focused validation follow-up: 25/25 adapter/registry tests passed locally, Ruff reported All checks passed!, and compileall completed without diagnostics. Model-backed inference and operational acceptance remain unverified.
+
 - Follow-up: health probing now verifies Accelerate, which is required by the adapter's low-memory model-loading path; regression fixture updated. Local validation remains pending.
 
 ## 2026-11-27 — Transformers Phase-I CPU adapter
 
 - Added and registered a Transformers causal-LM driver restricted to local safetensors models, text generation and Linux x86_64 CPU.
 - Enforced app-managed venv, offline local-only loading, trust_remote_code=False, safetensors-only weights, bounded generation and process cleanup.
-- Added adapter and registry regressions; local unittest, Ruff and compileall are pending. No package/model provisioning was performed.
+- Added adapter and registry regressions; developer-local focused validation passed: 25/25 tests, targeted Ruff clean and targeted compileall clean. No package/model provisioning was performed.
 - Inventory: ten implemented drivers and 20 fail-closed declarations across the unchanged 30-engine catalog.
 
 ---
