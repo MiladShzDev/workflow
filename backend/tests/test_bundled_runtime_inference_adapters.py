@@ -72,7 +72,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("embeddings", paddlenlp_source["tasks"])
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_twenty_one_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_twenty_two_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -82,7 +82,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
         self.assertEqual(
-            sum(item.adapter_state == "implemented" for item in descriptors), 21
+            sum(item.adapter_state == "implemented" for item in descriptors), 22
         )
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
@@ -162,6 +162,21 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             ),
             ("linux", "x86_64", "generic", "cpu"),
         )
+        self.assertEqual(by_id["paddlepaddle"].adapter_state, "implemented")
+        self.assertEqual(by_id["paddlepaddle"].execution_state, "ready")
+        self.assertEqual(by_id["paddlepaddle"].supported_formats, ("paddle",))
+        self.assertEqual(
+            by_id["paddlepaddle"].supported_tasks, ("image_classification",)
+        )
+        self.assertEqual(
+            (
+                by_id["paddlepaddle"].supported_host_targets[0].os_name,
+                by_id["paddlepaddle"].supported_host_targets[0].architecture,
+                by_id["paddlepaddle"].supported_host_targets[0].abi,
+                by_id["paddlepaddle"].supported_host_targets[0].backend,
+            ),
+            ("linux", "x86_64", "generic", "cpu"),
+        )
         self.assertEqual(
             (
                 by_id["pytorch"].supported_host_targets[0].os_name,
@@ -223,7 +238,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 9)
+        self.assertEqual(len(deferred), 8)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -1130,6 +1145,148 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 prompt="embedding input",
                 options={"max_tokens": 32},
             )
+
+
+
+    def test_paddlepaddle_driver_is_registered_for_linux_x86_64_cpu_classification(self):
+        from agent.inference.paddlepaddle_runtime_adapter import (
+            PaddlePaddleManagedInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = PaddlePaddleManagedInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "paddlepaddle",
+                model_format="paddle",
+                task="image_classification",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "paddlepaddle",
+                model_format="paddle",
+                task="image_classification",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "paddlepaddle",
+                model_format="paddle",
+                task="image_classification",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="cpu",
+            )
+        )
+        self.assertIsNone(
+            registry.resolve(
+                "paddlepaddle",
+                model_format="paddle",
+                task="text_generation",
+            )
+        )
+
+    def test_paddlepaddle_requires_combined_model_and_preprocessing_manifest(self):
+        import tempfile
+
+        from agent.inference.paddlepaddle_runtime_adapter import (
+            PaddlePaddleManagedInferenceAdapter,
+            PaddlePaddleRuntimeError,
+        )
+
+        manifest = {
+            "input_name": "image",
+            "output_name": "softmax",
+            "input_width": 224,
+            "input_height": 224,
+            "mean": [0.485, 0.456, 0.406],
+            "std": [0.229, 0.224, 0.225],
+            "scale": 255.0,
+            "channel_order": "RGB",
+            "output_activation": "probabilities",
+            "labels": ["cat", "dog"],
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            model = Path(temporary)
+            (model / "inference.pdmodel").write_bytes(b"program")
+            (model / "inference.pdiparams").write_bytes(b"parameters")
+            (model / "myagent-paddle-inference.json").write_text(
+                json.dumps(manifest), encoding="utf-8"
+            )
+            resolved, parsed = PaddlePaddleManagedInferenceAdapter._model_directory(
+                model
+            )
+            self.assertEqual(resolved, model.resolve())
+            self.assertEqual(parsed["input_width"], 224)
+            (model / "inference.pdiparams").unlink()
+            with self.assertRaisesRegex(
+                PaddlePaddleRuntimeError,
+                "paddlepaddle_model_artifacts_invalid",
+            ):
+                PaddlePaddleManagedInferenceAdapter._model_directory(model)
+
+    def test_paddlepaddle_manifest_rejects_invalid_preprocessing_contracts(self):
+        import tempfile
+
+        from agent.inference.paddlepaddle_runtime_adapter import (
+            PaddlePaddleManagedInferenceAdapter,
+            PaddlePaddleRuntimeError,
+        )
+
+        manifest = {
+            "input_name": "image",
+            "output_name": "softmax",
+            "input_width": 224,
+            "input_height": 224,
+            "mean": [0.485, 0.456, 0.406],
+            "std": [0.229, 0.224, 0.225],
+            "scale": 255.0,
+            "channel_order": "RGB",
+            "output_activation": "probabilities",
+        }
+        invalid = (
+            {"input_width": 0},
+            {"std": [0.0, 0.2, 0.3]},
+            {"channel_order": "RGBA"},
+            {"output_activation": "sigmoid"},
+            {"scale": float("nan")},
+            {"unexpected": True},
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "manifest.json"
+            for override in invalid:
+                payload = {**manifest, **override}
+                path.write_text(json.dumps(payload), encoding="utf-8")
+                with self.subTest(override=override), self.assertRaises(
+                    PaddlePaddleRuntimeError
+                ):
+                    PaddlePaddleManagedInferenceAdapter._manifest(path)
+
+    async def test_paddlepaddle_generic_generate_fails_closed(self):
+        from agent.inference.paddlepaddle_runtime_adapter import (
+            PaddlePaddleManagedInferenceAdapter,
+            PaddlePaddleRuntimeError,
+        )
+
+        with self.assertRaisesRegex(
+            PaddlePaddleRuntimeError, "paddlepaddle_image_input_required"
+        ):
+            await PaddlePaddleManagedInferenceAdapter().generate(
+                executable=Path("/not-installed/python"),
+                model_path=Path("/not-installed/model"),
+                prompt="not an image",
+                options={},
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
