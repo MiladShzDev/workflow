@@ -14,6 +14,17 @@ The main-branch registry contains 30 identities. Five have source-specific infer
 
 ---
 
+## Registry adapter admission validation (2026-11-27)
+
+`ManagedRuntimeInferenceAdapterRegistry.register()` rejects malformed implementation metadata before registration:
+
+- `execution_ready` must be exactly `bool`; truthy integers and other substitutes are invalid.
+- Runtime capabilities, supported formats/tasks and catalog-declared formats/tasks must be tuples of unique normalized identifiers.
+- Deferred declarations require a stable lowercase snake-case `deferred_reason` and cannot expose supported formats, supported tasks or host targets.
+- Implemented adapters cannot simultaneously carry a deferred reason.
+
+This admission contract is a structural consistency check, not an installation, activation, health or model-readiness assertion. Deferred adapters continue to fail closed with `ADAPTER_NOT_IMPLEMENTED`.
+
 ## Whisper model acquisition selector — 2026-11-26
 
 The read-only Hugging Face model detail contract exposes `package_type=whisper_cpp` only for `ggerganov/whisper.cpp` with pinned `automatic_speech_recognition` metadata. The `whisper_cpp_files` collection contains only root-level `ggml-*.bin` artifacts and carries upstream size plus available SHA-256/Git SHA-1. Desktop presents an explicit single-file choice; the existing package-task API re-reviews the selected file against the same immutable revision and the downloader independently enforces the official repository, one-file limit and ASR metadata.
