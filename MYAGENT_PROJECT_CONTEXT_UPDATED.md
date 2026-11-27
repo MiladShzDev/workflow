@@ -4,7 +4,7 @@ Added and registered `PaddleNlpManagedInferenceAdapter` for local PaddleNLP `pad
 
 Official API basis: https://paddlenlp.readthedocs.io/en/stable/_modules/paddlenlp/transformers/auto/modeling.html and https://paddlenlp.readthedocs.io/en/stable/source/paddlenlp.transformers.auto.tokenizer.html.
 
-Source/registry/test commits: adapter `3c4a4edfb59ff28b801519a8553d51ac9ba7d9b0`, registry `118afad6006a909acb31a8a6c0187a31ce204cab`, registry/catalog regression `421a404e9ebe08de85b34a43c427d962b6582d5c` and `8a040df02b4bcd59de51565d2959997d6815ba91`; follow-up artifact contract and safety commits `b1e81cf53733baaf9cf74c747795c6a3df01abcc`, `4cb7b45dfbef4ce408e8dfc6fa14e8a4a9680fed`, `4bd0d6fe7f23798548fd924c2b3f9dd240d03904`. Latest adapter source commit: `4bd0d6fe7f23798548fd924c2b3f9dd240d03904`; latest validation/documentation sync commit: `49c11ec0f19972ef6731bfb61e52e5a377ee9135`.
+Source/registry/test commits: adapter `3c4a4edfb59ff28b801519a8553d51ac9ba7d9b0`, registry `118afad6006a909acb31a8a6c0187a31ce204cab`, registry/catalog regression `421a404e9ebe08de85b34a43c427d962b6582d5c` and `8a040df02b4bcd59de51565d2959997d6815ba91`; follow-up artifact contract and safety commits `b1e81cf53733baaf9cf74c747795c6a3df01abcc`, `4cb7b45dfbef4ce408e8dfc6fa14e8a4a9680fed`, `4bd0d6fe7f23798548fd924c2b3f9dd240d03904`, `770b9fba61f3ab9539442c2572625ceec6c9b1cb` and `ce3bd9e9a00fbe663040ba8b6d64c8e7f44db47d`. Latest adapter source commit: `ce3bd9e9a00fbe663040ba8b6d64c8e7f44db47d`; latest validation/documentation sync commit: `49c11ec0f19972ef6731bfb61e52e5a377ee9135`.
 
 ## 2026-11-27 — MediaPipe TextEmbedder TFLite CPU adapter (FOCUSED LOCAL VALIDATION PASS; MODEL SMOKE PENDING)
 
