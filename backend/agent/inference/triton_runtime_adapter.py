@@ -110,7 +110,7 @@ class TritonManagedInferenceAdapter:
         try:
             selected = model_path.resolve(strict=True)
             if selected.is_file():
-                if selected.name != "model.onnx":
+                if selected.suffix.lower() != ".onnx":
                     raise ValueError
                 root = selected.parent
                 graph = selected
