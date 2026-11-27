@@ -162,10 +162,19 @@ Image.fromarray(array, mode="RGB").save(output_path, format="PNG", optimize=Fals
         ):
             raise ComfyUIRuntimeError(RuntimeInferenceFailureCode.MODEL_UNAVAILABLE)
         try:
-            if any(parent.is_symlink() for parent in model_path.parents):
+            resolved = model_path.resolve(strict=True)
+            macos_var_alias = (
+                platform.system() == "Darwin"
+                and Path("/var").is_symlink()
+                and Path("/var").resolve(strict=True) == Path("/private/var")
+            )
+            if any(
+                parent.is_symlink()
+                and not (macos_var_alias and parent == Path("/var"))
+                for parent in model_path.parents
+            ):
                 raise ValueError
             info = model_path.lstat()
-            resolved = model_path.resolve(strict=True)
             if (
                 not stat.S_ISREG(info.st_mode)
                 or not resolved.is_file()
