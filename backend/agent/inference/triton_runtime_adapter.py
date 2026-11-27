@@ -230,6 +230,7 @@ class TritonManagedInferenceAdapter:
                 or len(dims) != 2
                 or any(type(dimension) is not int or dimension < -1 for dimension in dims)
                 or dims[0] not in (-1, 1)
+                or (dims[1] != -1 and not 1 <= dims[1] <= cls._MAX_SEQUENCE_LENGTH)
             ):
                 raise TritonRuntimeError("triton_model_contract_unsupported")
         output = by_output["last_hidden_state"]
