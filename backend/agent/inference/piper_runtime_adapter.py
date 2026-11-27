@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import os
+import platform
 import signal
 import subprocess
 import tempfile
@@ -190,7 +191,7 @@ class PiperManagedRuntimeInferenceAdapter:
             maximum_bytes=self._MAX_EXECUTABLE_BYTES, executable=True,
         )
         model, _ = self._model_files(model_path)
-        if not (os.uname().sysname.lower() == "linux" and os.uname().machine.lower() in {"x86_64", "amd64"}):
+        if not (platform.system().lower() == "linux" and platform.machine().lower() in {"x86_64", "amd64"}):
             raise PiperRuntimeError("piper_host_unsupported")
 
         async with self._semaphore:
