@@ -85,8 +85,8 @@ class TritonManagedInferenceAdapter:
             if (
                 not binary.is_file()
                 or not os.access(binary, os.X_OK)
+                or any(parent.is_symlink() for parent in backend.parents)
                 or not backend.is_file()
-                or backend.is_symlink()
                 or backend.stat().st_size <= 0
             ):
                 raise ValueError
@@ -210,15 +210,27 @@ class TritonManagedInferenceAdapter:
         outputs = config.get("output")
         if not isinstance(inputs, list) or not isinstance(outputs, list):
             raise TritonRuntimeError("triton_model_contract_unsupported")
-        by_input = {item.get("name"): item for item in inputs if isinstance(item, dict)}
-        by_output = {item.get("name"): item for item in outputs if isinstance(item, dict)}
+        if (
+            any(not isinstance(item, dict) for item in inputs + outputs)
+            or len(inputs) != 2
+            or len(outputs) != 1
+        ):
+            raise TritonRuntimeError("triton_model_contract_unsupported")
+        by_input = {item.get("name"): item for item in inputs}
+        by_output = {item.get("name"): item for item in outputs}
         if set(by_input) != {"input_ids", "attention_mask"} or set(by_output) != {
             "last_hidden_state"
         }:
             raise TritonRuntimeError("triton_model_contract_unsupported")
         for item in by_input.values():
             dims = item.get("dims")
-            if item.get("data_type") != "TYPE_INT64" or not isinstance(dims, list) or len(dims) != 2:
+            if (
+                item.get("data_type") != "TYPE_INT64"
+                or not isinstance(dims, list)
+                or len(dims) != 2
+                or any(type(dimension) is not int or dimension < -1 for dimension in dims)
+                or dims[0] not in (-1, 1)
+            ):
                 raise TritonRuntimeError("triton_model_contract_unsupported")
         output = by_output["last_hidden_state"]
         dims = output.get("dims")
@@ -226,7 +238,9 @@ class TritonManagedInferenceAdapter:
             output.get("data_type") != "TYPE_FP32"
             or not isinstance(dims, list)
             or len(dims) != 3
-            or (isinstance(dims[-1], bool) or not isinstance(dims[-1], int))
+            or any(type(dimension) is not int or dimension < -1 for dimension in dims)
+            or dims[0] not in (-1, 1)
+            or dims[1] not in (-1, cls._MAX_SEQUENCE_LENGTH)
             or not 1 <= dims[-1] <= cls._MAX_HIDDEN_SIZE
         ):
             raise TritonRuntimeError("triton_model_contract_unsupported")
