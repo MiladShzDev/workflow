@@ -1308,6 +1308,21 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         adapter = NemoSpeechManagedInferenceAdapter()
         registry.register(adapter)
+        descriptor = next(
+            item for item in registry.descriptors
+            if item.runtime_id == "nemo-speech"
+        )
+        self.assertEqual(
+            descriptor.supported_tasks, ("automatic_speech_recognition",)
+        )
+        self.assertEqual(
+            descriptor.declared_tasks,
+            (
+                "automatic_speech_recognition",
+                "text_to_speech",
+                "speaker_recognition",
+            ),
+        )
         self.assertIs(
             registry.resolve(
                 "nemo-speech",
