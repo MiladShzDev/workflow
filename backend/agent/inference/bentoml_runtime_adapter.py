@@ -9,6 +9,7 @@ import platform
 import signal
 import socket
 import subprocess
+import tempfile
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -328,7 +329,6 @@ class BentoMLManagedInferenceAdapter:
             raise BentoMLRuntimeError(RuntimeInferenceFailureCode.RESOURCE_EXHAUSTED) from exc
         process = None
         try:
-            import tempfile
             with tempfile.TemporaryDirectory(prefix="myagent-bentoml-") as temporary:
                 service_dir = Path(temporary)
                 (service_dir / "service.py").write_text(self._SERVICE_SOURCE, encoding="utf-8")
