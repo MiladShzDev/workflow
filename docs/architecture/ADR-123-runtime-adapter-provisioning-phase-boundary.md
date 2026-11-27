@@ -127,3 +127,7 @@ Added a narrow `paddlenlp` driver for `paddle` + `embeddings` on `linux/x86_64/g
 ## 2026-11-27 — TensorRT static-engine driver boundary
 
 Phase I now includes a narrow TensorRT image-classification adapter for a prebuilt local serialized engine on Linux x86_64 CUDA. The adapter supports only a static single-input/single-output rank-4 image graph with an explicit preprocessing manifest. TensorRT plans are executable artifacts; the managed model-artifact trust path must approve them before dispatch. The adapter does not independently verify provenance/signatures, build engines, or load custom plugin libraries. Dynamic shapes and unsupported tensor contracts fail closed. Local validation, API/Desktop dispatch integration and model-backed CUDA acceptance remain pending. The overall registry inventory is 24 implemented drivers and 6 deferred declarations.
+
+## 2026-11-27 — ComfyUI focused validation evidence
+
+Developer-reported macOS focused validation passed for the restricted ComfyUI driver and bundled registry: 48 unittest cases, targeted Ruff, compileall and root diff-check. The model-path validator permits only macOS's canonical `/var` → `/private/var` system alias and continues to reject arbitrary symlinked parents. This is source-level validation, not runtime acceptance. Real Linux x86_64 CUDA model-backed image generation, checkpoint provenance approval, API/Desktop dispatch integration and operational acceptance remain open. The registry remains at 25 implemented drivers and five fail-closed declarations.
