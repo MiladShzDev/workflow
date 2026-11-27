@@ -1092,7 +1092,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
 
         with tempfile.TemporaryDirectory() as temporary:
             model = Path(temporary)
-            (model / "config.json").write_text(
+            (model / "model_config.json").write_text(
                 json.dumps({"model_type": "bert", "hidden_size": 4}),
                 encoding="utf-8",
             )
