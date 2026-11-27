@@ -1,3 +1,12 @@
+## 2026-11-27 — ADR-123 Phase II Batch 2: Signed Catalog & Manifest
+
+- Reused Runtime Manifest v2 as the canonical multi-package signed install catalog; unsigned discovery catalogs remain non-authoritative.
+- Expanded the signed manifest target schema to Linux and Linux CUDA while preserving Darwin-only Metal and rejecting CUDA on Darwin.
+- Added regression coverage for Linux CPU/CUDA targets and invalid OS/backend combinations.
+- Documented artifact admission, signed probe/model compatibility requirements, and production release blockers. No production key, signed release payload, artifact publication, or acquisition enablement was introduced.
+- Local validation is pending; production signing remains blocked pending release-owned inputs.
+
+---
 ## 2026-11-27 — ADR-123 Phase II Runtime Installability Audit
 
 - Added `docs/roadmap/RUNTIME_INSTALLABILITY_AUDIT.md` as the canonical Batch 1 output for all 30 Runtime catalog identities.
