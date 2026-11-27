@@ -1,9 +1,10 @@
 The resolver is exposed through the authenticated GET /api/v1/native-inference/runtime-discovery/openvino/pypi/review endpoint. The endpoint derives the host target and Backend CPython major/minor from the running application; clients cannot select another target or interpreter version. It remains read-only and non-installable.
 
-## 2026-11-27 — OpenVINO pinned PyPI wheel resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-27 — OpenVINO pinned PyPI wheel resolver (FOCUSED BACKEND VALIDATION PASS; PROVISIONING PENDING)
 
-Added a read-only OpenVINO PyPI release resolver for the exact macOS arm64 CPU target and CPython 3.11–3.14. It resolves pinned OpenVINO 2026.4.1, OpenVINO GenAI 2026.4.1.0 and OpenVINO Tokenizers 2026.4.1.0 wheel metadata, selecting exact macOS arm64 wheel tags and validating the PyPI metadata origin, files.pythonhosted.org artifact origin, size and SHA-256. The result explicitly remains metadata-only, non-installable and dependency-closure-incomplete. It does not download/install wheels, create a venv, publish UMRP records, or establish Runtime readiness. Focused tests are added; developer-local unittest, Ruff and compileall are pending. See docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+Added a read-only OpenVINO PyPI wheel metadata resolver and authenticated host-derived review endpoint for macOS arm64 / CPython 3.11–3.14. The pinned OpenVINO, GenAI and Tokenizers wheels are selected by exact platform/ABI filename contract; metadata and artifact origins, size bounds and SHA-256 metadata are checked. The result is explicitly non-installable and dependency-closure-incomplete.
 
+Developer-local validation on macOS after pulling commit `35c6ef354d3de17f9ddc1ff777577f70e4d23947`: **27/27 focused unittest tests passed**, targeted Ruff returned `All checks passed!`, and targeted compileall completed without diagnostics. The test patch was isolated to the API module to avoid changing process-global Python version state. This is focused Backend source validation only; actual wheel byte verification, complete dependency closure, package installation, managed venv creation, UMRP admission, activation, Desktop integration and real inference smoke remain open. Exact evidence: `docs/history/VALIDATION_LOG.md`.
 ---
 
 ## 2026-11-27 — OpenVINO focused Backend validation PASS (OPERATIONAL SMOKE PENDING)
