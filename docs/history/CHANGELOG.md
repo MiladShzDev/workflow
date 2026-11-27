@@ -2679,3 +2679,8 @@ Added a source-specific PyTorch adapter for offline BERT-style embeddings from a
 ## 2026-11-27 — PaddleNLP focused source validation
 
 Developer-reported macOS validation passed: 30/30 bundled-adapter unit/regression tests, targeted Ruff and targeted compileall. This closes source-level validation only. Repository diff-check was not reported; real Linux x86_64 CPU model-backed embeddings, dependency provisioning, model/tokenizer compatibility, embedding quality, Desktop integration and operational acceptance remain unverified. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-27 — PaddlePaddle CPU image-classification adapter (source committed; validation pending)
+
+Added a narrow Paddle Inference driver for local combined `inference.pdmodel` / `inference.pdiparams` bundles on Linux x86_64 CPU. The driver uses an explicit preprocessing manifest and fixed image-classification contract; it does not imply generic Paddle execution, object detection, training or GPU support. Registry inventory is now 22 implemented and 8 deferred. Local validation and model-backed smoke remain pending.
