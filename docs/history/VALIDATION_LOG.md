@@ -1,4 +1,22 @@
-## 2026-11-27 — SGLang local validation follow-up (INITIAL RUN FAIL; CORRECTION COMMITTED, RERUN PENDING)
+## 2026-11-27 — SGLang focused local validation PASS
+
+Environment: developer-local macOS virtual environment (Python 3.14).
+
+Commands executed from `backend/`:
+
+1. `python -m unittest tests.test_sglang_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
+   - Result: **PASS** — 31 tests ran in 0.087s; all 31 passed.
+   - The run completed without the prior unawaited-coroutine RuntimeWarning.
+2. `ruff check agent/inference/sglang_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_sglang_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+   - Result: **PASS** — `All checks passed!`
+3. `python -m compileall -q agent/inference/sglang_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_sglang_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+   - Result: **PASS** — completed with no diagnostics and returned to the shell prompt.
+
+Validated source revision: `fc05eb8fd52dffcbdd9bc4a8fcb1a473b676fadd`. This closes the earlier focused test-count and Ruff findings. Scope is limited to the two named unittest modules, the four targeted Ruff files, and the four targeted compileall files. Real SGLang model-backed inference on Linux x86_64 CUDA, dependency installation, GPU operational behavior and end-to-end acceptance remain unverified.
+
+---
+
+## 2026-11-27 — SGLang local validation follow-up (INITIAL RUN FAIL; CORRECTION COMMITTED)
 
 Developer-local evidence supplied after pulling source HEAD `57e2477524d94b4449510457a6c7f6ec91823eb7` (macOS, Python 3.14):
 
@@ -6,10 +24,10 @@ Developer-local evidence supplied after pulling source HEAD `57e2477524d94b44495
 - Result: 31 tests ran; 30 passed and one registry assertion failed. The test contained contradictory deferred-count expectations (19 and 18); the actual registry contained 18 deferred declarations, consistent with twelve implemented drivers in the 30-entry catalog.
 - Command: targeted `ruff check` for the SGLang adapter, registry and their tests.
 - Result: Ruff reported one I001 import-order violation in the registry module.
-- The SGLang timeout test also emitted a RuntimeWarning because its mocked `asyncio.wait_for` raised before disposing the coroutine passed to it. The test double has been corrected to close that coroutine before simulating timeout.
-- Compileall was not included in the supplied run; no result is recorded for it.
+- The timeout test mock also leaked the stdout-read coroutine when simulating timeout. This was corrected in the follow-up source change.
+- The subsequent local rerun is recorded above as PASS.
 
-Correction source commit: pending. Developer-local rerun of unittest, Ruff and compileall is required. This entry records the observed initial failure and does not claim validation PASS. Real SGLang model-backed generation and operational acceptance remain unverified.
+Correction source commit: `fc05eb8fd52dffcbdd9bc4a8fcb1a473b676fadd`. The initial failure is retained as historical evidence; it is superseded by the PASS entry above. Real SGLang model-backed generation and operational acceptance remain unverified.
 
 ---
 

@@ -1,9 +1,10 @@
-## 2026-11-27 — SGLang validation follow-up corrections
+## 2026-11-27 — SGLang focused validation PASS
 
-- Removed the stale deferred-count expectation; the registry has 18 deferred declarations and twelve implemented drivers across 30 descriptors.
-- Reordered the SGLang registry import to satisfy Ruff.
-- Corrected the timeout test double to close the pending stdout-read coroutine before raising the simulated timeout, preventing a test-only unawaited-coroutine warning.
-- Developer-local rerun remains pending; the prior supplied run had one registry assertion failure and one Ruff import-order finding. No PASS is claimed.
+- Developer-local focused unittest: 31/31 passed.
+- Targeted Ruff: all checks passed.
+- Targeted compileall: completed without diagnostics.
+- The prior timeout-test unawaited-coroutine warning did not recur.
+- Real Linux x86_64 CUDA model-backed inference and operational acceptance remain unverified.
 
 ---
 
