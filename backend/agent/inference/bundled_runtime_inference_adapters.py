@@ -51,9 +51,9 @@ class BundledRuntimeInferenceAdapter:
         raise RuntimeInferenceAdapterUnavailableError()
 
 
-# Catalog metadata remains available for traceability. The whisper.cpp catalog
-# record is replaced at composition by its source-specific ASR adapter; the
-# other 24 deferred entries remain non-executable. No host target is guessed.
+# Catalog metadata remains available for traceability. Source-specific drivers
+# replace their matching declarations at composition; all remaining entries
+# stay fail-closed. No unsupported host target is inferred.
 BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
     BundledRuntimeInferenceAdapter("mlx-lm", "ml-explore/mlx-lm", ("mlx",), ("text_generation",)),
     BundledRuntimeInferenceAdapter("mlc-llm", "mlc-ai/mlc-llm", ("mlc",), ("text_generation",)),
@@ -97,7 +97,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.ollama_runtime_adapter import (
         OllamaManagedRuntimeInferenceAdapter,
     )
-    from agent.inference.onnxruntime_genai_runtime_adapter import (
+    from agent.inference.piper_runtime_adapter import (\n        PiperManagedRuntimeInferenceAdapter,\n    )\n    from agent.inference.onnxruntime_genai_runtime_adapter import (
         OnnxRuntimeGenAiManagedInferenceAdapter,
     )
     from agent.inference.openvino_runtime_adapter import (
