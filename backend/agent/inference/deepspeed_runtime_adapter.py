@@ -207,13 +207,13 @@ class DeepSpeedManagedRuntimeInferenceAdapter(TransformersManagedRuntimeInferenc
     async def health_check(
         self, *, executable: Path | None
     ) -> RuntimeInferenceHealth:
-        if not self._host_supported():
-            return RuntimeInferenceHealth(
-                self.runtime_id, False, False, "HOST_TARGET_UNSUPPORTED"
-            )
         if not isinstance(executable, Path):
             return RuntimeInferenceHealth(
                 self.runtime_id, False, False, "RUNTIME_EXECUTABLE_UNAVAILABLE"
+            )
+        if not self._host_supported():
+            return RuntimeInferenceHealth(
+                self.runtime_id, False, False, "HOST_TARGET_UNSUPPORTED"
             )
         try:
             interpreter = TransformersManagedRuntimeInferenceAdapter._interpreter(
