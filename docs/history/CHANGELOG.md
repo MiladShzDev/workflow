@@ -1,3 +1,11 @@
+## 2026-11-27 — ONNX Runtime GenAI Phase-I driver
+
+- Added an isolated `onnxruntime-genai` text-generation adapter with a dedicated `onnx-genai` model format.
+- Declared only macOS arm64 / CPU based on upstream PyPI wheel evidence; no other host/backend/task is inferred.
+- Added model-artifact validation, offline execution, bounded options/output/deadline, serialized generation and process cleanup.
+- Registered the driver and added adapter/registry regression tests. The 30-entry Desktop catalog and UI are unchanged.
+- Local tests, Ruff, compileall and real model-backed smoke are pending; no PASS is claimed.
+
 ## 2026-11-27 — Phase-I registry admission hardening
 
 - Registry admission now requires `execution_ready` to be an actual boolean.
