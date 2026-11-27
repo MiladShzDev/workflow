@@ -1,8 +1,18 @@
-## 2026-11-27 — MLX-LM isolated Apple-Silicon driver source slice (LOCAL VALIDATION PENDING)
+## 2026-11-27 — OpenVINO GenAI CPU driver source slice (LOCAL VALIDATION PENDING)
+
+Added and registered OpenVinoManagedRuntimeInferenceAdapter for OpenVINO GenAI text generation on the exact darwin/arm64/macos-arm64/cpu host target. The driver requires an app-managed Python venv and a converted model directory containing config.json, OpenVINO IR XML and weights; rejects symlinks and bounds model file count/size. It invokes a fixed openvino_genai.LLMPipeline entrypoint without a shell, runs offline with bounded prompt/token/output/deadline handling and process-group cleanup, and serializes inference. Its device inventory reads Core.available_devices from the installed OpenVINO plugins and only enables CPU on this macOS target. Generic ONNX graph execution, macOS GPU/NPU, package provisioning, model conversion, Desktop installation and real model smoke are not included.
+
+Official constraints: OpenVINO's PyPI Python distribution supports macOS x86_64/arm64 but macOS inference is CPU-only; GenAI text generation uses LLMPipeline. References: https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html and https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html.
+
+Source commits: 03c241597658523c55de463df82a420a45b9dd92, 32556f5a01cf2c81407e7f9d7fc00694b493a50a, afd19c1e9e821774104556f94f9bafdf75711dbd, 23e0e5f7468cb747a2fdf0deac9d8d2b99ce5ebb, ee0fb9959b2952e79e9d800cc27240e439ea6442, 052c7971f95eb8954e5b5787b6b7acc515180441, d1273ca64fd4e3113ded3a60f44a7e1b7aa173fd. Local tests, Ruff and compileall are pending; no operational acceptance is claimed. See docs/history/VALIDATION_LOG.md.
+
+---
+
+## 2026-11-27 — MLX-LM isolated Apple-Silicon driver source slice (FOCUSED LOCAL VALIDATION PASS; OPERATIONAL SMOKE PENDING)
 
 Implemented and registered `MlxLmManagedRuntimeInferenceAdapter` for the exact `mlx` + `text_generation` contract on `darwin/arm64/macos-arm64/metal`. It requires a Python virtual environment marker, disables user-site and Hugging Face network access, validates a managed model directory, executes a fixed `mlx_lm.load/generate` Python entrypoint without a shell, and bounds output, generation settings, managed model size/file count and deadline with process-group cleanup, and serializes generation to one in-flight process. Focused tests cover registry target selection, venv/model rejection, options, argv and response parsing; the bundled registry regression also now reflects the existing executable Whisper ASR driver.
 
-This is the inference-driver source slice only. The isolated environment still needs to be provisioned through the managed install lifecycle, Desktop must expose the corresponding install/review path, and a real Apple-Silicon model generation smoke is required. Local Backend validation is pending; no operational acceptance is claimed.
+This is the inference-driver source slice only. The isolated environment still needs to be provisioned through the managed install lifecycle, Desktop must expose the corresponding install/review path, and a real Apple-Silicon model generation smoke is required. Developer-local focused Backend validation passed: 13/13 tests, targeted Ruff clean and targeted compileall without diagnostics. Real package provisioning and model generation smoke remain pending; no operational acceptance is claimed.
 
 ---
 
