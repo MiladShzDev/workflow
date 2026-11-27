@@ -1,4 +1,6 @@
-Transformers adapter follow-up: the import/readiness probe also verifies the Accelerate dependency required by low_cpu_mem_usage=True; the health regression fixture was updated. Source commit 5943c19f64da99e70f6f44e5a91be8ea218b8877; test commit 5b677a3b35d486b4d1e7eb04119d339365cfbc40. Local validation remains pending.
+## Transformers adapter dependency-probe follow-up
+
+The import/readiness probe also verifies the Accelerate dependency required by low_cpu_mem_usage=True; the health regression fixture was updated. Source commits 5943c19f64da99e70f6f44e5a91be8ea218b8877 and 3374148e347c9b5c1c23605c63d5fe09c2591be1; test commit 5b677a3b35d486b4d1e7eb04119d339365cfbc40. Registry import-order correction: 7ab1b8747c991f646ae940fba66e09412501397c. Local validation remains pending.
 
 ---
 
