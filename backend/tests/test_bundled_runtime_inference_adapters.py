@@ -106,7 +106,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             ("linux", "x86_64", "generic", "cuda"),
         )
         self.assertEqual(
-            sum(item.adapter_state == "implemented" for item in descriptors), 25
+            sum(item.adapter_state == "implemented" for item in descriptors), 26
         )
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
@@ -262,7 +262,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 5)
+        self.assertEqual(len(deferred), 4)
         self.assertEqual(
             {
                 item.runtime_id: item.deferred_reason
@@ -271,7 +271,6 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             {
                 "speechbrain": "speechbrain_hyperpyyaml_dynamic_import_execution_not_admitted",
                 "espnet": "espnet_model_config_and_python_class_execution_not_admitted",
-                "triton-inference-server": "triton_backend_and_model_repository_execution_not_admitted",
                 "bentoml": "bentoml_user_service_import_and_server_execution_not_admitted",
                 "ray": "ray_remote_worker_and_actor_code_execution_not_admitted",
             },
@@ -323,6 +322,18 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             by_id["tensorrt-llm"].supported_host_targets[0].backend, "cuda"
+        )
+        self.assertEqual(by_id["triton-inference-server"].adapter_state, "implemented")
+        self.assertEqual(by_id["triton-inference-server"].supported_formats, ("onnx",))
+        self.assertEqual(by_id["triton-inference-server"].supported_tasks, ("embeddings",))
+        self.assertEqual(
+            (
+                by_id["triton-inference-server"].supported_host_targets[0].os_name,
+                by_id["triton-inference-server"].supported_host_targets[0].architecture,
+                by_id["triton-inference-server"].supported_host_targets[0].abi,
+                by_id["triton-inference-server"].supported_host_targets[0].backend,
+            ),
+            ("linux", "x86_64", "generic", "cpu"),
         )
         self.assertEqual(by_id["executorch"].adapter_state, "implemented")
         self.assertEqual(by_id["executorch"].execution_state, "ready")
