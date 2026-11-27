@@ -442,6 +442,7 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             "target": {"os": "darwin", "architecture": "arm64", "backend": "cpu"},
             "installable": False,
             "dependency_closure_complete": True,
+            "wheelhouse_fingerprint": "a" * 64,
             "installation_status": "not_installed",
         })
         with (
@@ -460,6 +461,7 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()["release_set"]["installable"])
         self.assertTrue(response.json()["release_set"]["dependency_closure_complete"])
+        self.assertEqual(len(response.json()["release_set"]["wheelhouse_fingerprint"]), 64)
         resolve.assert_awaited_once_with(
             os_name="darwin", architecture="arm64", python_version="3.11"
         )
