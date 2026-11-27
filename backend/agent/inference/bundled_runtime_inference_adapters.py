@@ -85,11 +85,11 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.mlx_lm_runtime_adapter import (
         MlxLmManagedRuntimeInferenceAdapter,
     )
-    from agent.inference.openvino_runtime_adapter import (
-        OpenVinoManagedRuntimeInferenceAdapter,
-    )
     from agent.inference.ollama_runtime_adapter import (
         OllamaManagedRuntimeInferenceAdapter,
+    )
+    from agent.inference.openvino_runtime_adapter import (
+        OpenVinoManagedRuntimeInferenceAdapter,
     )
     from agent.inference.whisper_cpp_runtime_adapter import (
         WhisperCppManagedRuntimeInferenceAdapter,
