@@ -53,12 +53,16 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(by_id["ollama"].execution_state, "ready")
         self.assertEqual(by_id["ollama"].supported_formats, ("ollama",))
         self.assertEqual(by_id["ollama"].supported_tasks, ("text_generation",))
+        self.assertEqual(by_id["mlx-lm"].execution_state, "ready")
+        self.assertEqual(by_id["mlx-lm"].supported_formats, ("mlx",))
+        self.assertEqual(by_id["mlx-lm"].supported_tasks, ("text_generation",))
+        self.assertEqual(by_id["mlx-lm"].supported_host_targets[0].architecture, "arm64")
         self.assertEqual(
             sum(
                 descriptor.execution_state == "requires_installation_and_driver"
                 for descriptor in descriptors
             ),
-            28,
+            27,
         )
         self.assertEqual(
             by_id["whisper.cpp"].supported_formats,
@@ -113,6 +117,24 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 prompt="hello",
                 options={},
             )
+
+    def test_mlx_lm_driver_is_registered_for_exact_apple_silicon_target(self):
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        from agent.inference.mlx_lm_runtime_adapter import MlxLmManagedRuntimeInferenceAdapter
+
+        adapter = MlxLmManagedRuntimeInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve("mlx-lm", model_format="mlx", task="text_generation"),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "mlx-lm", model_format="mlx", task="text_generation",
+                os_name="darwin", architecture="x86_64",
+                abi="macos-x86_64", backend="cpu",
+            )
+        )
 
     def test_empty_catalog_support_declarations_remain_fail_closed(self):
         adapter = next(
