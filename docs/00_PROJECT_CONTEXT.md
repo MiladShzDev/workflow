@@ -1,3 +1,9 @@
+## 2026-11-27 — DeepSpeed test syntax correction (LOCAL VALIDATION PENDING)
+
+Corrected the DeepSpeed adapter test helper to use a valid `contextlib.contextmanager` and replaced all six invalid starred context-manager entries. The host simulation behavior is preserved. Source commit: `c9eaabfaf25490cdfe68ef9816b0f04964ff1a23`. Developer-local unittest, Ruff and compileall rerun is pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-27 — DeepSpeed Phase-I CUDA adapter (LOCAL VALIDATION PENDING)
 
 Added and registered a DeepSpeed source-specific adapter for local Safetensors text generation on Linux x86_64 CUDA. Scope is one GPU and GPT-2/GPT-Neo/GPT-J architectures using documented DeepSpeed inference kernel injection; model artifacts are local and remote model code/network lookup are disabled. The adapter reuses the existing app-managed venv and bounded subprocess lifecycle, with CUDA health probing that does not claim model readiness. The 30-entry catalog identity set is unchanged; DeepSpeed format metadata now includes Safetensors. Fourteen drivers are implemented and 16 declarations remain fail-closed. Focused developer-local unittest, Ruff and compileall validation is pending; real CUDA model-backed generation remains unverified. No package/model/Runtime was installed or downloaded. See docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md and docs/history/VALIDATION_LOG.md.
