@@ -1,6 +1,4 @@
 import json
-import os
-import platform
 import tempfile
 import unittest
 import wave
@@ -44,15 +42,21 @@ class PiperManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
         self.model = self.root / "voice.onnx"
         self.model.write_bytes(b"onnx-model")
         self.config = self.root / "voice.onnx.json"
-        self.config.write_text(json.dumps({"audio": {"sample_rate": 22050}}), encoding="utf-8")
+        self.config.write_text(
+            json.dumps({"audio": {"sample_rate": 22050}}), encoding="utf-8"
+        )
         self.adapter = PiperManagedRuntimeInferenceAdapter()
 
     def tearDown(self):
         self.temp.cleanup()
 
     def test_declares_only_onnx_tts_on_linux_x86_64_cpu(self):
-        self.assertTrue(self.adapter.supports(model_format="onnx", task="text_to_speech"))
-        self.assertFalse(self.adapter.supports(model_format="onnx", task="text_generation"))
+        self.assertTrue(
+            self.adapter.supports(model_format="onnx", task="text_to_speech")
+        )
+        self.assertFalse(
+            self.adapter.supports(model_format="onnx", task="text_generation")
+        )
         target = self.adapter.supported_host_targets[0]
         self.assertEqual(
             (target.os_name, target.architecture, target.abi, target.backend),
@@ -80,9 +84,18 @@ class PiperManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
         import asyncio.subprocess as asyncio_subprocess
 
         with (
-            patch("agent.inference.piper_runtime_adapter.platform.system", return_value="Linux"),
-            patch("agent.inference.piper_runtime_adapter.platform.machine", return_value="x86_64"),
-            patch("agent.inference.piper_runtime_adapter.asyncio.create_subprocess_exec", new=spawn),
+            patch(
+                "agent.inference.piper_runtime_adapter.platform.system",
+                return_value="Linux",
+            ),
+            patch(
+                "agent.inference.piper_runtime_adapter.platform.machine",
+                return_value="x86_64",
+            ),
+            patch(
+                "agent.inference.piper_runtime_adapter.asyncio.create_subprocess_exec",
+                new=spawn,
+            ),
         ):
             audio = await self.adapter.synthesize(
                 executable=self.executable,
@@ -102,7 +115,9 @@ class PiperManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
     async def test_rejects_missing_config_before_process_start(self):
         self.config.unlink()
         with (
-            patch("agent.inference.piper_runtime_adapter.asyncio.create_subprocess_exec") as spawn,
+            patch(
+                "agent.inference.piper_runtime_adapter.asyncio.create_subprocess_exec"
+            ) as spawn,
             self.assertRaisesRegex(PiperRuntimeError, "piper_model_config_invalid"),
         ):
             await self.adapter.synthesize(
@@ -112,8 +127,14 @@ class PiperManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
 
     async def test_rejects_unsupported_host_and_invalid_text(self):
         with (
-            patch("agent.inference.piper_runtime_adapter.platform.system", return_value="Darwin"),
-            patch("agent.inference.piper_runtime_adapter.platform.machine", return_value="arm64"),
+            patch(
+                "agent.inference.piper_runtime_adapter.platform.system",
+                return_value="Darwin",
+            ),
+            patch(
+                "agent.inference.piper_runtime_adapter.platform.machine",
+                return_value="arm64",
+            ),
             self.assertRaisesRegex(PiperRuntimeError, "piper_host_unsupported"),
         ):
             await self.adapter.synthesize(
