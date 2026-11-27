@@ -1087,6 +1087,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
 
         from agent.inference.paddlenlp_runtime_adapter import (
             PaddleNlpManagedInferenceAdapter,
+            PaddleNlpRuntimeError,
         )
 
         with tempfile.TemporaryDirectory() as temporary:
@@ -1097,14 +1098,14 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             )
             (model / "model_state.pdparams").write_bytes(b"weights")
             (model / "tokenizer_config.json").write_text("{}", encoding="utf-8")
-            (model / "vocab.txt").write_text("[PAD]\\n[UNK]\\n", encoding="utf-8")
+            (model / "vocab.txt").write_text("[PAD]\n[UNK]\n", encoding="utf-8")
             self.assertEqual(
                 PaddleNlpManagedInferenceAdapter._model_directory(model),
                 model.resolve(),
             )
             (model / "model_state.pdparams").unlink()
             with self.assertRaisesRegex(
-                Exception, "paddlenlp_model_artifacts_invalid"
+                PaddleNlpRuntimeError, "paddlenlp_model_artifacts_invalid"
             ):
                 PaddleNlpManagedInferenceAdapter._model_directory(model)
 
