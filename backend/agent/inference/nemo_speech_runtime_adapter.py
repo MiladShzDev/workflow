@@ -126,12 +126,15 @@ class NemoSpeechManagedInferenceAdapter:
             ):
                 raise NemoSpeechRuntimeError("nemo_speech_model_invalid")
             with tarfile.open(model, mode="r:*") as archive:
-                members = archive.getmembers()
-                if not 1 <= len(members) <= cls._MAX_MODEL_FILES:
-                    raise NemoSpeechRuntimeError("nemo_speech_model_archive_invalid")
                 total_size = 0
+                member_count = 0
                 required: set[str] = set()
-                for member in members:
+                for member in archive:
+                    member_count += 1
+                    if member_count > cls._MAX_MODEL_FILES:
+                        raise NemoSpeechRuntimeError(
+                            "nemo_speech_model_archive_invalid"
+                        )
                     name = member.name
                     candidate = Path(name)
                     if (
@@ -159,7 +162,7 @@ class NemoSpeechManagedInferenceAdapter:
             return model
         except NemoSpeechRuntimeError:
             raise
-        except (OSError, tarfile.TarError, RuntimeError, ValueError) as exc:
+        except (OSError, EOFError, tarfile.TarError, RuntimeError, ValueError) as exc:
             raise NemoSpeechRuntimeError("nemo_speech_model_archive_invalid") from exc
 
     @classmethod
