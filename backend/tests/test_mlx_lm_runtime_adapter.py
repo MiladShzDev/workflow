@@ -51,9 +51,11 @@ class MlxLmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
             self.adapter._model_directory(link)
 
     async def test_rejects_invalid_generation_options_before_process_creation(self):
-        with patch("agent.inference.mlx_lm_runtime_adapter.asyncio.create_subprocess_exec") as create:
-            with self.assertRaisesRegex(MlxLmRuntimeError, "mlx_lm_max_tokens_invalid"):
-                await self.adapter.generate(
+        with (
+            patch("agent.inference.mlx_lm_runtime_adapter.asyncio.create_subprocess_exec") as create,
+            self.assertRaisesRegex(MlxLmRuntimeError, "mlx_lm_max_tokens_invalid"),
+        ):
+            await self.adapter.generate(
                     executable=self.executable, model_path=self.model,
                     prompt="hello", options={"max_tokens": True},
                 )
@@ -77,7 +79,7 @@ class MlxLmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
             )
         self.assertEqual(result, {"text": "hello from mlx", "runtime_id": "mlx-lm"})
         args, kwargs = create.await_args
-        self.assertEqual(args[0], str(self.executable))
+        self.assertEqual(args[0], str(self.executable.resolve()))
         self.assertEqual(args[1:3], ("-c", self.adapter._SCRIPT))
         self.assertEqual(args[-4], "say hello")
         self.assertNotIn("shell", kwargs)
@@ -91,12 +93,14 @@ class MlxLmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
             returncode=0,
             pid=123,
         )
-        with patch(
-            "agent.inference.mlx_lm_runtime_adapter.asyncio.create_subprocess_exec",
-            new=AsyncMock(return_value=process),
+        with (
+            patch(
+                "agent.inference.mlx_lm_runtime_adapter.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ),
+            self.assertRaisesRegex(MlxLmRuntimeError, "mlx_lm_response_invalid"),
         ):
-            with self.assertRaisesRegex(MlxLmRuntimeError, "mlx_lm_response_invalid"):
-                await self.adapter.generate(
+            await self.adapter.generate(
                     executable=self.executable, model_path=self.model,
                     prompt="hello", options={},
                 )
