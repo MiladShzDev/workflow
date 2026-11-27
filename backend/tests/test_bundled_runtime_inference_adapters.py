@@ -40,7 +40,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(mapped_ids, adapter_ids | {"ollama"})
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_six_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_seven_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -82,13 +82,13 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 descriptor.adapter_state == "deferred"
                 for descriptor in descriptors
             ),
-            24,
+            23,
         )
         deferred = [
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 24)
+        self.assertEqual(len(deferred), 23)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -112,6 +112,17 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(by_id["whisper.cpp"].execution_state, "ready")
         self.assertEqual(by_id["whisper.cpp"].adapter_state, "implemented")
+        self.assertEqual(by_id["faster-whisper"].execution_state, "ready")
+        self.assertEqual(by_id["faster-whisper"].adapter_state, "implemented")
+        self.assertEqual(by_id["faster-whisper"].supported_formats, ("ctranslate2",))
+        self.assertEqual(
+            by_id["faster-whisper"].supported_tasks,
+            ("automatic_speech_recognition",),
+        )
+        self.assertEqual(
+            by_id["faster-whisper"].supported_host_targets[0].backend,
+            "cpu",
+        )
         self.assertEqual(
             RuntimeInferenceAdapterUnavailableError.code,
             "ADAPTER_NOT_IMPLEMENTED",
