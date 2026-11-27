@@ -1,8 +1,8 @@
-Transformers adapter follow-up: the environment probe now checks Accelerate, required by the selected low-memory loading path. Focused local validation remains pending. Source commits 5943c19f64da99e70f6f44e5a91be8ea218b8877 and 3374148e347c9b5c1c23605c63d5fe09c2591be1; registry import-order correction 7ab1b8747c991f646ae940fba66e09412501397c. See docs/history/VALIDATION_LOG.md.
+Transformers adapter follow-up: the environment probe checks Accelerate, required by low_cpu_mem_usage=True. Developer-local focused validation PASS: 25/25 adapter/registry tests, targeted Ruff clean, compileall clean. Real model inference and operational acceptance remain unverified. See docs/history/VALIDATION_LOG.md.
 
-## 2026-11-27 — Transformers Phase-I adapter source update (LOCAL VALIDATION PENDING)
+## 2026-11-27 — Transformers Phase-I adapter source update (FOCUSED LOCAL VALIDATION PASS)
 
-A source-specific Transformers causal-LM adapter is implemented and registered directly on main. It is deliberately limited to local safetensors text-generation models on Linux x86_64 CPU. It requires an app-managed Python venv, local config/tokenizer artifacts and either one root-level safetensors file or a validated sharded index; loading is offline with remote model code disabled. Adapter and registry regressions are authored; developer-local unittest, Ruff and compileall are pending. Inventory is ten implemented drivers and 20 fail-closed declarations. No package, Runtime or model was downloaded or installed. See docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md and docs/history/VALIDATION_LOG.md.
+A source-specific Transformers causal-LM adapter is implemented and registered directly on main. It is deliberately limited to local safetensors text-generation models on Linux x86_64 CPU. It requires an app-managed Python venv, local config/tokenizer artifacts and either one root-level safetensors file or a validated sharded index; loading is offline with remote model code disabled. Adapter and registry regressions passed developer-local validation: 25/25 tests, Ruff clean and compileall clean. Inventory is ten implemented drivers and 20 fail-closed declarations. No package, Runtime or model was downloaded or installed. See docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md and docs/history/VALIDATION_LOG.md.
 
 ## 2026-11-27 — MLC-LLM focused Backend validation PASS
 
