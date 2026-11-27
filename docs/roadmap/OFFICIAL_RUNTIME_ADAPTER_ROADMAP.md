@@ -4,7 +4,7 @@ The managed registry now composes a source-specific OpenVINO GenAI text-generati
 
 Official basis: OpenVINO 2026 PyPI installation docs restrict macOS inference to CPU; the GenAI API documents LLMPipeline; Core.available_devices reports installed plugin devices. References: https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html, https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html, https://docs.openvino.ai/2026/api/ie_python_api/_autosummary/openvino.Core.html.
 
-Source commits: 03c241597658523c55de463df82a420a45b9dd92, 32556f5a01cf2c81407e7f9d7fc00694b493a50a, afd19c1e9e821774104556f94f9bafdf75711dbd, 23e0e5f7468cb747a2fdf0deac9d8d2b99ce5ebb and test-formatting commits through d1273ca64fd4e3113ded3a60f44a7e1b7aa173fd. Local Backend validation is pending.
+Source commits: 03c241597658523c55de463df82a420a45b9dd92, 32556f5a01cf2c81407e7f9d7fc00694b493a50a, afd19c1e9e821774104556f94f9bafdf75711dbd, 23e0e5f7468cb747a2fdf0deac9d8d2b99ce5ebb, 1ff3ab0d7b2706fb6569838aa858b2a8b9d549dd, 8b1dfc8ffac4b0fb377cde059d3e59858559bba9, 7bd6bc0a358b6681bd725e7f3de27ddf181d37b1, 67add27b0a587f94c90a146dddefc8906e5461b7, dbfb5deecc39e9964d6be30786941471ef574a49, 08a708af4a15a114be9610ec06e1aaa91c131984 and 6727c7cfca2775f3fa6d38d43c972d2872ca2158. Local Backend validation is pending; managed OpenVINO model inventory/provisioning and real model smoke remain open.
 
 ---
 
