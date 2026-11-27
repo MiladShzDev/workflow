@@ -16,7 +16,7 @@ From repository root:
 
 Expected focused TensorRT adapter tests: 8; bundled registry suite includes one additional TensorRT composition/host test. These are expected counts, not test results. No local validation PASS is claimed.
 
-Source commits: adapter `13381cdb5c4e508018cf154720948d1c1f2d80c2`; registry `eb05b9e4c8e5b514cf4d8b057c1e06fd2f8cb3a5`; TensorRT tests `951edc7444bbbd29714270bbd19e998b65b1bbef`; registry tests `07f046b62a5786cea37cf78eb949a736e5be5373`; request validation follow-up `90f4d22a2add93a83c9f774cc503370207cf5ce2`.
+Source commits: adapter `13381cdb5c4e508018cf154720948d1c1f2d80c2`; registry `eb05b9e4c8e5b514cf4d8b057c1e06fd2f8cb3a5`; TensorRT tests `951edc7444bbbd29714270bbd19e998b65b1bbef`; registry tests `07f046b62a5786cea37cf78eb949a736e5be5373`; request validation follow-up `90f4d22a2add93a83c9f774cc503370207cf5ce2`; strict layout/output/manifest hardening `734fb32d52980a0cac3e1e187ec4d06f1d3e75e1`, `650f9c253ec33eb7762ed87459882690e091a025`, `760c9619ec6a5318d53960f9f2b3b976f129eef7`, `4fac3cb787ba731bfa43a865160abe20d1dcd92d`; child-script correction `a3e1c225582b3f74f1ca3a8ed8eec99e9376c6ac`, `c350f6470d6bb57727c35643fc7d7cd7891c9468`.
 
 ---
 
