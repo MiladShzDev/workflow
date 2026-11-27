@@ -104,7 +104,8 @@ class TensorFlowLiteManagedInferenceAdapter:
         "if values.ndim!=2 or values.shape[0]!=1: "
         "raise ValueError('tflite_output_shape_invalid')\n"
         "embedding=values[0].astype(np.float64).tolist()\n"
-        "if not 1<=len(embedding)<=16384 or not all(np.isfinite(v) for v in embedding): "
+        "if not 1<=len(embedding)<=16384 or not all("
+        "np.isfinite(v) for v in embedding): "
         "raise ValueError('tflite_embedding_invalid')\n"
         "print(json.dumps({'embedding':embedding},allow_nan=False))\n"
     )
