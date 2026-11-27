@@ -1,3 +1,19 @@
+# Native Inference Engine Contract
+
+## Phase boundary — Adapter Implementation vs Runtime Acquisition (ADR-123, 2026-11-27)
+
+**Active phase: Phase I — Adapter Implementation.** Phase I owns the shared inference contract and source-specific drivers. It must not download, extract, install, update or provision Runtime executables, packages, environments or dependencies, and must not activate or roll back Runtime state.
+
+**Deferred phase: Phase II — Runtime Acquisition & Installation.** Phase II owns official-source candidate resolution, explicit consent, provenance/artifact verification, dependency closure, managed installation, Registry publication, activation, rollback and recovery. Existing acquisition/provisioning code is preserved for Phase II and must not be invoked by Phase-I adapter registration or dispatch.
+
+Adapter implementation, installability, installation, activation, runtime health, model readiness and verified generation are independent states. The 30-entry catalog and Desktop UI/cards remain unchanged. See [ADR-123](../architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md).
+
+## Current Phase-I source status (2026-11-27)
+
+The main-branch registry contains 30 identities. Five have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm` and `openvino`. The remaining 25 are fail-closed declarations with no supported format/task or host matrix. Deferred descriptors report `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented` and compatibility `execution_state=adapter_not_implemented`. They fail resolution and direct generation with `ADAPTER_NOT_IMPLEMENTED`; this state does not imply anything about installation.
+
+---
+
 ## Whisper model acquisition selector — 2026-11-26
 
 The read-only Hugging Face model detail contract exposes `package_type=whisper_cpp` only for `ggerganov/whisper.cpp` with pinned `automatic_speech_recognition` metadata. The `whisper_cpp_files` collection contains only root-level `ggml-*.bin` artifacts and carries upstream size plus available SHA-256/Git SHA-1. Desktop presents an explicit single-file choice; the existing package-task API re-reviews the selected file against the same immutable revision and the downloader independently enforces the official repository, one-file limit and ASR metadata.
@@ -57,11 +73,11 @@ For the 28 remaining deferred project declarations, the catalog format/task valu
 
 ## 2026-11-26 — Bundled project adapter declaration state (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The app composition now registers all 30 catalog identities in the existing adapter registry: the existing executable llama.cpp-cli adapter, the source-specific Ollama driver, and 28 deferred project declarations. Each declaration carries a stable runtime ID, official upstream repository, and only the catalog's currently declared format/task metadata. The catalog's managed_runtime_ids maps all non-llama cards to stable IDs; Ollama is bound to its concrete driver and the other 28 remain deferred.
+The app composition registers all 30 catalog identities: five source-specific inference drivers (llama.cpp-cli, Ollama, whisper.cpp, MLX-LM and OpenVINO), plus 25 fail-closed declarations. Each deferred declaration carries a stable runtime ID, official upstream repository and catalog format/task metadata for traceability only.
 
-A project declaration is not an executable driver. Its descriptor reports execution_state=requires_installation_and_driver; resolve() excludes it from generation until a source-specific native driver is implemented and the runtime is installed. Calling its generate() fails closed with RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER. Empty format/task lists remain unsupported. No additional host targets are declared, and no Windows/macOS compatibility is inferred. No download or installation occurs in this phase.
+A project declaration is not an executable driver. Its descriptor reports adapter_state=deferred, deferred_reason=source_specific_inference_driver_not_implemented and compatibility execution_state=adapter_not_implemented. resolve() excludes it from generation; direct generate() fails closed with ADAPTER_NOT_IMPLEMENTED. These states describe adapter implementation only and do not imply Runtime installation. Empty format/task lists remain unsupported; no host target is guessed.
 
-This separates: catalog-listed, adapter-declared, driver-implemented, host-compatible, installable, installed, active, health-verified, generation-verified and ready. The 28 deferred declarations do not yet satisfy the native execution acceptance gate; the Ollama driver is source-implemented and focused macOS source validation has passed, but real-runtime smoke remains pending.
+This separates catalog-listed, adapter-declared, driver-implemented, host-compatible, installable, installed, active, health-verified, generation-verified and ready. Five drivers are source-implemented; the 25 deferred declarations do not yet satisfy native execution acceptance. Local validation for the latest adapter-state change is pending.
 
 ---
 
