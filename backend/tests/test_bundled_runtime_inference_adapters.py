@@ -78,7 +78,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(paddle_source["formats"], ["paddle"])
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_twenty_two_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_twenty_three_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -88,7 +88,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
         self.assertEqual(
-            sum(item.adapter_state == "implemented" for item in descriptors), 22
+            sum(item.adapter_state == "implemented" for item in descriptors), 23
         )
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
@@ -244,7 +244,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 8)
+        self.assertEqual(len(deferred), 7)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -1292,6 +1292,135 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 prompt="not an image",
                 options={},
             )
+
+
+    def test_nemo_speech_driver_is_registered_for_linux_x86_64_cpu_asr(self):
+        from agent.inference.nemo_speech_runtime_adapter import (
+            NemoSpeechManagedInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = NemoSpeechManagedInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "nemo-speech",
+                model_format="nemo",
+                task="automatic_speech_recognition",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "nemo-speech",
+                model_format="nemo",
+                task="automatic_speech_recognition",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "nemo-speech",
+                model_format="nemo",
+                task="automatic_speech_recognition",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="cpu",
+            )
+        )
+        self.assertIsNone(
+            registry.resolve(
+                "nemo-speech", model_format="pytorch",
+                task="automatic_speech_recognition",
+            )
+        )
+
+    def test_nemo_speech_requires_safe_local_nemo_archive(self):
+        import io
+        import tarfile
+        import tempfile
+
+        from agent.inference.nemo_speech_runtime_adapter import (
+            NemoSpeechManagedInferenceAdapter,
+            NemoSpeechRuntimeError,
+        )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            model = Path(temporary) / "asr.nemo"
+            with tarfile.open(model, "w:gz") as archive:
+                for name, data in (
+                    ("model_config.yaml", b"model: {}"),
+                    ("model_weights.ckpt", b"weights"),
+                ):
+                    info = tarfile.TarInfo(name)
+                    info.size = len(data)
+                    archive.addfile(info, io.BytesIO(data))
+            self.assertEqual(
+                NemoSpeechManagedInferenceAdapter._model_file(model),
+                model.resolve(),
+            )
+            bad_model = Path(temporary) / "unsafe.nemo"
+            with tarfile.open(bad_model, "w:gz") as archive:
+                info = tarfile.TarInfo("../escape")
+                info.size = 1
+                archive.addfile(info, io.BytesIO(b"x"))
+            with self.assertRaisesRegex(
+                NemoSpeechRuntimeError, "nemo_speech_model_archive_invalid"
+            ):
+                NemoSpeechManagedInferenceAdapter._model_file(bad_model)
+
+    def test_nemo_speech_requires_16khz_mono_pcm_wav(self):
+        import tempfile
+        import wave
+
+        from agent.inference.nemo_speech_runtime_adapter import (
+            NemoSpeechManagedInferenceAdapter,
+            NemoSpeechRuntimeError,
+        )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            audio = Path(temporary) / "audio.wav"
+            with wave.open(str(audio), "wb") as stream:
+                stream.setnchannels(1)
+                stream.setsampwidth(2)
+                stream.setframerate(16000)
+                stream.writeframes(b"\\x00\\x00" * 160)
+            self.assertEqual(
+                NemoSpeechManagedInferenceAdapter._audio_file(audio),
+                audio.resolve(),
+            )
+            invalid = Path(temporary) / "stereo.wav"
+            with wave.open(str(invalid), "wb") as stream:
+                stream.setnchannels(2)
+                stream.setsampwidth(2)
+                stream.setframerate(16000)
+                stream.writeframes(b"\\x00\\x00" * 320)
+            with self.assertRaisesRegex(
+                NemoSpeechRuntimeError, "nemo_speech_audio_contract_unsupported"
+            ):
+                NemoSpeechManagedInferenceAdapter._audio_file(invalid)
+
+    async def test_nemo_speech_generic_generate_fails_closed(self):
+        from agent.inference.nemo_speech_runtime_adapter import (
+            NemoSpeechManagedInferenceAdapter,
+            NemoSpeechRuntimeError,
+        )
+
+        with self.assertRaisesRegex(
+            NemoSpeechRuntimeError, "nemo_speech_audio_input_required"
+        ):
+            await NemoSpeechManagedInferenceAdapter().generate(
+                executable=Path("/not-installed/python"),
+                model_path=Path("/not-installed/model.nemo"),
+                prompt="not audio",
+                options={},
+            )
+
 
 
 if __name__ == "__main__":
