@@ -1,3 +1,9 @@
+## 2026-11-27 — Add isolated MLX-LM text-generation driver
+
+Added a source-specific MLX-LM driver and registered it in the managed adapter composition. It requires an app-managed Python venv, runs offline with a fixed Python entrypoint, supports only MLX text generation on macOS arm64/Metal, validates model-directory and generation inputs, and bounds output/deadline with process-group cleanup. Added focused driver and registry tests. Local validation and real isolated-environment/model smoke are pending; no package installation or Desktop install action is claimed. Evidence/commands: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — Batch 2 direct-upstream release review API: focused Backend validation PASS
 
 Developer-local validation evidence now closes the focused Backend checks for the direct-upstream release review/acquisition API slice: **34/34 unittest tests passed**, targeted `compileall` completed without diagnostics, and the final targeted Ruff rerun reported `All checks passed!`. Ruff's four I001 import-order findings were resolved in three source-only commits: `ca17f9af`, `737176b8` and `50b921a9`. The test and compileall evidence predates those import-only corrections; no behavior changes were included in them. Desktop validation and operational Runtime installation/activation/inference remain separate open gates. Full evidence and scope: `docs/history/VALIDATION_LOG.md`.
