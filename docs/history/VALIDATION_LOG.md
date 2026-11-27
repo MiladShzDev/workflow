@@ -4922,3 +4922,21 @@ The developer reran the focused validation on macOS after pulling `341039782d856
 - `git diff --check a7c13b325326d566ae562ba497ea7ef8977ffce5..HEAD`: completed with no diagnostics.
 
 **Disposition:** the focused source slice passes developer-local unit, lint, compile and whitespace validation on commit `341039782d856f0442ad4794851fd9b1b70e6212`. This is not Windows-host validation and does not prove archive extraction, managed installation, Registry publication, activation, service health or real inference. Those lifecycle stages remain unimplemented for the Ollama acquisition slice.
+
+### MediaPipe first local validation attempt — failures corrected; revalidation pending
+
+Developer-reported macOS run after synchronizing main at 4066545decfab9448c9b0832255f0808ba3cdabd:
+
+- Focused unittest: **33 passed, 2 failed** (35 total).
+  - The model-size preflight test patched _MAX_MODEL_BYTES on the adapter instance, but _model_file is a classmethod and reads the class attribute. The test now patches MediaPipeManagedInferenceAdapter._MAX_MODEL_BYTES, so the oversize branch is actually exercised.
+  - The Registry assertion still expected 14 deferred declarations after MediaPipe had been registered as the 17th implementation. The correct deferred count is 13; the catalog total remains 30.
+- Ruff: **failed with one I001** because the MediaPipe import was ordered after MLC-LM. The import blocks are now sorted.
+- Targeted compileall: completed without diagnostics.
+- Root git diff --check 74279feccc2203fb3caf9212e4693db11af2a8e4..HEAD: completed without diagnostics.
+
+Corrections committed directly to main:
+- 7b8342ab5bd4b71cba95491e8d0779426e441a4b — patch the class-level model-size limit in the test.
+- 51d1e5d4325e1dc56193504c07dfa7e0f48a030d — correct deferred declaration count to 13.
+- 70f762b83b1451586434cde5939e61c1a460a295 — sort bundled adapter imports.
+
+**Revalidation status: PENDING.** The reported 33/35 unittest result and Ruff I001 are pre-fix findings. Rerun the focused unittest, Ruff, compileall and root diff-check on the latest main before marking MediaPipe focused validation PASS. No real model-backed embedding smoke or operational acceptance is implied.
