@@ -1,3 +1,17 @@
+## ADR-123 — Two-Phase Runtime Adapter and Provisioning Boundary (2026-11-27)
+
+**Decision:** Split native inference-adapter implementation (Phase I) from Runtime acquisition and installation (Phase II). Phase I owns the shared registry/lifecycle, source-specific inference drivers, explicit task/format/host support, health/readiness, bounded deadlines, cancellation and fail-closed classification. Phase I must not download, extract, install, provision, activate or roll back Runtime artifacts. Phase II owns official-source candidate resolution, consent, provenance/artifact verification, dependency closure, managed installation, Registry publication, activation, rollback and recovery.
+
+**Context:** The previous roadmap combined inference-driver work with Runtime acquisition and Desktop installation. The 30-entry catalog contains heterogeneous engines, libraries, frameworks, serving systems and training/orchestration projects; catalog presence is not proof of executable local inference or installability.
+
+**Rationale:** Driver implementation and provisioning are independently deliverable and independently testable. This prevents adapter registration from causing network/filesystem mutation and prevents installation state from being confused with inference support.
+
+**Consequences:** The existing registry remains authoritative. Five source-specific drivers currently exist (llama.cpp-cli, Ollama, whisper.cpp, MLX-LM and OpenVINO); 25 declarations remain fail-closed with adapter_state=deferred and ADAPTER_NOT_IMPLEMENTED. Existing acquisition/provenance/installer code is preserved as Phase-II infrastructure. UI/cards/catalog remain unchanged. Adapter support, installability, installed state, activation, health and model readiness are separate.
+
+**Status:** Accepted; Phase I implementation is in progress. See `docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md`.
+
+---
+
 ## ADR-122 — Typed provenance boundary for direct upstream Runtime downloads (2026-11-26; SOURCE COMMITTED; UNIT TESTS PASS; RUFF RECHECK PENDING)
 
 **Context:** ADR-120 introduced direct acquisition for exact allowlisted upstream release assets. The download result included repository, release tag, asset, target and digest fields as an untyped dictionary. The existing managed Registry and consent/installer path remain bound to signed Manifest v2 identity; a local SHA-256 or GitHub release digest is not a MYAGENT signature.
