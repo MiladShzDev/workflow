@@ -447,7 +447,7 @@ class OpenVinoPyPiReleaseResolver:
             interpreter=interpreter, platforms=platforms,
         ))
         tag_rank = {tag: index for index, tag in enumerate(ordered_tags)}
-        matches: list[tuple[int, dict[str, object]]] = []
+        matches: list[tuple[int, dict[str, object], str]] = []
         for item in files:
             if not isinstance(item, dict):
                 continue
@@ -467,16 +467,40 @@ class OpenVinoPyPiReleaseResolver:
                 or wheel_version != Version(version)
             ):
                 continue
+            file_requires_python = item.get("requires_python")
+            if file_requires_python is None:
+                file_requires_python = info["requires_python"]
+            if (
+                not isinstance(file_requires_python, str)
+                or not file_requires_python
+                or len(file_requires_python) > 256
+            ):
+                raise OpenVinoPyPiResolutionError(
+                    "openvino_pypi_wheel_python_metadata_invalid"
+                )
+            try:
+                if not SpecifierSet(file_requires_python).contains(
+                    Version(f"{python_version}.0"), prereleases=True
+                ):
+                    continue
+            except (InvalidSpecifier, InvalidVersion) as exc:
+                raise OpenVinoPyPiResolutionError(
+                    "openvino_pypi_wheel_python_metadata_invalid"
+                ) from exc
             ranks = [tag_rank[tag] for tag in wheel_tags if tag in tag_rank]
             if ranks:
-                matches.append((min(ranks), item))
+                matches.append((min(ranks), item, file_requires_python))
         if not matches:
             raise OpenVinoPyPiResolutionError("openvino_pypi_wheel_not_found")
-        best_rank = min(rank for rank, _item in matches)
-        best = [item for rank, item in matches if rank == best_rank]
+        best_rank = min(rank for rank, _item, _requires_python in matches)
+        best = [
+            (item, requires_python)
+            for rank, item, requires_python in matches
+            if rank == best_rank
+        ]
         if len(best) != 1:
             raise OpenVinoPyPiResolutionError("openvino_pypi_wheel_ambiguous")
-        item = best[0]
+        item, selected_requires_python = best[0]
         filename = item["filename"]
         download_url = item.get("url")
         size = item.get("size")
@@ -503,7 +527,7 @@ class OpenVinoPyPiReleaseResolver:
         return OpenVinoPyPiWheel(
             project=project, version=version, filename=filename, url=download_url,
             size_bytes=size, sha256=digests["sha256"],
-            requires_python=info["requires_python"],
+            requires_python=selected_requires_python,
             requires_dist=tuple(info["requires_dist"]),
         )
 
@@ -553,7 +577,7 @@ class OpenVinoPyPiReleaseResolver:
             or not isinstance(info.get("requires_python"), str)
             or not info["requires_python"]
             or len(info["requires_python"]) > 256
-            or not isinstance(info.get("requires_dist", []), list)
+            or not isinstance(info.get("requires_dist"), list)
             or len(info.get("requires_dist", [])) > 256
             or any(not isinstance(item, str) or not item or len(item) > 512 for item in info.get("requires_dist", []))
             or not isinstance(files, list)
@@ -574,7 +598,7 @@ class OpenVinoPyPiReleaseResolver:
             ),
         }
         wheel_pattern = wheel_patterns[project]
-        matches = []
+        matches: list[tuple[dict[str, object], str]] = []
         for item in files:
             if not isinstance(item, dict):
                 continue
@@ -586,13 +610,33 @@ class OpenVinoPyPiReleaseResolver:
                 or item.get("yanked") is not False
             ):
                 continue
-            matches.append(item)
+            file_requires_python = item.get("requires_python")
+            if file_requires_python is None:
+                file_requires_python = info["requires_python"]
+            if (
+                not isinstance(file_requires_python, str)
+                or not file_requires_python
+                or len(file_requires_python) > 256
+            ):
+                raise OpenVinoPyPiResolutionError(
+                    "openvino_pypi_wheel_python_metadata_invalid"
+                )
+            try:
+                if not SpecifierSet(file_requires_python).contains(
+                    Version(f"{python_version}.0"), prereleases=True
+                ):
+                    continue
+            except (InvalidSpecifier, InvalidVersion) as exc:
+                raise OpenVinoPyPiResolutionError(
+                    "openvino_pypi_wheel_python_metadata_invalid"
+                ) from exc
+            matches.append((item, file_requires_python))
         if len(matches) != 1:
             raise OpenVinoPyPiResolutionError(
                 "openvino_pypi_wheel_not_found" if not matches else "openvino_pypi_wheel_ambiguous"
             )
 
-        item = matches[0]
+        item, selected_requires_python = matches[0]
         download_url = item.get("url")
         size = item.get("size")
         digests = item.get("digests")
@@ -624,8 +668,8 @@ class OpenVinoPyPiReleaseResolver:
             url=download_url,
             size_bytes=size,
             sha256=digests["sha256"],
-            requires_python=info["requires_python"],
-            requires_dist=tuple(info.get("requires_dist", [])),
+            requires_python=selected_requires_python,
+            requires_dist=tuple(info["requires_dist"]),
         )
 
     @staticmethod
