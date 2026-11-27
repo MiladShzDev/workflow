@@ -13,6 +13,8 @@ from agent.inference.faster_whisper_runtime_adapter import (
 
 class FasterWhisperManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
+        if os.name == "nt":
+            self.skipTest("faster-whisper driver currently declares macOS arm64 CPU only")
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.venv = self.root / "venv"
@@ -81,6 +83,8 @@ class FasterWhisperManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioT
         self.assertEqual(result["language"], "en")
         self.assertEqual(result["runtime_id"], "faster-whisper")
         self.assertEqual(captured["argv"][1:3], ["-c", self.adapter._TRANSCRIBE_SCRIPT])
+        self.assertIn("device='cpu'", self.adapter._TRANSCRIBE_SCRIPT)
+        self.assertIn("local_files_only=True", self.adapter._TRANSCRIBE_SCRIPT)
         self.assertEqual(captured["argv"][3:7], [
             str(self.model.resolve()), str(self.audio.resolve()), "en", "int8"
         ])
