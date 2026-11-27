@@ -6,6 +6,7 @@ only and is not evidence of publisher trust or downloaded-byte integrity.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from dataclasses import dataclass
@@ -38,6 +39,7 @@ _MAX_DEPENDENCY_PACKAGES = 128
 _MAX_METADATA_REQUESTS = 512
 _MAX_RELEASE_CANDIDATES = 32
 _MAX_RELEASE_VERSIONS = 2048
+_MAX_DEPENDENCY_RESOLUTION_SECONDS = 120
 
 
 class OpenVinoPyPiResolutionError(RuntimeError):
@@ -148,9 +150,15 @@ class OpenVinoPyPiReleaseResolver:
                 wheels.append(await self._resolve_wheel(
                     client, project=project, version=version, python_version=python_version
                 ))
-            wheels = await self._resolve_dependency_closure(
-                client, roots=tuple(wheels), python_version=python_version
-            )
+            try:
+                async with asyncio.timeout(_MAX_DEPENDENCY_RESOLUTION_SECONDS):
+                    wheels = await self._resolve_dependency_closure(
+                        client, roots=tuple(wheels), python_version=python_version
+                    )
+            except TimeoutError as exc:
+                raise OpenVinoPyPiResolutionError(
+                    "openvino_pypi_dependency_resolution_timeout"
+                ) from exc
             try:
                 OpenVinoWheelhouseContract.validate(
                     python_version=python_version,
