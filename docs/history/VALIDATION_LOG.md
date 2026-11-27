@@ -4,11 +4,14 @@
 
 **Scope:** added backend/agent/inference/openvino_pypi_acquisition.py and backend/tests/test_openvino_pypi_acquisition.py. The resolver accepts only darwin/arm64 with CPython 3.11–3.14 and queries exact PyPI JSON release endpoints for openvino==2026.4.1, openvino-genai==2026.4.1.0 and openvino-tokenizers==2026.4.1.0. It requires one matching wheel per project, exact macOS arm64 platform tags, a PyPI metadata response without redirects, a files.pythonhosted.org wheel URL, bounded metadata/artifact sizes and a valid SHA-256 field. It returns read-only metadata and always marks the set installable=false and dependency_closure_complete=false.
 
+
+The authenticated GET /api/v1/native-inference/runtime-discovery/openvino/pypi/review endpoint exposes this metadata for the measured host and the running Backend CPython version. API route regressions cover the successful read-only response and unsupported-host rejection. Add tests/test_runtime_discovery_api.py to the focused validation command below.
+
 **Validation status:** no tests, Ruff or compileall were run by the assistant. Developer-local validation is pending. Run from backend/:
 
-    python -m unittest tests.test_openvino_pypi_acquisition -v
-    ruff check agent/inference/openvino_pypi_acquisition.py tests/test_openvino_pypi_acquisition.py
-    python -m compileall -q agent/inference/openvino_pypi_acquisition.py tests/test_openvino_pypi_acquisition.py
+    python -m unittest tests.test_openvino_pypi_acquisition tests.test_runtime_discovery_api -v
+    ruff check agent/inference/openvino_pypi_acquisition.py api/runtime_discovery.py tests/test_openvino_pypi_acquisition.py tests/test_runtime_discovery_api.py
+    python -m compileall -q agent/inference/openvino_pypi_acquisition.py api/runtime_discovery.py tests/test_openvino_pypi_acquisition.py tests/test_runtime_discovery_api.py
 
 No package download/install, complete transitive dependency resolution, managed venv creation, UMRP candidate admission, activation, Desktop integration or real inference smoke is claimed.
 ## 2026-11-27 — OpenVINO GenAI CPU adapter (FOCUSED BACKEND VALIDATION PASS; OPERATIONAL SMOKE PENDING)

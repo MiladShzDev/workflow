@@ -1,3 +1,5 @@
+The metadata resolver is exposed by authenticated GET /api/v1/native-inference/runtime-discovery/openvino/pypi/review. The Backend derives OS, architecture and CPython version from its measured host/runtime; no client-supplied target or Python version is accepted. The endpoint remains read-only and non-installable.
+
 ## 2026-11-27 — OpenVINO PyPI release metadata discovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Backend now contains a source-specific, read-only PyPI resolver for the OpenVINO GenAI package set. It admits only the pinned projects/versions openvino==2026.4.1, openvino-genai==2026.4.1.0 and openvino-tokenizers==2026.4.1.0, the exact darwin/arm64 target, and CPython 3.11–3.14. It selects a unique wheel with the matching interpreter/ABI and macosx_11_0_arm64 tag, rejects yanked or ambiguous wheels, requires the exact PyPI JSON metadata origin and files.pythonhosted.org artifact host, and validates bounded size and SHA-256 metadata.

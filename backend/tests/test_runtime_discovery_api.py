@@ -422,5 +422,71 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         self.assertEqual(response.json()["detail"]["code"], "RUNTIME_DISCOVERY_REPOSITORY_INVALID")
 
 
+
+    def test_openvino_pypi_review_returns_non_installable_exact_release_set(self):
+        from pathlib import Path
+        from types import SimpleNamespace
+
+        from agent.inference.runtime_packages import PlatformTarget
+
+        storage = SimpleNamespace(app_state_root=Path("/tmp/myagent-test-state"))
+        profile = SimpleNamespace(os_name="darwin", architecture="arm64")
+        target = PlatformTarget(
+            os_name="darwin", architecture="arm64",
+            backend="metal", abi="macos-arm64",
+        )
+        release_set = SimpleNamespace(to_dict=lambda: {
+            "runtime_id": "openvino",
+            "target": {"os": "darwin", "architecture": "arm64", "backend": "cpu"},
+            "installable": False,
+            "dependency_closure_complete": False,
+            "installation_status": "not_installed",
+        })
+        with (
+            patch("api.runtime_discovery.ManagedInferenceStorage.from_environment", return_value=storage),
+            patch("api.runtime_discovery.SystemProfiler.profile_system", return_value=profile),
+            patch("api.runtime_discovery.PlatformCapabilityDetector.detect", return_value=target),
+            patch("api.runtime_discovery.sys.version_info", SimpleNamespace(major=3, minor=11)),
+            patch(
+                "api.runtime_discovery.OpenVinoPyPiReleaseResolver.resolve",
+                new=AsyncMock(return_value=release_set),
+            ) as resolve,
+        ):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/openvino/pypi/review"
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["release_set"]["installable"])
+        self.assertFalse(response.json()["release_set"]["dependency_closure_complete"])
+        resolve.assert_awaited_once_with(
+            os_name="darwin", architecture="arm64", python_version="3.11"
+        )
+
+    def test_openvino_pypi_review_fails_closed_on_unsupported_host(self):
+        from pathlib import Path
+        from types import SimpleNamespace
+
+        from agent.inference.runtime_packages import PlatformTarget
+
+        storage = SimpleNamespace(app_state_root=Path("/tmp/myagent-test-state"))
+        profile = SimpleNamespace(os_name="windows", architecture="x86_64")
+        target = PlatformTarget(
+            os_name="windows", architecture="x86_64",
+            backend="cpu", abi="windows-x86_64",
+        )
+        with (
+            patch("api.runtime_discovery.ManagedInferenceStorage.from_environment", return_value=storage),
+            patch("api.runtime_discovery.SystemProfiler.profile_system", return_value=profile),
+            patch("api.runtime_discovery.PlatformCapabilityDetector.detect", return_value=target),
+        ):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/openvino/pypi/review"
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "OPENVINO_PYPI_TARGET_UNSUPPORTED",
+        )
+
 if __name__ == "__main__":
     unittest.main()

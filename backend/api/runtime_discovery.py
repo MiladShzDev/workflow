@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hmac
 import re
+import sys
 from pathlib import Path
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
@@ -18,6 +19,10 @@ from agent.inference.runtime_upstream_acquisition import (
     RuntimeUpstreamAcquisitionError,
 )
 from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
+from agent.inference.openvino_pypi_acquisition import (
+    OpenVinoPyPiReleaseResolver,
+    OpenVinoPyPiResolutionError,
+)
 from agent.inference.system_profiler import SystemProfiler
 from api.local_client_auth import require_local_desktop_client
 
@@ -270,3 +275,45 @@ async def acquire_latest_official_runtime_release(
         raise HTTPException(status_code=status, detail={"code": code.upper()}) from exc
     except Exception as exc:
         raise HTTPException(status_code=503, detail={"code": "RUNTIME_UPSTREAM_ACQUISITION_UNAVAILABLE"}) from exc
+
+
+@router.get("/openvino/pypi/review")
+async def review_openvino_pypi_release_set():
+    """Return exact OpenVINO PyPI wheel metadata for this host; never authorize installation."""
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        profile = SystemProfiler().profile_system(
+            storage_path=storage.app_state_root.parent
+        )
+        target = PlatformCapabilityDetector.detect(
+            system=profile.os_name, machine=profile.architecture
+        )
+        python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+        release_set = await OpenVinoPyPiReleaseResolver().resolve(
+            os_name=target.os_name,
+            architecture=target.architecture,
+            python_version=python_version,
+        )
+        return {
+            "status": "review_required",
+            "release_set": release_set.to_dict(),
+        }
+    except OpenVinoPyPiResolutionError as exc:
+        code = str(exc)
+        status = 409 if code in {
+            "openvino_pypi_target_unsupported",
+            "openvino_pypi_python_version_unsupported",
+        } else 502
+        raise HTTPException(
+            status_code=status, detail={"code": code.upper()}
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "OPENVINO_PYPI_HOST_TARGET_INVALID"},
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "OPENVINO_PYPI_RELEASE_REVIEW_UNAVAILABLE"},
+        ) from exc

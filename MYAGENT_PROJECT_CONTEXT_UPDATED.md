@@ -1,3 +1,5 @@
+The resolver is exposed through the authenticated GET /api/v1/native-inference/runtime-discovery/openvino/pypi/review endpoint. The endpoint derives the host target and Backend CPython major/minor from the running application; clients cannot select another target or interpreter version. It remains read-only and non-installable.
+
 ## 2026-11-27 — OpenVINO pinned PyPI wheel resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a read-only OpenVINO PyPI release resolver for the exact macOS arm64 CPU target and CPython 3.11–3.14. It resolves pinned OpenVINO 2026.4.1, OpenVINO GenAI 2026.4.1.0 and OpenVINO Tokenizers 2026.4.1.0 wheel metadata, selecting exact macOS arm64 wheel tags and validating the PyPI metadata origin, files.pythonhosted.org artifact origin, size and SHA-256. The result explicitly remains metadata-only, non-installable and dependency-closure-incomplete. It does not download/install wheels, create a venv, publish UMRP records, or establish Runtime readiness. Focused tests are added; developer-local unittest, Ruff and compileall are pending. See docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md and docs/history/VALIDATION_LOG.md.

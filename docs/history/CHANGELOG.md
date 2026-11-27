@@ -2431,3 +2431,5 @@ OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder
 - Serialized whisper.cpp transcription to one in-flight process per adapter instance and added a concurrency regression.
 
 - Added the pinned python-multipart 0.0.32 Backend dependency required by FastAPI multipart parsing; the route rejects unsupported hosts before model inventory/dispatch and serializes model hashing, audio staging and inference to one active request.
+
+The metadata resolver is exposed through an authenticated, host-derived read-only review endpoint; API regressions cover successful metadata review and fail-closed unsupported-host behavior. No Desktop install action or package provisioning is included.
