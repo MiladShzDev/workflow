@@ -1,3 +1,12 @@
+## 2026-11-27 — Phase I adapter-state separation (ADR-123)
+
+- Added a stable `ADAPTER_NOT_IMPLEMENTED` failure category for catalogued projects that do not yet have a concrete inference driver.
+- Added explicit `adapter_state` (`implemented` / `deferred`) and `deferred_reason` to registry descriptors.
+- Changed the compatibility `execution_state` for deferred declarations to `adapter_not_implemented`; it no longer conflates missing driver implementation with Runtime installation.
+- Preserved the five existing source-specific drivers and all 25 fail-closed declarations. No installation, acquisition, Desktop UI or catalog behavior was added.
+- Added regression assertions for the 30-entry registry, 25 deferred states, fail-closed resolution and direct invocation.
+- Local tests/lint/compile validation have not been run in this environment; no PASS is claimed.
+
 
 
 ## 2026-11-27 — Add pinned OpenVINO PyPI wheel metadata resolver
