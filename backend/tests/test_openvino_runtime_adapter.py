@@ -106,7 +106,12 @@ class OpenVinoManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCa
                 executable=self.executable,
                 model_path=self.model,
                 prompt="say hello",
-                options={"max_new_tokens": 32},
+                options={
+                    "max_tokens": 32,
+                    "threads": 4,
+                    "gpu_layers": 0,
+                    "context_size": 4096,
+                },
             )
         self.assertEqual(
             result,
