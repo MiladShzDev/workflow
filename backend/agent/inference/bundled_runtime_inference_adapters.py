@@ -93,7 +93,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.deepspeed_runtime_adapter import (
         DeepSpeedManagedRuntimeInferenceAdapter,
     )
-    from agent.inference.faster_whisper_runtime_adapter import (
+    from agent.inference.executorch_runtime_adapter import (\n        ExecuTorchManagedRuntimeInferenceAdapter,\n    )\n    from agent.inference.faster_whisper_runtime_adapter import (
         FasterWhisperManagedRuntimeInferenceAdapter,
     )
     from agent.inference.mlc_llm_runtime_adapter import (
