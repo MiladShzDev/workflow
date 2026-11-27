@@ -448,7 +448,7 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             patch("api.runtime_discovery.ManagedInferenceStorage.from_environment", return_value=storage),
             patch("api.runtime_discovery.SystemProfiler.profile_system", return_value=profile),
             patch("api.runtime_discovery.PlatformCapabilityDetector.detect", return_value=target),
-            patch("api.runtime_discovery.sys.version_info", SimpleNamespace(major=3, minor=11)),
+            patch("api.runtime_discovery.sys", SimpleNamespace(version_info=SimpleNamespace(major=3, minor=11))),
             patch(
                 "api.runtime_discovery.OpenVinoPyPiReleaseResolver.resolve",
                 new=AsyncMock(return_value=release_set),
