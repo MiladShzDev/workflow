@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import tempfile
@@ -189,11 +190,33 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
         self.assertEqual(kwargs["env"]["TRANSFORMERS_OFFLINE"], "1")
         self.assertEqual(kwargs["env"]["PYTHONNOUSERSITE"], "1")
 
-    async def test_preserves_explicitly_empty_cuda_visible_devices(self):
+    def test_preserves_explicitly_empty_cuda_visible_devices(self):
         with patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": ""}, clear=False):
             env = self.adapter._environment(self.executable)
         self.assertIn("CUDA_VISIBLE_DEVICES", env)
         self.assertEqual(env["CUDA_VISIBLE_DEVICES"], "")
+
+    async def test_cancellation_reaps_owned_process_group(self):
+        process = SimpleNamespace(
+            stdout=SimpleNamespace(read=AsyncMock(side_effect=asyncio.CancelledError())),
+            wait=AsyncMock(return_value=0),
+            returncode=None,
+            pid=123,
+        )
+        with (
+            patch(
+                "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ),
+            patch.object(self.adapter, "_terminate", new=AsyncMock()) as terminate,
+            self.assertRaises(asyncio.CancelledError),
+        ):
+            await self.adapter._run(
+                ["python", "-c", "pass"],
+                executable=self.executable,
+                timeout_seconds=10,
+            )
+        terminate.assert_awaited_once_with(process)
 
     async def test_rejects_invalid_json_response(self):
         process = SimpleNamespace(
