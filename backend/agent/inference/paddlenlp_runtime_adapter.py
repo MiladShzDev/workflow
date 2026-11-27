@@ -32,7 +32,12 @@ class PaddleNlpManagedInferenceAdapter:
     supported_formats = ("paddle",)
     supported_tasks = ("embeddings",)
     declared_formats = ("paddle",)
-    declared_tasks = ("text_generation", "text_classification", "embeddings", "automatic_speech_recognition")
+    declared_tasks = (
+        "text_generation",
+        "text_classification",
+        "embeddings",
+        "automatic_speech_recognition",
+    )
     supported_host_targets = (
         RuntimeInferenceHostTarget("linux", "x86_64", "generic", "cpu"),
     )
@@ -53,6 +58,8 @@ class PaddleNlpManagedInferenceAdapter:
         "from paddlenlp.transformers import AutoModel,AutoTokenizer\n"
         "model_path,prompt=sys.argv[1:3]\n"
         "max_length=int(sys.argv[3]); threads=int(sys.argv[4])\n"
+        "config=json.load(open(model_path+'/config.json',encoding='utf-8'))\n"
+        "max_length=min(max_length,int(config.get('max_position_embeddings',max_length)))\n"
         "paddle.set_device('cpu')\n"
         "paddle.set_num_threads(threads)\n"
         "tokenizer=AutoTokenizer.from_pretrained(model_path,from_hf_hub=False)\n"
@@ -159,7 +166,11 @@ class PaddleNlpManagedInferenceAdapter:
                 or not 1 <= weights.stat().st_size <= cls._MAX_MODEL_BYTES
                 or not tokenizer_config.is_file()
                 or not 1 <= tokenizer_config.stat().st_size <= cls._MAX_CONFIG_BYTES
-                or not any(item.is_file() and item.stat().st_size > 0 for item in tokenizer_assets)
+                or not any(
+                    item.is_file()
+                    and 1 <= item.stat().st_size <= cls._MAX_TOKENIZER_BYTES
+                    for item in tokenizer_assets
+                )
             ):
                 raise PaddleNlpRuntimeError("paddlenlp_model_artifacts_invalid")
             config_data = json.loads(config.read_text(encoding="utf-8"))
