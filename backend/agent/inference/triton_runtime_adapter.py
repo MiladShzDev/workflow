@@ -155,6 +155,18 @@ class TritonManagedInferenceAdapter:
             listener.bind(("127.0.0.1", 0))
             return int(listener.getsockname()[1])
 
+    @staticmethod
+    def _http_ready(port: int) -> bool:
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port}/v2/health/ready", method="GET"
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=1.0) as response:
+                response.read(1024)
+                return response.status == 200
+        except (OSError, urllib.error.URLError, urllib.error.HTTPError):
+            return False
+
     @classmethod
     def _http_json(
         cls, port: int, path: str, *, payload: dict[str, Any] | None = None
@@ -373,13 +385,12 @@ class TritonManagedInferenceAdapter:
                     if process.returncode is not None:
                         raise TritonRuntimeError("triton_server_start_failed")
                     try:
-                        await asyncio.to_thread(
-                            self._http_json, port, "/v2/health/ready"
-                        )
-                        ready = True
-                        break
+                        ready = await asyncio.to_thread(self._http_ready, port)
+                        if ready:
+                            break
                     except TritonRuntimeError:
-                        await asyncio.sleep(0.2)
+                        pass
+                    await asyncio.sleep(0.2)
                 if not ready:
                     raise TritonRuntimeError("triton_server_start_timeout")
                 config = await asyncio.to_thread(
