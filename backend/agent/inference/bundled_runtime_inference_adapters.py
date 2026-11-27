@@ -146,7 +146,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         if adapter.runtime_id not in {
             "whisper.cpp", "faster-whisper", "mlx-lm", "openvino",
             "onnxruntime-genai", "piper", "mlc-llm", "transformers", "vllm",
-            "sglang", "tensorrt-llm", "deepspeed"
+            "sglang", "tensorrt-llm", "deepspeed", "executorch"
         }
     )
     return (
