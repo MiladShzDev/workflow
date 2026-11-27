@@ -1,3 +1,12 @@
+## 2026-11-27 — TensorRT-LLM Phase-I adapter (LOCAL VALIDATION PENDING)
+
+- Added an offline TensorRT-LLM Python LLM API adapter for local safetensors text generation on Linux x86_64 CUDA; current upstream 1.2 uses the PyTorch backend and has removed the legacy TensorRT backend.
+- Added strict local model/venv checks, offline loading, remote-code denial, telemetry opt-out, bounded generation/output/deadline and process-group cleanup.
+- Registered the adapter and updated the catalog contract from the removed `tensorrt` format to `safetensors`; added adapter and registry regressions.
+- Developer-local unittest, Ruff and compileall are pending; no PASS is claimed. No package/model/engine provisioning was performed. Inventory: thirteen implemented drivers and 17 fail-closed declarations.
+
+---
+
 ## 2026-11-27 — SGLang focused validation PASS
 
 - Developer-local focused unittest: 31/31 passed.
