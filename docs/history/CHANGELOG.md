@@ -1,3 +1,8 @@
+## 2026-11-27 — Piper adapter focused validation PASS
+
+- Developer-local focused unittest: 20/20 passed, zero skipped; targeted Ruff clean; targeted compileall completed without diagnostics. This is source/registry regression evidence only, not real model inference or operational acceptance. No Runtime/model was installed or downloaded.
+
+---
 ## 2026-11-27 — Piper Phase-I TTS adapter
 
 - Added a source-specific Piper adapter for local ONNX voices on Linux x86_64 CPU, using the documented Piper CLI stdin and WAV output contract.
