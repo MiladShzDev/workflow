@@ -1,6 +1,6 @@
-## 2026-11-27 — OpenVINO registry composition correction (REVALIDATION PENDING)
+## 2026-11-27 — OpenVINO focused Backend validation PASS (OPERATIONAL SMOKE PENDING)
 
-Developer-local feedback showed the OpenVINO-specific adapter tests passed 8/8, while two bundled-registry tests failed because the OpenVINO driver had been imported and filtered out of deferred declarations but not added to the composition return tuple. Ruff also reported that import as unused; compileall completed without diagnostics. Registered the OpenVINO driver in the composition tuple on `main` in commit `eea25ad3d7544a7feac244af1ce2bff2528c8517`. The correction has not yet been validated locally. Rerun the focused OpenVINO/registry unittest, Ruff and compileall commands recorded in `docs/history/VALIDATION_LOG.md`; do not treat the previous run as a PASS. Package/model provisioning, Desktop install and real inference smoke remain separate open gates.
+The developer validated the OpenVINO adapter and bundled registry on macOS after pulling source correction `eea25ad3d7544a7feac244af1ce2bff2528c8517`, at checkout `a12bade3f5f16d7d2b816822c3fc569888cc1953`: **16/16 focused unittest tests passed**, targeted Ruff returned `All checks passed!`, and targeted compileall completed without diagnostics. The prior registry composition defect is resolved at source level. This does not establish OpenVINO package provisioning, converted-model installation, Desktop integration, model-specific readiness or real generation smoke; those gates remain open. Full evidence and exact commands: `docs/history/VALIDATION_LOG.md`.
 
 ---
 
