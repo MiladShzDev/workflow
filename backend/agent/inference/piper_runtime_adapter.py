@@ -56,6 +56,13 @@ class PiperManagedRuntimeInferenceAdapter:
     def __init__(self) -> None:
         self._semaphore = asyncio.Semaphore(1)
 
+    @staticmethod
+    def _host_supported() -> bool:
+        return (
+            platform.system().lower() == "linux"
+            and platform.machine().lower() in {"x86_64", "amd64"}
+        )
+
     def supports(self, *, model_format: str, task: str) -> bool:
         return model_format == "onnx" and task == "text_to_speech"
 
@@ -102,6 +109,8 @@ class PiperManagedRuntimeInferenceAdapter:
         self, *, executable: Path | None
     ) -> RuntimeInferenceHealth:
         try:
+            if not self._host_supported():
+                raise PiperRuntimeError("piper_host_unsupported")
             if not isinstance(executable, Path):
                 raise PiperRuntimeError("piper_executable_invalid")
             resolved = self._trusted_file(
@@ -190,10 +199,7 @@ class PiperManagedRuntimeInferenceAdapter:
             maximum_bytes=self._MAX_EXECUTABLE_BYTES, executable=True,
         )
         model, _ = self._model_files(model_path)
-        if not (
-            platform.system().lower() == "linux"
-            and platform.machine().lower() in {"x86_64", "amd64"}
-        ):
+        if not self._host_supported():
             raise PiperRuntimeError("piper_host_unsupported")
 
         async with self._semaphore:
