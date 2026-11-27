@@ -58,7 +58,7 @@ class PaddleNlpManagedInferenceAdapter:
         "from paddlenlp.transformers import AutoModel,AutoTokenizer\n"
         "model_path,prompt=sys.argv[1:3]\n"
         "max_length=int(sys.argv[3]); threads=int(sys.argv[4])\n"
-        "config=json.load(open(model_path+'/config.json',encoding='utf-8'))\n"
+        "config=json.load(open(model_path+'/model_config.json',encoding='utf-8'))\n"
         "max_length=min(max_length,int(config.get('max_position_embeddings',max_length)))\n"
         "paddle.set_device('cpu')\n"
         "paddle.set_num_threads(threads)\n"
@@ -148,7 +148,7 @@ class PaddleNlpManagedInferenceAdapter:
             model = model_path.resolve(strict=True)
             if not model.is_dir():
                 raise PaddleNlpRuntimeError("paddlenlp_model_path_invalid")
-            config = model / "config.json"
+            config = model / "model_config.json"
             weights = model / "model_state.pdparams"
             tokenizer_config = model / "tokenizer_config.json"
             tokenizer_assets = (
