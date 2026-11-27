@@ -56,7 +56,9 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(by_id["mlx-lm"].execution_state, "ready")
         self.assertEqual(by_id["mlx-lm"].supported_formats, ("mlx",))
         self.assertEqual(by_id["mlx-lm"].supported_tasks, ("text_generation",))
-        self.assertEqual(by_id["mlx-lm"].supported_host_targets[0].architecture, "arm64")
+        self.assertEqual(
+            by_id["mlx-lm"].supported_host_targets[0].architecture, "arm64"
+        )
         self.assertEqual(by_id["openvino"].execution_state, "ready")
         self.assertEqual(by_id["openvino"].supported_formats, ("openvino",))
         self.assertEqual(by_id["openvino"].supported_tasks, ("text_generation",))
