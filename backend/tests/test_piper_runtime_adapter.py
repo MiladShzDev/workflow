@@ -1,3 +1,4 @@
+import asyncio.subprocess as asyncio_subprocess
 import json
 import tempfile
 import unittest
@@ -80,8 +81,6 @@ class PiperManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
             self.assertEqual(kwargs["stdin"], asyncio_subprocess.PIPE)
             self.assertEqual(kwargs["start_new_session"], True)
             return _Process(write_wav)
-
-        import asyncio.subprocess as asyncio_subprocess
 
         with (
             patch(
