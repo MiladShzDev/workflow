@@ -3,7 +3,8 @@
 - Added an isolated `onnxruntime-genai` text-generation adapter with a dedicated `onnx-genai` model format.
 - Declared only macOS arm64 / CPU based on upstream PyPI wheel evidence; no other host/backend/task is inferred.
 - Added model-artifact validation, offline execution, bounded options/output/deadline, serialized generation and process cleanup.
-- Registered the driver and added adapter/registry regression tests. The 30-entry Desktop catalog and UI are unchanged.
+- Registered the driver and added adapter/registry regression tests; corrected registry composition to exclude the deferred catalog declaration for the same runtime ID. The 30-entry Desktop catalog and UI are unchanged.
+- Main-branch source commits include `d7f39cfdaba9bc7e1591c9aa34fd3faee9b8f2e5`, `ec896b055bbc698e9e6d0fe58feafcff65a27f86`, `1af5852e0e74c98c522b97bd274310b993c3eacb` and `588bc950ee59cb0003fd8b30da4627080bcb129d`; tests: `0984beebea8c4d5165502ddf5ca40a551751f10c`, `b731ec5e9f26e5ac5728053367ae188dca9c99e1`, `716d8ef9497ff3ffb7fd697d9afb4e14df0f3165`.
 - Local tests, Ruff, compileall and real model-backed smoke are pending; no PASS is claimed.
 
 ## 2026-11-27 — Phase-I registry admission hardening
