@@ -242,7 +242,8 @@ class TransformersManagedRuntimeInferenceAdapterTests(
                 return_value="arm64",
             ),
             patch(
-                "agent.inference.transformers_runtime_adapter.asyncio.create_subprocess_exec"
+                "agent.inference.transformers_runtime_adapter."
+                "asyncio.create_subprocess_exec"
             ) as create,
             self.assertRaisesRegex(
                 TransformersRuntimeError, "transformers_host_unsupported"
