@@ -131,7 +131,22 @@ class TensorRTManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             )
             with self.assertRaisesRegex(
                 TensorRTRuntimeError,
-                "tensorrt_model_symlink_rejected",
+                "tensorrt_model_layout_invalid",
+            ):
+                self.adapter._model_directory(model)
+
+    def test_rejects_unexpected_model_files_and_nested_plugin_payloads(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            model = Path(temporary)
+            (model / "model.plan").write_bytes(b"approved-plan-placeholder")
+            (model / "myagent-tensorrt-inference.json").write_text(
+                json.dumps(self.manifest),
+                encoding="utf-8",
+            )
+            (model / "custom_plugin.so").write_bytes(b"not-allowed")
+            with self.assertRaisesRegex(
+                TensorRTRuntimeError,
+                "tensorrt_model_layout_invalid",
             ):
                 self.adapter._model_directory(model)
 
