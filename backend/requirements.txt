@@ -27,3 +27,4 @@ watchfiles==1.2.0
 websockets==17.1
 wasmtime==51.0.0
 python-multipart==0.0.32
+packaging==25.0
