@@ -1,8 +1,8 @@
 ## 2026-11-27 — ONNX Runtime GenAI model-root preflight hardening
 
 - Require `genai_config.json`, `model.onnx` and `tokenizer.json` as root-level model files; nested files no longer satisfy the adapter's model contract.
-- Parse the configuration and tokenizer metadata as JSON objects before dispatch.
-- Added regression coverage for nested-only artifacts and malformed/non-object JSON.
+- Parse the configuration and tokenizer metadata as JSON objects before dispatch, with 4 MiB / 64 MiB read limits.
+- Added regression coverage for nested-only artifacts, malformed/non-object JSON and oversized configuration.
 - Corrected the bundled adapter declaration comment from 25 to 24 deferred entries.
 - Source commits: `2ef0b6dd42d38352f2fdf9d7a3c6e46131b2dcb4`, `1158baf44196ce6c4814af7f824cbe12dac2c342`, `14f03bff1fa86b9fa5789b86c43a37fb5f034eab`; test commit: `5368e55c0190d068fa6493ed6f98b31eb2aefe00`.
 - Local unittest, Ruff, compileall and model-backed smoke remain pending; no PASS is claimed.
