@@ -42,7 +42,7 @@ Separate delivery into two independently testable phases.
 
 ## Current implementation evidence
 
-On `main`, the shared registry/lifecycle contract exists and five identities have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm` and `openvino`. The remaining 25 identities are explicit fail-closed declarations. This ADR does not claim that all 30 drivers, all host targets, any new installation path or operational smoke have been completed.
+On `main`, the shared registry/lifecycle contract exists and six identities have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm`, `openvino` and `onnxruntime-genai`. The remaining 24 identities are explicit fail-closed declarations. This ADR does not claim that all 30 drivers, all host targets, any new installation path or operational smoke have been completed.
 
 The Phase-I descriptor now reports `adapter_state=implemented|deferred` and a stable `deferred_reason`. Its compatibility `execution_state` reports `ready|adapter_not_implemented`; it does not encode installation state. Deferred resolution and direct invocation fail with `ADAPTER_NOT_IMPLEMENTED`.
 
