@@ -159,6 +159,8 @@ Image.fromarray(array, mode="RGB").save(output_path, format="PNG", optimize=Fals
         ):
             raise ComfyUIRuntimeError(RuntimeInferenceFailureCode.MODEL_UNAVAILABLE)
         try:
+            if any(parent.is_symlink() for parent in model_path.parents):
+                raise ValueError
             info = model_path.lstat()
             resolved = model_path.resolve(strict=True)
             if (
