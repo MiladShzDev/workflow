@@ -81,7 +81,10 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
 
 
 def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
-    """Compose source-specific Ollama/Whisper drivers and fail-closed declarations."""
+    """Compose approved source-specific drivers and fail-closed declarations."""
+    from agent.inference.mlx_lm_runtime_adapter import (
+        MlxLmManagedRuntimeInferenceAdapter,
+    )
     from agent.inference.ollama_runtime_adapter import (
         OllamaManagedRuntimeInferenceAdapter,
     )
@@ -99,9 +102,13 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         for adapter in BUNDLED_RUNTIME_ADAPTERS
         if adapter.runtime_id != "ollama"
     )
-    remaining = tuple(adapter for adapter in deferred if adapter.runtime_id != "whisper.cpp")
+    remaining = tuple(
+        adapter for adapter in deferred
+        if adapter.runtime_id not in {"whisper.cpp", "mlx-lm"}
+    )
     return (
         OllamaManagedRuntimeInferenceAdapter(),
         WhisperCppManagedRuntimeInferenceAdapter(),
+        MlxLmManagedRuntimeInferenceAdapter(),
         *remaining,
     )
