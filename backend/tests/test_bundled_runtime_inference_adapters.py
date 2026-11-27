@@ -84,7 +84,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("automatic_speech_recognition", nemo_source["tasks"])
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_twenty_three_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_twenty_four_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -94,7 +94,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
         self.assertEqual(
-            sum(item.adapter_state == "implemented" for item in descriptors), 23
+            sum(item.adapter_state == "implemented" for item in descriptors), 24
         )
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
@@ -955,6 +955,46 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             "source_specific_inference_driver_not_implemented",
         )
 
+
+    def test_tensorrt_driver_is_registered_for_linux_x86_64_cuda_classification(self):
+        from agent.inference.tensorrt_runtime_adapter import (
+            TensorRTManagedInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = TensorRTManagedInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "tensorrt",
+                model_format="tensorrt",
+                task="image_classification",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "tensorrt",
+                model_format="tensorrt",
+                task="image_classification",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cuda",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "tensorrt",
+                model_format="tensorrt",
+                task="image_classification",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="mps",
+            )
+        )
 
     def test_executorch_driver_is_registered_for_linux_x86_64_cpu(self):
         from agent.inference.executorch_runtime_adapter import (
