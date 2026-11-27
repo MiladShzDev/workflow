@@ -1,18 +1,19 @@
-## 2026-11-27 — ADR-123 Phase II Batch 4A: OpenVINO wheelhouse contract (FOCUSED LOCAL VALIDATION PASS; BATCH OPEN)
+## 2026-11-27 — ADR-123 Phase II Batch 4A: OpenVINO bounded recursive wheelhouse resolver (FOCUSED LOCAL VALIDATION PASS; BATCH 4A CLOSED)
 
-**Scope:** Pure immutable validation of a metadata-derived OpenVINO wheelhouse for macOS arm64 CPU, including the pinned OpenVINO/GenAI/Tokenizers roots, CPython 3.11–3.14 compatibility, active PEP 508 dependency edges, exact selected versions, graph reachability, artifact metadata identity, resource bounds and deterministic fingerprint.
+**Scope:** Read-only PyPI metadata resolution for the pinned OpenVINO 2026.4.1 / GenAI 2026.4.1.0 / Tokenizers 2026.4.1.0 roots and their active transitive PEP 508 dependency closure, targeting CPython 3.11–3.14 on macOS arm64. The resolver evaluates target markers and combined version constraints, selects compatible non-yanked binary wheels, enforces release-level and per-wheel `Requires-Python`, applies bounded metadata/candidate/package/deadline limits, and validates the completed graph through the immutable wheelhouse contract. It deliberately does not backtrack; later constraint conflicts fail closed.
 
-**Developer-reported local validation (macOS Apple Silicon; commands run from `backend/`, against source HEAD `6ba3bc4f7d40ef2c907aafe927fb5b39202d849f`):**
-- `python -m unittest tests.test_openvino_wheelhouse_contract tests.test_openvino_pypi_acquisition -v` — **PASS**, 14 tests; output: `Ran 14 tests in 0.017s`, `OK`.
-- `ruff check agent/inference/openvino_wheelhouse_contract.py tests/test_openvino_wheelhouse_contract.py` — **PASS**; output: `All checks passed!`.
-- `python -m compileall -q agent/inference/openvino_wheelhouse_contract.py tests/test_openvino_wheelhouse_contract.py` — **PASS**, completed without diagnostics.
+**Developer-reported local validation (macOS Apple Silicon; commands run from `backend/`, against source HEAD `f3a0e5d068024cc0eafaa140d6b05024382ed847`):**
+- `python -m unittest tests.test_openvino_pypi_acquisition tests.test_openvino_wheelhouse_contract tests.test_runtime_discovery_api -v` — **PASS**, 38 tests; output: `Ran 38 tests in 0.490s`, `OK`.
+- Targeted `ruff check` over the resolver, wheelhouse contract, runtime discovery API and their three test modules — **PASS**; output: `All checks passed!`.
+- Targeted `python -m compileall -q` over those six source/test files — **PASS**, completed without diagnostics.
+- Repository-root `git diff --check` — **PASS**, completed without diagnostics.
+- `git show --check --oneline HEAD` — **PASS**; output identifies `f3a0e5d06 (HEAD -> main, origin/main, origin/HEAD) style(runtime): sort OpenVINO resolver imports`.
 
-The developer supplied the command output. The assistant did not execute these commands. A post-fix repository-root `git diff --check` result was not included in this validation report.
+The developer supplied the command output; the assistant did not execute these commands. The first run on the recursive resolver had one Ruff `I001` import-order finding; it was corrected in `f3a0e5d068024cc0eafaa140d6b05024382ed847`, and the complete validation set above passed on the pulled revision.
 
-**Result:** the wheelhouse contract and its focused resolver regression suite have passed local source validation. Batch 4A remains OPEN: the PyPI resolver still resolves only the three root-wheel metadata records and does not recursively solve the transitive dependency closure. The contract consumes an already-resolved graph; it does not fetch wheel bytes or verify their actual SHA-256, establish publisher/signature trust, provision a managed Python environment, or install packages. The result remains `installable=false`; no Runtime installation, activation, model inference or production readiness is claimed.
+**Result:** Batch 4A's bounded recursive metadata resolver and wheelhouse contract have passed focused local source validation. This closes Batch 4A's source-validation scope only. The output remains `trust_status=pypi_release_metadata_only`, `installable=false`, and `installation_status=not_installed`. PyPI digest metadata has not been checked against downloaded wheel bytes; publisher trust/signatures, signed-candidate binding, managed Python environment provisioning, offline wheel installation, Runtime lifecycle integration, activation and model-backed inference remain unimplemented/unvalidated. Batch 4B is the next separate scope; no production readiness is claimed.
 
-**Relevant commits:** contract `431984d67b294c1c4d403bb0805882cf54f7755f`; tests `998d414c77786bf81f182f14e0e2de188b36c579`; dependency pin `ff6b8bdb21a5faf4821b4b695fda65afe7563381`; resolver/contract hardening `76922ffbcf2b570636adad2230889bce9932c235`; Ruff corrections `f771fc6b6b0f9084d41228e363424dcee67f7b47` and `6ba3bc4f7d40ef2c907aafe927fb5b39202d849f`.
-
+**Relevant source revision:** `f3a0e5d068024cc0eafaa140d6b05024382ed847`.
 ---
 
 ## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (FOCUSED LOCAL VALIDATION PASS; PRODUCTION RELEASE BLOCKED)
