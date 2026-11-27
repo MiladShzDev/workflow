@@ -70,6 +70,18 @@ class TritonManagedInferenceAdapter:
         )
 
     @staticmethod
+    def _has_untrusted_symlink_parent(path: Path) -> bool:
+        macos_var_alias = (
+            Path("/var").is_symlink()
+            and Path("/var").resolve() == Path("/private/var")
+        )
+        return any(
+            parent.is_symlink()
+            and not (macos_var_alias and parent == Path("/var"))
+            for parent in path.parents
+        )
+
+    @staticmethod
     def _runtime_root(executable: Path) -> tuple[Path, Path]:
         if (
             not isinstance(executable, Path)
@@ -80,7 +92,7 @@ class TritonManagedInferenceAdapter:
         ):
             raise TritonRuntimeError("triton_runtime_layout_invalid")
         try:
-            if any(parent.is_symlink() for parent in executable.parents):
+            if TritonManagedInferenceAdapter._has_untrusted_symlink_parent(executable):
                 raise ValueError
             binary = executable.resolve(strict=True)
             root = binary.parent.parent
@@ -104,7 +116,7 @@ class TritonManagedInferenceAdapter:
             not isinstance(model_path, Path)
             or not model_path.is_absolute()
             or model_path.is_symlink()
-            or any(parent.is_symlink() for parent in model_path.parents)
+            or cls._has_untrusted_symlink_parent(model_path)
         ):
             raise TritonRuntimeError("triton_model_path_invalid")
         try:
@@ -123,7 +135,7 @@ class TritonManagedInferenceAdapter:
             if (
                 not root.is_dir()
                 or root.is_symlink()
-                or any(parent.is_symlink() for parent in root.parents)
+                or cls._has_untrusted_symlink_parent(root)
                 or graph.is_symlink()
                 or not graph.is_file()
             ):
@@ -198,7 +210,7 @@ class TritonManagedInferenceAdapter:
                 raise TritonRuntimeError("triton_response_too_large")
             result = json.loads(raw.decode("utf-8"))
             if not isinstance(result, dict):
-                raise ValueError
+                raise TypeError
             return result
         except TritonRuntimeError:
             raise
