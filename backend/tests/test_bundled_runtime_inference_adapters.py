@@ -1444,5 +1444,82 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+    async def test_nemo_speech_transcribe_dispatches_local_cpu_checkpoint(self):
+        import io
+        import tarfile
+        import tempfile
+        import wave
+        from unittest.mock import patch
+
+        from agent.inference.nemo_speech_runtime_adapter import (
+            NemoSpeechManagedInferenceAdapter,
+        )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            executable = root / "venv" / "bin" / "python3"
+            executable.parent.mkdir(parents=True)
+            executable.write_bytes(b"python")
+            executable.chmod(0o755)
+            (executable.parent.parent / "pyvenv.cfg").write_text(
+                "home = /usr/bin", encoding="utf-8"
+            )
+            model = root / "asr.nemo"
+            with tarfile.open(model, "w:gz") as archive:
+                for name, data in (
+                    ("model_config.yaml", b"model: {}"),
+                    ("model_weights.ckpt", b"weights"),
+                ):
+                    info = tarfile.TarInfo(name)
+                    info.size = len(data)
+                    archive.addfile(info, io.BytesIO(data))
+            audio = root / "input.wav"
+            with wave.open(str(audio), "wb") as stream:
+                stream.setnchannels(1)
+                stream.setsampwidth(2)
+                stream.setframerate(16000)
+                stream.writeframes(bytes(320))
+
+            adapter = NemoSpeechManagedInferenceAdapter()
+            captured = {}
+
+            async def fake_run(argv, *, executable, timeout_seconds):
+                captured["argv"] = argv
+                captured["timeout"] = timeout_seconds
+                captured["environment"] = adapter._environment(executable)
+                return b'{"text":"hello from NeMo"}'
+
+            with (
+                patch(
+                    "agent.inference.nemo_speech_runtime_adapter.platform.system",
+                    return_value="Linux",
+                ),
+                patch(
+                    "agent.inference.nemo_speech_runtime_adapter.platform.machine",
+                    return_value="x86_64",
+                ),
+                patch.object(adapter, "_run", new=fake_run),
+            ):
+                result = await adapter.transcribe(
+                    executable=executable,
+                    model_path=model,
+                    audio_path=audio,
+                    cpu_threads=3,
+                    timeout_seconds=45,
+                )
+
+            self.assertEqual(result["text"], "hello from NeMo")
+            self.assertEqual(result["task"], "automatic_speech_recognition")
+            self.assertEqual(result["runtime_id"], "nemo-speech")
+            self.assertEqual(captured["timeout"], 45.0)
+            self.assertEqual(captured["argv"][0], str(executable.resolve()))
+            self.assertIn(adapter._TRANSCRIBE_SCRIPT, captured["argv"])
+            self.assertIn("torch.inference_mode()", adapter._TRANSCRIBE_SCRIPT)
+            self.assertIn("map_location='cpu'", adapter._TRANSCRIBE_SCRIPT)
+            self.assertEqual(captured["environment"]["CUDA_VISIBLE_DEVICES"], "")
+            self.assertEqual(captured["environment"]["HF_HUB_OFFLINE"], "1")
+
+
+
 if __name__ == "__main__":
     unittest.main()
