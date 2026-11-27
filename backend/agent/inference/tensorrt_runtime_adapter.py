@@ -43,7 +43,7 @@ class TensorRTManagedInferenceAdapter:
     )
     execution_ready = True
 
-    _MAX_ENGINE_BYTES = 8 * 1024 * 1024 * 1024
+    _MAX_ENGINE_BYTES = 4 * 1024 * 1024 * 1024
     _MAX_IMAGE_BYTES = 20 * 1024 * 1024
     _MAX_MANIFEST_BYTES = 64 * 1024
     _MAX_RESULT_BYTES = 1024 * 1024
@@ -69,6 +69,8 @@ class TensorRTManagedInferenceAdapter:
         " (inputs if mode==trt.TensorIOMode.INPUT else outputs).append(name)\n"
         "if inputs!=[m['input_name']] or outputs!=[m['output_name']]: raise ValueError('tensorrt_model_io_mismatch')\n"
         "input_name,output_name=inputs[0],outputs[0]\n"
+        "for name in (input_name,output_name):\n"
+        " if engine.get_tensor_format(name)!=trt.TensorFormat.LINEAR or engine.get_tensor_location(name)!=trt.TensorLocation.DEVICE: raise ValueError('tensorrt_tensor_layout_unsupported')\n"
         "input_shape=tuple(engine.get_tensor_shape(input_name)); output_shape=tuple(engine.get_tensor_shape(output_name))\n"
         "if any(int(x)<=0 for x in input_shape+output_shape): raise ValueError('tensorrt_dynamic_shape_unsupported')\n"
         "if int(np.prod(output_shape))>100000: raise ValueError('tensorrt_output_shape_too_large')\n"
