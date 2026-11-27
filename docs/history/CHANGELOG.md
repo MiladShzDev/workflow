@@ -4,6 +4,7 @@
 - Registered the driver and added adapter/registry regression coverage. The catalog remains at 30 identities; inventory is 16 implemented and 14 fail-closed.
 - Offline execution, bounded inputs/model/output/deadline, single-request concurrency and process cleanup are included. No generic ONNX, text-generation, vision/audio, GPU, package installation or Runtime provisioning support is claimed.
 - Developer-local unittest, Ruff and compileall are pending. Real model-backed embedding smoke is unverified.
+- Source commit: `016b0a9845096c442c1b1f7a70925f8793f207b2`; adapter tests: `abccf3cc5bea8b330498365ac9f3408127d1d76f`; registry composition: `38fbdf59f23a74338a99eb5646fbf7775771cad1`; registry regression tests: `21da10764d3162d7dff282a872201a0251d607cb`. Main tip before this documentation sync: `abccf3cc5bea8b330498365ac9f3408127d1d76f`.
 
 ---
 
