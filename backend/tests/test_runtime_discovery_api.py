@@ -298,10 +298,11 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         self.assertEqual(response.json()["detail"]["code"], "RUNTIME_UPSTREAM_REVIEW_REQUIRED")
 
     def test_upstream_release_review_returns_exact_non_installable_identity(self):
-        from types import SimpleNamespace
         from pathlib import Path
-        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+        from types import SimpleNamespace
+
         from agent.inference.runtime_packages import PlatformTarget
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
 
         asset = OfficialReleaseAsset(
             repository="ollama/ollama",
@@ -338,6 +339,7 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
     def test_release_review_returns_exact_non_installable_candidate(self):
         from pathlib import Path
         from types import SimpleNamespace
+
         from agent.inference.runtime_packages import PlatformTarget
         from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
 
