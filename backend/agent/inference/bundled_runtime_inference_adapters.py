@@ -94,6 +94,9 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.mlc_llm_runtime_adapter import (
         MlcLlmManagedRuntimeInferenceAdapter,
     )
+    from agent.inference.transformers_runtime_adapter import (
+        TransformersManagedRuntimeInferenceAdapter,
+    )
     from agent.inference.mlx_lm_runtime_adapter import (
         MlxLmManagedRuntimeInferenceAdapter,
     )
@@ -128,7 +131,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         adapter for adapter in deferred
         if adapter.runtime_id not in {
             "whisper.cpp", "faster-whisper", "mlx-lm", "openvino",
-            "onnxruntime-genai", "piper", "mlc-llm"
+            "onnxruntime-genai", "piper", "mlc-llm", "transformers"
         }
     )
     return (
@@ -140,5 +143,6 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         OnnxRuntimeGenAiManagedInferenceAdapter(),
         PiperManagedRuntimeInferenceAdapter(),
         MlcLlmManagedRuntimeInferenceAdapter(),
+        TransformersManagedRuntimeInferenceAdapter(),
         *remaining,
     )
