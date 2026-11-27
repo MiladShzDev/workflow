@@ -125,8 +125,11 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
     async def test_rejects_unsatisfied_dependency_constraints(self):
         def handler(request: httpx.Request):
             parts = request.url.path.strip("/").split("/")
-            project = parts[-3]
-            payload = release(project)
+            project = parts[1]
+            if len(parts) == 4:
+                payload = release(project)
+            else:
+                payload = {}
             if project == "openvino":
                 payload["info"]["requires_dist"] = ["example-dep<2"]
             elif project == "openvino-genai":
