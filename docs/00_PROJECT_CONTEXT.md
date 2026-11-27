@@ -1,3 +1,7 @@
+## 2026-11-27 — Piper adapter focused validation PASS
+
+Developer-local evidence: 20/20 focused unittest cases passed, targeted Ruff clean, targeted compileall completed without diagnostics. This closes focused source/registry validation only; real Piper model synthesis, model readiness, provisioning, Desktop integration and operational acceptance remain open. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-27 — Piper Phase-I adapter implementation update
 
 The Piper source-specific TTS adapter is committed directly on `main` and registered in the shared 30-engine Backend registry. It supports only local ONNX voice artifacts, `text_to_speech`, and Linux x86_64 CPU; it invokes the already-present Piper CLI with bounded input/output/deadline and cancellation cleanup. No Runtime or voice acquisition/provisioning is included. Inventory: eight implemented drivers and 22 fail-closed declarations. Focused tests are authored; developer-local unittest, Ruff and compileall are pending, so no validation PASS is claimed. Phase I remains in progress.
