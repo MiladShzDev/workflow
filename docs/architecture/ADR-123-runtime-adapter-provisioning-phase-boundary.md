@@ -63,7 +63,7 @@ Source commits: adapter `d7f39cfdaba9bc7e1591c9aa34fd3faee9b8f2e5`; output-slice
 ## Consequences
 ## Phase-I ONNX Runtime GenAI model-root validation hardening (2026-11-27)
 
-The ONNX Runtime GenAI driver now requires the three upstream model artifacts (`genai_config.json`, `model.onnx`, `tokenizer.json`) to be regular files directly under the selected model directory. It no longer accepts matching filenames hidden in nested subdirectories. The JSON configuration and tokenizer files must parse as JSON objects before the model is dispatched to the upstream API. This prevents a directory from passing preflight when the upstream `Model(model_path)` contract cannot resolve its root-level metadata.
+The ONNX Runtime GenAI driver now requires the three upstream model artifacts (`genai_config.json`, `model.onnx`, `tokenizer.json`) to be regular files directly under the selected model directory. It no longer accepts matching filenames hidden in nested subdirectories. The JSON configuration and tokenizer files must parse as JSON objects before dispatch; parsing is bounded to 4 MiB for `genai_config.json` and 64 MiB for `tokenizer.json`. This prevents invalid directory layouts and unbounded metadata reads from passing preflight.
 
 Source commits: `2ef0b6dd42d38352f2fdf9d7a3c6e46131b2dcb4`, `1158baf44196ce6c4814af7f824cbe12dac2c342`; regression tests: `5368e55c0190d068fa6493ed6f98b31eb2aefe00`. Local unittest, Ruff, compileall and model-backed smoke remain pending; no PASS is claimed.
 
