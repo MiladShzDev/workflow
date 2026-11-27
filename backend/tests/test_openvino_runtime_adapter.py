@@ -165,10 +165,8 @@ class OpenVinoManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCa
         )
         with (
             patch(
-                (
-                    "agent.inference.openvino_runtime_adapter."
-                    "asyncio.create_subprocess_exec"
-                ),
+                "agent.inference.openvino_runtime_adapter."
+                "asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
             ),
             self.assertRaisesRegex(OpenVinoRuntimeError, "openvino_response_invalid"),
