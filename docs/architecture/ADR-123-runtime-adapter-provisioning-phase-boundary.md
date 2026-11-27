@@ -46,6 +46,12 @@ On `main`, the shared registry/lifecycle contract exists and five identities hav
 
 The Phase-I descriptor now reports `adapter_state=implemented|deferred` and a stable `deferred_reason`. Its compatibility `execution_state` reports `ready|adapter_not_implemented`; it does not encode installation state. Deferred resolution and direct invocation fail with `ADAPTER_NOT_IMPLEMENTED`.
 
+## Phase-I registry admission invariants (2026-11-27)
+
+The shared registry validates adapter implementation metadata at registration time. `execution_ready` must be an actual boolean (not an integer or truthy substitute); capability, supported-format/task and declared-format/task collections must be unique tuples of normalized identifiers. A deferred declaration must provide a stable lowercase snake-case `deferred_reason` and must not advertise supported formats, tasks or host targets. An implemented adapter must not carry a deferred reason. Invalid metadata is rejected before the adapter enters the registry.
+
+These checks protect the descriptor and resolver from contradictory or ambiguous adapter declarations. They do not prove that a Runtime is installed, active, healthy or model-ready.
+
 ## Consequences
 
 The implementation can progress independently from provisioning. Existing installer/acquisition code remains available for Phase II but is prohibited from Phase-I adapter registration and dispatch. Adapter support is never inferred from catalog metadata or from the presence of downloaded files.
