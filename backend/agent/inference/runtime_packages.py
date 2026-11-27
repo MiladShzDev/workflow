@@ -50,7 +50,7 @@ class PlatformTarget:
         architecture = self.architecture.strip().lower()
         backend = self.backend.strip().lower()
         abi = self.abi.strip().lower()
-        if os_name not in {"windows", "darwin"}:
+        if os_name not in {"windows", "darwin", "linux"}:
             raise ValueError("unsupported runtime operating system")
         if architecture not in {"x86_64", "arm64"}:
             raise ValueError("unsupported runtime architecture")
@@ -60,8 +60,8 @@ class PlatformTarget:
             raise ValueError("invalid runtime ABI identifier")
         if backend == "metal" and os_name != "darwin":
             raise ValueError("Metal backend is supported only on macOS targets")
-        if backend == "cuda" and os_name != "windows":
-            raise ValueError("CUDA backend is supported only on Windows targets")
+        if backend == "cuda" and os_name not in {"linux", "windows"}:
+            raise ValueError("CUDA backend is supported only on Linux and Windows targets")
         object.__setattr__(self, "os_name", os_name)
         object.__setattr__(self, "architecture", architecture)
         object.__setattr__(self, "backend", backend)
@@ -258,7 +258,7 @@ class PlatformCapabilityDetector:
         *, system: str, machine: str, backend: str = "cpu", abi: str = "generic"
     ) -> PlatformTarget:
         normalized_os = system.strip().lower()
-        os_map = {"windows": "windows", "darwin": "darwin", "macos": "darwin"}
+        os_map = {"windows": "windows", "darwin": "darwin", "macos": "darwin", "linux": "linux"}
         normalized_machine = machine.strip().lower()
         arch_map = {
             "amd64": "x86_64", "x86_64": "x86_64", "x64": "x86_64",
