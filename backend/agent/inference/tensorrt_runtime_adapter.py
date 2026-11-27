@@ -44,7 +44,6 @@ class TensorRTManagedInferenceAdapter:
     execution_ready = True
 
     _MAX_ENGINE_BYTES = 8 * 1024 * 1024 * 1024
-    _MAX_MODEL_FILES = 16
     _MAX_IMAGE_BYTES = 20 * 1024 * 1024
     _MAX_MANIFEST_BYTES = 64 * 1024
     _MAX_RESULT_BYTES = 1024 * 1024
