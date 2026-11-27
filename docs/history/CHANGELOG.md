@@ -1,3 +1,14 @@
+## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Connected each Bundled inference engine card to the existing model-scoped compatibility and signed-candidate review flow.
+- Enabled Install only for the exact mapped Runtime ID when the current compatibility response reports both installability and a registered inference adapter; the 30-entry discovery catalog remains non-authoritative and unchanged.
+- Bound card-triggered review and displayed consent to the selected model/source/revision/artifact/task and exact Runtime ID. Existing one-time consent, update confirmation and fresh Backend revalidation remain authoritative.
+- Reused the existing durable install operation, progress polling, cancellation, latest-operation recovery and inactive Registry publication. No parallel installer or trust bypass was introduced.
+- Added widget regressions for exact Runtime ID callback routing and disabled states.
+- Developer-local Flutter/Backend formatting, tests and analyzer validation are pending. Production acquisition remains fail-closed because release-owned trust/replay inputs and signed artifacts are not provisioned.
+
+---
+
 ## 2026-11-27 — ADR-123 Phase II Batch 2: Signed Catalog & Manifest
 
 - Reused Runtime Manifest v2 as the canonical multi-package signed install catalog; unsigned discovery catalogs remain non-authoritative.
@@ -2783,11 +2794,7 @@ Added a narrow Paddle Inference driver for local combined `inference.pdmodel` / 
 - Developer-reported macOS validation passed: 95/95 focused Runtime manifest, package target, catalog, signature, release preparation and release verification tests; targeted Ruff; compileall; root `git diff --check`; and `git show --check` on `0a962e63815754006030b5f3567fcfd36320fbf5`.
 - Batch 2 focused source validation is closed. Production acquisition remains fail-closed pending release-owned signing/trust configuration, approved immutable artifact hosting, actual signed release artifacts and durable production replay-state provisioning. ZIP/TAR.GZ remains the only generic installer archive contract; model-backed/operational installation acceptance is not claimed.
 - Evidence: `docs/history/VALIDATION_LOG.md`.
-
-
-## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (SOURCE IMPLEMENTED; VALIDATION PENDING)
-
-- Connected each Bundled inference engine card to the existing model-scoped compatibility and signed-candidate review flow.
+ to the existing model-scoped compatibility and signed-candidate review flow.
 - Enabled Install only for the exact mapped Runtime ID when the current compatibility response reports both installability and a registered inference adapter; the 30-entry discovery catalog remains non-authoritative and unchanged.
 - Bound card-triggered review and displayed consent to the selected model/source/revision/artifact/task and exact Runtime ID. Existing one-time consent, update confirmation and fresh Backend revalidation remain authoritative.
 - Reused the existing durable install operation, progress polling, cancellation, latest-operation recovery and inactive Registry publication. No parallel installer or trust bypass was introduced.
