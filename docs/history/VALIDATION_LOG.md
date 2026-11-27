@@ -1,3 +1,14 @@
+## 2026-11-27 — Piper adapter focused local validation PASS
+
+Developer-local validation from `backend/` on the Piper source batch:
+- `python -m unittest tests.test_piper_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **PASS**, 20 tests run, 20 passed, zero skipped or failed.
+- Targeted Ruff over the Piper adapter, bundled registry and both test modules — **PASS**, output: `All checks passed!`.
+- Targeted `python -m compileall -q` over the same four Python files — **PASS**, completed without diagnostics.
+
+This closes focused unit/registry regression, lint and syntax validation for the Piper source batch. Tests exercise the CLI contract with a controlled subprocess fixture; they do not establish real Piper executable/model synthesis, model readiness, Runtime provisioning, Desktop integration or operational acceptance. No Runtime, package or voice was downloaded or installed.
+
+---
+
 ## 2026-11-27 — Piper TTS adapter source batch (LOCAL VALIDATION PENDING)
 
 **Scope:** Added the source-specific Piper TTS adapter, composed it into the 30-entry Backend registry, and authored direct adapter plus registry regressions. The adapter declares only ONNX voice models, text-to-speech and Linux x86_64 CPU; no Runtime/model provisioning or downloads are part of this batch.
