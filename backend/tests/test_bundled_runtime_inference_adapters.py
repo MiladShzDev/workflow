@@ -189,6 +189,46 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             )
         )
 
+    def test_faster_whisper_driver_is_registered_for_macos_arm64_cpu(self):
+        from agent.inference.faster_whisper_runtime_adapter import (
+            FasterWhisperManagedRuntimeInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = FasterWhisperManagedRuntimeInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "faster-whisper",
+                model_format="ctranslate2",
+                task="automatic_speech_recognition",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "faster-whisper",
+                model_format="ctranslate2",
+                task="automatic_speech_recognition",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "faster-whisper",
+                model_format="ctranslate2",
+                task="automatic_speech_recognition",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="metal",
+            )
+        )
+
     def test_onnxruntime_genai_driver_is_registered_for_apple_silicon_cpu(self):
         from agent.inference.onnxruntime_genai_runtime_adapter import (
             OnnxRuntimeGenAiManagedInferenceAdapter,
