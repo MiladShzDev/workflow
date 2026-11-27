@@ -171,3 +171,12 @@ The current source supersedes the older synchronous-response description above:
 - Missing profile metadata, unsupported model inspection, incomplete signed review metadata, trust configuration, replay state, or candidate mismatch yields no installable model-specific candidate. The Desktop Install CTA remains disabled. The checked-in macOS acquisition config is still {}; this integration does not provision trust roots, signed manifests, replay state or artifacts.
 
 Focused Backend/Flutter validation has not been run in this environment. Do not mark this integration accepted until the local commands in docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md pass and the developer supplies the output. Packaged signed-artifact install/activation/rollback and real inference acceptance remain separate gates.
+
+
+## 2026-11-27 — ADR-123 Phase II Batch 3: Desktop engine-card integration
+
+The Bundled inference engine catalog remains discovery metadata and retains `install_supported=false` for all 30 source identities. Desktop may enable a card's Install affordance only from the current model-scoped compatibility response when the exact mapped `runtime_id` has both `installable=true` and `inference_adapter_available=true`. The click submits no package metadata; it starts the existing authenticated candidate review with the exact current model/source selector and filters the server-issued review sessions to that card's exact Runtime ID.
+
+Consent remains review-session scoped and one-time. Approve is still subject to fresh signed-manifest/replay/candidate/source revalidation and the separate update confirmation where applicable. It starts the existing durable RuntimeInstallOperation; progress, cancellation and recovery use the existing operation endpoints. Successful installation publishes the verified dependency closure inactive. Activation and model readiness are not implied.
+
+The static catalog, source search results, unsigned metadata, downloaded upstream archives and adapter declarations are not install authorization. With the checked-in acquisition configuration empty or the durable replay checkpoint/release trust inputs absent, candidate review remains unavailable and every card stays non-installable. This Batch 3 UI integration does not provision production trust or artifacts and does not relax any API invariant.
