@@ -99,11 +99,11 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.faster_whisper_runtime_adapter import (
         FasterWhisperManagedRuntimeInferenceAdapter,
     )
-    from agent.inference.mlc_llm_runtime_adapter import (
-        MlcLlmManagedRuntimeInferenceAdapter,
-    )
     from agent.inference.mediapipe_runtime_adapter import (
         MediaPipeManagedInferenceAdapter,
+    )
+    from agent.inference.mlc_llm_runtime_adapter import (
+        MlcLlmManagedRuntimeInferenceAdapter,
     )
     from agent.inference.mlx_lm_runtime_adapter import (
         MlxLmManagedRuntimeInferenceAdapter,
