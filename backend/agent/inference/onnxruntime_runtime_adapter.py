@@ -39,7 +39,7 @@ class OnnxRuntimeManagedInferenceAdapter:
     execution_ready = True
 
     _MAX_PROMPT_CHARS = 32_000
-    _MAX_RESULT_BYTES = 256 * 1024
+    _MAX_RESULT_BYTES = 1024 * 1024
     _MAX_MODEL_BYTES = 100 * 1024 * 1024 * 1024
     _MAX_GRAPH_BYTES = 8 * 1024 * 1024 * 1024
     _MAX_CONFIG_BYTES = 4 * 1024 * 1024
@@ -178,9 +178,15 @@ class OnnxRuntimeManagedInferenceAdapter:
                 raise OnnxRuntimeError("onnxruntime_model_artifacts_invalid")
             tokenizer_data = json.loads(tokenizer.read_text(encoding="utf-8"))
             config_data = json.loads(config.read_text(encoding="utf-8"))
-            if not isinstance(tokenizer_data, dict) or not isinstance(config_data, dict):
+            if (
+                not isinstance(tokenizer_data, dict)
+                or not isinstance(config_data, dict)
+            ):
                 raise OnnxRuntimeError("onnxruntime_model_artifacts_invalid")
-            if not isinstance(config_data.get("model_type"), str) or not config_data["model_type"]:
+            if (
+                not isinstance(config_data.get("model_type"), str)
+                or not config_data["model_type"]
+            ):
                 raise OnnxRuntimeError("onnxruntime_model_artifacts_invalid")
             max_positions = config_data.get("max_position_embeddings")
             if (
@@ -203,7 +209,7 @@ class OnnxRuntimeManagedInferenceAdapter:
             return model, graph.resolve(), tokenizer.resolve(), max_positions
         except OnnxRuntimeError:
             raise
-        except (OSError, UnicodeError, RuntimeError, ValueError, json.JSONDecodeError) as exc:
+        except (OSError, UnicodeError, RuntimeError, ValueError) as exc:
             raise OnnxRuntimeError("onnxruntime_model_artifacts_invalid") from exc
 
     @staticmethod
@@ -278,7 +284,7 @@ class OnnxRuntimeManagedInferenceAdapter:
         except TimeoutError as exc:
             if process is not None:
                 await self._terminate(process)
-            raise OnnxRuntimeError("onnxruntime_deadline_exceeded") from exc
+            raise OnnxRuntimeError("onnxruntime_timeout_exceeded") from exc
         except asyncio.CancelledError:
             if process is not None:
                 await self._terminate(process)
