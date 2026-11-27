@@ -14,7 +14,9 @@ from agent.inference.onnxruntime_runtime_adapter import (
 class OnnxRuntimeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         if os.name == "nt":
-            self.skipTest("ONNX Runtime adapter currently declares Linux x86_64 CPU only")
+            self.skipTest(
+                "ONNX Runtime adapter currently declares Linux x86_64 CPU only"
+            )
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.venv = self.root / ".venv"
@@ -41,8 +43,12 @@ class OnnxRuntimeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
 
     def test_declares_only_onnx_embeddings_on_linux_x86_64_cpu(self):
         self.assertTrue(self.adapter.supports(model_format="onnx", task="embeddings"))
-        self.assertFalse(self.adapter.supports(model_format="onnx", task="text_generation"))
-        self.assertFalse(self.adapter.supports(model_format="safetensors", task="embeddings"))
+        self.assertFalse(
+            self.adapter.supports(model_format="onnx", task="text_generation")
+        )
+        self.assertFalse(
+            self.adapter.supports(model_format="safetensors", task="embeddings")
+        )
         target = self.adapter.supported_host_targets[0]
         self.assertEqual(
             (target.os_name, target.architecture, target.abi, target.backend),
@@ -59,7 +65,9 @@ class OnnxRuntimeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             self.adapter._interpreter(outside)
 
     def test_model_preflight_accepts_root_level_onnx_tokenizer_and_config(self):
-        model, graph, tokenizer, max_positions = self.adapter._model_directory(self.model)
+        model, graph, tokenizer, max_positions = self.adapter._model_directory(
+            self.model
+        )
         self.assertEqual(model, self.model.resolve())
         self.assertEqual(graph, (self.model / "model.onnx").resolve())
         self.assertEqual(tokenizer, (self.model / "tokenizer.json").resolve())
@@ -145,7 +153,9 @@ class OnnxRuntimeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("CPUExecutionProvider", self.adapter._SCRIPT)
         self.assertIn("Tokenizer.from_file", self.adapter._SCRIPT)
         self.assertIn("last_hidden_state", self.adapter._SCRIPT)
-        self.assertIn("TRANSFORMERS_OFFLINE", self.adapter._environment(self.executable))
+        self.assertIn(
+            "TRANSFORMERS_OFFLINE", self.adapter._environment(self.executable)
+        )
 
     async def test_rejects_invalid_options_before_process_creation(self):
         with (
