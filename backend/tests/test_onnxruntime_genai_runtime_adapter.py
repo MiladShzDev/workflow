@@ -102,6 +102,16 @@ class OnnxRuntimeGenAiManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestC
         ):
             self.adapter._model_directory(self.model)
 
+    def test_rejects_oversized_model_metadata_before_json_parsing(self):
+        config = self.model / "genai_config.json"
+        with config.open("wb") as stream:
+            stream.truncate(self.adapter._MAX_CONFIG_BYTES + 1)
+        with self.assertRaisesRegex(
+            OnnxRuntimeGenAiError,
+            "onnxruntime_genai_model_artifacts_invalid",
+        ):
+            self.adapter._model_directory(self.model)
+
     def test_rejects_symlinked_model_artifact(self):
         link = self.model / "linked.onnx"
         link.symlink_to(self.model / "model.onnx")
