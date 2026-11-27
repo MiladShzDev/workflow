@@ -105,14 +105,14 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.mediapipe_runtime_adapter import (
         MediaPipeManagedInferenceAdapter,
     )
-    from agent.inference.nemo_speech_runtime_adapter import (
-        NemoSpeechManagedInferenceAdapter,
-    )
     from agent.inference.mlc_llm_runtime_adapter import (
         MlcLlmManagedRuntimeInferenceAdapter,
     )
     from agent.inference.mlx_lm_runtime_adapter import (
         MlxLmManagedRuntimeInferenceAdapter,
+    )
+    from agent.inference.nemo_speech_runtime_adapter import (
+        NemoSpeechManagedInferenceAdapter,
     )
     from agent.inference.ollama_runtime_adapter import (
         OllamaManagedRuntimeInferenceAdapter,
