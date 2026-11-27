@@ -4,6 +4,7 @@
 - Added bounded archive and 16 kHz mono PCM WAV preflight, offline CPU-only subprocess inference, cancellation/deadline handling and fail-closed generic generation.
 - Added registry, host-resolution, archive-safety, WAV-contract and generic-dispatch regression tests.
 - Registry inventory: 23 implemented drivers / 7 deferred declarations across 30 catalog identities.
+- Catalog format metadata now identifies the local `.nemo` checkpoint format explicitly; follow-up source/test hardening commits are recorded in the root context and validation log.
 - Local unittest, Ruff, compileall and diff-check have not yet been reported. Real model-backed ASR and operational acceptance remain unverified.
 
 ## 2026-11-27 — PaddlePaddle adapter focused validation complete
