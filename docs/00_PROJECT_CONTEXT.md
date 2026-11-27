@@ -1,3 +1,9 @@
+## 2026-11-27 — Faster-Whisper focused Backend validation PASS
+
+Developer-local macOS validation on the updated `main` checkout: the focused Faster-Whisper + bundled-registry unittest command ran 20 tests (19 passed, one opt-in pre-provisioned real-model smoke skipped); targeted Ruff returned `All checks passed!`. This supersedes the earlier pending-validation note for this driver. Real model transcription/readiness, Runtime provisioning, Desktop integration and operational acceptance remain open. No download or installation was performed. Exact commands and evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-27 — Phase I implementation status (ADR-123)
 
 ### Branch update — faster-whisper CPU driver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
