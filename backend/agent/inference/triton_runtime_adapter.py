@@ -28,6 +28,10 @@ class TritonRuntimeError(RuntimeError):
 
     code = "TRITON_EXECUTION_FAILED"
 
+    def __init__(self, code: str | RuntimeInferenceFailureCode) -> None:
+        self.code = code.value if isinstance(code, RuntimeInferenceFailureCode) else code
+        super().__init__(self.code)
+
 
 class TritonManagedInferenceAdapter:
     """Serve one local ONNX BERT encoder through Triton's built-in ONNX backend."""
@@ -86,6 +90,7 @@ class TritonManagedInferenceAdapter:
                 not binary.is_file()
                 or not os.access(binary, os.X_OK)
                 or any(parent.is_symlink() for parent in backend.parents)
+                or backend.is_symlink()
                 or not backend.is_file()
                 or backend.stat().st_size <= 0
             ):
