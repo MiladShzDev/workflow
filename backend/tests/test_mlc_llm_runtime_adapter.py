@@ -119,7 +119,8 @@ class MlcLlmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
                 return_value="x86_64",
             ),
             patch(
-                "agent.inference.mlc_llm_runtime_adapter.asyncio.create_subprocess_exec",
+                "agent.inference.mlc_llm_runtime_adapter."
+                "asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
             ) as create,
         ):
