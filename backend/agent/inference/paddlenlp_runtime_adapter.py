@@ -184,14 +184,18 @@ class PaddleNlpManagedInferenceAdapter:
                     "hidden_size" in config_data
                     and (
                         type(config_data["hidden_size"]) is not int
-                        or not 1 <= config_data["hidden_size"] <= cls._MAX_EMBEDDING_DIMENSION
+                        or not 1 <= config_data["hidden_size"] <= (
+                            cls._MAX_EMBEDDING_DIMENSION
+                        )
                     )
                 )
                 or (
                     "max_position_embeddings" in config_data
                     and (
                         type(config_data["max_position_embeddings"]) is not int
-                        or not 8 <= config_data["max_position_embeddings"] <= cls._MAX_SEQUENCE_LENGTH
+                        or not 8 <= config_data["max_position_embeddings"] <= (
+                            cls._MAX_SEQUENCE_LENGTH
+                        )
                     )
                 )
                 or not isinstance(tokenizer_data, dict)
@@ -206,7 +210,9 @@ class PaddleNlpManagedInferenceAdapter:
                 if item.is_file():
                     total_bytes += item.stat().st_size
                     if total_bytes > cls._MAX_MODEL_BYTES:
-                        raise PaddleNlpRuntimeError("paddlenlp_model_size_limit_exceeded")
+                        raise PaddleNlpRuntimeError(
+                            "paddlenlp_model_size_limit_exceeded"
+                        )
             return model
         except PaddleNlpRuntimeError:
             raise
