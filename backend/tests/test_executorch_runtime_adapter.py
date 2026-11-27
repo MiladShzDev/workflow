@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent.inference.executorch_runtime_adapter import (
+from agent.inference.runtime_inference_adapters import (\n    RuntimeInferenceFailureCode,\n    classify_runtime_inference_failure,\n)\nfrom agent.inference.executorch_runtime_adapter import (
     ExecuTorchManagedRuntimeInferenceAdapter,
     ExecuTorchRuntimeError,
 )
@@ -260,6 +260,20 @@ class ExecuTorchManagedRuntimeInferenceAdapterTests(
         self.assertFalse(health.healthy)
         self.assertEqual(
             health.reason_code, "RUNTIME_EXECUTABLE_UNAVAILABLE"
+        )
+
+    def test_timeout_and_output_failures_use_shared_failure_taxonomy(self):
+        self.assertEqual(
+            classify_runtime_inference_failure(
+                ExecuTorchRuntimeError("executorch_timeout")
+            ),
+            RuntimeInferenceFailureCode.DEADLINE_EXCEEDED,
+        )
+        self.assertEqual(
+            classify_runtime_inference_failure(
+                ExecuTorchRuntimeError("executorch_response_too_large")
+            ),
+            RuntimeInferenceFailureCode.RESPONSE_INVALID,
         )
 
     async def test_generation_rejects_unsupported_host(self):
