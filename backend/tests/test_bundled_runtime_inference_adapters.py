@@ -66,7 +66,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("embeddings", pytorch_source["tasks"])
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_nineteen_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_twenty_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -204,7 +204,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 11)
+        self.assertEqual(len(deferred), 10)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -949,6 +949,88 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 backend="cpu",
             )
         )
+
+
+    def test_diffusers_video_driver_is_registered_for_linux_x86_64_cuda(self):
+        from agent.inference.diffusers_video_runtime_adapter import (
+            DiffusersVideoGenerationAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = DiffusersVideoGenerationAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "diffusers",
+                model_format="diffusers",
+                task="video_generation",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "diffusers",
+                model_format="diffusers",
+                task="video_generation",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cuda",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "diffusers",
+                model_format="diffusers",
+                task="video_generation",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="mps",
+            )
+        )
+
+    def test_diffusers_video_options_are_strictly_bounded(self):
+        from agent.inference.diffusers_video_runtime_adapter import (
+            DiffusersVideoGenerationAdapter,
+            DiffusersVideoRuntimeError,
+        )
+
+        adapter = DiffusersVideoGenerationAdapter()
+        request = adapter._validate_options(
+            "a short cinematic scene",
+            {"num_frames": 49, "num_inference_steps": 25, "fps": 8, "seed": 42},
+        )
+        self.assertEqual(request["num_frames"], 49)
+        self.assertEqual(request["seed"], 42)
+        for options in (
+            {"num_frames": 50},
+            {"num_frames": 10},
+            {"num_inference_steps": 51},
+            {"guidance_scale": float("nan")},
+            {"fps": 0},
+            {"seed": -1},
+            {"device": "cpu"},
+        ):
+            with self.subTest(options=options), self.assertRaises(
+                DiffusersVideoRuntimeError
+            ):
+                adapter._validate_options("prompt", options)
+
+    async def test_diffusers_generic_text_generation_entrypoint_fails_closed(self):
+        from agent.inference.diffusers_video_runtime_adapter import (
+            DiffusersVideoGenerationAdapter,
+            DiffusersVideoRuntimeError,
+        )
+
+        with self.assertRaises(DiffusersVideoRuntimeError):
+            await DiffusersVideoGenerationAdapter().generate(
+                executable=Path("/python"),
+                model_path=Path("/model"),
+                prompt="video prompt",
+                options={},
+            )
 
 if __name__ == "__main__":
     unittest.main()
