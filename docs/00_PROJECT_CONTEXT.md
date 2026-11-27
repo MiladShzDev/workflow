@@ -1,3 +1,9 @@
+## 2026-11-27 — Batch 2 MLX-LM driver source slice (LOCAL VALIDATION PENDING)
+
+A source-specific `mlx-lm` text-generation driver is now registered. It is restricted to macOS arm64/Metal and an app-managed Python virtual environment, runs offline through a fixed Python entrypoint, and enforces bounded inputs/output/deadline and process cleanup. Focused tests were added but have not been run locally. Isolated package provisioning, real model generation, Desktop installation and operational acceptance remain open. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`.
+
+---
+
 ## 2026-11-26 — Batch 2 direct-upstream release review: focused Backend validation PASS
 
 The release-review/acquisition API slice has developer-local focused Backend evidence: **34/34 tests passed**, targeted compileall completed without diagnostics, and final targeted Ruff reported `All checks passed!`. Three import-order-only corrections were committed on `main` (`ca17f9af`, `737176b8`, `50b921a9`); the test/compileall runs preceded these non-behavioral corrections. This is a focused Backend validation PASS, not complete Batch 2 acceptance. Desktop validation and real Runtime installation, activation, probes and inference remain open. Details: `docs/history/VALIDATION_LOG.md`.
