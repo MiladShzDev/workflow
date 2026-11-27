@@ -85,6 +85,9 @@ class TritonManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(self.adapter._model_file(graph), graph.resolve())
             (root / "extra.py").write_text("not admitted", encoding="utf-8")
             self.assertEqual(self.adapter._model_file(graph), graph.resolve())
+            alternate = root / "encoder-export.onnx"
+            alternate.write_bytes(b"onnx-placeholder")
+            self.assertEqual(self.adapter._model_file(alternate), alternate.resolve())
             with self.assertRaises(TritonRuntimeError):
                 self.adapter._model_file(root)
 
