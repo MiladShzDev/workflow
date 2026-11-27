@@ -251,10 +251,23 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             if descriptor.adapter_state == "deferred"
         ]
         self.assertEqual(len(deferred), 6)
+        self.assertEqual(
+            {
+                item.runtime_id: item.deferred_reason
+                for item in deferred
+            },
+            {
+                "comfyui": "comfyui_workflow_and_custom_node_execution_not_admitted",
+                "speechbrain": "speechbrain_hyperpyyaml_dynamic_import_execution_not_admitted",
+                "espnet": "espnet_model_config_and_python_class_execution_not_admitted",
+                "triton-inference-server": "triton_backend_and_model_repository_execution_not_admitted",
+                "bentoml": "bentoml_user_service_import_and_server_execution_not_admitted",
+                "ray": "ray_remote_worker_and_actor_code_execution_not_admitted",
+            },
+        )
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
-            == "source_specific_inference_driver_not_implemented"
             and descriptor.supported_formats == ()
             and descriptor.supported_tasks == ()
             and descriptor.supported_host_targets == ()
