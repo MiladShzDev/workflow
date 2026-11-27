@@ -1,3 +1,11 @@
+## 2026-11-27 — MLX-LM isolated Apple-Silicon driver source slice (LOCAL VALIDATION PENDING)
+
+Implemented and registered `MlxLmManagedRuntimeInferenceAdapter` for the exact `mlx` + `text_generation` contract on `darwin/arm64/macos-arm64/metal`. It requires a Python virtual environment marker, disables user-site and Hugging Face network access, validates a managed model directory, executes a fixed `mlx_lm.load/generate` Python entrypoint without a shell, and bounds output, generation settings and deadline with process-group cleanup. Focused tests cover registry target selection, venv/model rejection, options, argv and response parsing.
+
+This is the inference-driver source slice only. The isolated environment still needs to be provisioned through the managed install lifecycle, Desktop must expose the corresponding install/review path, and a real Apple-Silicon model generation smoke is required. Local Backend validation is pending; no operational acceptance is claimed.
+
+---
+
 ## 2026-11-26 — Managed Whisper catalog acquisition handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The exact official `ggerganov/whisper.cpp` model detail is now classified as `whisper_cpp` only with pinned ASR task metadata. Root-level `ggml-*.bin` artifacts expose verified size/digest metadata; Desktop requires explicit selection of one file and submits it through the existing managed package task. Completed packages refresh the dedicated verified Whisper inventory. Local Backend/Dart validation and real transcription smoke remain pending. See `docs/history/VALIDATION_LOG.md`.
