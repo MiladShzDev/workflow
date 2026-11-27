@@ -1,6 +1,12 @@
 ## 2026-11-27 — Phase I implementation status (ADR-123)
 
-**Active focus: Phase I — Adapter Implementation.** The shared registry/lifecycle contract is present. Six source-specific inference drivers are registered: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm`, `openvino` and `onnxruntime-genai`. The other 24 catalog identities remain fail-closed declarations. Their descriptors now separate adapter implementation from installation: `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented`, compatibility `execution_state=adapter_not_implemented`, and stable failure `ADAPTER_NOT_IMPLEMENTED`.
+### Branch update — faster-whisper CPU driver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Branch `phase1/faster-whisper-cpu-driver` adds and registers a source-specific `faster-whisper` ASR driver for `ctranslate2` models on `darwin/arm64/macos-arm64/cpu`. It requires an app-managed Python venv and an already-present local CTranslate2 model directory, runs the upstream `WhisperModel` API with `local_files_only=True`, bounds model/audio/output/deadline and serializes execution. The child process uses an offline environment and is reaped on timeout/cancellation. The 30-entry catalog remains unchanged. This branch changes the Phase-I count to seven implemented drivers and 23 deferred declarations; it does not change `main` until merged. Focused tests are authored but not executed; Ruff, compileall and model-backed inference smoke are pending. No PASS is claimed.
+
+
+
+**Active focus: Phase I — Adapter Implementation.** The shared registry/lifecycle contract is present. Seven source-specific inference drivers are registered: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino` and `onnxruntime-genai`. The other 23 catalog identities remain fail-closed declarations. Their descriptors now separate adapter implementation from installation: `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented`, compatibility `execution_state=adapter_not_implemented`, and stable failure `ADAPTER_NOT_IMPLEMENTED`.
 
 **Phase II — Runtime Acquisition & Installation** is separate and deferred. It owns official-source resolution, consent, provenance/artifact verification, dependency closure, managed provisioning/installation, activation, rollback and recovery. Existing acquisition code is preserved and is not invoked from Phase-I adapters.
 
