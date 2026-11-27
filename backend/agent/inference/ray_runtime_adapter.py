@@ -158,13 +158,26 @@ class RayManagedInferenceAdapter:
         except (OSError, RuntimeError, ValueError) as exc:
             raise RayRuntimeError("ray_isolated_interpreter_required") from exc
 
+    @staticmethod
+    def _has_untrusted_symlink_parent(path: Path) -> bool:
+        macos_var_alias = (
+            platform.system() == "Darwin"
+            and Path("/var").is_symlink()
+            and Path("/var").resolve(strict=True) == Path("/private/var")
+        )
+        return any(
+            parent.is_symlink()
+            and not (macos_var_alias and parent == Path("/var"))
+            for parent in path.parents
+        )
+
     @classmethod
     def _model_artifacts(cls, model_path: Path) -> tuple[Path, Path, Path]:
         if (
             not isinstance(model_path, Path)
             or not model_path.is_absolute()
             or model_path.is_symlink()
-            or any(parent.is_symlink() for parent in model_path.parents)
+            or cls._has_untrusted_symlink_parent(model_path)
         ):
             raise RayRuntimeError("ray_model_path_invalid")
         try:
@@ -185,7 +198,7 @@ class RayManagedInferenceAdapter:
             config_data = json.loads(config.read_text(encoding="utf-8"))
             tokenizer_data = json.loads(tokenizer.read_text(encoding="utf-8"))
             if not isinstance(config_data, dict) or not isinstance(tokenizer_data, dict):
-                raise ValueError
+                raise TypeError
             max_length = config_data.get("max_position_embeddings", 512)
             hidden = config_data.get("hidden_size")
             if (
