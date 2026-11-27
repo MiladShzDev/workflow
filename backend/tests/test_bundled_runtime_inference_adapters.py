@@ -256,6 +256,10 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         malformed_formats.supported_formats = ([],)
         invalid_adapters.append(malformed_formats)
 
+        duplicate_capabilities = Adapter()
+        duplicate_capabilities.runtime_capabilities = ("cpu", "cpu")
+        invalid_adapters.append(duplicate_capabilities)
+
         deferred_with_support = Adapter()
         deferred_with_support.execution_ready = False
         deferred_with_support.deferred_reason = "driver_not_implemented"
