@@ -10,9 +10,13 @@ Adapter implementation, installability, installation, activation, runtime health
 
 ## Current Phase-I source status (2026-11-27)
 
-The main-branch registry contains 30 identities. Six have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm`, `openvino` and `onnxruntime-genai`. The remaining 24 are fail-closed declarations with no supported format/task or host matrix. Deferred descriptors report `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented` and compatibility `execution_state=adapter_not_implemented`. They fail resolution and direct generation with `ADAPTER_NOT_IMPLEMENTED`; this state does not imply anything about installation.
+The main-branch registry contains 30 identities. Fourteen have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai`, `piper`, `mlc-llm`, `transformers`, `vllm`, `sglang`, `tensorrt-llm` and `deepspeed`. The remaining 16 are fail-closed declarations with no supported format/task or host matrix. Deferred descriptors report `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented` and compatibility `execution_state=adapter_not_implemented`. They fail resolution and direct generation with `ADAPTER_NOT_IMPLEMENTED`; this state does not imply anything about installation.
 
 ---
+
+## DeepSpeed driver contract (2026-11-27; local validation pending)
+
+`deepspeed` is implemented only for `safetensors` + `text_generation` on `linux/x86_64/generic/cuda`. It requires an app-managed Python venv and local Transformers-compatible `config.json`, `tokenizer.json` and Safetensors weights. Only GPT-2, GPT-Neo and GPT-J causal-LM architecture identifiers are admitted, matching the documented DeepSpeed kernel-injection support used by this driver. The fixed child-process entrypoint loads with `local_files_only=True`, `trust_remote_code=False` and `use_safetensors=True`, then invokes `deepspeed.init_inference()` with `tensor_parallel.tp_size=1` and kernel injection enabled. Execution is serialized, bounded and cancellation-aware. The health probe requires DeepSpeed, Transformers, PyTorch and an available CUDA device but does not load a model or claim model readiness. No training, multi-GPU launch, CPU/macOS/Windows/ARM target, package installation or model acquisition is included. Focused local validation and real CUDA model smoke remain pending.
 
 ## ONNX Runtime GenAI driver contract (2026-11-27)
 
