@@ -1,3 +1,11 @@
+## 2026-11-27 — Faster-Whisper focused Backend validation confirmed
+
+- Developer-local macOS focused unittest suite passed: 20 tests run, 19 passed, and the opt-in pre-provisioned real-model transcription smoke was skipped because its interpreter/model/audio environment variables were not set.
+- Targeted Ruff over the adapter, bundled registry and their tests passed with `All checks passed!`.
+- This validates the focused source/regression suite and lint only; model-backed transcription, model readiness, provisioning, Desktop integration and operational acceptance remain open. Details: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-27 — Faster-Whisper interpreter isolation and lint corrections
 
 - Tightened the managed interpreter contract: the Python executable must be located directly in a `bin` directory and the corresponding venv must contain a non-symlink `pyvenv.cfg`. This prevents a non-venv interpreter from passing because an unrelated ancestor happens to contain that file.
