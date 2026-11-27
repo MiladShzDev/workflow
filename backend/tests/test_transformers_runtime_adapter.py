@@ -129,7 +129,8 @@ class TransformersManagedRuntimeInferenceAdapterTests(
                 return_value="x86_64",
             ),
             patch(
-                "agent.inference.transformers_runtime_adapter.asyncio.create_subprocess_exec"
+                "agent.inference.transformers_runtime_adapter."
+                "asyncio.create_subprocess_exec"
             ) as create,
             self.assertRaisesRegex(
                 TransformersRuntimeError, "transformers_max_tokens_invalid"
