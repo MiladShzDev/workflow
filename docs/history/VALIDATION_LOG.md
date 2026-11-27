@@ -7,7 +7,7 @@ Validation commands for developer-local execution (from `backend/`):
 - `ruff check agent/inference/tensorrt_llm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_tensorrt_llm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
 - `python -m compileall -q agent/inference/tensorrt_llm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_tensorrt_llm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
 
-Source/test/registry commits: `88f7e5fe245bcae6fafd12c3c6e65b1dc3a12aea`, `ed06cc72aea04f5841872e7e6e66f61d62f736e2`, `60c82cf0baac129fa92bfc3102134c6e26c26bb6`, `3efa637c7b79b2e3513e7d3711737c5971af7ddf`, `3e58bf2520d6c5c32b7a4c55311dde86a97f8c2e`, `6619504c4e496a9795dc032e8cfbad64cd465b63`. Local validation is pending; no PASS is claimed. Real Linux x86_64 CUDA model-backed generation and operational acceptance remain unverified.
+Source/test/registry commits: `88f7e5fe245bcae6fafd12c3c6e65b1dc3a12aea`, `ed06cc72aea04f5841872e7e6e66f61d62f736e2`, `60c82cf0baac129fa92bfc3102134c6e26c26bb6`, `3efa637c7b79b2e3513e7d3711737c5971af7ddf`, `3e58bf2520d6c5c32b7a4c55311dde86a97f8c2e`, `6619504c4e496a9795dc032e8cfbad64cd465b63`, `35a0ed69c6536fc6bb0fdc822068bacd525e6db1`, `e646244ea16e07935012458e3d43aabd0751a581`, `4a9905cc8bda9adf3ec104e10e2631b846f9d4bc`, `be6dd2722352b6d23789981b529525701f3b4359`. Local validation is pending; no PASS is claimed. Real Linux x86_64 CUDA model-backed generation and operational acceptance remain unverified.
 
 ---
 
