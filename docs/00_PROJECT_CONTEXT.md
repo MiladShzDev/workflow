@@ -1,10 +1,14 @@
-## 2026-11-27 — ExecuTorch focused validation feedback (REVALIDATION PENDING)
+## 2026-11-27 — ExecuTorch focused validation PASS
+
+Developer-reported macOS validation against corrected main passed: 37/37 focused unittest cases, targeted Ruff (`All checks passed!`) and targeted compileall (no diagnostics). This closes focused unit/regression, lint and syntax validation only. Real Linux x86_64 CPU model-backed generation and operational acceptance remain unverified. Evidence and exact commands: docs/history/VALIDATION_LOG.md.
+
+---
 
 Developer-local focused unittest passed 37/37 tests and targeted compileall completed without diagnostics. Ruff reported two test-only findings (import ordering and loop-variable binding); both were corrected on main in commit 673cd96ae523368887ec3bd724088f7a1e137e8d. The supplied test/compile evidence predates that correction, so focused unittest, Ruff and compileall must be rerun against the corrected HEAD. Real Linux x86_64 CPU model-backed generation and operational acceptance remain unverified. Details: docs/history/VALIDATION_LOG.md.
 
 ---
 
-Added and registered an ExecuTorch text-generation adapter for local `.pte` models on Linux x86_64 CPU. It uses the upstream experimental Python LLM Runner bindings from an existing app-managed venv, requires exactly one root-level tokenizer, runs offline, and bounds prompt/output/deadline with process cleanup. The registry remains at 30 catalog identities: 15 implemented drivers and 15 fail-closed declarations. Focused Backend tests, Ruff and compileall are pending; real model-backed generation, `.pte` delegate/operator compatibility, Runtime provisioning, Desktop integration and operational acceptance remain unverified. No package/model/Runtime was downloaded or installed. See `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/history/VALIDATION_LOG.md`.
+Added and registered an ExecuTorch text-generation adapter for local `.pte` models on Linux x86_64 CPU. It uses the upstream experimental Python LLM Runner bindings from an existing app-managed venv, requires exactly one root-level tokenizer, runs offline, and bounds prompt/output/deadline with process cleanup. The registry remains at 30 catalog identities: 15 implemented drivers and 15 fail-closed declarations. Focused Backend tests, Ruff and compileall passed on developer-reported macOS validation; real model-backed generation, `.pte` delegate/operator compatibility, Runtime provisioning, Desktop integration and operational acceptance remain unverified. No package/model/Runtime was downloaded or installed. See `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
