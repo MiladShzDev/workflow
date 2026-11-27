@@ -1,20 +1,17 @@
 
 
-## 2026-11-27 — OpenVINO pinned PyPI wheel metadata resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-27 — OpenVINO pinned PyPI wheel metadata resolver (FOCUSED BACKEND VALIDATION PASS; PROVISIONING PENDING)
 
-**Scope:** added backend/agent/inference/openvino_pypi_acquisition.py and backend/tests/test_openvino_pypi_acquisition.py. The resolver accepts only darwin/arm64 with CPython 3.11–3.14 and queries exact PyPI JSON release endpoints for openvino==2026.4.1, openvino-genai==2026.4.1.0 and openvino-tokenizers==2026.4.1.0. It requires one matching wheel per project, exact macOS arm64 platform tags, a PyPI metadata response without redirects, a files.pythonhosted.org wheel URL, bounded metadata/artifact sizes and a valid SHA-256 field. It returns read-only metadata and always marks the set installable=false and dependency_closure_complete=false.
+**Scope:** read-only resolver and authenticated review endpoint for the pinned OpenVINO 2026.4.1, OpenVINO GenAI 2026.4.1.0 and OpenVINO Tokenizers 2026.4.1.0 wheels on macOS arm64 / CPython 3.11–3.14. Exact wheel tags, metadata/artifact origins, metadata size, wheel size and publisher-declared SHA-256 format are checked. The response remains metadata-only, non-installable and dependency-closure-incomplete.
 
+**Source:** main commit `35c6ef354d3de17f9ddc1ff777577f70e4d23947` includes the test-isolation correction: the API test now patches only the module-local `sys` reference instead of mutating process-global `sys.version_info`, preventing the fake version object from leaking into AnyIO.
 
-The authenticated GET /api/v1/native-inference/runtime-discovery/openvino/pypi/review endpoint exposes this metadata for the measured host and the running Backend CPython version. API route regressions cover the successful read-only response and unsupported-host rejection. Add tests/test_runtime_discovery_api.py to the focused validation command below.
+**Developer-local evidence received (macOS; after `git pull --ff-only origin main` to the above commit; commands run from `backend/`):**
+- `python -m unittest tests.test_openvino_pypi_acquisition tests.test_runtime_discovery_api -v` — **PASS**, 27 tests, 0 failures/errors.
+- `ruff check agent/inference/openvino_pypi_acquisition.py api/runtime_discovery.py tests/test_openvino_pypi_acquisition.py tests/test_runtime_discovery_api.py` — **PASS**, output: `All checks passed!`.
+- `python -m compileall -q agent/inference/openvino_pypi_acquisition.py api/runtime_discovery.py tests/test_openvino_pypi_acquisition.py tests/test_runtime_discovery_api.py` — **PASS**, completed without diagnostics.
 
-**Validation status:** no tests, Ruff or compileall were run by the assistant. Developer-local validation is pending. Run from backend/:
-
-    python -m unittest tests.test_openvino_pypi_acquisition tests.test_runtime_discovery_api -v
-    ruff check agent/inference/openvino_pypi_acquisition.py api/runtime_discovery.py tests/test_openvino_pypi_acquisition.py tests/test_runtime_discovery_api.py
-    python -m compileall -q agent/inference/openvino_pypi_acquisition.py api/runtime_discovery.py tests/test_openvino_pypi_acquisition.py tests/test_runtime_discovery_api.py
-
-No package download/install, complete transitive dependency resolution, managed venv creation, UMRP candidate admission, activation, Desktop integration or real inference smoke is claimed.
-
+**Disposition:** focused Backend source validation is **PASS** for the exact checkout and commands above. This does not prove wheel bytes match PyPI metadata, establish independent publisher provenance/signatures, resolve the complete transitive dependency closure, download/install packages, create a managed venv, admit a UMRP candidate, activate a Runtime, integrate Desktop, or pass real inference smoke. Those gates remain open.
 ---
 
 ## 2026-11-27 — OpenVINO GenAI CPU adapter (FOCUSED BACKEND VALIDATION PASS; OPERATIONAL SMOKE PENDING)
