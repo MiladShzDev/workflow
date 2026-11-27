@@ -1,3 +1,4 @@
+import asyncio
 import json
 import tempfile
 import unittest
@@ -156,6 +157,60 @@ class VllmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 options={"max_tokens": True},
             )
         create.assert_not_awaited()
+
+    async def test_timeout_terminates_owned_process_group(self):
+        process = SimpleNamespace(
+            stdout=SimpleNamespace(read=AsyncMock()),
+            wait=AsyncMock(return_value=0),
+            returncode=None,
+            pid=123,
+        )
+        with (
+            patch(
+                "agent.inference.vllm_runtime_adapter.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ),
+            patch(
+                "agent.inference.vllm_runtime_adapter.asyncio.wait_for",
+                side_effect=TimeoutError,
+            ),
+            patch.object(
+                self.adapter, "_terminate", new=AsyncMock()
+            ) as terminate,
+            self.assertRaisesRegex(VllmRuntimeError, "vllm_timeout"),
+        ):
+            await self.adapter._run(
+                ["python", "-c", "pass"],
+                executable=self.executable,
+                timeout_seconds=1,
+            )
+        terminate.assert_awaited_once_with(process)
+
+    async def test_cancellation_terminates_owned_process_group(self):
+        process = SimpleNamespace(
+            stdout=SimpleNamespace(
+                read=AsyncMock(side_effect=asyncio.CancelledError)
+            ),
+            wait=AsyncMock(return_value=0),
+            returncode=None,
+            pid=123,
+        )
+        with (
+            patch(
+                "agent.inference.vllm_runtime_adapter.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ),
+            patch.object(
+                self.adapter, "_terminate", new=AsyncMock()
+            ) as terminate,
+            self.assertRaises(asyncio.CancelledError),
+        ):
+            await self.adapter._run(
+                ["python", "-c", "pass"],
+                executable=self.executable,
+                timeout_seconds=1,
+            )
+        terminate.assert_awaited_once_with(process)
 
     async def test_uses_offline_vllm_api_and_parses_generation(self):
         output = json.dumps({"text": "hello from vLLM"}).encode()
