@@ -1,6 +1,6 @@
 ## 2026-11-27 — ONNX Runtime CPU embeddings adapter (LOCAL VALIDATION PENDING)
 
-Implemented a narrow ONNX Runtime inference path for BERT-style text embeddings on Linux x86_64 CPU. The adapter runs an existing app-managed Python venv offline, requires local `model.onnx`, `tokenizer.json` and `config.json`, validates graph input/output metadata at execution, and uses CPUExecutionProvider plus attention-mask mean pooling. It does not claim generic ONNX support or text generation. Model-specific smoke, local unit tests, Ruff and compileall remain pending. The source registry inventory is now 16 implemented and 14 deferred identities (30 total). No package/model download, installation or Runtime provisioning is included.
+Implemented a narrow ONNX Runtime inference path for BERT-style text embeddings on Linux x86_64 CPU. The adapter runs an existing app-managed Python venv offline, requires local `model.onnx`, `tokenizer.json` and `config.json`, validates graph input/output metadata at execution, and uses CPUExecutionProvider plus attention-mask mean pooling. It supports the `embeddings` task and normalized `feature_extraction` metadata alias; it does not claim generic ONNX support or text generation. Model-specific smoke, local unit tests, Ruff and compileall remain pending. The source registry inventory is now 16 implemented and 14 deferred identities (30 total). No package/model download, installation or Runtime provisioning is included.
 
 ## 2026-11-27 — ExecuTorch Phase-I local PTE LLM-runner adapter (LOCAL VALIDATION PENDING)
 
