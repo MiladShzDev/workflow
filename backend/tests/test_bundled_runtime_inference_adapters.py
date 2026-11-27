@@ -60,7 +60,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         descriptors = registry.descriptors
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
-        self.assertEqual(sum(item.adapter_state == "implemented" for item in descriptors), 15)
+        self.assertEqual(\n            sum(item.adapter_state == "implemented" for item in descriptors), 15\n        )
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
         self.assertEqual(by_id["ollama"].execution_state, "ready")
@@ -190,6 +190,15 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             by_id["tensorrt-llm"].supported_host_targets[0].backend, "cuda"
+        )
+        self.assertEqual(by_id["executorch"].adapter_state, "implemented")
+        self.assertEqual(by_id["executorch"].execution_state, "ready")
+        self.assertEqual(by_id["executorch"].supported_formats, ("executorch",))
+        self.assertEqual(
+            by_id["executorch"].supported_tasks, ("text_generation",)
+        )
+        self.assertEqual(
+            by_id["executorch"].supported_host_targets[0].backend, "cpu"
         )
 
     def test_whisper_driver_is_registered_for_authenticated_asr_dispatch(self):
