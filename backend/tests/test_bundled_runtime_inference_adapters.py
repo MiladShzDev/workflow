@@ -84,7 +84,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("automatic_speech_recognition", nemo_source["tasks"])
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_twenty_four_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_twenty_five_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -94,7 +94,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
         self.assertEqual(
-            sum(item.adapter_state == "implemented" for item in descriptors), 24
+            sum(item.adapter_state == "implemented" for item in descriptors), 25
         )
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
@@ -250,14 +250,13 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 6)
+        self.assertEqual(len(deferred), 5)
         self.assertEqual(
             {
                 item.runtime_id: item.deferred_reason
                 for item in deferred
             },
             {
-                "comfyui": "comfyui_workflow_and_custom_node_execution_not_admitted",
                 "speechbrain": "speechbrain_hyperpyyaml_dynamic_import_execution_not_admitted",
                 "espnet": "espnet_model_config_and_python_class_execution_not_admitted",
                 "triton-inference-server": "triton_backend_and_model_repository_execution_not_admitted",
@@ -857,7 +856,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
     async def test_deferred_driver_fails_with_phase_one_specific_code(self):
         adapter = next(
             item for item in build_bundled_runtime_inference_adapters()
-            if item.runtime_id == "comfyui"
+            if item.runtime_id == "speechbrain"
         )
         with self.assertRaises(RuntimeInferenceAdapterUnavailableError) as raised:
             await adapter.generate(
@@ -871,9 +870,9 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(adapter)
         resolved, reason = registry.resolve_with_reason(
-            "comfyui",
-            model_format="safetensors",
-            task="text_generation",
+            "speechbrain",
+            model_format="pytorch",
+            task="automatic_speech_recognition",
         )
         self.assertIsNone(resolved)
         self.assertEqual(reason, "ADAPTER_NOT_IMPLEMENTED")
