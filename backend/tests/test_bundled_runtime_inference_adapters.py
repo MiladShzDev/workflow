@@ -76,6 +76,12 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIn("image_classification", paddle_source["tasks"])
         self.assertEqual(paddle_source["formats"], ["paddle"])
+        nemo_source = next(
+            source for source in catalog["sources"]
+            if source["repository"] == "NVIDIA-NeMo/Speech"
+        )
+        self.assertEqual(nemo_source["formats"], ["nemo"])
+        self.assertIn("automatic_speech_recognition", nemo_source["tasks"])
         self.assertEqual(len(catalog["sources"]), 30)
 
     def test_registry_contains_30_descriptors_with_twenty_three_drivers_ready(self):
