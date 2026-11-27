@@ -11,7 +11,6 @@ import signal
 import socket
 import subprocess
 import tempfile
-import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -267,6 +266,7 @@ class TritonManagedInferenceAdapter:
             or output.get("datatype") != "FP32"
             or not isinstance(shape, list)
             or len(shape) != 3
+            or any(type(dimension) is not int for dimension in shape)
             or shape[0] != 1
             or shape[1] != sequence_length
             or isinstance(shape[2], bool)
