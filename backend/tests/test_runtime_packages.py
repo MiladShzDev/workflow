@@ -329,5 +329,5 @@ class UnifiedRuntimeTargetProfileTests(unittest.TestCase):
         )
 
     def test_rejects_incomplete_system_profile(self):
-        with self.assertRaisesRegex(ValueError, "invalid system profile"):
+        with self.assertRaisesRegex(TypeError, "invalid system profile"):
             PlatformCapabilityDetector.detect_profile(type("Profile", (), {"os_name": "darwin"})())
