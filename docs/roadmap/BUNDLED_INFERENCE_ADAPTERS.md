@@ -9,7 +9,7 @@ Phase II owns official-source resolution, candidate review/consent, artifact ver
 
 **Main-branch status (2026-11-27):** 30 identities are registered. Eight have source-specific inference drivers (`llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai`, `piper`); 22 remain fail-closed declarations. Their descriptor state is `adapter_state=deferred`, reason `source_specific_inference_driver_not_implemented`, compatibility state `adapter_not_implemented`, and failure code `ADAPTER_NOT_IMPLEMENTED`. No unsupported task, format or host target is inferred. This does not claim Phase I complete.
 
-The Faster-Whisper non-venv interpreter rejection and Ruff findings have received source corrections on `main`; developer-local post-fix unittest/Ruff reruns are pending. The 30-entry Desktop catalog, cards and UI are outside this scope and remain unchanged.
+The Faster-Whisper non-venv interpreter regression and Ruff findings were corrected on `main`; developer-local focused validation subsequently passed (20 tests: 19 passed, one opt-in real-model smoke skipped; targeted Ruff clean). Real model transcription remains unverified. The 30-entry Desktop catalog, cards and UI are outside this scope and remain unchanged.
 
 ## 2026-11-27 — Piper TTS source-specific driver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
