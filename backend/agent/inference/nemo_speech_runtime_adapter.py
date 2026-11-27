@@ -155,7 +155,10 @@ class NemoSpeechManagedInferenceAdapter:
                             raise NemoSpeechRuntimeError(
                                 "nemo_speech_model_archive_too_large"
                             )
-                    if candidate.name in {"model_config.yaml", "model_weights.ckpt"}:
+                    if (
+                        candidate.parent == Path(".")
+                        and candidate.name in {"model_config.yaml", "model_weights.ckpt"}
+                    ):
                         required.add(candidate.name)
                 if required != {"model_config.yaml", "model_weights.ckpt"}:
                     raise NemoSpeechRuntimeError("nemo_speech_model_archive_invalid")
