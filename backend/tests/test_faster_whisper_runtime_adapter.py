@@ -158,6 +158,33 @@ class FasterWhisperManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioT
                 compute_type="float16",
             )
 
+    async def test_real_model_backed_transcription_when_artifacts_are_preprovisioned(self):
+        interpreter_value = os.environ.get("MYAGENT_FASTER_WHISPER_PYTHON")
+        model_value = os.environ.get("MYAGENT_FASTER_WHISPER_MODEL")
+        audio_value = os.environ.get("MYAGENT_FASTER_WHISPER_AUDIO")
+        if not all((interpreter_value, model_value, audio_value)):
+            self.skipTest(
+                "set MYAGENT_FASTER_WHISPER_PYTHON, "
+                "MYAGENT_FASTER_WHISPER_MODEL and MYAGENT_FASTER_WHISPER_AUDIO "
+                "to use already-provisioned artifacts; this test never downloads"
+            )
+        interpreter = Path(interpreter_value)
+        model = Path(model_value)
+        audio = Path(audio_value)
+        if not interpreter.is_file() or not model.is_dir() or not audio.is_file():
+            self.skipTest("pre-provisioned faster-whisper artifacts are unavailable")
+
+        result = await self.adapter.transcribe(
+            executable=interpreter,
+            model_path=model,
+            audio_path=audio,
+            timeout_seconds=1800,
+        )
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["task"], "automatic_speech_recognition")
+        self.assertTrue(result["text"].strip())
+        self.assertTrue(result["segments"])
+
     async def test_rejects_non_venv_python(self):
         outside = self.root / "python3"
         outside.write_bytes(b"python")
