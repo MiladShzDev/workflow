@@ -69,7 +69,7 @@ class BentoMLManagedInferenceAdapter:
         "import bentoml\n"
         "import torch\n"
         "from tokenizers import Tokenizer\n"
-        "@bentoml.service(resources={'cpu':'1'},workers=1,traffic={'timeout':60})\n"
+        "@bentoml.service(resources={'cpu':'1'},workers=1,traffic={'timeout':900})\n"
         "class MyAgentEmbeddingService:\n"
         " def __init__(self):\n"
         "  self.config=json.load(open(os.environ['MYAGENT_MODEL_CONFIG'],encoding='utf-8'))\n"
@@ -205,7 +205,10 @@ class BentoMLManagedInferenceAdapter:
             return int(listener.getsockname()[1])
 
     @classmethod
-    def _request_json(cls, port: int, path: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    def _request_json(
+        cls, port: int, path: str, payload: dict[str, Any] | None = None,
+        *, timeout_seconds: float = 5.0,
+    ) -> dict[str, Any]:
         body = json.dumps(payload, separators=(",", ":"), allow_nan=False).encode("utf-8") if payload is not None else None
         request = urllib.request.Request(
             f"http://127.0.0.1:{port}{path}", data=body,
@@ -213,7 +216,7 @@ class BentoMLManagedInferenceAdapter:
             method="POST" if body is not None else "GET",
         )
         try:
-            with urllib.request.urlopen(request, timeout=5.0) as response:
+            with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
                 raw = response.read(cls._MAX_HTTP_BYTES + 1)
             if len(raw) > cls._MAX_HTTP_BYTES:
                 raise BentoMLRuntimeError("bentoml_http_response_too_large")
@@ -361,8 +364,12 @@ class BentoMLManagedInferenceAdapter:
                     await asyncio.sleep(0.2)
                 if not ready:
                     raise BentoMLRuntimeError("bentoml_service_start_timeout")
+                remaining = max(
+                    1.0, deadline - asyncio.get_running_loop().time()
+                )
                 response = await asyncio.to_thread(
-                    self._request_json, port, "/embed", {"prompt": text}
+                    self._request_json, port, "/embed", {"prompt": text},
+                    timeout_seconds=min(900.0, remaining),
                 )
                 embedding = response.get("embedding")
                 if (
