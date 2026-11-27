@@ -1,8 +1,8 @@
-## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (FOCUSED LOCAL VALIDATION PASS; PRODUCTION RELEASE BLOCKED)
 
 Bundled inference engine cards now connect to the existing model-scoped signed-candidate review and one-time consent workflow. Install is enabled only for a card's exact mapped Runtime ID when the current model/host compatibility result reports both `installable=true` and `inference_adapter_available=true`. The card preserves the selected model/source/revision/artifact/task context and filters consent reviews to that exact Runtime ID.
 
-Approval reuses the existing durable RuntimeInstallOperation API and installer path. Desktop polls and restores operation status, displays stage/package progress, supports cooperative cancellation and refreshes the installed inactive inventory after success. The static 30-entry discovery catalog remains non-authoritative; all entries retain `install_supported=false`. No production trust material, replay checkpoint, signed artifact or Runtime installability is added. Local Flutter/Backend validation is pending; production acquisition remains fail-closed.
+Approval reuses the existing durable RuntimeInstallOperation API and installer path. Desktop polls and restores operation status, displays stage/package progress, supports cooperative cancellation and refreshes the installed inactive inventory after success. The static 30-entry discovery catalog remains non-authoritative; all entries retain `install_supported=false`. No production trust material, replay checkpoint, signed artifact or Runtime installability is added. Developer-reported macOS validation passed: 126 focused Flutter tests, targeted Flutter analyze with no issues, and the focused Backend consent/operation suites (33 tests, reported earlier). This closes focused source validation only; production acquisition remains fail-closed.
 
 ---
 
