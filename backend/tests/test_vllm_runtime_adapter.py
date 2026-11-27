@@ -5,13 +5,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from agent.inference.vllm_runtime_adapter import (
-    VllmManagedRuntimeInferenceAdapter,
-    VllmRuntimeError,
-)
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceFailureCode,
     classify_runtime_inference_failure,
+)
+from agent.inference.vllm_runtime_adapter import (
+    VllmManagedRuntimeInferenceAdapter,
+    VllmRuntimeError,
 )
 
 
