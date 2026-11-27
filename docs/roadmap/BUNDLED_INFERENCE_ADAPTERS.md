@@ -7,9 +7,9 @@ Phase I is strictly the inference-adapter layer: shared registry/lifecycle, sour
 
 Phase II owns official-source resolution, candidate review/consent, artifact verification, dependency closure, managed provisioning/installation, Registry publication, activation, health/capability probes and rollback/recovery. Existing acquisition code is preserved as Phase-II infrastructure and must not be called from Phase-I adapter registration or dispatch.
 
-**Main-branch status (2026-11-27):** 30 identities are registered. Six have source-specific inference drivers (`llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm`, `openvino`, `onnxruntime-genai`); 24 remain fail-closed declarations. Their descriptor state is `adapter_state=deferred`, reason `source_specific_inference_driver_not_implemented`, compatibility state `adapter_not_implemented`, and failure code `ADAPTER_NOT_IMPLEMENTED`. No unsupported task, format or host target is inferred. This does not claim Phase I complete.
+**Main-branch status (2026-11-27):** 30 identities are registered. Seven have source-specific inference drivers (`llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai`); 23 remain fail-closed declarations. Their descriptor state is `adapter_state=deferred`, reason `source_specific_inference_driver_not_implemented`, compatibility state `adapter_not_implemented`, and failure code `ADAPTER_NOT_IMPLEMENTED`. No unsupported task, format or host target is inferred. This does not claim Phase I complete.
 
-The 30-entry Desktop catalog, cards and UI are outside this scope and remain unchanged.
+The Faster-Whisper non-venv interpreter rejection and Ruff findings have received source corrections on `main`; developer-local post-fix unittest/Ruff reruns are pending. The 30-entry Desktop catalog, cards and UI are outside this scope and remain unchanged.
 
 ---
 
