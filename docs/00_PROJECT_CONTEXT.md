@@ -1,6 +1,6 @@
 ## 2026-11-27 — Batch 2 MLX-LM driver source slice (LOCAL VALIDATION PENDING)
 
-A source-specific `mlx-lm` text-generation driver is now registered. It is restricted to macOS arm64/Metal and an app-managed Python virtual environment, runs offline through a fixed Python entrypoint, and enforces bounded inputs/output/deadline and process cleanup. Focused tests were added but have not been run locally. Isolated package provisioning, real model generation, Desktop installation and operational acceptance remain open. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`.
+A source-specific `mlx-lm` text-generation driver is now registered. It is restricted to macOS arm64/Metal and an app-managed Python virtual environment, runs offline through a fixed Python entrypoint, and enforces bounded inputs/output/deadline, model file-count/size and process cleanup, and serializes generation to one in-flight process. Focused tests were added but have not been run locally. Isolated package provisioning, real model generation, Desktop installation and operational acceptance remain open. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`.
 
 ---
 
