@@ -1,3 +1,7 @@
+## 2026-11-27 — Phase-I Piper TTS adapter source batch (LOCAL VALIDATION PENDING)
+
+The Piper source-specific TTS adapter is implemented and registered directly on `main`. Phase-I inventory is now eight implemented drivers and 22 fail-closed declarations across the unchanged 30-engine catalog. Piper is deliberately limited to local ONNX voices, text-to-speech and Linux x86_64 CPU; it uses the already-present Piper CLI and never downloads a voice or installs a Runtime/package. Focused adapter and registry regression tests were added. Developer-local unittest, Ruff and compileall are pending; no PASS is claimed. Details: `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-27 — Faster-Whisper focused Backend validation PASS
 
 Developer-local macOS validation on the updated `main` source:
