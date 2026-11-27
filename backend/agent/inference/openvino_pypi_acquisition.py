@@ -1,8 +1,8 @@
-"""Read-only, pinned PyPI wheel resolution for OpenVINO GenAI on macOS arm64.
+"""Read-only, bounded PyPI wheel resolution for OpenVINO GenAI on macOS arm64.
 
-PyPI metadata is treated as untrusted release metadata. This module deliberately
-does not download, install, or authorize any package and does not claim that the
-three listed wheels form a complete transitive dependency closure.
+PyPI metadata is untrusted release metadata. This module does not download,
+install, or authorize packages; its complete dependency graph remains metadata-
+only and is not evidence of publisher trust or downloaded-byte integrity.
 """
 from __future__ import annotations
 
@@ -18,6 +18,12 @@ from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.tags import compatible_tags, cpython_tags, mac_platforms
 from packaging.utils import InvalidWheelFilename, canonicalize_name, parse_wheel_filename
 from packaging.version import InvalidVersion, Version
+
+from agent.inference.openvino_wheelhouse_contract import (
+    OpenVinoWheelhouseContract,
+    OpenVinoWheelhouseContractError,
+    OpenVinoWheelhousePackage,
+)
 
 OPENVINO_PYPI_VERSIONS = {
     "openvino": "2026.4.1",
@@ -145,6 +151,27 @@ class OpenVinoPyPiReleaseResolver:
             wheels = await self._resolve_dependency_closure(
                 client, roots=tuple(wheels), python_version=python_version
             )
+            try:
+                OpenVinoWheelhouseContract.validate(
+                    python_version=python_version,
+                    packages=tuple(
+                        OpenVinoWheelhousePackage.from_mapping({
+                            "project": wheel.project,
+                            "version": wheel.version,
+                            "filename": wheel.filename,
+                            "url": wheel.url,
+                            "size_bytes": wheel.size_bytes,
+                            "sha256": wheel.sha256,
+                            "requires_python": wheel.requires_python,
+                            "requires_dist": list(wheel.requires_dist),
+                        })
+                        for wheel in wheels
+                    ),
+                )
+            except OpenVinoWheelhouseContractError as exc:
+                raise OpenVinoPyPiResolutionError(
+                    f"openvino_pypi_wheelhouse_contract_invalid:{exc}"
+                ) from exc
             return OpenVinoPyPiReleaseSet(python_version, wheels)
         finally:
             if owns_client:
@@ -397,7 +424,7 @@ class OpenVinoPyPiReleaseResolver:
                 "openvino_pypi_python_requirement_invalid"
             ) from exc
 
-        platforms = set(mac_platforms(version=(11, 0), arch="arm64"))
+        platforms = list(mac_platforms(version=(11, 0), arch="arm64"))
         interpreter = f"cp{python_version.replace('.', '')}"
         ordered_tags = list(cpython_tags(
             python_version=tuple(int(part) for part in python_version.split(".")),
