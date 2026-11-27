@@ -192,7 +192,7 @@ class OpenVinoPyPiReleaseResolver:
         selected = {canonicalize_name(item.project): item for item in roots}
         constraints: dict[str, list[str]] = {}
         pending: set[str] = set()
-        request_count = [0]
+        request_count = [len(roots)]
         environment = default_environment()
         environment.update({
             "implementation_name": "cpython",
