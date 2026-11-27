@@ -194,7 +194,7 @@ class BentoMLManagedInferenceAdapter:
                 ):
                     raise ValueError
             return model.resolve(strict=True), config.resolve(strict=True), tokenizer.resolve(strict=True)
-        except (OSError, RuntimeError, ValueError, UnicodeError, zipfile.BadZipFile, json.JSONDecodeError) as exc:
+        except (OSError, RuntimeError, ValueError, UnicodeError, zipfile.BadZipFile) as exc:
             raise BentoMLRuntimeError("bentoml_model_artifacts_invalid") from exc
 
     @staticmethod
@@ -292,7 +292,7 @@ class BentoMLManagedInferenceAdapter:
                 self.runtime_id, healthy, healthy,
                 "BENTOML_FIXED_SERVICE_ENVIRONMENT_READY" if healthy else "BENTOML_IMPORT_PROBE_FAILED",
             )
-        except (OSError, ValueError, RuntimeError, UnicodeError, TypeError, json.JSONDecodeError):
+        except (OSError, ValueError, RuntimeError, UnicodeError, TypeError):
             return RuntimeInferenceHealth(self.runtime_id, False, False, "BENTOML_HEALTH_PROBE_FAILED")
 
     async def embed_text(
