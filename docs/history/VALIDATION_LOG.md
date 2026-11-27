@@ -1,3 +1,20 @@
+## 2026-11-27 — MediaPipe TextEmbedder adapter (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the MediaPipe TextEmbedder TFLite embeddings driver for the exact `darwin/arm64/macos-arm64/cpu` target. The adapter uses the documented MediaPipe Tasks TextEmbedder API and explicit CPU delegate, requires a local TFLite FlatBuffer with the `TFL3` identifier, and does not download or provision dependencies or models. The Backend and Desktop catalogs now declare `embeddings` for MediaPipe. The 30-entry catalog remains unchanged; inventory is 17 implemented drivers and 13 fail-closed declarations.
+
+Developer-local validation has not yet been supplied. Run from `backend/` after pulling current `main`:
+
+- `python -m unittest tests.test_mediapipe_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
+- `ruff check agent/inference/mediapipe_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_mediapipe_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/mediapipe_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_mediapipe_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+- `git diff --check 74279feccc2203fb3caf9212e4693db11af2a8e4..HEAD` (from repository root)
+
+The tests cover the exact adapter/host declaration, managed virtualenv, TFLite FlatBuffer and size preflight, offline CPU invocation contract, shared managed-route defaults, rejection of generation-only controls and GPU requests, invalid prompts/responses, health probe and failure taxonomy. Model-specific metadata/tokenizer compatibility, real macOS model-backed embedding, vector quality, provisioning, Desktop integration and operational acceptance remain unverified. Do not infer a PASS from source commits or CI.
+
+Source implementation commit: `69463813c5a94645e1b204756f3d2e616b9c81cb`; model signature hardening: `470bddbb92724b21f016226046e4dde166df8333`; registry composition: `0d85f285492bd4900697c5c0cd937599e65d685e`; adapter tests: `5db097af93698e4b19f9e3342ea6f83d0bda79c2`, `b00caaa3ac9e63dc4d11391a06ac2a0f2a8e41f4`, `0757b10b940c73c689a6b5ea9ef72a7ff4641293`, `806b58327c128179c30ea2219e7b3dab7b87fe4f`.
+
+---
+
 ## 2026-11-27 — ONNX Runtime focused local validation PASS
 
 Developer-reported local validation from `backend/` on macOS after fast-forwarding `main` to source revision `77f5471feab6457177ce7e5df3623bf0bae96db3`:
