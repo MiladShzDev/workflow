@@ -181,7 +181,10 @@ class VllmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("trust_remote_code=False", self.adapter._SCRIPT)
         self.assertIn("load_format='safetensors'", self.adapter._SCRIPT)
         self.assertIn("generation_config='vllm'", self.adapter._SCRIPT)
-        self.assertIn("llm.generate([prompt],params,use_tqdm=False)", self.adapter._SCRIPT)
+        self.assertIn(
+            "llm.generate([prompt],params,use_tqdm=False)",
+            self.adapter._SCRIPT,
+        )
         self.assertEqual(kwargs["env"]["HF_HUB_OFFLINE"], "1")
         self.assertEqual(kwargs["env"]["TRANSFORMERS_OFFLINE"], "1")
         self.assertEqual(kwargs["env"]["VLLM_USE_MODELSCOPE"], "0")
