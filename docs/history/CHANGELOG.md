@@ -8,7 +8,7 @@
 
 ---
 
-## 2026-11-27 — ADR-123 Phase II Batch 4A: OpenVINO wheelhouse contract (FOCUSED LOCAL VALIDATION PASS; BATCH OPEN)
+## 2026-11-27 — ADR-123 Phase II Batch 4A: initial OpenVINO wheelhouse contract (HISTORICAL FOUNDATION; SUPERSEDED BY RECURSIVE RESOLVER)
 
 - Added a pure immutable wheelhouse contract validator for the OpenVINO 2026.4.1 / GenAI 2026.4.1.0 / Tokenizers 2026.4.1.0 root set.
 - Validates CPython 3.11–3.14 macOS arm64 wheel compatibility, Python requirements, active PEP 508 dependency graph completeness, exact dependency versions, wheel URL/filename identity, metadata digest shape, bounded package count/aggregate bytes and deterministic fingerprint.
