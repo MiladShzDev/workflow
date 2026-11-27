@@ -214,7 +214,7 @@ class TritonManagedInferenceAdapter:
             return result
         except TritonRuntimeError:
             raise
-        except (OSError, UnicodeError, ValueError) as exc:
+        except (OSError, UnicodeError, ValueError, TypeError) as exc:
             raise TritonRuntimeError("triton_http_response_invalid") from exc
 
     @classmethod
