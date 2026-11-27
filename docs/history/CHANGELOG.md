@@ -4,7 +4,7 @@
 - The adapter creates a single-model temporary repository, disables dynamic model control with `--model-control-mode=none`, uses the built-in ONNX Runtime backend only, binds HTTP to `127.0.0.1`, validates the tensor contract and performs masked mean pooling.
 - User model repositories/configurations, Python/custom backends, remote endpoints, GPU and generic text generation remain unsupported; generic `generate()` fails closed.
 - Registry inventory: 26 implemented drivers and 4 fail-closed declarations across 30 catalog identities.
-- Added focused adapter and registry regression tests. Local unittest, Ruff, compileall and `git diff --check` are pending; real Linux model-backed smoke and API/Desktop dispatch are unverified.
+- Added focused adapter and registry regression tests. First developer run: 49 tests with 47 passing, one failure and one error; targeted Ruff found `I001` and `TRY004`. The macOS `/var` canonical-alias path handling and both lint findings were fixed in `a47a9cb94faf2671a977d3d5730a557a0094b151` and `0730485efd4c1fe20e55bf2b72631b8acb3da2ad`. Focused test and Ruff reruns are pending. compileall and root diff-check completed without diagnostics. Real Linux model-backed smoke and API/Desktop dispatch remain unverified.
 - Source: `1cb103acce3775e67bbb3f45fd3d1c53c8bbc101`; registry: `1c8f8e70f43a79dd7b371a307b89b706b1eecf16`; tests: `097174bd4d492b2dc76dfab846e0245f43e354c1`; registry tests: `79667c98dbecdb13663c82037e838a8cf428252f`.
 
 ## 2026-11-27 — TensorRT static-engine image-classification adapter
