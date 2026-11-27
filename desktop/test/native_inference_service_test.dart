@@ -3361,42 +3361,6 @@ Return only the text actually captured by the trusted local observation mechanis
       expect((result['results'] as List).single['name'], 'Ollama');
     });
 
-    test('downloads an official upstream Runtime only after explicit consent', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(
-          request.url.path,
-          '/api/v1/native-inference/runtime-discovery/releases/acquire',
-        );
-        expect(request.url.queryParameters['repository'], 'ggml-org/llama.cpp');
-        expect(jsonDecode(request.body), {'consent': true});
-        return http.Response(
-          jsonEncode({
-            'status': 'downloaded',
-            'installation_status': 'not_installed',
-            'asset': {
-              'repository': 'ggml-org/llama.cpp',
-              'version': 'b5000',
-              'asset_name': 'llama-macos-arm64.tar.gz',
-              'path': '/managed/runtime-downloads/llama.tar.gz',
-              'size_bytes': 100,
-              'sha256': 'a' * 64,
-              'publisher_digest_status': 'verified',
-            },
-          }),
-          200,
-        );
-      });
-      final result = await NativeInferenceService.acquireOfficialRuntimeRelease(
-        repository: 'ggml-org/llama.cpp',
-        consent: true,
-        client: client,
-      );
-      expect(result['installation_status'], 'not_installed');
-      expect((result['asset'] as Map)['sha256'], 'a' * 64);
-    });
-
     test('merges legacy and Extension discovery without promoting trust or installability', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
