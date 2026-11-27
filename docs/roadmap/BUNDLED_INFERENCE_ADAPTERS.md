@@ -13,6 +13,12 @@ The 30-entry Desktop catalog, cards and UI are outside this scope and remain unc
 
 ---
 
+## 2026-11-27 — Phase-I registry admission hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Hardened `ManagedRuntimeInferenceAdapterRegistry.register()` so invalid or contradictory adapter metadata is rejected before registration. The registry now requires an actual boolean implementation state, normalized unique tuple declarations for capabilities/formats/tasks, and a stable deferred reason for non-executable declarations. Deferred declarations cannot expose supported formats, tasks or host targets; implemented adapters cannot carry a deferred reason. Added focused regression cases for invalid booleans, missing/malformed reasons, malformed capability tuples and deferred declarations that advertise support.
+
+This is a structural registry-contract hardening slice. The five existing drivers and 25 fail-closed declarations are unchanged. No acquisition, installation, Desktop UI or catalog change is included. Local unittest, Ruff and compileall validation are pending; no PASS is claimed.
+
 ## 2026-11-27 — OpenVINO PyPI pinned wheel metadata resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a read-only resolver for the OpenVINO GenAI PyPI distribution on macOS arm64 CPU. It resolves the exact release set openvino==2026.4.1, openvino-genai==2026.4.1.0 and openvino-tokenizers==2026.4.1.0 for CPython 3.11–3.14, validates exact wheel tags and PyPI/file-host metadata, and records size/SHA-256 claims. PyPI publisher metadata is not a MYAGENT trust statement; the resolver never downloads or installs packages and always returns installable=false and dependency_closure_complete=false. Full dependency closure, verified acquisition, isolated venv provisioning, UMRP candidate/consent/install integration, activation, Desktop workflow and real model smoke remain open. Focused local validation is pending. Official basis: OpenVINO 2026 PyPI install docs (macOS CPU-only) and PyPI release files for OpenVINO, GenAI and Tokenizers.
