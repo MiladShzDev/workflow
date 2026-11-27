@@ -381,7 +381,7 @@ class TritonManagedInferenceAdapter:
                 process = await asyncio.create_subprocess_exec(
                     str(binary),
                     f"--model-repository={repository}",
-                    "--model-control-mode=explicit",
+                    "--model-control-mode=none",
                     f"--load-model={self._MODEL_NAME}",
                     f"--backend-directory={root / 'backends'}",
                     "--http-address=127.0.0.1",
