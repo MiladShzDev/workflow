@@ -3873,4 +3873,88 @@ Return only the text actually captured by the trusted local observation mechanis
     });
   });
 
+  group('Official upstream Runtime release review', () {
+    final review = <String, dynamic>{
+      'schema': 'myagent.official-runtime-release-review.v1',
+      'repository': 'ollama/ollama',
+      'release_tag': 'v0.40.18',
+      'release_url': 'https://github.com/ollama/ollama/releases/tag/v0.40.18',
+      'asset_name': 'ollama-windows-amd64.zip',
+      'asset_url': 'https://github.com/ollama/ollama/releases/download/v0.40.18/ollama-windows-amd64.zip',
+      'target': {'os': 'windows', 'architecture': 'x86_64'},
+      'size_bytes': 1024,
+      'publisher_sha256': null,
+      'publisher_digest_status': 'not_provided',
+      'review_fingerprint': 'a' * 64,
+      'trust_status': 'upstream_release_metadata_only',
+      'installable': false,
+      'installation_status': 'not_installed',
+    };
+
+    test('reviews one exact official release without granting install authority', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/native-inference/runtime-discovery/releases/review');
+        expect(request.url.queryParameters, {'repository': 'ollama/ollama'});
+        expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
+        return http.Response(jsonEncode({
+          'status': 'review_required',
+          'review': review,
+        }), 200);
+      });
+      final result = await NativeInferenceService.reviewOfficialRuntimeRelease(
+        repository: 'ollama/ollama',
+        client: client,
+      );
+      expect(result['review_fingerprint'], 'a' * 64);
+      expect(result['installable'], isFalse);
+      expect(result['installation_status'], 'not_installed');
+    });
+
+    test('acquires only the exact reviewed release after explicit consent', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/native-inference/runtime-discovery/releases/acquire');
+        expect(request.url.queryParameters, {'repository': 'ollama/ollama'});
+        expect(jsonDecode(request.body), {
+          'consent': true,
+          'review_fingerprint': 'a' * 64,
+        });
+        return http.Response(jsonEncode({
+          'status': 'downloaded',
+          'installation_status': 'not_installed',
+          'asset': {
+            'repository': 'ollama/ollama',
+            'path': '/tmp/runtime-downloads/ollama.zip',
+            'sha256': 'b' * 64,
+            'publisher_digest_status': 'not_provided',
+          },
+          'review': review,
+        }), 200);
+      });
+      final result = await NativeInferenceService.acquireOfficialRuntimeRelease(
+        repository: 'ollama/ollama',
+        reviewFingerprint: 'a' * 64,
+        consent: true,
+        client: client,
+      );
+      expect(result['status'], 'downloaded');
+      expect(result['installation_status'], 'not_installed');
+      expect((result['review'] as Map)['review_fingerprint'], 'a' * 64);
+    });
+
+    test('rejects acquisition without an exact review fingerprint before network access', () async {
+      await expectLater(
+        NativeInferenceService.acquireOfficialRuntimeRelease(
+          repository: 'ollama/ollama',
+          reviewFingerprint: 'invalid',
+          consent: true,
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
 }
