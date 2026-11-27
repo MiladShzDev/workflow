@@ -1,3 +1,17 @@
+# Phase Boundary — Adapter Implementation vs Runtime Provisioning (2026-11-27)
+
+**Current focus: Phase I — Adapter Implementation.** This roadmap tracks source-specific inference drivers and the shared adapter contract only. It does not authorize or require downloading, extracting, installing or activating Runtime binaries, packages or dependencies.
+
+- Phase I owns the 30 identities' adapter classification, concrete inference drivers, supported task/format declarations, exact host compatibility, health/readiness, bounded execution, cancellation, failure taxonomy and source-specific tests.
+- A declaration-only entry is not a completed adapter. It remains fail-closed until a real local inference path and its tests exist.
+- Phase II owns exact official source acquisition, provenance/review/consent, artifact verification, dependency closure, managed environment provisioning, installation, Registry publication, activation, rollback and operational install smoke.
+- Existing acquisition and installer code is retained; it is Phase-II infrastructure and must not be called from Phase-I adapter registration or execution.
+- The 30-entry catalog, Desktop cards and UI remain unchanged. Adapter support, installability, installation, activation and readiness are separate states.
+
+The governing architecture decision is [ADR-123](../architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md); the detailed cross-phase protocol is [NATIVE_INFERENCE_ENGINE_CONTRACT.md](../protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md). Existing dated implementation/validation entries below remain historical evidence and are not rewritten by this boundary clarification.
+
+---
+
 ## 2026-11-27 — OpenVINO PyPI pinned wheel metadata resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a read-only resolver for the OpenVINO GenAI PyPI distribution on macOS arm64 CPU. It resolves the exact release set openvino==2026.4.1, openvino-genai==2026.4.1.0 and openvino-tokenizers==2026.4.1.0 for CPython 3.11–3.14, validates exact wheel tags and PyPI/file-host metadata, and records size/SHA-256 claims. PyPI publisher metadata is not a MYAGENT trust statement; the resolver never downloads or installs packages and always returns installable=false and dependency_closure_complete=false. Full dependency closure, verified acquisition, isolated venv provisioning, UMRP candidate/consent/install integration, activation, Desktop workflow and real model smoke remain open. Focused local validation is pending. Official basis: OpenVINO 2026 PyPI install docs (macOS CPU-only) and PyPI release files for OpenVINO, GenAI and Tokenizers.
