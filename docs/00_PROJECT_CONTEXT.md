@@ -1,3 +1,11 @@
+## 2026-11-27 — Transformers Phase-I adapter source update (LOCAL VALIDATION PENDING)
+
+A source-specific Transformers causal-LM adapter is implemented and registered directly on main. It is deliberately limited to local safetensors text-generation models on Linux x86_64 CPU. It requires an app-managed Python venv, local config/tokenizer artifacts and either one root-level safetensors file or a validated sharded index; loading is offline with remote model code disabled. Adapter and registry regressions are authored; developer-local unittest, Ruff and compileall are pending. Inventory is ten implemented drivers and 20 fail-closed declarations. No package, Runtime or model was downloaded or installed. See docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md and docs/history/VALIDATION_LOG.md.
+
+## 2026-11-27 — MLC-LLM focused Backend validation PASS
+
+Developer-local macOS evidence: 23/23 focused adapter/registry unittest cases passed with zero skips; targeted Ruff returned All checks passed!; targeted compileall completed without diagnostics. This closes focused source/registry validation only. Real MLC model-backed generation, model readiness, Runtime provisioning, Desktop integration and operational acceptance remain open. The inventory remains nine implemented drivers and 21 fail-closed declarations at the time of that batch. See docs/history/VALIDATION_LOG.md.
+
 ## 2026-11-27 — MLC-LLM focused Backend validation PASS
 
 Developer-local macOS evidence: 23/23 focused adapter/registry unittest cases passed with zero skips; targeted Ruff returned `All checks passed!`; targeted compileall completed without diagnostics. This closes focused source/registry validation only. Real MLC model-backed generation, model readiness, Runtime provisioning, Desktop integration and operational acceptance remain open. The inventory remains nine implemented drivers and 21 fail-closed declarations. See `docs/history/VALIDATION_LOG.md`.
