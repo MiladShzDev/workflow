@@ -1,3 +1,17 @@
+## 2026-11-27 — ExecuTorch Phase-I adapter source batch (LOCAL VALIDATION PENDING)
+
+Added the Linux x86_64 CPU `executorch` text-generation adapter and focused regression tests. The adapter uses the upstream experimental Python LLM Runner bindings in an existing app-managed venv, accepts a local `.pte` model and exactly one tokenizer artifact, runs offline, bounds input/output/deadline and cleans up its owned process group. Registry admission and host routing are covered; the 30-entry catalog now resolves to 15 implemented drivers and 15 fail-closed declarations.
+
+Developer-local validation is pending; the assistant did not execute tests, Ruff or compileall. From `backend/`, run:
+
+- `python -m unittest tests.test_executorch_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
+- `ruff check agent/inference/executorch_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_executorch_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/executorch_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_executorch_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+
+This is source-level adapter/registry coverage only. The Python LLM Runner is experimental upstream; package binding availability, `.pte` backend/delegate compatibility, matching tokenizer, model readiness, real Linux CPU generation, Runtime provisioning, Desktop integration and operational acceptance remain unverified. No package, model or Runtime was downloaded or installed. Source commits: `395858030a6f5b176421fcd364a83f7d489e5d80`, `3d8470515acc1a789a7a66bcd68840d37d27fc7d`, `31c643b2cf5b65a42b1d621fa5abb01dfd4be6a`; test commits: `34a364b3147dd09dc43cb71a599586fc379ba6b5`, `1b65784af2b59936f503942afede5e83c8d08209`.
+
+---
+
 ## 2026-11-27 — DeepSpeed focused local validation PASS
 
 Developer-reported local validation from `backend/` on macOS with Python 3.14.6 after pulling main through `7ee64db4129b6412efa4ae39938110e0450c506d`:
