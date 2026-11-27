@@ -2717,3 +2717,10 @@ Added a narrow Paddle Inference driver for local combined `inference.pdmodel` / 
 - Developer-reported macOS validation: 48 focused adapter/registry tests passed; targeted Ruff reported `All checks passed!`; targeted compileall and root `git diff --check` completed without diagnostics.
 - The initial test import-order finding was fixed on `main` in commit `9b5b7d388673491626866312abb9d1d50ef79baa`; the developer reran Ruff after pulling the fix and confirmed PASS.
 - Focused source validation is closed. Linux x86_64 CUDA model-backed classification, trusted model-plan approval, API/Desktop dispatch integration and operational acceptance remain unverified. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-27 — Runtime-specific deferred-adapter security gates
+
+- Refined the six remaining fail-closed declarations with stable, runtime-specific deferred reasons and added regression assertions for the exact mapping.
+- No new inference driver was enabled by this change. All six remain `adapter_state=deferred` with empty supported format/task/host matrices until a bounded execution contract is implemented and validated.
+- Local unittest/Ruff/compileall validation is pending; no validation PASS is claimed.
