@@ -260,3 +260,11 @@ The Desktop service now exposes managed Whisper model inventory and transcriptio
 Remaining gates: developer-local focused validation; actual signed Runtime package acquisition/install/activation; real model download and audio transcription smoke on macOS arm64 CPU; packaged Desktop UX; Windows and accelerator targets remain unsupported. Do not treat source implementation as operational acceptance.
 
 The whisper.cpp adapter serializes transcription to one in-flight process per adapter instance, preventing concurrent model loads from exhausting local memory.
+
+## 2026-11-27 — Diffusers CogVideoX offline video adapter (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added and registered `DiffusersVideoGenerationAdapter` for one narrow source-specific path: local CogVideoX text-to-video using an already-provisioned Diffusers/PyTorch environment on Linux x86_64 CUDA. The driver pins the pipeline class to `CogVideoXPipeline`, loads only from the selected local model directory with Hugging Face offline flags and `local_files_only=True`, requires Safetensors weights, and does not permit arbitrary pipeline classes, remote model code, Hub identifiers, downloads or provisioning. It validates the model root and bounds prompt length, frame count (4n+1, at most 49), inference steps, guidance scale, FPS, seed, deadline and MP4 output size. It serializes generation, owns and reaps the child process group on timeout/cancellation, and validates the MP4 `ftyp` signature before returning bytes to its caller.
+
+The declared host target is only `linux/x86_64/generic/cuda`; CPU, macOS/MPS, Windows and other accelerators are not claimed. This is an adapter-level output contract only: the existing ChatAssetManager remains image-only, so a video-specific Chat asset persistence/API integration is still required before generated MP4s become ordinary saveable Chat assets. Focused local unittest, Ruff, compileall and root diff-check are pending; real CogVideoX model-backed generation and operational acceptance are unverified. Registry inventory is now 20 implemented drivers and 10 fail-closed declarations across the unchanged 30 identities.
+
+Official API basis: https://huggingface.co/docs/diffusers/main/using-diffusers/cogvideox and https://huggingface.co/docs/diffusers/main/en/using-diffusers/text-img2vid.
