@@ -164,6 +164,7 @@ class OnnxRuntimeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 str((self.model / "tokenizer.json").resolve()),
                 "semantic search query",
                 "128",
+                "4",
             ],
         )
         self.assertIn("CPUExecutionProvider", self.adapter._SCRIPT)
