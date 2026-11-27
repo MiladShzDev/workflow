@@ -20,6 +20,10 @@ Added and registered `onnxruntime-genai` as a text-generation adapter using the 
 No generic ONNX graph support, vision/audio tasks, Windows/Linux, CUDA, DirectML, Metal, package acquisition, installation or model download is included. Source commits: `d7f39cfdaba9bc7e1591c9aa34fd3faee9b8f2e5`, `ec896b055bbc698e9e6d0fe58feafcff65a27f86`, `1af5852e0e74c98c522b97bd274310b993c3eacb`, `588bc950ee59cb0003fd8b30da4627080bcb129d` (duplicate-declaration correction). Test commits: `0984beebea8c4d5165502ddf5ca40a551751f10c`, `b731ec5e9f26e5ac5728053367ae188dca9c99e1`. Local unittest, Ruff, compileall and real model-backed smoke are pending.
 
 ## 2026-11-27 — Phase-I registry admission hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-27 — ONNX Runtime GenAI model-root validation hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The ONNX Runtime GenAI preflight now requires all three required artifacts at the model-directory root and parses `genai_config.json` and `tokenizer.json` as JSON objects. Nested artifacts no longer satisfy the model contract. Added regressions for nested-only files and malformed/non-object metadata. Source commits: `2ef0b6dd42d38352f2fdf9d7a3c6e46131b2dcb4`, `1158baf44196ce6c4814af7f824cbe12dac2c342`; test commit: `5368e55c0190d068fa6493ed6f98b31eb2aefe00`. Local unittest, Ruff and compileall remain pending; no PASS is claimed.
+
 
 Hardened `ManagedRuntimeInferenceAdapterRegistry.register()` so invalid or contradictory adapter metadata is rejected before registration. The registry now requires an actual boolean implementation state, normalized unique tuple declarations for capabilities/formats/tasks, and a stable deferred reason for non-executable declarations. Deferred declarations cannot expose supported formats, tasks or host targets; implemented adapters cannot carry a deferred reason. Added focused regression cases for invalid booleans, missing/malformed reasons, malformed capability tuples and deferred declarations that advertise support.
 
