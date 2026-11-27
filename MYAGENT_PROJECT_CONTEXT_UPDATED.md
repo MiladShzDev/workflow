@@ -1,3 +1,9 @@
+## 2026-11-27 — ONNX Runtime CPU embeddings adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Added and registered `OnnxRuntimeManagedInferenceAdapter` for local BERT-style ONNX embeddings on Linux x86_64 CPU. It requires an existing app-managed Python venv with ONNX Runtime, NumPy and Hugging Face Tokenizers, plus root-level model.onnx/tokenizer.json/config.json. The driver enforces the token input and hidden-state output tensor contract, performs attention-mask mean pooling, runs offline, serializes inference, bounds resources/deadlines and terminates its process group on cancellation. The 30-entry catalog now has 16 implemented adapters and 14 fail-closed declarations. Local unittest, Ruff and compileall are pending developer execution; no PASS is claimed. Model-specific embedding smoke and operational acceptance remain unverified. No package/model/Runtime was downloaded or installed. See ADR-123 and docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md.
+
+---
+
 ## 2026-11-27 — ExecuTorch focused validation PASS
 
 Developer-reported macOS validation against corrected main: 37/37 focused unittest cases passed; targeted Ruff reported `All checks passed!`; targeted compileall completed without diagnostics. This closes focused unit/regression, lint and syntax validation only. Real Linux model-backed generation and operational acceptance remain unverified. See docs/history/VALIDATION_LOG.md.
