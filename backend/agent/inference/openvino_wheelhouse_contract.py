@@ -46,7 +46,7 @@ class OpenVinoWheelhousePackage:
     requires_dist: tuple[str, ...]
 
     @classmethod
-    def from_mapping(cls, value: object) -> "OpenVinoWheelhousePackage":
+    def from_mapping(cls, value: object) -> OpenVinoWheelhousePackage:
         if not isinstance(value, dict):
             raise OpenVinoWheelhouseContractError("wheelhouse_package_invalid")
         required = {
@@ -135,7 +135,7 @@ class OpenVinoWheelhouseContract:
         *,
         python_version: str,
         packages: tuple[OpenVinoWheelhousePackage, ...],
-    ) -> "OpenVinoWheelhouseContract":
+    ) -> OpenVinoWheelhouseContract:
         if not isinstance(python_version, str) or not _PYTHON_VERSION.fullmatch(python_version):
             raise OpenVinoWheelhouseContractError("wheelhouse_python_version_unsupported")
         if not isinstance(packages, tuple) or not 1 <= len(packages) <= MAX_WHEELHOUSE_PACKAGES:
