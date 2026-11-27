@@ -77,18 +77,24 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(by_id["onnxruntime-genai"].adapter_state, "implemented")
         self.assertEqual(by_id["openvino"].supported_host_targets[0].backend, "cpu")
+        self.assertEqual(by_id["piper"].adapter_state, "implemented")
+        self.assertEqual(by_id["piper"].execution_state, "ready")
+        self.assertEqual(by_id["piper"].supported_formats, ("onnx",))
+        self.assertEqual(by_id["piper"].supported_tasks, ("text_to_speech",))
+        self.assertEqual(by_id["piper"].supported_host_targets[0].os_name, "linux")
+        self.assertEqual(by_id["piper"].supported_host_targets[0].architecture, "x86_64")
         self.assertEqual(
             sum(
                 descriptor.adapter_state == "deferred"
                 for descriptor in descriptors
             ),
-            23,
+            22,
         )
         deferred = [
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 23)
+        self.assertEqual(len(deferred), 22)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -296,6 +302,34 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 "openvino", model_format="openvino", task="text_generation",
                 os_name="darwin", architecture="arm64",
                 abi="macos-arm64", backend="metal",
+            )
+        )
+
+    def test_piper_driver_is_registered_for_linux_x86_64_cpu(self):
+        from agent.inference.piper_runtime_adapter import (
+            PiperManagedRuntimeInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = PiperManagedRuntimeInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve("piper", model_format="onnx", task="text_to_speech"),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "piper", model_format="onnx", task="text_to_speech",
+                os_name="linux", architecture="x86_64",
+                abi="generic", backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "piper", model_format="onnx", task="text_to_speech",
+                os_name="darwin", architecture="arm64",
+                abi="macos-arm64", backend="cpu",
             )
         )
 
