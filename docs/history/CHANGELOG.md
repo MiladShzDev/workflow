@@ -1,3 +1,9 @@
+## 2026-11-26 — Batch 2 direct-upstream release review API: focused Backend validation PASS
+
+Developer-local validation evidence now closes the focused Backend checks for the direct-upstream release review/acquisition API slice: **34/34 unittest tests passed**, targeted `compileall` completed without diagnostics, and the final targeted Ruff rerun reported `All checks passed!`. Ruff's four I001 import-order findings were resolved in three source-only commits: `ca17f9af`, `737176b8` and `50b921a9`. The test and compileall evidence predates those import-only corrections; no behavior changes were included in them. Desktop validation and operational Runtime installation/activation/inference remain separate open gates. Full evidence and scope: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-27 — Batch 2 Runtime Discovery import-order remediation
 
 Developer-local Backend validation reported 34/34 focused tests passing and compileall clean, while Ruff identified four I001 import-order findings in the Runtime Discovery API and its tests. Corrected the API import order and three test-local import blocks directly on `main` (commits `ca17f9af8ad353384801f3a11005695b12e79dbf` and `737176b8b35fa43931f3d5e08977fc0d5a3b0384`). Post-fix Ruff rerun is pending; no complete validation PASS is claimed.
