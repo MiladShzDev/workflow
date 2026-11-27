@@ -115,6 +115,7 @@ class PaddleNlpManagedInferenceAdapter:
             or not executable.is_absolute()
             or executable.is_symlink()
             or executable.name not in {"python", "python3"}
+            or executable.parent.name != "bin"
             or os.name == "nt"
         ):
             raise PaddleNlpRuntimeError("paddlenlp_isolated_interpreter_required")
@@ -359,6 +360,14 @@ class PaddleNlpManagedInferenceAdapter:
             raise PaddleNlpRuntimeError("paddlenlp_prompt_invalid")
         if not isinstance(options, dict):
             raise PaddleNlpRuntimeError("paddlenlp_options_invalid")
+        if set(options) - {
+            "max_tokens",
+            "threads",
+            "gpu_layers",
+            "context_size",
+            "timeout_seconds",
+        }:
+            raise PaddleNlpRuntimeError("paddlenlp_options_unsupported")
         max_tokens = options.get("max_tokens", 512)
         threads = options.get("threads", 4)
         gpu_layers = options.get("gpu_layers", 0)
