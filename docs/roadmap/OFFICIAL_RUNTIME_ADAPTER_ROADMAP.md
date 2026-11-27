@@ -1,3 +1,15 @@
+## Phase classification — Runtime acquisition belongs to Phase II (2026-11-27)
+
+This roadmap is now classified as **Phase II — Runtime Acquisition & Installation**. Its release resolvers, upstream metadata review, downloads, provenance, dependency closure, installation, UMRP candidate admission, activation, rollback and Desktop Install handoff are provisioning work; they are not prerequisites for implementing or registering a Phase-I inference adapter.
+
+Phase I remains tracked in `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`. A source-specific inference driver can be implemented and tested without acquiring Runtime files. Conversely, an acquisition adapter or downloaded archive does not prove that a usable inference driver exists.
+
+Preserve all existing source-specific acquisition code and its fail-closed trust checks. Do not invoke it from adapter construction/registration, and do not infer installation support for all 30 catalog identities from this roadmap. Desktop UI/cards/catalog are outside this documentation split.
+
+Governing decision: [ADR-123](../architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md).
+
+---
+
 ## 2026-11-27 — OpenVINO GenAI CPU model/device/plugin adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The managed registry now composes a source-specific OpenVINO GenAI text-generation adapter for darwin/arm64/macos-arm64/cpu. It requires an app-managed Python venv and a converted OpenVINO model directory containing config.json, IR XML and binary weights. It uses a fixed openvino_genai.LLMPipeline entrypoint and the current DecodedResults.texts result contract, offline filtered environment, bounded inputs/output/deadline, process-group cleanup and one in-flight generation. Device/plugin inventory comes from OpenVINO Core.available_devices; only CPU is accepted for this macOS target. The adapter does not claim generic ONNX graph execution, GPU/NPU support on macOS, package installation, model conversion, Desktop installation or real inference acceptance.
