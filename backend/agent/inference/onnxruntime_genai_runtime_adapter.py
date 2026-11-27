@@ -49,7 +49,7 @@ class OnnxRuntimeGenAiManagedInferenceAdapter:
         "params.set_search_options(max_length=prompt_length+int(sys.argv[3]),"
         "temperature=float(sys.argv[4]),top_p=float(sys.argv[5]))\n"
         "output=model.generate(params)[0]\n"
-        "text=tokenizer.decode(output)\n"
+        "text=tokenizer.decode(output[prompt_length:])\n"
         "print(json.dumps({'text':text},ensure_ascii=False))\n"
     )
     _HEALTH_SCRIPT = (
