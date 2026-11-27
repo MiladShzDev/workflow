@@ -51,6 +51,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _managedRuntimeInferenceResponse;
   String? _runtimeConsentReviewModelId;
   String? _runtimeConsentReviewTask;
+  String? _runtimeConsentRuntimeFilter;
   bool _checkingRuntimeCompatibility = false;
   final TextEditingController _repoController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
