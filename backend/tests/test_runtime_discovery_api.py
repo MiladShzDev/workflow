@@ -378,6 +378,7 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
     def test_acquisition_rejects_stale_review_before_downloading(self):
         from pathlib import Path
         from types import SimpleNamespace
+
         from agent.inference.runtime_packages import PlatformTarget
         from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
 
