@@ -1,0 +1,58 @@
+# ADR-123 — Two-Phase Runtime Adapter and Provisioning Boundary
+
+**Date:** 2026-11-27  
+**Status:** ACCEPTED — Phase I implementation in progress  
+**Scope:** 30-entry Local AI Setup inference catalog
+
+## Context
+
+The earlier Runtime roadmap combined inference-driver implementation with release acquisition, installation and Desktop Install integration. This blurred two independent capabilities: whether MYAGENT can execute inference through a Runtime, and whether MYAGENT can acquire and provision that Runtime on a host.
+
+The 30 catalog entries are heterogeneous. They include native inference engines, Python libraries, model frameworks, speech/media toolkits, serving systems, distributed orchestration and training frameworks. A catalog entry or declared task is not evidence of an implemented inference path or a standalone installable package.
+
+## Decision
+
+Separate delivery into two independently testable phases.
+
+### Phase I — Adapter Implementation (active)
+
+- Maintain the existing single `ManagedRuntimeInferenceAdapterRegistry`.
+- Implement the shared adapter lifecycle, stable failure taxonomy, health/readiness, bounded deadlines, cancellation and cleanup.
+- Implement source-specific inference drivers with explicit model format, task and exact host tuple (OS, architecture, ABI, backend).
+- Classify every catalog identity. A concrete driver must expose only verified supported formats/tasks/host targets. An unimplemented or unverified entry remains fail-closed with a stable deferred reason.
+- Preserve the existing llama.cpp API and generation behavior.
+- Do not download, extract, install, update or provision Runtime artifacts, packages, environments or dependencies. Do not write to managed installation roots, publish installed records, activate or roll back Runtime state, or call acquisition/installer APIs.
+
+### Phase II — Runtime Acquisition & Installation (deferred)
+
+- Resolve exact official publisher/repository/release candidates for a measured host.
+- Require immutable candidate review and explicit user consent.
+- Verify artifact provenance, size, digest/signature and complete dependency closure.
+- Stage and provision safely, install into managed roots, publish Registry state, activate, health/capability probe, and support rollback/recovery.
+- Reuse the existing signed Manifest v2, UMRP, provenance, consent and lifecycle boundaries. Do not create a parallel installer or weaken trust requirements.
+
+## Cross-phase invariants
+
+- Adapter implementation state is independent of installability, installed state, activation, runtime health, model readiness and verified generation.
+- No universal installer or generic shell-script execution is permitted.
+- A declaration is not a driver. Unsupported entries must not resolve or report support.
+- Framework, training, workflow and distributed entries require a concrete local inference path before they can be considered executable adapters.
+- The 30-entry Desktop catalog, cards, labels, Install affordances and UI are unchanged by this decision.
+- Existing acquisition/provisioning code is preserved as Phase-II infrastructure; its existence does not make an adapter executable or imply installability.
+
+## Current implementation evidence
+
+On `main`, the shared registry/lifecycle contract exists and five identities have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm` and `openvino`. The remaining 25 identities are explicit fail-closed declarations. This ADR does not claim that all 30 drivers, all host targets, any new installation path or operational smoke have been completed.
+
+The Phase-I descriptor now reports `adapter_state=implemented|deferred` and a stable `deferred_reason`. Its compatibility `execution_state` reports `ready|adapter_not_implemented`; it does not encode installation state. Deferred resolution and direct invocation fail with `ADAPTER_NOT_IMPLEMENTED`.
+
+## Consequences
+
+The implementation can progress independently from provisioning. Existing installer/acquisition code remains available for Phase II but is prohibited from Phase-I adapter registration and dispatch. Adapter support is never inferred from catalog metadata or from the presence of downloaded files.
+
+## References
+
+- `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`
+- `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`
+- `docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md`
+- `docs/architecture/ADR-121-native-inference-adapter-architecture.md`
