@@ -343,7 +343,7 @@ class OnnxRuntimeManagedInferenceAdapter:
             if not self._host_supported():
                 raise OnnxRuntimeError("onnxruntime_host_unsupported")
             interpreter = self._interpreter(executable)
-            model, graph, tokenizer, max_positions = self._model_directory(model_path)
+            _model, graph, tokenizer, max_positions = self._model_directory(model_path)
             if (
                 not isinstance(prompt, str)
                 or not prompt.strip()
