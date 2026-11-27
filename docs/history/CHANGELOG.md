@@ -1,3 +1,10 @@
+## 2026-11-27 — DeepSpeed test syntax correction
+
+- Replaced invalid starred unpacking of context managers in the DeepSpeed host-mocking helper with a `contextlib.contextmanager` and updated all six call sites.
+- Preserved both platform mocks and deterministic cleanup. Source commit: `c9eaabfaf25490cdfe68ef9816b0f04964ff1a23`.
+- Developer-local unittest, Ruff and compileall rerun remains pending; no PASS is claimed.
+
+---
 ## 2026-11-27 — DeepSpeed Phase-I single-GPU CUDA adapter (LOCAL VALIDATION PENDING)
 
 - Added a DeepSpeed text-generation adapter using the documented deepspeed.init_inference() API, tensor parallel size one and kernel injection.
