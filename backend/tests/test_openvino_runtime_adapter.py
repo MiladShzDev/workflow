@@ -77,10 +77,8 @@ class OpenVinoManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCa
     async def test_rejects_unsupported_device_before_process_creation(self):
         with (
             patch(
-                (
-                    "agent.inference.openvino_runtime_adapter."
-                    "asyncio.create_subprocess_exec"
-                )
+                "agent.inference.openvino_runtime_adapter."
+                "asyncio.create_subprocess_exec"
             ) as create,
             self.assertRaisesRegex(OpenVinoRuntimeError, "openvino_device_unsupported"),
         ):
@@ -136,7 +134,8 @@ class OpenVinoManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCa
         )
         with (
             patch(
-                "agent.inference.openvino_runtime_adapter.asyncio.create_subprocess_exec",
+                "agent.inference.openvino_runtime_adapter."
+                "asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
             ) as create,
             patch(
