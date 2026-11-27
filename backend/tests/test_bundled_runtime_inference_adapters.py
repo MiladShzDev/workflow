@@ -54,9 +54,14 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             if source["repository"] == "google-ai-edge/mediapipe"
         )
         self.assertIn("embeddings", mediapipe_source["tasks"])
+        tensorflow_source = next(
+            source for source in catalog["sources"]
+            if source["repository"] == "tensorflow/tensorflow"
+        )
+        self.assertIn("embeddings", tensorflow_source["tasks"])
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_seventeen_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_eighteen_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -66,7 +71,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
         self.assertEqual(
-            sum(item.adapter_state == "implemented" for item in descriptors), 17
+            sum(item.adapter_state == "implemented" for item in descriptors), 18
         )
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
@@ -113,6 +118,18 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 by_id["mediapipe"].supported_host_targets[0].architecture,
                 by_id["mediapipe"].supported_host_targets[0].abi,
                 by_id["mediapipe"].supported_host_targets[0].backend,
+            ),
+            ("darwin", "arm64", "macos-arm64", "cpu"),
+        )
+        self.assertEqual(by_id["tensorflow"].adapter_state, "implemented")
+        self.assertEqual(by_id["tensorflow"].supported_formats, ("tflite",))
+        self.assertEqual(by_id["tensorflow"].supported_tasks, ("embeddings",))
+        self.assertEqual(
+            (
+                by_id["tensorflow"].supported_host_targets[0].os_name,
+                by_id["tensorflow"].supported_host_targets[0].architecture,
+                by_id["tensorflow"].supported_host_targets[0].abi,
+                by_id["tensorflow"].supported_host_targets[0].backend,
             ),
             ("darwin", "arm64", "macos-arm64", "cpu"),
         )
@@ -169,7 +186,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 13)
+        self.assertEqual(len(deferred), 12)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -227,6 +244,46 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             by_id["executorch"].supported_host_targets[0].backend, "cpu"
+        )
+
+    def test_tensorflow_driver_is_registered_for_macos_arm64_cpu_embeddings(self):
+        from agent.inference.tensorflow_runtime_adapter import (
+            TensorFlowLiteManagedInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = TensorFlowLiteManagedInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "tensorflow",
+                model_format="tflite",
+                task="embeddings",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "tensorflow",
+                model_format="tflite",
+                task="embeddings",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "tensorflow",
+                model_format="tflite",
+                task="embeddings",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="metal",
+            )
         )
 
     def test_whisper_driver_is_registered_for_authenticated_asr_dispatch(self):
