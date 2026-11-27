@@ -186,6 +186,13 @@ class PaddleNlpManagedInferenceAdapter:
                         or not 1 <= config_data["hidden_size"] <= cls._MAX_EMBEDDING_DIMENSION
                     )
                 )
+                or (
+                    "max_position_embeddings" in config_data
+                    and (
+                        type(config_data["max_position_embeddings"]) is not int
+                        or not 8 <= config_data["max_position_embeddings"] <= cls._MAX_SEQUENCE_LENGTH
+                    )
+                )
                 or not isinstance(tokenizer_data, dict)
             ):
                 raise PaddleNlpRuntimeError("paddlenlp_model_metadata_invalid")
@@ -286,6 +293,10 @@ class PaddleNlpManagedInferenceAdapter:
             raise PaddleNlpRuntimeError("paddlenlp_inference_timeout") from exc
         except asyncio.CancelledError:
             if process is not None:
+                await self._terminate(process)
+            raise
+        except PaddleNlpRuntimeError:
+            if process is not None and process.returncode is None:
                 await self._terminate(process)
             raise
         except (OSError, ValueError, asyncio.SubprocessError) as exc:
