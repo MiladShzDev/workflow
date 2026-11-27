@@ -8,6 +8,7 @@
 - `d6b129083faed7cae299b44996554f3bdf5ffc35` — registry composition.
 - `90ec8301150c95162cdb66bd240ea4612465dbec` — registry capability regressions.
 - `1c5b3f22f26cda5d202c66337296fe33b5ed6bdc` — serialize MLX generation and enforce managed model file-count/size bounds.
+- `3c5418871217bc15817e89617e357b0a4edaac81` — align bundled-registry regression expectations with the already executable whisper.cpp ASR driver.
 
 **Developer-local validation (run from `backend/`):**
 ```bash
