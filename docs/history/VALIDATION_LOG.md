@@ -1,3 +1,18 @@
+## 2026-11-27 — ONNX Runtime focused local validation PASS
+
+Developer-reported local validation from `backend/` on macOS after fast-forwarding `main` to source revision `77f5471feab6457177ce7e5df3623bf0bae96db3`:
+
+- `python -m unittest tests.test_onnxruntime_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **PASS**: 38 tests ran in 0.116s; all 38 passed, zero failures or errors.
+- `ruff check agent/inference/onnxruntime_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_onnxruntime_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py` — **PASS**: `All checks passed!`.
+- `python -m compileall -q agent/inference/onnxruntime_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_onnxruntime_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py` — **PASS**: completed without diagnostics.
+- `git diff --check 74279feccc2203fb3caf9212e4693db11af2a8e4..HEAD` — **PASS**: completed without whitespace diagnostics.
+
+This closes the focused ONNX Runtime adapter/registry unit-regression, Ruff, syntax and whitespace checks for the developer's tested checkout. The evidence was supplied by the developer; the assistant did not execute these commands. The preceding run's single stale argv assertion was corrected to assert the explicit default thread argument (`4`) and is superseded by this successful run.
+
+Real Linux x86_64 CPU model-backed inference, graph/tokenizer compatibility, embedding quality, dependency provisioning, Desktop integration and operational acceptance remain unverified. The macOS run validates source-level behavior and host-rejection paths, not ONNX Runtime execution on its declared Linux target. No package, model or Runtime was downloaded or installed.
+
+---
+
 ## 2026-11-27 — ExecuTorch focused validation PASS
 
 Developer-reported macOS validation from backend/ against the corrected main source:
