@@ -1,3 +1,18 @@
+## 2026-11-27 — MLC-LLM precompiled CPU adapter source batch (LOCAL VALIDATION PENDING)
+
+**Scope:** Added a source-specific MLC-LLM text-generation adapter, registered it in the unchanged 30-engine Backend catalog, and authored adapter/registry regressions. Support is deliberately limited to local precompiled MLC model directories on Linux x86_64 CPU. The adapter requires an app-managed Python venv, `mlc-chat-config.json`, and one root-level `.so` model library, passed explicitly to the documented `MLCEngine` API. No model compilation, download, package installation or Runtime provisioning is part of this Phase-I batch.
+
+**Files:** `backend/agent/inference/mlc_llm_runtime_adapter.py`, `backend/tests/test_mlc_llm_runtime_adapter.py`, `backend/agent/inference/bundled_runtime_inference_adapters.py`, `backend/tests/test_bundled_runtime_inference_adapters.py`.
+
+**Validation commands for developer-local execution (from `backend/`):**
+- `python -m unittest tests.test_mlc_llm_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
+- `ruff check agent/inference/mlc_llm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_mlc_llm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/mlc_llm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_mlc_llm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+
+**Evidence:** Source and tests are committed directly on `main`; these commands have not yet been run in the developer environment. No unittest, Ruff or compileall PASS is claimed. No MLC package, model or model library was downloaded or installed.
+
+---
+
 ## 2026-11-27 — Piper adapter focused local validation PASS
 
 Developer-local validation from `backend/` on the Piper source batch:
