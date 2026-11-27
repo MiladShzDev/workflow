@@ -342,7 +342,7 @@
       "vendor": "NVIDIA NeMo",
       "description": "Speech AI toolkit for recognition, synthesis and speaker tasks",
       "formats": [
-        "pytorch"
+        "nemo"
       ],
       "tasks": [
         "automatic_speech_recognition",
