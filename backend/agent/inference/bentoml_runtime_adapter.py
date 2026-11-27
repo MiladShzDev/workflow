@@ -256,6 +256,7 @@ class BentoMLManagedInferenceAdapter:
             return RuntimeInferenceHealth(self.runtime_id, False, False, "HOST_TARGET_UNSUPPORTED")
         if not isinstance(executable, Path):
             return RuntimeInferenceHealth(self.runtime_id, False, False, "RUNTIME_EXECUTABLE_UNAVAILABLE")
+        process = None
         try:
             interpreter, cli = self._interpreter(executable)
             del cli
@@ -292,8 +293,15 @@ class BentoMLManagedInferenceAdapter:
                 self.runtime_id, healthy, healthy,
                 "BENTOML_FIXED_SERVICE_ENVIRONMENT_READY" if healthy else "BENTOML_IMPORT_PROBE_FAILED",
             )
+        except asyncio.CancelledError:
+            if process is not None:
+                await self._terminate(process)
+            raise
         except (OSError, ValueError, RuntimeError, UnicodeError, TypeError):
             return RuntimeInferenceHealth(self.runtime_id, False, False, "BENTOML_HEALTH_PROBE_FAILED")
+        finally:
+            if process is not None and process.returncode is None:
+                await self._terminate(process)
 
     async def embed_text(
         self, *, executable: Path, model_path: Path, text: str,
