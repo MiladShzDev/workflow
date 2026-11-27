@@ -5006,3 +5006,14 @@ Run locally from `backend/`:
 ## 2026-11-27 — User-reported validation and Ruff follow-up
 
 User ran the focused bundled-adapter unittest suite on macOS: **27 tests passed**. The reported `compileall` command completed without diagnostics. Ruff initially reported three findings: one import-order violation in `bundled_runtime_inference_adapters.py` and two UP041 findings for `asyncio.TimeoutError` in the Diffusers video adapter. These three findings were corrected directly on `main` in commits `a2fad8c3be5a4ebb3f1cb638c88ac804a29f568a` and `397cf80dd9d834551eeea257f54fee88042abd1b`. Ruff and the focused test suite have **not yet been rerun after those corrections**; post-fix validation remains pending.
+
+
+## 2026-11-27 — PaddleNLP local embeddings adapter (FOCUSED SOURCE VALIDATION PASS; MODEL SMOKE PENDING)
+
+Developer-reported local macOS validation against main source HEAD `8c275aeacf299328fa8a3b9f0fee40b58224f6bc`:
+
+- Command: `python -m unittest tests.test_bundled_runtime_inference_adapters -v` — **PASS: 30 tests, 0 failures, 0 errors** (0.086s).
+- Command: `ruff check agent/inference/paddlenlp_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py` — **PASS: All checks passed!**
+- Command: `python -m compileall -q agent/inference/paddlenlp_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py` — **PASS: completed without diagnostics**.
+
+This closes focused unit/regression, lint and syntax validation for the PaddleNLP adapter and bundled registry. The user did not provide a `git diff --check` result, so repository whitespace validation remains unreported. Real Linux x86_64 CPU model-backed embedding, Paddle/PaddleNLP dependency availability, model/tokenizer compatibility, vector quality, Desktop integration and operational acceptance remain unverified. No package or model was installed or downloaded. The exact test count includes the PaddleNLP registry/artifact/unsupported-option regressions.
