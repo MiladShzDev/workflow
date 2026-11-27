@@ -1,3 +1,25 @@
+## 2026-11-27 — TensorRT CUDA image-classification adapter (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added and registered `TensorRTManagedInferenceAdapter` for the exact `tensorrt` + `image_classification` contract on `linux/x86_64/generic/cuda`. The adapter accepts only an app-managed local directory containing one prebuilt `model.plan` and `myagent-tensorrt-inference.json`. The manifest explicitly binds one static rank-4 image input and one static output, dimensions, NCHW/NHWC layout, RGB/BGR normalization, output activation and optional labels. Execution uses TensorRT's named-I/O API (`set_tensor_address`, `execute_async_v3`) with PyTorch-owned CUDA buffers and a serialized child process. Dynamic shapes, multiple I/O tensors, non-float tensor types, custom generation/object-detection tasks, engine building, custom plugin loading, CPU/macOS/Windows/ARM and provisioning are not supported. Generic `generate()` fails closed; callers must use the image-classification entrypoint.
+
+**Trust boundary:** TensorRT plan files contain compiled CUDA tactics and must be treated as executable artifacts. Only a plan admitted by the app's trusted/approved model-artifact path may be passed to this adapter. This adapter does not independently establish artifact provenance or approval. The upstream documentation explicitly warns against deserializing untrusted plans: https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/python-api-docs.html. Runtime health checks prove imports and CUDA availability only, not engine/model readiness.
+
+Local unittest, Ruff, compileall and root diff-check are pending. Real Linux x86_64 CUDA model-backed classification, TensorRT/PyTorch/CUDA compatibility, model preprocessing correctness, dependency availability, API/Desktop dispatch integration and operational acceptance remain unverified. No package, engine, model or dependency was downloaded or installed.
+
+From `backend/`:
+- `python -m unittest tests.test_tensorrt_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
+- `ruff check agent/inference/tensorrt_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_tensorrt_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/tensorrt_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_tensorrt_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+
+From repository root:
+- `git diff --check`
+
+Expected focused TensorRT adapter tests: 7; bundled registry suite includes one additional TensorRT composition/host test. These are expected counts, not test results. No local validation PASS is claimed.
+
+Source commits: adapter `13381cdb5c4e508018cf154720948d1c1f2d80c2`; registry `eb05b9e4c8e5b514cf4d8b057c1e06fd2f8cb3a5`; TensorRT tests `951edc7444bbbd29714270bbd19e998b65b1bbef`; registry tests `07f046b62a5786cea37cf78eb949a736e5be5373`; request validation follow-up `90f4d22a2add93a83c9f774cc503370207cf5ce2`.
+
+---
+
 ## 2026-11-27 — NeMo Speech ASR adapter source validation pending
 
 Implementation is committed on `main`; developer-local evidence has not yet been supplied.
