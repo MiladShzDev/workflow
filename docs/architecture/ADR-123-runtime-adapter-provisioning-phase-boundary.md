@@ -178,3 +178,14 @@ This source change does not create a production signature or enable acquisition.
 ## 2026-11-27 — Phase II Batch 2 focused validation PASS
 
 Developer-reported local macOS validation on `main` at `0a962e63815754006030b5f3567fcfd36320fbf5` passed: 95 focused unit/regression tests, targeted Ruff, compileall, root `git diff --check` and `git show --check`. The Linux CPU/CUDA manifest target-schema change and package host-target regression suite are source-validated. This is not production release or operational acceptance: production trust/signing material, approved immutable artifact hosting, real signed release archives and durable replay checkpoint remain unprovisioned, so acquisition stays fail-closed. See [VALIDATION_LOG.md](../history/VALIDATION_LOG.md).
+
+
+## Phase II — Batch 3: Install Workflow Integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The Desktop engine-card Install affordance is now connected to the existing model-scoped signed-candidate review and one-time consent flow. A card is actionable only when its exact mapped Runtime ID appears in the current model/host compatibility result with both `installable=true` and `inference_adapter_available=true`. The card action reuses the canonical review API, retains the selected model/source/revision/artifact/task identity, and restricts the displayed consent review to the exact Runtime ID selected. No client-authored package metadata is introduced.
+
+Approve continues through the existing fresh trust/replay/candidate revalidation and starts the durable SQLite-backed RuntimeInstallOperation. Desktop consumes operation status by ID, restores the latest operation, displays lifecycle stage and bounded package counters, supports cooperative cancellation, and refreshes the installed inventory after successful inactive publication. The existing operation API, downloader, installer, Registry and activation boundaries are reused; no parallel provisioning path was added.
+
+The fixed 30-entry source catalog remains discovery-only (`install_supported=false`). Missing model context, missing compatible signed candidate, incomplete signed installability/probe policy, missing adapter, or missing release trust/replay inputs leaves Install disabled or review unavailable. The checked-in acquisition config remains empty; no production Runtime is made installable by this integration. Installation does not imply activation, health or model readiness.
+
+**Validation status:** source implementation committed; developer-local Flutter/Backend validation is pending. This closes no production release or operational acceptance gate.
