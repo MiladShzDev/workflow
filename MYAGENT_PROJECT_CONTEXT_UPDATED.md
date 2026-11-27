@@ -4,7 +4,7 @@ Added and registered `NemoSpeechManagedInferenceAdapter` for local NeMo `.nemo` 
 
 Official API basis: https://docs.nvidia.com/nemo/speech/nightly/asr/inference.html and https://docs.nvidia.com/nemo/speech/nightly/core/api.html.
 
-Source commits: adapter `26c94e64c9e7865e9fc20e6d807a76c583bff61a`, registry `afce335f77f7db2e02d26a0309383bf43a21c30f`, tests `27fd654e44f912b3e2a0b111024b747cc7baccbd` and WAV fixture correction `ddb30f455daee9e8756314d0b1fef4034b53d4f2`.
+Source commits: adapter `26c94e64c9e7865e9fc20e6d807a76c583bff61a`, registry `afce335f77f7db2e02d26a0309383bf43a21c30f`, tests `27fd654e44f912b3e2a0b111024b747cc7baccbd`, WAV fixture correction `ddb30f455daee9e8756314d0b1fef4034b53d4f2`, catalog format metadata `d73b418ecfac1e77498e37e319ca0bf72cc1aaed`, archive traversal hardening `61096d38637d66d7f9b00c2e0238e8ce8ba069b8` and follow-up hardening `de74dff450d68fe7cd0552cbd6f3e18f3d03377e` / `20648774b0077220029129a587eac7f92ec9ca88`.
 
 ## 2026-11-27 — PaddlePaddle combined-model image-classification adapter (FOCUSED LOCAL VALIDATION PASS; MODEL SMOKE PENDING)
 
