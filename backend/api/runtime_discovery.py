@@ -293,6 +293,7 @@ async def review_openvino_pypi_release_set():
             os_name=target.os_name,
             architecture=target.architecture,
             python_version=python_version,
+            python_implementation=sys.implementation.name,
         )
         return {
             "status": "review_required",
@@ -303,6 +304,7 @@ async def review_openvino_pypi_release_set():
         status = 409 if code in {
             "openvino_pypi_target_unsupported",
             "openvino_pypi_python_version_unsupported",
+            "openvino_pypi_python_implementation_unsupported",
         } else 502
         raise HTTPException(
             status_code=status, detail={"code": code.upper()}
