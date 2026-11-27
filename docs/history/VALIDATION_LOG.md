@@ -1,10 +1,20 @@
-## Transformers adapter dependency-probe follow-up
+## 2026-11-27 — Transformers focused Backend validation PASS
 
-The import/readiness probe also verifies the Accelerate dependency required by low_cpu_mem_usage=True; the health regression fixture was updated. Source commits 5943c19f64da99e70f6f44e5a91be8ea218b8877 and 3374148e347c9b5c1c23605c63d5fe09c2591be1; test commit 5b677a3b35d486b4d1e7eb04119d339365cfbc40. Registry import-order correction: 7ab1b8747c991f646ae940fba66e09412501397c. Local validation remains pending.
+Developer-local macOS validation from backend/:
+- Command: python -m unittest tests.test_transformers_runtime_adapter tests.test_bundled_runtime_inference_adapters -v
+- Result: PASS — 25 tests ran; all 25 passed, zero skipped and zero failed.
+- Command: ruff check agent/inference/transformers_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_transformers_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+- Result: PASS — All checks passed!
+- Command: python -m compileall -q agent/inference/transformers_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_transformers_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+- Result: PASS — completed with no diagnostics.
+
+This closes focused adapter/registry unit-regression, lint and syntax validation only. Real model-backed Transformers generation, model readiness, Runtime/package provisioning, Desktop integration and operational acceptance remain unverified. No package, model or Runtime was downloaded or installed.
+
+Relevant source/test commits: adapter and dependency-probe updates 5943c19f64da99e70f6f44e5a91be8ea218b8877 and 3374148e347c9b5c1c23605c63d5fe09c2591be1; health regression 5b677a3b35d486b4d1e7eb04119d339365cfbc40; registry import order 7ab1b8747c991f646ae940fba66e09412501397c; registry tests d34a66a26ada4d687b270c3c2b75ce3c430bf080.
 
 ---
 
-## 2026-11-27 — Transformers CPU adapter source batch (LOCAL VALIDATION PENDING)
+## 2026-11-27 — Transformers CPU adapter source batch (FOCUSED LOCAL VALIDATION PASS)
 
 Scope: Added and registered a source-specific Transformers causal-language-model adapter. The implementation is restricted to safetensors text generation on Linux x86_64 CPU, requires an app-managed Python venv and an already-provisioned local model directory with config.json, tokenizer.json and either a single model.safetensors or a valid root-level sharded safetensors index. It runs fully offline, disables remote model code, rejects pickle weight formats and symlinked artifacts, and applies bounded options/output/deadline with process-group cleanup. No package, Runtime or model provisioning is included.
 
