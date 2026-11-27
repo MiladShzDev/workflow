@@ -2776,3 +2776,10 @@ Added a narrow Paddle Inference driver for local combined `inference.pdmodel` / 
 - Developer-reported macOS validation passed: 48 ComfyUI adapter/registry tests, targeted Ruff, compileall and root `git diff --check`.
 - Fixed the macOS canonical `/var` → `/private/var` path-alias false rejection while preserving rejection of arbitrary symlinked parents; added a regression test for symlinked parent rejection.
 - This closes focused source validation only. Linux x86_64 CUDA model-backed generation, trusted checkpoint approval, API/Desktop image dispatch integration and operational acceptance remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-27 — ADR-123 Phase II Batch 2 validation complete
+
+- Developer-reported macOS validation passed: 95/95 focused Runtime manifest, package target, catalog, signature, release preparation and release verification tests; targeted Ruff; compileall; root `git diff --check`; and `git show --check` on `0a962e63815754006030b5f3567fcfd36320fbf5`.
+- Batch 2 focused source validation is closed. Production acquisition remains fail-closed pending release-owned signing/trust configuration, approved immutable artifact hosting, actual signed release artifacts and durable production replay-state provisioning. ZIP/TAR.GZ remains the only generic installer archive contract; model-backed/operational installation acceptance is not claimed.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
