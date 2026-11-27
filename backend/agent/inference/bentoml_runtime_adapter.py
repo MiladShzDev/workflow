@@ -270,13 +270,18 @@ class BentoMLManagedInferenceAdapter:
                 }, start_new_session=True,
             )
             try:
-                raw, _ = await asyncio.wait_for(process.communicate(), timeout=15)
+                assert process.stdout is not None
+                raw = await asyncio.wait_for(process.stdout.read(16 * 1024 + 1), timeout=15)
+                if len(raw) > 16 * 1024:
+                    await self._terminate(process)
+                    raise ValueError("bentoml_health_output_too_large")
+                return_code = await asyncio.wait_for(process.wait(), timeout=15)
             except TimeoutError:
                 await self._terminate(process)
                 raise
             payload = json.loads(raw.decode("utf-8"))
             healthy = (
-                process.returncode == 0 and isinstance(payload, dict)
+                return_code == 0 and isinstance(payload, dict)
                 and payload.get("system") == "Linux"
                 and payload.get("machine") in {"x86_64", "AMD64"}
                 and isinstance(payload.get("bentoml"), str)
