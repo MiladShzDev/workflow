@@ -371,7 +371,7 @@ class FasterWhisperManagedRuntimeInferenceAdapter:
             raise FasterWhisperRuntimeError("faster_whisper_beam_size_invalid")
         if isinstance(cpu_threads, bool) or not isinstance(cpu_threads, int) or not 1 <= cpu_threads <= 32:
             raise FasterWhisperRuntimeError("faster_whisper_cpu_threads_invalid")
-        if compute_type not in {"int8", "float32"}:
+        if not isinstance(compute_type, str) or compute_type not in {"int8", "float32"}:
             raise FasterWhisperRuntimeError("faster_whisper_compute_type_invalid")
         if (
             isinstance(timeout_seconds, bool)
