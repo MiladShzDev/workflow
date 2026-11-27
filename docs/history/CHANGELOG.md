@@ -1,7 +1,7 @@
 ## 2026-11-27 — Restricted Triton ONNX embeddings adapter
 
 - Added and registered a source-specific Triton driver for a local ONNX BERT-style embeddings model on Linux x86_64 CPU.
-- The adapter creates a single-model temporary repository, uses the built-in ONNX Runtime backend only, binds HTTP to `127.0.0.1`, validates the tensor contract and performs masked mean pooling.
+- The adapter creates a single-model temporary repository, disables dynamic model control with `--model-control-mode=none`, uses the built-in ONNX Runtime backend only, binds HTTP to `127.0.0.1`, validates the tensor contract and performs masked mean pooling.
 - User model repositories/configurations, Python/custom backends, remote endpoints, GPU and generic text generation remain unsupported; generic `generate()` fails closed.
 - Registry inventory: 26 implemented drivers and 4 fail-closed declarations across 30 catalog identities.
 - Added focused adapter and registry regression tests. Local unittest, Ruff, compileall and `git diff --check` are pending; real Linux model-backed smoke and API/Desktop dispatch are unverified.
