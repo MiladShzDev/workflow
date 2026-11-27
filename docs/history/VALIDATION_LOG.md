@@ -1,3 +1,24 @@
+## 2026-11-27 — MLX-LM isolated Apple-Silicon driver (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Scope:** add a source-specific `mlx-lm` text-generation driver using only an app-managed Python virtual environment on macOS arm64. The driver validates the interpreter/venv marker and managed model directory, disables Hugging Face network access, passes prompt/options as argv data to a fixed Python entrypoint, bounds prompt/output/deadline/token parameters, and terminates/reaps the owned process group on timeout or cancellation. It declares only the `mlx` + `text_generation` contract and the exact `darwin/arm64/macos-arm64/metal` target.
+
+**Source commits on `main`:**
+- `6ebaf446a77d9e43782ce05659e39fccb3490a74` — MLX-LM driver.
+- `6a5fed0329bf3c0963075f173f52f357608c79ec` — focused driver tests.
+- `d6b129083faed7cae299b44996554f3bdf5ffc35` — registry composition.
+- `90ec8301150c95162cdb66bd240ea4612465dbec` — registry capability regressions.
+
+**Developer-local validation (run from `backend/`):**
+```bash
+python -m unittest tests.test_mlx_lm_runtime_adapter tests.test_bundled_runtime_inference_adapters -v
+ruff check agent/inference/mlx_lm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_mlx_lm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+python -m compileall -q agent/inference/mlx_lm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_mlx_lm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+```
+
+**Result:** NOT RUN by the assistant; developer-local output is pending. No PASS is claimed. Real MLX package installation in the isolated environment, real model generation smoke, Desktop installation UX and macOS Apple-Silicon operational acceptance remain pending. This source slice does not download MLX packages/models or create a managed Runtime installation.
+
+---
+
 ## 2026-11-26 — Batch 2 direct-upstream release review API: focused Backend validation PASS
 
 **Validated source:** `main`; source baseline merge `e6e8e7b6603a772b49103dee9016ddede397c241`, followed by import-order-only corrections listed below.
