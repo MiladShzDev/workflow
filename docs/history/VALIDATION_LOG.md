@@ -11,7 +11,7 @@ From `backend/`, run:
 
 Expected validation scope is focused source/registry behavior only. Real Linux model-backed PaddleNLP embedding, model/tokenizer compatibility, embedding quality, package provisioning, Desktop integration and operational acceptance remain unverified. No dependency or model was downloaded or installed.
 
-Source commits: adapter `3c4a4edfb59ff28b801519a8553d51ac9ba7d9b0`, registry `118afad6006a909acb31a8a6c0187a31ce204cab`, registry/catalog tests `421a404e9ebe08de85b34a43c427d962b6582d5c` and `8a040df02b4bcd59de51565d2959997d6815ba91`, hardening `b1e81cf53733baaf9cf74c747795c6a3df01abcc`, `4cb7b45dfbef4ce408e8dfc6fa14e8a4a9680fed`, `4bd0d6fe7f23798548fd924c2b3f9dd240d03904`, `770b9fba61f3ab9539442c2572625ceec6c9b1cb` and `ce3bd9e9a00fbe663040ba8b6d64c8e7f44db47d`.
+Source commits: adapter `3c4a4edfb59ff28b801519a8553d51ac9ba7d9b0`, registry `118afad6006a909acb31a8a6c0187a31ce204cab`, registry/catalog tests `421a404e9ebe08de85b34a43c427d962b6582d5c` and `8a040df02b4bcd59de51565d2959997d6815ba91`, hardening `b1e81cf53733baaf9cf74c747795c6a3df01abcc`, `4cb7b45dfbef4ce408e8dfc6fa14e8a4a9680fed`, `4bd0d6fe7f23798548fd924c2b3f9dd240d03904`, `770b9fba61f3ab9539442c2572625ceec6c9b1cb`, `ce3bd9e9a00fbe663040ba8b6d64c8e7f44db47d`, `66aa8cd81c8f5b90768c11d8c25604b5ffd7f656` and `4787ef610b3b52ffa7ef0953439703b4991ac22c`.
 
 ---
 
