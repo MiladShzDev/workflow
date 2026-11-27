@@ -1,5 +1,19 @@
 
 
+## 2026-11-27 — faster-whisper CPU ASR driver (SOURCE COMMITTED ON FEATURE BRANCH; LOCAL VALIDATION PENDING)
+
+**Branch:** `phase1/faster-whisper-cpu-driver`.
+
+**Scope:** added `FasterWhisperManagedRuntimeInferenceAdapter` and registered it in the shared registry. The exact support declaration is `ctranslate2` + `automatic_speech_recognition` on `darwin/arm64/macos-arm64/cpu`. The driver requires an existing app-managed Python venv and local root-level `model.bin`, `config.json` and `vocabulary.json` model files. It invokes the upstream `WhisperModel` API with CPU and `local_files_only=True`, accepts only `int8` or `float32`, bounds model/audio traversal, file count/size, result/segment count, threads, beam size and deadline, serializes transcription, and terminates/reaps the child process group on timeout/cancellation. The health probe verifies the isolated interpreter, macOS arm64 host, imports and CPU compute types; model-specific readiness remains a separate probe. No Runtime/package/model download, installation or venv provisioning is performed.
+
+**Tests authored:** `backend/tests/test_faster_whisper_runtime_adapter.py` and registry-count/host-selection regressions in `backend/tests/test_bundled_runtime_inference_adapters.py`.
+
+**Validation disposition:** local unittest, Ruff, compileall and real model-backed transcription smoke have not been run in this environment. No validation PASS is claimed. Main remains unchanged until the feature branch is merged; branch inventory is seven implemented drivers and 23 deferred declarations. The 30-entry Desktop catalog remains unchanged.
+
+Official implementation basis: https://github.com/SYSTRAN/faster-whisper and https://opennmt.net/CTranslate2/installation.
+
+---
+
 ## 2026-11-27 — OpenVINO pinned PyPI wheel metadata resolver (FOCUSED BACKEND VALIDATION PASS; PROVISIONING PENDING)
 
 **Scope:** read-only resolver and authenticated review endpoint for the pinned OpenVINO 2026.4.1, OpenVINO GenAI 2026.4.1.0 and OpenVINO Tokenizers 2026.4.1.0 wheels on macOS arm64 / CPython 3.11–3.14. Exact wheel tags, metadata/artifact origins, metadata size, wheel size and publisher-declared SHA-256 format are checked. The response remains metadata-only, non-installable and dependency-closure-incomplete.
