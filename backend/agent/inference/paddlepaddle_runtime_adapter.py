@@ -65,7 +65,7 @@ class PaddlePaddleManagedInferenceAdapter:
         "Image.MAX_IMAGE_PIXELS=40000000\n"
         "with Image.open(image_path) as source:\n"
         " if source.width*source.height>40000000: raise ValueError('paddlepaddle_image_too_large')\n"
-        " image=source.convert('RGB').resize((m['input_width'],m['input_height']),Image.Resampling.BILINEAR)\n"
+        " image=source.convert('RGB').resize((m['input_width'],m['input_height']),Image.BILINEAR)\n"
         "arr=np.asarray(image,dtype=np.float32)/float(m['scale'])\n"
         "arr=(arr-np.asarray(m['mean'],dtype=np.float32))/np.asarray(m['std'],dtype=np.float32)\n"
         "if m['channel_order']=='BGR': arr=arr[:,:,::-1]\n"
@@ -79,6 +79,7 @@ class PaddlePaddleManagedInferenceAdapter:
         "elif np.any(scores<0) or not np.isclose(float(np.sum(scores)),1.0,rtol=1e-3,atol=1e-3): raise ValueError('paddlepaddle_probabilities_invalid')\n"
         "k=int(sys.argv[4]); order=np.argsort(scores)[::-1][:k]\n"
         "labels=m.get('labels',[])\n"
+        "if labels and len(labels)!=scores.size: raise ValueError('paddlepaddle_label_count_mismatch')\n"
         "predictions=[{'class_id':int(i),'label':labels[int(i)] if labels else None,'score':float(scores[int(i)])} for i in order]\n"
         "with open(output_path,'w',encoding='utf-8') as f: json.dump({'predictions':predictions,'class_count':int(scores.size)},f,allow_nan=False)\n"
     )
@@ -374,17 +375,25 @@ class PaddlePaddleManagedInferenceAdapter:
                 except (OSError, UnicodeError, json.JSONDecodeError) as exc:
                     raise PaddlePaddleRuntimeError("paddlepaddle_response_invalid") from exc
                 predictions = result.get("predictions") if isinstance(result, dict) else None
+                class_count = result.get("class_count") if isinstance(result, dict) else None
                 if (
                     not isinstance(predictions, list)
                     or not predictions
                     or len(predictions) > top_k
+                    or isinstance(class_count, bool)
+                    or not isinstance(class_count, int)
+                    or not 1 <= class_count <= 100_000
                 ):
                     raise PaddlePaddleRuntimeError("paddlepaddle_response_invalid")
+                seen_classes: set[int] = set()
+                previous_score = 1.0
                 for item in predictions:
                     if (
                         not isinstance(item, dict)
                         or isinstance(item.get("class_id"), bool)
                         or not isinstance(item.get("class_id"), int)
+                        or not 0 <= item["class_id"] < class_count
+                        or item["class_id"] in seen_classes
                         or isinstance(item.get("score"), bool)
                         or not isinstance(item.get("score"), (int, float))
                         or not 0 <= item["score"] <= 1
@@ -395,12 +404,17 @@ class PaddlePaddleManagedInferenceAdapter:
                         )
                     ):
                         raise PaddlePaddleRuntimeError("paddlepaddle_response_invalid")
+                    score = float(item["score"])
+                    if score > previous_score:
+                        raise PaddlePaddleRuntimeError("paddlepaddle_response_invalid")
+                    seen_classes.add(item["class_id"])
+                    previous_score = score
                 return {
                     "status": "completed",
                     "task": "image_classification",
                     "runtime_id": self.runtime_id,
                     "predictions": predictions,
-                    "class_count": result.get("class_count"),
+                    "class_count": class_count,
                     "generation_enabled": False,
                 }
 
