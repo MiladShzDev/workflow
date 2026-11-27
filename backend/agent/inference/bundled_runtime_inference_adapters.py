@@ -85,7 +85,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.mlx_lm_runtime_adapter import (
         MlxLmManagedRuntimeInferenceAdapter,
     )
-    from agent.inference.ollama_runtime_adapter import (
+    from agent.inference.openvino_runtime_adapter import (\n        OpenVinoManagedRuntimeInferenceAdapter,\n    )\n    from agent.inference.ollama_runtime_adapter import (
         OllamaManagedRuntimeInferenceAdapter,
     )
     from agent.inference.whisper_cpp_runtime_adapter import (
@@ -104,7 +104,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     )
     remaining = tuple(
         adapter for adapter in deferred
-        if adapter.runtime_id not in {"whisper.cpp", "mlx-lm"}
+        if adapter.runtime_id not in {"whisper.cpp", "mlx-lm", "openvino"}
     )
     return (
         OllamaManagedRuntimeInferenceAdapter(),
