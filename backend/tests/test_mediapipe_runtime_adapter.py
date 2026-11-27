@@ -27,7 +27,7 @@ class MediaPipeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         (self.venv / "pyvenv.cfg").write_text("home = /usr/bin\n", encoding="utf-8")
         self.model = self.root / "model"
         self.model.mkdir()
-        (self.model / "model.tflite").write_bytes(b"\\x00\\x00\\x00\\x00TFL3model")
+        (self.model / "model.tflite").write_bytes(b"\x00\x00\x00\x00TFL3model")
         self.adapter = MediaPipeManagedInferenceAdapter()
 
     def tearDown(self):
@@ -80,15 +80,15 @@ class MediaPipeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             MediaPipeRuntimeError, "mediapipe_model_artifact_invalid"
         ):
             self.adapter._model_file(self.model)
-        model_file.write_bytes(b"\\x00\\x00\\x00\\x00TFL3model")
+        model_file.write_bytes(b"\x00\x00\x00\x00TFL3model")
         model_file.write_bytes(b"not-a-tflite")
         with self.assertRaisesRegex(
             MediaPipeRuntimeError, "mediapipe_model_artifact_invalid"
         ):
             self.adapter._model_file(self.model)
-        model_file.write_bytes(b"\\x00\\x00\\x00\\x00TFL3model")
+        model_file.write_bytes(b"\x00\x00\x00\x00TFL3model")
         outside = self.root / "outside.tflite"
-        outside.write_bytes(b"\\x00\\x00\\x00\\x00TFL3model")
+        outside.write_bytes(b"\x00\x00\x00\x00TFL3model")
         model_file.unlink()
         model_file.symlink_to(outside)
         with self.assertRaisesRegex(
