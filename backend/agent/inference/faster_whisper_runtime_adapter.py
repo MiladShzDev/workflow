@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import os
 import platform
 import signal
@@ -144,11 +145,13 @@ class FasterWhisperManagedRuntimeInferenceAdapter:
                 raise FasterWhisperRuntimeError(
                     "faster_whisper_model_artifacts_invalid"
                 )
-            if metadata_path.stat().st_size > 4 * 1024 * 1024:
+            with metadata_path.open("rb") as metadata_file:
+                metadata_bytes = metadata_file.read(4 * 1024 * 1024 + 1)
+            if len(metadata_bytes) > 4 * 1024 * 1024:
                 raise FasterWhisperRuntimeError(
                     "faster_whisper_model_artifacts_invalid"
                 )
-            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            metadata = json.loads(metadata_bytes.decode("utf-8"))
             if not isinstance(metadata, dict):
                 raise FasterWhisperRuntimeError(
                     "faster_whisper_model_artifacts_invalid"
@@ -414,6 +417,8 @@ class FasterWhisperManagedRuntimeInferenceAdapter:
                 or not isinstance(segment.get("start"), (int, float))
                 or isinstance(segment.get("end"), bool)
                 or not isinstance(segment.get("end"), (int, float))
+                or not math.isfinite(segment["start"])
+                or not math.isfinite(segment["end"])
                 or segment["start"] < 0
                 or segment["end"] < segment["start"]
                 or len(segment["text"]) > 100_000
