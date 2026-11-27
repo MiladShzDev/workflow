@@ -36,7 +36,7 @@ Official API basis: https://developers.google.com/edge/mediapipe/solutions/text/
 # ADR-123 — Two-Phase Runtime Adapter and Provisioning Boundary
 
 **Date:** 2026-11-27  
-**Status:** ACCEPTED — Phase I source implementation remains validation-pending; Phase II active (Batch 1 audit)  
+**Status:** ACCEPTED — Phase I source implementation remains separately validation-tracked; Phase II Batch 3 focused source validation PASS; production release and operational acceptance remain blocked  
 **Scope:** 30-entry Local AI Setup inference catalog
 
 ## Context
