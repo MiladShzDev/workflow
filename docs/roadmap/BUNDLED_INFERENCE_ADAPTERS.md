@@ -1,10 +1,24 @@
+## 2026-11-27 — BentoML and Ray fixed local embeddings drivers (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The registry now contains 28 implemented drivers and two deferred declarations across the unchanged 30 runtime identities. BentoML and Ray each implement only `pytorch` + `embeddings` on Linux x86_64 CPU using an existing app-managed Python environment and a local approved TorchScript encoder directory (`model.pt`, `config.json`, `tokenizer.json`).
+
+- BentoML runs a fixed MYAGENT-owned Service module from a private temporary directory and binds the service to loopback only. User service modules and BentoML model-store/remote references are not admitted.
+- Ray starts a fresh local loopback cluster with one CPU and a bounded 100 MiB object store, then runs only a fixed MYAGENT-owned Actor. Remote clusters, user Actor/Worker code and dynamic runtime environments are not admitted.
+- Both adapters serialize execution, validate model artifacts and inputs, bound output/deadline, disable CUDA, terminate their owned process groups, expose `embed_text()` and reject generic `generate()`. TorchScript files are executable artifacts and must be approved by the upstream trusted-artifact path before use.
+
+SpeechBrain and ESPnet remain deferred because no safe fixed model/configuration path has been established that avoids their configuration-driven dynamic imports/model-class execution. Focused unit/registry tests, Ruff, compileall, root diff-check, Linux model-backed smoke and API/Desktop dispatch are pending. No Runtime/dependency/model acquisition is part of this Phase-I batch.
+
+Official API references: [BentoML Services](https://docs.bentoml.com/en/latest/build-with-bentoml/services.html), [Ray Actors](https://docs.ray.io/en/latest/ray-core/actors.html), [Ray init](https://docs.ray.io/en/latest/ray-core/api/doc/ray.init.html).
+
+---
+
 ## 2026-11-27 — Triton ONNX embeddings driver (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-Implemented `TritonManagedInferenceAdapter` for the narrow `onnx` + `embeddings` contract on `linux/x86_64/generic/cpu`. It accepts a single local `model.onnx` file, requires the installed Triton server binary and ONNX Runtime backend, builds a temporary repository itself, starts the single-model repository in static `--model-control-mode=none` over HTTP loopback, validates the model configuration and masked-pools `last_hidden_state`. Input is limited to bounded `input_ids` and `attention_mask`; custom/user repositories and `config.pbtxt`, Python/custom backends, external network endpoints, GPU, and generic `generate()` are not admitted. The model is expected to be app-approved before it reaches the adapter; provenance is not re-verified here. Local unit tests, Ruff, compileall and diff-check are pending, as are Linux model-backed smoke and API/Desktop task dispatch. Registry: 26 implemented / 4 deferred.
+Implemented `TritonManagedInferenceAdapter` for the narrow `onnx` + `embeddings` contract on `linux/x86_64/generic/cpu`. It accepts a single local `model.onnx` file, requires the installed Triton server binary and ONNX Runtime backend, builds a temporary repository itself, starts the single-model repository in static `--model-control-mode=none` over HTTP loopback, validates the model configuration and masked-pools `last_hidden_state`. Input is limited to bounded `input_ids` and `attention_mask`; custom/user repositories and `config.pbtxt`, Python/custom backends, external network endpoints, GPU, and generic `generate()` are not admitted. The model is expected to be app-approved before it reaches the adapter; provenance is not re-verified here. Local unit tests, Ruff, compileall and diff-check are pending, as are Linux model-backed smoke and API/Desktop task dispatch. Registry: 28 implemented / 2 deferred.
 
 Official API references: https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_repository.html, https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_configuration.html, https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/backend/docs/python_based_backends.html.
 
-Remaining deferred: SpeechBrain and ESPnet model/config loading can introduce dynamic import/class execution; BentoML service import and Ray actor/worker execution require user code. These remain deferred until fixed MYAGENT-owned entrypoints and trusted artifact contracts can be proven without admitting arbitrary service/worker code.
+Remaining deferred: SpeechBrain and ESPnet model/config loading can introduce dynamic import/class execution. BentoML and Ray are now implemented only through fixed MYAGENT-owned TorchScript embeddings entrypoints; arbitrary user Services, Actors and Workers remain unsupported.
 
 ---
 
