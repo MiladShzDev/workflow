@@ -209,7 +209,7 @@ class BentoMLManagedInferenceAdapter:
                 ):
                     raise ValueError
             return model.resolve(strict=True), config.resolve(strict=True), tokenizer.resolve(strict=True)
-        except (OSError, RuntimeError, ValueError, UnicodeError, zipfile.BadZipFile) as exc:
+        except (OSError, RuntimeError, ValueError, UnicodeError, TypeError, zipfile.BadZipFile) as exc:
             raise BentoMLRuntimeError("bentoml_model_artifacts_invalid") from exc
 
     @staticmethod
