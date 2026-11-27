@@ -48,6 +48,15 @@ class RayManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(config.name, "config.json")
             self.assertEqual(tokenizer.name, "tokenizer.json")
 
+    def test_model_preflight_rejects_symlinked_parent(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary) / "target"
+            target.mkdir()
+            alias = Path(temporary) / "alias"
+            alias.symlink_to(target, target_is_directory=True)
+            with self.assertRaises(RayRuntimeError):
+                RayManagedInferenceAdapter._model_artifacts(alias)
+
     def test_model_preflight_rejects_symlink_artifacts(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "model"
