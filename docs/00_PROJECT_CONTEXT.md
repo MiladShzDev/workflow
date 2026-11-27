@@ -1,3 +1,9 @@
+## 2026-11-27 — ExecuTorch Phase-I adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Added and registered an ExecuTorch text-generation adapter for local `.pte` models on Linux x86_64 CPU. It uses the upstream experimental Python LLM Runner bindings from an existing app-managed venv, requires exactly one root-level tokenizer, runs offline, and bounds prompt/output/deadline with process cleanup. The registry remains at 30 catalog identities: 15 implemented drivers and 15 fail-closed declarations. Focused Backend tests, Ruff and compileall are pending; real model-backed generation, `.pte` delegate/operator compatibility, Runtime provisioning, Desktop integration and operational acceptance remain unverified. No package/model/Runtime was downloaded or installed. See `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-27 — DeepSpeed focused test follow-up (FOCUSED LOCAL VALIDATION PASS)
 
 The developer's first post-syntax-fix run reported 28/37 tests passing, seven errors and two failures. Corrections on `main`: seven subprocess mocks now patch the inherited Transformers module where `asyncio.create_subprocess_exec` is defined; missing-executable health status is checked before host support; registry deferred count is corrected to 16 (14 implemented + 16 deferred = 30). Commits: `53e99a8a9518b499ac127e94754e21ca70727bb4`, `f60354ce1beefd8a70fb31bc14dfc3a059e5dece`, `b7e4a12a6d17a05698e6e2fd01e3745c4fa77f34`. Developer-local rerun passed: 37/37 focused unittest tests, targeted Ruff and targeted compileall. Actual Linux CUDA model-backed inference remains unverified. Exact commands and supplied evidence: `docs/history/VALIDATION_LOG.md`.
