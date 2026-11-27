@@ -222,6 +222,66 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(resolved)
         self.assertEqual(reason, "ADAPTER_NOT_IMPLEMENTED")
 
+    def test_registry_rejects_invalid_adapter_implementation_metadata(self):
+        class Adapter:
+            runtime_id = "invalid-adapter"
+            runtime_capabilities = ()
+            supported_formats = ()
+            supported_tasks = ()
+            supported_host_targets = ()
+
+            def supports(self, *, model_format, task):
+                del model_format, task
+                return False
+
+            async def generate(self, *, executable, model_path, prompt, options):
+                del executable, model_path, prompt, options
+                return {}
+
+        invalid_adapters = []
+        invalid_ready = Adapter()
+        invalid_ready.execution_ready = 1
+        invalid_adapters.append(invalid_ready)
+
+        missing_reason = Adapter()
+        missing_reason.execution_ready = False
+        invalid_adapters.append(missing_reason)
+
+        malformed_reason = Adapter()
+        malformed_reason.execution_ready = False
+        malformed_reason.deferred_reason = "Needs Driver"
+        invalid_adapters.append(malformed_reason)
+
+        deferred_with_support = Adapter()
+        deferred_with_support.execution_ready = False
+        deferred_with_support.deferred_reason = "driver_not_implemented"
+        deferred_with_support.supported_formats = ("gguf",)
+        invalid_adapters.append(deferred_with_support)
+
+        for adapter in invalid_adapters:
+            with self.subTest(adapter=adapter):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "managed_runtime_inference_adapter_invalid_or_duplicate",
+                ):
+                    ManagedRuntimeInferenceAdapterRegistry().register(adapter)
+
+    def test_registry_accepts_well_formed_deferred_declaration(self):
+        adapter = next(
+            item for item in build_bundled_runtime_inference_adapters()
+            if item.runtime_id == "vllm"
+        )
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        registry.register(adapter)
+        descriptor = next(
+            item for item in registry.descriptors if item.runtime_id == "vllm"
+        )
+        self.assertEqual(descriptor.adapter_state, "deferred")
+        self.assertEqual(
+            descriptor.deferred_reason,
+            "source_specific_inference_driver_not_implemented",
+        )
+
     def test_empty_catalog_support_declarations_remain_fail_closed(self):
         adapter = next(
             item for item in BUNDLED_RUNTIME_ADAPTERS
