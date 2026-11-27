@@ -9,7 +9,6 @@ import platform
 import signal
 import socket
 import subprocess
-import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -223,7 +222,7 @@ class BentoMLManagedInferenceAdapter:
             return result
         except BentoMLRuntimeError:
             raise
-        except (OSError, UnicodeError, ValueError, TypeError, urllib.error.URLError) as exc:
+        except (OSError, UnicodeError, ValueError, TypeError) as exc:
             raise BentoMLRuntimeError("bentoml_http_response_invalid") from exc
 
     @staticmethod
