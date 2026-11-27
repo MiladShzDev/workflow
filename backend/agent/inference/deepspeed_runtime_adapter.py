@@ -8,7 +8,10 @@ import platform
 from pathlib import Path
 from typing import Any
 
-from agent.inference.runtime_inference_adapters import RuntimeInferenceHealth, RuntimeInferenceHostTarget
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceHealth,
+    RuntimeInferenceHostTarget,
+)
 from agent.inference.transformers_runtime_adapter import (
     TransformersManagedRuntimeInferenceAdapter,
     TransformersRuntimeError,
@@ -73,7 +76,7 @@ class DeepSpeedManagedRuntimeInferenceAdapter(TransformersManagedRuntimeInferenc
         "print(json.dumps({'text':text},ensure_ascii=False))\n"
     )
     _HEALTH_SCRIPT = (
-        "import deepspeed,json,platform,torch,transformers\n"
+        "import accelerate,deepspeed,json,platform,torch,transformers\n"
         "print(json.dumps({'system':platform.system(),'machine':platform.machine(),"
         "'deepspeed':getattr(deepspeed,'__version__','unknown'),"
         "'transformers':getattr(transformers,'__version__','unknown'),"
@@ -221,6 +224,7 @@ class DeepSpeedManagedRuntimeInferenceAdapter(TransformersManagedRuntimeInferenc
                 and result.get("machine") in {"x86_64", "AMD64"}
                 and isinstance(result.get("deepspeed"), str)
                 and isinstance(result.get("transformers"), str)
+                and isinstance(result.get("accelerate"), str)
                 and isinstance(result.get("torch"), str)
                 and result.get("cuda_available") is True
                 and type(result.get("device_count")) is int
