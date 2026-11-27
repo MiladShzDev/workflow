@@ -9,11 +9,15 @@ class BundledInferenceEnginesSection extends StatefulWidget {
     super.key,
     this.installedRuntimes = const [],
     this.activeRuntime,
+    this.installableRuntimeIds = const {},
+    this.onInstallRuntime,
     this.catalogLoader = RuntimeEngineCatalog.load,
   });
 
   final List<Map<String, dynamic>> installedRuntimes;
   final Map<String, dynamic>? activeRuntime;
+  final Set<String> installableRuntimeIds;
+  final ValueChanged<String>? onInstallRuntime;
   final Future<List<Map<String, dynamic>>> Function() catalogLoader;
 
   @override
@@ -81,6 +85,15 @@ class _BundledInferenceEnginesSectionState
     final description = engine['description'] as String;
     final installed = _isInstalled(engine);
     final active = installed && _isActive(engine);
+    final managedIds = (engine['managed_runtime_ids'] as List)
+        .whereType<String>()
+        .toSet();
+    final installableRuntimeId = managedIds
+        .where(widget.installableRuntimeIds.contains)
+        .firstOrNull;
+    final canInstall = !installed &&
+        installableRuntimeId != null &&
+        widget.onInstallRuntime != null;
     final status = active
         ? 'Installed · Active'
         : installed
@@ -178,10 +191,14 @@ class _BundledInferenceEnginesSectionState
                 ),
                 if (!installed)
                   Tooltip(
-                    message: 'A verified managed installer is not available yet.',
+                    message: canInstall
+                        ? 'Review the exact signed package and approve installation.'
+                        : 'No compatible, installable, adapter-backed signed candidate is available for the selected model and host.',
                     child: FilledButton(
                       key: ValueKey('runtime-engine-install-$repository'),
-                      onPressed: null,
+                      onPressed: canInstall
+                          ? () => widget.onInstallRuntime!(installableRuntimeId)
+                          : null,
                       child: const Text('Install'),
                     ),
                   ),
