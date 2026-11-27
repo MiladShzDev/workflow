@@ -108,19 +108,24 @@ class TritonManagedInferenceAdapter:
             raise TritonRuntimeError("triton_model_path_invalid")
         try:
             selected = model_path.resolve(strict=True)
-            root = selected.parent if selected.is_file() else selected
-            graph = root / "model.onnx"
+            if selected.is_file():
+                if selected.name != "model.onnx":
+                    raise ValueError
+                root = selected.parent
+                graph = selected
+            else:
+                root = selected
+                graph = root / "model.onnx"
+                entries = tuple(root.iterdir()) if root.is_dir() else ()
+                if len(entries) != 1 or entries[0].name != "model.onnx":
+                    raise ValueError
             if (
                 not root.is_dir()
                 or root.is_symlink()
                 or any(parent.is_symlink() for parent in root.parents)
                 or graph.is_symlink()
                 or not graph.is_file()
-                or selected not in {root, graph.resolve(strict=True)}
             ):
-                raise ValueError
-            entries = tuple(root.iterdir())
-            if len(entries) != 1 or entries[0].name != "model.onnx":
                 raise ValueError
             size = graph.stat().st_size
             if not 1 <= size <= cls._MAX_MODEL_BYTES:
