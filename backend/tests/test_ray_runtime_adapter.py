@@ -22,6 +22,7 @@ class RayManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("class MyAgentEmbeddingActor", script)
         self.assertIn("ray.remote(MyAgentEmbeddingActor)", script)
         self.assertIn("address='local'", script)
+        self.assertIn("_node_ip_address='127.0.0.1'", script)
         self.assertIn("max_restarts=0,max_task_retries=0", script)
         self.assertNotIn("runtime_env", script)
         self.assertNotIn("sys.path", script)
