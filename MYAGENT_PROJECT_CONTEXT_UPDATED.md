@@ -1,3 +1,15 @@
+## 2026-11-27 — Batch 2 OpenVINO GenAI CPU adapter source slice (LOCAL VALIDATION PENDING)
+
+Added and registered a source-specific OpenVINO GenAI text-generation adapter for macOS arm64 CPU. It requires an app-managed Python venv and converted OpenVINO IR model artifacts, discovers installed device plugins through OpenVINO Core, and executes a fixed offline LLMPipeline entrypoint with bounded inputs/output/deadline and process cleanup. Only the openvino + text_generation contract and darwin/arm64/macos-arm64/cpu target are declared. Generic ONNX graph execution, macOS GPU/NPU, package provisioning, model conversion, Desktop installation and real inference smoke remain open. Focused Backend tests, Ruff and compileall are pending. See docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md and docs/history/VALIDATION_LOG.md.
+
+---
+
+## 2026-11-27 — Batch 2 MLX-LM driver focused Backend validation PASS
+
+Developer-local output confirms 13/13 focused unittest tests passed, targeted Ruff returned All checks passed!, and targeted compileall completed without diagnostics on checkout 8dbc5e602a3e7eef7ef9bec9ffaac31bdca4e5c3. This validates the MLX driver and then-current bundled adapter registry source only. Real MLX package provisioning, real model generation smoke, Desktop installation and operational acceptance remain open. Full evidence: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-27 — Batch 2 MLX-LM driver source slice (LOCAL VALIDATION PENDING)
 
 Added and registered a source-specific MLX-LM text-generation driver, restricted to an app-managed Python venv on macOS arm64/Metal. It runs offline via a fixed Python entrypoint and enforces managed model-path checks, bounded generation inputs/output/deadline and process cleanup. Focused tests are authored but not locally executed. Package provisioning, Desktop installation, real model generation smoke and the other Batch 2 completion gates remain open. See `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/history/VALIDATION_LOG.md`.
