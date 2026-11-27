@@ -8006,3 +8006,11 @@ A source-specific offline PyTorch BERT-style embeddings adapter is committed for
 ## 2026-11-27 — Diffusers CogVideoX video adapter (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a task-specific offline Diffusers adapter for local CogVideoX text-to-video on Linux x86_64 CUDA. It returns validated MP4 bytes and does not download or install packages/models. The registry now has 20 implemented drivers and 10 fail-closed declarations. Video Chat asset persistence/API and Desktop playback remain unimplemented. Focused local validation and real model-backed CUDA smoke are pending; see `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Bundled inference engine cards now connect to the existing model-scoped signed-candidate review and one-time consent workflow. Install is enabled only for a card's exact mapped Runtime ID when the current model/host compatibility result reports both `installable=true` and `inference_adapter_available=true`. The card preserves the selected model/source/revision/artifact/task context and filters consent reviews to that exact Runtime ID.
+
+Approval reuses the existing durable RuntimeInstallOperation API and installer path. Desktop polls and restores operation status, displays stage/package progress, supports cooperative cancellation and refreshes the installed inactive inventory after success. The static 30-entry discovery catalog remains non-authoritative; all entries retain `install_supported=false`. No production trust material, replay checkpoint, signed artifact or Runtime installability is added. Local Flutter/Backend validation is pending; production acquisition remains fail-closed.
+
