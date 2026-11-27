@@ -71,6 +71,37 @@ class OnnxRuntimeGenAiManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestC
         ):
             self.adapter._model_directory(incomplete)
 
+    def test_rejects_required_artifacts_nested_below_model_root(self):
+        nested = self.root / "nested-model"
+        nested.mkdir()
+        subdirectory = nested / "artifacts"
+        subdirectory.mkdir()
+        for name in ("genai_config.json", "model.onnx", "tokenizer.json"):
+            (subdirectory / name).write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(
+            OnnxRuntimeGenAiError,
+            "onnxruntime_genai_model_artifacts_invalid",
+        ):
+            self.adapter._model_directory(nested)
+
+    def test_rejects_malformed_root_model_metadata(self):
+        (self.model / "genai_config.json").write_text(
+            "not-json", encoding="utf-8"
+        )
+        with self.assertRaisesRegex(
+            OnnxRuntimeGenAiError,
+            "onnxruntime_genai_model_artifacts_invalid",
+        ):
+            self.adapter._model_directory(self.model)
+
+        (self.model / "genai_config.json").write_text("{}", encoding="utf-8")
+        (self.model / "tokenizer.json").write_text("[]", encoding="utf-8")
+        with self.assertRaisesRegex(
+            OnnxRuntimeGenAiError,
+            "onnxruntime_genai_model_artifacts_invalid",
+        ):
+            self.adapter._model_directory(self.model)
+
     def test_rejects_symlinked_model_artifact(self):
         link = self.model / "linked.onnx"
         link.symlink_to(self.model / "model.onnx")
