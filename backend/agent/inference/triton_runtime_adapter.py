@@ -169,7 +169,7 @@ class TritonManagedInferenceAdapter:
             with urllib.request.urlopen(request, timeout=1.0) as response:
                 response.read(1024)
                 return response.status == 200
-        except (OSError, urllib.error.URLError, urllib.error.HTTPError):
+        except OSError:
             return False
 
     @classmethod
@@ -197,14 +197,13 @@ class TritonManagedInferenceAdapter:
             return result
         except TritonRuntimeError:
             raise
-        except (
-            OSError, UnicodeError, ValueError, urllib.error.URLError,
-            urllib.error.HTTPError,
-        ) as exc:
+        except (OSError, UnicodeError, ValueError) as exc:
             raise TritonRuntimeError("triton_http_response_invalid") from exc
 
     @classmethod
-    def _validate_model_config(cls, config: dict[str, Any]) -> None:
+    def _validate_model_config(
+        cls, config: dict[str, Any], *, sequence_length: int | None = None
+    ) -> None:
         if (
             config.get("name") != cls._MODEL_NAME
             or config.get("platform") != "onnxruntime_onnx"
@@ -236,6 +235,7 @@ class TritonManagedInferenceAdapter:
                 or any(type(dimension) is not int or dimension < -1 for dimension in dims)
                 or dims[0] not in (-1, 1)
                 or (dims[1] != -1 and not 1 <= dims[1] <= cls._MAX_SEQUENCE_LENGTH)
+                or (sequence_length is not None and dims[1] not in (-1, sequence_length))
             ):
                 raise TritonRuntimeError("triton_model_contract_unsupported")
         output = by_output["last_hidden_state"]
@@ -247,6 +247,7 @@ class TritonManagedInferenceAdapter:
             or any(type(dimension) is not int or dimension < -1 for dimension in dims)
             or dims[0] not in (-1, 1)
             or (dims[1] != -1 and not 1 <= dims[1] <= cls._MAX_SEQUENCE_LENGTH)
+            or (sequence_length is not None and dims[1] not in (-1, sequence_length))
             or not 1 <= dims[-1] <= cls._MAX_HIDDEN_SIZE
         ):
             raise TritonRuntimeError("triton_model_contract_unsupported")
@@ -368,7 +369,14 @@ class TritonManagedInferenceAdapter:
                 repository = Path(temporary) / "repository"
                 version = repository / self._MODEL_NAME / "1"
                 version.mkdir(parents=True)
-                shutil.copyfile(graph, version / "model.onnx")
+                copy_task = asyncio.create_task(
+                    asyncio.to_thread(shutil.copyfile, graph, version / "model.onnx")
+                )
+                try:
+                    await asyncio.shield(copy_task)
+                except asyncio.CancelledError:
+                    await copy_task
+                    raise
                 port = self._free_loopback_port()
                 process = await asyncio.create_subprocess_exec(
                     str(binary),
@@ -416,7 +424,7 @@ class TritonManagedInferenceAdapter:
                 config = await asyncio.to_thread(
                     self._http_json, port, f"/v2/models/{self._MODEL_NAME}/config"
                 )
-                self._validate_model_config(config)
+                self._validate_model_config(config, sequence_length=len(ids))
                 request = {
                     "inputs": [
                         {
