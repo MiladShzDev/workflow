@@ -1,3 +1,31 @@
+## 2026-11-27 — BentoML and Ray fixed local embeddings adapters (VALIDATION PENDING)
+
+**Scope:**
+- `backend/agent/inference/bentoml_runtime_adapter.py`
+- `backend/agent/inference/ray_runtime_adapter.py`
+- `backend/agent/inference/bundled_runtime_inference_adapters.py`
+- `backend/tests/test_bentoml_runtime_adapter.py`
+- `backend/tests/test_ray_runtime_adapter.py`
+- `backend/tests/test_bundled_runtime_inference_adapters.py`
+
+**Implementation status:** source and registry composition are committed. BentoML and Ray each expose only the fixed app-owned `pytorch` + `embeddings` contract on Linux x86_64 CPU. SpeechBrain and ESPnet remain deferred. No local validation command has been executed by the assistant or reported by the developer for this batch; **no PASS is claimed**.
+
+**Required developer-local validation** (run from `backend/`):
+
+```bash
+python -m unittest tests.test_bentoml_runtime_adapter tests.test_ray_runtime_adapter tests.test_bundled_runtime_inference_adapters -v
+ruff check agent/inference/bentoml_runtime_adapter.py agent/inference/ray_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bentoml_runtime_adapter.py tests/test_ray_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+python -m compileall -q agent/inference/bentoml_runtime_adapter.py agent/inference/ray_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bentoml_runtime_adapter.py tests/test_ray_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+```
+
+Run from repository root:
+
+```bash
+git diff --check
+```
+
+**Result:** PENDING developer-local execution and evidence. If any command fails, report the complete relevant output before changing the implementation. Passing source tests will not establish model-backed inference. Separate pending gates: Linux x86_64 CPU smoke with an app-approved local TorchScript encoder, BentoML service startup/loopback verification, Ray local actor startup/cleanup, and API/Desktop task dispatch. GitHub Actions is not acceptance evidence.
+
 ## 2026-11-27 — Triton ONNX embeddings adapter (FOCUSED LOCAL VALIDATION PASS; MODEL SMOKE PENDING)
 
 **Scope:** `backend/agent/inference/triton_runtime_adapter.py`, `backend/tests/test_triton_runtime_adapter.py`, registry composition and bundled registry regression tests.
