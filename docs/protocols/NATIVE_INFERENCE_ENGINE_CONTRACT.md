@@ -10,13 +10,19 @@ Adapter implementation, installability, installation, activation, runtime health
 
 ## Current Phase-I source status (2026-11-27)
 
-The main-branch registry contains 30 identities. Fourteen have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai`, `piper`, `mlc-llm`, `transformers`, `vllm`, `sglang`, `tensorrt-llm` and `deepspeed`. The remaining 16 are fail-closed declarations with no supported format/task or host matrix. Deferred descriptors report `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented` and compatibility `execution_state=adapter_not_implemented`. They fail resolution and direct generation with `ADAPTER_NOT_IMPLEMENTED`; this state does not imply anything about installation.
+The main-branch registry contains 30 identities. Sixteen have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime`, `onnxruntime-genai`, `piper`, `mlc-llm`, `transformers`, `vllm`, `sglang`, `tensorrt-llm`, `deepspeed` and `executorch`. The remaining 14 are fail-closed declarations with no supported format/task or host matrix. Deferred descriptors report `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented` and compatibility `execution_state=adapter_not_implemented`. They fail resolution and direct generation with `ADAPTER_NOT_IMPLEMENTED`; this state does not imply anything about installation.
 
 ---
 
 ## DeepSpeed driver contract (2026-11-27; local validation pending)
 
 `deepspeed` is implemented only for `safetensors` + `text_generation` on `linux/x86_64/generic/cuda`. It requires an app-managed Python venv and local Transformers-compatible `config.json`, `tokenizer.json` and Safetensors weights. Only GPT-2, GPT-Neo and GPT-J causal-LM architecture identifiers are admitted, matching the documented DeepSpeed kernel-injection support used by this driver. The fixed child-process entrypoint loads with `local_files_only=True`, `trust_remote_code=False` and `use_safetensors=True`, then invokes `deepspeed.init_inference()` with `tensor_parallel.tp_size=1` and kernel injection enabled. Execution is serialized, bounded and cancellation-aware. The health probe requires DeepSpeed, Transformers, PyTorch and an available CUDA device but does not load a model or claim model readiness. No training, multi-GPU launch, CPU/macOS/Windows/ARM target, package installation or model acquisition is included. Focused local validation and real CUDA model smoke remain pending.
+
+## ONNX Runtime BERT-style embeddings driver contract (2026-11-27; local validation pending)
+
+`onnxruntime` is implemented only for `onnx` + `embeddings` on `linux/x86_64/generic/cpu`. The adapter requires an app-managed Python venv containing ONNX Runtime, NumPy and Hugging Face Tokenizers, plus root-level `model.onnx`, `tokenizer.json` and `config.json`. The graph must expose rank-2 int64 `input_ids` and `attention_mask` inputs, optionally `token_type_ids`, and a rank-3 float hidden-state output. The adapter uses the explicit CPUExecutionProvider and attention-mask mean pooling. It runs offline, bounds prompt/token/model/output/deadline resources, serializes requests and terminates its owned process group on timeout/cancellation.
+
+No arbitrary ONNX graph, text generation, vision/audio task, GPU, Windows/macOS target, model conversion or provisioning is claimed. Graph compatibility and embedding-quality smoke remain model-specific acceptance gates. The upstream API uses `InferenceSession` and explicit execution providers; see https://onnxruntime.ai/docs/api/python/api_summary and https://huggingface.co/docs/tokenizers/main/api/encoding.
 
 ## ONNX Runtime GenAI driver contract (2026-11-27)
 
@@ -92,13 +98,13 @@ Runtime acquisition, model download, installation, activation/recovery provision
 
 ## Clarification — declared metadata versus implemented support (2026-11-26)
 
-For the 28 remaining deferred project declarations, the catalog format/task values are exposed only as declared_formats and declared_tasks for traceability. supported_formats and supported_tasks remain empty, supports() returns false, and resolve() cannot select these adapters. This prevents project identity or catalog metadata from being presented as implemented inference capability. A future concrete adapter must independently define and test its supported format/task matrix.
+For the 14 remaining deferred project declarations, the catalog format/task values are exposed only as declared_formats and declared_tasks for traceability. supported_formats and supported_tasks remain empty, supports() returns false, and resolve() cannot select these adapters. This prevents project identity or catalog metadata from being presented as implemented inference capability. A future concrete adapter must independently define and test its supported format/task matrix.
 
 ---
 
 ## 2026-11-26 — Bundled project adapter declaration state (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The app composition registers all 30 catalog identities: five source-specific inference drivers (llama.cpp-cli, Ollama, whisper.cpp, MLX-LM and OpenVINO), plus 25 fail-closed declarations. Each deferred declaration carries a stable runtime ID, official upstream repository and catalog format/task metadata for traceability only.
+The app composition registers all 30 catalog identities: sixteen source-specific inference drivers (llama.cpp-cli, Ollama, whisper.cpp, faster-whisper, MLX-LM, OpenVINO, ONNX Runtime, ONNX Runtime GenAI, Piper, MLC-LLM, Transformers, vLLM, SGLang, TensorRT-LLM, DeepSpeed and ExecuTorch), plus 14 fail-closed declarations. Each deferred declaration carries a stable runtime ID, official upstream repository and catalog format/task metadata for traceability only.
 
 A project declaration is not an executable driver. Its descriptor reports adapter_state=deferred, deferred_reason=source_specific_inference_driver_not_implemented and compatibility execution_state=adapter_not_implemented. resolve() excludes it from generation; direct generate() fails closed with ADAPTER_NOT_IMPLEMENTED. These states describe adapter implementation only and do not imply Runtime installation. Empty format/task lists remain unsupported; no host target is guessed.
 
