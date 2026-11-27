@@ -1,3 +1,10 @@
+## 2026-11-27 — OpenVINO Wheelhouse Contract / Batch 4A (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Added `agent.inference.openvino_wheelhouse_contract` as a pure validation boundary for a resolver-produced offline wheelhouse. It validates the exact OpenVINO 2026.4.1 / GenAI 2026.4.1.0 / Tokenizers 2026.4.1.0 roots, CPython 3.11–3.14, macOS arm64 wheel tags, Python version constraints, bounded package count/aggregate size, canonical project/version identity, HTTPS files.pythonhosted.org artifact identity, SHA-256 metadata shape, active PEP 508 dependency requirements, version constraints, graph reachability and deterministic wheelhouse fingerprint.
+
+The contract rejects missing dependencies, version conflicts, unsupported requirement forms (direct URLs/extras), incompatible wheels, unreferenced packages and malformed metadata. It reports dependency closure complete only when the supplied package graph passes validation. Its output remains `pypi_release_metadata_only`, `installable=false`, and `not_installed`; the digest values are metadata claims, not verified downloaded bytes or publisher signatures.
+
+This is the contract/validation half of Batch 4A only. The existing read-only resolver still returns the three pinned root-wheel metadata records and does not recursively resolve or download the full transitive dependency closure. Wheel byte verification, signed candidate binding, environment creation and installation are not implemented by this slice. Local tests/Ruff/compileall are pending developer execution.
 The metadata resolver is exposed by authenticated GET /api/v1/native-inference/runtime-discovery/openvino/pypi/review. The Backend derives OS, architecture and CPython version from its measured host/runtime; no client-supplied target or Python version is accepted. The endpoint remains read-only and non-installable.
 
 ## 2026-11-27 — OpenVINO PyPI release metadata discovery (FOCUSED BACKEND VALIDATION PASS; PROVISIONING PENDING)
