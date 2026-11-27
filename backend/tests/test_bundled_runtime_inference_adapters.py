@@ -40,7 +40,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(mapped_ids, adapter_ids | {"ollama"})
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_six_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_seven_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -82,13 +82,13 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 descriptor.adapter_state == "deferred"
                 for descriptor in descriptors
             ),
-            24,
+            23,
         )
         deferred = [
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 24)
+        self.assertEqual(len(deferred), 23)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -112,6 +112,17 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(by_id["whisper.cpp"].execution_state, "ready")
         self.assertEqual(by_id["whisper.cpp"].adapter_state, "implemented")
+        self.assertEqual(by_id["faster-whisper"].execution_state, "ready")
+        self.assertEqual(by_id["faster-whisper"].adapter_state, "implemented")
+        self.assertEqual(by_id["faster-whisper"].supported_formats, ("ctranslate2",))
+        self.assertEqual(
+            by_id["faster-whisper"].supported_tasks,
+            ("automatic_speech_recognition",),
+        )
+        self.assertEqual(
+            by_id["faster-whisper"].supported_host_targets[0].backend,
+            "cpu",
+        )
         self.assertEqual(
             RuntimeInferenceAdapterUnavailableError.code,
             "ADAPTER_NOT_IMPLEMENTED",
@@ -175,6 +186,46 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 "mlx-lm", model_format="mlx", task="text_generation",
                 os_name="darwin", architecture="x86_64",
                 abi="macos-x86_64", backend="cpu",
+            )
+        )
+
+    def test_faster_whisper_driver_is_registered_for_macos_arm64_cpu(self):
+        from agent.inference.faster_whisper_runtime_adapter import (
+            FasterWhisperManagedRuntimeInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = FasterWhisperManagedRuntimeInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "faster-whisper",
+                model_format="ctranslate2",
+                task="automatic_speech_recognition",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "faster-whisper",
+                model_format="ctranslate2",
+                task="automatic_speech_recognition",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "faster-whisper",
+                model_format="ctranslate2",
+                task="automatic_speech_recognition",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="metal",
             )
         )
 
