@@ -182,6 +182,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
         self.assertIn("use_safetensors=True", self.adapter._SCRIPT)
         self.assertIn("local_files_only=True", self.adapter._SCRIPT)
         self.assertIn("torch.cuda.is_available()", self.adapter._SCRIPT)
+        self.assertIn("import accelerate", self.adapter._HEALTH_SCRIPT)
         self.assertTrue(kwargs["start_new_session"])
         self.assertNotIn("shell", kwargs)
         self.assertEqual(kwargs["env"]["HF_HUB_OFFLINE"], "1")
@@ -239,6 +240,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
                 "machine": "x86_64",
                 "deepspeed": "test",
                 "transformers": "test",
+                "accelerate": "test",
                 "torch": "test",
                 "cuda_available": True,
                 "device_count": 1,
