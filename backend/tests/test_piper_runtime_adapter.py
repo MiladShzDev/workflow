@@ -169,9 +169,19 @@ class PiperManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
             self.assertEqual(args, (str(self.executable.resolve()), "--help"))
             return _Process()
 
-        with patch(
-            "agent.inference.piper_runtime_adapter.asyncio.create_subprocess_exec",
-            new=spawn,
+        with (
+            patch(
+                "agent.inference.piper_runtime_adapter.platform.system",
+                return_value="Linux",
+            ),
+            patch(
+                "agent.inference.piper_runtime_adapter.platform.machine",
+                return_value="x86_64",
+            ),
+            patch(
+                "agent.inference.piper_runtime_adapter.asyncio.create_subprocess_exec",
+                new=spawn,
+            ),
         ):
             health = await self.adapter.health_check(executable=self.executable)
 
