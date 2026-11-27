@@ -180,7 +180,7 @@ class OpenVinoPyPiReleaseResolver:
                 )
             except OpenVinoWheelhouseContractError as exc:
                 raise OpenVinoPyPiResolutionError(
-                    f"openvino_pypi_wheelhouse_contract_invalid:{exc}"
+                    "openvino_pypi_wheelhouse_contract_invalid"
                 ) from exc
             return OpenVinoPyPiReleaseSet(
                 python_version, wheels, contract.wheelhouse_fingerprint
