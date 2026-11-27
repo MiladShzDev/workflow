@@ -1,3 +1,9 @@
+## 2026-11-27 — Phase boundary clarification (ADR-123)
+
+ADR-123 separates adapter implementation from Runtime acquisition and installation. ADR-121 continues to govern the per-runtime inference-driver architecture and the single managed adapter registry. Its Batch 1/driver work is Phase I; official release resolution, downloads, provenance review, dependency provisioning, managed installation, activation and rollback are Phase II. Adapter registration must not invoke any acquisition or installation API. Existing acquisition code is preserved and is not considered Phase-I work. See `docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md`.
+
+---
+
 ## 2026-11-26 — Batch 2 whisper.cpp ASR source driver (SOURCE COMMITTED; VALIDATION PENDING)
 
 A source-specific whisper.cpp adapter now implements a bounded CLI-backed ASR method and is composed in the existing registry. It does not reuse the text-generation `generate()` contract for audio. Until the dedicated authenticated ASR dispatch path and model/audio ownership are integrated, the adapter remains non-executable in Registry resolution (`execution_ready=False`). The currently pinned build-lock evidence supports only macOS 15+ arm64 CPU; no additional host or accelerator target is inferred. This preserves the accepted single-registry and fail-closed architecture.
