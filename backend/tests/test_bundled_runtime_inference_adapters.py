@@ -123,6 +123,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(by_id["ray"].adapter_state, "implemented")
         self.assertEqual(by_id["ray"].supported_formats, ("pytorch",))
         self.assertEqual(by_id["ray"].supported_tasks, ("embeddings",))
+        self.assertEqual(by_id["ray"].declared_formats, ("pytorch", "tensorflow"))
         self.assertEqual(
             (
                 by_id["ray"].supported_host_targets[0].os_name,
