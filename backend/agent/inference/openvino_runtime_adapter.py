@@ -291,12 +291,23 @@ class OpenVinoManagedRuntimeInferenceAdapter:
             ):
                 raise OpenVinoRuntimeError("openvino_prompt_invalid")
             if not isinstance(options, dict) or set(options) - {
-                "max_new_tokens", "device", "timeout_seconds"
+                "max_new_tokens", "max_tokens", "device", "timeout_seconds",
+                "threads", "gpu_layers", "context_size",
             }:
                 raise OpenVinoRuntimeError("openvino_options_invalid")
-            max_tokens = options.get("max_new_tokens", 256)
+            max_tokens = options.get(
+                "max_new_tokens", options.get("max_tokens", 256)
+            )
             device = options.get("device", "CPU")
             timeout = options.get("timeout_seconds", 600.0)
+            if (
+                options.get("threads", 4) != 4
+                or options.get("gpu_layers", 0) != 0
+                or options.get("context_size", 4096) != 4096
+            ):
+                raise OpenVinoRuntimeError(
+                    "openvino_generic_tuning_options_unsupported"
+                )
             if (
                 isinstance(max_tokens, bool)
                 or not isinstance(max_tokens, int)
