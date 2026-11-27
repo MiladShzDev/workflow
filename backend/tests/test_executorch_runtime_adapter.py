@@ -5,13 +5,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent.inference.runtime_inference_adapters import (
-    RuntimeInferenceFailureCode,
-    classify_runtime_inference_failure,
-)
 from agent.inference.executorch_runtime_adapter import (
     ExecuTorchManagedRuntimeInferenceAdapter,
     ExecuTorchRuntimeError,
+)
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceFailureCode,
+    classify_runtime_inference_failure,
 )
 
 
@@ -221,7 +221,7 @@ class ExecuTorchManagedRuntimeInferenceAdapterTests(
 
     async def test_generate_rejects_invalid_json_or_non_text_response(self):
         for payload in (b"not-json", b'{"text":null}', b'[]'):
-            async def fake_run(argv, *, executable, timeout_seconds):
+            async def fake_run(argv, *, executable, timeout_seconds, payload=payload):
                 return payload
 
             with (
