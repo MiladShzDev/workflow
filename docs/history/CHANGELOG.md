@@ -1,3 +1,12 @@
+## 2026-11-27 — ONNX Runtime CPU embeddings adapter
+
+- Added a source-specific Linux x86_64 CPU driver for BERT-style ONNX text embeddings, with explicit CPUExecutionProvider, Tokenizers JSON input, attention-mask mean pooling and a strict graph tensor contract.
+- Registered the driver and added adapter/registry regression coverage. The catalog remains at 30 identities; inventory is 16 implemented and 14 fail-closed.
+- Offline execution, bounded inputs/model/output/deadline, single-request concurrency and process cleanup are included. No generic ONNX, text-generation, vision/audio, GPU, package installation or Runtime provisioning support is claimed.
+- Developer-local unittest, Ruff and compileall are pending. Real model-backed embedding smoke is unverified.
+
+---
+
 ## 2026-11-27 — ExecuTorch focused validation PASS
 
 - Developer-reported macOS validation against corrected main: 37/37 focused unittest cases passed; targeted Ruff reported `All checks passed!`; targeted compileall completed without diagnostics.
