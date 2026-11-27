@@ -1,3 +1,16 @@
+## 2026-11-27 — Phase-I Transformers CPU adapter source batch (LOCAL VALIDATION PENDING)
+
+Added and registered TransformersManagedRuntimeInferenceAdapter directly on main. Inventory is now ten implemented drivers and 20 fail-closed declarations across the unchanged 30-engine catalog. The adapter supports only safetensors text generation on Linux x86_64 CPU, using an app-managed Python venv and local config.json / tokenizer.json plus a single safetensors file or validated sharded safetensors index. It enforces offline loading, disables remote model code, rejects pickle weights and symlinked artifacts, and applies bounded generation/deadline/cancellation. Focused adapter and registry tests are authored; developer-local unittest, Ruff and compileall are pending, so no PASS is claimed. No package, model or Runtime was downloaded or installed. Details: docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md and docs/history/VALIDATION_LOG.md.
+
+## 2026-11-27 — Phase-I MLC-LLM adapter focused validation PASS
+
+Developer-local macOS validation from backend/:
+- python -m unittest tests.test_mlc_llm_runtime_adapter tests.test_bundled_runtime_inference_adapters -v — PASS, 23 tests passed, zero skipped or failed.
+- Targeted Ruff over the MLC adapter, bundled registry and their tests — PASS, All checks passed!.
+- Targeted compileall over the same four Python files — PASS, no diagnostics.
+
+This closes focused adapter/registry unit-regression, lint and syntax validation only. Real model-backed MLC generation, model readiness, Runtime/package provisioning, Desktop integration and operational acceptance remain unverified. No package, model or model library was downloaded or installed. Inventory at that batch: nine implemented drivers and 21 fail-closed declarations. Details: docs/history/VALIDATION_LOG.md.
+
 ## 2026-11-27 — Phase-I MLC-LLM adapter focused validation PASS
 
 Developer-local macOS validation from `backend/`:
