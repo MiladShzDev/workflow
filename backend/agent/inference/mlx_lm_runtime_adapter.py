@@ -32,6 +32,7 @@ class MlxLmManagedRuntimeInferenceAdapter:
     execution_ready = True
     _MAX_PROMPT_CHARS = 100_000
     _MAX_RESULT_BYTES = 1_000_000
+    _MAX_MODEL_BYTES = 100 * 1024 * 1024 * 1024
     _SCRIPT = (
         "import json,sys\n"
         "from mlx_lm import load, generate\n"
@@ -47,6 +48,9 @@ class MlxLmManagedRuntimeInferenceAdapter:
         "'mlx':getattr(mlx,'__version__','unknown'),"
         "'mlx_lm':getattr(mlx_lm,'__version__','unknown')}))"
     )
+
+    def __init__(self) -> None:
+        self._semaphore = asyncio.Semaphore(1)
 
     def supports(self, *, model_format: str, task: str) -> bool:
         return model_format == "mlx" and task == "text_generation"
@@ -74,11 +78,16 @@ class MlxLmManagedRuntimeInferenceAdapter:
             model = model_path.resolve(strict=True)
             if not model.is_dir() or not any(model.iterdir()):
                 raise MlxLmRuntimeError("mlx_lm_model_path_invalid")
+            total_bytes = 0
             for index, item in enumerate(model.rglob("*")):
                 if index >= 100_000:
                     raise MlxLmRuntimeError("mlx_lm_model_file_limit_exceeded")
                 if item.is_symlink():
                     raise MlxLmRuntimeError("mlx_lm_model_symlink_rejected")
+                if item.is_file():
+                    total_bytes += item.stat().st_size
+                    if total_bytes > MlxLmManagedRuntimeInferenceAdapter._MAX_MODEL_BYTES:
+                        raise MlxLmRuntimeError("mlx_lm_model_size_limit_exceeded")
             return model
         except MlxLmRuntimeError:
             raise
@@ -125,15 +134,26 @@ class MlxLmManagedRuntimeInferenceAdapter:
                 stderr=subprocess.DEVNULL, cwd=str(executable.parent),
                 env=self._environment(executable), start_new_session=True,
             )
-            output = await asyncio.wait_for(
-                process.stdout.read(self._MAX_RESULT_BYTES + 1), timeout=timeout_seconds
-            )
-            if len(output) > self._MAX_RESULT_BYTES:
-                await self._terminate(process)
-                raise MlxLmRuntimeError("mlx_lm_output_limit_exceeded")
-            if await asyncio.wait_for(process.wait(), timeout=2.0) != 0:
+            loop = asyncio.get_running_loop()
+            deadline = loop.time() + timeout_seconds
+            chunks: list[bytes] = []
+            total = 0
+            while True:
+                remaining = deadline - loop.time()
+                if remaining <= 0:
+                    raise TimeoutError
+                chunk = await asyncio.wait_for(process.stdout.read(64 * 1024), timeout=remaining)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > self._MAX_RESULT_BYTES:
+                    await self._terminate(process)
+                    raise MlxLmRuntimeError("mlx_lm_output_limit_exceeded")
+                chunks.append(chunk)
+            remaining = deadline - loop.time()
+            if remaining <= 0 or await asyncio.wait_for(process.wait(), timeout=remaining) != 0:
                 raise MlxLmRuntimeError("mlx_lm_process_failed")
-            return output
+            return b"".join(chunks)
         except TimeoutError as exc:
             if process is not None:
                 await self._terminate(process)
@@ -172,6 +192,14 @@ class MlxLmManagedRuntimeInferenceAdapter:
 
     async def generate(self, *, executable: Path, model_path: Path,
                        prompt: str, options: dict[str, Any]) -> dict[str, Any]:
+        async with self._semaphore:
+            return await self._generate_unlocked(
+                executable=executable, model_path=model_path,
+                prompt=prompt, options=options,
+            )
+
+    async def _generate_unlocked(self, *, executable: Path, model_path: Path,
+                                 prompt: str, options: dict[str, Any]) -> dict[str, Any]:
         interpreter = self._interpreter(executable)
         model = self._model_directory(model_path)
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > self._MAX_PROMPT_CHARS:
