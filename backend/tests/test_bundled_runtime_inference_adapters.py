@@ -76,7 +76,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
         self.assertEqual(
-            sum(item.adapter_state == "implemented" for item in descriptors), 20
+            sum(item.adapter_state == "implemented" for item in descriptors), 21
         )
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
@@ -143,6 +143,19 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(by_id["pytorch"].execution_state, "ready")
         self.assertEqual(by_id["pytorch"].supported_formats, ("pytorch",))
         self.assertEqual(by_id["pytorch"].supported_tasks, ("embeddings",))
+        self.assertEqual(by_id["paddlenlp"].adapter_state, "implemented")
+        self.assertEqual(by_id["paddlenlp"].execution_state, "ready")
+        self.assertEqual(by_id["paddlenlp"].supported_formats, ("paddle",))
+        self.assertEqual(by_id["paddlenlp"].supported_tasks, ("embeddings",))
+        self.assertEqual(
+            (
+                by_id["paddlenlp"].supported_host_targets[0].os_name,
+                by_id["paddlenlp"].supported_host_targets[0].architecture,
+                by_id["paddlenlp"].supported_host_targets[0].abi,
+                by_id["paddlenlp"].supported_host_targets[0].backend,
+            ),
+            ("linux", "x86_64", "generic", "cpu"),
+        )
         self.assertEqual(
             (
                 by_id["pytorch"].supported_host_targets[0].os_name,
@@ -204,7 +217,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 10)
+        self.assertEqual(len(deferred), 9)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -1030,6 +1043,85 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 model_path=Path("/model"),
                 prompt="video prompt",
                 options={},
+            )
+
+
+    def test_paddlenlp_driver_is_registered_for_linux_x86_64_cpu_embeddings(self):
+        from agent.inference.paddlenlp_runtime_adapter import (
+            PaddleNlpManagedInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = PaddleNlpManagedInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve("paddlenlp", model_format="paddle", task="embeddings"),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "paddlenlp",
+                model_format="paddle",
+                task="embeddings",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "paddlenlp",
+                model_format="paddle",
+                task="embeddings",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="cpu",
+            )
+        )
+
+    def test_paddlenlp_requires_local_model_and_tokenizer_artifacts(self):
+        import tempfile
+
+        from agent.inference.paddlenlp_runtime_adapter import (
+            PaddleNlpManagedInferenceAdapter,
+        )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            model = Path(temporary)
+            (model / "config.json").write_text(
+                json.dumps({"model_type": "bert", "hidden_size": 4}),
+                encoding="utf-8",
+            )
+            (model / "model_state.pdparams").write_bytes(b"weights")
+            (model / "tokenizer_config.json").write_text("{}", encoding="utf-8")
+            (model / "vocab.txt").write_text("[PAD]\\n[UNK]\\n", encoding="utf-8")
+            self.assertEqual(
+                PaddleNlpManagedInferenceAdapter._model_directory(model),
+                model.resolve(),
+            )
+            (model / "model_state.pdparams").unlink()
+            with self.assertRaisesRegex(
+                Exception, "paddlenlp_model_artifacts_invalid"
+            ):
+                PaddleNlpManagedInferenceAdapter._model_directory(model)
+
+    async def test_paddlenlp_rejects_generation_only_controls(self):
+        from agent.inference.paddlenlp_runtime_adapter import (
+            PaddleNlpManagedInferenceAdapter,
+            PaddleNlpRuntimeError,
+        )
+
+        with self.assertRaisesRegex(
+            PaddleNlpRuntimeError, "paddlenlp_options_unsupported"
+        ):
+            await PaddleNlpManagedInferenceAdapter().generate(
+                executable=Path("/not-installed/python"),
+                model_path=Path("/not-installed/model"),
+                prompt="embedding input",
+                options={"max_tokens": 32},
             )
 
 if __name__ == "__main__":
