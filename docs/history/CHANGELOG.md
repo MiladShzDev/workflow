@@ -1,3 +1,8 @@
+## 2026-11-27 — ONNX Runtime adapter validation
+
+- Recorded developer-local macOS PASS for 38 ONNX Runtime adapter/registry tests, targeted Ruff, compileall and root `git diff --check` against source revision `77f5471feab6457177ce7e5df3623bf0bae96db3`.
+- This is focused source-level validation only; Linux x86_64 CPU model-backed inference and embedding quality remain unverified.
+
 ## 2026-11-27 — ONNX Runtime CPU embeddings adapter
 
 - Added a source-specific Linux x86_64 CPU driver for BERT-style ONNX text embeddings, with explicit CPUExecutionProvider, Tokenizers JSON input, attention-mask mean pooling and a strict graph tensor contract.
