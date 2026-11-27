@@ -22,6 +22,19 @@ python -m compileall -q agent/inference/openvino_runtime_adapter.py agent/infere
 
 ---
 
+### OpenVINO registry composition follow-up — developer-local feedback and source correction
+
+The developer reported the focused OpenVINO command on macOS:
+- `python -m unittest tests.test_openvino_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **FAIL**, 16 tests run: all 8 OpenVINO adapter tests passed; 2 bundled-registry assertions failed because the composed adapter tuple contained 28 entries rather than 29, and the registry contained 29 descriptors rather than 30.
+- Targeted Ruff — **FAIL**, one F401 for the imported but unregistered `OpenVinoManagedRuntimeInferenceAdapter`.
+- Targeted compileall — completed without diagnostics.
+
+Root cause: the OpenVINO adapter was imported and excluded from the deferred declarations but was omitted from the final composition tuple. Corrected on `main` in source commit `eea25ad3d7544a7feac244af1ce2bff2528c8517` by adding the OpenVINO driver to the returned tuple and correcting the deferred-entry comment. This source correction is **not yet locally revalidated**.
+
+**Required revalidation:** rerun the three commands in the OpenVINO section above after pulling the correction. Status remains **LOCAL VALIDATION PENDING** until new output is received. The earlier 8/8 OpenVINO driver tests do not validate the corrected composition, and no operational OpenVINO package/model smoke is implied.
+
+---
+
 ## 2026-11-27 — MLX-LM isolated Apple-Silicon driver (FOCUSED LOCAL VALIDATION PASS; OPERATIONAL SMOKE PENDING)
 
 **Scope:** add a source-specific mlx-lm text-generation driver using only an app-managed Python virtual environment on macOS arm64. The driver validates the interpreter/venv marker and managed model directory, disables Hugging Face network access, passes prompt/options as argv data to a fixed Python entrypoint, bounds prompt/output/deadline/token parameters, and terminates/reaps the owned process group on timeout or cancellation. It declares only the mlx + text_generation contract and the exact darwin/arm64/macos-arm64/metal target.
