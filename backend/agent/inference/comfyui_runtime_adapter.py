@@ -10,6 +10,7 @@ import asyncio
 import json
 import math
 import os
+import platform
 import signal
 import stat
 import struct
@@ -109,7 +110,6 @@ Image.fromarray(array, mode="RGB").save(output_path, format="PNG", optimize=Fals
 
     @staticmethod
     def _host_supported() -> bool:
-        import platform
         return (
             platform.system().lower() == "linux"
             and platform.machine().lower() in {"x86_64", "amd64"}
@@ -129,9 +129,12 @@ Image.fromarray(array, mode="RGB").save(output_path, format="PNG", optimize=Fals
             interpreter = executable.resolve(strict=True)
             venv = executable.parent.parent
             config = venv / "pyvenv.cfg"
-            root = venv.parent.resolve(strict=True)
+            source_root = venv.parent
+            root = source_root.resolve(strict=True)
             if (
-                not interpreter.is_file()
+                source_root.is_symlink()
+                or not source_root.is_dir()
+                or not interpreter.is_file()
                 or not os.access(interpreter, os.X_OK)
                 or config.is_symlink()
                 or not config.is_file()
@@ -221,12 +224,10 @@ Image.fromarray(array, mode="RGB").save(output_path, format="PNG", optimize=Fals
         self, *, executable: Path, model_path: Path, prompt: str,
         options: dict[str, Any] | None = None, timeout_seconds: int = 1200,
     ) -> dict[str, Any]:
-        if (
-            not self._host_supported()
-            or type(timeout_seconds) is not int
-            or not 1 <= timeout_seconds <= self.MAX_TIMEOUT_SECONDS
-        ):
+        if not self._host_supported():
             raise ComfyUIRuntimeError(RuntimeInferenceFailureCode.HOST_TARGET_UNSUPPORTED)
+        if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= self.MAX_TIMEOUT_SECONDS:
+            raise ComfyUIRuntimeError(RuntimeInferenceFailureCode.RESPONSE_INVALID)
         interpreter, root = self._runtime_root(executable)
         model = self._model_file(model_path)
         request = self._request(prompt, options if options is not None else {})
