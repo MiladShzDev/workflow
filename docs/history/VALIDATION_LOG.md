@@ -1,3 +1,16 @@
+## 2026-11-27 — DeepSpeed follow-up after developer unittest run (CORRECTION COMMITTED; REVALIDATION PENDING)
+
+Developer-local macOS/Python 3.14.6 feedback after the syntax correction: the focused command ran 37 tests with 28 passing, 7 errors and 2 failures. The errors showed that the DeepSpeed tests patched `asyncio.create_subprocess_exec` through the DeepSpeed module even though subprocess execution is implemented in the inherited Transformers adapter; all seven patch targets now point to the defining module. The missing-executable health result was masked by host rejection on macOS; DeepSpeed health checks now report `RUNTIME_EXECUTABLE_UNAVAILABLE` before evaluating host support when no executable is supplied. The registry regression expected 17 deferred entries despite asserting 14 implemented drivers in a 30-descriptor registry; corrected the deferred count to 16.
+
+Correction commits: test patch targets `53e99a8a9518b499ac127e94754e21ca70727bb4`; health-check precedence `f60354ce1beefd8a70fb31bc14dfc3a059e5dece`; registry count `b7e4a12a6d17a05698e6e2fd01e3745c4fa77f34`. The supplied unittest run is a failing pre-correction result, not a PASS. Developer-local unittest, Ruff and compileall reruns remain pending. No validation PASS is claimed.
+
+Rerun from `backend/`:
+- `python -m unittest tests.test_deepspeed_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
+- `ruff check agent/inference/deepspeed_runtime_adapter.py agent/inference/transformers_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_deepspeed_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/deepspeed_runtime_adapter.py agent/inference/transformers_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_deepspeed_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+
+---
+
 ## 2026-11-27 — DeepSpeed test syntax correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer-local Python 3.14 validation identified invalid starred context-manager unpacking in `tests/test_deepspeed_runtime_adapter.py`. Replaced the tuple-returning host patch helper with a `contextlib.contextmanager` that enters both platform patches, and replaced all six starred helper entries with the context manager itself. This preserves the Linux/x86_64 host simulation and patch cleanup semantics while using valid Python syntax. Source commit: `c9eaabfaf25490cdfe68ef9816b0f04964ff1a23`.
