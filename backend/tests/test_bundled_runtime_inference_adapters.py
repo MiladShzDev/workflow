@@ -127,7 +127,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 descriptor.adapter_state == "deferred"
                 for descriptor in descriptors
             ),
-            19,
+            18,
         )
         deferred = [
             descriptor for descriptor in descriptors
