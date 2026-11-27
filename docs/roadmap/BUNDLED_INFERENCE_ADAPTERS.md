@@ -1,10 +1,10 @@
 ## Transformers managed-environment dependency
 
-The managed environment must include Accelerate because the model-loading entrypoint uses low_cpu_mem_usage=True; the health probe verifies that import. Local validation remains pending.
+The managed environment must include Accelerate because the model-loading entrypoint uses low_cpu_mem_usage=True; the health probe verifies that import. Focused local validation passed: 25/25 tests, Ruff clean and compileall clean. Model-backed inference remains unverified.
 
-## 2026-11-27 — Transformers CPU source-specific adapter (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-27 — Transformers CPU source-specific adapter (FOCUSED LOCAL VALIDATION PASS)
 
-Added and registered TransformersManagedRuntimeInferenceAdapter for local safetensors causal-LM text generation on Linux x86_64 CPU only. It requires an app-managed Python venv, config.json, tokenizer.json and either one root-level model.safetensors or a root-level model.safetensors.index.json whose shard references are validated. It uses the upstream AutoTokenizer / AutoModelForCausalLM.from_pretrained API with local_files_only=True, trust_remote_code=False and use_safetensors=True; pickle weights and symlinked model artifacts are rejected. Generation is CPU-only, offline, serialized and bounded by input/output/deadline controls with process-group cleanup. No other Transformers tasks, host targets, package installation or model acquisition are claimed. Focused tests are authored; local unittest, Ruff and compileall are pending. Upstream API references: https://huggingface.co/docs/transformers/en/model_doc/auto and https://huggingface.co/docs/transformers/en/models.
+Added and registered TransformersManagedRuntimeInferenceAdapter for local safetensors causal-LM text generation on Linux x86_64 CPU only. It requires an app-managed Python venv, config.json, tokenizer.json and either one root-level model.safetensors or a root-level model.safetensors.index.json whose shard references are validated. It uses the upstream AutoTokenizer / AutoModelForCausalLM.from_pretrained API with local_files_only=True, trust_remote_code=False and use_safetensors=True; pickle weights and symlinked model artifacts are rejected. Generation is CPU-only, offline, serialized and bounded by input/output/deadline controls with process-group cleanup. No other Transformers tasks, host targets, package installation or model acquisition are claimed. Focused developer-local validation passed: 25/25 tests, targeted Ruff clean and targeted compileall without diagnostics. Upstream API references: https://huggingface.co/docs/transformers/en/model_doc/auto and https://huggingface.co/docs/transformers/en/models.
 
 ## 2026-11-27 — MLC-LLM focused source validation PASS
 
