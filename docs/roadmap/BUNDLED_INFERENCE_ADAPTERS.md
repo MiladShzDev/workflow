@@ -13,6 +13,12 @@ The 30-entry Desktop catalog, cards and UI are outside this scope and remain unc
 
 ---
 
+## 2026-11-27 — ONNX Runtime GenAI source-specific driver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added and registered `onnxruntime-genai` as a text-generation adapter using the upstream Python GenAI API inside an app-managed Python virtual environment. The driver accepts the dedicated `onnx-genai` format only, validates `genai_config.json` + `model.onnx` + `tokenizer.json` model artifacts, runs offline, bounds inputs/output/deadline, serializes generation and reaps its child process group on timeout/cancellation. The only declared host target is macOS arm64 / `macos-arm64` / CPU, matching the upstream macOS ARM64 wheel availability. The API remains preview and the driver is not considered operationally accepted until local source tests and real model-backed smoke are complete.
+
+No generic ONNX graph support, vision/audio tasks, Windows/Linux, CUDA, DirectML, Metal, package acquisition, installation or model download is included. Source commits: `d7f39cfdaba9bc7e1591c9aa34fd3faee9b8f2e5`, `ec896b055bbc698e9e6d0fe58feafcff65a27f86`, `1af5852e0e74c98c522b97bd274310b993c3eacb`. Test commits: `0984beebea8c4d5165502ddf5ca40a551751f10c`, `b731ec5e9f26e5ac5728053367ae188dca9c99e1`. Local unittest, Ruff, compileall and real model-backed smoke are pending.
+
 ## 2026-11-27 — Phase-I registry admission hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Hardened `ManagedRuntimeInferenceAdapterRegistry.register()` so invalid or contradictory adapter metadata is rejected before registration. The registry now requires an actual boolean implementation state, normalized unique tuple declarations for capabilities/formats/tasks, and a stable deferred reason for non-executable declarations. Deferred declarations cannot expose supported formats, tasks or host targets; implemented adapters cannot carry a deferred reason. Added focused regression cases for invalid booleans, missing/malformed reasons, malformed capability tuples and deferred declarations that advertise support.
