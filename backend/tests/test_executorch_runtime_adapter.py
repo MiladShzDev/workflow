@@ -82,6 +82,16 @@ class ExecuTorchManagedRuntimeInferenceAdapterTests(
         ):
             self.adapter._model_directory(self.model)
 
+    def test_model_preflight_rejects_malformed_json_tokenizer(self):
+        (self.model / "tokenizer.json").write_text(
+            "{not-json", encoding="utf-8"
+        )
+        with self.assertRaisesRegex(
+            ExecuTorchRuntimeError,
+            "executorch_tokenizer_artifacts_invalid",
+        ):
+            self.adapter._model_directory(self.model)
+
     def test_model_preflight_rejects_missing_or_empty_pte(self):
         (self.model / "model.pte").unlink()
         with self.assertRaisesRegex(
