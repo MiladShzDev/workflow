@@ -58,7 +58,7 @@ class NemoSpeechManagedInferenceAdapter:
         "torch.set_num_threads(int(sys.argv[3]))\n"
         "model=nemo_asr.models.ASRModel.restore_from(restore_path=sys.argv[1],map_location='cpu')\n"
         "model.eval()\n"
-        "outputs=model.transcribe(audio=[sys.argv[2]],batch_size=1,verbose=False)\n"
+        "with torch.inference_mode(): outputs=model.transcribe(audio=[sys.argv[2]],batch_size=1,verbose=False)\n"
         "if not isinstance(outputs,(list,tuple)) or len(outputs)!=1: raise RuntimeError('nemo_speech_output_invalid')\n"
         "item=outputs[0]\n"
         "text_value=item.text if hasattr(item,'text') else str(item)\n"
