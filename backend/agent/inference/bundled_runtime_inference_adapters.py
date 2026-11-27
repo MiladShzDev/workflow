@@ -90,7 +90,7 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
 
 def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     """Compose approved source-specific drivers and fail-closed declarations."""
-    from agent.inference.deepspeed_runtime_adapter import (
+    from agent.inference.diffusers_video_runtime_adapter import (\n        DiffusersVideoGenerationAdapter,\n    )\n    from agent.inference.deepspeed_runtime_adapter import (
         DeepSpeedManagedRuntimeInferenceAdapter,
     )
     from agent.inference.executorch_runtime_adapter import (
@@ -162,11 +162,11 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
             "whisper.cpp", "faster-whisper", "mlx-lm", "openvino",
             "onnxruntime-genai", "piper", "mlc-llm", "transformers", "vllm",
             "sglang", "tensorrt-llm", "deepspeed", "executorch", "onnxruntime",
-            "mediapipe", "tensorflow", "pytorch"
+            "mediapipe", "tensorflow", "pytorch", "diffusers"
         }
     )
     return (
-        OllamaManagedRuntimeInferenceAdapter(),
+        DiffusersVideoGenerationAdapter(),\n        OllamaManagedRuntimeInferenceAdapter(),
         WhisperCppManagedRuntimeInferenceAdapter(),
         FasterWhisperManagedRuntimeInferenceAdapter(),
         MlxLmManagedRuntimeInferenceAdapter(),
