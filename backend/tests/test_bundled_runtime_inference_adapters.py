@@ -59,6 +59,11 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             if source["repository"] == "tensorflow/tensorflow"
         )
         self.assertIn("embeddings", tensorflow_source["tasks"])
+        pytorch_source = next(
+            source for source in catalog["sources"]
+            if source["repository"] == "pytorch/pytorch"
+        )
+        self.assertIn("embeddings", pytorch_source["tasks"])
         self.assertEqual(len(catalog["sources"]), 30)
 
     def test_registry_contains_30_descriptors_with_nineteen_drivers_ready(self):
