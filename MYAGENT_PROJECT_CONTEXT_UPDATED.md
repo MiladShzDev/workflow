@@ -1,3 +1,13 @@
+## 2026-11-27 — Faster-Whisper focused Backend validation PASS
+
+Developer-local macOS validation on the updated `main` source:
+- `python -m unittest tests.test_faster_whisper_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **PASS**: 20 tests run, 19 passed, 1 opt-in real-model smoke test skipped because the already-provisioned interpreter/model/audio environment variables were not configured.
+- Targeted Ruff over `agent/inference/faster_whisper_runtime_adapter.py`, `agent/inference/bundled_runtime_inference_adapters.py`, `tests/test_faster_whisper_runtime_adapter.py` and `tests/test_bundled_runtime_inference_adapters.py` — **PASS**, output: `All checks passed!`.
+
+This closes focused unit/regression and lint validation for the Faster-Whisper adapter plus bundled registry at the developer's tested checkout. It does **not** establish model-backed transcription, model readiness, package/runtime provisioning, Desktop integration or operational acceptance. No model/runtime was downloaded or installed. Exact evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-27 — Phase-I main-branch update: faster-whisper CPU driver and validation feedback
 
 The `faster-whisper` source-specific driver is committed directly on `main` and registered as the seventh implemented driver, restricted to `ctranslate2` + `automatic_speech_recognition` on `darwin/arm64/macos-arm64/cpu`. It uses an existing app-managed Python venv and root-level local CTranslate2 model artifacts; it does not install dependencies or download a model/runtime. Developer-local feedback: 20 focused unittest cases ran, with 18 passing, one failing (`test_rejects_non_venv_python`) and one opt-in model-backed smoke skipped because pre-provisioned artifacts were not configured. The failure was a test-contract mismatch: it expected `health_check()` to raise, although that API intentionally converts interpreter validation errors into an unhealthy `RuntimeInferenceHealth`; direct `_interpreter()` validation was not being asserted. The regression now checks the exception at `_interpreter()` and separately verifies the unhealthy health result. Ruff had reported I001 and SIM117; both source findings were corrected. Re-run unittest and Ruff on the updated `main` is pending; no post-fix PASS is claimed. Inventory: seven implemented and 23 deferred; Desktop catalog unchanged.
