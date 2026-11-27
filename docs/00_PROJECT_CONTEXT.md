@@ -1,3 +1,5 @@
+Transformers adapter follow-up: the environment probe now checks Accelerate, required by the selected low-memory loading path. Focused local validation remains pending. See docs/history/VALIDATION_LOG.md.
+
 ## 2026-11-27 — Transformers Phase-I adapter source update (LOCAL VALIDATION PENDING)
 
 A source-specific Transformers causal-LM adapter is implemented and registered directly on main. It is deliberately limited to local safetensors text-generation models on Linux x86_64 CPU. It requires an app-managed Python venv, local config/tokenizer artifacts and either one root-level safetensors file or a validated sharded index; loading is offline with remote model code disabled. Adapter and registry regressions are authored; developer-local unittest, Ruff and compileall are pending. Inventory is ten implemented drivers and 20 fail-closed declarations. No package, Runtime or model was downloaded or installed. See docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md and docs/history/VALIDATION_LOG.md.
