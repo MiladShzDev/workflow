@@ -42,9 +42,15 @@ Separate delivery into two independently testable phases.
 
 ## Current implementation evidence
 
-On `main`, the shared registry/lifecycle contract exists and fourteen identities have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai`, `piper`, `mlc-llm`, `transformers`, `vllm`, `sglang`, `tensorrt-llm` and `deepspeed`. The remaining 16 identities are explicit fail-closed declarations. This ADR does not claim that all 30 drivers, all host targets, any new installation path or operational smoke have been completed.
+On `main`, the shared registry/lifecycle contract exists and fifteen identities have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai`, `piper`, `mlc-llm`, `transformers`, `vllm`, `sglang`, `tensorrt-llm`, `deepspeed` and `executorch`. The remaining 15 identities are explicit fail-closed declarations. This ADR does not claim that all 30 drivers, all host targets, any new installation path or operational smoke have been completed.
 
 The Phase-I descriptor now reports `adapter_state=implemented|deferred` and a stable `deferred_reason`. Its compatibility `execution_state` reports `ready|adapter_not_implemented`; it does not encode installation state. Deferred resolution and direct invocation fail with `ADAPTER_NOT_IMPLEMENTED`.
+
+## Phase-I Batch — ExecuTorch local PTE text-generation driver (2026-11-27)
+
+Added `ExecuTorchManagedRuntimeInferenceAdapter` for the dedicated `executorch` format and `text_generation` task on Linux x86_64 CPU. It requires an existing app-managed Python virtual environment with the upstream ExecuTorch LLM Runner Python bindings and a local `.pte` model with exactly one root-level Hugging Face JSON or SentencePiece tokenizer. The fixed entrypoint uses the upstream `MultimodalRunner.generate_text` text-input API; it does not interpret arbitrary model code, fetch model data, export `.pte` files, or provision the Runtime. Input, output, file traversal and execution deadline are bounded, one request is admitted at a time, and the owned process group is terminated on timeout/cancellation.
+
+The upstream LLM Runner Python and C++ APIs are explicitly experimental. A successful import probe is environment health only; it is not model readiness. Exported graph backend/delegate and operator compatibility, tokenizer matching, and actual model generation must be established by model-specific validation. This adapter claims no macOS, Windows, ARM or accelerator target. Local unit/regression, Ruff and compileall validation are pending; no PASS is claimed.
 
 ## Phase-I registry admission invariants (2026-11-27)
 
