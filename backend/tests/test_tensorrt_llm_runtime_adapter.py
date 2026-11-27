@@ -254,9 +254,9 @@ class TensorRtLlmManagedRuntimeInferenceAdapterTests(
 
     async def test_health_check_requires_executable(self):
         health = await self.adapter.health_check(executable=None)
-        self.assertFalse(health.runtime_ready)
+        self.assertFalse(health.ready)
         self.assertEqual(
-            health.reason, "TENSORRT_LLM_EXECUTABLE_REQUIRED"
+            health.reason_code, "TENSORRT_LLM_EXECUTABLE_REQUIRED"
         )
 
     async def test_health_check_reports_cuda_environment_not_model_readiness(self):
@@ -277,10 +277,10 @@ class TensorRtLlmManagedRuntimeInferenceAdapterTests(
             health = await self.adapter.health_check(
                 executable=self.executable
             )
-        self.assertTrue(health.runtime_ready)
+        self.assertTrue(health.ready)
         self.assertTrue(health.healthy)
         self.assertEqual(
-            health.reason, "TENSORRT_LLM_CUDA_ENVIRONMENT_READY"
+            health.reason_code, "TENSORRT_LLM_CUDA_ENVIRONMENT_READY"
         )
 
     async def test_health_check_fails_closed_without_cuda(self):
@@ -301,7 +301,7 @@ class TensorRtLlmManagedRuntimeInferenceAdapterTests(
             health = await self.adapter.health_check(
                 executable=self.executable
             )
-        self.assertFalse(health.runtime_ready)
+        self.assertFalse(health.ready)
         self.assertFalse(health.healthy)
 
     async def test_terminate_reaps_process_after_sigterm(self):
