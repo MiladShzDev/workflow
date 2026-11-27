@@ -62,7 +62,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 descriptor.execution_state == "requires_installation_and_driver"
                 for descriptor in descriptors
             ),
-            27,
+            26,
         )
         self.assertEqual(
             by_id["whisper.cpp"].supported_formats,
@@ -72,16 +72,13 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             by_id["whisper.cpp"].supported_tasks,
             ("automatic_speech_recognition",),
         )
-        self.assertEqual(
-            by_id["whisper.cpp"].execution_state,
-            "requires_installation_and_driver",
-        )
+        self.assertEqual(by_id["whisper.cpp"].execution_state, "ready")
         self.assertEqual(
             RuntimeInferenceAdapterUnavailableError.code,
             "RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER",
         )
 
-    def test_whisper_driver_stays_unresolvable_until_authenticated_asr_route_exists(self):
+    def test_whisper_driver_is_registered_for_authenticated_asr_dispatch(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         from agent.inference.whisper_cpp_runtime_adapter import (
             WhisperCppManagedRuntimeInferenceAdapter,
@@ -95,11 +92,11 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         ))
         self.assertEqual(adapter.declared_formats, ("whisper",))
         self.assertEqual(adapter.declared_tasks, ("automatic_speech_recognition",))
-        self.assertIsNone(registry.resolve(
+        self.assertIs(registry.resolve(
             "whisper.cpp",
             model_format="whisper",
             task="automatic_speech_recognition",
-        ))
+        ), adapter)
 
     async def test_whisper_generic_text_generate_rejects_missing_audio_input(self):
         from agent.inference.whisper_cpp_runtime_adapter import (
