@@ -1,3 +1,12 @@
+## 2026-11-27 — ADR-123 Phase II Batch 2: Signed Catalog & Manifest (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING; RELEASE BLOCKED)
+
+Batch 2 extends the existing Runtime Manifest v2 signed-catalog contract to Linux and Linux CUDA targets. Linux CPU/CUDA and invalid backend/OS combinations have focused regression tests. The canonical signed catalog is a multi-package Manifest v2 payload; unsigned discovery catalogs remain non-authoritative. Existing Ed25519 signing/verifying, release trust store, durable replay checkpoint, exact artifact digest/size binding and dependency resolver are reused.
+
+No production manifest was signed and no Runtime is declared installable: actual measured target archives, release-owned private signing key, approved artifact/manifest endpoint, bundled public trust configuration and production replay checkpoint remain external release blockers. Generic installation still accepts ZIP/TAR.GZ only. Local validation is pending.
+
+Governing contracts: [Trusted Runtime Catalog](docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md), [Runtime Release Signing](docs/protocols/RUNTIME_RELEASE_SIGNING.md), and [ADR-123](docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md).
+
+---
 ## 2026-11-27 — ADR-123 Phase II activated: Runtime Installability Audit (SOURCE DOCUMENTED; LOCAL VALIDATION PENDING)
 
 Phase II now starts with Batch 1, the 30-runtime installability audit: [docs/roadmap/RUNTIME_INSTALLABILITY_AUDIT.md](docs/roadmap/RUNTIME_INSTALLABILITY_AUDIT.md). It records each official upstream source, the Adapter's currently declared host tuple, the upstream distribution family and known execution dependencies. It explicitly distinguishes Adapter target from verified install target and does not mark any Runtime installable, active or ready based on discovery metadata.
