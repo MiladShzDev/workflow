@@ -47,8 +47,7 @@ class RuntimePackageManifestTests(unittest.TestCase):
             "https://user@downloads.example.test/llama.zip",
             "https://downloads.example.test:8443/llama.zip",
         ):
-            with self.subTest(url=url):
-                with self.assertRaises(RuntimeManifestError):
+            with self.subTest(url=url), self.assertRaises(RuntimeManifestError):
                     RuntimePackageManifest.from_dict(
                         self._manifest(url=url), allowed_hosts={"downloads.example.test"}
                     )
@@ -141,7 +140,7 @@ class RuntimeTargetDimensionsTests(unittest.TestCase):
                 self.assertEqual(target.backend, backend)
 
     def test_detect_host_supports_linux_cpu_without_guessing_cuda(self):
-        with patch("agent.inference.runtime_packages.host_platform.system", return_value="FreeBSD"), patch(
+        with patch("agent.inference.runtime_packages.host_platform.system", return_value="Linux"), patch(
             "agent.inference.runtime_packages.host_platform.machine", return_value="x86_64"
         ):
             self.assertEqual(
@@ -200,8 +199,7 @@ class RuntimeTargetDimensionsTests(unittest.TestCase):
             ("provenance_url", "https://github.com/example/runtime#fragment"),
             ("provenance_url", "https://github.com:8443/example/runtime"),
         ):
-            with self.subTest(field=field, value=value):
-                with self.assertRaises(RuntimeManifestError):
+            with self.subTest(field=field, value=value), self.assertRaises(RuntimeManifestError):
                     RuntimePackageManifest.from_dict(
                         self._manifest(**{field: value}),
                         allowed_hosts={"downloads.example.test"},
@@ -209,8 +207,7 @@ class RuntimeTargetDimensionsTests(unittest.TestCase):
 
     def test_rejects_platform_backend_mismatch(self):
         for os_name, backend in (("windows", "metal"), ("darwin", "cuda")):
-            with self.subTest(os_name=os_name, backend=backend):
-                with self.assertRaises(RuntimeManifestError):
+            with self.subTest(os_name=os_name, backend=backend), self.assertRaises(RuntimeManifestError):
                     RuntimePackageManifest.from_dict(
                         {
                             "schema_version": 1,
@@ -236,11 +233,12 @@ class HostTargetDetectionTests(unittest.TestCase):
             )
 
     def test_detect_host_fails_closed_for_unsupported_host(self):
-        with patch("agent.inference.runtime_packages.host_platform.system", return_value="Linux"), patch(
-            "agent.inference.runtime_packages.host_platform.machine", return_value="x86_64"
+        with (
+            patch("agent.inference.runtime_packages.host_platform.system", return_value="FreeBSD"),
+            patch("agent.inference.runtime_packages.host_platform.machine", return_value="x86_64"),
+            self.assertRaises(ValueError),
         ):
-            with self.assertRaises(ValueError):
-                PlatformCapabilityDetector.detect_host()
+            PlatformCapabilityDetector.detect_host()
 
 
 
