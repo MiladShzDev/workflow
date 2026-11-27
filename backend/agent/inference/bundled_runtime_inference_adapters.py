@@ -71,7 +71,7 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
     BundledRuntimeInferenceAdapter("faster-whisper", "SYSTRAN/faster-whisper", ("ctranslate2",), ("automatic_speech_recognition",)),
     BundledRuntimeInferenceAdapter("piper", "OHF-Voice/piper1-gpl", ("onnx",), ("text_to_speech",)),
     BundledRuntimeInferenceAdapter("pytorch", "pytorch/pytorch", ("pytorch", "safetensors"), ("text_generation", "image_classification", "object_detection", "audio_classification", "training")),
-    BundledRuntimeInferenceAdapter("tensorflow", "tensorflow/tensorflow", ("saved_model", "tflite"), ("text_generation", "image_classification", "object_detection", "audio_classification", "training")),
+    BundledRuntimeInferenceAdapter("tensorflow", "tensorflow/tensorflow", ("saved_model", "tflite"), ("text_generation", "image_classification", "object_detection", "audio_classification", "training", "embeddings")),
     BundledRuntimeInferenceAdapter("executorch", "pytorch/executorch", ("executorch",), ("text_generation", "image_classification", "audio_classification", "vision")),
     BundledRuntimeInferenceAdapter("deepspeed", "deepspeedai/DeepSpeed", ("pytorch", "safetensors"), ("text_generation", "training")),
     BundledRuntimeInferenceAdapter("nemo-speech", "NVIDIA-NeMo/Speech", ("pytorch",), ("automatic_speech_recognition", "text_to_speech", "speaker_recognition")),
@@ -126,6 +126,9 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.sglang_runtime_adapter import (
         SglangManagedRuntimeInferenceAdapter,
     )
+    from agent.inference.tensorflow_runtime_adapter import (
+        TensorFlowLiteManagedInferenceAdapter,
+    )
     from agent.inference.tensorrt_llm_runtime_adapter import (
         TensorRtLlmManagedRuntimeInferenceAdapter,
     )
@@ -156,7 +159,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
             "whisper.cpp", "faster-whisper", "mlx-lm", "openvino",
             "onnxruntime-genai", "piper", "mlc-llm", "transformers", "vllm",
             "sglang", "tensorrt-llm", "deepspeed", "executorch", "onnxruntime",
-            "mediapipe"
+            "mediapipe", "tensorflow"
         }
     )
     return (
@@ -176,5 +179,6 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         DeepSpeedManagedRuntimeInferenceAdapter(),
         ExecuTorchManagedRuntimeInferenceAdapter(),
         OnnxRuntimeManagedInferenceAdapter(),
+        TensorFlowLiteManagedInferenceAdapter(),
         *remaining,
     )
