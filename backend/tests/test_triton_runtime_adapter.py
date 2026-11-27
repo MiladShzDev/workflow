@@ -35,6 +35,47 @@ class TritonManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             )
         )
 
+    async def test_health_check_requires_managed_server_and_onnx_backend(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            binary = root / "bin" / "tritonserver"
+            backend = root / "backends" / "onnxruntime" / "libtriton_onnxruntime.so"
+            binary.parent.mkdir(parents=True)
+            backend.parent.mkdir(parents=True)
+            binary.write_bytes(b"server")
+            binary.chmod(0o755)
+            backend.write_bytes(b"backend")
+            with (
+                patch(
+                    "agent.inference.triton_runtime_adapter.platform.system",
+                    return_value="Linux",
+                ),
+                patch(
+                    "agent.inference.triton_runtime_adapter.platform.machine",
+                    return_value="x86_64",
+                ),
+            ):
+                health = await self.adapter.health_check(executable=binary)
+            self.assertTrue(health.healthy)
+            self.assertTrue(health.ready)
+            self.assertEqual(health.reason_code, "TRITON_ONNX_CPU_BACKEND_AVAILABLE")
+
+            backend.unlink()
+            with (
+                patch(
+                    "agent.inference.triton_runtime_adapter.platform.system",
+                    return_value="Linux",
+                ),
+                patch(
+                    "agent.inference.triton_runtime_adapter.platform.machine",
+                    return_value="x86_64",
+                ),
+            ):
+                unavailable = await self.adapter.health_check(executable=binary)
+            self.assertFalse(unavailable.ready)
+
     def test_model_requires_one_local_onnx_graph(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
