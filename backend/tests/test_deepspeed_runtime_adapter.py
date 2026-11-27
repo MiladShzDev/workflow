@@ -128,7 +128,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
         with (
             self._linux_cuda_host(),
             patch(
-                "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec"
+                "agent.inference.transformers_runtime_adapter.asyncio.create_subprocess_exec"
             ) as create,
             self.assertRaisesRegex(DeepSpeedRuntimeError, "deepspeed_max_tokens_invalid"),
         ):
@@ -145,7 +145,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
             patch("agent.inference.deepspeed_runtime_adapter.platform.system", return_value="Darwin"),
             patch("agent.inference.deepspeed_runtime_adapter.platform.machine", return_value="arm64"),
             patch(
-                "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec"
+                "agent.inference.transformers_runtime_adapter.asyncio.create_subprocess_exec"
             ) as create,
             self.assertRaisesRegex(DeepSpeedRuntimeError, "deepspeed_host_unsupported"),
         ):
@@ -168,7 +168,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
         with (
             self._linux_cuda_host(),
             patch(
-                "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec",
+                "agent.inference.transformers_runtime_adapter.asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
             ) as create,
         ):
@@ -216,7 +216,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
         )
         with (
             patch(
-                "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec",
+                "agent.inference.transformers_runtime_adapter.asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
             ),
             patch.object(self.adapter, "_terminate", new=AsyncMock()) as terminate,
@@ -239,7 +239,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
         with (
             self._linux_cuda_host(),
             patch(
-                "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec",
+                "agent.inference.transformers_runtime_adapter.asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
             ),
             self.assertRaisesRegex(DeepSpeedRuntimeError, "deepspeed_response_invalid"),
@@ -289,7 +289,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
         with (
             self._linux_cuda_host(),
             patch(
-                "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec",
+                "agent.inference.transformers_runtime_adapter.asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
             ),
         ):
@@ -320,7 +320,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
         with (
             self._linux_cuda_host(),
             patch(
-                "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec",
+                "agent.inference.transformers_runtime_adapter.asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
             ),
         ):
