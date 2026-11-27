@@ -1,4 +1,4 @@
-## PaddleNLP embeddings driver contract (2026-11-27; local validation pending)
+## PaddleNLP embeddings driver contract (2026-11-27; focused source validation PASS; model smoke pending)
 
 `paddlenlp` is implemented only for `paddle` + `embeddings` on `linux/x86_64/generic/cpu`. It requires an existing app-managed Python venv with PaddlePaddle and PaddleNLP, and a local model directory containing `model_config.json`, `model_state.pdparams`, `tokenizer_config.json` and at least one tokenizer asset (`tokenizer.json`, `vocab.txt` or `sentencepiece.bpe.model`). It loads through PaddleNLP's fixed `AutoModel.from_pretrained(local_path, from_hf_hub=False)` and `AutoTokenizer.from_pretrained(local_path, from_hf_hub=False)` APIs, sets the device to CPU, and attention-mask mean-pools a rank-3 hidden-state output. The adapter accepts the managed dispatch's default generation option placeholders only; it rejects non-default token-generation/GPU-layer controls and uses a bounded context length and thread count.
 
