@@ -1,3 +1,18 @@
+## 2026-11-27 — vLLM CUDA adapter source batch (LOCAL VALIDATION PENDING)
+
+Scope: Added and registered a source-specific vLLM offline text-generation adapter, restricted to safetensors models on Linux x86_64 CUDA. It requires an app-managed Python venv and local config/tokenizer/weight artifacts; validates single-file or sharded safetensors, rejects symlinks and pickle weights, disables remote model downloads and remote model code, and bounds generation, GPU memory utilization, output size, deadlines and cancellation. Health checks verify vLLM/PyTorch imports and CUDA availability but do not assert model readiness. No HTTP serving, package installation, Runtime provisioning or model acquisition is included.
+
+Files: backend/agent/inference/vllm_runtime_adapter.py, backend/tests/test_vllm_runtime_adapter.py, backend/agent/inference/bundled_runtime_inference_adapters.py, backend/tests/test_bundled_runtime_inference_adapters.py.
+
+Validation commands for developer-local execution (from backend/):
+- python -m unittest tests.test_vllm_runtime_adapter tests.test_bundled_runtime_inference_adapters -v
+- ruff check agent/inference/vllm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_vllm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+- python -m compileall -q agent/inference/vllm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_vllm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+
+Source/test commits: adapter 0b3ca3edad94f0daa87eaed31c99c5f81575c499; deadline taxonomy hardening 6c60e971dcabe0cfec733d23f72e6d64b02ff6d7; adapter tests 80d8c4cbf5f728535ac45c01d012f4ba0c6fc1c9, formatting d6b7aeb710e78e3950912377e2b7ce3cb5cf58ae and taxonomy regression 7ac458e1a5444d6695d3ccca26e59bfa78a4f614; registry 07dec64e40aac792eead710ce1e5c101088dc12f; registry tests d495301997a4c06a392762b1e254c42b22267826. All source changes are committed directly on main. Developer-local validation is pending; no PASS is claimed.
+
+---
+
 ## 2026-11-27 — Transformers focused Backend validation PASS
 
 Developer-local macOS validation from backend/:
