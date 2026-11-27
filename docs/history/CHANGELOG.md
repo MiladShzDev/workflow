@@ -1,3 +1,7 @@
+## 2026-11-27 — TensorFlow Lite embeddings validation
+
+Recorded developer-reported focused local validation for the macOS arm64 CPU TensorFlow Lite embeddings adapter: 34/34 unit tests passed; targeted Ruff, compileall and repository diff-check completed cleanly. Real model-backed inference, model/tokenizer compatibility, embedding quality, provisioning, Desktop integration and operational acceptance remain unverified.
+
 ## 2026-11-27 — MediaPipe TextEmbedder adapter source update
 
 - Added and registered a narrow MediaPipe Tasks TextEmbedder driver for local TFLite embeddings on macOS arm64 CPU.
