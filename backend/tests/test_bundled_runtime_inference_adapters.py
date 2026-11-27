@@ -82,7 +82,9 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(by_id["piper"].supported_formats, ("onnx",))
         self.assertEqual(by_id["piper"].supported_tasks, ("text_to_speech",))
         self.assertEqual(by_id["piper"].supported_host_targets[0].os_name, "linux")
-        self.assertEqual(by_id["piper"].supported_host_targets[0].architecture, "x86_64")
+        self.assertEqual(
+            by_id["piper"].supported_host_targets[0].architecture, "x86_64"
+        )
         self.assertEqual(
             sum(
                 descriptor.adapter_state == "deferred"
