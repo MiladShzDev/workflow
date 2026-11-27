@@ -212,12 +212,15 @@ class PyTorchManagedInferenceAdapter:
                         raise PyTorchRuntimeError("pytorch_model_size_limit_exceeded")
             with zipfile.ZipFile(model) as archive:
                 names = archive.namelist()
+                entries = archive.infolist()
+                expanded_size = sum(entry.file_size for entry in entries)
                 if (
                     len(names) > cls._MAX_MODEL_FILES
+                    or expanded_size > cls._MAX_MODEL_BYTES
+                    or any(entry.file_size < 0 for entry in entries)
                     or not any(name.endswith("/data.pkl") for name in names)
                     or not any(name.endswith("/constants.pkl") for name in names)
                     or not any("/code/" in name for name in names)
-                    or archive.testzip() is not None
                 ):
                     raise PyTorchRuntimeError("pytorch_torchscript_archive_invalid")
             return model.resolve(), config.resolve(), tokenizer.resolve()
