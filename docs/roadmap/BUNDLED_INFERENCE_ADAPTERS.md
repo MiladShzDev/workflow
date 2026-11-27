@@ -7,11 +7,15 @@ Phase I is strictly the inference-adapter layer: shared registry/lifecycle, sour
 
 Phase II owns official-source resolution, candidate review/consent, artifact verification, dependency closure, managed provisioning/installation, Registry publication, activation, health/capability probes and rollback/recovery. Existing acquisition code is preserved as Phase-II infrastructure and must not be called from Phase-I adapter registration or dispatch.
 
-**Main-branch status (2026-11-27):** 30 identities are registered. Six have source-specific inference drivers (`llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm`, `openvino`, `onnxruntime-genai`); 24 remain fail-closed declarations. Their descriptor state is `adapter_state=deferred`, reason `source_specific_inference_driver_not_implemented`, compatibility state `adapter_not_implemented`, and failure code `ADAPTER_NOT_IMPLEMENTED`. No unsupported task, format or host target is inferred. This does not claim Phase I complete.
+**Main-branch status (2026-11-27):** 30 identities are registered. Seven have source-specific inference drivers on the Phase-I feature branch (`llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai`); 23 remain fail-closed declarations on that branch. Main remains at six/24 until merge. Their descriptor state is `adapter_state=deferred`, reason `source_specific_inference_driver_not_implemented`, compatibility state `adapter_not_implemented`, and failure code `ADAPTER_NOT_IMPLEMENTED`. No unsupported task, format or host target is inferred. This does not claim Phase I complete.
 
 The 30-entry Desktop catalog, cards and UI are outside this scope and remain unchanged.
 
 ---
+
+## 2026-11-27 — faster-whisper CPU ASR driver (FEATURE BRANCH; LOCAL VALIDATION PENDING)
+
+Added `FasterWhisperManagedRuntimeInferenceAdapter` and registered it in the shared bundled registry. It accepts only `ctranslate2` + `automatic_speech_recognition` on `darwin/arm64/macos-arm64/cpu`. It requires an existing managed Python venv and root-level CTranslate2 `model.bin`, `config.json` and `vocabulary.json` artifacts; calls the upstream `WhisperModel` API with CPU and `local_files_only=True`; rejects symlinks and bounds model/audio traversal, file count/size, output/segments, CPU threads, beam size and deadline. It filters the child environment for offline operation, serializes transcription, and reaps the process group on timeout/cancellation. Health probes check the interpreter, platform, imports and available CPU compute types. The adapter does not download models, resolve dependencies, install packages, create environments or enable Metal/CUDA/Windows/Linux. Focused adapter and registry tests are authored; local unittest, Ruff, compileall and real model-backed smoke are pending. The 30-entry Desktop catalog is unchanged.
 
 ## 2026-11-27 — ONNX Runtime GenAI source-specific driver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
