@@ -9,7 +9,7 @@
 - `ruff check agent/inference/mlc_llm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_mlc_llm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
 - `python -m compileall -q agent/inference/mlc_llm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_mlc_llm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
 
-**Evidence:** Source and tests are committed directly on `main`; these commands have not yet been run in the developer environment. No unittest, Ruff or compileall PASS is claimed. No MLC package, model or model library was downloaded or installed.
+**Source/test commit SHAs:** adapter final `a95dbfd5e02d1083a0c3ab4a0af1f95ae5a3bb44`; adapter tests final `56ab088f4e18699af246ad0b102e054a1118b6eb`; registry composition `73941b236e3459ec68d4949d1fdbf9878b48df92`; registry regression `4634e861a737ee95e2aa94446b58322b446203fe`. These changes are committed directly on `main`; these commands have not yet been run in the developer environment. No unittest, Ruff or compileall PASS is claimed. No MLC package, model or model library was downloaded or installed.
 
 ---
 
