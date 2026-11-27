@@ -45,6 +45,7 @@ class DeepSpeedManagedRuntimeInferenceAdapter(TransformersManagedRuntimeInferenc
     _SUPPORTED_ARCHITECTURES = frozenset(
         {"GPT2LMHeadModel", "GPTNeoForCausalLM", "GPTJForCausalLM"}
     )
+    _MAX_PROMPT_TOKENS = 8192
     _SCRIPT = (
         "import json,sys,torch\n"
         "import deepspeed\n"
@@ -67,6 +68,12 @@ class DeepSpeedManagedRuntimeInferenceAdapter(TransformersManagedRuntimeInferenc
         "dtype=torch.float16,replace_with_kernel_inject=True)\n"
         "model=engine.module\n"
         "inputs=tokenizer(prompt,return_tensors='pt')\n"
+        "prompt_tokens=inputs['input_ids'].shape[-1]\n"
+        "context_limit=getattr(model.config,'max_position_embeddings',"
+        "getattr(model.config,'n_positions',None))\n"
+        "if prompt_tokens>8192 or not isinstance(context_limit,int) or "
+        "prompt_tokens+max_tokens>context_limit:\n"
+        " raise RuntimeError('deepspeed_context_window_exceeded')\n"
         "inputs={key:value.to('cuda') for key,value in inputs.items()}\n"
         "kwargs={'max_new_tokens':max_tokens,'do_sample':temperature>0,'use_cache':True}\n"
         "if tokenizer.eos_token_id is not None: kwargs['pad_token_id']=tokenizer.eos_token_id\n"
