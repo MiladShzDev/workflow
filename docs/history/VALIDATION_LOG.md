@@ -2,7 +2,12 @@
 
 **Scope:** `backend/agent/inference/triton_runtime_adapter.py`, `backend/tests/test_triton_runtime_adapter.py`, registry composition and bundled registry regression tests.
 
-**Developer-local validation:** Not yet supplied. No PASS is claimed.
+**Developer-local validation (first run on macOS, revision `12fa08aba`):**
+- `python -m unittest tests.test_triton_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`: **FAIL**, 49 tests run; 47 passed, one failure and one error. Both failures were caused by the macOS `/var -> /private/var` canonical path alias being rejected by strict parent-symlink checks: the model-path test errored and the mocked Linux health-check test reported unhealthy.
+- Targeted Ruff: **FAIL**, `I001` import ordering in the registry composition and `TRY004` exception type in Triton HTTP JSON validation.
+- Targeted compileall and root `git diff --check`: completed without diagnostics.
+- Fixes committed: `a47a9cb94faf2671a977d3d5730a557a0094b151` allows only the canonical macOS `/var` alias while continuing to reject other symlinked parents; `0730485efd4c1fe20e55bf2b72631b8acb3da2ad` sorts registry imports and raises `TypeError` for a non-dictionary JSON result.
+- **Rerun required:** the focused tests and Ruff have not yet been rerun against these fixes. No final PASS is claimed.
 
 **Source and regression commits:**
 - Adapter implementation and hardening: `e6c52f4ee9eb0b0093157df630f916c517ab4d48`, `393e050fe1f815f62d015a9112d1be3733e55a7c`, `eb50335145f798d80cdd38654f370179aa5e7cd0`, `9075743214cd1822ad2629d26e7cca99cc2e575b`, `1869d6cba3b8e578f98d2154c1a760da443de277`, `d872645149b28f627c730a1289a0f99d1387e2e6`, `09761544292928e32b0d7560e8576cd49e45ca87`, `54bc483e740fee2a722dfb0535b9d30e225f9912`, `b0db5b01a7d478ec68f89c5eae3ec64155a25696`, `dad8298fee01e824bf3f50d7bc4ceb69a5401455`, `86dbed7c61c1f9d98bd086979e312bd5af5c63f2`, `a6e890e970a7fc3716e979483fb9f5d963ae447b`, `8978f5ab2127cf2598fd795fdbc692f7a187f23e`, `f78b32486c32655fd96a7bad7a0f58905cb60a6f`, `1cb103acce3775e67bbb3f45fd3d1c53c8bbc101`.
