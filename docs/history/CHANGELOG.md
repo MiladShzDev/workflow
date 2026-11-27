@@ -1,3 +1,12 @@
+## 2026-11-27 — SGLang validation follow-up corrections
+
+- Removed the stale deferred-count expectation; the registry has 18 deferred declarations and twelve implemented drivers across 30 descriptors.
+- Reordered the SGLang registry import to satisfy Ruff.
+- Corrected the timeout test double to close the pending stdout-read coroutine before raising the simulated timeout, preventing a test-only unawaited-coroutine warning.
+- Developer-local rerun remains pending; the prior supplied run had one registry assertion failure and one Ruff import-order finding. No PASS is claimed.
+
+---
+
 ## 2026-11-27 — SGLang Phase-I offline CUDA adapter
 
 - Added and registered an offline SGLang Engine text-generation driver restricted to local safetensors models on Linux x86_64 CUDA.

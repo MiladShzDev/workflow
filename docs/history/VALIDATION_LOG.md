@@ -1,3 +1,18 @@
+## 2026-11-27 — SGLang local validation follow-up (INITIAL RUN FAIL; CORRECTION COMMITTED, RERUN PENDING)
+
+Developer-local evidence supplied after pulling source HEAD `57e2477524d94b4449510457a6c7f6ec91823eb7` (macOS, Python 3.14):
+
+- Command: `python -m unittest tests.test_sglang_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
+- Result: 31 tests ran; 30 passed and one registry assertion failed. The test contained contradictory deferred-count expectations (19 and 18); the actual registry contained 18 deferred declarations, consistent with twelve implemented drivers in the 30-entry catalog.
+- Command: targeted `ruff check` for the SGLang adapter, registry and their tests.
+- Result: Ruff reported one I001 import-order violation in the registry module.
+- The SGLang timeout test also emitted a RuntimeWarning because its mocked `asyncio.wait_for` raised before disposing the coroutine passed to it. The test double has been corrected to close that coroutine before simulating timeout.
+- Compileall was not included in the supplied run; no result is recorded for it.
+
+Correction source commit: pending. Developer-local rerun of unittest, Ruff and compileall is required. This entry records the observed initial failure and does not claim validation PASS. Real SGLang model-backed generation and operational acceptance remain unverified.
+
+---
+
 ## 2026-11-27 — SGLang offline CUDA adapter source batch (LOCAL VALIDATION PENDING)
 
 Scope: Added a source-specific SGLang offline Engine driver for local safetensors text generation on Linux x86_64 CUDA. It requires an app-managed venv and local model artifacts, uses the upstream `sglang.Engine` offline API, disables remote model code and network-backed model lookup, and bounds input/output, generation, GPU memory fraction, concurrency, deadline and process-group cleanup. The CUDA health probe verifies the SGLang/PyTorch environment but does not assert model readiness. No package, model or Runtime was downloaded or installed.

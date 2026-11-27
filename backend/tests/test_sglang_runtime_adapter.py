@@ -130,12 +130,20 @@ class SglangManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase
             returncode=None,
             pid=123,
         )
+        async def timeout_before_read(awaitable, *, timeout):
+            del timeout
+            awaitable.close()
+            raise TimeoutError
+
         with (
             patch(
                 "agent.inference.sglang_runtime_adapter.asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
             ),
-            patch("agent.inference.sglang_runtime_adapter.asyncio.wait_for", side_effect=TimeoutError),
+            patch(
+                "agent.inference.sglang_runtime_adapter.asyncio.wait_for",
+                new=timeout_before_read,
+            ),
             patch.object(self.adapter, "_terminate", new=AsyncMock()) as terminate,
             self.assertRaisesRegex(SglangRuntimeError, "sglang_timeout"),
         ):

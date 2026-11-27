@@ -122,13 +122,6 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             by_id["sglang"].supported_host_targets[0].backend, "cuda"
         )
-        self.assertEqual(
-            sum(
-                descriptor.adapter_state == "deferred"
-                for descriptor in descriptors
-            ),
-            19,
-        )
         deferred = [
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
