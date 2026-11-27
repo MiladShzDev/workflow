@@ -126,6 +126,9 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.paddlenlp_runtime_adapter import (
         PaddleNlpManagedInferenceAdapter,
     )
+    from agent.inference.paddlepaddle_runtime_adapter import (
+        PaddlePaddleManagedInferenceAdapter,
+    )
     from agent.inference.piper_runtime_adapter import (
         PiperManagedRuntimeInferenceAdapter,
     )
@@ -168,7 +171,8 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
             "whisper.cpp", "faster-whisper", "mlx-lm", "openvino",
             "onnxruntime-genai", "piper", "mlc-llm", "transformers", "vllm",
             "sglang", "tensorrt-llm", "deepspeed", "executorch", "onnxruntime",
-            "mediapipe", "tensorflow", "pytorch", "diffusers", "paddlenlp"
+            "mediapipe", "tensorflow", "pytorch", "diffusers", "paddlenlp",
+            "paddlepaddle"
         }
     )
     return (
@@ -192,5 +196,6 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         OnnxRuntimeManagedInferenceAdapter(),
         TensorFlowLiteManagedInferenceAdapter(),
         PaddleNlpManagedInferenceAdapter(),
+        PaddlePaddleManagedInferenceAdapter(),
         *remaining,
     )
