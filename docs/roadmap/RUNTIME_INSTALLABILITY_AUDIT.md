@@ -118,3 +118,10 @@ Batch 1 این موارد را تثبیت می‌کند: inventory سی‌گان
 پیش از Batch 2، برای هر Runtime منتخب باید شواهد رسمی نسخه/Asset/Wheel و ماتریس Python/OS/ABI/Driver از Release جاری جمع‌آوری شود. وابستگی‌هایی که در این ممیزی فقط از import/entrypoint فعلی استنباط شده‌اند، هنوز Dependency Closure قطعی نیستند. Batch 2 باید یک Resolver/Manifest برای یک Runtime مشخص و یک Host tuple مشخص بسازد؛ نه یک Resolver مبهم برای تمام ۳۰ Runtime.
 
 **Validation status:** مستند ممیزی در Source نوشته شده است؛ هنوز command محلی، تست خودکار یا تأیید عملی دانلود/نصب اجرا نشده است. بنابراین این سند، PASS عملیاتی یا مجوز فعال‌سازی هیچ Runtime را اعلام نمی‌کند.
+## Batch 2 — Signed Catalog & Manifest (source contract update; production release blocked)
+
+The canonical install catalog is the multi-package Runtime Manifest v2 payload verified by the existing Ed25519 verifier, release-owned trust store and durable replay checkpoint. The discovery catalogs remain non-authoritative. The signed package record already binds exact version/target, HTTPS artifact URL, ZIP/TAR.GZ metadata and SHA-256, entrypoint, resource limits, dependency versions, capabilities and source/license/provenance; production install review additionally requires signed probe policy. Model-specific candidate review requires signed model compatibility metadata.
+
+Batch 2 source change expands the Manifest v2 target schema to Linux and admits Linux CUDA while preserving Darwin-only Metal and rejecting CUDA on Darwin. Focused regression tests were added for Linux CPU/CUDA and invalid backend/OS combinations.
+
+No production artifact or signed production manifest is claimed. Release signing remains blocked by absent release-owned private key, approved artifact/manifest host, actual measured target archives, bundled public trust config and initialized production replay checkpoint. The generic installer still supports only ZIP/TAR.GZ; other distribution families require their own bounded provisioning strategy before being admitted.
