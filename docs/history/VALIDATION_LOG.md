@@ -1,3 +1,23 @@
+## 2026-11-27 — NeMo Speech ASR adapter source validation pending
+
+Implementation is committed on `main`; developer-local evidence has not yet been supplied.
+
+Required commands from `backend/`:
+
+- `python -m unittest tests.test_bundled_runtime_inference_adapters -v`
+- `ruff check agent/inference/nemo_speech_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/nemo_speech_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py`
+
+Required repository-root check:
+
+- `git diff --check`
+
+Expected focused registry suite: 38 tests (34 existing + 4 NeMo Speech regression tests). This expected count is not a test result. Do not mark this batch PASS until the developer reports actual local command output. Real Linux x86_64 CPU model-backed ASR smoke, checkpoint compatibility, dependency availability and operational acceptance are separate unverified gates. No GitHub Actions result is used as local validation evidence.
+
+Source commits: adapter `26c94e64c9e7865e9fc20e6d807a76c583bff61a`, registry `afce335f77f7db2e02d26a0309383bf43a21c30f`, tests `27fd654e44f912b3e2a0b111024b747cc7baccbd`, fixture correction `ddb30f455daee9e8756314d0b1fef4034b53d4f2`.
+
+---
+
 ## 2026-11-27 — PaddlePaddle adapter focused local validation PASS
 
 Developer-reported macOS validation from `backend/` against the Ruff fix on `main`:
