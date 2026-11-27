@@ -24,7 +24,7 @@ class TensorFlowLiteManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCas
         (self.venv / "pyvenv.cfg").write_text("home = /usr/bin\n", encoding="utf-8")
         self.model = self.root / "model"
         self.model.mkdir()
-        (self.model / "model.tflite").write_bytes(b"\\x00\\x00\\x00\\x00TFL3")
+        (self.model / "model.tflite").write_bytes(b"\x00\x00\x00\x00TFL3")
         (self.model / "config.json").write_text(
             json.dumps({"max_position_embeddings": 32, "pad_token_id": 0}),
             encoding="utf-8",
@@ -76,7 +76,7 @@ class TensorFlowLiteManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCas
             TensorFlowLiteRuntimeError, "tensorflow_model_artifact_invalid"
         ):
             self.adapter._model_artifacts(self.model)
-        model_file.write_bytes(b"\\x00\\x00\\x00\\x00TFL3")
+        model_file.write_bytes(b"\x00\x00\x00\x00TFL3")
         (self.model / "tokenizer.json").unlink()
         with self.assertRaisesRegex(
             TensorFlowLiteRuntimeError, "tensorflow_model_artifacts_invalid"
