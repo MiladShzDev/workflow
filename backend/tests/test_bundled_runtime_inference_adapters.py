@@ -46,7 +46,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(tensorrt_source["formats"], ["safetensors"])
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_thirteen_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_fourteen_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -325,6 +325,46 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 architecture="arm64",
                 abi="macos-arm64",
                 backend="metal",
+            )
+        )
+
+    def test_deepspeed_driver_is_registered_for_linux_x86_64_cuda(self):
+        from agent.inference.deepspeed_runtime_adapter import (
+            DeepSpeedManagedRuntimeInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = DeepSpeedManagedRuntimeInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "deepspeed",
+                model_format="safetensors",
+                task="text_generation",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "deepspeed",
+                model_format="safetensors",
+                task="text_generation",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cuda",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "deepspeed",
+                model_format="safetensors",
+                task="text_generation",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cpu",
             )
         )
 
