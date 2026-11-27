@@ -141,7 +141,7 @@ class RuntimeTargetDimensionsTests(unittest.TestCase):
                 self.assertEqual(target.backend, backend)
 
     def test_detect_host_supports_linux_cpu_without_guessing_cuda(self):
-        with patch("agent.inference.runtime_packages.host_platform.system", return_value="Linux"), patch(
+        with patch("agent.inference.runtime_packages.host_platform.system", return_value="FreeBSD"), patch(
             "agent.inference.runtime_packages.host_platform.machine", return_value="x86_64"
         ):
             self.assertEqual(
