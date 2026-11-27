@@ -346,7 +346,9 @@ class OpenVinoManagedRuntimeInferenceAdapter:
             ):
                 raise OpenVinoRuntimeError("openvino_response_invalid")
             return {
+                "status": "completed",
                 "text": result["text"],
+                "response": result["text"],
                 "runtime_id": self.runtime_id,
                 "device": device,
             }
