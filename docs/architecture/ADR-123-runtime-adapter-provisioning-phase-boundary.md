@@ -61,6 +61,12 @@ The official PyPI release page exposes macOS 12+ ARM64 wheels for CPython 3.11â€
 Source commits: adapter `d7f39cfdaba9bc7e1591c9aa34fd3faee9b8f2e5`; output-slice correction `ec896b055bbc698e9e6d0fe58feafcff65a27f86`; registry composition `1af5852e0e74c98c522b97bd274310b993c3eacb`; duplicate-declaration correction `588bc950ee59cb0003fd8b30da4627080bcb129d`. Tests: `0984beebea8c4d5165502ddf5ca40a551751f10c` and `b731ec5e9f26e5ac5728053367ae188dca9c99e1`. Local unittest, Ruff, compileall and model-backed inference smoke remain pending.
 
 ## Consequences
+## Phase-I ONNX Runtime GenAI model-root validation hardening (2026-11-27)
+
+The ONNX Runtime GenAI driver now requires the three upstream model artifacts (`genai_config.json`, `model.onnx`, `tokenizer.json`) to be regular files directly under the selected model directory. It no longer accepts matching filenames hidden in nested subdirectories. The JSON configuration and tokenizer files must parse as JSON objects before the model is dispatched to the upstream API. This prevents a directory from passing preflight when the upstream `Model(model_path)` contract cannot resolve its root-level metadata.
+
+Source commits: `2ef0b6dd42d38352f2fdf9d7a3c6e46131b2dcb4`, `1158baf44196ce6c4814af7f824cbe12dac2c342`; regression tests: `5368e55c0190d068fa6493ed6f98b31eb2aefe00`. Local unittest, Ruff, compileall and model-backed smoke remain pending; no PASS is claimed.
+
 
 The implementation can progress independently from provisioning. Existing installer/acquisition code remains available for Phase II but is prohibited from Phase-I adapter registration and dispatch. Adapter support is never inferred from catalog metadata or from the presence of downloaded files.
 
