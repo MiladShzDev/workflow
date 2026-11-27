@@ -212,6 +212,16 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual(raised.exception.code, "ADAPTER_NOT_IMPLEMENTED")
 
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        registry.register(adapter)
+        resolved, reason = registry.resolve_with_reason(
+            "vllm",
+            model_format="safetensors",
+            task="text_generation",
+        )
+        self.assertIsNone(resolved)
+        self.assertEqual(reason, "ADAPTER_NOT_IMPLEMENTED")
+
     def test_empty_catalog_support_declarations_remain_fail_closed(self):
         adapter = next(
             item for item in BUNDLED_RUNTIME_ADAPTERS
