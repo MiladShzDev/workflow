@@ -1,3 +1,14 @@
+# Phase II — Runtime Acquisition & Installation
+
+**Current milestone:** Batch 1 — Runtime Installability Audit.  
+**Status:** Audit source committed; local validation and official release-by-release package verification remain pending.
+
+The Phase II implementation follows [ADR-123](../architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md). Begin with the [30-runtime installability audit](RUNTIME_INSTALLABILITY_AUDIT.md). The audit records official source identity, current Adapter host tuples, distribution family, known execution dependencies and missing installation evidence. Adapter support is not treated as package installability.
+
+The next milestone must select a single Runtime and exact host tuple, then establish immutable official release/package metadata, full dependency closure and a typed candidate before integrating with the existing signed Manifest v2, consent, installer and activation lifecycle. Production acquisition remains fail-closed until release-owned trust configuration and replay checkpoint are provisioned.
+
+---
+
 ## 2026-11-27 — TensorFlow Lite BERT-style embeddings adapter (FOCUSED LOCAL VALIDATION PASS; MODEL SMOKE PENDING)
 
 Added a narrow TensorFlow Lite text-embedding driver for local BERT-style TFLite encoders on macOS arm64 CPU. It requires an existing app-managed Python environment with TensorFlow and Tokenizers, plus local root-level `model.tflite`, `config.json` and `tokenizer.json`. The model must be a TFLite FlatBuffer (`TFL3`) with static rank-2 token inputs named for input IDs, attention mask and optionally token types; input tensors must be int32/int64, and the selected output must be a finite float rank-2 pooled vector or rank-3 token representation. Rank-3 outputs are attention-mask mean pooled. Dynamic sequence shapes, unsupported input names/dtypes, quantized outputs, and unsupported generation-only controls fail closed. The interpreter is invoked with an explicit CPU-only environment, bounded thread count, serialized execution, offline process isolation and deadline/output/model limits. Health probing checks TensorFlow/Tokenizers imports and CPU device availability, not model readiness. The exact target is `darwin/arm64/macos-arm64/cpu`; no GPU, Linux, Windows, SavedModel, generic TFLite, vision/audio or text-generation support is claimed. The unchanged 30-entry registry now has 18 implemented drivers and 12 fail-closed declarations. Developer-reported focused local validation passed: 34/34 adapter/registry tests, targeted Ruff, compileall and root diff-check. Real model-backed embedding, tokenizer/model compatibility, vector quality, dependency provisioning, Desktop integration and operational acceptance remain open.
