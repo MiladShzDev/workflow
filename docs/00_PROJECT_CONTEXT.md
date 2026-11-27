@@ -1,8 +1,8 @@
-## 2026-11-27 — ADR-123 Phase II Batch 2: Signed Catalog & Manifest (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING; RELEASE BLOCKED)
+## 2026-11-27 — ADR-123 Phase II Batch 2: Signed Catalog & Manifest (SOURCE VALIDATION PASS; PRODUCTION RELEASE BLOCKED)
 
 The existing Runtime Manifest v2 is the canonical signed multi-runtime install catalog; discovery metadata remains non-authoritative. The Manifest v2 parser now supports Linux targets and Linux CUDA while keeping Metal Darwin-only and rejecting CUDA on Darwin. Focused regression tests cover Linux CPU/CUDA and backend/OS mismatches. Existing Ed25519 verification, release trust store, replay protection, candidate resolver, artifact digest/size binding and signing tools remain the canonical path; no parallel catalog or installer was introduced.
 
-Production signing/acquisition remains fail-closed: real target-specific archives and their measured metadata, production signing key, approved manifest/artifact endpoint, bundled public trust configuration and production replay checkpoint have not been supplied. ZIP/TAR.GZ remain the only generic installer formats. Local validation is pending; no production artifact, signature, installation or activation is claimed.
+Production signing/acquisition remains fail-closed: real target-specific archives and their measured metadata, production signing key, approved manifest/artifact endpoint, bundled public trust configuration and production replay checkpoint have not been supplied. ZIP/TAR.GZ remain the only generic installer formats. Developer-reported macOS validation passed: 95/95 focused tests, targeted Ruff, compileall, `git diff --check` and `git show --check` on source HEAD `0a962e63815754006030b5f3567fcfd36320fbf5`. This closes focused source validation only; no production artifact, signature, installation or activation is claimed.
 
 ---
 ## 2026-11-27 — ADR-123 Phase II: Runtime Installability Audit (SOURCE DOCUMENTED; LOCAL VALIDATION PENDING)
