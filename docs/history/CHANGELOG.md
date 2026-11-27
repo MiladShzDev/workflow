@@ -1,3 +1,12 @@
+## 2026-11-27 — TensorRT-LLM focused validation PASS
+
+- Developer-reported focused unittest: 39/39 passed (20 TensorRT-LLM adapter tests plus bundled-registry regressions).
+- Targeted Ruff: All checks passed!; targeted compileall: completed without diagnostics.
+- This is focused macOS unit/regression, lint and syntax validation only. Real Linux x86_64 CUDA model-backed generation and operational acceptance remain unverified.
+- The first run's stale deferred-state assertions and unused import were corrected before this successful rerun. No package, model or Runtime was downloaded or installed.
+
+---
+
 ## 2026-11-27 — TensorRT-LLM Phase-I adapter (LOCAL VALIDATION PENDING)
 
 - Added an offline TensorRT-LLM Python LLM API adapter for local safetensors text generation on Linux x86_64 CUDA; current upstream 1.2 uses the PyTorch backend and has removed the legacy TensorRT backend.
