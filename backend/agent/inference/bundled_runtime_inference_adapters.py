@@ -53,7 +53,7 @@ class BundledRuntimeInferenceAdapter:
 
 # Catalog metadata remains available for traceability. The whisper.cpp catalog
 # record is replaced at composition by its source-specific ASR adapter; the
-# other 25 deferred entries remain non-executable. No host target is guessed.
+# other 24 deferred entries remain non-executable. No host target is guessed.
 BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
     BundledRuntimeInferenceAdapter("mlx-lm", "ml-explore/mlx-lm", ("mlx",), ("text_generation",)),
     BundledRuntimeInferenceAdapter("mlc-llm", "mlc-ai/mlc-llm", ("mlc",), ("text_generation",)),
