@@ -60,7 +60,9 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
     BundledRuntimeInferenceAdapter("whisper.cpp", "ggml-org/whisper.cpp", ("whisper",), ("automatic_speech_recognition",)),
     BundledRuntimeInferenceAdapter("vllm", "vllm-project/vllm", (), ("text_generation",)),
     BundledRuntimeInferenceAdapter("openvino", "openvinotoolkit/openvino", ("onnx", "openvino"), ()),
-    BundledRuntimeInferenceAdapter("tensorrt-llm", "NVIDIA/TensorRT-LLM", ("safetensors",), ("text_generation",)),
+    BundledRuntimeInferenceAdapter(
+        "tensorrt-llm", "NVIDIA/TensorRT-LLM", ("safetensors",), ("text_generation",)
+    ),
     BundledRuntimeInferenceAdapter("sglang", "sgl-project/sglang", (), ("text_generation",)),
     BundledRuntimeInferenceAdapter("transformers", "huggingface/transformers", ("safetensors", "pytorch"), ("text_generation", "text_classification", "image_classification", "image_to_text", "automatic_speech_recognition")),
     BundledRuntimeInferenceAdapter("onnxruntime", "microsoft/onnxruntime", ("onnx",), ("text_generation", "image_classification", "object_detection", "embeddings", "automatic_speech_recognition")),
