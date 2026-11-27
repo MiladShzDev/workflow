@@ -250,7 +250,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 7)
+        self.assertEqual(len(deferred), 6)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -844,7 +844,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
     async def test_deferred_driver_fails_with_phase_one_specific_code(self):
         adapter = next(
             item for item in build_bundled_runtime_inference_adapters()
-            if item.runtime_id == "tensorrt"
+            if item.runtime_id == "comfyui"
         )
         with self.assertRaises(RuntimeInferenceAdapterUnavailableError) as raised:
             await adapter.generate(
@@ -858,8 +858,8 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(adapter)
         resolved, reason = registry.resolve_with_reason(
-            "tensorrt",
-            model_format="tensorrt",
+            "comfyui",
+            model_format="safetensors",
             task="text_generation",
         )
         self.assertIsNone(resolved)
