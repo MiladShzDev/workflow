@@ -12,9 +12,9 @@ Required repository-root check:
 
 - `git diff --check`
 
-Expected focused registry suite: 38 tests (34 existing + 4 NeMo Speech regression tests). This expected count is not a test result. Do not mark this batch PASS until the developer reports actual local command output. Real Linux x86_64 CPU model-backed ASR smoke, checkpoint compatibility, dependency availability and operational acceptance are separate unverified gates. No GitHub Actions result is used as local validation evidence.
+Expected focused registry suite: 39 tests (34 existing + 5 NeMo Speech regression tests). This expected count is not a test result. Do not mark this batch PASS until the developer reports actual local command output. Real Linux x86_64 CPU model-backed ASR smoke, checkpoint compatibility, dependency availability and operational acceptance are separate unverified gates. No GitHub Actions result is used as local validation evidence.
 
-Source commits: adapter `26c94e64c9e7865e9fc20e6d807a76c583bff61a`, registry `afce335f77f7db2e02d26a0309383bf43a21c30f`, tests `27fd654e44f912b3e2a0b111024b747cc7baccbd`, fixture correction `ddb30f455daee9e8756314d0b1fef4034b53d4f2`.
+Source commits: adapter `26c94e64c9e7865e9fc20e6d807a76c583bff61a`, registry `afce335f77f7db2e02d26a0309383bf43a21c30f`, tests `27fd654e44f912b3e2a0b111024b747cc7baccbd`, fixture correction `ddb30f455daee9e8756314d0b1fef4034b53d4f2`, catalog metadata `d73b418ecfac1e77498e37e319ca0bf72cc1aaed`, and archive traversal hardening `61096d38637d66d7f9b00c2e0238e8ce8ba069b8`, `de74dff450d68fe7cd0552cbd6f3e18f3d03377e`, `20648774b0077220029129a587eac7f92ec9ca88`.
 
 ---
 
