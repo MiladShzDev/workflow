@@ -10,9 +10,13 @@ Adapter implementation, installability, installation, activation, runtime health
 
 ## Current Phase-I source status (2026-11-27)
 
-The main-branch registry contains 30 identities. Six have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm`, `openvino` and `onnxruntime-genai`. The remaining 24 are fail-closed declarations with no supported format/task or host matrix. Deferred descriptors report `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented` and compatibility `execution_state=adapter_not_implemented`. They fail resolution and direct generation with `ADAPTER_NOT_IMPLEMENTED`; this state does not imply anything about installation.
+The main-branch registry contains 30 identities. Seven have source-specific inference drivers on the Phase-I feature branch: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino` and `onnxruntime-genai`. The remaining 23 are fail-closed declarations with no supported format/task or host matrix. Deferred descriptors report `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented` and compatibility `execution_state=adapter_not_implemented`. They fail resolution and direct generation with `ADAPTER_NOT_IMPLEMENTED`; this state does not imply anything about installation.
 
 ---
+
+## faster-whisper CPU driver contract (Phase-I feature branch, 2026-11-27)
+
+`faster-whisper` is implemented only for `ctranslate2` + `automatic_speech_recognition` on `darwin/arm64/macos-arm64/cpu`. It requires an app-managed Python virtual environment and a local CTranslate2 model directory with root-level `model.bin`, `config.json` and `vocabulary.json`. The fixed Python entrypoint uses `WhisperModel` with `device=cpu` and `local_files_only=True`; only `int8` and `float32` compute types are accepted. Audio/model traversal, output size, segment count, threads, beam size and deadline are bounded. The process runs in an offline environment and is terminated/reaped on timeout or cancellation. Health checks verify the isolated interpreter, platform, imports and CPU compute types; they do not prove model-specific readiness. No Metal, CUDA, Windows, Linux, model download or dependency installation is claimed. Focused tests, Ruff, compileall and real model-backed smoke remain pending. Official basis: SYSTRAN/faster-whisper README and OpenNMT/CTranslate2 installation/hardware support.
 
 ## ONNX Runtime GenAI driver contract (2026-11-27)
 
