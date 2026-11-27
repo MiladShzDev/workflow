@@ -189,6 +189,12 @@ class FasterWhisperManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioT
         outside = self.root / "python3"
         outside.write_bytes(b"python")
         outside.chmod(0o755)
+        # A decoy config at the old parent.parent lookup must not make this
+        # non-venv interpreter appear to belong to an isolated environment.
+        (self.root.parent / "pyvenv.cfg").write_text(
+            "home = /managed/python\n",
+            encoding="utf-8",
+        )
         with self.assertRaisesRegex(
             FasterWhisperRuntimeError,
             "faster_whisper_isolated_interpreter_required",
