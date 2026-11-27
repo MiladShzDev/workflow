@@ -178,7 +178,9 @@ class TensorRtLlmManagedRuntimeInferenceAdapter:
                         or Path(filename).name != filename
                         or not filename.endswith(".safetensors")
                     ):
-                        raise TensorRtLlmRuntimeError("tensorrt_llm_model_index_invalid")
+                        raise TensorRtLlmRuntimeError(
+                            "tensorrt_llm_model_index_invalid"
+                        )
                     weight_files.add(filename)
                 if any(not (model / name).is_file() for name in weight_files):
                     raise TensorRtLlmRuntimeError("tensorrt_llm_model_weights_missing")
