@@ -7,6 +7,7 @@
 - `6a5fed0329bf3c0963075f173f52f357608c79ec` — focused driver tests.
 - `d6b129083faed7cae299b44996554f3bdf5ffc35` — registry composition.
 - `90ec8301150c95162cdb66bd240ea4612465dbec` — registry capability regressions.
+- `1c5b3f22f26cda5d202c66337296fe33b5ed6bdc` — serialize MLX generation and enforce managed model file-count/size bounds.
 
 **Developer-local validation (run from `backend/`):**
 ```bash
