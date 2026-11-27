@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent.inference.runtime_inference_adapters import ManagedRuntimeInferenceAdapterRegistry
+from agent.inference.runtime_inference_adapters import (
+    ManagedRuntimeInferenceAdapterRegistry,
+)
 from agent.inference.tensorrt_runtime_adapter import (
     TensorRTManagedInferenceAdapter,
     TensorRTRuntimeError,
