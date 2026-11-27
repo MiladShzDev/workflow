@@ -2485,3 +2485,7 @@ Draft PR: [#342](https://github.com/MiladShzDev/workflow/pull/342), branch `feat
 ### Latest local validation — MediaPipe adapter
 
 MediaPipe TextEmbedder focused validation is PASS on the developer's macOS checkout: 35/35 focused adapter/registry tests, targeted Ruff, compileall and root diff-check passed. This is source-level focused validation only. Real TFLite model-backed embedding, model/tokenizer compatibility, embedding quality, provisioning, Desktop integration and operational acceptance remain open. See `docs/history/VALIDATION_LOG.md` for exact evidence and scope.
+
+### Current source batch — TensorFlow Lite embeddings (local validation pending)
+
+A TensorFlow Lite BERT-style text-embedding adapter is committed for `darwin/arm64/macos-arm64/cpu`, with local TFLite/config/tokenizer preflight, static token-input and float-output validation, offline CPU interpreter execution, bounded process lifecycle and registry/catalog synchronization. It is a narrow `tflite` + `embeddings` contract, not generic TensorFlow/TFLite support. Focused local unittest, Ruff, compileall and diff-check are pending. Real model-backed embedding, model/tokenizer compatibility, quality, provisioning, Desktop integration and operational acceptance remain open. See `docs/history/VALIDATION_LOG.md` and the inference adapter roadmaps.
