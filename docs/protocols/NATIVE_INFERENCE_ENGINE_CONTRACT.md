@@ -1,4 +1,6 @@
-# Two-Phase Runtime Adapter and Provisioning Boundary (2026-11-27)
+# Native Inference Engine Contract
+
+## Phase boundary — Adapter Implementation vs Runtime Acquisition (ADR-123, 2026-11-27)
 
 **Decision:** Separate native inference adapter implementation from Runtime artifact acquisition and installation. This decision governs the 30-entry Local AI Setup catalog and takes precedence over any roadmap wording that combines driver work with installation work. It does not remove or disable existing acquisition code.
 
