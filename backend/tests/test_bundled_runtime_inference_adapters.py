@@ -40,7 +40,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(mapped_ids, adapter_ids | {"ollama"})
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_twelve_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_thirteen_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -126,7 +126,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 18)
+        self.assertEqual(len(deferred), 17)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -165,9 +165,16 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             RuntimeInferenceAdapterUnavailableError.code,
             "ADAPTER_NOT_IMPLEMENTED",
         )
+        self.assertEqual(by_id["tensorrt-llm"].adapter_state, "implemented")
+        self.assertEqual(by_id["tensorrt-llm"].execution_state, "ready")
         self.assertEqual(
-            by_id["tensorrt-llm"].deferred_reason,
-            "source_specific_inference_driver_not_implemented",
+            by_id["tensorrt-llm"].supported_formats, ("safetensors",)
+        )
+        self.assertEqual(
+            by_id["tensorrt-llm"].supported_tasks, ("text_generation",)
+        )
+        self.assertEqual(
+            by_id["tensorrt-llm"].supported_host_targets[0].backend, "cuda"
         )
 
     def test_whisper_driver_is_registered_for_authenticated_asr_dispatch(self):
