@@ -1,3 +1,9 @@
+## 2026-11-27 — MediaPipe TextEmbedder adapter source update
+
+- Added and registered a narrow MediaPipe Tasks TextEmbedder driver for local TFLite embeddings on macOS arm64 CPU.
+- Updated Backend and Desktop catalog task metadata to declare MediaPipe embeddings; the catalog remains 30 identities, now with 17 implemented drivers and 13 fail-closed declarations.
+- Local validation is pending. Real model-backed embedding smoke, package/model provisioning and operational acceptance are not claimed.
+
 ## 2026-11-27 — ONNX Runtime adapter validation
 
 - Recorded developer-local macOS PASS for 38 ONNX Runtime adapter/registry tests, targeted Ruff, compileall and root `git diff --check` against source revision `77f5471feab6457177ce7e5df3623bf0bae96db3`.
