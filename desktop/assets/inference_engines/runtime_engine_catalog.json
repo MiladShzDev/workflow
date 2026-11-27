@@ -114,21 +114,21 @@
       "install_supported": false
     },
     {
-    "repository": "NVIDIA/TensorRT-LLM",
-    "name": "TensorRT-LLM",
-    "vendor": "NVIDIA",
-    "description": "LLM inference runtime optimized for NVIDIA GPUs",
-    "formats": [
-      "safetensors"
-    ],
-    "tasks": [
-      "text_generation"
-    ],
-    "managed_runtime_ids": [
-      "tensorrt-llm"
-    ],
-    "install_supported": false
-  },
+      "repository": "NVIDIA/TensorRT-LLM",
+      "name": "TensorRT-LLM",
+      "vendor": "NVIDIA",
+      "description": "LLM inference runtime optimized for NVIDIA GPUs",
+      "formats": [
+        "safetensors"
+      ],
+      "tasks": [
+        "text_generation"
+      ],
+      "managed_runtime_ids": [
+        "tensorrt-llm"
+      ],
+      "install_supported": false
+    },
     {
       "repository": "sgl-project/sglang",
       "name": "SGLang",
@@ -322,7 +322,8 @@
       "vendor": "DeepSpeed",
       "description": "Distributed deep-learning optimization library for training and inference",
       "formats": [
-        "pytorch"
+        "pytorch",
+        "safetensors"
       ],
       "tasks": [
         "text_generation",
