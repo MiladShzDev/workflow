@@ -40,7 +40,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(mapped_ids, adapter_ids | {"ollama"})
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_ten_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_eleven_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -108,18 +108,25 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             by_id["transformers"].supported_host_targets[0].architecture,
             "x86_64",
         )
+        self.assertEqual(by_id["vllm"].adapter_state, "implemented")
+        self.assertEqual(by_id["vllm"].execution_state, "ready")
+        self.assertEqual(by_id["vllm"].supported_formats, ("safetensors",))
+        self.assertEqual(by_id["vllm"].supported_tasks, ("text_generation",))
+        self.assertEqual(
+            by_id["vllm"].supported_host_targets[0].backend, "cuda"
+        )
         self.assertEqual(
             sum(
                 descriptor.adapter_state == "deferred"
                 for descriptor in descriptors
             ),
-            20,
+            19,
         )
         deferred = [
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 20)
+        self.assertEqual(len(deferred), 19)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -159,7 +166,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             "ADAPTER_NOT_IMPLEMENTED",
         )
         self.assertEqual(
-            by_id["vllm"].deferred_reason,
+            by_id["tensorrt-llm"].deferred_reason,
             "source_specific_inference_driver_not_implemented",
         )
 
@@ -199,6 +206,46 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 prompt="hello",
                 options={},
             )
+
+    def test_vllm_driver_is_registered_for_linux_x86_64_cuda(self):
+        from agent.inference.vllm_runtime_adapter import (
+            VllmManagedRuntimeInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = VllmManagedRuntimeInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "vllm",
+                model_format="safetensors",
+                task="text_generation",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "vllm",
+                model_format="safetensors",
+                task="text_generation",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cuda",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "vllm",
+                model_format="safetensors",
+                task="text_generation",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cpu",
+            )
+        )
 
     def test_transformers_driver_is_registered_for_linux_x86_64_cpu(self):
         from agent.inference.transformers_runtime_adapter import (
@@ -429,7 +476,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
     async def test_deferred_driver_fails_with_phase_one_specific_code(self):
         adapter = next(
             item for item in build_bundled_runtime_inference_adapters()
-            if item.runtime_id == "vllm"
+            if item.runtime_id == "tensorrt-llm"
         )
         with self.assertRaises(RuntimeInferenceAdapterUnavailableError) as raised:
             await adapter.generate(
@@ -443,7 +490,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(adapter)
         resolved, reason = registry.resolve_with_reason(
-            "vllm",
+            "tensorrt-llm",
             model_format="safetensors",
             task="text_generation",
         )
@@ -507,12 +554,12 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
     def test_registry_accepts_well_formed_deferred_declaration(self):
         adapter = next(
             item for item in build_bundled_runtime_inference_adapters()
-            if item.runtime_id == "vllm"
+            if item.runtime_id == "tensorrt-llm"
         )
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(adapter)
         descriptor = next(
-            item for item in registry.descriptors if item.runtime_id == "vllm"
+            item for item in registry.descriptors if item.runtime_id == "tensorrt-llm"
         )
         self.assertEqual(descriptor.adapter_state, "deferred")
         self.assertEqual(
