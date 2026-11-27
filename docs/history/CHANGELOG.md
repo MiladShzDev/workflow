@@ -1,3 +1,12 @@
+## 2026-11-27 — ADR-123 Phase II Batch 4A: OpenVINO wheelhouse contract
+
+- Added a pure immutable wheelhouse contract validator for the OpenVINO 2026.4.1 / GenAI 2026.4.1.0 / Tokenizers 2026.4.1.0 root set.
+- Validates CPython 3.11–3.14 macOS arm64 wheel compatibility, Python requirements, active PEP 508 dependency graph completeness, exact dependency versions, wheel URL/filename identity, metadata digest shape, bounded package count/aggregate bytes and deterministic fingerprint.
+- Added focused regression tests for missing/mismatched dependencies, unreferenced packages, wrong Python ABI, untrusted artifact origins and fingerprint stability.
+- Added a pinned `packaging` dependency for standards-based requirement, version and wheel-tag parsing.
+- This is not a recursive PyPI resolver, wheel downloader, byte-integrity verifier, signed candidate, venv provisioner or installer. Output remains non-installable. Local validation is pending developer execution.
+
+---
 ## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (FOCUSED LOCAL VALIDATION PASS; PRODUCTION RELEASE BLOCKED)
 
 - Connected each Bundled inference engine card to the existing model-scoped compatibility and signed-candidate review flow.
