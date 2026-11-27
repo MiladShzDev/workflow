@@ -296,16 +296,21 @@ class TensorRTManagedInferenceAdapter:
         top_k: int = 5,
         timeout_seconds: float = 300.0,
     ) -> dict[str, Any]:
-        if not self._host_supported():
-            raise TensorRTRuntimeError("tensorrt_host_unsupported")
-        interpreter = self._interpreter(executable)
-        model, _ = self._model_directory(model_path)
         if not isinstance(image_bytes, bytes) or not 1 <= len(image_bytes) <= self._MAX_IMAGE_BYTES:
             raise TensorRTRuntimeError("tensorrt_image_invalid")
         if isinstance(top_k, bool) or not isinstance(top_k, int) or not 1 <= top_k <= 100:
             raise TensorRTRuntimeError("tensorrt_top_k_invalid")
-        if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float)) or not 1 <= timeout_seconds <= 600 or not math.isfinite(float(timeout_seconds)):
+        if (
+            isinstance(timeout_seconds, bool)
+            or not isinstance(timeout_seconds, (int, float))
+            or not 1 <= timeout_seconds <= 600
+            or not math.isfinite(float(timeout_seconds))
+        ):
             raise TensorRTRuntimeError("tensorrt_deadline_invalid")
+        if not self._host_supported():
+            raise TensorRTRuntimeError("tensorrt_host_unsupported")
+        interpreter = self._interpreter(executable)
+        model, _ = self._model_directory(model_path)
 
         async with self._semaphore:
             with tempfile.TemporaryDirectory(prefix="myagent-tensorrt-") as temporary:
@@ -345,7 +350,14 @@ class TensorRTManagedInferenceAdapter:
                     raise TensorRTRuntimeError("tensorrt_response_invalid") from exc
                 predictions = result.get("predictions") if isinstance(result, dict) else None
                 class_count = result.get("class_count") if isinstance(result, dict) else None
-                if not isinstance(predictions, list) or not predictions or len(predictions) > top_k or isinstance(class_count, bool) or not isinstance(class_count, int) or not 1 <= class_count <= self._MAX_CLASSES:
+                if (
+                    not isinstance(predictions, list)
+                    or not predictions
+                    or len(predictions) > top_k
+                    or isinstance(class_count, bool)
+                    or not isinstance(class_count, int)
+                    or not 1 <= class_count <= self._MAX_CLASSES
+                ):
                     raise TensorRTRuntimeError("tensorrt_response_invalid")
                 seen: set[int] = set()
                 previous = 1.0
@@ -360,7 +372,10 @@ class TensorRTManagedInferenceAdapter:
                         or not isinstance(item.get("score"), (int, float))
                         or not 0 <= item["score"] <= 1
                         or not math.isfinite(float(item["score"]))
-                        or (item.get("label") is not None and not isinstance(item.get("label"), str))
+                        or (
+                            item.get("label") is not None
+                            and not isinstance(item.get("label"), str)
+                        )
                         or float(item["score"]) > previous
                     ):
                         raise TensorRTRuntimeError("tensorrt_response_invalid")
