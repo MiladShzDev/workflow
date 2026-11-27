@@ -23,7 +23,7 @@ The declared format is deliberately `onnx-genai`, not generic `onnx`. No generic
 ## Registry adapter admission validation (2026-11-27)
 ## ONNX Runtime GenAI model artifact preflight hardening (2026-11-27)
 
-The `onnxruntime-genai` adapter accepts the required `genai_config.json`, `model.onnx` and `tokenizer.json` only when they are regular files at the root of the selected model directory. Nested files with matching names do not satisfy the contract. The configuration and tokenizer JSON documents must each parse to an object. Symlinks remain rejected and the existing model file-count and aggregate-size bounds remain in force. This is a local preflight contract only; it does not establish model integrity, provenance, installability or successful model loading.
+The `onnxruntime-genai` adapter accepts the required `genai_config.json`, `model.onnx` and `tokenizer.json` only when they are regular files at the root of the selected model directory. Nested files with matching names do not satisfy the contract. The configuration and tokenizer JSON documents must each parse to an object, with read limits of 4 MiB and 64 MiB respectively. Symlinks remain rejected and the existing model file-count and aggregate-size bounds remain in force. This is a local preflight contract only; it does not establish model integrity, provenance, installability or successful model loading.
 
 
 `ManagedRuntimeInferenceAdapterRegistry.register()` rejects malformed implementation metadata before registration:
