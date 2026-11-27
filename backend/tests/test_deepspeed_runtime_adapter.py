@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import json
 import os
 import tempfile
@@ -41,11 +42,19 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
     def tearDown(self):
         self.temp.cleanup()
 
+    @contextlib.contextmanager
     def _linux_cuda_host(self):
-        return (
-            patch("agent.inference.deepspeed_runtime_adapter.platform.system", return_value="Linux"),
-            patch("agent.inference.deepspeed_runtime_adapter.platform.machine", return_value="x86_64"),
-        )
+        with (
+            patch(
+                "agent.inference.deepspeed_runtime_adapter.platform.system",
+                return_value="Linux",
+            ),
+            patch(
+                "agent.inference.deepspeed_runtime_adapter.platform.machine",
+                return_value="x86_64",
+            ),
+        ):
+            yield
 
     def test_declares_only_safetensors_text_generation_on_linux_x86_64_cuda(self):
         self.assertTrue(self.adapter.supports(model_format="safetensors", task="text_generation"))
@@ -117,7 +126,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
 
     async def test_rejects_invalid_options_before_process_creation(self):
         with (
-            *self._linux_cuda_host(),
+            self._linux_cuda_host(),
             patch(
                 "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec"
             ) as create,
@@ -157,7 +166,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
             pid=123,
         )
         with (
-            *self._linux_cuda_host(),
+            self._linux_cuda_host(),
             patch(
                 "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
@@ -228,7 +237,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
             pid=123,
         )
         with (
-            *self._linux_cuda_host(),
+            self._linux_cuda_host(),
             patch(
                 "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
@@ -244,7 +253,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
 
     async def test_maps_subprocess_deadline_failure(self):
         with (
-            *self._linux_cuda_host(),
+            self._linux_cuda_host(),
             patch.object(
                 self.adapter, "_run",
                 new=AsyncMock(side_effect=TransformersRuntimeError("transformers_deadline_exceeded")),
@@ -278,7 +287,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
             pid=123,
         )
         with (
-            *self._linux_cuda_host(),
+            self._linux_cuda_host(),
             patch(
                 "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
@@ -309,7 +318,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
             pid=123,
         )
         with (
-            *self._linux_cuda_host(),
+            self._linux_cuda_host(),
             patch(
                 "agent.inference.deepspeed_runtime_adapter.asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=process),
