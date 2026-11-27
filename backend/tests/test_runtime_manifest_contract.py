@@ -140,6 +140,31 @@ class RuntimeManifestContractTests(unittest.TestCase):
                 resources={**self.package()["resources"], "unpacked_bytes": 999}
             )))
 
+    def test_accepts_linux_cpu_and_cuda_targets(self):
+        for backend in ("cpu", "cuda"):
+            with self.subTest(backend=backend):
+                package = self.package(
+                    runtime_id="vllm" if backend == "cuda" else "onnxruntime",
+                    os="linux",
+                    architecture="x86_64",
+                    backend=backend,
+                    abi="linux-x86_64",
+                )
+                parsed = self.parse(self.manifest(package))
+                self.assertEqual(parsed.packages[0].target, (
+                    "linux", "x86_64", backend, "linux-x86_64"
+                ))
+
+    def test_rejects_cuda_on_macos_and_metal_outside_macos(self):
+        invalid_targets = (
+            {"os": "darwin", "architecture": "arm64", "backend": "cuda", "abi": "macos-arm64"},
+            {"os": "linux", "architecture": "x86_64", "backend": "metal", "abi": "linux-x86_64"},
+            {"os": "windows", "architecture": "x86_64", "backend": "metal", "abi": "windows-x64"},
+        )
+        for target in invalid_targets:
+            with self.subTest(target=target), self.assertRaises(RuntimeManifestContractError):
+                self.parse(self.manifest(self.package(**target)))
+
     def test_rejects_untrusted_url_and_non_https(self):
         for url, hosts in (
             ("http://downloads.example.test/runtime.zip", {"downloads.example.test"}),
