@@ -14,7 +14,7 @@ From `backend/`:
 From repository root:
 - `git diff --check`
 
-Expected focused TensorRT adapter tests: 7; bundled registry suite includes one additional TensorRT composition/host test. These are expected counts, not test results. No local validation PASS is claimed.
+Expected focused TensorRT adapter tests: 8; bundled registry suite includes one additional TensorRT composition/host test. These are expected counts, not test results. No local validation PASS is claimed.
 
 Source commits: adapter `13381cdb5c4e508018cf154720948d1c1f2d80c2`; registry `eb05b9e4c8e5b514cf4d8b057c1e06fd2f8cb3a5`; TensorRT tests `951edc7444bbbd29714270bbd19e998b65b1bbef`; registry tests `07f046b62a5786cea37cf78eb949a736e5be5373`; request validation follow-up `90f4d22a2add93a83c9f774cc503370207cf5ce2`.
 
