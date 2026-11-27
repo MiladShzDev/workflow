@@ -88,9 +88,11 @@ class _BundledInferenceEnginesSectionState
     final managedIds = (engine['managed_runtime_ids'] as List)
         .whereType<String>()
         .toSet();
-    final installableRuntimeId = managedIds
+    final installableRuntimeIds = managedIds
         .where(widget.installableRuntimeIds.contains)
-        .firstOrNull;
+        .toList(growable: false);
+    final installableRuntimeId =
+        installableRuntimeIds.isEmpty ? null : installableRuntimeIds.first;
     final canInstall = !installed &&
         installableRuntimeId != null &&
         widget.onInstallRuntime != null;
@@ -197,7 +199,7 @@ class _BundledInferenceEnginesSectionState
                     child: FilledButton(
                       key: ValueKey('runtime-engine-install-$repository'),
                       onPressed: canInstall
-                          ? () => widget.onInstallRuntime!(installableRuntimeId)
+                          ? () => widget.onInstallRuntime!(installableRuntimeId!)
                           : null,
                       child: const Text('Install'),
                     ),
