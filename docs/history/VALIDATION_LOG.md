@@ -4985,3 +4985,7 @@ Run locally from `backend/`:
 - `ruff check agent/inference/diffusers_video_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py`
 - `python -m compileall -q agent/inference/diffusers_video_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py`
 - `git diff --check` from the repository root.
+
+## 2026-11-27 — User-reported validation and Ruff follow-up
+
+User ran the focused bundled-adapter unittest suite on macOS: **27 tests passed**. The reported `compileall` command completed without diagnostics. Ruff initially reported three findings: one import-order violation in `bundled_runtime_inference_adapters.py` and two UP041 findings for `asyncio.TimeoutError` in the Diffusers video adapter. These three findings were corrected directly on `main` in commits `a2fad8c3be5a4ebb3f1cb638c88ac804a29f568a` and `397cf80dd9d834551eeea257f54fee88042abd1b`. Ruff and the focused test suite have **not yet been rerun after those corrections**; post-fix validation remains pending.
