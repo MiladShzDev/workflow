@@ -1,3 +1,10 @@
+## 2026-11-27 — Phase-I faster-whisper CPU adapter (feature branch)
+
+- Added and registered a bounded, isolated faster-whisper ASR driver for CTranslate2 models on macOS arm64 CPU.
+- Added health/import probing, offline child-process execution, cancellation/deadline cleanup and local model/audio preflight.
+- Added focused adapter tests and registry host/count regressions.
+- No Runtime, package, dependency, model download or installation was added. Local validation and real model-backed inference smoke remain pending.
+
 ## 2026-11-27 — ONNX Runtime GenAI model-root preflight hardening
 
 - Require `genai_config.json`, `model.onnx` and `tokenizer.json` as root-level model files; nested files no longer satisfy the adapter's model contract.
