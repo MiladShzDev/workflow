@@ -208,12 +208,12 @@ export_to_video(frames, str(output_path), fps=request["fps"])
                     str(output),
                     json.dumps(request, separators=(",", ":")),
                     stdout=asyncio.subprocess.DEVNULL,
-                    stderr=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.DEVNULL,
                     env=env,
                     start_new_session=True,
                 )
                 try:
-                    _, stderr = await asyncio.wait_for(
+                    await asyncio.wait_for(
                         process.communicate(), timeout=timeout_seconds
                     )
                 except (asyncio.TimeoutError, asyncio.CancelledError):
@@ -231,13 +231,9 @@ export_to_video(frames, str(output_path), fps=request["fps"])
                         await process.wait()
                     raise
                 if process.returncode != 0:
-                    detail = stderr[-4096:].decode("utf-8", errors="replace").lower()
-                    code = (
-                        RuntimeInferenceFailureCode.RESOURCE_EXHAUSTED
-                        if any(token in detail for token in ("out of memory", "cuda oom"))
-                        else RuntimeInferenceFailureCode.EXECUTION_FAILED
+                    raise DiffusersVideoRuntimeError(
+                        RuntimeInferenceFailureCode.EXECUTION_FAILED
                     )
-                    raise DiffusersVideoRuntimeError(code)
                 try:
                     info = output.lstat()
                     if (
