@@ -7,9 +7,13 @@ Phase I is strictly the inference-adapter layer: shared registry/lifecycle, sour
 
 Phase II owns official-source resolution, candidate review/consent, artifact verification, dependency closure, managed provisioning/installation, Registry publication, activation, health/capability probes and rollback/recovery. Existing acquisition code is preserved as Phase-II infrastructure and must not be called from Phase-I adapter registration or dispatch.
 
-**Main-branch status (2026-11-27):** 30 identities are registered. Seven have source-specific inference drivers (`llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai`); 23 remain fail-closed declarations. Their descriptor state is `adapter_state=deferred`, reason `source_specific_inference_driver_not_implemented`, compatibility state `adapter_not_implemented`, and failure code `ADAPTER_NOT_IMPLEMENTED`. No unsupported task, format or host target is inferred. This does not claim Phase I complete.
+**Main-branch status (2026-11-27):** 30 identities are registered. Eight have source-specific inference drivers (`llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai`, `piper`); 22 remain fail-closed declarations. Their descriptor state is `adapter_state=deferred`, reason `source_specific_inference_driver_not_implemented`, compatibility state `adapter_not_implemented`, and failure code `ADAPTER_NOT_IMPLEMENTED`. No unsupported task, format or host target is inferred. This does not claim Phase I complete.
 
 The Faster-Whisper non-venv interpreter rejection and Ruff findings have received source corrections on `main`; developer-local post-fix unittest/Ruff reruns are pending. The 30-entry Desktop catalog, cards and UI are outside this scope and remain unchanged.
+
+## 2026-11-27 — Piper TTS source-specific driver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added and registered `PiperManagedRuntimeInferenceAdapter` for the exact `onnx` + `text_to_speech` contract on Linux x86_64 CPU, based on the upstream desktop Linux amd64 CLI distribution and documented stdin / `--model` / `--output_file` interface. The adapter requires an existing executable, a local ONNX voice and adjacent `.onnx.json` config; validates bounded text, speaker ID, WAV output and deadline; serializes synthesis; and terminates its owned process group on timeout/cancellation. It does not download voices, install packages or provision a Runtime. No macOS, Windows, ARM desktop or accelerator support is claimed. Focused adapter/registry regressions are authored; developer-local unittest, Ruff and compileall validation are pending. Upstream CLI reference: https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/CLI.md.
 
 ---
 
