@@ -1,8 +1,23 @@
+## 2026-11-27 — Fixed BentoML and Ray local embeddings drivers (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Added two app-owned execution paths, each limited to `pytorch` + `embeddings` on `linux/x86_64/generic/cpu`. Both require an existing app-managed Python environment and a trusted local TorchScript encoder directory containing `model.pt`, `config.json` and `tokenizer.json`. The serialized TorchScript archive is executable content and must already have passed the trusted model-artifact approval path; neither adapter independently establishes provenance.
+
+- **BentoML:** writes a fixed MYAGENT-owned Service module into a private temporary directory, loads only the approved local TorchScript model, starts the BentoML CLI on `127.0.0.1`, serves one bounded embedding API and terminates the owned process group. No user Service module, Bento, remote model reference, package installation or model acquisition is accepted.
+- **Ray:** starts a new local Ray cluster bound to loopback, with one CPU, a 100 MiB object store and no dashboard; creates only the fixed MYAGENT-owned Actor with retries/restarts disabled, then shuts down Ray and removes its temporary state. No user Actor/Worker, remote cluster, runtime environment, package installation or model acquisition is accepted.
+
+Both adapters serialize requests, bound model/input/output/deadline resources, disable CUDA, reject generic `generate()`, and expose only the task-specific `embed_text()` entrypoint. Runtime health probes verify imports/entrypoint availability, not model readiness. Focused unit/registry tests, Ruff, compileall and root diff-check are pending; real Linux model-backed smoke and API/Desktop task dispatch are also pending.
+
+SpeechBrain and ESPnet remain fail-closed: the currently selected upstream model-loading paths depend on HyperPyYAML/configuration-driven dynamic imports or model-class construction. No safe fixed model/configuration contract was established for them, so they remain deferred with empty supported formats/tasks/host targets.
+
+Official API basis: [BentoML Service definitions](https://docs.bentoml.com/en/latest/build-with-bentoml/services.html), [BentoML local serving](https://docs.bentoml.com/en/latest/build-with-bentoml/services.html), [Ray Core actors](https://docs.ray.io/en/latest/ray-core/actors.html), [Ray initialization](https://docs.ray.io/en/latest/ray-core/api/doc/ray.init.html).
+
+---
+
 ## 2026-11-27 — Triton built-in ONNX backend admission (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 Triton is admitted only for local ONNX BERT-style embeddings on Linux x86_64 CPU. The MYAGENT adapter creates a temporary one-model repository containing only the approved `model.onnx`, starts the existing managed `tritonserver` binary with `--model-control-mode=none`, binds HTTP to `127.0.0.1`, and loads only the ONNX graph through Triton's built-in ONNX Runtime backend. It does not accept caller-controlled repositories or `config.pbtxt`, Python/custom backends, external endpoints, GPU or arbitrary Triton models. The exact input/output tensor contract is validated before inference; the task-specific entrypoint accepts bounded token IDs and attention masks and returns masked-mean embeddings. Generic `generate()` remains unsupported. Artifact provenance remains the responsibility of the existing trusted-artifact gate. Local source validation and real Linux model-backed smoke are pending.
 
-The other four deferred identities remain fail-closed: SpeechBrain and ESPnet require a safe fixed model/configuration contract that avoids dynamic import/class execution; BentoML and Ray require fixed MYAGENT-owned service/worker entrypoints rather than user-supplied service or actor code. They are not represented as implemented.
+SpeechBrain and ESPnet remain fail-closed because their supported model-loading paths require configuration-driven dynamic imports or model-class construction; no fixed app-owned model contract has been established. BentoML and Ray are now admitted only through the fixed MYAGENT-owned TorchScript embeddings paths documented above.
 
 Official Triton references: https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_repository.html, https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_configuration.html, https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/backend/docs/python_based_backends.html, https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/customization_guide/deploy.html.
 
@@ -62,11 +77,11 @@ Separate delivery into two independently testable phases.
 
 ## Current implementation evidence
 
-On `main`, the shared registry/lifecycle contract exists and twenty-six identities have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime`, `onnxruntime-genai`, `piper`, `mlc-llm`, `transformers`, `vllm`, `sglang`, `tensorrt-llm`, `deepspeed`, `executorch`, `mediapipe`, `tensorflow`, `pytorch`, `diffusers`, `paddlenlp`, `paddlepaddle`, `nemo-speech`, `tensorrt`, `comfyui` and `triton-inference-server`. The remaining four identities are explicit fail-closed declarations: SpeechBrain, ESPnet, BentoML and Ray. Diffusers support is limited to local CogVideoX text-to-video on Linux x86_64 CUDA; it returns MP4 bytes but is not yet integrated with Chat video asset persistence. This ADR does not claim that all 30 drivers, all host targets, any new installation path or operational smoke have been completed.
+On `main`, the shared registry/lifecycle contract exists and twenty-six identities have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime`, `onnxruntime-genai`, `piper`, `mlc-llm`, `transformers`, `vllm`, `sglang`, `tensorrt-llm`, `deepspeed`, `executorch`, `mediapipe`, `tensorflow`, `pytorch`, `diffusers`, `paddlenlp`, `paddlepaddle`, `nemo-speech`, `tensorrt`, `comfyui` and `triton-inference-server`. The remaining two identities are explicit fail-closed declarations: SpeechBrain and ESPnet. Diffusers support is limited to local CogVideoX text-to-video on Linux x86_64 CUDA; it returns MP4 bytes but is not yet integrated with Chat video asset persistence. This ADR does not claim that all 30 drivers, all host targets, any new installation path or operational smoke have been completed.
 
 The Phase-I descriptor now reports `adapter_state=implemented|deferred` and a stable `deferred_reason`. Its compatibility `execution_state` reports `ready|adapter_not_implemented`; it does not encode installation state. Deferred resolution and direct invocation fail with `ADAPTER_NOT_IMPLEMENTED`.
 
-The four deferred declarations carry runtime-specific fail-closed reasons: SpeechBrain (HyperPyYAML dynamic imports), ESPnet (model-config/Python-class execution), BentoML (user-service import/server execution) and Ray (remote worker/actor code execution). These are admission gates, not implemented drivers; supported formats/tasks/host targets remain empty and resolution/direct generation continue to fail closed.
+The two deferred declarations carry runtime-specific fail-closed reasons: SpeechBrain (HyperPyYAML dynamic imports) and ESPnet (model-config/Python-class execution). These are admission gates, not implemented drivers; supported formats/tasks/host targets remain empty and resolution/direct generation continue to fail closed.
 
 ## Phase-I Batch — ExecuTorch local PTE text-generation driver (2026-11-27)
 
