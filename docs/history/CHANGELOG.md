@@ -2659,4 +2659,3 @@ Added a narrow macOS arm64 CPU TensorFlow Lite adapter for local BERT-style text
 ## 2026-11-27 — PyTorch TorchScript embeddings adapter
 
 Added a source-specific PyTorch adapter for offline BERT-style embeddings from a local TorchScript bundle on macOS arm64 CPU. Backend and Desktop catalogs now declare the embeddings task; registry inventory is 19 implemented drivers and 11 deferred declarations. Local validation and real model-backed smoke remain pending.
-
