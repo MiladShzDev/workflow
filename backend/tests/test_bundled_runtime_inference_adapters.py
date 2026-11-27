@@ -60,7 +60,9 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         descriptors = registry.descriptors
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
-        self.assertEqual(\n            sum(item.adapter_state == "implemented" for item in descriptors), 15\n        )
+        self.assertEqual(
+            sum(item.adapter_state == "implemented" for item in descriptors), 15
+        )
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
         self.assertEqual(by_id["ollama"].execution_state, "ready")
