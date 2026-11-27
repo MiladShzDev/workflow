@@ -104,6 +104,7 @@ class TritonManagedInferenceAdapter:
             not isinstance(model_path, Path)
             or not model_path.is_absolute()
             or model_path.is_symlink()
+            or any(parent.is_symlink() for parent in model_path.parents)
         ):
             raise TritonRuntimeError("triton_model_path_invalid")
         try:
