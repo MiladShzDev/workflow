@@ -218,7 +218,8 @@ class TensorFlowLiteManagedInferenceAdapter:
                     "hidden_size" in config_data
                     and (
                         type(config_data["hidden_size"]) is not int
-                        or not 1 <= config_data["hidden_size"] <= cls._MAX_EMBEDDING_DIMENSION
+                        or not 1 <= config_data["hidden_size"]
+                        <= cls._MAX_EMBEDDING_DIMENSION
                     )
                 )
             ):
