@@ -45,6 +45,7 @@ class OpenVinoManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCa
         target = self.adapter.supported_host_targets[0]
         self.assertEqual(target.os_name, "darwin")
         self.assertEqual(target.architecture, "arm64")
+        self.assertEqual(target.abi, "macos-arm64")
         self.assertEqual(target.backend, "cpu")
         self.assertEqual(self.adapter.supported_devices, ("CPU",))
 
@@ -128,7 +129,7 @@ class OpenVinoManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCa
 
     async def test_device_inventory_uses_openvino_core_plugin_enumeration(self):
         output = json.dumps({
-            "devices": ["CPU"],
+            "devices": ["CPU", "GPU.0"],
             "openvino_version": "2026.4.1",
         }).encode()
         process = SimpleNamespace(
@@ -155,7 +156,7 @@ class OpenVinoManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCa
             inventory = await self.adapter.device_inventory(
                 executable=self.executable
             )
-        self.assertEqual(inventory["devices"], ["CPU"])
+        self.assertEqual(inventory["devices"], ["CPU", "GPU.0"])
         self.assertEqual(inventory["supported_devices"], ["CPU"])
         self.assertEqual(inventory["openvino_version"], "2026.4.1")
         self.assertIn(self.adapter._DEVICE_SCRIPT, create.await_args.args)
