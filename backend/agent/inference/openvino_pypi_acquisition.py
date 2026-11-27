@@ -148,19 +148,19 @@ class OpenVinoPyPiReleaseResolver:
             headers={"Accept": "application/json", "User-Agent": "MYAGENT-OpenVINO-PyPI-Resolver"},
         )
         try:
-            wheels = []
+            root_wheels: list[OpenVinoPyPiWheel] = []
             for project, version in (
                 ("openvino", OPENVINO_PYPI_VERSIONS["openvino"]),
                 ("openvino-tokenizers", OPENVINO_PYPI_VERSIONS["openvino-tokenizers"]),
                 ("openvino-genai", OPENVINO_PYPI_VERSIONS["openvino-genai"]),
             ):
-                wheels.append(await self._resolve_wheel(
+                root_wheels.append(await self._resolve_wheel(
                     client, project=project, version=version, python_version=python_version
                 ))
             try:
                 async with asyncio.timeout(_MAX_DEPENDENCY_RESOLUTION_SECONDS):
                     wheels = await self._resolve_dependency_closure(
-                        client, roots=tuple(wheels), python_version=python_version
+                        client, roots=tuple(root_wheels), python_version=python_version
                     )
             except TimeoutError as exc:
                 raise OpenVinoPyPiResolutionError(
