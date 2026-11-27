@@ -49,6 +49,11 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             if source["repository"] == "deepspeedai/DeepSpeed"
         )
         self.assertEqual(deepspeed_source["formats"], ["pytorch", "safetensors"])
+        mediapipe_source = next(
+            source for source in catalog["sources"]
+            if source["repository"] == "google-ai-edge/mediapipe"
+        )
+        self.assertIn("embeddings", mediapipe_source["tasks"])
         self.assertEqual(len(catalog["sources"]), 30)
 
     def test_registry_contains_30_descriptors_with_seventeen_drivers_ready(self):
