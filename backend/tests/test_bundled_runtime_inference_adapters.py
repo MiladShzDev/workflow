@@ -1389,7 +1389,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 stream.setnchannels(1)
                 stream.setsampwidth(2)
                 stream.setframerate(16000)
-                stream.writeframes(b"\\x00\\x00" * 160)
+                stream.writeframes(bytes(320))
             self.assertEqual(
                 NemoSpeechManagedInferenceAdapter._audio_file(audio),
                 audio.resolve(),
@@ -1399,7 +1399,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 stream.setnchannels(2)
                 stream.setsampwidth(2)
                 stream.setframerate(16000)
-                stream.writeframes(b"\\x00\\x00" * 320)
+                stream.writeframes(bytes(640))
             with self.assertRaisesRegex(
                 NemoSpeechRuntimeError, "nemo_speech_audio_contract_unsupported"
             ):
