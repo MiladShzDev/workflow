@@ -5,13 +5,20 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceError,
+    RuntimeInferenceFailureCode,
+    RuntimeInferenceHostTarget,
+)
 
 
-class RuntimeInferenceAdapterUnavailableError(RuntimeError):
-    """A project adapter is declared but has no installed native execution driver."""
+class RuntimeInferenceAdapterUnavailableError(RuntimeInferenceError):
+    """A catalogued project has no implemented native inference driver."""
 
-    code = "RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER"
+    code = RuntimeInferenceFailureCode.ADAPTER_NOT_IMPLEMENTED.value
+
+    def __init__(self) -> None:
+        super().__init__(RuntimeInferenceFailureCode.ADAPTER_NOT_IMPLEMENTED)
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,6 +32,7 @@ class BundledRuntimeInferenceAdapter:
     runtime_capabilities: tuple[str, ...] = ()
     supported_host_targets: tuple[RuntimeInferenceHostTarget, ...] = ()
     execution_ready: bool = False
+    deferred_reason: str = "source_specific_inference_driver_not_implemented"
 
     def supports(self, *, model_format: str, task: str) -> bool:
         # Project metadata alone is not proof of an implemented native driver.
@@ -40,9 +48,7 @@ class BundledRuntimeInferenceAdapter:
         options: dict[str, Any],
     ) -> dict[str, Any]:
         del executable, model_path, prompt, options
-        raise RuntimeInferenceAdapterUnavailableError(
-            "runtime_adapter_requires_installation_and_driver"
-        )
+        raise RuntimeInferenceAdapterUnavailableError()
 
 
 # Catalog metadata remains available for traceability. The whisper.cpp catalog
@@ -101,6 +107,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
             source_repository=adapter.source_repository,
             declared_formats=adapter.declared_formats,
             declared_tasks=adapter.declared_tasks,
+            deferred_reason=adapter.deferred_reason,
         )
         for adapter in BUNDLED_RUNTIME_ADAPTERS
         if adapter.runtime_id != "ollama"
