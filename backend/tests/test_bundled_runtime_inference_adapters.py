@@ -1015,7 +1015,9 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
 
 
     def test_bentoml_driver_is_registered_only_for_linux_x86_64_cpu_embeddings(self):
-        from agent.inference.bentoml_runtime_adapter import BentoMLManagedInferenceAdapter
+        from agent.inference.bentoml_runtime_adapter import (
+            BentoMLManagedInferenceAdapter,
+        )
 
         registry = ManagedRuntimeInferenceAdapterRegistry()
         adapter = BentoMLManagedInferenceAdapter()
