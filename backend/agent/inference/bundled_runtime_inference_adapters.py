@@ -82,7 +82,7 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
     BundledRuntimeInferenceAdapter("tensorrt", "NVIDIA/TensorRT", ("onnx", "tensorrt"), ("text_generation", "image_classification", "object_detection")),
     BundledRuntimeInferenceAdapter("onnxruntime-genai", "microsoft/onnxruntime-genai", ("onnx",), ("text_generation", "vision", "automatic_speech_recognition")),
     BundledRuntimeInferenceAdapter("triton-inference-server", "triton-inference-server/server", ("onnx", "tensorrt", "pytorch", "tensorflow"), ("text_generation", "image_classification", "object_detection", "embeddings")),
-    BundledRuntimeInferenceAdapter("mediapipe", "google-ai-edge/mediapipe", ("tflite",), ("vision", "object_detection", "pose_estimation", "audio_classification")),
+    BundledRuntimeInferenceAdapter("mediapipe", "google-ai-edge/mediapipe", ("tflite",), ("vision", "object_detection", "pose_estimation", "audio_classification", "embeddings")),
     BundledRuntimeInferenceAdapter("bentoml", "bentoml/BentoML", ("pytorch", "onnx", "tensorflow", "safetensors"), ("text_generation", "image_classification", "embeddings")),
     BundledRuntimeInferenceAdapter("ray", "ray-project/ray", ("pytorch", "tensorflow"), ("text_generation", "training", "distributed_inference")),
 )
