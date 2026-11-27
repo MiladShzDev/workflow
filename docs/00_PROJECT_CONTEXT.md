@@ -7941,3 +7941,8 @@ Draft PR: [#342](https://github.com/MiladShzDev/workflow/pull/342), branch `feat
 ### TensorFlow Lite adapter source batch — local validation pending (2026-11-27)
 
 Added a narrow TensorFlow Lite BERT-style text-embedding driver for macOS arm64 CPU (`tflite` + `embeddings`). It requires local `model.tflite`, `config.json` and `tokenizer.json`, validates the TFLite FlatBuffer and static token/float-output contract, and runs the CPU Interpreter offline with bounded resources. Backend and Desktop catalogs now include TensorFlow embeddings; the 30-entry inventory has 18 implemented drivers and 12 fail-closed declarations. Focused local tests, Ruff, compileall and diff-check are pending. Model-backed embedding, compatibility/quality, provisioning, Desktop integration and operational acceptance remain unverified. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-27 — PyTorch TorchScript embeddings adapter (local validation pending)
+
+A source-specific offline PyTorch BERT-style embeddings adapter is committed for macOS arm64 CPU. It accepts a local TorchScript `model.pt`, `config.json` and `tokenizer.json`, requires an app-managed Python environment, runs `torch.jit.load` on CPU and returns validated embeddings through a strict forward signature. It does not support arbitrary PyTorch checkpoints/state dictionaries, GPU/MPS, other hosts, generic PyTorch execution or training. Backend/Desktop catalogs declare embeddings; the registry has 19 implemented drivers and 11 deferred declarations. Focused local validation and real model-backed smoke remain pending.
