@@ -557,7 +557,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
     async def test_deferred_driver_fails_with_phase_one_specific_code(self):
         adapter = next(
             item for item in build_bundled_runtime_inference_adapters()
-            if item.runtime_id == "diffusers"
+            if item.runtime_id == "tensorrt"
         )
         with self.assertRaises(RuntimeInferenceAdapterUnavailableError) as raised:
             await adapter.generate(
@@ -571,8 +571,8 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(adapter)
         resolved, reason = registry.resolve_with_reason(
-            "diffusers",
-            model_format="safetensors",
+            "tensorrt",
+            model_format="tensorrt",
             task="text_generation",
         )
         self.assertIsNone(resolved)
