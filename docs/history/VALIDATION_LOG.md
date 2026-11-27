@@ -5115,3 +5115,15 @@ Run from `backend/`:
 - `git diff --check` from the repository root
 
 The driver is restricted to a local combined Paddle Inference model plus its explicit preprocessing manifest on Linux x86_64 CPU. Real model-backed classification, model/input compatibility, Paddle/Pillow/NumPy dependency availability, Desktop dispatch integration and operational acceptance remain unverified. No package or model was installed or downloaded.
+
+
+## 2026-11-27 — TensorRT focused local validation PASS
+
+Developer-reported macOS validation after fast-forward pull to `47e8f2a5d`:
+
+- `python -m unittest tests.test_tensorrt_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **PASS: 48 tests, 0 failures, 0 errors** (reported in the preceding validation update).
+- `ruff check agent/inference/tensorrt_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_tensorrt_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py` — **PASS: All checks passed!**
+- Targeted `python -m compileall -q ...` — **PASS: completed without diagnostics** (developer-reported).
+- Root `git diff --check` — **PASS: completed without diagnostics** (developer-reported).
+
+The initial Ruff import-order finding was corrected on `main` in commit `9b5b7d388673491626866312abb9d1d50ef79baa`; this entry records the clean post-fix rerun. This closes focused source-level validation only. Actual TensorRT execution on Linux x86_64 CUDA, model-plan provenance approval, model-backed classification, API/Desktop dispatch integration and operational acceptance remain unverified. The adapter does not independently verify engine-plan provenance; only artifacts approved by the app's trusted model-artifact path may reach it.
