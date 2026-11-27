@@ -11,7 +11,9 @@
 - `ca17f9af8ad353384801f3a11005695b12e79dbf` — reorder API imports.
 - `737176b8b35fa43931f3d5e08977fc0d5a3b0384` — normalize three test-local import blocks.
 
-**Current status:** the 34-test suite and compileall have developer-provided PASS evidence on the pre-style-fix merge commit. The Ruff findings have been corrected in the source, but a post-fix Ruff rerun has not yet been reported. Do not mark the complete Batch 2 validation as PASS until that rerun is received. Desktop validation and operational installation/activation/inference acceptance are separate and remain unverified by this evidence.
+**Follow-up Ruff result and remediation:** the developer reran Ruff after the first corrections; one I001 finding remained in the local imports of `test_acquisition_rejects_stale_review_before_downloading`. Corrected that final import block directly on `main` in commit `50b921a9fa52bfed371948ec4e53724048576ad3`.
+
+**Current status:** the 34-test suite and compileall have developer-provided PASS evidence on the pre-style-fix merge commit. All four reported Ruff import-order findings have source corrections committed on `main`; a final post-fix Ruff rerun is still pending. Do not mark the complete Batch 2 validation as PASS until that rerun is received. Desktop validation and operational installation/activation/inference acceptance are separate and remain unverified by this evidence.
 
 **Next command (run from `backend/`):**
 ```bash
