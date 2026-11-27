@@ -1,6 +1,12 @@
-## 2026-11-27 — Add isolated MLX-LM text-generation driver
+## 2026-11-27 — Add OpenVINO GenAI CPU text-generation driver
 
-Added a source-specific MLX-LM driver and registered it in the managed adapter composition. It requires an app-managed Python venv, runs offline with a fixed Python entrypoint, supports only MLX text generation on macOS arm64/Metal, validates model-directory and generation inputs, bounds output/deadline and model file-count/size with process-group cleanup, and serializes generation to one in-flight process. Added focused driver and registry tests, and synchronized the stale Whisper registry assertions with its existing executable ASR driver. Local validation and real isolated-environment/model smoke are pending; no package installation or Desktop install action is claimed. Evidence/commands: `docs/history/VALIDATION_LOG.md`.
+Added a source-specific OpenVINO GenAI driver to the managed inference adapter composition for macOS arm64 CPU. It uses an app-managed Python venv, validates converted OpenVINO IR model artifacts, discovers installed devices through OpenVINO Core, and invokes LLMPipeline through a fixed offline subprocess with bounded inputs/output/deadline and cleanup. Added focused driver and registry tests. Only the OpenVINO model format and text-generation task are enabled; generic ONNX graphs and macOS GPU/NPU are not claimed. Local validation is pending; package/model provisioning, Desktop installation and real inference smoke are separate open gates. Evidence/commands: docs/history/VALIDATION_LOG.md.
+
+---
+
+## 2026-11-27 — Add isolated MLX-LM text-generation driver (FOCUSED LOCAL VALIDATION PASS; OPERATIONAL SMOKE PENDING)
+
+Added a source-specific MLX-LM driver and registered it in the managed adapter composition. It requires an app-managed Python venv, runs offline with a fixed Python entrypoint, supports only MLX text generation on macOS arm64/Metal, validates model-directory and generation inputs, bounds output/deadline and model file-count/size with process-group cleanup, and serializes generation to one in-flight process. Added focused driver and registry tests, and synchronized the stale Whisper registry assertions with its existing executable ASR driver. Developer-local focused validation passed: 13/13 tests, targeted Ruff clean and targeted compileall without diagnostics. Real isolated-environment/model smoke remains pending; no package installation or Desktop install action is claimed. Evidence/commands: `docs/history/VALIDATION_LOG.md`.
 
 ---
 
