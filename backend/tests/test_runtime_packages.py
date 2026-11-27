@@ -77,8 +77,10 @@ class RuntimePackageManifestTests(unittest.TestCase):
             manifest.select("llama.cpp-cli", PlatformTarget("darwin", "arm64"))
 
     def test_rejects_unsupported_platform_and_empty_host_allowlist(self):
-        with self.assertRaises(ValueError):
-            PlatformCapabilityDetector.detect(system="Linux", machine="x86_64")
+        self.assertEqual(
+            PlatformCapabilityDetector.detect(system="Linux", machine="x86_64"),
+            PlatformTarget("linux", "x86_64"),
+        )
         with self.assertRaises(ValueError):
             RuntimePackageManifest.from_dict(self._manifest(), allowed_hosts=set())
 
@@ -128,6 +130,22 @@ class RuntimeTargetDimensionsTests(unittest.TestCase):
         self.assertIsNone(manifest.select(
             "llama.cpp-cli", PlatformTarget("darwin", "arm64", "metal", "generic")
         ))
+
+    def test_linux_cpu_and_cuda_targets_are_supported(self):
+        for backend in ("cpu", "cuda"):
+            with self.subTest(backend=backend):
+                target = PlatformTarget("linux", "x86_64", backend, "linux-x86_64")
+                self.assertEqual(target.os_name, "linux")
+                self.assertEqual(target.backend, backend)
+
+    def test_detect_host_supports_linux_cpu_without_guessing_cuda(self):
+        with patch("agent.inference.runtime_packages.host_platform.system", return_value="Linux"), patch(
+            "agent.inference.runtime_packages.host_platform.machine", return_value="x86_64"
+        ):
+            self.assertEqual(
+                PlatformCapabilityDetector.detect_host(),
+                PlatformTarget("linux", "x86_64", "cpu", "generic"),
+            )
 
     def test_legacy_manifest_defaults_to_cpu_generic(self):
         payload = {
