@@ -141,10 +141,14 @@ class MediaPipeManagedInferenceAdapter:
             if (
                 model.is_symlink()
                 or not model.is_file()
-                or model.stat().st_size <= 0
+                or model.stat().st_size < 8
                 or model.stat().st_size > cls._MAX_MODEL_BYTES
             ):
                 raise MediaPipeRuntimeError("mediapipe_model_artifact_invalid")
+            with model.open("rb") as stream:
+                stream.seek(4)
+                if stream.read(4) != b"TFL3":
+                    raise MediaPipeRuntimeError("mediapipe_model_artifact_invalid")
             return model.resolve()
         except MediaPipeRuntimeError:
             raise
