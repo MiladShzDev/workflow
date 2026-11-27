@@ -89,7 +89,7 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
                 if project in {"example-dep", "transitive-dep"}:
                     return httpx.Response(200, json={
                         "info": {"name": project, "version": "2.0"},
-                        "releases": {"1.0": [], "2.0": []},
+                        "releases": {"1.0": [], "2.0": [], "3.0rc1": []},
                     })
             if len(parts) == 4 and parts[0] == "pypi":
                 project, version = parts[1], parts[2]
@@ -106,7 +106,7 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
             project = parts[1]
             payload = release(project)
             if project == "openvino":
-                payload["info"]["requires_dist"] = ["example-dep>=1.0,<3"]
+                payload["info"]["requires_dist"] = ["example-dep"]
             return httpx.Response(200, json=payload)
 
         client = httpx.AsyncClient(
