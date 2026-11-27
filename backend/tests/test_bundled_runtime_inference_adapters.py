@@ -69,7 +69,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(by_id["openvino"].supported_host_targets[0].backend, "cpu")
         self.assertEqual(
             sum(
-                descriptor.execution_state == "requires_installation_and_driver"
+                descriptor.adapter_state == "deferred"
                 for descriptor in descriptors
             ),
             25,
