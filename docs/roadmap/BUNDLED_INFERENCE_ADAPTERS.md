@@ -1,3 +1,7 @@
+## 2026-11-27 — MLC-LLM focused source validation PASS
+
+Developer-local focused validation passed: 23/23 adapter and registry unittest cases, targeted Ruff (`All checks passed!`) and targeted compileall (no diagnostics). This validates the source-specific adapter and registry contract only; real model-backed generation, model readiness, Runtime/package provisioning, Desktop integration and operational acceptance remain open. The adapter remains limited to precompiled MLC models on Linux x86_64 CPU. No provisioning or model acquisition is included.
+
 # Phase I — Adapter Implementation / Phase II — Runtime Acquisition
 
 **Current focus:** Phase I — Adapter Implementation.  
