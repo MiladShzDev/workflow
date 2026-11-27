@@ -117,7 +117,9 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
 
     def test_mlx_lm_driver_is_registered_for_exact_apple_silicon_target(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
-        from agent.inference.mlx_lm_runtime_adapter import MlxLmManagedRuntimeInferenceAdapter
+        from agent.inference.mlx_lm_runtime_adapter import (
+            MlxLmManagedRuntimeInferenceAdapter,
+        )
 
         adapter = MlxLmManagedRuntimeInferenceAdapter()
         registry.register(adapter)
