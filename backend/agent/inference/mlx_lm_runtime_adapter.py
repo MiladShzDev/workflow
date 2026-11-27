@@ -11,7 +11,10 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from agent.inference.runtime_inference_adapters import RuntimeInferenceHealth, RuntimeInferenceHostTarget
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceHealth,
+    RuntimeInferenceHostTarget,
+)
 
 
 class MlxLmRuntimeError(RuntimeError):
