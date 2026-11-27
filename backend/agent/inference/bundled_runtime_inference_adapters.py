@@ -153,11 +153,11 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.tensorrt_runtime_adapter import (
         TensorRTManagedInferenceAdapter,
     )
-    from agent.inference.triton_runtime_adapter import (
-        TritonManagedInferenceAdapter,
-    )
     from agent.inference.transformers_runtime_adapter import (
         TransformersManagedRuntimeInferenceAdapter,
+    )
+    from agent.inference.triton_runtime_adapter import (
+        TritonManagedInferenceAdapter,
     )
     from agent.inference.vllm_runtime_adapter import (
         VllmManagedRuntimeInferenceAdapter,
