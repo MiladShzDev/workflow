@@ -58,8 +58,99 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.wheels[2].version, "2026.4.1.0")
         document = result.to_dict()
         self.assertFalse(document["installable"])
-        self.assertFalse(document["dependency_closure_complete"])
+        self.assertTrue(document["dependency_closure_complete"])
         self.assertEqual(document["trust_status"], "pypi_release_metadata_only")
+
+    async def test_resolves_transitive_dependencies_and_applies_target_markers(self):
+        def wheel_payload(project: str, version: str, requirements: list[str]) -> dict:
+            filename = f"{project.replace('-', '_')}-{version}-py3-none-any.whl"
+            return {
+                "info": {
+                    "name": project,
+                    "version": version,
+                    "requires_python": ">=3.11",
+                    "requires_dist": requirements,
+                },
+                "urls": [{
+                    "filename": filename,
+                    "packagetype": "bdist_wheel",
+                    "yanked": False,
+                    "url": f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
+                    "size": 2048,
+                    "digests": {"sha256": hashlib.sha256(filename.encode()).hexdigest()},
+                }],
+            }
+
+        def handler(request: httpx.Request):
+            parts = request.url.path.strip("/").split("/")
+            if len(parts) == 3 and parts[0] == "pypi":
+                project = parts[1]
+                if project in {"example-dep", "transitive-dep"}:
+                    return httpx.Response(200, json={
+                        "info": {"name": project, "version": "2.0"},
+                        "releases": {"1.0": [], "2.0": []},
+                    })
+            if len(parts) == 4 and parts[0] == "pypi":
+                project, version = parts[1], parts[2]
+                if project == "example-dep" and version == "2.0":
+                    return httpx.Response(200, json=wheel_payload(
+                        project, version,
+                        [
+                            "transitive-dep>=1.0; sys_platform == 'darwin'",
+                            "missing-on-windows>=1; sys_platform == 'win32'",
+                        ],
+                    ))
+                if project == "transitive-dep" and version == "2.0":
+                    return httpx.Response(200, json=wheel_payload(project, version, []))
+            project = parts[1]
+            payload = release(project)
+            if project == "openvino":
+                payload["info"]["requires_dist"] = ["example-dep>=1.0,<3"]
+            return httpx.Response(200, json=payload)
+
+        client = httpx.AsyncClient(
+            transport=httpx.MockTransport(handler), follow_redirects=False
+        )
+        self.addAsyncCleanup(client.aclose)
+        result = await OpenVinoPyPiReleaseResolver(client=client).resolve(
+            os_name="darwin", architecture="arm64", python_version="3.11"
+        )
+        versions = {wheel.project: wheel.version for wheel in result.wheels}
+        self.assertEqual(versions["example-dep"], "2.0")
+        self.assertEqual(versions["transitive-dep"], "2.0")
+        self.assertNotIn("missing-on-windows", versions)
+        self.assertTrue(result.to_dict()["dependency_closure_complete"])
+        self.assertFalse(result.to_dict()["installable"])
+
+    async def test_rejects_unsatisfied_dependency_constraints(self):
+        def handler(request: httpx.Request):
+            parts = request.url.path.strip("/").split("/")
+            project = parts[-3]
+            payload = release(project)
+            if project == "openvino":
+                payload["info"]["requires_dist"] = ["example-dep<2"]
+            elif project == "openvino-genai":
+                payload["info"]["requires_dist"] = [
+                    "openvino==2026.4.1",
+                    "example-dep>=2",
+                ]
+            if len(parts) == 3 and project == "example-dep":
+                return httpx.Response(200, json={
+                    "info": {"name": "example-dep", "version": "2.0"},
+                    "releases": {"1.0": [], "2.0": []},
+                })
+            return httpx.Response(200, json=payload)
+
+        client = httpx.AsyncClient(
+            transport=httpx.MockTransport(handler), follow_redirects=False
+        )
+        self.addAsyncCleanup(client.aclose)
+        with self.assertRaisesRegex(
+            OpenVinoPyPiResolutionError, "dependency_candidate_unavailable"
+        ):
+            await OpenVinoPyPiReleaseResolver(client=client).resolve(
+                os_name="darwin", architecture="arm64", python_version="3.11"
+            )
 
     async def test_rejects_non_macos_arm64_target(self):
         with self.assertRaisesRegex(OpenVinoPyPiResolutionError, "target_unsupported"):
