@@ -1,3 +1,10 @@
+## 2026-11-27 — PaddlePaddle adapter validation follow-up
+
+- Developer-reported macOS focused registry suite passed: 34/34 tests; targeted compileall and `git diff --check` also completed without diagnostics.
+- Initial targeted Ruff reported `SIM113` in the model-directory traversal counter. Replaced the manual counter with `enumerate(..., start=1)`; fix commit: `5a158a6ff11792b555ad49f213167fdacbe23057`.
+- Ruff rerun against the fix is pending. Do not mark the full source-validation gate PASS until the developer reports a clean rerun.
+- Real Linux CPU model-backed classification, dependency availability, model/preprocessing compatibility, Desktop integration and operational acceptance remain unverified.
+
 ## 2026-11-27 — PaddleNLP local embeddings adapter
 
 - Added and registered a source-specific PaddleNLP driver for local `paddle` model artifacts and the `embeddings` task on Linux x86_64 CPU.
