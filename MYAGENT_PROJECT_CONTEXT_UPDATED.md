@@ -1,3 +1,12 @@
+## 2026-11-27 — Phase-I MLC-LLM adapter focused validation PASS
+
+Developer-local macOS validation from `backend/`:
+- `python -m unittest tests.test_mlc_llm_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **PASS**, 23 tests passed, zero skipped or failed.
+- Targeted Ruff over the MLC adapter, bundled registry and their tests — **PASS**, `All checks passed!`.
+- Targeted compileall over the same four Python files — **PASS**, no diagnostics.
+
+This closes focused adapter/registry unit-regression, lint and syntax validation only. Real model-backed MLC generation, model readiness, Runtime/package provisioning, Desktop integration and operational acceptance remain unverified. No package, model or model library was downloaded or installed. Inventory remains nine implemented drivers and 21 fail-closed declarations across the unchanged 30-engine catalog. Details: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-27 — Phase-I MLC-LLM adapter source batch (LOCAL VALIDATION PENDING)
 
 Added and registered `MlcLlmManagedRuntimeInferenceAdapter` directly on `main`. Phase-I inventory is now nine implemented drivers and 21 fail-closed declarations across the unchanged 30-engine catalog. MLC-LLM support is deliberately limited to `mlc` text generation on Linux x86_64 CPU, with an app-managed Python venv, root-level `mlc-chat-config.json`, and exactly one root-level precompiled `.so` model library passed explicitly to the documented `MLCEngine` API. This avoids model JIT compilation and all provisioning/acquisition in Phase I. Adapter and registry regressions are authored; developer-local unittest, Ruff and compileall remain pending, so no PASS is claimed. No package, model or model library was downloaded or installed. Details: `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/history/VALIDATION_LOG.md`.
