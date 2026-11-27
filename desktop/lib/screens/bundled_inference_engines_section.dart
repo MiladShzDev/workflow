@@ -199,7 +199,7 @@ class _BundledInferenceEnginesSectionState
                     child: FilledButton(
                       key: ValueKey('runtime-engine-install-$repository'),
                       onPressed: canInstall
-                          ? () => widget.onInstallRuntime!(installableRuntimeId!)
+                          ? () => widget.onInstallRuntime!(installableRuntimeId)
                           : null,
                       child: const Text('Install'),
                     ),
