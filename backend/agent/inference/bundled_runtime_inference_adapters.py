@@ -117,7 +117,9 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     )
     remaining = tuple(
         adapter for adapter in deferred
-        if adapter.runtime_id not in {"whisper.cpp", "mlx-lm", "openvino"}
+        if adapter.runtime_id not in {
+            "whisper.cpp", "mlx-lm", "openvino", "onnxruntime-genai"
+        }
     )
     return (
         OllamaManagedRuntimeInferenceAdapter(),
