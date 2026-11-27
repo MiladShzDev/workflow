@@ -51,6 +51,7 @@ class PaddleNlpManagedInferenceAdapter:
     _MAX_MODEL_FILES = 100_000
     _MAX_EMBEDDING_DIMENSION = 16_384
     _MAX_SEQUENCE_LENGTH = 2048
+    _SUPPORTED_MODEL_TYPES = frozenset({"bert", "ernie"})
 
     _INFERENCE_SCRIPT = (
         "import json,math,sys\n"
@@ -77,8 +78,8 @@ class PaddleNlpManagedInferenceAdapter:
         "getattr(output,'last_hidden_state',None)\n"
         "if hidden is None or len(hidden.shape)!=3: "
         "raise ValueError('paddlenlp_output_contract_unsupported')\n"
-        "if hidden.shape[0]!=1 or hidden.shape[1]<1 or hidden.shape[1]>max_length "
-        "or hidden.shape[2]<1 or hidden.shape[2]>16384: "
+        "if hidden.shape[0]!=1 or hidden.shape[1]!=encoded['input_ids'].shape[1] "
+        "or hidden.shape[1]>max_length or hidden.shape[2]<1 or hidden.shape[2]>16384: "
         "raise ValueError('paddlenlp_output_shape_invalid')\n"
         "weights=mask.astype('float32').unsqueeze(-1)\n"
         "pooled=(hidden.astype('float32')*weights).sum(axis=1)/"
@@ -180,8 +181,7 @@ class PaddleNlpManagedInferenceAdapter:
             tokenizer_data = json.loads(tokenizer_config.read_text(encoding="utf-8"))
             if (
                 not isinstance(config_data, dict)
-                or not isinstance(config_data.get("model_type"), str)
-                or not config_data["model_type"]
+                or config_data.get("model_type") not in cls._SUPPORTED_MODEL_TYPES
                 or (
                     "hidden_size" in config_data
                     and (
