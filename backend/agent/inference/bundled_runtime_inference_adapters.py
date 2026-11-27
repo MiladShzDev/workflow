@@ -73,7 +73,7 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
     BundledRuntimeInferenceAdapter("pytorch", "pytorch/pytorch", ("pytorch", "safetensors"), ("text_generation", "image_classification", "object_detection", "audio_classification", "training")),
     BundledRuntimeInferenceAdapter("tensorflow", "tensorflow/tensorflow", ("saved_model", "tflite"), ("text_generation", "image_classification", "object_detection", "audio_classification", "training")),
     BundledRuntimeInferenceAdapter("executorch", "pytorch/executorch", ("executorch",), ("text_generation", "image_classification", "audio_classification", "vision")),
-    BundledRuntimeInferenceAdapter("deepspeed", "deepspeedai/DeepSpeed", ("pytorch",), ("text_generation", "training")),
+    BundledRuntimeInferenceAdapter("deepspeed", "deepspeedai/DeepSpeed", ("pytorch", "safetensors"), ("text_generation", "training")),
     BundledRuntimeInferenceAdapter("nemo-speech", "NVIDIA-NeMo/Speech", ("pytorch",), ("automatic_speech_recognition", "text_to_speech", "speaker_recognition")),
     BundledRuntimeInferenceAdapter("speechbrain", "speechbrain/speechbrain", ("pytorch",), ("automatic_speech_recognition", "text_to_speech", "speaker_recognition", "audio_classification")),
     BundledRuntimeInferenceAdapter("espnet", "espnet/espnet", ("pytorch",), ("automatic_speech_recognition", "text_to_speech", "speech_translation")),
@@ -90,7 +90,7 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
 
 def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     """Compose approved source-specific drivers and fail-closed declarations."""
-    from agent.inference.faster_whisper_runtime_adapter import (
+    from agent.inference.deepspeed_runtime_adapter import (\n        DeepSpeedManagedRuntimeInferenceAdapter,\n    )\n    from agent.inference.faster_whisper_runtime_adapter import (
         FasterWhisperManagedRuntimeInferenceAdapter,
     )
     from agent.inference.mlc_llm_runtime_adapter import (
@@ -143,7 +143,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         if adapter.runtime_id not in {
             "whisper.cpp", "faster-whisper", "mlx-lm", "openvino",
             "onnxruntime-genai", "piper", "mlc-llm", "transformers", "vllm",
-            "sglang", "tensorrt-llm"
+            "sglang", "tensorrt-llm", "deepspeed"
         }
     )
     return (
