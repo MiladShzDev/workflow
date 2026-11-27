@@ -8,7 +8,7 @@ The 30-entry Local AI Setup catalog contains heterogeneous upstream projects. Ex
 
 ## Decision
 
- Separate native inference adapter implementation from Runtime artifact acquisition and installation. This decision governs the 30-entry Local AI Setup catalog and takes precedence over any roadmap wording that combines driver work with installation work. It does not remove or disable existing acquisition code.
+Separate native inference adapter implementation from Runtime artifact acquisition and installation. This decision governs the 30-entry Local AI Setup catalog and takes precedence over any roadmap wording that combines driver work with installation work. It does not remove or disable existing acquisition code.
 
 ## Phase I — Adapter Implementation (current implementation focus)
 
