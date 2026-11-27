@@ -3,7 +3,7 @@
 - Corrected all seven test subprocess patches to target the inherited implementation in the Transformers adapter module.
 - Made DeepSpeed health checks report a missing executable before host incompatibility when the executable is absent.
 - Corrected the registry deferred-count assertion to 16, consistent with 14 implemented drivers across 30 descriptors.
-- Developer-reported first focused unittest run: 28 passed, 7 errors and 2 failures; all three causes were addressed in source/tests. Rerun of unittest, Ruff and compileall is pending; no PASS is claimed. Commits: `53e99a8a9518b499ac127e94754e21ca70727bb4`, `f60354ce1beefd8a70fb31bc14dfc3a059e5dece`, `b7e4a12a6d17a05698e6e2fd01e3745c4fa77f34`.
+- Developer-reported first focused run (28 passed, 7 errors, 2 failures) was corrected. Follow-up local validation passed: 37/37 unittest tests, targeted Ruff and targeted compileall. Actual Linux CUDA model-backed inference remains unverified. Commits: `53e99a8a9518b499ac127e94754e21ca70727bb4`, `f60354ce1beefd8a70fb31bc14dfc3a059e5dece`, `b7e4a12a6d17a05698e6e2fd01e3745c4fa77f34`.
 
 ---
 
