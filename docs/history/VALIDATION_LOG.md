@@ -1,22 +1,13 @@
-## 2026-11-27 — ExecuTorch focused validation feedback and Ruff correction (LOCAL REVALIDATION PENDING)
+## 2026-11-27 — ExecuTorch focused validation PASS
 
-Developer-reported macOS validation from backend/ on the pre-correction source:
-- python -m unittest tests.test_executorch_runtime_adapter tests.test_bundled_runtime_inference_adapters -v — PASS: 37 tests, 0 failures/errors.
-- Targeted python -m compileall -q over the adapter, registry and both test modules — completed without diagnostics.
-- Targeted Ruff — FAIL: 2 findings in tests/test_executorch_runtime_adapter.py: I001 import ordering and B023 loop-variable capture in the invalid-response test.
+Developer-reported macOS validation from backend/ against the corrected main source:
+- `python -m unittest tests.test_executorch_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — PASS: 37 tests, 0 failures/errors (0.078s).
+- Targeted Ruff across the ExecuTorch adapter, bundled registry, and both focused test modules — PASS: `All checks passed!`.
+- Targeted `python -m compileall -q` across the same four Python files — completed without diagnostics.
 
-Corrected both findings on main: imports are ordered by module path, and the nested fake runner binds the current payload as a default argument. Correction commit: 673cd96ae523368887ec3bd724088f7a1e137e8d.
+This closes focused unit/regression, lint and syntax validation for the ExecuTorch adapter/registry source slice on the developer's macOS checkout. The evidence was supplied by the developer; the assistant did not execute these commands.
 
-Revalidation status: PENDING. The 37-test PASS and compileall result are valid evidence for the reported pre-lint-fix checkout; they do not validate the correction commit. Rerun the focused unittest, targeted Ruff and targeted compileall commands below against the latest main before marking the ExecuTorch source slice fully validated.
-
-From backend/:
-```bash
-python -m unittest tests.test_executorch_runtime_adapter tests.test_bundled_runtime_inference_adapters -v
-ruff check agent/inference/executorch_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_executorch_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
-python -m compileall -q agent/inference/executorch_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_executorch_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
-```
-
-This is focused unit/regression, lint and syntax validation only. Real Linux x86_64 CPU model-backed generation, .pte backend/delegate compatibility, tokenizer/model readiness, Runtime provisioning, Desktop integration and operational acceptance remain unverified. No package, model or Runtime was downloaded or installed.
+Real Linux x86_64 CPU model-backed generation, `.pte` backend/delegate compatibility, tokenizer/model readiness, Runtime provisioning, Desktop integration and operational acceptance remain unverified. This is not an end-to-end or production-readiness claim.
 
 ---
 
