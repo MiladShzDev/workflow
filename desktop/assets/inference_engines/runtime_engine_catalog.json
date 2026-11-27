@@ -265,10 +265,11 @@
         "safetensors"
       ],
       "tasks": [
-        "text_generation",
+        "audio_classification",
+        "embeddings",
         "image_classification",
         "object_detection",
-        "audio_classification",
+        "text_generation",
         "training"
       ],
       "managed_runtime_ids": [
