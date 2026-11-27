@@ -43,7 +43,8 @@ class MlcLlmManagedRuntimeInferenceAdapter:
         "import json,sys\n"
         "from mlc_llm import MLCEngine\n"
         "model,model_lib,prompt=sys.argv[1:4]\n"
-        "max_tokens=int(sys.argv[4]); temperature=float(sys.argv[5]); top_p=float(sys.argv[6])\n"
+        "max_tokens=int(sys.argv[4])\n"
+        "temperature=float(sys.argv[5]); top_p=float(sys.argv[6])\n"
         "engine=MLCEngine(model,model_lib=model_lib,device='cpu',mode='interactive')\n"
         "try:\n"
         " response=engine.chat.completions.create("
@@ -141,7 +142,7 @@ class MlcLlmManagedRuntimeInferenceAdapter:
             return model, libraries[0].resolve(strict=True)
         except MlcLlmRuntimeError:
             raise
-        except (OSError, RuntimeError, ValueError, UnicodeError, json.JSONDecodeError) as exc:
+        except (OSError, RuntimeError, ValueError) as exc:
             raise MlcLlmRuntimeError("mlc_llm_model_artifacts_invalid") from exc
 
     @staticmethod
@@ -289,7 +290,8 @@ class MlcLlmManagedRuntimeInferenceAdapter:
                 raise MlcLlmRuntimeError("mlc_llm_prompt_invalid")
             if (
                 not isinstance(options, dict)
-                or set(options) - {"max_tokens", "temperature", "top_p", "timeout_seconds"}
+                or set(options)
+                - {"max_tokens", "temperature", "top_p", "timeout_seconds"}
             ):
                 raise MlcLlmRuntimeError("mlc_llm_options_invalid")
             max_tokens = options.get("max_tokens", 512)
