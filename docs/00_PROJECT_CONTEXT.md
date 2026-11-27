@@ -2,7 +2,7 @@
 
 The native inference registry now composes a dedicated ONNX Runtime adapter for local BERT-style `onnx` embeddings on Linux x86_64 CPU. It requires an app-managed venv with ONNX Runtime, NumPy and Tokenizers and local graph/tokenizer/config artifacts. It validates the narrow input/output tensor contract, performs attention-mask mean pooling, runs offline, bounds resource use and cleans up its owned process on cancellation/deadline. Inventory: 16 implemented drivers and 14 fail-closed declarations in the unchanged 30-entry catalog. Local tests, Ruff and compileall have not been run by the assistant and are awaiting developer execution; no PASS is claimed. Real model-backed embedding smoke remains required. No provisioning or installation is performed.
 
-Source commit: `016b0a9845096c442c1b1f7a70925f8793f207b2`; adapter tests: `abccf3cc5bea8b330498365ac9f3408127d1d76f`; registry composition: `38fbdf59f23a74338a99eb5646fbf7775771cad1`; registry regression tests: `21da10764d3162d7dff282a872201a0251d607cb`. Main tip before this documentation sync: `abccf3cc5bea8b330498365ac9f3408127d1d76f`.
+Source commit: `d38232de27c0e2c840e4e1e9041d3f87c58e83c9`; adapter tests: `d399612ed7e86c2edb3a26b4a0c7af031d1e1555`; registry composition: `38fbdf59f23a74338a99eb5646fbf7775771cad1`; registry regression tests: `21da10764d3162d7dff282a872201a0251d607cb`. Main tip before this documentation sync: `abccf3cc5bea8b330498365ac9f3408127d1d76f`.
 
 ## 2026-11-27 — ExecuTorch focused validation PASS
 
