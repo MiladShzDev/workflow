@@ -5017,3 +5017,17 @@ Developer-reported local macOS validation against main source HEAD `8c275aeacf29
 - Command: `python -m compileall -q agent/inference/paddlenlp_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py` — **PASS: completed without diagnostics**.
 
 This closes focused unit/regression, lint and syntax validation for the PaddleNLP adapter and bundled registry. The user did not provide a `git diff --check` result, so repository whitespace validation remains unreported. Real Linux x86_64 CPU model-backed embedding, Paddle/PaddleNLP dependency availability, model/tokenizer compatibility, vector quality, Desktop integration and operational acceptance remain unverified. No package or model was installed or downloaded. The exact test count includes the PaddleNLP registry/artifact/unsupported-option regressions.
+
+
+## 2026-11-27 — PaddlePaddle CPU image-classification adapter (LOCAL VALIDATION PENDING)
+
+Source, registry and regression tests are committed directly to `main`. No developer-local command output has been supplied; unittest, Ruff, compileall and root diff-check are **PENDING**, not PASS. No model-backed inference or operational acceptance is claimed.
+
+Run from `backend/`:
+
+- `python -m unittest tests.test_bundled_runtime_inference_adapters -v` (the focused file now contains 34 test methods)
+- `ruff check agent/inference/paddlepaddle_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/paddlepaddle_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py`
+- `git diff --check` from the repository root
+
+The driver is restricted to a local combined Paddle Inference model plus its explicit preprocessing manifest on Linux x86_64 CPU. Real model-backed classification, model/input compatibility, Paddle/Pillow/NumPy dependency availability, Desktop dispatch integration and operational acceptance remain unverified. No package or model was installed or downloaded.
