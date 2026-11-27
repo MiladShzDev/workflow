@@ -9,7 +9,7 @@ Validation commands for developer-local execution (from backend/):
 - ruff check agent/inference/vllm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_vllm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
 - python -m compileall -q agent/inference/vllm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_vllm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
 
-Source/test commits: adapter 0b3ca3edad94f0daa87eaed31c99c5f81575c499; deadline taxonomy hardening 6c60e971dcabe0cfec733d23f72e6d64b02ff6d7; adapter tests 80d8c4cbf5f728535ac45c01d012f4ba0c6fc1c9, formatting d6b7aeb710e78e3950912377e2b7ce3cb5cf58ae and taxonomy regression 7ac458e1a5444d6695d3ccca26e59bfa78a4f614; registry 07dec64e40aac792eead710ce1e5c101088dc12f; registry tests d495301997a4c06a392762b1e254c42b22267826. All source changes are committed directly on main. Developer-local validation is pending; no PASS is claimed.
+Source/test commits: adapter 0b3ca3edad94f0daa87eaed31c99c5f81575c499, deadline taxonomy fix 6c60e971dcabe0cfec733d23f72e6d64b02ff6d7 and strict CUDA device-count validation cc5828614c2ffd0d815c68755bc4f54292fcaa47; adapter tests 80d8c4cbf5f728535ac45c01d012f4ba0c6fc1c9, formatting d6b7aeb710e78e3950912377e2b7ce3cb5cf58ae, deadline taxonomy regression 7ac458e1a5444d6695d3ccca26e59bfa78a4f614 and import ordering 5c172893a188d490d4755deb7e4b942a5c473641; registry 07dec64e40aac792eead710ce1e5c101088dc12f; registry tests d495301997a4c06a392762b1e254c42b22267826. All source changes are committed directly on main. Developer-local validation is pending; no PASS is claimed.
 
 ---
 
