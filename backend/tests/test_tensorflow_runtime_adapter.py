@@ -26,7 +26,7 @@ class TensorFlowLiteManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCas
         self.model.mkdir()
         (self.model / "model.tflite").write_bytes(b"\x00\x00\x00\x00TFL3")
         (self.model / "config.json").write_text(
-            json.dumps({"max_position_embeddings": 32, "pad_token_id": 0}),
+            json.dumps({"max_position_embeddings": 32, "pad_token_id": 0, "hidden_size": 3}),
             encoding="utf-8",
         )
         (self.model / "tokenizer.json").write_text(
@@ -150,6 +150,7 @@ class TensorFlowLiteManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCas
         self.assertIn("tf.lite.Interpreter", self.adapter._SCRIPT)
         self.assertIn("interpreter.allocate_tensors()", self.adapter._SCRIPT)
         self.assertIn("interpreter.invoke()", self.adapter._SCRIPT)
+        self.assertIn("tflite_embedding_dimension_invalid", self.adapter._SCRIPT)
         self.assertEqual(kwargs["env"]["HF_HUB_OFFLINE"], "1")
         self.assertEqual(kwargs["env"]["CUDA_VISIBLE_DEVICES"], "")
         self.assertEqual(kwargs["env"]["PYTHONNOUSERSITE"], "1")
