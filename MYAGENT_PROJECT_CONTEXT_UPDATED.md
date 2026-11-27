@@ -1,3 +1,15 @@
+## 2026-11-27 — Phase I implementation status (ADR-123)
+
+**Active focus: Phase I — Adapter Implementation.** The shared registry/lifecycle contract is present. Five source-specific inference drivers are registered: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm` and `openvino`. The other 25 catalog identities remain fail-closed declarations. Their descriptors now separate adapter implementation from installation: `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented`, compatibility `execution_state=adapter_not_implemented`, and stable failure `ADAPTER_NOT_IMPLEMENTED`.
+
+**Phase II — Runtime Acquisition & Installation** is separate and deferred. It owns official-source resolution, consent, provenance/artifact verification, dependency closure, managed provisioning/installation, activation, rollback and recovery. Existing acquisition code is preserved and is not invoked from Phase-I adapters.
+
+The 30-entry Desktop catalog, cards and UI are unchanged. Adapter implementation, installability, installed state, activation, runtime health, model readiness and verified generation remain independent. Phase I is **in progress**, not complete. Local validation for the latest adapter-state change is pending; no test PASS is claimed.
+
+Governing decision: `docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md`.
+
+---
+
 The resolver is exposed through the authenticated GET /api/v1/native-inference/runtime-discovery/openvino/pypi/review endpoint. The endpoint derives the host target and Backend CPython major/minor from the running application; clients cannot select another target or interpreter version. It remains read-only and non-installable.
 
 ## 2026-11-27 — OpenVINO pinned PyPI wheel resolver (FOCUSED BACKEND VALIDATION PASS; PROVISIONING PENDING)
