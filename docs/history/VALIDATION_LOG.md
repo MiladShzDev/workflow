@@ -9,7 +9,7 @@
 - 32556f5a01cf2c81407e7f9d7fc00694b493a50a — registry composition.
 - afd19c1e9e821774104556f94f9bafdf75711dbd — focused driver tests.
 - 23e0e5f7468cb747a2fdf0deac9d8d2b99ce5ebb — registry contract regressions.
-- ee0fb9959b2952e79e9d800cc27240e439ea6442, 052c7971f95eb8954e5b5787b6b7acc515180441, d1273ca64fd4e3113ded3a60f44a7e1b7aa173fd — initial test formatting.\n- 1ff3ab0d7b2706fb6569838aa858b2a8b9d549dd, 8b1dfc8ffac4b0fb377cde059d3e59858559bba9 — registry import and declaration cleanup.\n- 0d3eb7b7bd265d33bc271b30c65929a169f6b776, 4f61730c656c41395318bbf18d9ef122149866a6, dbfb5deecc39e9964d6be30786941471ef574a49 — test formatting.\n- 7bd6bc0a358b6681bd725e7f3de27ddf181d37b1, 67add27b0a587f94c90a146dddefc8906e5461b7, 08a708af4a15a114be9610ec06e1aaa91c131984, 6727c7cfca2775f3fa6d38d43c972d2872ca2158 — generic inference option compatibility and exact registry/device tests.
+- ee0fb9959b2952e79e9d800cc27240e439ea6442, 052c7971f95eb8954e5b5787b6b7acc515180441, d1273ca64fd4e3113ded3a60f44a7e1b7aa173fd — initial test formatting.\n- 1ff3ab0d7b2706fb6569838aa858b2a8b9d549dd, 8b1dfc8ffac4b0fb377cde059d3e59858559bba9 — registry import and declaration cleanup.\n- 0d3eb7b7bd265d33bc271b30c65929a169f6b776, 4f61730c656c41395318bbf18d9ef122149866a6, dbfb5deecc39e9964d6be30786941471ef574a49 — test formatting.\n- 7bd6bc0a358b6681bd725e7f3de27ddf181d37b1, 67add27b0a587f94c90a146dddefc8906e5461b7, 08a708af4a15a114be9610ec06e1aaa91c131984, 6727c7cfca2775f3fa6d38d43c972d2872ca2158, 58139afdcab2bbe20f44cb0e687b1623240ae0c3 and 19a50b6e98a419aa6cf95e3b973367905a7f9b18 — generic inference option compatibility, completion payload and exact registry/device tests.
 
 **Developer-local validation (run from backend/; pending):**
 ```bash
