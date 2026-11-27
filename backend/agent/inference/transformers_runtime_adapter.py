@@ -64,11 +64,11 @@ class TransformersManagedRuntimeInferenceAdapter:
         "print(json.dumps({'text':text},ensure_ascii=False))\n"
     )
     _HEALTH_SCRIPT = (
-        "import json,platform,torch,transformers\n"
+        "import accelerate,json,platform,torch,transformers\n"
         "print(json.dumps({'system':platform.system(),'machine':platform.machine(),"
         "'transformers':getattr(transformers,'__version__','unknown'),"
         "'torch':getattr(torch,'__version__','unknown'),"
-        "'cpu':torch.device('cpu').type == 'cpu'}))\n"
+        "'accelerate':getattr(accelerate,'__version__','unknown'),'cpu':torch.device('cpu').type == 'cpu'}))\n"
     )
 
     def __init__(self) -> None:
@@ -337,6 +337,7 @@ class TransformersManagedRuntimeInferenceAdapter:
                 and result.get("machine") in {"x86_64", "AMD64"}
                 and isinstance(result.get("transformers"), str)
                 and isinstance(result.get("torch"), str)
+                and isinstance(result.get("accelerate"), str)
                 and result.get("cpu") is True
             )
             return RuntimeInferenceHealth(
