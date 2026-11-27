@@ -1,3 +1,11 @@
+## 2026-11-27 — MLC-LLM Phase-I adapter
+
+- Added a precompiled-model MLC-LLM adapter for local MLC model directories on Linux x86_64 CPU, using the documented `MLCEngine` Python API and explicit `model_lib`.
+- Added app-managed venv, model config/library, offline execution, bounded generation, deadline/cancellation and process cleanup checks.
+- Registered MLC-LLM in the unchanged 30-engine registry: nine source-specific drivers implemented, 21 declarations remain deferred.
+- Added adapter and registry regression tests. Developer-local unittest, Ruff and compileall are pending; no PASS is claimed. No model compilation, Runtime/package installation or model download was performed.
+
+---
 ## 2026-11-27 — Piper adapter focused validation PASS
 
 - Developer-local focused unittest: 20/20 passed, zero skipped; targeted Ruff clean; targeted compileall completed without diagnostics. This is source/registry regression evidence only, not real model inference or operational acceptance. No Runtime/model was installed or downloaded.
