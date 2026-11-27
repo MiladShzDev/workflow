@@ -90,6 +90,9 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
 
 def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     """Compose approved source-specific drivers and fail-closed declarations."""
+    from agent.inference.bentoml_runtime_adapter import (
+        BentoMLManagedInferenceAdapter,
+    )
     from agent.inference.comfyui_runtime_adapter import (
         ComfyUIManagedInferenceAdapter,
     )
@@ -186,7 +189,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
             "sglang", "tensorrt-llm", "deepspeed", "executorch", "onnxruntime",
             "mediapipe", "tensorflow", "pytorch", "diffusers", "paddlenlp",
             "paddlepaddle", "nemo-speech", "tensorrt", "comfyui",
-            "triton-inference-server", "ray"
+            "triton-inference-server", "ray", "bentoml"
         }
     )
     return (
@@ -216,5 +219,6 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         ComfyUIManagedInferenceAdapter(),
         TritonManagedInferenceAdapter(),
         RayManagedInferenceAdapter(),
+        BentoMLManagedInferenceAdapter(),
         *remaining,
     )
