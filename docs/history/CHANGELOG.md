@@ -2,7 +2,7 @@
 
 - Added a DeepSpeed text-generation adapter using the documented deepspeed.init_inference() API, tensor parallel size one and kernel injection.
 - Restricted support to local Safetensors causal-LM models on Linux x86_64 CUDA and GPT-2/GPT-Neo/GPT-J architectures; remote code, network model lookup, multi-GPU launch and training are not enabled.
-- Reused the existing app-managed venv, local Safetensors model preflight and bounded subprocess cleanup; health checks require DeepSpeed/Transformers/Accelerate/PyTorch imports and CUDA availability but do not assert model readiness.
+- Reused the existing app-managed venv, local Safetensors model preflight and bounded subprocess cleanup; prompts are capped at 8192 tokens and must fit with requested output inside the model context window. Health checks require DeepSpeed/Transformers/Accelerate/PyTorch imports and CUDA availability but do not assert model readiness.
 - Registered the adapter, added host-target and runtime regressions, and added Safetensors to the DeepSpeed catalog format metadata without changing the 30 catalog identities or UI.
 - Developer-local unittest, Ruff and compileall are pending; no PASS is claimed. Real CUDA model-backed inference remains unverified. No package/model/Runtime provisioning was performed. Inventory: 14 implemented drivers and 16 fail-closed declarations.
 
