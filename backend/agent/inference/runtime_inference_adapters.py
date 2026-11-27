@@ -215,16 +215,54 @@ class ManagedRuntimeInferenceAdapterRegistry:
     def register(self, adapter: ManagedRuntimeInferenceAdapter) -> None:
         runtime_id = getattr(adapter, "runtime_id", None)
         host_targets = getattr(adapter, "supported_host_targets", ())
+        execution_ready = getattr(adapter, "execution_ready", True)
+        deferred_reason = getattr(adapter, "deferred_reason", None)
+        capabilities = getattr(adapter, "runtime_capabilities", None)
+        supported_formats = getattr(adapter, "supported_formats", ())
+        supported_tasks = getattr(adapter, "supported_tasks", ())
+        declared_formats = getattr(adapter, "declared_formats", supported_formats)
+        declared_tasks = getattr(adapter, "declared_tasks", supported_tasks)
+
+        def valid_tokens(values: object) -> bool:
+            return (
+                isinstance(values, tuple)
+                and len(set(values)) == len(values)
+                and all(
+                    isinstance(value, str)
+                    and re.fullmatch(r"[a-z][a-z0-9._-]{0,63}", value) is not None
+                    for value in values
+                )
+            )
+
         if (
             not isinstance(runtime_id, str)
             or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,127}", runtime_id)
             or not callable(getattr(adapter, "supports", None))
             or not callable(getattr(adapter, "generate", None))
-            or not isinstance(getattr(adapter, "runtime_capabilities", None), tuple)
+            or not isinstance(capabilities, tuple)
             or any(
                 not isinstance(value, str)
                 or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", value)
-                for value in getattr(adapter, "runtime_capabilities", ())
+                for value in capabilities
+            )
+            or not valid_tokens(supported_formats)
+            or not valid_tokens(supported_tasks)
+            or not valid_tokens(declared_formats)
+            or not valid_tokens(declared_tasks)
+            or type(execution_ready) is not bool
+            or (
+                execution_ready
+                and deferred_reason is not None
+            )
+            or (
+                not execution_ready
+                and (
+                    not isinstance(deferred_reason, str)
+                    or re.fullmatch(r"[a-z][a-z0-9_]{0,127}", deferred_reason) is None
+                    or supported_formats
+                    or supported_tasks
+                    or host_targets
+                )
             )
             or not isinstance(host_targets, tuple)
             or any(not isinstance(target, RuntimeInferenceHostTarget) for target in host_targets)
