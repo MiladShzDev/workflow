@@ -1,3 +1,10 @@
+## 2026-11-27 — ExecuTorch focused validation PASS
+
+- Developer-reported macOS validation against corrected main: 37/37 focused unittest cases passed; targeted Ruff reported `All checks passed!`; targeted compileall completed without diagnostics.
+- This closes focused unit/regression, lint and syntax validation only. Real Linux x86_64 CPU model-backed generation, `.pte` delegate/operator compatibility, Runtime provisioning, Desktop integration and operational acceptance remain unverified.
+- Evidence is developer-supplied; the assistant did not execute the commands.
+
+---
 ## 2026-11-27 — ExecuTorch lint follow-up
 
 - Developer-local focused unittest run passed 37/37 tests and targeted compileall completed without diagnostics.
