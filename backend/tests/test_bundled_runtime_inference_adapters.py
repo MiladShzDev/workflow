@@ -40,7 +40,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(mapped_ids, adapter_ids | {"ollama"})
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_eleven_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_twelve_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -115,6 +115,13 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             by_id["vllm"].supported_host_targets[0].backend, "cuda"
         )
+        self.assertEqual(by_id["sglang"].adapter_state, "implemented")
+        self.assertEqual(by_id["sglang"].execution_state, "ready")
+        self.assertEqual(by_id["sglang"].supported_formats, ("safetensors",))
+        self.assertEqual(by_id["sglang"].supported_tasks, ("text_generation",))
+        self.assertEqual(
+            by_id["sglang"].supported_host_targets[0].backend, "cuda"
+        )
         self.assertEqual(
             sum(
                 descriptor.adapter_state == "deferred"
@@ -126,7 +133,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 19)
+        self.assertEqual(len(deferred), 18)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -244,6 +251,34 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 architecture="x86_64",
                 abi="generic",
                 backend="cpu",
+            )
+        )
+
+    def test_sglang_driver_is_registered_for_linux_x86_64_cuda(self):
+        from agent.inference.sglang_runtime_adapter import (
+            SglangManagedRuntimeInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = SglangManagedRuntimeInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve("sglang", model_format="safetensors", task="text_generation"),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "sglang", model_format="safetensors", task="text_generation",
+                os_name="linux", architecture="x86_64",
+                abi="generic", backend="cuda",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "sglang", model_format="safetensors", task="text_generation",
+                os_name="linux", architecture="x86_64",
+                abi="generic", backend="cpu",
             )
         )
 

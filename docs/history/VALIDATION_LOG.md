@@ -1,3 +1,18 @@
+## 2026-11-27 — SGLang offline CUDA adapter source batch (LOCAL VALIDATION PENDING)
+
+Scope: Added a source-specific SGLang offline Engine driver for local safetensors text generation on Linux x86_64 CUDA. It requires an app-managed venv and local model artifacts, uses the upstream `sglang.Engine` offline API, disables remote model code and network-backed model lookup, and bounds input/output, generation, GPU memory fraction, concurrency, deadline and process-group cleanup. The CUDA health probe verifies the SGLang/PyTorch environment but does not assert model readiness. No package, model or Runtime was downloaded or installed.
+
+Files: backend/agent/inference/sglang_runtime_adapter.py, backend/tests/test_sglang_runtime_adapter.py, backend/agent/inference/bundled_runtime_inference_adapters.py, backend/tests/test_bundled_runtime_inference_adapters.py.
+
+Validation commands for developer-local execution (from backend/):
+- `python -m unittest tests.test_sglang_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
+- `ruff check agent/inference/sglang_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_sglang_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/sglang_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_sglang_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+
+Source commit: pending. Developer-local validation is pending; no PASS is claimed. Real model-backed generation and operational acceptance remain unverified.
+
+---
+
 ## 2026-11-27 — vLLM CUDA adapter source batch (LOCAL VALIDATION PENDING)
 
 Scope: Added and registered a source-specific vLLM offline text-generation adapter, restricted to safetensors models on Linux x86_64 CUDA. It requires an app-managed Python venv and local config/tokenizer/weight artifacts; validates single-file or sharded safetensors, rejects symlinks and pickle weights, disables remote model downloads and remote model code, and bounds generation, GPU memory utilization, output size, deadlines and cancellation. Health checks verify vLLM/PyTorch imports and CUDA availability but do not assert model readiness. No HTTP serving, package installation, Runtime provisioning or model acquisition is included.
