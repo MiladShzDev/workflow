@@ -7,6 +7,8 @@
 The 30-entry Desktop catalog, cards and UI are unchanged. Adapter implementation, installability, installed state, activation, runtime health, model readiness and verified generation remain independent. Registry admission now rejects non-boolean implementation states, malformed/duplicate capability declarations, and deferred entries that claim executable support; focused regression tests were added. Local validation for this hardening change is pending because a local checkout could not be obtained in this environment; no PASS is claimed. Phase I is **in progress**, not complete. Local validation for the ONNX Runtime GenAI driver and its registry tests is pending; no test PASS is claimed.
 
 Governing decision: `docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md`.
+ONNX Runtime GenAI model preflight was hardened on main: required model artifacts must be root-level files and its configuration/tokenizer JSON must be objects. Regressions were added for nested-only artifacts and malformed metadata. Source commits: `2ef0b6dd42d38352f2fdf9d7a3c6e46131b2dcb4`, `1158baf44196ce6c4814af7f824cbe12dac2c342`; test commit: `5368e55c0190d068fa6493ed6f98b31eb2aefe00`. Local validation remains pending; no PASS is claimed.
+
 
 ---
 
