@@ -156,6 +156,50 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
                 os_name="darwin", architecture="arm64", python_version="3.11"
             )
 
+    async def test_rejects_dependency_wheel_with_incompatible_file_python_tag(self):
+        def handler(request: httpx.Request):
+            parts = request.url.path.strip("/").split("/")
+            project = parts[1]
+            if len(parts) == 3 and project == "example-dep":
+                return httpx.Response(200, json={
+                    "info": {"name": project, "version": "2.0"},
+                    "releases": {"2.0": []},
+                })
+            if len(parts) == 4 and project == "example-dep":
+                filename = "example_dep-2.0-py3-none-any.whl"
+                return httpx.Response(200, json={
+                    "info": {
+                        "name": project,
+                        "version": "2.0",
+                        "requires_python": ">=3.11",
+                        "requires_dist": [],
+                    },
+                    "urls": [{
+                        "filename": filename,
+                        "packagetype": "bdist_wheel",
+                        "yanked": False,
+                        "requires_python": ">=3.12",
+                        "url": f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
+                        "size": 1024,
+                        "digests": {"sha256": hashlib.sha256(filename.encode()).hexdigest()},
+                    }],
+                })
+            payload = release(project)
+            if project == "openvino":
+                payload["info"]["requires_dist"] = ["example-dep>=2"]
+            return httpx.Response(200, json=payload)
+
+        client = httpx.AsyncClient(
+            transport=httpx.MockTransport(handler), follow_redirects=False
+        )
+        self.addAsyncCleanup(client.aclose)
+        with self.assertRaisesRegex(
+            OpenVinoPyPiResolutionError, "dependency_candidate_unavailable"
+        ):
+            await OpenVinoPyPiReleaseResolver(client=client).resolve(
+                os_name="darwin", architecture="arm64", python_version="3.11"
+            )
+
     async def test_rejects_missing_dependency_metadata(self):
         def handler(request: httpx.Request):
             project = request.url.path.split("/")[-3]
