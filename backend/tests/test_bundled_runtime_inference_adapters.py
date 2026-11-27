@@ -51,7 +51,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(deepspeed_source["formats"], ["pytorch", "safetensors"])
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_fourteen_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_fifteen_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -60,7 +60,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         descriptors = registry.descriptors
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
-        self.assertEqual(sum(item.adapter_state == "implemented" for item in descriptors), 14)
+        self.assertEqual(sum(item.adapter_state == "implemented" for item in descriptors), 15)
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
         self.assertEqual(by_id["ollama"].execution_state, "ready")
@@ -141,7 +141,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 16)
+        self.assertEqual(len(deferred), 15)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -717,6 +717,46 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             "source_specific_inference_driver_not_implemented",
         )
 
+
+    def test_executorch_driver_is_registered_for_linux_x86_64_cpu(self):
+        from agent.inference.executorch_runtime_adapter import (
+            ExecuTorchManagedRuntimeInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = ExecuTorchManagedRuntimeInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "executorch",
+                model_format="executorch",
+                task="text_generation",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "executorch",
+                model_format="executorch",
+                task="text_generation",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "executorch",
+                model_format="executorch",
+                task="text_generation",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="cpu",
+            )
+        )
 
 if __name__ == "__main__":
     unittest.main()
