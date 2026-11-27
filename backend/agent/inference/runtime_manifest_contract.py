@@ -37,7 +37,7 @@ _SEMVER_RE = re.compile(
 _ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$")
 _ARCHIVE_FORMATS = frozenset({"zip", "tar.gz"})
 _ENTRYPOINT_KINDS = frozenset({"native_executable", "platform_launcher"})
-_TARGET_OS = frozenset({"darwin", "windows"})
+_TARGET_OS = frozenset({"darwin", "linux", "windows"})
 _TARGET_ARCH = frozenset({"arm64", "x86_64"})
 _TARGET_BACKENDS = frozenset({"cpu", "metal", "cuda", "vulkan"})
 
@@ -333,7 +333,7 @@ class RuntimeManifestContract:
                 raise RuntimeManifestContractError("invalid_abi")
             if backend == "metal" and os_name != "darwin":
                 raise RuntimeManifestContractError("target_backend_mismatch")
-            if backend == "cuda" and os_name != "windows":
+            if backend == "cuda" and os_name not in {"linux", "windows"}:
                 raise RuntimeManifestContractError("target_backend_mismatch")
             minimum_app_version = _semver(item["minimum_app_version"], "minimum_app_version")
             artifact_url = _https_url(item["artifact_url"], "artifact_url")
