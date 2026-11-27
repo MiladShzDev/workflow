@@ -1,3 +1,16 @@
+
+
+## 2026-11-27 — OpenVINO pinned PyPI wheel metadata resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** added backend/agent/inference/openvino_pypi_acquisition.py and backend/tests/test_openvino_pypi_acquisition.py. The resolver accepts only darwin/arm64 with CPython 3.11–3.14 and queries exact PyPI JSON release endpoints for openvino==2026.4.1, openvino-genai==2026.4.1.0 and openvino-tokenizers==2026.4.1.0. It requires one matching wheel per project, exact macOS arm64 platform tags, a PyPI metadata response without redirects, a files.pythonhosted.org wheel URL, bounded metadata/artifact sizes and a valid SHA-256 field. It returns read-only metadata and always marks the set installable=false and dependency_closure_complete=false.
+
+**Validation status:** no tests, Ruff or compileall were run by the assistant. Developer-local validation is pending. Run from backend/:
+
+    python -m unittest tests.test_openvino_pypi_acquisition -v
+    ruff check agent/inference/openvino_pypi_acquisition.py tests/test_openvino_pypi_acquisition.py
+    python -m compileall -q agent/inference/openvino_pypi_acquisition.py tests/test_openvino_pypi_acquisition.py
+
+No package download/install, complete transitive dependency resolution, managed venv creation, UMRP candidate admission, activation, Desktop integration or real inference smoke is claimed.
 ## 2026-11-27 — OpenVINO GenAI CPU adapter (FOCUSED BACKEND VALIDATION PASS; OPERATIONAL SMOKE PENDING)
 
 **Scope:** add an isolated openvino text-generation driver for an app-managed Python virtual environment on macOS arm64/CPU. It requires a converted OpenVINO GenAI model directory containing config.json, IR XML and weights; rejects symlinks and bounds model file count/size. A fixed Python entrypoint loads openvino_genai.LLMPipeline, passes only the prompt, bounded token count and selected device, and runs in an offline, filtered environment with output/deadline bounds and process-group cleanup. The adapter discovers actual OpenVINO Core devices through Core.available_devices, reports discovered plugin devices and supports only CPU on this host target. It does not claim generic ONNX graph execution, GPU/NPU support on macOS, package provisioning, model conversion, Desktop installation or real inference acceptance.

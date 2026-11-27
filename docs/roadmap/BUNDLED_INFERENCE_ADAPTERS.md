@@ -1,3 +1,9 @@
+## 2026-11-27 — OpenVINO PyPI pinned wheel metadata resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a read-only resolver for the OpenVINO GenAI PyPI distribution on macOS arm64 CPU. It resolves the exact release set openvino==2026.4.1, openvino-genai==2026.4.1.0 and openvino-tokenizers==2026.4.1.0 for CPython 3.11–3.14, validates exact wheel tags and PyPI/file-host metadata, and records size/SHA-256 claims. PyPI publisher metadata is not a MYAGENT trust statement; the resolver never downloads or installs packages and always returns installable=false and dependency_closure_complete=false. Full dependency closure, verified acquisition, isolated venv provisioning, UMRP candidate/consent/install integration, activation, Desktop workflow and real model smoke remain open. Focused local validation is pending. Official basis: OpenVINO 2026 PyPI install docs (macOS CPU-only) and PyPI release files for OpenVINO, GenAI and Tokenizers.
+
+---
+
 ## 2026-11-27 — OpenVINO GenAI CPU driver source slice (LOCAL VALIDATION PENDING)
 
 Added and registered OpenVinoManagedRuntimeInferenceAdapter for OpenVINO GenAI text generation on the exact darwin/arm64/macos-arm64/cpu host target. The driver requires an app-managed Python venv and a converted model directory containing config.json, OpenVINO IR XML and weights; rejects symlinks and bounds model file count/size. It invokes a fixed openvino_genai.LLMPipeline entrypoint and extracts the current DecodedResults.texts output without a shell, runs offline with bounded prompt/token/output/deadline handling and process-group cleanup, and serializes inference. Its device inventory reads Core.available_devices from the installed OpenVINO plugins and only enables CPU on this macOS target. Generic ONNX graph execution, macOS GPU/NPU, package provisioning, model conversion, Desktop installation and real model smoke are not included.

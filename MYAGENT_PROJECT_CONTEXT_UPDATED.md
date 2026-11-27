@@ -1,3 +1,9 @@
+## 2026-11-27 — OpenVINO pinned PyPI wheel resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a read-only OpenVINO PyPI release resolver for the exact macOS arm64 CPU target and CPython 3.11–3.14. It resolves pinned OpenVINO 2026.4.1, OpenVINO GenAI 2026.4.1.0 and OpenVINO Tokenizers 2026.4.1.0 wheel metadata, selecting exact macOS arm64 wheel tags and validating the PyPI metadata origin, files.pythonhosted.org artifact origin, size and SHA-256. The result explicitly remains metadata-only, non-installable and dependency-closure-incomplete. It does not download/install wheels, create a venv, publish UMRP records, or establish Runtime readiness. Focused tests are added; developer-local unittest, Ruff and compileall are pending. See docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-27 — OpenVINO focused Backend validation PASS (OPERATIONAL SMOKE PENDING)
 
 The developer validated the OpenVINO adapter and bundled registry on macOS after pulling source correction `eea25ad3d7544a7feac244af1ce2bff2528c8517`, at checkout `a12bade3f5f16d7d2b816822c3fc569888cc1953`: **16/16 focused unittest tests passed**, targeted Ruff returned `All checks passed!`, and targeted compileall completed without diagnostics. The prior registry composition defect is resolved at source level. This does not establish OpenVINO package provisioning, converted-model installation, Desktop integration, model-specific readiness or real generation smoke; those gates remain open. Full evidence and exact commands: `docs/history/VALIDATION_LOG.md`.

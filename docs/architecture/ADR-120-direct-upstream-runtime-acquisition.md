@@ -1,3 +1,9 @@
+## 2026-11-27 — OpenVINO pinned PyPI metadata resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a read-only PyPI resolver for the pinned OpenVINO GenAI distribution set on macOS arm64 CPU: openvino==2026.4.1, openvino-genai==2026.4.1.0 and openvino-tokenizers==2026.4.1.0, CPython 3.11–3.14. The resolver checks exact wheel tags, PyPI metadata response origin, files.pythonhosted.org artifact origin, bounded sizes and SHA-256 metadata. It does not download or install artifacts and does not claim a complete transitive dependency closure. It is not a signed UMRP candidate and cannot authorize installation. Focused local validation is pending.
+
+---
+
 ## 2026-11-26 — Ollama official release acquisition: Windows x64 source slice (SOURCE COMMITTED; FOCUSED MACOS VALIDATION PASS; OPERATIONAL ACCEPTANCE PENDING)
 
 Added a source-specific Ollama branch to the existing OfficialGitHubRuntimeAcquirer. It admits only the exact official ollama/ollama repository and the standalone ollama-windows-amd64.zip asset for Windows x86_64. The resolver explicitly rejects macOS, Windows ARM64, OllamaSetup.exe, install scripts, and Ollama GPU-variant archives (ROCm/MLX); the download path repeats the same source/target/asset identity checks before writing bytes. The existing bounded download, restricted HTTPS redirect, exact size, local SHA-256 and publisher SHA-256 verification behavior is reused.

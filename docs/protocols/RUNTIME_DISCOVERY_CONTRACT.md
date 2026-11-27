@@ -1,3 +1,11 @@
+## 2026-11-27 — OpenVINO PyPI release metadata discovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Backend now contains a source-specific, read-only PyPI resolver for the OpenVINO GenAI package set. It admits only the pinned projects/versions openvino==2026.4.1, openvino-genai==2026.4.1.0 and openvino-tokenizers==2026.4.1.0, the exact darwin/arm64 target, and CPython 3.11–3.14. It selects a unique wheel with the matching interpreter/ABI and macosx_11_0_arm64 tag, rejects yanked or ambiguous wheels, requires the exact PyPI JSON metadata origin and files.pythonhosted.org artifact host, and validates bounded size and SHA-256 metadata.
+
+This is discovery metadata only. The response says pypi_release_metadata_only, installable=false, dependency_closure_complete=false and not_installed. A PyPI SHA-256 field is a publisher-provided metadata claim, not a cryptographic publisher signature or MYAGENT trust-root proof. The resolver does not fetch wheel bytes, verify downloaded bytes, resolve every transitive dependency, create a venv, or enter the UMRP install/activation lifecycle. Local focused validation remains pending; see docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-27 — Candidate-bound direct-upstream release review (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The Backend now exposes `GET /api/v1/native-inference/runtime-discovery/releases/review`. It resolves one exact source-specific host-compatible release asset and returns a deterministic review fingerprint bound to repository, release tag/URL, asset name/URL, target, size and publisher-declared digest metadata. The response explicitly remains `upstream_release_metadata_only`, `installable=false`, and `not_installed`; the fingerprint is an identity checksum, not a signature or proof that an upstream tag is immutable.
