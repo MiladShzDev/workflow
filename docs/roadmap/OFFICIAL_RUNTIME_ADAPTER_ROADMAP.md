@@ -1,3 +1,9 @@
+## 2026-11-27 — MLX-LM inference driver source slice (LOCAL VALIDATION PENDING)
+
+The managed adapter registry now composes a dedicated MLX-LM text-generation driver for the exact macOS arm64/Metal target. It requires an app-managed Python virtual environment and a managed model directory, runs the pinned local environment offline through a fixed Python entrypoint, and bounds generation inputs/output/deadline with process cleanup. This does not yet provision the isolated environment, implement a reviewed install candidate, connect a Desktop installation action, or prove real model inference. Focused local validation is pending. The remaining Batch 2 gates include Ollama installation/Desktop/Smoke, whisper.cpp real ASR smoke, and OpenVINO model/device/plugin support.
+
+---
+
 ## 2026-11-27 — Candidate-bound direct-upstream release review (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The Backend now exposes `GET /api/v1/native-inference/runtime-discovery/releases/review`. It resolves one exact source-specific host-compatible release asset and returns a deterministic review fingerprint bound to repository, release tag/URL, asset name/URL, target, size and publisher-declared digest metadata. The response explicitly remains `upstream_release_metadata_only`, `installable=false`, and `not_installed`; the fingerprint is an identity checksum, not a signature or proof that an upstream tag is immutable.
