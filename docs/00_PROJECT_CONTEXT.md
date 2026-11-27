@@ -201,11 +201,11 @@ Runtime acquisition, model download, installation, activation/recovery provision
 
 ## 2026-11-26 — Deferred adapter declarations remain non-executable
 
-The remaining 28 non-llama.cpp registry entries expose only declared format/task metadata; supported format/task sets remain empty, supports() returns false, and generation resolution excludes them. Ollama is the first non-llama.cpp source-specific driver, with text-generation support and exact per-host targets; its local validation and real runtime smoke are pending. No runtime is claimed installed, active or ready.
+The remaining 25 non-llama.cpp registry entries expose only declared format/task metadata; supported format/task sets remain empty, supports() returns false, and generation resolution excludes them with ADAPTER_NOT_IMPLEMENTED. Source-specific drivers also exist for whisper.cpp, MLX-LM and OpenVINO alongside llama.cpp-cli and Ollama. Adapter implementation state is separate from installation; no install or readiness claim is inferred.
 
 ## 2026-11-26 — 29 bundled project adapter declarations committed (LOCAL VALIDATION PENDING)
 
-The existing managed adapter registry contains all 30 catalog identities: llama.cpp-cli, the executable Ollama text-generation driver, and 28 deferred project declarations. The Ollama driver is registered in the same canonical registry, starts only the trusted active executable, uses a loopback-only process lifecycle, verifies the active Runtime version and preinstalled model identity, and dispatches through the active Runtime execution lease. The 28 remaining declarations are non-executable and fail closed. No runtime executable, library, dependency or model was downloaded or installed in this batch. Ollama local validation and real runtime smoke are pending; the 30-driver goal is not complete.
+The existing managed adapter registry contains all 30 catalog identities: five source-specific drivers (llama.cpp-cli, Ollama, whisper.cpp, MLX-LM and OpenVINO) and 25 deferred declarations. Deferred declarations are non-executable and fail closed with ADAPTER_NOT_IMPLEMENTED. The adapter descriptor now reports adapter_state and deferred_reason independently of Runtime installation. No Runtime executable, library, dependency or model is downloaded or installed by Phase I. The 30-driver goal remains incomplete.
 
 Source commits: d5e9ba8, 188f458, 707e90e, 24a4d5a, d67dd64, bd45929. See ADR-121, Native Inference Engine Contract, Bundled Adapter Roadmap and Validation Log.
 
