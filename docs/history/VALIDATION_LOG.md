@@ -1,3 +1,16 @@
+## 2026-11-27 — TensorRT-LLM Phase-I offline CUDA adapter (LOCAL VALIDATION PENDING)
+
+Source implementation and registration are committed. Added and registered `TensorRtLlmManagedRuntimeInferenceAdapter` for local safetensors text generation on Linux x86_64 CUDA. It uses the current TensorRT-LLM Python `LLM` / `SamplingParams` API with the PyTorch backend, because the upstream 1.2 release removed the legacy TensorRT execution backend. The driver requires an app-managed Python venv and root-level `config.json`, `tokenizer.json`, and either one `model.safetensors` file or a validated sharded safetensors index. It pins model/tokenizer paths locally, sets `trust_remote_code=False`, forces offline Hugging Face behavior, disables TensorRT-LLM usage telemetry, bounds prompt/generation/output/deadline/concurrency and terminates the owned process group on timeout/cancellation. Health probing checks package imports and CUDA availability only; it does not claim model readiness. No package installation, model download, engine build, HTTP serving or Runtime provisioning is included. No CPU, macOS, Windows, ARM or non-CUDA target is claimed. The catalog declaration now accurately exposes `safetensors` rather than the removed legacy `tensorrt` checkpoint format. Focused adapter and registry tests are authored; developer-local unittest, Ruff and compileall are pending, so no PASS is claimed. Upstream API references: https://nvidia.github.io/TensorRT-LLM/llm-api/ and https://nvidia.github.io/TensorRT-LLM/examples/llm_inference.html; release migration: https://github.com/NVIDIA/TensorRT-LLM/blob/main/docs/source/release-notes.md.
+
+Validation commands for developer-local execution (from `backend/`):
+- `python -m unittest tests.test_tensorrt_llm_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
+- `ruff check agent/inference/tensorrt_llm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_tensorrt_llm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/tensorrt_llm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_tensorrt_llm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+
+Source/test/registry commits: `88f7e5fe245bcae6fafd12c3c6e65b1dc3a12aea`, `ed06cc72aea04f5841872e7e6e66f61d62f736e2`, `60c82cf0baac129fa92bfc3102134c6e26c26bb6`, `3efa637c7b79b2e3513e7d3711737c5971af7ddf`, `3e58bf2520d6c5c32b7a4c55311dde86a97f8c2e`, `6619504c4e496a9795dc032e8cfbad64cd465b63`. Local validation is pending; no PASS is claimed. Real Linux x86_64 CUDA model-backed generation and operational acceptance remain unverified.
+
+---
+
 ## 2026-11-27 — SGLang focused local validation PASS
 
 Environment: developer-local macOS virtual environment (Python 3.14).
