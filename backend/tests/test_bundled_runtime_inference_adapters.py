@@ -50,16 +50,20 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
+        self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
         self.assertEqual(by_id["ollama"].execution_state, "ready")
+        self.assertEqual(by_id["ollama"].adapter_state, "implemented")
         self.assertEqual(by_id["ollama"].supported_formats, ("ollama",))
         self.assertEqual(by_id["ollama"].supported_tasks, ("text_generation",))
         self.assertEqual(by_id["mlx-lm"].execution_state, "ready")
+        self.assertEqual(by_id["mlx-lm"].adapter_state, "implemented")
         self.assertEqual(by_id["mlx-lm"].supported_formats, ("mlx",))
         self.assertEqual(by_id["mlx-lm"].supported_tasks, ("text_generation",))
         self.assertEqual(
             by_id["mlx-lm"].supported_host_targets[0].architecture, "arm64"
         )
         self.assertEqual(by_id["openvino"].execution_state, "ready")
+        self.assertEqual(by_id["openvino"].adapter_state, "implemented")
         self.assertEqual(by_id["openvino"].supported_formats, ("openvino",))
         self.assertEqual(by_id["openvino"].supported_tasks, ("text_generation",))
         self.assertEqual(by_id["openvino"].supported_host_targets[0].backend, "cpu")
@@ -70,6 +74,24 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             ),
             25,
         )
+        deferred = [
+            descriptor for descriptor in descriptors
+            if descriptor.adapter_state == "deferred"
+        ]
+        self.assertEqual(len(deferred), 25)
+        self.assertTrue(all(
+            descriptor.execution_state == "adapter_not_implemented"
+            and descriptor.deferred_reason
+            == "source_specific_inference_driver_not_implemented"
+            and descriptor.supported_formats == ()
+            and descriptor.supported_tasks == ()
+            and descriptor.supported_host_targets == ()
+            for descriptor in deferred
+        ))
+        self.assertTrue(all(
+            "installation" not in descriptor.execution_state
+            for descriptor in deferred
+        ))
         self.assertEqual(
             by_id["whisper.cpp"].supported_formats,
             ("whisper",),
@@ -79,9 +101,14 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             ("automatic_speech_recognition",),
         )
         self.assertEqual(by_id["whisper.cpp"].execution_state, "ready")
+        self.assertEqual(by_id["whisper.cpp"].adapter_state, "implemented")
         self.assertEqual(
             RuntimeInferenceAdapterUnavailableError.code,
-            "RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER",
+            "ADAPTER_NOT_IMPLEMENTED",
+        )
+        self.assertEqual(
+            by_id["vllm"].deferred_reason,
+            "source_specific_inference_driver_not_implemented",
         )
 
     def test_whisper_driver_is_registered_for_authenticated_asr_dispatch(self):
@@ -171,6 +198,20 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             )
         )
 
+    async def test_deferred_driver_fails_with_phase_one_specific_code(self):
+        adapter = next(
+            item for item in build_bundled_runtime_inference_adapters()
+            if item.runtime_id == "vllm"
+        )
+        with self.assertRaises(RuntimeInferenceAdapterUnavailableError) as raised:
+            await adapter.generate(
+                executable=Path("/not-used"),
+                model_path=Path("/not-used"),
+                prompt="hello",
+                options={},
+            )
+        self.assertEqual(raised.exception.code, "ADAPTER_NOT_IMPLEMENTED")
+
     def test_empty_catalog_support_declarations_remain_fail_closed(self):
         adapter = next(
             item for item in BUNDLED_RUNTIME_ADAPTERS
@@ -183,6 +224,10 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(adapter.declared_formats, ())
         self.assertEqual(adapter.declared_tasks, ("text_generation",))
         self.assertEqual(adapter.supported_host_targets, ())
+        self.assertEqual(
+            adapter.deferred_reason,
+            "source_specific_inference_driver_not_implemented",
+        )
 
 
 if __name__ == "__main__":
