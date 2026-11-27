@@ -1,6 +1,6 @@
 ## 2026-11-27 — Add isolated MLX-LM text-generation driver
 
-Added a source-specific MLX-LM driver and registered it in the managed adapter composition. It requires an app-managed Python venv, runs offline with a fixed Python entrypoint, supports only MLX text generation on macOS arm64/Metal, validates model-directory and generation inputs, and bounds output/deadline with process-group cleanup. Added focused driver and registry tests. Local validation and real isolated-environment/model smoke are pending; no package installation or Desktop install action is claimed. Evidence/commands: `docs/history/VALIDATION_LOG.md`.
+Added a source-specific MLX-LM driver and registered it in the managed adapter composition. It requires an app-managed Python venv, runs offline with a fixed Python entrypoint, supports only MLX text generation on macOS arm64/Metal, validates model-directory and generation inputs, bounds output/deadline and model file-count/size with process-group cleanup, and serializes generation to one in-flight process. Added focused driver and registry tests. Local validation and real isolated-environment/model smoke are pending; no package installation or Desktop install action is claimed. Evidence/commands: `docs/history/VALIDATION_LOG.md`.
 
 ---
 
