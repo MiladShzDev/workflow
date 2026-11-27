@@ -173,3 +173,8 @@ Developer-reported macOS focused validation passed for the restricted ComfyUI dr
 Runtime Manifest v2 is the canonical signed install catalog and can contain multiple exact Runtime package records. Discovery catalogs are not install authority. Manifest v2 target validation now supports Linux and Linux CUDA; Metal remains Darwin-only and CUDA is rejected on Darwin. The package digest, byte sizes, target tuple, dependency closure, entrypoint, capabilities and provenance remain covered by the signed payload and candidate fingerprint.
 
 This source change does not create a production signature or enable acquisition. Production release remains fail-closed until approved real artifacts, release signing key, endpoint/allowlist, bundled public trust configuration and production replay checkpoint are provisioned and reviewed. Python wheels, native installers and containers remain outside the ZIP/TAR.GZ installer contract.
+
+
+## 2026-11-27 — Phase II Batch 2 focused validation PASS
+
+Developer-reported local macOS validation on `main` at `0a962e63815754006030b5f3567fcfd36320fbf5` passed: 95 focused unit/regression tests, targeted Ruff, compileall, root `git diff --check` and `git show --check`. The Linux CPU/CUDA manifest target-schema change and package host-target regression suite are source-validated. This is not production release or operational acceptance: production trust/signing material, approved immutable artifact hosting, real signed release archives and durable replay checkpoint remain unprovisioned, so acquisition stays fail-closed. See [VALIDATION_LOG.md](../history/VALIDATION_LOG.md).
