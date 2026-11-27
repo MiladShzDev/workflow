@@ -62,7 +62,7 @@ class MlxLmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
     async def test_uses_fixed_python_entrypoint_and_returns_json_text(self):
         output = json.dumps({"text": "hello from mlx"}).encode()
         process = SimpleNamespace(
-            stdout=SimpleNamespace(read=AsyncMock(return_value=output)),
+            stdout=SimpleNamespace(read=AsyncMock(side_effect=[output, b""])),
             wait=AsyncMock(return_value=0),
             returncode=0,
             pid=123,
@@ -86,7 +86,7 @@ class MlxLmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
 
     async def test_rejects_invalid_json_response(self):
         process = SimpleNamespace(
-            stdout=SimpleNamespace(read=AsyncMock(return_value=b"not-json")),
+            stdout=SimpleNamespace(read=AsyncMock(side_effect=[b"not-json", b""])),
             wait=AsyncMock(return_value=0),
             returncode=0,
             pid=123,
