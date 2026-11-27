@@ -5,7 +5,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent.inference.runtime_inference_adapters import (\n    RuntimeInferenceFailureCode,\n    classify_runtime_inference_failure,\n)\nfrom agent.inference.executorch_runtime_adapter import (
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceFailureCode,
+    classify_runtime_inference_failure,
+)
+from agent.inference.executorch_runtime_adapter import (
     ExecuTorchManagedRuntimeInferenceAdapter,
     ExecuTorchRuntimeError,
 )
