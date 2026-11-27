@@ -1,3 +1,11 @@
+## 2026-11-27 — DeepSpeed test syntax correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-local Python 3.14 validation identified invalid starred context-manager unpacking in `tests/test_deepspeed_runtime_adapter.py`. Replaced the tuple-returning host patch helper with a `contextlib.contextmanager` that enters both platform patches, and replaced all six starred helper entries with the context manager itself. This preserves the Linux/x86_64 host simulation and patch cleanup semantics while using valid Python syntax. Source commit: `c9eaabfaf25490cdfe68ef9816b0f04964ff1a23`.
+
+The assistant did not execute the local unittest, Ruff or compileall commands. Rerun all three commands from the DeepSpeed validation entry below on the developer's checkout; no validation PASS is claimed. The original SyntaxError/Ruff failure is superseded as a source issue but the corrected tree remains locally unvalidated.
+
+---
+
 ## 2026-11-27 — DeepSpeed Phase-I adapter source batch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Source implementation and registry/catalog synchronization are committed directly on main. Added DeepSpeedManagedRuntimeInferenceAdapter for local Safetensors text generation on Linux x86_64 CUDA, limited to one GPU and GPT-2/GPT-Neo/GPT-J architecture identifiers. It invokes the documented deepspeed.init_inference() API with tensor_parallel={"tp_size": 1} and kernel injection, reuses the existing app-managed venv and Safetensors model preflight, disables remote code/network model lookup, and caps prompts at 8192 tokens and checks the model context window before generation; output/deadline/concurrency remain bounded with process-group cleanup. Health checks require DeepSpeed, Transformers, Accelerate, PyTorch and CUDA device availability but do not load a model or claim model readiness. The Desktop catalog still contains 30 identities; DeepSpeed format metadata now includes safetensors. Inventory is 14 implemented drivers and 16 fail-closed declarations.
