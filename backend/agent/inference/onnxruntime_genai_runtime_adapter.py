@@ -37,6 +37,8 @@ class OnnxRuntimeGenAiManagedInferenceAdapter:
     _MAX_PROMPT_CHARS = 100_000
     _MAX_RESULT_BYTES = 1_000_000
     _MAX_MODEL_BYTES = 100 * 1024 * 1024 * 1024
+    _MAX_CONFIG_BYTES = 4 * 1024 * 1024
+    _MAX_TOKENIZER_BYTES = 64 * 1024 * 1024
     _SCRIPT = (
         "import json,sys\n"
         "import onnxruntime_genai as og\n"
@@ -133,11 +135,21 @@ class OnnxRuntimeGenAiManagedInferenceAdapter:
                 raise OnnxRuntimeGenAiError(
                     "onnxruntime_genai_model_artifacts_invalid"
                 )
-            for name in ("genai_config.json", "tokenizer.json"):
+            metadata_limits = {
+                "genai_config.json": cls._MAX_CONFIG_BYTES,
+                "tokenizer.json": cls._MAX_TOKENIZER_BYTES,
+            }
+            for name, maximum_bytes in metadata_limits.items():
                 try:
+                    if artifact_paths[name].stat().st_size > maximum_bytes:
+                        raise OnnxRuntimeGenAiError(
+                            "onnxruntime_genai_model_artifacts_invalid"
+                        )
                     metadata = json.loads(
                         artifact_paths[name].read_text(encoding="utf-8")
                     )
+                except OnnxRuntimeGenAiError:
+                    raise
                 except (OSError, UnicodeError, json.JSONDecodeError) as exc:
                     raise OnnxRuntimeGenAiError(
                         "onnxruntime_genai_model_artifacts_invalid"
