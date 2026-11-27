@@ -40,7 +40,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(mapped_ids, adapter_ids | {"ollama"})
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_nine_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_ten_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -95,18 +95,31 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             by_id["mlc-llm"].supported_host_targets[0].architecture, "x86_64"
         )
+        self.assertEqual(by_id["transformers"].adapter_state, "implemented")
+        self.assertEqual(by_id["transformers"].execution_state, "ready")
+        self.assertEqual(by_id["transformers"].supported_formats, ("safetensors",))
+        self.assertEqual(
+            by_id["transformers"].supported_tasks, ("text_generation",)
+        )
+        self.assertEqual(
+            by_id["transformers"].supported_host_targets[0].os_name, "linux"
+        )
+        self.assertEqual(
+            by_id["transformers"].supported_host_targets[0].architecture,
+            "x86_64",
+        )
         self.assertEqual(
             sum(
                 descriptor.adapter_state == "deferred"
                 for descriptor in descriptors
             ),
-            21,
+            20,
         )
         deferred = [
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 21)
+        self.assertEqual(len(deferred), 20)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -186,6 +199,46 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 prompt="hello",
                 options={},
             )
+
+    def test_transformers_driver_is_registered_for_linux_x86_64_cpu(self):
+        from agent.inference.transformers_runtime_adapter import (
+            TransformersManagedRuntimeInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = TransformersManagedRuntimeInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "transformers",
+                model_format="safetensors",
+                task="text_generation",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "transformers",
+                model_format="safetensors",
+                task="text_generation",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "transformers",
+                model_format="safetensors",
+                task="text_generation",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="cpu",
+            )
+        )
 
     def test_mlx_lm_driver_is_registered_for_exact_apple_silicon_target(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
