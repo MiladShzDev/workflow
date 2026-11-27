@@ -42,6 +42,8 @@ class RuntimeInferenceAdapterDescriptor:
     source_repository: str | None = None
     declared_formats: tuple[str, ...] = ()
     declared_tasks: tuple[str, ...] = ()
+    adapter_state: str = "implemented"
+    deferred_reason: str | None = None
     execution_state: str = "ready"
 
 
@@ -50,6 +52,7 @@ class RuntimeInferenceFailureCode(str, Enum):
 
     ADAPTER_NOT_REGISTERED = "ADAPTER_NOT_REGISTERED"
     ADAPTER_NOT_EXECUTABLE = "ADAPTER_NOT_EXECUTABLE"
+    ADAPTER_NOT_IMPLEMENTED = "ADAPTER_NOT_IMPLEMENTED"
     MODEL_FORMAT_UNSUPPORTED = "MODEL_FORMAT_UNSUPPORTED"
     TASK_UNSUPPORTED = "TASK_UNSUPPORTED"
     HOST_TARGET_UNSUPPORTED = "HOST_TARGET_UNSUPPORTED"
@@ -255,9 +258,16 @@ class ManagedRuntimeInferenceAdapterRegistry:
                 source_repository=getattr(adapter, "source_repository", None),
                 declared_formats=getattr(adapter, "declared_formats", formats),
                 declared_tasks=getattr(adapter, "declared_tasks", tasks),
+                adapter_state=(
+                    "implemented" if getattr(adapter, "execution_ready", True) is True
+                    else "deferred"
+                ),
+                deferred_reason=getattr(adapter, "deferred_reason", None),
+                # Compatibility field: this reports adapter implementation only,
+                # never Runtime installation or activation state.
                 execution_state=(
                     "ready" if getattr(adapter, "execution_ready", True) is True
-                    else "requires_installation_and_driver"
+                    else "adapter_not_implemented"
                 ),
             ))
         return tuple(sorted(descriptors, key=lambda item: item.runtime_id))
@@ -303,7 +313,7 @@ class ManagedRuntimeInferenceAdapterRegistry:
         if adapter is None:
             return None, RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED.value
         if getattr(adapter, "execution_ready", True) is not True:
-            return None, RuntimeInferenceFailureCode.ADAPTER_NOT_EXECUTABLE.value
+            return None, RuntimeInferenceFailureCode.ADAPTER_NOT_IMPLEMENTED.value
         if adapter.supports(model_format=model_format, task=task) is not True:
             if model_format not in getattr(adapter, "supported_formats", ()):
                 return None, RuntimeInferenceFailureCode.MODEL_FORMAT_UNSUPPORTED.value
