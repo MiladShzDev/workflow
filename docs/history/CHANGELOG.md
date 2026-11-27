@@ -4,7 +4,7 @@
 - Parse the configuration and tokenizer metadata as JSON objects before dispatch, with 4 MiB / 64 MiB read limits.
 - Added regression coverage for nested-only artifacts, malformed/non-object JSON and oversized configuration.
 - Corrected the bundled adapter declaration comment from 25 to 24 deferred entries.
-- Source commits: `2ef0b6dd42d38352f2fdf9d7a3c6e46131b2dcb4`, `1158baf44196ce6c4814af7f824cbe12dac2c342`, `14f03bff1fa86b9fa5789b86c43a37fb5f034eab`; test commit: `5368e55c0190d068fa6493ed6f98b31eb2aefe00`.
+- Source commits: `2ef0b6dd42d38352f2fdf9d7a3c6e46131b2dcb4`, `1158baf44196ce6c4814af7f824cbe12dac2c342`, `e83fae4c2f6eb9f26ec9d45d845d9dbab2c5130c`, `14f03bff1fa86b9fa5789b86c43a37fb5f034eab`; test commits: `5368e55c0190d068fa6493ed6f98b31eb2aefe00`, `3c785347c1be722e6f7a6cf33f0424218d95a751`, `6bb85e5c80f207816669e1a245c2b016c46f2f6a`.
 - Local unittest, Ruff, compileall and model-backed smoke remain pending; no PASS is claimed.
 
 ## 2026-11-27 — ONNX Runtime GenAI Phase-I driver
