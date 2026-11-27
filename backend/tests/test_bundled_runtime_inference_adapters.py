@@ -92,7 +92,10 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(by_id["onnxruntime-genai"].adapter_state, "implemented")
         self.assertEqual(by_id["onnxruntime"].adapter_state, "implemented")
         self.assertEqual(by_id["onnxruntime"].supported_formats, ("onnx",))
-        self.assertEqual(by_id["onnxruntime"].supported_tasks, ("embeddings",))
+        self.assertEqual(
+            by_id["onnxruntime"].supported_tasks,
+            ("embeddings", "feature_extraction"),
+        )
         self.assertEqual(
             by_id["onnxruntime"].supported_host_targets[0].backend, "cpu"
         )
@@ -545,6 +548,12 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(
             registry.resolve(
                 "onnxruntime", model_format="onnx", task="embeddings"
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve(
+                "onnxruntime", model_format="onnx", task="feature_extraction"
             ),
             adapter,
         )
