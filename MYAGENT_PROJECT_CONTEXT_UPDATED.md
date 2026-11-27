@@ -1,3 +1,8 @@
+## 2026-11-27 — ExecuTorch lint correction (FOCUSED REVALIDATION PENDING)
+
+Developer-local unittest passed 37/37 tests and targeted compileall completed without diagnostics. Ruff reported I001 import ordering and B023 loop-variable binding in the ExecuTorch test module; both were fixed on main in commit 673cd96ae523368887ec3bd724088f7a1e137e8d. The supplied unittest/compile evidence predates this correction; rerun all three focused commands against corrected HEAD. Real Linux model-backed generation remains unverified. See docs/history/VALIDATION_LOG.md.
+
+---
 ## 2026-11-27 — ExecuTorch Phase-I adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Added and registered `ExecuTorchManagedRuntimeInferenceAdapter` for local `.pte` text generation on Linux x86_64 CPU. It uses the upstream experimental Python LLM Runner bindings from an existing app-managed venv, requires exactly one root-level tokenizer, runs offline, and bounds prompt/output/deadline with process cleanup. The 30-entry catalog now has 15 implemented drivers and 15 fail-closed declarations. Focused Backend tests, Ruff and compileall are pending; real model-backed generation, `.pte` backend/delegate compatibility, Runtime provisioning, Desktop integration and operational acceptance remain unverified. No package/model/Runtime was downloaded or installed. Exact validation commands and limitations: `docs/history/VALIDATION_LOG.md`.
