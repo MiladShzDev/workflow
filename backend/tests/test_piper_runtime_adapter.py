@@ -1,4 +1,5 @@
 import asyncio.subprocess as asyncio_subprocess
+import base64
 import json
 import tempfile
 import unittest
@@ -110,6 +111,25 @@ class PiperManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
             "--model", str(self.model.resolve()), "--output_file", captured["output"]
         ))
         self.assertEqual(captured["argv"][-2:], ("--speaker", "2"))
+
+    async def test_generate_returns_bounded_wav_payload_contract(self):
+        audio = b"RIFF" + b"\\x00" * 4 + b"WAVE" + b"payload"
+
+        async def synthesize(**kwargs):
+            self.assertEqual(kwargs["text"], "hello")
+            return audio
+
+        with patch.object(self.adapter, "synthesize", new=synthesize):
+            result = await self.adapter.generate(
+                executable=self.executable,
+                model_path=self.model,
+                prompt="hello",
+                options={"speaker_id": 1},
+            )
+
+        self.assertEqual(result["task"], "text_to_speech")
+        self.assertEqual(result["runtime_id"], "piper")
+        self.assertEqual(base64.b64decode(result["audio_base64"]), audio)
 
     async def test_rejects_missing_config_before_process_start(self):
         self.config.unlink()
