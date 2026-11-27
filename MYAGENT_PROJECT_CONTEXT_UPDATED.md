@@ -1,3 +1,13 @@
+## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The fixed Bundled inference engine cards are connected to the existing model-scoped compatibility → signed candidate review → one-time consent → durable install operation workflow. A card's Install action is enabled only for its exact mapped Runtime ID when the current model/host compatibility response reports both `installable=true` and `inference_adapter_available=true`. The selected model/source/revision/artifact/task identity is retained, and the review list is restricted to the selected Runtime ID.
+
+Approve reuses the existing fresh Backend trust/replay/candidate checks, durable operation manager, downloader, installer and inactive Registry publication. Desktop polls/restores operation state, displays stage/package progress, supports cancellation and refreshes installed inventory after completion. The 30-entry discovery catalog remains non-authoritative and unchanged (`install_supported=false`). No production trust, replay checkpoint, signed artifact or new installable Runtime is claimed. Developer-local Flutter/Backend validation remains pending; production acquisition remains fail-closed.
+
+See [ADR-123](docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md), [Runtime install consent contract](docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md), and [Desktop Local AI Setup](docs/desktop/LOCAL_AI_SETUP_SCREEN.md).
+
+---
+
 ## 2026-11-27 — ADR-123 Phase II Batch 2: Signed Catalog & Manifest (SOURCE VALIDATION PASS; PRODUCTION RELEASE BLOCKED)
 
 Batch 2 extends the existing Runtime Manifest v2 signed-catalog contract to Linux and Linux CUDA targets. Linux CPU/CUDA and invalid backend/OS combinations have focused regression tests. The canonical signed catalog is a multi-package Manifest v2 payload; unsigned discovery catalogs remain non-authoritative. Existing Ed25519 signing/verifying, release trust store, durable replay checkpoint, exact artifact digest/size binding and dependency resolver are reused.
@@ -2587,11 +2597,7 @@ Added and registered a task-specific offline Diffusers adapter for local CogVide
 ### 2026-11-27 — ComfyUI focused source validation PASS
 
 The restricted ComfyUI text-to-image adapter's focused macOS validation passed: 48 adapter/registry unittest cases, targeted Ruff, targeted compileall and root `git diff --check`. A false rejection of macOS's canonical `/var` → `/private/var` system alias was corrected while retaining rejection of arbitrary symlinked parents; a regression covers symlinked-parent rejection. ComfyUI is one of 25 source-specific drivers in the 30-entry registry; five declarations remain deferred. Linux x86_64 CUDA model-backed generation, trusted checkpoint approval, API/Desktop image dispatch integration and operational acceptance remain unverified. See `docs/history/VALIDATION_LOG.md`.
-
-
-## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
-
-The fixed Bundled inference engine cards are connected to the existing model-scoped compatibility → signed candidate review → one-time consent → durable install operation workflow. A card's Install action is enabled only for its exact mapped Runtime ID when the current model/host compatibility response reports both `installable=true` and `inference_adapter_available=true`. The selected model/source/revision/artifact/task identity is retained, and the review list is restricted to the selected Runtime ID.
+ to the existing model-scoped compatibility → signed candidate review → one-time consent → durable install operation workflow. A card's Install action is enabled only for its exact mapped Runtime ID when the current model/host compatibility response reports both `installable=true` and `inference_adapter_available=true`. The selected model/source/revision/artifact/task identity is retained, and the review list is restricted to the selected Runtime ID.
 
 Approve reuses the existing fresh Backend trust/replay/candidate checks, durable operation manager, downloader, installer and inactive Registry publication. Desktop polls/restores operation state, displays stage/package progress, supports cancellation and refreshes installed inventory after completion. The 30-entry discovery catalog remains non-authoritative and unchanged (`install_supported=false`). No production trust, replay checkpoint, signed artifact or new installable Runtime is claimed. Developer-local Flutter/Backend validation remains pending; production acquisition remains fail-closed.
 
