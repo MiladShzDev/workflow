@@ -90,6 +90,9 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
 
 def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     """Compose approved source-specific drivers and fail-closed declarations."""
+    from agent.inference.comfyui_runtime_adapter import (
+        ComfyUIManagedInferenceAdapter,
+    )
     from agent.inference.deepspeed_runtime_adapter import (
         DeepSpeedManagedRuntimeInferenceAdapter,
     )
@@ -178,7 +181,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
             "onnxruntime-genai", "piper", "mlc-llm", "transformers", "vllm",
             "sglang", "tensorrt-llm", "deepspeed", "executorch", "onnxruntime",
             "mediapipe", "tensorflow", "pytorch", "diffusers", "paddlenlp",
-            "paddlepaddle", "nemo-speech", "tensorrt"
+            "paddlepaddle", "nemo-speech", "tensorrt", "comfyui"
         }
     )
     return (
@@ -205,5 +208,6 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         PaddlePaddleManagedInferenceAdapter(),
         NemoSpeechManagedInferenceAdapter(),
         TensorRTManagedInferenceAdapter(),
+        ComfyUIManagedInferenceAdapter(),
         *remaining,
     )
