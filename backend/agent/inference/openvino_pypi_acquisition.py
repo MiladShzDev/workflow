@@ -12,6 +12,12 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit
 
 import httpx
+from packaging.markers import default_environment
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.specifiers import InvalidSpecifier, SpecifierSet
+from packaging.tags import compatible_tags, cpython_tags, mac_platforms
+from packaging.utils import InvalidWheelFilename, canonicalize_name, parse_wheel_filename
+from packaging.version import InvalidVersion, Version
 
 OPENVINO_PYPI_VERSIONS = {
     "openvino": "2026.4.1",
@@ -22,6 +28,10 @@ _SUPPORTED_PYTHON = frozenset({"3.11", "3.12", "3.13", "3.14"})
 _MAX_METADATA_BYTES = 2 * 1024 * 1024
 _MAX_WHEEL_BYTES = 256 * 1024 * 1024
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_MAX_DEPENDENCY_PACKAGES = 128
+_MAX_METADATA_REQUESTS = 512
+_MAX_RELEASE_CANDIDATES = 32
+_MAX_RELEASE_VERSIONS = 2048
 
 
 class OpenVinoPyPiResolutionError(RuntimeError):
@@ -80,7 +90,7 @@ class OpenVinoPyPiReleaseSet:
             "packages": [wheel.to_dict() for wheel in self.wheels],
             "trust_status": self.trust_status,
             "installable": False,
-            "dependency_closure_complete": False,
+            "dependency_closure_complete": True,
             "installation_status": "not_installed",
         }
 
@@ -132,10 +142,331 @@ class OpenVinoPyPiReleaseResolver:
                 wheels.append(await self._resolve_wheel(
                     client, project=project, version=version, python_version=python_version
                 ))
-            return OpenVinoPyPiReleaseSet(python_version, tuple(wheels))
+            wheels = await self._resolve_dependency_closure(
+                client, roots=tuple(wheels), python_version=python_version
+            )
+            return OpenVinoPyPiReleaseSet(python_version, wheels)
         finally:
             if owns_client:
                 await client.aclose()
+
+    async def _resolve_dependency_closure(
+        self,
+        client: httpx.AsyncClient,
+        *,
+        roots: tuple[OpenVinoPyPiWheel, ...],
+        python_version: str,
+    ) -> tuple[OpenVinoPyPiWheel, ...]:
+        """Resolve active PEP 508 dependencies from pinned roots, failing closed.
+
+        Uses a bounded deterministic highest-compatible candidate policy. It
+        does not backtrack: a later constraint conflict rejects the resolution.
+        """
+        selected = {canonicalize_name(item.project): item for item in roots}
+        constraints: dict[str, list[str]] = {}
+        pending: set[str] = set()
+        request_count = [0]
+        environment = default_environment()
+        environment.update({
+            "implementation_name": "cpython",
+            "implementation_version": f"{python_version}.0",
+            "python_full_version": f"{python_version}.0",
+            "python_version": python_version,
+            "sys_platform": "darwin",
+            "platform_system": "Darwin",
+            "platform_machine": "arm64",
+            "os_name": "posix",
+        })
+
+        def add_requirements(package: OpenVinoPyPiWheel) -> None:
+            for raw in package.requires_dist:
+                try:
+                    requirement = Requirement(raw)
+                except (InvalidRequirement, ValueError) as exc:
+                    raise OpenVinoPyPiResolutionError(
+                        "openvino_pypi_requirement_invalid"
+                    ) from exc
+                if requirement.url or requirement.extras:
+                    raise OpenVinoPyPiResolutionError(
+                        "openvino_pypi_requirement_form_unsupported"
+                    )
+                if requirement.marker is not None and not requirement.marker.evaluate(environment):
+                    continue
+                name = canonicalize_name(requirement.name)
+                constraints.setdefault(name, []).append(str(requirement.specifier))
+                pending.add(name)
+                existing = selected.get(name)
+                if existing is not None and not self._matches_constraints(
+                    existing.version, constraints[name]
+                ):
+                    raise OpenVinoPyPiResolutionError(
+                        "openvino_pypi_dependency_version_conflict"
+                    )
+
+        for root in roots:
+            add_requirements(root)
+
+        while pending:
+            unresolved = sorted(pending.difference(selected))
+            if not unresolved:
+                break
+            if len(selected) >= _MAX_DEPENDENCY_PACKAGES:
+                raise OpenVinoPyPiResolutionError(
+                    "openvino_pypi_dependency_package_limit"
+                )
+            name = unresolved[0]
+            dependency = await self._resolve_dependency(
+                client,
+                project=name,
+                constraints=tuple(constraints.get(name, [])),
+                python_version=python_version,
+                request_count=request_count,
+            )
+            selected[name] = dependency
+            add_requirements(dependency)
+            pending.discard(name)
+
+        for name, package in selected.items():
+            if name in constraints and not self._matches_constraints(
+                package.version, constraints[name]
+            ):
+                raise OpenVinoPyPiResolutionError(
+                    "openvino_pypi_dependency_version_conflict"
+                )
+        if pending.difference(selected):
+            raise OpenVinoPyPiResolutionError(
+                "openvino_pypi_dependency_closure_incomplete"
+            )
+        root_names = {canonicalize_name(root.project) for root in roots}
+        return (*roots, *(selected[name] for name in sorted(set(selected).difference(root_names))))
+
+    @staticmethod
+    def _matches_constraints(version: str, constraints: list[str]) -> bool:
+        try:
+            parsed = Version(version)
+            return all(
+                not specifier or SpecifierSet(specifier).contains(parsed, prereleases=True)
+                for specifier in constraints
+            )
+        except (InvalidVersion, InvalidSpecifier) as exc:
+            raise OpenVinoPyPiResolutionError(
+                "openvino_pypi_dependency_constraint_invalid"
+            ) from exc
+
+    async def _fetch_json(
+        self, client: httpx.AsyncClient, *, url: str
+    ) -> dict[str, object]:
+        try:
+            async with client.stream("GET", url) as response:
+                if response.status_code != 200 or str(response.url) != url or response.history:
+                    raise OpenVinoPyPiResolutionError("openvino_pypi_metadata_unavailable")
+                declared_length = response.headers.get("Content-Length")
+                if declared_length is not None and (
+                    not declared_length.isdigit()
+                    or int(declared_length) > self._max_metadata_bytes
+                ):
+                    raise OpenVinoPyPiResolutionError("openvino_pypi_metadata_size_limit")
+                chunks: list[bytes] = []
+                received = 0
+                async for chunk in response.aiter_bytes():
+                    received += len(chunk)
+                    if received > self._max_metadata_bytes:
+                        raise OpenVinoPyPiResolutionError("openvino_pypi_metadata_size_limit")
+                    chunks.append(chunk)
+            payload = json.loads(
+                b"".join(chunks).decode("utf-8", errors="strict"),
+                object_pairs_hook=self._reject_duplicate_keys,
+                parse_constant=lambda _value: (_ for _ in ()).throw(ValueError("non_finite_json")),
+            )
+        except OpenVinoPyPiResolutionError:
+            raise
+        except (
+            httpx.HTTPError, UnicodeError, json.JSONDecodeError,
+            ValueError, TypeError, RecursionError,
+        ) as exc:
+            raise OpenVinoPyPiResolutionError("openvino_pypi_metadata_invalid") from exc
+        if not isinstance(payload, dict):
+            raise OpenVinoPyPiResolutionError("openvino_pypi_metadata_invalid")
+        return payload
+
+    async def _resolve_dependency(
+        self,
+        client: httpx.AsyncClient,
+        *,
+        project: str,
+        constraints: tuple[str, ...],
+        python_version: str,
+        request_count: list[int],
+    ) -> OpenVinoPyPiWheel:
+        request_count[0] += 1
+        if request_count[0] > _MAX_METADATA_REQUESTS:
+            raise OpenVinoPyPiResolutionError("openvino_pypi_metadata_request_limit")
+        index = await self._fetch_json(
+            client, url=f"https://pypi.org/pypi/{project}/json"
+        )
+        info = index.get("info")
+        releases = index.get("releases")
+        if (
+            not isinstance(info, dict)
+            or not isinstance(info.get("name"), str)
+            or canonicalize_name(info["name"]) != project
+            or not isinstance(releases, dict)
+            or len(releases) > _MAX_RELEASE_VERSIONS
+        ):
+            raise OpenVinoPyPiResolutionError("openvino_pypi_project_index_invalid")
+        try:
+            specifiers = tuple(SpecifierSet(value) for value in constraints if value)
+            versions = sorted(
+                (
+                    Version(value) for value in releases
+                    if isinstance(value, str)
+                    and all(
+                        specifier.contains(Version(value), prereleases=False)
+                        for specifier in specifiers
+                    )
+                ),
+                reverse=True,
+            )
+        except (InvalidVersion, InvalidSpecifier, TypeError) as exc:
+            raise OpenVinoPyPiResolutionError(
+                "openvino_pypi_dependency_constraint_invalid"
+            ) from exc
+        tried = 0
+        for version in versions:
+            if tried >= _MAX_RELEASE_CANDIDATES:
+                break
+            tried += 1
+            request_count[0] += 1
+            if request_count[0] > _MAX_METADATA_REQUESTS:
+                raise OpenVinoPyPiResolutionError("openvino_pypi_metadata_request_limit")
+            metadata = await self._fetch_json(
+                client, url=f"https://pypi.org/pypi/{project}/{version}/json"
+            )
+            try:
+                wheel = self._select_dependency_wheel(
+                    metadata, project=project, version=str(version),
+                    python_version=python_version,
+                )
+            except OpenVinoPyPiResolutionError as exc:
+                if str(exc) == "openvino_pypi_wheel_not_found":
+                    continue
+                raise
+            if self._matches_constraints(wheel.version, list(constraints)):
+                return wheel
+        raise OpenVinoPyPiResolutionError(
+            "openvino_pypi_dependency_candidate_unavailable"
+        )
+
+    def _select_dependency_wheel(
+        self,
+        payload: dict[str, object],
+        *,
+        project: str,
+        version: str,
+        python_version: str,
+    ) -> OpenVinoPyPiWheel:
+        info = payload.get("info")
+        files = payload.get("urls")
+        if (
+            not isinstance(info, dict)
+            or not isinstance(info.get("name"), str)
+            or canonicalize_name(info["name"]) != project
+            or info.get("version") != version
+            or not isinstance(info.get("requires_python"), str)
+            or not info["requires_python"]
+            or len(info["requires_python"]) > 256
+            or not isinstance(info.get("requires_dist", []), list)
+            or len(info.get("requires_dist", [])) > 256
+            or any(
+                not isinstance(item, str) or not item or len(item) > 512
+                for item in info.get("requires_dist", [])
+            )
+            or not isinstance(files, list)
+            or len(files) > 512
+        ):
+            raise OpenVinoPyPiResolutionError("openvino_pypi_release_identity_invalid")
+        try:
+            if not SpecifierSet(info["requires_python"]).contains(
+                Version(f"{python_version}.0"), prereleases=True
+            ):
+                raise OpenVinoPyPiResolutionError(
+                    "openvino_pypi_python_requirement_mismatch"
+                )
+        except (InvalidSpecifier, InvalidVersion) as exc:
+            raise OpenVinoPyPiResolutionError(
+                "openvino_pypi_python_requirement_invalid"
+            ) from exc
+
+        platforms = set(mac_platforms(version=(11, 0), arch="arm64"))
+        interpreter = f"cp{python_version.replace('.', '')}"
+        ordered_tags = list(cpython_tags(
+            python_version=tuple(int(part) for part in python_version.split(".")),
+            abis=[interpreter], platforms=platforms,
+        ))
+        ordered_tags.extend(compatible_tags(
+            python_version=tuple(int(part) for part in python_version.split(".")),
+            interpreter=interpreter, platforms=platforms,
+        ))
+        tag_rank = {tag: index for index, tag in enumerate(ordered_tags)}
+        matches: list[tuple[int, dict[str, object]]] = []
+        for item in files:
+            if not isinstance(item, dict):
+                continue
+            filename = item.get("filename")
+            if (
+                not isinstance(filename, str)
+                or item.get("packagetype") != "bdist_wheel"
+                or item.get("yanked") is not False
+            ):
+                continue
+            try:
+                wheel_name, wheel_version, _build, wheel_tags = parse_wheel_filename(filename)
+            except (InvalidWheelFilename, ValueError):
+                continue
+            if (
+                canonicalize_name(str(wheel_name)) != project
+                or wheel_version != Version(version)
+            ):
+                continue
+            ranks = [tag_rank[tag] for tag in wheel_tags if tag in tag_rank]
+            if ranks:
+                matches.append((min(ranks), item))
+        if not matches:
+            raise OpenVinoPyPiResolutionError("openvino_pypi_wheel_not_found")
+        best_rank = min(rank for rank, _item in matches)
+        best = [item for rank, item in matches if rank == best_rank]
+        if len(best) != 1:
+            raise OpenVinoPyPiResolutionError("openvino_pypi_wheel_ambiguous")
+        item = best[0]
+        filename = item["filename"]
+        download_url = item.get("url")
+        size = item.get("size")
+        digests = item.get("digests")
+        parsed = urlsplit(download_url) if isinstance(download_url, str) else None
+        if (
+            parsed is None
+            or parsed.scheme != "https"
+            or parsed.hostname != "files.pythonhosted.org"
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.port not in (None, 443)
+            or not parsed.path.startswith("/packages/")
+            or parsed.path.rsplit("/", 1)[-1] != filename
+            or parsed.query or parsed.fragment
+            or isinstance(size, bool)
+            or not isinstance(size, int)
+            or not 1 <= size <= _MAX_WHEEL_BYTES
+            or not isinstance(digests, dict)
+            or not isinstance(digests.get("sha256"), str)
+            or not _SHA256.fullmatch(digests["sha256"])
+        ):
+            raise OpenVinoPyPiResolutionError("openvino_pypi_wheel_metadata_invalid")
+        return OpenVinoPyPiWheel(
+            project=project, version=version, filename=filename, url=download_url,
+            size_bytes=size, sha256=digests["sha256"],
+            requires_python=info["requires_python"],
+            requires_dist=tuple(info.get("requires_dist", [])),
+        )
 
     async def _resolve_wheel(
         self,
