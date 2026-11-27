@@ -4,7 +4,7 @@ Added a source-specific MediaPipe TextEmbedder adapter for local TFLite text emb
 
 Official API basis: https://developers.google.com/edge/mediapipe/solutions/text/text_embedder/python, https://developers.google.com/edge/api/mediapipe/python/mp/tasks/text/TextEmbedder and https://developers.google.com/edge/api/mediapipe/python/mp/tasks/BaseOptions. MediaPipe's Python Tasks setup guide lists macOS Apple Silicon support and Python 3.9–3.14: https://developers.google.com/edge/mediapipe/solutions/setup_python.
 
-Current registry inventory: 17 implemented source-specific drivers and 13 fail-closed declarations across the unchanged 30-entry catalog. ONNX Runtime focused macOS source validation is PASS (38/38 tests, targeted Ruff, compileall and root diff-check); Linux model-backed inference remains unverified.
+Current registry inventory after Diffusers video adapter registration: 20 implemented source-specific drivers and 10 fail-closed declarations across the unchanged 30-entry catalog. ONNX Runtime focused macOS source validation is PASS (38/38 tests, targeted Ruff, compileall and root diff-check); Linux model-backed inference remains unverified.
 
 ## 2026-11-27 — ONNX Runtime CPU embeddings adapter (FOCUSED LOCAL VALIDATION PASS)
 
