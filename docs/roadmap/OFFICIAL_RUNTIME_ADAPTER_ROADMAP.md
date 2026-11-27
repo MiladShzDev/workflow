@@ -1,6 +1,16 @@
-## 2026-11-27 — MLX-LM inference driver source slice (LOCAL VALIDATION PENDING)
+## 2026-11-27 — OpenVINO GenAI CPU model/device/plugin adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-The managed adapter registry now composes a dedicated MLX-LM text-generation driver for the exact macOS arm64/Metal target. It requires an app-managed Python virtual environment and a managed model directory, runs the pinned local environment offline through a fixed Python entrypoint, and bounds generation inputs/output/deadline with process cleanup. This does not yet provision the isolated environment, implement a reviewed install candidate, connect a Desktop installation action, or prove real model inference. Focused local validation is pending. The remaining Batch 2 gates include Ollama installation/Desktop/Smoke, whisper.cpp real ASR smoke, and OpenVINO model/device/plugin support.
+The managed registry now composes a source-specific OpenVINO GenAI text-generation adapter for darwin/arm64/macos-arm64/cpu. It requires an app-managed Python venv and a converted OpenVINO model directory containing config.json, IR XML and binary weights. It uses a fixed openvino_genai.LLMPipeline entrypoint, offline filtered environment, bounded inputs/output/deadline, process-group cleanup and one in-flight generation. Device/plugin inventory comes from OpenVINO Core.available_devices; only CPU is accepted for this macOS target. The adapter does not claim generic ONNX graph execution, GPU/NPU support on macOS, package installation, model conversion, Desktop installation or real inference acceptance.
+
+Official basis: OpenVINO 2026 PyPI installation docs restrict macOS inference to CPU; the GenAI API documents LLMPipeline; Core.available_devices reports installed plugin devices. References: https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html, https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html, https://docs.openvino.ai/2026/api/ie_python_api/_autosummary/openvino.Core.html.
+
+Source commits: 03c241597658523c55de463df82a420a45b9dd92, 32556f5a01cf2c81407e7f9d7fc00694b493a50a, afd19c1e9e821774104556f94f9bafdf75711dbd, 23e0e5f7468cb747a2fdf0deac9d8d2b99ce5ebb and test-formatting commits through d1273ca64fd4e3113ded3a60f44a7e1b7aa173fd. Local Backend validation is pending.
+
+---
+
+## 2026-11-27 — MLX-LM inference driver source slice (FOCUSED LOCAL VALIDATION PASS; OPERATIONAL SMOKE PENDING)
+
+The managed adapter registry now composes a dedicated MLX-LM text-generation driver for the exact macOS arm64/Metal target. It requires an app-managed Python virtual environment and a managed model directory, runs the pinned local environment offline through a fixed Python entrypoint, and bounds generation inputs/output/deadline with process cleanup. This does not yet provision the isolated environment, implement a reviewed install candidate, connect a Desktop installation action, or prove real model inference. Developer-local focused validation passed (13/13 tests, targeted Ruff and compileall). Real package provisioning and model generation smoke remain pending. OpenVINO now has a source-specific GenAI CPU driver; its local validation is pending. Other Batch 2 gates include Ollama installation/Desktop/Smoke and whisper.cpp real ASR smoke.
 
 ---
 
