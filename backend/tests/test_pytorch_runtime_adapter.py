@@ -111,18 +111,19 @@ class PyTorchManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         async def fake_run(*args, **kwargs):
             self.fail("unsupported options must fail before subprocess creation")
 
-        with patch.object(self.adapter, "_run", side_effect=fake_run), patch.object(
-            self.adapter, "_host_supported", return_value=True
-        ):
-            with self.assertRaisesRegex(
+        with (
+            patch.object(self.adapter, "_run", side_effect=fake_run),
+            patch.object(self.adapter, "_host_supported", return_value=True),
+            self.assertRaisesRegex(
                 PyTorchRuntimeError, "generation_options_unsupported"
-            ):
-                await self.adapter.generate(
-                    executable=self.interpreter,
-                    model_path=self.model,
-                    prompt="hello",
-                    options={"max_tokens": 32},
-                )
+            ),
+        ):
+            await self.adapter.generate(
+                executable=self.interpreter,
+                model_path=self.model,
+                prompt="hello",
+                options={"max_tokens": 32},
+            )
 
     async def test_generate_rejects_invalid_prompt_and_embedding_response(self):
         async def fake_run(*args, **kwargs):
