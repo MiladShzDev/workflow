@@ -61,7 +61,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
         self.assertEqual(
-            sum(item.adapter_state == "implemented" for item in descriptors), 15
+            sum(item.adapter_state == "implemented" for item in descriptors), 16
         )
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
@@ -90,6 +90,12 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             by_id["onnxruntime-genai"].supported_host_targets[0].backend, "cpu"
         )
         self.assertEqual(by_id["onnxruntime-genai"].adapter_state, "implemented")
+        self.assertEqual(by_id["onnxruntime"].adapter_state, "implemented")
+        self.assertEqual(by_id["onnxruntime"].supported_formats, ("onnx",))
+        self.assertEqual(by_id["onnxruntime"].supported_tasks, ("embeddings",))
+        self.assertEqual(
+            by_id["onnxruntime"].supported_host_targets[0].backend, "cpu"
+        )
         self.assertEqual(by_id["openvino"].supported_host_targets[0].backend, "cpu")
         self.assertEqual(by_id["piper"].adapter_state, "implemented")
         self.assertEqual(by_id["piper"].execution_state, "ready")
@@ -143,7 +149,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 15)
+        self.assertEqual(len(deferred), 14)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -525,6 +531,44 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 architecture="arm64",
                 abi="macos-arm64",
                 backend="metal",
+            )
+        )
+
+    def test_onnxruntime_driver_is_registered_for_linux_cpu_embeddings(self):
+        from agent.inference.onnxruntime_runtime_adapter import (
+            OnnxRuntimeManagedInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = OnnxRuntimeManagedInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "onnxruntime", model_format="onnx", task="embeddings"
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "onnxruntime",
+                model_format="onnx",
+                task="embeddings",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "onnxruntime",
+                model_format="onnx",
+                task="embeddings",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cuda",
             )
         )
 
