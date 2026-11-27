@@ -1,3 +1,18 @@
+## 2026-11-27 — PaddleNLP adapter source batch (LOCAL VALIDATION PENDING)
+
+Added and registered `PaddleNlpManagedInferenceAdapter` for local PaddleNLP embeddings on Linux x86_64 CPU. Regression coverage includes registry resolution/host rejection, local artifact preflight, unsupported generation-control rejection and catalog metadata. No local validation PASS is claimed yet; the assistant did not execute the developer's environment commands.
+
+From `backend/`, run:
+
+- `python -m unittest tests.test_bundled_runtime_inference_adapters -v`
+- `ruff check agent/inference/paddlenlp_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/paddlenlp_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py`
+- `git diff --check`
+
+Expected validation scope is focused source/registry behavior only. Real Linux model-backed PaddleNLP embedding, model/tokenizer compatibility, embedding quality, package provisioning, Desktop integration and operational acceptance remain unverified. No dependency or model was downloaded or installed.
+
+---
+
 ## 2026-11-27 — TensorFlow Lite focused local validation PASS
 
 Added and registered `TensorFlowLiteManagedInferenceAdapter` for BERT-style TFLite text embeddings on the exact `darwin/arm64/macos-arm64/cpu` target. It requires an existing app-managed Python environment with TensorFlow and Tokenizers, plus local `model.tflite`, `config.json` and `tokenizer.json`. Preflight validates the TFLite FlatBuffer `TFL3` identifier, artifact sizes, symlink absence and bounded configuration. Execution is offline and isolated in an owned subprocess, uses the TensorFlow Lite Interpreter with CPU execution, bounded threads/deadline/output and one in-flight request. It accepts only static rank-2 int32/int64 token inputs (`input_ids`/`input_word_ids`, optional `attention_mask` and `token_type_ids`/`segment_ids`) and finite float rank-2 or rank-3 outputs; rank-3 output is attention-mask mean pooled. Dynamic input shapes and unsupported graph contracts fail closed. Health checks verify TensorFlow/Tokenizers imports and CPU device availability, not model readiness. No model/package acquisition or provisioning is included.
