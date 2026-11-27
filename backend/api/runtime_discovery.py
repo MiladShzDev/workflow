@@ -13,11 +13,11 @@ from agent.inference.runtime_discovery import (
     RuntimeDiscoveryService,
 )
 from agent.inference.runtime_packages import PlatformCapabilityDetector
-from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
 from agent.inference.runtime_upstream_acquisition import (
     OfficialGitHubRuntimeAcquirer,
     RuntimeUpstreamAcquisitionError,
 )
+from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
 from agent.inference.system_profiler import SystemProfiler
 from api.local_client_auth import require_local_desktop_client
 
