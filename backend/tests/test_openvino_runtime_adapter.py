@@ -116,7 +116,13 @@ class OpenVinoManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCa
             )
         self.assertEqual(
             result,
-            {"text": "hello from OpenVINO", "runtime_id": "openvino", "device": "CPU"},
+            {
+                "status": "completed",
+                "text": "hello from OpenVINO",
+                "response": "hello from OpenVINO",
+                "runtime_id": "openvino",
+                "device": "CPU",
+            },
         )
         args, kwargs = create.await_args
         self.assertEqual(args[0], str(self.executable.resolve()))
