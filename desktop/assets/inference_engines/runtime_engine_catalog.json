@@ -290,7 +290,8 @@
         "image_classification",
         "object_detection",
         "audio_classification",
-        "training"
+        "training",
+        "embeddings"
       ],
       "managed_runtime_ids": [
         "tensorflow"
