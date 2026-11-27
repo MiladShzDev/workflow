@@ -245,6 +245,7 @@ class ManagedRuntimeInferenceAdapterRegistry:
                 or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", value)
                 for value in capabilities
             )
+            or len(set(capabilities)) != len(capabilities)
             or not valid_tokens(supported_formats)
             or not valid_tokens(supported_tasks)
             or not valid_tokens(declared_formats)
