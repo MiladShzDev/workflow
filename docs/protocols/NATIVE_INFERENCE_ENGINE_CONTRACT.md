@@ -535,3 +535,9 @@ Audio is multipart-uploaded and copied to an app-owned temporary directory. Only
 The only declared target remains macOS 15+ arm64 CPU, based on the checked-in source build lock. Windows, Metal/CoreML acceleration, and other targets are not claimed. Source implementation is committed; developer-local tests and real model-backed transcription smoke remain pending.
 
 The adapter enforces a single in-flight transcription per registered instance; waiting requests are cancellation-safe and do not spawn a second model process.
+
+## Task-specific video adapter contract — Diffusers CogVideoX
+
+The shared registry continues to identify and resolve the source-specific driver, but video generation is not dispatched through the text `generate(prompt)` contract. The Diffusers driver exposes `generate_video(executable, model_path, prompt, options, timeout_seconds)` and returns a validated `video/mp4` byte payload plus bounded media metadata. Its compatibility `generate(...)` entrypoint fails closed with `TASK_UNSUPPORTED`; callers must use the task-specific method.
+
+The initial implementation is limited to local CogVideoX text-to-video on Linux x86_64 CUDA. Model path, executable, generation bounds and timeout are validated; loading is offline and restricted to the fixed CogVideoX pipeline. The adapter does not create a Chat asset. A separate video asset lifecycle and authenticated API integration must enforce ownership, persistence, byte quotas, cleanup and explicit save semantics before Chat can expose the output as a durable asset.
