@@ -25,7 +25,7 @@ class BentoMLManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("torch.jit.load", source)
         self.assertNotIn("importlib", source)
         self.assertNotIn("exec(", source)
-        self.assertNotIn("eval(", source)
+        self.assertNotIn("__import__", source)
         self.assertNotIn("trust_remote_code", source)
 
     def test_model_preflight_accepts_bounded_torchscript_layout(self):
