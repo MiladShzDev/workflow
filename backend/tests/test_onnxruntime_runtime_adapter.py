@@ -9,6 +9,10 @@ from agent.inference.onnxruntime_runtime_adapter import (
     OnnxRuntimeError,
     OnnxRuntimeManagedInferenceAdapter,
 )
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceFailureCode,
+    classify_runtime_inference_failure,
+)
 
 
 class OnnxRuntimeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
@@ -276,6 +280,20 @@ class OnnxRuntimeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 prompt="hello",
                 options={},
             )
+
+    def test_failure_taxonomy_maps_timeout_and_invalid_response(self):
+        self.assertEqual(
+            classify_runtime_inference_failure(
+                OnnxRuntimeError("onnxruntime_timeout_exceeded")
+            ),
+            RuntimeInferenceFailureCode.DEADLINE_EXCEEDED,
+        )
+        self.assertEqual(
+            classify_runtime_inference_failure(
+                OnnxRuntimeError("onnxruntime_response_too_large")
+            ),
+            RuntimeInferenceFailureCode.RESPONSE_INVALID,
+        )
 
     async def test_health_probe_checks_imports_and_cpu_provider(self):
         output = json.dumps(
