@@ -414,7 +414,7 @@ class OpenVinoPyPiReleaseResolver:
             or not isinstance(info.get("requires_python"), str)
             or not info["requires_python"]
             or len(info["requires_python"]) > 256
-            or not isinstance(info.get("requires_dist", []), list)
+            or not isinstance(info.get("requires_dist"), list)
             or len(info.get("requires_dist", [])) > 256
             or any(
                 not isinstance(item, str) or not item or len(item) > 512
@@ -504,7 +504,7 @@ class OpenVinoPyPiReleaseResolver:
             project=project, version=version, filename=filename, url=download_url,
             size_bytes=size, sha256=digests["sha256"],
             requires_python=info["requires_python"],
-            requires_dist=tuple(info.get("requires_dist", [])),
+            requires_dist=tuple(info["requires_dist"]),
         )
 
     async def _resolve_wheel(
