@@ -294,6 +294,12 @@ class OnnxRuntimeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             ),
             RuntimeInferenceFailureCode.RESPONSE_INVALID,
         )
+        self.assertEqual(
+            classify_runtime_inference_failure(
+                OnnxRuntimeError("onnxruntime_model_format_unsupported")
+            ),
+            RuntimeInferenceFailureCode.MODEL_FORMAT_UNSUPPORTED,
+        )
 
     async def test_health_probe_checks_imports_and_cpu_provider(self):
         output = json.dumps(
