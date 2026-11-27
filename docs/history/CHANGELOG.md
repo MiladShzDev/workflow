@@ -1,3 +1,5 @@
+- Follow-up: health probing now verifies Accelerate, which is required by the adapter's low-memory model-loading path; regression fixture updated. Local validation remains pending.
+
 ## 2026-11-27 — Transformers Phase-I CPU adapter
 
 - Added and registered a Transformers causal-LM driver restricted to local safetensors models, text generation and Linux x86_64 CPU.
