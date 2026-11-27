@@ -1,3 +1,10 @@
+## 2026-11-27 — ADR-123 Phase II Batch 4A: OpenVINO wheelhouse contract (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+Added a pure immutable wheelhouse contract validator for OpenVINO GenAI on macOS arm64 CPU. It validates the exact OpenVINO 2026.4.1 / GenAI 2026.4.1.0 / Tokenizers 2026.4.1.0 roots, CPython 3.11–3.14 wheel tags, Python constraints, active PEP 508 dependency graph closure, exact dependency versions, artifact metadata identity, resource bounds and deterministic fingerprint. The result remains metadata-only and non-installable.
+
+The existing PyPI resolver still resolves only the three root-wheel metadata records; recursive transitive resolution and local validation remain open. No wheel bytes are fetched or verified, no managed Python environment is created and no Runtime installation is enabled. See [ADR-123](docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md) and [Runtime Discovery Contract](docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md).
+
+---
 ## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (FOCUSED LOCAL VALIDATION PASS; PRODUCTION RELEASE BLOCKED)
 
 The fixed Bundled inference engine cards are connected to the existing model-scoped compatibility → signed candidate review → one-time consent → durable install operation workflow. A card's Install action is enabled only for its exact mapped Runtime ID when the current model/host compatibility response reports both `installable=true` and `inference_adapter_available=true`. The selected model/source/revision/artifact/task identity is retained, and the review list is restricted to the selected Runtime ID.
