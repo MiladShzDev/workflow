@@ -360,17 +360,19 @@ class OpenVinoPyPiReleaseResolver:
             raise OpenVinoPyPiResolutionError("openvino_pypi_project_index_invalid")
         try:
             specifiers = tuple(SpecifierSet(value) for value in constraints if value)
-            versions = sorted(
-                (
-                    Version(value) for value in releases
-                    if isinstance(value, str)
-                    and all(
-                        specifier.contains(Version(value), prereleases=False)
-                        for specifier in specifiers
-                    )
-                ),
-                reverse=True,
-            )
+            candidates = []
+            for value in releases:
+                if not isinstance(value, str):
+                    continue
+                candidate = Version(value)
+                if candidate.is_prerelease or candidate.is_devrelease:
+                    continue
+                if all(
+                    specifier.contains(candidate, prereleases=False)
+                    for specifier in specifiers
+                ):
+                    candidates.append(candidate)
+            versions = sorted(candidates, reverse=True)
         except (InvalidVersion, InvalidSpecifier, TypeError) as exc:
             raise OpenVinoPyPiResolutionError(
                 "openvino_pypi_dependency_constraint_invalid"
