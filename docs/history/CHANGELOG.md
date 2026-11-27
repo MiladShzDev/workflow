@@ -2648,3 +2648,7 @@ The metadata resolver is exposed through an authenticated, host-derived read-onl
 ## 2026-11-27 — MediaPipe focused validation
 
 Developer-local macOS focused validation passed: 35/35 MediaPipe adapter and bundled-registry tests, targeted Ruff, compileall and root diff-check. This closes the focused source regression gate only; real model-backed TFLite embedding, model/tokenizer compatibility, vector quality, provisioning, Desktop integration and operational acceptance remain unverified.
+
+## 2026-11-27 — TensorFlow Lite BERT-style embeddings adapter
+
+Added a narrow macOS arm64 CPU TensorFlow Lite adapter for local BERT-style text embeddings. It requires a local TFLite FlatBuffer, model configuration and tokenizer JSON; validates static token-input and float embedding-output contracts; executes offline through the CPU Interpreter with bounded threads, output, deadline and serialized process ownership. The Backend and Desktop catalogs now declare the TensorFlow `embeddings` task. Focused local validation is pending; model-backed embedding and operational acceptance are not claimed.
