@@ -1,4 +1,6 @@
-Transformers adapter dependency note: the managed environment must include Accelerate because the model-loading entrypoint uses low_cpu_mem_usage=True; the health probe verifies that import. Local validation remains pending.
+## Transformers managed-environment dependency
+
+The managed environment must include Accelerate because the model-loading entrypoint uses low_cpu_mem_usage=True; the health probe verifies that import. Local validation remains pending.
 
 ## 2026-11-27 — Transformers CPU source-specific adapter (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
