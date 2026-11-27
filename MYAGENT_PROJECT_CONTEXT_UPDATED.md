@@ -6,7 +6,7 @@ Official Triton references: https://docs.nvidia.com/deeplearning/triton-inferenc
 
 The four remaining declarations are SpeechBrain, ESPnet, BentoML and Ray. Their generic configuration/service/worker execution paths remain fail-closed because they can load dynamic Python/configuration or remote worker code; no safe app-owned fixed inference contract has yet been established for these integrations.
 
-Source commits: adapter `e6c52f4ee9eb0b0093157df630f916c517ab4d48` and hardening follow-ups through `86dbed7c61c1f9d98bd086979e312bd5af5c63f2`; registry `1c8f8e70f43a79dd7b371a307b89b706b1eecf16`; focused tests `5e9d8b18abffb779c6381915340a572cbd852ffd` / `e5d7eacd4c087209e7c90b7c0b64068984db849a`; registry regressions `3e386a1f2ab136170f744a83616257b1c719ee80` / `79667c98dbecdb13663c82037e838a8cf428252f`. Local validation remains pending.
+Source commits: adapter `e6c52f4ee9eb0b0093157df630f916c517ab4d48` and hardening follow-ups through `a6e890e970a7fc3716e979483fb9f5d963ae447b`; registry `1c8f8e70f43a79dd7b371a307b89b706b1eecf16`; focused tests `5e9d8b18abffb779c6381915340a572cbd852ffd` / `e5d7eacd4c087209e7c90b7c0b64068984db849a`; registry regressions `3e386a1f2ab136170f744a83616257b1c719ee80` / `79667c98dbecdb13663c82037e838a8cf428252f`. Local validation remains pending.
 
 ---
 
