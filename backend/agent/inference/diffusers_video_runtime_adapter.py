@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import math
 import os
 import signal
 import stat
@@ -138,7 +137,7 @@ export_to_video(frames, str(output_path), fps=request["fps"])
             or (frames - 1) % 4 != 0
             or type(steps) is not int or not 1 <= steps <= 50
             or isinstance(guidance, bool) or not isinstance(guidance, (int, float))
-            or not math.isfinite(guidance) or not 1.0 <= guidance <= 10.0
+            or not 1.0 <= guidance <= 10.0
             or type(fps) is not int or not 1 <= fps <= 16
             or type(seed) is not int or not 0 <= seed <= 2**31 - 1
         ):
@@ -189,7 +188,9 @@ export_to_video(frames, str(output_path), fps=request["fps"])
                 RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE
             )
         model = self._validate_model_path(model_path)
-        request = self._validate_options(prompt, options or {})
+        request = self._validate_options(
+            prompt, options if options is not None else {}
+        )
         async with self._lock:
             with tempfile.TemporaryDirectory(prefix="myagent-diffusers-video-") as temp:
                 output = Path(temp) / "generated.mp4"
