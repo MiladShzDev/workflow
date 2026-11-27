@@ -7937,3 +7937,7 @@ The first direct-upstream adapter is deliberately registered only for `ggml-org/
 ### PR handoff — direct upstream llama.cpp acquisition
 
 Draft PR: [#342](https://github.com/MiladShzDev/workflow/pull/342), branch `feature/upstream-runtime-acquisition`, latest branch tip (see PR). It contains the first working-source slice for official llama.cpp GitHub release resolution/download and the Desktop consent/download action. The downloaded archive is not yet admitted to the managed installer/Registry/activation lifecycle. Backend and Flutter CI status was not yet available when recorded; local validation is pending. Do not merge or call the feature complete until validation and managed-install integration are done.
+
+### TensorFlow Lite adapter source batch — local validation pending (2026-11-27)
+
+Added a narrow TensorFlow Lite BERT-style text-embedding driver for macOS arm64 CPU (`tflite` + `embeddings`). It requires local `model.tflite`, `config.json` and `tokenizer.json`, validates the TFLite FlatBuffer and static token/float-output contract, and runs the CPU Interpreter offline with bounded resources. Backend and Desktop catalogs now include TensorFlow embeddings; the 30-entry inventory has 18 implemented drivers and 12 fail-closed declarations. Focused local tests, Ruff, compileall and diff-check are pending. Model-backed embedding, compatibility/quality, provisioning, Desktop integration and operational acceptance remain unverified. See `docs/history/VALIDATION_LOG.md`.
