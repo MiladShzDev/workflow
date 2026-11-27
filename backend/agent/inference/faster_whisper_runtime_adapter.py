@@ -79,6 +79,7 @@ class FasterWhisperManagedRuntimeInferenceAdapter:
             or not executable.is_absolute()
             or executable.is_symlink()
             or executable.name not in {"python", "python3"}
+            or executable.parent.name != "bin"
             or os.name == "nt"
         ):
             raise FasterWhisperRuntimeError("faster_whisper_isolated_interpreter_required")
