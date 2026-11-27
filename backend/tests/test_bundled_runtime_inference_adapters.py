@@ -55,6 +55,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         descriptors = registry.descriptors
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
+        self.assertEqual(sum(item.adapter_state == "implemented" for item in descriptors), 14)
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
         self.assertEqual(by_id["ollama"].execution_state, "ready")
@@ -101,6 +102,9 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             by_id["mlc-llm"].supported_host_targets[0].architecture, "x86_64"
         )
+        self.assertEqual(by_id["deepspeed"].adapter_state, "implemented")
+        self.assertEqual(by_id["deepspeed"].supported_formats, ("safetensors",))
+        self.assertEqual(by_id["deepspeed"].supported_tasks, ("text_generation",))
         self.assertEqual(by_id["transformers"].adapter_state, "implemented")
         self.assertEqual(by_id["transformers"].execution_state, "ready")
         self.assertEqual(by_id["transformers"].supported_formats, ("safetensors",))
