@@ -171,7 +171,9 @@ class MediaPipeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(self.adapter, "_host_supported", return_value=True),
             patch.object(self.adapter, "_run", new=AsyncMock()) as run,
-            self.assertRaisesRegex(MediaPipeRuntimeError, "mediapipe_generation_options_unsupported"),
+            self.assertRaisesRegex(
+                MediaPipeRuntimeError, "mediapipe_generation_options_unsupported"
+            ),
         ):
             await self.adapter.generate(
                 executable=self.executable,
