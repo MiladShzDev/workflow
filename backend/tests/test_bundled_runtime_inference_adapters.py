@@ -368,12 +368,14 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         invalid_adapters.append(deferred_with_support)
 
         for adapter in invalid_adapters:
-            with self.subTest(adapter=adapter):
-                with self.assertRaisesRegex(
+            with (
+                self.subTest(adapter=adapter),
+                self.assertRaisesRegex(
                     ValueError,
                     "managed_runtime_inference_adapter_invalid_or_duplicate",
-                ):
-                    ManagedRuntimeInferenceAdapterRegistry().register(adapter)
+                ),
+            ):
+                ManagedRuntimeInferenceAdapterRegistry().register(adapter)
 
     def test_registry_accepts_well_formed_deferred_declaration(self):
         adapter = next(
