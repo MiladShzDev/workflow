@@ -44,6 +44,11 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             if source["repository"] == "NVIDIA/TensorRT-LLM"
         )
         self.assertEqual(tensorrt_source["formats"], ["safetensors"])
+        deepspeed_source = next(
+            source for source in catalog["sources"]
+            if source["repository"] == "deepspeedai/DeepSpeed"
+        )
+        self.assertEqual(deepspeed_source["formats"], ["pytorch", "safetensors"])
         self.assertEqual(len(catalog["sources"]), 30)
 
     def test_registry_contains_30_descriptors_with_fourteen_drivers_ready(self):
