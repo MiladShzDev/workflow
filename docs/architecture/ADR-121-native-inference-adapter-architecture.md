@@ -1,3 +1,11 @@
+## Current phase boundary clarification — ADR-123 (2026-11-27)
+
+ADR-123 separates inference-driver implementation (Phase I) from Runtime acquisition and installation (Phase II). The current main-branch registry has five source-specific drivers (llama.cpp-cli, Ollama, whisper.cpp, MLX-LM and OpenVINO) and 25 fail-closed declarations. Deferred descriptors now use adapter_state=deferred, deferred_reason=source_specific_inference_driver_not_implemented, compatibility execution_state=adapter_not_implemented and failure ADAPTER_NOT_IMPLEMENTED. No installation status is encoded by adapter state. Existing acquisition code is Phase II and must not be invoked by Phase-I adapter registration or dispatch. The 30-entry Desktop catalog/UI remains unchanged.
+
+See [ADR-123](ADR-123-runtime-adapter-provisioning-phase-boundary.md) and [the Native Inference Engine Contract](../protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md).
+
+---
+
 ## 2026-11-26 — Batch 2 whisper.cpp ASR source driver (SOURCE COMMITTED; VALIDATION PENDING)
 
 A source-specific whisper.cpp adapter now implements a bounded CLI-backed ASR method and is composed in the existing registry. It does not reuse the text-generation `generate()` contract for audio. Until the dedicated authenticated ASR dispatch path and model/audio ownership are integrated, the adapter remains non-executable in Registry resolution (`execution_ready=False`). The currently pinned build-lock evidence supports only macOS 15+ arm64 CPU; no additional host or accelerator target is inferred. This preserves the accepted single-registry and fail-closed architecture.
@@ -32,9 +40,9 @@ The 28 deferred registry entries retain the catalog's current format/task values
 
 ## Implementation refinement — declaration is not execution readiness (2026-11-26)
 
-The registry registers all 30 catalog identities without treating registration as proof of executable support. llama.cpp-cli and Ollama have source-specific execution drivers; the remaining 28 projects are represented by app-owned declarations containing stable runtime IDs, upstream repository identity and the format/task declarations already present in the curated catalog.
+The registry registers all 30 catalog identities without treating registration as proof of executable support. Five have source-specific execution drivers (llama.cpp-cli, Ollama, whisper.cpp, MLX-LM and OpenVINO); the remaining 25 projects are represented by app-owned fail-closed declarations.
 
-The remaining 28 declarations are marked requires_installation_and_driver, are excluded by executable resolve(), declare no host target matrix, and fail closed if generate() is called. Ollama is now a separate source-specific executable driver with its own exact host matrix. Empty catalog format/task lists are not guessed or filled. The Desktop catalog maps each project to its corresponding runtime ID, but all Install actions remain unsupported until a reviewed source-specific installation path exists.
+The remaining 25 declarations are marked adapter_not_implemented, are excluded by executable resolve(), declare no host target matrix, and fail closed with ADAPTER_NOT_IMPLEMENTED if generate() is called. Empty catalog format/task lists are not guessed or filled. The Desktop catalog maps each project to its corresponding runtime ID. Installation is governed separately by Phase II under ADR-123.
 
 This refinement does not claim that all 30 native drivers have been completed. Concrete driver implementations, host-target evidence, health/readiness, timeout/cancellation/cleanup, and per-platform local smoke tests remain mandatory. No runtime files are downloaded or installed by adapter registration.
 
@@ -48,7 +56,7 @@ This refinement does not claim that all 30 native drivers have been completed. C
 
 ## Context
 
-The Desktop catalog contains 30 curated upstream project identities. The catalog is a discovery/presentation inventory, not evidence that 30 native runtimes are installed, compatible, executable, or ready. Its current exact managed-runtime mapping contains only `llama.cpp-cli` for llama.cpp. Ollama now has a source-specific native driver; the remaining 28 non-llama.cpp records are deferred declarations.
+The Desktop catalog contains 30 curated upstream project identities. The catalog is a discovery/presentation inventory, not evidence that 30 native runtimes are installed, compatible, executable, or ready. Its current exact managed-runtime mapping contains only `llama.cpp-cli` for llama.cpp. Ollama, whisper.cpp, MLX-LM and OpenVINO have source-specific native drivers in addition to llama.cpp-cli; the remaining 25 non-llama.cpp records are deferred declarations.
 
 The 30 records are heterogeneous: standalone runtimes, in-process libraries, model execution frameworks, speech pipelines, diffusion workflows, and serving/distributed systems. Some catalog tasks also describe training, which is not an inference capability. A single generic subprocess wrapper or one shared adapter that trusts catalog metadata would create false support claims and unsafe command execution.
 
