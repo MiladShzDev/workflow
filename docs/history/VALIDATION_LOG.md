@@ -1,12 +1,13 @@
 ## 2026-11-27 — Faster-Whisper developer validation feedback and source corrections (REVALIDATION PENDING)
 
 **Developer-local evidence received (macOS; command run from `backend/`):**
-- `python -m unittest tests.test_faster_whisper_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **FAILED**: 20 tests ran; 18 passed, `test_rejects_non_venv_python` failed because a non-venv interpreter was accepted, and the opt-in model-backed smoke test was skipped because its three pre-provisioned artifact environment variables were not set.
+- `python -m unittest tests.test_faster_whisper_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **FAILED**: 20 tests ran; 18 passed, `test_rejects_non_venv_python` failed because the test expected `health_check()` to raise. The health API intentionally catches interpreter-validation errors and returns an unhealthy result, so the failure did not establish that a non-venv interpreter was accepted. The opt-in model-backed smoke test was skipped because its three pre-provisioned artifact environment variables were not set.
 - Targeted Ruff over the Faster-Whisper adapter, bundled registry and both test modules — **FAILED**: I001 import ordering in the bundled registry and SIM117 nested test context managers.
 
 **Source corrections committed directly to `main`:**
 - `2a6cc78b1f14e3af3f110b0b1dba5fc66669299d` — require the interpreter executable's immediate parent directory to be `bin` in addition to checking the venv configuration file. This closes the false-positive case where an unrelated ancestor-level `pyvenv.cfg` could make an external interpreter look like a managed venv.
 - `45043ed6f13017e23e0fd805c8e57f1f2f148092` and `9a765ebc2266da03a5b7f2d3359aeb79e9bd6054` — strengthen/retain the non-venv regression without writing test artifacts outside its temporary directory.
+- `27cf133a5731677d2e1ff266c7077c9ee6dcfe56` — correct the regression boundary: assert `_interpreter()` raises the stable isolation error, then assert `health_check()` returns `healthy=false`, `ready=false` and `FASTER_WHISPER_HEALTH_PROBE_FAILED`.
 - `414cccd74bfd69f7bf97dd5738b842033397d5f9` — sort lazy imports in the bundled adapter registry.
 - `e375b177eb4a659399619fda641610f305469cc3` — combine the nested test context managers.
 
