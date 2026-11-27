@@ -1,3 +1,10 @@
+## 2026-11-27 — ExecuTorch lint follow-up
+
+- Developer-local focused unittest run passed 37/37 tests and targeted compileall completed without diagnostics.
+- Ruff then reported two findings in the ExecuTorch test module (I001 import order and B023 loop-variable binding). Both were corrected without changing test assertions or runtime behavior.
+- Correction commit: 673cd96ae523368887ec3bd724088f7a1e137e8d. Rerun of focused unittest, Ruff and compileall against the corrected HEAD is pending; the earlier unittest/compile evidence predates this correction. Real Linux model-backed inference remains unverified.
+
+---
 ## 2026-11-27 — ExecuTorch Phase-I inference adapter
 
 - Added a source-specific local `.pte` text-generation driver using the upstream ExecuTorch Python LLM Runner bindings in an existing app-managed venv.
