@@ -99,8 +99,10 @@ class RayManagedInferenceAdapter:
         "  if hidden is not None and len(embedding)!=int(hidden): raise ValueError('ray_embedding_dimension_invalid')\n"
         "  if not 1<=len(embedding)<=16384 or not all(math.isfinite(v) for v in embedding): raise ValueError('ray_embedding_invalid')\n"
         "  return embedding\n"
-        "ray.init(address='local',num_cpus=1,include_dashboard=False,log_to_driver=False,"
-        "ignore_reinit_error=False,_temp_dir=tempfile.mkdtemp(prefix='myagent-ray-'))\n"
+        "temp_root=tempfile.TemporaryDirectory(prefix='myagent-ray-')\n"
+        "ray.init(address='local',num_cpus=1,object_store_memory=100*1024*1024,"
+        "include_dashboard=False,log_to_driver=False,ignore_reinit_error=False,"
+        "_temp_dir=temp_root.name)\n"
         "actor=None\n"
         "try:\n"
         " Actor=ray.remote(MyAgentEmbeddingActor)\n"
@@ -110,6 +112,7 @@ class RayManagedInferenceAdapter:
         "finally:\n"
         " if actor is not None: ray.kill(actor,no_restart=True)\n"
         " ray.shutdown()\n"
+        " temp_root.cleanup()\n"
     )
 
     def __init__(self) -> None:
