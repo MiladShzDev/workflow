@@ -7946,3 +7946,7 @@ Added a narrow TensorFlow Lite BERT-style text-embedding driver for macOS arm64 
 ## 2026-11-27 — PyTorch TorchScript embeddings adapter (local validation pending)
 
 A source-specific offline PyTorch BERT-style embeddings adapter is committed for macOS arm64 CPU. It accepts a local TorchScript `model.pt`, `config.json` and `tokenizer.json`, requires an app-managed Python environment, runs `torch.jit.load` on CPU and returns validated embeddings through a strict forward signature. It does not support arbitrary PyTorch checkpoints/state dictionaries, GPU/MPS, other hosts, generic PyTorch execution or training. Backend/Desktop catalogs declare embeddings; the registry has 19 implemented drivers and 11 deferred declarations. Focused local validation and real model-backed smoke remain pending.
+
+## 2026-11-27 — Diffusers CogVideoX video adapter (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a task-specific offline Diffusers adapter for local CogVideoX text-to-video on Linux x86_64 CUDA. It returns validated MP4 bytes and does not download or install packages/models. The registry now has 20 implemented drivers and 10 fail-closed declarations. Video Chat asset persistence/API and Desktop playback remain unimplemented. Focused local validation and real model-backed CUDA smoke are pending; see `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/history/VALIDATION_LOG.md`.
