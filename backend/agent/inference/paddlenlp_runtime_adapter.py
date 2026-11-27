@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import os
 import platform
 import signal
@@ -47,44 +48,44 @@ class PaddleNlpManagedInferenceAdapter:
     _MAX_SEQUENCE_LENGTH = 2048
 
     _INFERENCE_SCRIPT = (
-        "import json,math,sys\\n"
-        "import paddle\\n"
-        "from paddlenlp.transformers import AutoModel,AutoTokenizer\\n"
-        "model_path,prompt=sys.argv[1:3]\\n"
-        "max_length=int(sys.argv[3]); threads=int(sys.argv[4])\\n"
-        "paddle.set_device('cpu')\\n"
-        "paddle.set_num_threads(threads)\\n"
-        "tokenizer=AutoTokenizer.from_pretrained(model_path,from_hf_hub=False)\\n"
-        "model=AutoModel.from_pretrained(model_path,from_hf_hub=False)\\n"
-        "model.eval()\\n"
+        "import json,math,sys\n"
+        "import paddle\n"
+        "from paddlenlp.transformers import AutoModel,AutoTokenizer\n"
+        "model_path,prompt=sys.argv[1:3]\n"
+        "max_length=int(sys.argv[3]); threads=int(sys.argv[4])\n"
+        "paddle.set_device('cpu')\n"
+        "paddle.set_num_threads(threads)\n"
+        "tokenizer=AutoTokenizer.from_pretrained(model_path,from_hf_hub=False)\n"
+        "model=AutoModel.from_pretrained(model_path,from_hf_hub=False)\n"
+        "model.eval()\n"
         "encoded=tokenizer(prompt,max_length=max_length,truncation=True,"
-        "return_attention_mask=True,return_tensors='pd')\\n"
-        "if 'input_ids' not in encoded: raise ValueError('paddlenlp_input_contract_invalid')\\n"
-        "mask=encoded.get('attention_mask')\\n"
-        "if mask is None: mask=paddle.ones_like(encoded['input_ids'])\\n"
-        "with paddle.no_grad(): output=model(**encoded)\\n"
+        "return_attention_mask=True,return_tensors='pd')\n"
+        "if 'input_ids' not in encoded: raise ValueError('paddlenlp_input_contract_invalid')\n"
+        "mask=encoded.get('attention_mask')\n"
+        "if mask is None: mask=paddle.ones_like(encoded['input_ids'])\n"
+        "with paddle.no_grad(): output=model(**encoded)\n"
         "hidden=output[0] if isinstance(output,(tuple,list)) else "
-        "getattr(output,'last_hidden_state',None)\\n"
+        "getattr(output,'last_hidden_state',None)\n"
         "if hidden is None or len(hidden.shape)!=3: "
-        "raise ValueError('paddlenlp_output_contract_unsupported')\\n"
+        "raise ValueError('paddlenlp_output_contract_unsupported')\n"
         "if hidden.shape[0]!=1 or hidden.shape[1]<1 or hidden.shape[1]>max_length "
         "or hidden.shape[2]<1 or hidden.shape[2]>16384: "
-        "raise ValueError('paddlenlp_output_shape_invalid')\\n"
-        "weights=mask.astype('float32').unsqueeze(-1)\\n"
+        "raise ValueError('paddlenlp_output_shape_invalid')\n"
+        "weights=mask.astype('float32').unsqueeze(-1)\n"
         "pooled=(hidden.astype('float32')*weights).sum(axis=1)/"
-        "paddle.clip(weights.sum(axis=1),min=1.0)\\n"
-        "embedding=pooled[0].numpy().astype('float64').tolist()\\n"
+        "paddle.clip(weights.sum(axis=1),min=1.0)\n"
+        "embedding=pooled[0].numpy().astype('float64').tolist()\n"
         "if not embedding or not all(math.isfinite(float(v)) for v in embedding): "
-        "raise ValueError('paddlenlp_embedding_invalid')\\n"
-        "print(json.dumps({'embedding':embedding},allow_nan=False))\\n"
+        "raise ValueError('paddlenlp_embedding_invalid')\n"
+        "print(json.dumps({'embedding':embedding},allow_nan=False))\n"
     )
     _HEALTH_SCRIPT = (
-        "import json,platform,paddle,paddlenlp\\n"
-        "paddle.set_device('cpu')\\n"
+        "import json,platform,paddle,paddlenlp\n"
+        "paddle.set_device('cpu')\n"
         "print(json.dumps({'system':platform.system(),'machine':platform.machine(),"
         "'paddle':getattr(paddle,'__version__','unknown'),"
         "'paddlenlp':getattr(paddlenlp,'__version__','unknown'),"
-        "'device':paddle.device.get_device()}))\\n"
+        "'device':paddle.device.get_device()}))\n"
     )
 
     def __init__(self) -> None:
@@ -352,7 +353,7 @@ class PaddleNlpManagedInferenceAdapter:
             or gpu_layers != 0
             or isinstance(context_size, bool)
             or not isinstance(context_size, int)
-            or not 8 <= context_size <= self._MAX_SEQUENCE_LENGTH
+            or not 8 <= context_size <= 4096
         ):
             raise PaddleNlpRuntimeError("paddlenlp_options_unsupported")
         timeout_seconds = options.get("timeout_seconds", 600.0)
@@ -373,7 +374,7 @@ class PaddleNlpManagedInferenceAdapter:
                 arguments=(
                     str(model),
                     prompt,
-                    str(context_size),
+                    str(min(context_size, self._MAX_SEQUENCE_LENGTH)),
                     str(threads),
                 ),
                 timeout_seconds=float(timeout_seconds),
@@ -385,7 +386,7 @@ class PaddleNlpManagedInferenceAdapter:
             or any(
                 isinstance(value, bool)
                 or not isinstance(value, (int, float))
-                or not __import__("math").isfinite(value)
+                or not math.isfinite(value)
                 for value in embedding
             )
         ):
