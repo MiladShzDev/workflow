@@ -14,6 +14,9 @@ The authenticated GET /api/v1/native-inference/runtime-discovery/openvino/pypi/r
     python -m compileall -q agent/inference/openvino_pypi_acquisition.py api/runtime_discovery.py tests/test_openvino_pypi_acquisition.py tests/test_runtime_discovery_api.py
 
 No package download/install, complete transitive dependency resolution, managed venv creation, UMRP candidate admission, activation, Desktop integration or real inference smoke is claimed.
+
+---
+
 ## 2026-11-27 — OpenVINO GenAI CPU adapter (FOCUSED BACKEND VALIDATION PASS; OPERATIONAL SMOKE PENDING)
 
 **Scope:** add an isolated openvino text-generation driver for an app-managed Python virtual environment on macOS arm64/CPU. It requires a converted OpenVINO GenAI model directory containing config.json, IR XML and weights; rejects symlinks and bounds model file count/size. A fixed Python entrypoint loads openvino_genai.LLMPipeline, passes only the prompt, bounded token count and selected device, and runs in an offline, filtered environment with output/deadline bounds and process-group cleanup. The adapter discovers actual OpenVINO Core devices through Core.available_devices, reports discovered plugin devices and supports only CPU on this host target. It does not claim generic ONNX graph execution, GPU/NPU support on macOS, package provisioning, model conversion, Desktop installation or real inference acceptance.

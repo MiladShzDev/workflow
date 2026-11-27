@@ -22,7 +22,6 @@ _SUPPORTED_PYTHON = frozenset({"3.11", "3.12", "3.13", "3.14"})
 _MAX_METADATA_BYTES = 2 * 1024 * 1024
 _MAX_WHEEL_BYTES = 256 * 1024 * 1024
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
-_FILENAME = re.compile(r"^[A-Za-z0-9_.+-]{1,256}$")
 
 
 class OpenVinoPyPiResolutionError(RuntimeError):
@@ -193,16 +192,18 @@ class OpenVinoPyPiReleaseResolver:
             raise OpenVinoPyPiResolutionError("openvino_pypi_release_identity_invalid")
 
         compact = python_version.replace(".", "")
-        expected_suffix = (
-            f"-cp{compact}-cp{compact}-macosx_11_0_arm64.whl"
-            if project in {"openvino", "openvino-genai"}
-            else "-py3-none-macosx_11_0_arm64.whl"
-        )
-        prefix = {
-            "openvino": "openvino-2026.4.1-",
-            "openvino-genai": "openvino_genai-2026.4.1.0-",
-            "openvino-tokenizers": "openvino_tokenizers-2026.4.1.0",
-        }[project]
+        wheel_patterns = {
+            "openvino": re.compile(
+                rf"^openvino-2026\.4\.1-[0-9]+-cp{compact}-cp{compact}-macosx_11_0_arm64\.whl$"
+            ),
+            "openvino-genai": re.compile(
+                rf"^openvino_genai-2026\.4\.1\.0-[0-9]+-cp{compact}-cp{compact}-macosx_11_0_arm64\.whl$"
+            ),
+            "openvino-tokenizers": re.compile(
+                r"^openvino_tokenizers-2026\.4\.1\.0-py3-none-macosx_11_0_arm64\.whl$"
+            ),
+        }
+        wheel_pattern = wheel_patterns[project]
         matches = []
         for item in files:
             if not isinstance(item, dict):
@@ -210,11 +211,9 @@ class OpenVinoPyPiReleaseResolver:
             filename = item.get("filename")
             if (
                 not isinstance(filename, str)
-                or not _FILENAME.fullmatch(filename)
-                or not filename.startswith(prefix)
-                or not filename.endswith(expected_suffix)
+                or wheel_pattern.fullmatch(filename) is None
                 or item.get("packagetype") != "bdist_wheel"
-                or item.get("yanked") is True
+                or item.get("yanked") is not False
             ):
                 continue
             matches.append(item)

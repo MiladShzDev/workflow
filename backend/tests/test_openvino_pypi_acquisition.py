@@ -158,5 +158,21 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
             )
 
 
+
+    async def test_rejects_wheel_filename_with_unexpected_build_tag(self):
+        def handler(request: httpx.Request):
+            project = request.url.path.split("/")[-3]
+            payload = release(project)
+            payload["urls"][0]["filename"] = payload["urls"][0]["filename"].replace(
+                "-22982-", "-untrusted-"
+            ).replace("-2636-", "-untrusted-")
+            return httpx.Response(200, json=payload)
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        self.addAsyncCleanup(client.aclose)
+        with self.assertRaisesRegex(OpenVinoPyPiResolutionError, "wheel_not_found"):
+            await OpenVinoPyPiReleaseResolver(client=client).resolve(
+                os_name="darwin", architecture="arm64", python_version="3.11"
+            )
+
 if __name__ == "__main__":
     unittest.main()
