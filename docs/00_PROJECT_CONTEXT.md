@@ -1,10 +1,14 @@
+## 2026-11-27 — MLC-LLM Phase-I adapter source update (LOCAL VALIDATION PENDING)
+
+The MLC-LLM source-specific text-generation adapter is implemented and registered directly on `main`. It is limited to precompiled local MLC model directories on Linux x86_64 CPU, requires an app-managed Python venv plus `mlc-chat-config.json` and one root-level `.so` model library, and calls the documented `MLCEngine` API with the library explicitly supplied. No model compilation, Runtime/package installation or model download is performed. Inventory is nine implemented drivers and 21 fail-closed declarations. Focused tests are authored; local unittest, Ruff and compileall are pending. See `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-27 — Piper adapter focused validation PASS
 
 Developer-local evidence: 20/20 focused unittest cases passed, targeted Ruff clean, targeted compileall completed without diagnostics. This closes focused source/registry validation only; real Piper model synthesis, model readiness, provisioning, Desktop integration and operational acceptance remain open. See `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-27 — Piper Phase-I adapter implementation update
 
-The Piper source-specific TTS adapter is committed directly on `main` and registered in the shared 30-engine Backend registry. It supports only local ONNX voice artifacts, `text_to_speech`, and Linux x86_64 CPU; it invokes the already-present Piper CLI with bounded input/output/deadline and cancellation cleanup. No Runtime or voice acquisition/provisioning is included. Inventory: eight implemented drivers and 22 fail-closed declarations. Focused tests are authored; developer-local unittest, Ruff and compileall are pending, so no validation PASS is claimed. Phase I remains in progress.
+The Piper source-specific TTS adapter is committed directly on `main` and registered in the shared 30-engine Backend registry. It supports only local ONNX voice artifacts, `text_to_speech`, and Linux x86_64 CPU; it invokes the already-present Piper CLI with bounded input/output/deadline and cancellation cleanup. No Runtime or voice acquisition/provisioning is included. Inventory at that point: eight implemented drivers and 22 fail-closed declarations. Focused tests are authored; developer-local unittest, Ruff and compileall are pending, so no validation PASS is claimed. Phase I remains in progress.
 
 ## 2026-11-27 — Faster-Whisper focused Backend validation PASS
 
@@ -20,7 +24,7 @@ The `faster-whisper` source-specific ASR driver was added and registered directl
 
 
 
-**Active focus: Phase I — Adapter Implementation.** The shared registry/lifecycle contract is present. Eight source-specific inference drivers are registered: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai` and `piper`. The other 22 catalog identities remain fail-closed declarations. Their descriptors now separate adapter implementation from installation: `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented`, compatibility `execution_state=adapter_not_implemented`, and stable failure `ADAPTER_NOT_IMPLEMENTED`.
+**Active focus: Phase I — Adapter Implementation.** The shared registry/lifecycle contract is present. Nine source-specific inference drivers are registered: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai`, `piper` and `mlc-llm`. The other 21 catalog identities remain fail-closed declarations. Their descriptors now separate adapter implementation from installation: `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented`, compatibility `execution_state=adapter_not_implemented`, and stable failure `ADAPTER_NOT_IMPLEMENTED`.
 
 **Phase II — Runtime Acquisition & Installation** is separate and deferred. It owns official-source resolution, consent, provenance/artifact verification, dependency closure, managed provisioning/installation, activation, rollback and recovery. Existing acquisition code is preserved and is not invoked from Phase-I adapters.
 
