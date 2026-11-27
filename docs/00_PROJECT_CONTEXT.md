@@ -1,3 +1,7 @@
+## 2026-11-27 — vLLM Phase-I adapter source update (LOCAL VALIDATION PENDING)
+
+A source-specific vLLM offline generation adapter is implemented and registered directly on main. It is limited to local safetensors text generation on Linux x86_64 CUDA, requires an app-managed Python venv and local model artifacts, runs offline with remote model code disabled, and bounds GPU memory, generation, output and process lifecycle. Health probing verifies the vLLM/PyTorch/CUDA environment without asserting model readiness. Adapter and registry tests are authored; local unittest, Ruff and compileall are pending. Inventory is eleven implemented drivers and 19 fail-closed declarations. No package, model or Runtime was downloaded or installed. See docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md and docs/history/VALIDATION_LOG.md.
+
 Transformers adapter follow-up: the environment probe checks Accelerate, required by low_cpu_mem_usage=True. Developer-local focused validation PASS: 25/25 adapter/registry tests, targeted Ruff clean, compileall clean. Real model inference and operational acceptance remain unverified. See docs/history/VALIDATION_LOG.md.
 
 ## 2026-11-27 — Transformers Phase-I adapter source update (FOCUSED LOCAL VALIDATION PASS)
