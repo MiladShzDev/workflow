@@ -1,3 +1,7 @@
+## 2026-11-27 — TensorRT static-engine image-classification adapter
+
+Added a narrow TensorRT CUDA image-classification adapter for prebuilt local engine plans on Linux x86_64. It uses static named tensor I/O, explicit preprocessing metadata and bounded child-process execution. Unsupported tasks, dynamic/multi-I/O engine contracts and generic generation fail closed. TensorRT engine plans are executable artifacts and must be admitted by the app's trusted model-artifact approval path before use. Registry inventory: 24 implemented drivers, 6 deferred declarations. Local validation and real model-backed CUDA smoke remain pending.
+
 ## 2026-11-27 — NeMo Speech local CPU ASR adapter (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 - Added and registered a source-specific NeMo Speech ASR adapter for local `.nemo` checkpoints on Linux x86_64 CPU.
