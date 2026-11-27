@@ -37,7 +37,7 @@ class RayManagedInferenceAdapter:
     runtime_capabilities = ("ray-core-local-actor", "torchscript-encoder-embeddings", "cpu")
     supported_formats = ("pytorch",)
     supported_tasks = ("embeddings",)
-    declared_formats = ("pytorch",)
+    declared_formats = ("pytorch", "tensorflow")
     declared_tasks = ("text_generation", "training", "distributed_inference")
     supported_host_targets = (
         RuntimeInferenceHostTarget("linux", "x86_64", "generic", "cpu"),
