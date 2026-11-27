@@ -1,3 +1,20 @@
+## 2026-11-27 — ADR-123 Phase II Batch 4A: OpenVINO wheelhouse contract (FOCUSED LOCAL VALIDATION PASS; BATCH OPEN)
+
+**Scope:** Pure immutable validation of a metadata-derived OpenVINO wheelhouse for macOS arm64 CPU, including the pinned OpenVINO/GenAI/Tokenizers roots, CPython 3.11–3.14 compatibility, active PEP 508 dependency edges, exact selected versions, graph reachability, artifact metadata identity, resource bounds and deterministic fingerprint.
+
+**Developer-reported local validation (macOS Apple Silicon; commands run from `backend/`, against source HEAD `6ba3bc4f7d40ef2c907aafe927fb5b39202d849f`):**
+- `python -m unittest tests.test_openvino_wheelhouse_contract tests.test_openvino_pypi_acquisition -v` — **PASS**, 14 tests; output: `Ran 14 tests in 0.017s`, `OK`.
+- `ruff check agent/inference/openvino_wheelhouse_contract.py tests/test_openvino_wheelhouse_contract.py` — **PASS**; output: `All checks passed!`.
+- `python -m compileall -q agent/inference/openvino_wheelhouse_contract.py tests/test_openvino_wheelhouse_contract.py` — **PASS**, completed without diagnostics.
+
+The developer supplied the command output. The assistant did not execute these commands. A post-fix repository-root `git diff --check` result was not included in this validation report.
+
+**Result:** the wheelhouse contract and its focused resolver regression suite have passed local source validation. Batch 4A remains OPEN: the PyPI resolver still resolves only the three root-wheel metadata records and does not recursively solve the transitive dependency closure. The contract consumes an already-resolved graph; it does not fetch wheel bytes or verify their actual SHA-256, establish publisher/signature trust, provision a managed Python environment, or install packages. The result remains `installable=false`; no Runtime installation, activation, model inference or production readiness is claimed.
+
+**Relevant commits:** contract `431984d67b294c1c4d403bb0805882cf54f7755f`; tests `998d414c77786bf81f182f14e0e2de188b36c579`; dependency pin `ff6b8bdb21a5faf4821b4b695fda65afe7563381`; resolver/contract hardening `76922ffbcf2b570636adad2230889bce9932c235`; Ruff corrections `f771fc6b6b0f9084d41228e363424dcee67f7b47` and `6ba3bc4f7d40ef2c907aafe927fb5b39202d849f`.
+
+---
+
 ## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (FOCUSED LOCAL VALIDATION PASS; PRODUCTION RELEASE BLOCKED)
 
 **Scope:** Desktop engine-card install gating, exact Runtime candidate review, model-scoped consent, durable install-operation progress/recovery/cancellation, and the existing Backend consent/operation APIs.
