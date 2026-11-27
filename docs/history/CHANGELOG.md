@@ -1,3 +1,11 @@
+## 2026-11-27 — NeMo Speech local CPU ASR adapter (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added and registered a source-specific NeMo Speech ASR adapter for local `.nemo` checkpoints on Linux x86_64 CPU.
+- Added bounded archive and 16 kHz mono PCM WAV preflight, offline CPU-only subprocess inference, cancellation/deadline handling and fail-closed generic generation.
+- Added registry, host-resolution, archive-safety, WAV-contract and generic-dispatch regression tests.
+- Registry inventory: 23 implemented drivers / 7 deferred declarations across 30 catalog identities.
+- Local unittest, Ruff, compileall and diff-check have not yet been reported. Real model-backed ASR and operational acceptance remain unverified.
+
 ## 2026-11-27 — PaddlePaddle adapter focused validation complete
 
 - Developer-reported macOS validation: targeted Ruff `All checks passed!`; focused registry suite 34/34 passed; targeted compileall completed without diagnostics. Earlier `git diff --check` also passed.
