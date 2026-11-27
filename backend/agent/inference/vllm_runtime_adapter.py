@@ -404,7 +404,7 @@ class VllmManagedRuntimeInferenceAdapter:
                 and isinstance(result.get("torch"), str)
                 and isinstance(result.get("cuda_runtime"), str)
                 and result.get("cuda_available") is True
-                and isinstance(result.get("device_count"), int)
+                and type(result.get("device_count")) is int
                 and result.get("device_count", 0) > 0
             )
             return RuntimeInferenceHealth(
