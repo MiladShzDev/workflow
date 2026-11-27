@@ -225,6 +225,10 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             "/api/v1/native-inference/runtime-discovery/search",
             app.openapi()["paths"],
         )
+        self.assertIn(
+            "/api/v1/native-inference/runtime-discovery/openvino/pypi/review",
+            app.openapi()["paths"],
+        )
 
     def test_query_length_is_bounded_by_api_contract(self):
         response = self.client.get(
@@ -421,8 +425,6 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json()["detail"]["code"], "RUNTIME_DISCOVERY_REPOSITORY_INVALID")
 
-
-
     def test_openvino_pypi_review_returns_non_installable_exact_release_set(self):
         from pathlib import Path
         from types import SimpleNamespace
@@ -487,6 +489,7 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             response.json()["detail"]["code"],
             "OPENVINO_PYPI_TARGET_UNSUPPORTED",
         )
+
 
 if __name__ == "__main__":
     unittest.main()
