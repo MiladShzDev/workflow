@@ -183,6 +183,8 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
         self.assertIn("use_safetensors=True", self.adapter._SCRIPT)
         self.assertIn("local_files_only=True", self.adapter._SCRIPT)
         self.assertIn("torch.cuda.is_available()", self.adapter._SCRIPT)
+        self.assertIn("deepspeed_context_window_exceeded", self.adapter._SCRIPT)
+        self.assertEqual(self.adapter._MAX_PROMPT_TOKENS, 8192)
         self.assertIn("import accelerate", self.adapter._HEALTH_SCRIPT)
         self.assertTrue(kwargs["start_new_session"])
         self.assertNotIn("shell", kwargs)
