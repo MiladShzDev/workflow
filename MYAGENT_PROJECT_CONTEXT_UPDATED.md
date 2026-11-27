@@ -1,3 +1,9 @@
+## 2026-11-26 — Batch 2 direct-upstream release review: focused Backend validation PASS
+
+Developer-local Backend evidence now confirms **34/34 focused tests passed**, targeted `compileall` completed without diagnostics, and final Ruff rerun returned `All checks passed!`. The three Ruff import-order corrections are committed directly on `main`: `ca17f9af`, `737176b8` and `50b921a9`. Test and compileall evidence predates those import-only changes. Focused Backend validation is PASS; Desktop validation and operational Runtime installation/activation/probe/real-inference acceptance remain separate and open. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-27 — Batch 2 direct-upstream release review validation feedback
 
 Developer-local Backend validation on the merged Batch 2 source reported **34/34 focused tests passing** and targeted compileall with no diagnostics. Ruff found four I001 import-order issues; these were corrected directly on `main` in commits `ca17f9af8ad353384801f3a11005695b12e79dbf` and `737176b8b35fa43931f3d5e08977fc0d5a3b0384`. The post-fix Ruff rerun is pending. The complete Backend validation remains open until that evidence is received; Desktop and operational runtime lifecycle acceptance are separate gates. See `docs/history/VALIDATION_LOG.md`.
