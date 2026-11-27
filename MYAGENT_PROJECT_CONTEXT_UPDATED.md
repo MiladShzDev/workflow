@@ -1,3 +1,9 @@
+## 2026-11-27 — Batch 2 direct-upstream release review validation feedback
+
+Developer-local Backend validation on the merged Batch 2 source reported **34/34 focused tests passing** and targeted compileall with no diagnostics. Ruff found four I001 import-order issues; these were corrected directly on `main` in commits `ca17f9af8ad353384801f3a11005695b12e79dbf` and `737176b8b35fa43931f3d5e08977fc0d5a3b0384`. The post-fix Ruff rerun is pending. The complete Backend validation remains open until that evidence is received; Desktop and operational runtime lifecycle acceptance are separate gates. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — Provenance validation update
 
 Developer-local report confirms 8 focused provenance tests passed, with compileall and diff-check producing no diagnostics. Two Ruff findings were corrected on `main` in commit `11680b517632000fcbe882ac8b894ec180f5d348`; post-fix Ruff validation remains pending. See `docs/history/VALIDATION_LOG.md`.
