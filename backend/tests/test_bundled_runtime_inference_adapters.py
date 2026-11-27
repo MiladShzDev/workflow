@@ -4,6 +4,7 @@ from pathlib import Path
 
 from agent.inference.bundled_runtime_inference_adapters import (
     BUNDLED_RUNTIME_ADAPTERS,
+    BundledRuntimeInferenceAdapter,
     RuntimeInferenceAdapterUnavailableError,
     build_bundled_runtime_inference_adapters,
 )
@@ -556,7 +557,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
     async def test_deferred_driver_fails_with_phase_one_specific_code(self):
         adapter = next(
             item for item in build_bundled_runtime_inference_adapters()
-            if item.runtime_id == "tensorrt-llm"
+            if item.runtime_id == "diffusers"
         )
         with self.assertRaises(RuntimeInferenceAdapterUnavailableError) as raised:
             await adapter.generate(
@@ -570,7 +571,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(adapter)
         resolved, reason = registry.resolve_with_reason(
-            "tensorrt-llm",
+            "diffusers",
             model_format="safetensors",
             task="text_generation",
         )
@@ -632,14 +633,17 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 ManagedRuntimeInferenceAdapterRegistry().register(adapter)
 
     def test_registry_accepts_well_formed_deferred_declaration(self):
-        adapter = next(
-            item for item in build_bundled_runtime_inference_adapters()
-            if item.runtime_id == "tensorrt-llm"
+        adapter = BundledRuntimeInferenceAdapter(
+            runtime_id="test-deferred",
+            source_repository="example/test-deferred",
+            declared_formats=("safetensors",),
+            declared_tasks=("text_generation",),
         )
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(adapter)
         descriptor = next(
-            item for item in registry.descriptors if item.runtime_id == "tensorrt-llm"
+            item for item in registry.descriptors
+            if item.runtime_id == "test-deferred"
         )
         self.assertEqual(descriptor.adapter_state, "deferred")
         self.assertEqual(
