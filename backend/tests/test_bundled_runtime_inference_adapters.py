@@ -84,7 +84,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("automatic_speech_recognition", nemo_source["tasks"])
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_twenty_six_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_twenty_seven_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -106,7 +106,19 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             ("linux", "x86_64", "generic", "cuda"),
         )
         self.assertEqual(
-            sum(item.adapter_state == "implemented" for item in descriptors), 26
+            sum(item.adapter_state == "implemented" for item in descriptors), 27
+        )
+        self.assertEqual(by_id["ray"].adapter_state, "implemented")
+        self.assertEqual(by_id["ray"].supported_formats, ("pytorch",))
+        self.assertEqual(by_id["ray"].supported_tasks, ("embeddings",))
+        self.assertEqual(
+            (
+                by_id["ray"].supported_host_targets[0].os_name,
+                by_id["ray"].supported_host_targets[0].architecture,
+                by_id["ray"].supported_host_targets[0].abi,
+                by_id["ray"].supported_host_targets[0].backend,
+            ),
+            ("linux", "x86_64", "generic", "cpu"),
         )
         self.assertEqual(by_id["llama.cpp-cli"].execution_state, "ready")
         self.assertEqual(by_id["llama.cpp-cli"].adapter_state, "implemented")
@@ -262,7 +274,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 4)
+        self.assertEqual(len(deferred), 3)
         self.assertEqual(
             {
                 item.runtime_id: item.deferred_reason
@@ -272,7 +284,6 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 "speechbrain": "speechbrain_hyperpyyaml_dynamic_import_execution_not_admitted",
                 "espnet": "espnet_model_config_and_python_class_execution_not_admitted",
                 "bentoml": "bentoml_user_service_import_and_server_execution_not_admitted",
-                "ray": "ray_remote_worker_and_actor_code_execution_not_admitted",
             },
         )
         self.assertTrue(all(
@@ -990,6 +1001,40 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             "source_specific_inference_driver_not_implemented",
         )
 
+
+    def test_ray_driver_is_registered_only_for_linux_x86_64_cpu_embeddings(self):
+        from agent.inference.ray_runtime_adapter import RayManagedInferenceAdapter
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = RayManagedInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve("ray", model_format="pytorch", task="embeddings"),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "ray",
+                model_format="pytorch",
+                task="embeddings",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "ray",
+                model_format="pytorch",
+                task="embeddings",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="cpu",
+            )
+        )
 
     def test_tensorrt_driver_is_registered_for_linux_x86_64_cuda_classification(self):
         from agent.inference.tensorrt_runtime_adapter import (
