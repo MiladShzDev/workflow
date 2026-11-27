@@ -155,6 +155,14 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             ),
             adapter,
         )
+        self.assertIs(
+            registry.resolve_for_host(
+                "openvino", model_format="openvino", task="text_generation",
+                os_name="darwin", architecture="arm64",
+                abi="macos-arm64", backend="cpu",
+            ),
+            adapter,
+        )
         self.assertIsNone(
             registry.resolve_for_host(
                 "openvino", model_format="openvino", task="text_generation",
