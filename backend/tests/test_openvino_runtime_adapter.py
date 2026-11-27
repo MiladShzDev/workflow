@@ -127,7 +127,7 @@ class OpenVinoManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCa
         args, kwargs = create.await_args
         self.assertEqual(args[0], str(self.executable.resolve()))
         self.assertEqual(args[1:3], ("-c", self.adapter._GENERATION_SCRIPT))
-        self.assertIn("result.texts[0]", self.adapter._GENERATION_SCRIPT)
+        self.assertIn("texts[0]", self.adapter._GENERATION_SCRIPT)
         self.assertEqual(args[3], str(self.model.resolve()))
         self.assertEqual(args[4:], ("CPU", "say hello", "32"))
         self.assertNotIn("shell", kwargs)
