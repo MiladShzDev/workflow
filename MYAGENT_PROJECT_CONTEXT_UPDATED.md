@@ -2481,3 +2481,7 @@ The first direct-upstream adapter is deliberately registered only for `ggml-org/
 ### PR handoff — direct upstream llama.cpp acquisition
 
 Draft PR: [#342](https://github.com/MiladShzDev/workflow/pull/342), branch `feature/upstream-runtime-acquisition`, latest branch tip (see PR). It contains the first working-source slice for official llama.cpp GitHub release resolution/download and the Desktop consent/download action. The downloaded archive is not yet admitted to the managed installer/Registry/activation lifecycle. Backend and Flutter CI status was not yet available when recorded; local validation is pending. Do not merge or call the feature complete until validation and managed-install integration are done.
+
+### Latest local validation — MediaPipe adapter
+
+MediaPipe TextEmbedder focused validation is PASS on the developer's macOS checkout: 35/35 focused adapter/registry tests, targeted Ruff, compileall and root diff-check passed. This is source-level focused validation only. Real TFLite model-backed embedding, model/tokenizer compatibility, embedding quality, provisioning, Desktop integration and operational acceptance remain open. See `docs/history/VALIDATION_LOG.md` for exact evidence and scope.
