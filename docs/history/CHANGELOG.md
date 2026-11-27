@@ -1,3 +1,9 @@
+## 2026-11-27 — Batch 2 Runtime Discovery import-order remediation
+
+Developer-local Backend validation reported 34/34 focused tests passing and compileall clean, while Ruff identified four I001 import-order findings in the Runtime Discovery API and its tests. Corrected the API import order and three test-local import blocks directly on `main` (commits `ca17f9af8ad353384801f3a11005695b12e79dbf` and `737176b8b35fa43931f3d5e08977fc0d5a3b0384`). Post-fix Ruff rerun is pending; no complete validation PASS is claimed.
+
+---
+
 ## 2026-11-26 — Provenance lint corrections
 
 Corrected Ruff import ordering (I001) and removed the unnecessary quoted forward annotation (UP037) in `runtime_upstream_candidate.py`. Developer reported the focused 8-test suite, compileall and diff-check passing before this style-only correction; final Ruff rerun is pending.
