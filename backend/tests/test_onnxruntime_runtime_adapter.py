@@ -43,6 +43,9 @@ class OnnxRuntimeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
 
     def test_declares_only_onnx_embeddings_on_linux_x86_64_cpu(self):
         self.assertTrue(self.adapter.supports(model_format="onnx", task="embeddings"))
+        self.assertTrue(
+            self.adapter.supports(model_format="onnx", task="feature_extraction")
+        )
         self.assertFalse(
             self.adapter.supports(model_format="onnx", task="text_generation")
         )
@@ -71,6 +74,15 @@ class OnnxRuntimeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(model, self.model.resolve())
         self.assertEqual(graph, (self.model / "model.onnx").resolve())
         self.assertEqual(tokenizer, (self.model / "tokenizer.json").resolve())
+        self.assertEqual(max_positions, 512)
+
+    def test_model_preflight_accepts_selected_root_graph_file(self):
+        model, graph, tokenizer, max_positions = self.adapter._model_directory(
+            self.model / "model.onnx"
+        )
+        self.assertEqual(model, self.model.resolve())
+        self.assertEqual(graph.name, "model.onnx")
+        self.assertEqual(tokenizer.name, "tokenizer.json")
         self.assertEqual(max_positions, 512)
 
     def test_model_preflight_rejects_missing_or_empty_graph(self):
@@ -156,6 +168,48 @@ class OnnxRuntimeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(
             "TRANSFORMERS_OFFLINE", self.adapter._environment(self.executable)
         )
+
+    async def test_generate_accepts_managed_route_option_shape(self):
+        captured = {}
+
+        async def fake_run(argv, *, executable, timeout_seconds):
+            captured["argv"] = argv
+            return json.dumps({"embedding": [0.1, 0.2]}).encode()
+
+        with (
+            patch.object(self.adapter, "_host_supported", return_value=True),
+            patch.object(self.adapter, "_run", new=fake_run),
+        ):
+            result = await self.adapter.generate(
+                executable=self.executable,
+                model_path=self.model / "model.onnx",
+                prompt="managed route request",
+                options={
+                    "max_tokens": 512,
+                    "threads": 4,
+                    "gpu_layers": 0,
+                    "context_size": 4096,
+                },
+            )
+
+        self.assertEqual(result["embedding"], [0.1, 0.2])
+        self.assertEqual(captured["argv"][-2:], ["256", "4"])
+
+    async def test_rejects_gpu_request_before_process_creation(self):
+        with (
+            patch.object(self.adapter, "_host_supported", return_value=True),
+            patch.object(self.adapter, "_run", new=AsyncMock()) as run,
+            self.assertRaisesRegex(
+                OnnxRuntimeError, "onnxruntime_gpu_unsupported"
+            ),
+        ):
+            await self.adapter.generate(
+                executable=self.executable,
+                model_path=self.model,
+                prompt="hello",
+                options={"gpu_layers": 1},
+            )
+        run.assert_not_awaited()
 
     async def test_rejects_invalid_options_before_process_creation(self):
         with (
