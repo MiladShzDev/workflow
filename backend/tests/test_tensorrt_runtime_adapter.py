@@ -113,7 +113,7 @@ class TensorRTManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             (model / "model.plan").unlink()
             with self.assertRaisesRegex(
                 TensorRTRuntimeError,
-                "tensorrt_engine_artifact_invalid",
+                "tensorrt_model_layout_invalid",
             ):
                 self.adapter._model_directory(model)
 
