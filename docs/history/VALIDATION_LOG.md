@@ -5127,3 +5127,16 @@ Developer-reported macOS validation after fast-forward pull to `47e8f2a5d`:
 - Root `git diff --check` — **PASS: completed without diagnostics** (developer-reported).
 
 The initial Ruff import-order finding was corrected on `main` in commit `9b5b7d388673491626866312abb9d1d50ef79baa`; this entry records the clean post-fix rerun. This closes focused source-level validation only. Actual TensorRT execution on Linux x86_64 CUDA, model-plan provenance approval, model-backed classification, API/Desktop dispatch integration and operational acceptance remain unverified. The adapter does not independently verify engine-plan provenance; only artifacts approved by the app's trusted model-artifact path may reach it.
+
+## 2026-11-27 — ComfyUI focused local validation PASS
+
+Developer-reported macOS validation after fast-forward pull to `73d52fe96b557d5438f8876e14be5096e17e6eb3`:
+
+- `python -m unittest tests.test_comfyui_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **PASS: 48 tests, 0 failures, 0 errors**.
+- Targeted Ruff over the ComfyUI adapter, registry and both test modules — **PASS: All checks passed!**.
+- Targeted `python -m compileall -q ...` — **PASS: completed without diagnostics**.
+- `git diff --check` — **PASS: completed without diagnostics**.
+
+The initial failure was caused by rejecting macOS's canonical `/var` → `/private/var` system path alias while validating model-path parents. The adapter now permits only that specific canonical alias on macOS; other symlinked parents remain rejected. The added regression confirms symlinked parent directories are still rejected.
+
+This closes focused source-level unit/regression, lint, syntax and whitespace validation for ComfyUI and the bundled registry. Real Linux x86_64 CUDA ComfyUI model-backed image generation, checkpoint provenance approval, dependency/runtime readiness, API/Desktop image dispatch integration and operational acceptance remain unverified. No Runtime, package or model was installed or downloaded.
