@@ -75,6 +75,7 @@ class OpenVinoPyPiWheel:
 class OpenVinoPyPiReleaseSet:
     python_version: str
     wheels: tuple[OpenVinoPyPiWheel, ...]
+    wheelhouse_fingerprint: str
 
     @property
     def trust_status(self) -> str:
@@ -96,6 +97,7 @@ class OpenVinoPyPiReleaseSet:
             "python_implementation": "cpython",
             "python_version": self.python_version,
             "packages": [wheel.to_dict() for wheel in self.wheels],
+            "wheelhouse_fingerprint": self.wheelhouse_fingerprint,
             "trust_status": self.trust_status,
             "installable": False,
             "dependency_closure_complete": True,
@@ -160,7 +162,7 @@ class OpenVinoPyPiReleaseResolver:
                     "openvino_pypi_dependency_resolution_timeout"
                 ) from exc
             try:
-                OpenVinoWheelhouseContract.validate(
+                contract = OpenVinoWheelhouseContract.validate(
                     python_version=python_version,
                     packages=tuple(
                         OpenVinoWheelhousePackage.from_mapping({
@@ -180,7 +182,9 @@ class OpenVinoPyPiReleaseResolver:
                 raise OpenVinoPyPiResolutionError(
                     f"openvino_pypi_wheelhouse_contract_invalid:{exc}"
                 ) from exc
-            return OpenVinoPyPiReleaseSet(python_version, wheels)
+            return OpenVinoPyPiReleaseSet(
+                python_version, wheels, contract.wheelhouse_fingerprint
+            )
         finally:
             if owns_client:
                 await client.aclose()
