@@ -275,6 +275,46 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             )
         )
 
+    def test_tensorrt_llm_driver_is_registered_for_linux_x86_64_cuda(self):
+        from agent.inference.tensorrt_llm_runtime_adapter import (
+            TensorRtLlmManagedRuntimeInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = TensorRtLlmManagedRuntimeInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "tensorrt-llm",
+                model_format="safetensors",
+                task="text_generation",
+            ),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "tensorrt-llm",
+                model_format="safetensors",
+                task="text_generation",
+                os_name="linux",
+                architecture="x86_64",
+                abi="generic",
+                backend="cuda",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "tensorrt-llm",
+                model_format="safetensors",
+                task="text_generation",
+                os_name="darwin",
+                architecture="arm64",
+                abi="macos-arm64",
+                backend="metal",
+            )
+        )
+
     def test_transformers_driver_is_registered_for_linux_x86_64_cpu(self):
         from agent.inference.transformers_runtime_adapter import (
             TransformersManagedRuntimeInferenceAdapter,
