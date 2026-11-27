@@ -1,4 +1,4 @@
-Transformers adapter follow-up: the environment probe now checks Accelerate, required by the selected low-memory loading path. Focused local validation remains pending. See docs/history/VALIDATION_LOG.md.
+Transformers adapter follow-up: the environment probe now checks Accelerate, required by the selected low-memory loading path. Focused local validation remains pending. Source commits 5943c19f64da99e70f6f44e5a91be8ea218b8877 and 3374148e347c9b5c1c23605c63d5fe09c2591be1; registry import-order correction 7ab1b8747c991f646ae940fba66e09412501397c. See docs/history/VALIDATION_LOG.md.
 
 ## 2026-11-27 — Transformers Phase-I adapter source update (LOCAL VALIDATION PENDING)
 
