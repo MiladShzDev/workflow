@@ -156,6 +156,25 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
                 os_name="darwin", architecture="arm64", python_version="3.11"
             )
 
+    async def test_rejects_missing_dependency_metadata(self):
+        def handler(request: httpx.Request):
+            project = request.url.path.split("/")[-3]
+            payload = release(project)
+            if project == "openvino":
+                payload["info"].pop("requires_dist")
+            return httpx.Response(200, json=payload)
+
+        client = httpx.AsyncClient(
+            transport=httpx.MockTransport(handler), follow_redirects=False
+        )
+        self.addAsyncCleanup(client.aclose)
+        with self.assertRaisesRegex(
+            OpenVinoPyPiResolutionError, "release_identity_invalid"
+        ):
+            await OpenVinoPyPiReleaseResolver(client=client).resolve(
+                os_name="darwin", architecture="arm64", python_version="3.11"
+            )
+
     async def test_rejects_non_macos_arm64_target(self):
         with self.assertRaisesRegex(OpenVinoPyPiResolutionError, "target_unsupported"):
             await OpenVinoPyPiReleaseResolver().resolve(
