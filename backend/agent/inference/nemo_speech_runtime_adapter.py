@@ -33,7 +33,11 @@ class NemoSpeechManagedInferenceAdapter:
     supported_formats = ("nemo",)
     supported_tasks = ("automatic_speech_recognition",)
     declared_formats = supported_formats
-    declared_tasks = supported_tasks
+    declared_tasks = (
+        "automatic_speech_recognition",
+        "text_to_speech",
+        "speaker_recognition",
+    )
     supported_host_targets = (
         RuntimeInferenceHostTarget("linux", "x86_64", "generic", "cpu"),
     )
