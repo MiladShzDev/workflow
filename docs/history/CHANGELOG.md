@@ -1,3 +1,9 @@
+## 2026-11-27 — MLC-LLM focused validation PASS
+
+- Developer-local focused unittest: 23/23 passed, zero skipped; targeted Ruff returned `All checks passed!`; targeted compileall completed without diagnostics.
+- This validates adapter/registry unit and regression behavior only. Real model-backed generation, model readiness, Runtime/package provisioning, Desktop integration and operational acceptance remain open. No package or model was downloaded or installed.
+
+---
 ## 2026-11-27 — MLC-LLM Phase-I adapter
 
 - Added a precompiled-model MLC-LLM adapter for local MLC model directories on Linux x86_64 CPU, using the documented `MLCEngine` Python API and explicit `model_lib`.
