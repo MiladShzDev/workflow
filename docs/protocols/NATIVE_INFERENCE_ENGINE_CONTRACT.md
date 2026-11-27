@@ -1,3 +1,9 @@
+## PaddleNLP embeddings driver contract (2026-11-27; local validation pending)
+
+`paddlenlp` is implemented only for `paddle` + `embeddings` on `linux/x86_64/generic/cpu`. It requires an existing app-managed Python venv with PaddlePaddle and PaddleNLP, and a local model directory containing `model_config.json`, `model_state.pdparams`, `tokenizer_config.json` and at least one tokenizer asset (`tokenizer.json`, `vocab.txt` or `sentencepiece.bpe.model`). It loads through PaddleNLP's fixed `AutoModel.from_pretrained(local_path, from_hf_hub=False)` and `AutoTokenizer.from_pretrained(local_path, from_hf_hub=False)` APIs, sets the device to CPU, and attention-mask mean-pools a rank-3 hidden-state output. The adapter accepts the managed dispatch's default generation option placeholders only; it rejects non-default token-generation/GPU-layer controls and uses a bounded context length and thread count.
+
+Model-directory traversal, symlinks, metadata, aggregate bytes, prompt, embedding dimension, subprocess output, deadline and concurrency are bounded. Execution is offline and process-group cancellation-safe. The health check verifies Paddle/PaddleNLP imports and CPU device selection only; it does not load the selected model or claim model readiness. No GPU, other OS/architecture, training, model conversion, arbitrary Paddle graph, package installation or model acquisition is claimed. Model architecture/output compatibility and embedding quality require a real local model smoke. Official API references: https://paddlenlp.readthedocs.io/en/stable/_modules/paddlenlp/transformers/auto/modeling.html and https://paddlenlp.readthedocs.io/en/stable/source/paddlenlp.transformers.auto.tokenizer.html.
+
 # Native Inference Engine Contract
 
 ## Phase boundary — Adapter Implementation vs Runtime Acquisition (ADR-123, 2026-11-27)
@@ -10,7 +16,7 @@ Adapter implementation, installability, installation, activation, runtime health
 
 ## Current Phase-I source status (2026-11-27)
 
-The main-branch registry contains 30 identities. Sixteen have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime`, `onnxruntime-genai`, `piper`, `mlc-llm`, `transformers`, `vllm`, `sglang`, `tensorrt-llm`, `deepspeed` and `executorch`. The remaining 14 are fail-closed declarations with no supported format/task or host matrix. Deferred descriptors report `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented` and compatibility `execution_state=adapter_not_implemented`. They fail resolution and direct generation with `ADAPTER_NOT_IMPLEMENTED`; this state does not imply anything about installation.
+The main-branch registry contains 30 identities. Twenty-one have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime`, `onnxruntime-genai`, `piper`, `mlc-llm`, `transformers`, `vllm`, `sglang`, `tensorrt-llm`, `deepspeed`, `executorch`, `mediapipe`, `tensorflow`, `pytorch`, `diffusers` and `paddlenlp`. The remaining nine are fail-closed declarations with no supported format/task or host matrix. Deferred descriptors report `adapter_state=deferred`, `deferred_reason=source_specific_inference_driver_not_implemented` and compatibility `execution_state=adapter_not_implemented`. They fail resolution and direct generation with `ADAPTER_NOT_IMPLEMENTED`; this state does not imply anything about installation.
 
 ---
 
