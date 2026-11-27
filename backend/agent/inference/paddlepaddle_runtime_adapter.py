@@ -220,9 +220,7 @@ class PaddlePaddleManagedInferenceAdapter:
             if not root.is_dir():
                 raise PaddlePaddleRuntimeError("paddlepaddle_model_directory_invalid")
             total = 0
-            count = 0
-            for item in root.rglob("*"):
-                count += 1
+            for count, item in enumerate(root.rglob("*"), start=1):
                 if count > cls._MAX_MODEL_FILES:
                     raise PaddlePaddleRuntimeError("paddlepaddle_model_too_large")
                 if item.is_symlink():
