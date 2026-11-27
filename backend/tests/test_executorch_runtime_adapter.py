@@ -198,7 +198,11 @@ class ExecuTorchManagedRuntimeInferenceAdapterTests(
                 run.assert_not_called()
 
     async def test_generate_rejects_empty_or_oversized_prompt(self):
-        for prompt in (" ", "x" * (self.adapter._MAX_PROMPT_CHARS + 1)):
+        for prompt in (
+            " ",
+            "x" * (self.adapter._MAX_PROMPT_BYTES + 1),
+            "🙂" * (self.adapter._MAX_PROMPT_BYTES // 4 + 1),
+        ):
             with (
                 self.subTest(length=len(prompt)),
                 patch.object(self.adapter, "_host_supported", return_value=True),
