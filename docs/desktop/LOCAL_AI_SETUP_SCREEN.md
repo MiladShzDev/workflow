@@ -1,3 +1,11 @@
+## 2026-11-27 — ADR-123 Phase II Batch 3: engine-card Install workflow (FOCUSED LOCAL VALIDATION PASS; PRODUCTION RELEASE BLOCKED)
+
+Bundled inference engine cards are connected to the existing model-scoped compatibility → signed candidate review → one-time consent → durable install operation workflow. Install is enabled only for the exact mapped Runtime ID when the current model/host compatibility response reports both `installable=true` and `inference_adapter_available=true`. The selected model/source/revision/artifact/task context is retained, and review is restricted to that Runtime ID. Approval reuses the existing Backend trust/replay/candidate revalidation, downloader, installer and inactive Registry publication. Desktop polls/restores operation status, displays stage/package progress, supports cancellation and refreshes installed inventory after completion.
+
+Developer-reported macOS focused validation: the two targeted Flutter test files passed **126 tests**; targeted Flutter analyze reported **No issues found**. The focused Backend consent API and install operation suites previously passed **33 tests**. This is source-level validation only. The 30-entry discovery catalog remains non-authoritative (`install_supported=false`); production release trust/replay inputs and signed artifacts are not provisioned, so production acquisition remains fail-closed. No Runtime installation, activation, health or model-backed inference is claimed.
+
+---
+
 ## 2026-11-26 — Desktop Whisper acquisition source repair (SOURCE COMMITTED; REVALIDATION PENDING)
 
 Developer-local testing on the pre-repair source checkout reported 127/127 focused Flutter tests passing, but `flutter analyze` exposed a malformed raw regular-expression literal and duplicate package-task method declarations in `native_inference_screen.dart`. The screen's syntax was repaired in source commit `e2162577033065eef5a5330d1821ad313f596dbe`. The one-file verified GGML chooser and dedicated Whisper task handoff are now represented once in the screen implementation. Do not treat the earlier passing tests as validation of this repair; formatting, focused tests, analyzer and `git diff --check` are pending rerun.
