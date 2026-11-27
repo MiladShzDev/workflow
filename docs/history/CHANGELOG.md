@@ -1,3 +1,13 @@
+## 2026-11-27 — Fixed BentoML and Ray local embeddings drivers (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added and registered BentoML and Ray adapters for the narrow `pytorch` + `embeddings` contract on Linux x86_64 CPU.
+- BentoML executes a fixed MYAGENT-owned Service module from a private temporary directory and binds its HTTP service to loopback. No user Service imports or remote model references are admitted.
+- Ray starts a fresh loopback-only local cluster with one CPU and a 100 MiB object store, then runs only the app-owned Actor with retries/restarts disabled. No remote cluster or user Actor/Worker code is accepted.
+- Both use an already-approved local TorchScript encoder (`model.pt`, `config.json`, `tokenizer.json`), existing app-managed Python dependencies, bounded serialized execution and process cleanup. They expose `embed_text()`; generic `generate()` remains unsupported. No package/model acquisition or provisioning is performed.
+- Registry inventory: 28 implemented drivers and two deferred declarations across 30 identities. SpeechBrain and ESPnet remain deferred due to dynamic configuration/model-class loading paths.
+- Added focused adapter tests and registry/host-gating regressions. Local unittest, Ruff, compileall and root diff-check have not been run in this environment; no PASS is claimed. Real Linux model-backed smoke and API/Desktop dispatch remain pending.
+- Source commits: Ray `b8f9ab6aae86d29b0bef108c03c19df046f2ea92`, tests `e9ac342cd4fee3d3e97c4b492a1a082709d2e2e5`, registry `bd5bd3ab664fd180ea34a18f851c90516a75983b`, registry tests `20c1044c1bb479692517f8945da66f9541ccd9e5`; BentoML `c761b9c18d4a4d3da8852c89ab2aa13747789a9f`, tests `d7e1d71c969e9da1062333f1cb2478e4a6d132bf`, registry `6029282761ca8db1ee8b95efb4a751b0412cc9d5`, registry tests `4ee00192deabe9a6af3f3885e4d2dc0232231d87`; hardening `f1ef9faa610affff405743fd3ab06170d7720f26`, `5eeb246b45fd6dca009e017fc7092af4262c8d05`, `5cf0197719dfa3083b3069893890c53c0dc856e0`, `4df5e38a9097674700f837426743e2f9c0644d36`.
+
 ## 2026-11-27 — Restricted Triton ONNX embeddings adapter
 
 - Added and registered a source-specific Triton driver for a local ONNX BERT-style embeddings model on Linux x86_64 CPU.
