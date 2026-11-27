@@ -252,6 +252,10 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         malformed_reason.deferred_reason = "Needs Driver"
         invalid_adapters.append(malformed_reason)
 
+        malformed_formats = Adapter()
+        malformed_formats.supported_formats = ([],)
+        invalid_adapters.append(malformed_formats)
+
         deferred_with_support = Adapter()
         deferred_with_support.execution_ready = False
         deferred_with_support.deferred_reason = "driver_not_implemented"
