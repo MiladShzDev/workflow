@@ -1,3 +1,9 @@
+## 2026-11-27 — DeepSpeed focused test follow-up (REVALIDATION PENDING)
+
+The developer's first post-syntax-fix run reported 28/37 tests passing, seven errors and two failures. Corrections on `main`: seven subprocess mocks now patch the inherited Transformers module where `asyncio.create_subprocess_exec` is defined; missing-executable health status is checked before host support; registry deferred count is corrected to 16 (14 implemented + 16 deferred = 30). Commits: `53e99a8a9518b499ac127e94754e21ca70727bb4`, `f60354ce1beefd8a70fb31bc14dfc3a059e5dece`, `b7e4a12a6d17a05698e6e2fd01e3745c4fa77f34`. Local unittest, Ruff and compileall reruns are pending; no PASS is claimed. Exact commands and supplied evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-27 — DeepSpeed test syntax correction (LOCAL VALIDATION PENDING)
 
 Corrected the DeepSpeed adapter test helper to use a valid `contextlib.contextmanager` and replaced all six invalid starred context-manager entries. The host simulation behavior is preserved. Source commit: `c9eaabfaf25490cdfe68ef9816b0f04964ff1a23`. Developer-local unittest, Ruff and compileall rerun is pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
