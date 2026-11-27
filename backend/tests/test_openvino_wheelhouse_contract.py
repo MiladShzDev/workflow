@@ -84,7 +84,7 @@ class OpenVinoWheelhouseContractTests(unittest.TestCase):
             "example_dep-1.5-py3-none-any.whl",
         )
         contract = OpenVinoWheelhouseContract.validate(
-            python_version="3.14", packages=tuple([*roots, dependency])
+            python_version="3.14", packages=(*roots, dependency)
         )
         self.assertEqual(len(contract.packages), 4)
 
@@ -93,7 +93,7 @@ class OpenVinoWheelhouseContractTests(unittest.TestCase):
         ):
             OpenVinoWheelhouseContract.validate(
                 python_version="3.14",
-                packages=tuple([*root_packages(), dependency]),
+                packages=(*root_packages(), dependency),
             )
 
     def test_rejects_missing_dependency_and_version_conflict(self):
@@ -114,7 +114,7 @@ class OpenVinoWheelhouseContractTests(unittest.TestCase):
             OpenVinoWheelhouseContractError, "dependency_version_mismatch"
         ):
             OpenVinoWheelhouseContract.validate(
-                python_version="3.14", packages=tuple([*roots, dependency])
+                python_version="3.14", packages=(*roots, dependency)
             )
 
     def test_rejects_wrong_python_abi_and_target(self):
