@@ -4,7 +4,7 @@ Developer-reported macOS validation against corrected main passed: 37/37 focused
 
 ---
 
-Developer-local focused unittest passed 37/37 tests and targeted compileall completed without diagnostics. Ruff reported two test-only findings (import ordering and loop-variable binding); both were corrected on main in commit 673cd96ae523368887ec3bd724088f7a1e137e8d. The supplied test/compile evidence predates that correction, so focused unittest, Ruff and compileall must be rerun against the corrected HEAD. Real Linux x86_64 CPU model-backed generation and operational acceptance remain unverified. Details: docs/history/VALIDATION_LOG.md.
+The initial Ruff findings (import ordering and loop-variable binding) were corrected on main in commit 673cd96ae523368887ec3bd724088f7a1e137e8d. The corrected source has since passed developer-reported focused validation: 37/37 unittest cases, targeted Ruff and targeted compileall. Real Linux x86_64 CPU model-backed generation and operational acceptance remain unverified. Details: docs/history/VALIDATION_LOG.md.
 
 ---
 
