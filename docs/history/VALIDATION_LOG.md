@@ -9,7 +9,7 @@
 - `ruff check agent/inference/piper_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_piper_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
 - `python -m compileall -q agent/inference/piper_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_piper_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
 
-**Source/test commit SHAs:** adapter `3a99610e90749f0150fe95fd01ec54f96b49b482`; registry `266845ed18922e5932c21e8740cb82ff71637eb5`; adapter tests `35f63cd98c5057869476bdc74fbae7f457d5e3c2`; registry tests `477d5ba7f974f637336146e3f3504795b31b7e0f`. These changes are committed on `main`; the commands were not executable in the current GitHub-only editing environment. No test, Ruff or compileall PASS is claimed. Developer-local validation is required. No Piper executable, package, voice or model was downloaded or installed.
+**Source/test commit SHAs:** adapter `c4cd40ae2a0f857fec8bbe45e12f89eb9b65aace`; registry `266845ed18922e5932c21e8740cb82ff71637eb5`; adapter tests `14161039e3399047c4f87ef5bdf791f2156a10ff`; registry tests `477d5ba7f974f637336146e3f3504795b31b7e0f`. These changes are committed on `main`; the commands were not executable in the current GitHub-only editing environment. No test, Ruff or compileall PASS is claimed. Developer-local validation is required. No Piper executable, package, voice or model was downloaded or installed.
 
 ---
 
