@@ -40,7 +40,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(mapped_ids, adapter_ids | {"ollama"})
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_eight_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_nine_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
@@ -85,18 +85,28 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             by_id["piper"].supported_host_targets[0].architecture, "x86_64"
         )
+        self.assertEqual(by_id["mlc-llm"].adapter_state, "implemented")
+        self.assertEqual(by_id["mlc-llm"].execution_state, "ready")
+        self.assertEqual(by_id["mlc-llm"].supported_formats, ("mlc",))
+        self.assertEqual(by_id["mlc-llm"].supported_tasks, ("text_generation",))
+        self.assertEqual(
+            by_id["mlc-llm"].supported_host_targets[0].os_name, "linux"
+        )
+        self.assertEqual(
+            by_id["mlc-llm"].supported_host_targets[0].architecture, "x86_64"
+        )
         self.assertEqual(
             sum(
                 descriptor.adapter_state == "deferred"
                 for descriptor in descriptors
             ),
-            22,
+            21,
         )
         deferred = [
             descriptor for descriptor in descriptors
             if descriptor.adapter_state == "deferred"
         ]
-        self.assertEqual(len(deferred), 22)
+        self.assertEqual(len(deferred), 21)
         self.assertTrue(all(
             descriptor.execution_state == "adapter_not_implemented"
             and descriptor.deferred_reason
@@ -332,6 +342,34 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 "piper", model_format="onnx", task="text_to_speech",
                 os_name="darwin", architecture="arm64",
                 abi="macos-arm64", backend="cpu",
+            )
+        )
+
+    def test_mlc_llm_driver_is_registered_for_linux_x86_64_cpu(self):
+        from agent.inference.mlc_llm_runtime_adapter import (
+            MlcLlmManagedRuntimeInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = MlcLlmManagedRuntimeInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve("mlc-llm", model_format="mlc", task="text_generation"),
+            adapter,
+        )
+        self.assertIs(
+            registry.resolve_for_host(
+                "mlc-llm", model_format="mlc", task="text_generation",
+                os_name="linux", architecture="x86_64",
+                abi="generic", backend="cpu",
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "mlc-llm", model_format="mlc", task="text_generation",
+                os_name="darwin", architecture="arm64",
+                abi="macos-arm64", backend="metal",
             )
         )
 
