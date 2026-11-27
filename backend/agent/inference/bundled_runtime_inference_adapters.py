@@ -90,7 +90,10 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
 
 def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     """Compose approved source-specific drivers and fail-closed declarations."""
-    from agent.inference.deepspeed_runtime_adapter import (\n        DeepSpeedManagedRuntimeInferenceAdapter,\n    )\n    from agent.inference.faster_whisper_runtime_adapter import (
+    from agent.inference.deepspeed_runtime_adapter import (
+        DeepSpeedManagedRuntimeInferenceAdapter,
+    )
+    from agent.inference.faster_whisper_runtime_adapter import (
         FasterWhisperManagedRuntimeInferenceAdapter,
     )
     from agent.inference.mlc_llm_runtime_adapter import (
@@ -159,5 +162,6 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         VllmManagedRuntimeInferenceAdapter(),
         SglangManagedRuntimeInferenceAdapter(),
         TensorRtLlmManagedRuntimeInferenceAdapter(),
+        DeepSpeedManagedRuntimeInferenceAdapter(),
         *remaining,
     )
