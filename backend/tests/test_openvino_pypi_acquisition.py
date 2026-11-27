@@ -181,6 +181,17 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
                 os_name="windows", architecture="x86_64", python_version="3.11"
             )
 
+    async def test_rejects_non_cpython_implementation(self):
+        with self.assertRaisesRegex(
+            OpenVinoPyPiResolutionError, "python_implementation_unsupported"
+        ):
+            await OpenVinoPyPiReleaseResolver().resolve(
+                os_name="darwin",
+                architecture="arm64",
+                python_version="3.11",
+                python_implementation="pypy",
+            )
+
     async def test_rejects_python_versions_without_pinned_genai_wheel_contract(self):
         with self.assertRaisesRegex(OpenVinoPyPiResolutionError, "python_version_unsupported"):
             await OpenVinoPyPiReleaseResolver().resolve(
