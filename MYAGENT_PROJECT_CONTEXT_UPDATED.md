@@ -2,7 +2,7 @@
 
 Added and registered `OnnxRuntimeManagedInferenceAdapter` for local BERT-style ONNX embeddings on Linux x86_64 CPU. It requires an existing app-managed Python venv with ONNX Runtime, NumPy and Hugging Face Tokenizers, plus root-level model.onnx/tokenizer.json/config.json. The driver enforces the token input and hidden-state output tensor contract, performs attention-mask mean pooling, runs offline, serializes inference, bounds resources/deadlines and terminates its process group on cancellation. The 30-entry catalog now has 16 implemented adapters and 14 fail-closed declarations. Local unittest, Ruff and compileall are pending developer execution; no PASS is claimed. Model-specific embedding smoke and operational acceptance remain unverified. No package/model/Runtime was downloaded or installed. See ADR-123 and docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md.
 
-Source commit: `016b0a9845096c442c1b1f7a70925f8793f207b2`; adapter tests: `abccf3cc5bea8b330498365ac9f3408127d1d76f`; registry composition: `38fbdf59f23a74338a99eb5646fbf7775771cad1`; registry regression tests: `21da10764d3162d7dff282a872201a0251d607cb`. Main tip before this documentation sync: `abccf3cc5bea8b330498365ac9f3408127d1d76f`.
+Source commit: `d38232de27c0e2c840e4e1e9041d3f87c58e83c9`; adapter tests: `d399612ed7e86c2edb3a26b4a0c7af031d1e1555`; registry composition: `38fbdf59f23a74338a99eb5646fbf7775771cad1`; registry regression tests: `21da10764d3162d7dff282a872201a0251d607cb`. Main tip before this documentation sync: `abccf3cc5bea8b330498365ac9f3408127d1d76f`.
 
 ---
 
