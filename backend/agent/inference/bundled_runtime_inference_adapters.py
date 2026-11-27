@@ -109,11 +109,11 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.piper_runtime_adapter import (
         PiperManagedRuntimeInferenceAdapter,
     )
-    from agent.inference.sglang_runtime_adapter import (
-        SglangManagedRuntimeInferenceAdapter,
-    )
     from agent.inference.transformers_runtime_adapter import (
         TransformersManagedRuntimeInferenceAdapter,
+    )
+    from agent.inference.sglang_runtime_adapter import (
+        SglangManagedRuntimeInferenceAdapter,
     )
     from agent.inference.vllm_runtime_adapter import (
         VllmManagedRuntimeInferenceAdapter,

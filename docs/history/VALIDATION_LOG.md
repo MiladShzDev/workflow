@@ -9,7 +9,7 @@ Validation commands for developer-local execution (from backend/):
 - `ruff check agent/inference/sglang_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_sglang_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
 - `python -m compileall -q agent/inference/sglang_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_sglang_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
 
-Source commit: pending. Developer-local validation is pending; no PASS is claimed. Real model-backed generation and operational acceptance remain unverified.
+Source implementation commit: `8e797638a30513c9851205172e246cc79adba1d9`; registry-count/import-order and documentation synchronization commit: `864f1fac3a3a1e0a595bf1cf1cce3e7f9119eae0`. Developer-local validation is pending; no PASS is claimed. Real model-backed generation and operational acceptance remain unverified.
 
 ---
 
