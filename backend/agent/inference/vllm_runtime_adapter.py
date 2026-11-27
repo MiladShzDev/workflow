@@ -285,7 +285,7 @@ class VllmManagedRuntimeInferenceAdapter:
         except TimeoutError as exc:
             if process is not None:
                 await self._terminate(process)
-            raise VllmRuntimeError("vllm_deadline_exceeded") from exc
+            raise VllmRuntimeError("vllm_timeout") from exc
         except (OSError, asyncio.SubprocessError) as exc:
             if process is not None:
                 await self._terminate(process)
