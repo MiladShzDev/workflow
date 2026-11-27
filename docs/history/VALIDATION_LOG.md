@@ -4960,3 +4960,18 @@ Corrections committed directly to main:
 - 70f762b83b1451586434cde5939e61c1a460a295 — sort bundled adapter imports.
 
 **Revalidation status: PENDING.** The reported 33/35 unittest result and Ruff I001 are pre-fix findings. Rerun the focused unittest, Ruff, compileall and root diff-check on the latest main before marking MediaPipe focused validation PASS. No real model-backed embedding smoke or operational acceptance is implied.
+## 2026-11-27 — PyTorch TorchScript focused validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added and registered `PyTorchManagedInferenceAdapter` for local TorchScript BERT-style text embeddings on the exact `darwin/arm64/macos-arm64/cpu` target. It requires an existing app-managed Python environment with PyTorch and Tokenizers, plus local `model.pt`, `config.json` and `tokenizer.json`. Preflight bounds artifact sizes/file count, rejects symlinks, validates configuration and tokenizer JSON, and checks the TorchScript archive structure. Execution uses `torch.jit.load(..., map_location="cpu")`, a strict two-/three-input forward contract, `torch.inference_mode()`, bounded threads/deadline/output and serialized offline subprocess execution. It returns finite float rank-2 embeddings or attention-mask mean-pooled rank-3 embeddings. State-dict/pickle loading, GPU/MPS, Linux, Windows, generic PyTorch execution, training and model/package provisioning are not supported.
+
+Backend and Desktop catalogs now declare `embeddings` for PyTorch. Catalog identity count remains 30; inventory is 19 implemented drivers and 11 fail-closed declarations. Official references: https://pytorch.org/get-started/locally/ and https://docs.pytorch.org/docs/stable/generated/torch.load.html.
+
+Developer-local validation is **PENDING**. Run from `backend/` after pulling current `main`:
+
+- `python -m unittest tests.test_pytorch_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
+- `ruff check agent/inference/pytorch_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_pytorch_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/pytorch_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_pytorch_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+- `git diff --check 74279feccc2203fb3caf9212e4693db11af2a8e4..HEAD` (from repository root)
+
+Real TorchScript model-backed embedding, tokenizer/model compatibility, embedding quality, dependency provisioning, Desktop integration and operational acceptance remain unverified. Do not infer PASS from source commits or CI.
+
