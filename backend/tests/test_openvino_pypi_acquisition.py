@@ -59,6 +59,7 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
         document = result.to_dict()
         self.assertFalse(document["installable"])
         self.assertTrue(document["dependency_closure_complete"])
+        self.assertEqual(len(document["wheelhouse_fingerprint"]), 64)
         self.assertEqual(document["trust_status"], "pypi_release_metadata_only")
 
     async def test_resolves_transitive_dependencies_and_applies_target_markers(self):
