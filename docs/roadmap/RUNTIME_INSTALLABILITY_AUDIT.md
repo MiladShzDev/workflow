@@ -125,3 +125,8 @@ The canonical install catalog is the multi-package Runtime Manifest v2 payload v
 Batch 2 source change expands the Manifest v2 target schema to Linux and admits Linux CUDA while preserving Darwin-only Metal and rejecting CUDA on Darwin. Focused regression tests were added for Linux CPU/CUDA and invalid backend/OS combinations.
 
 No production artifact or signed production manifest is claimed. Release signing remains blocked by absent release-owned private key, approved artifact/manifest host, actual measured target archives, bundled public trust config and initialized production replay checkpoint. The generic installer still supports only ZIP/TAR.GZ; other distribution families require their own bounded provisioning strategy before being admitted.
+
+
+## Batch 2 validation evidence — 2026-11-27
+
+Developer-reported macOS focused validation on `main` at `0a962e63815754006030b5f3567fcfd36320fbf5` passed: 95/95 manifest, package-target, catalog, signature, release-preparation and release-verification tests; targeted Ruff; targeted compileall; `git diff --check`; and `git show --check`. This closes the Batch 2 source-validation gate only. It does not change the audit's installability findings: no production package is approved and production acquisition remains fail-closed pending release-owned trust/signing inputs, immutable artifact hosting, real signed artifacts and durable replay-state provisioning. See [VALIDATION_LOG.md](../history/VALIDATION_LOG.md).
