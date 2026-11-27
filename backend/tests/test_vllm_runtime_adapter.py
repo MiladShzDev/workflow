@@ -9,6 +9,10 @@ from agent.inference.vllm_runtime_adapter import (
     VllmManagedRuntimeInferenceAdapter,
     VllmRuntimeError,
 )
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceFailureCode,
+    classify_runtime_inference_failure,
+)
 
 
 class VllmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
@@ -59,6 +63,13 @@ class VllmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             (target.os_name, target.architecture, target.abi, target.backend),
             ("linux", "x86_64", "generic", "cuda"),
+        )
+
+    def test_timeout_error_maps_to_shared_deadline_failure(self):
+        error = VllmRuntimeError("vllm_timeout")
+        self.assertEqual(
+            classify_runtime_inference_failure(error),
+            RuntimeInferenceFailureCode.DEADLINE_EXCEEDED,
         )
 
     def test_requires_managed_venv_interpreter(self):
