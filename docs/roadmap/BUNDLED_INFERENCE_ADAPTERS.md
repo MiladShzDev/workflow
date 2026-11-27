@@ -23,7 +23,7 @@ No generic ONNX graph support, vision/audio tasks, Windows/Linux, CUDA, DirectML
 
 Hardened `ManagedRuntimeInferenceAdapterRegistry.register()` so invalid or contradictory adapter metadata is rejected before registration. The registry now requires an actual boolean implementation state, normalized unique tuple declarations for capabilities/formats/tasks, and a stable deferred reason for non-executable declarations. Deferred declarations cannot expose supported formats, tasks or host targets; implemented adapters cannot carry a deferred reason. Added focused regression cases for invalid booleans, missing/malformed reasons, malformed capability tuples and deferred declarations that advertise support.
 
-This is a structural registry-contract hardening slice. The five existing drivers and 25 fail-closed declarations are unchanged. No acquisition, installation, Desktop UI or catalog change is included. Local unittest, Ruff and compileall validation are pending; no PASS is claimed.
+This is a structural registry-contract hardening slice. The four pre-existing drivers and 24 remaining fail-closed declarations are unchanged; ONNX Runtime GenAI is added as the sixth implemented driver. No acquisition, installation, Desktop UI or catalog change is included. Local unittest, Ruff and compileall validation are pending; no PASS is claimed.
 
 ## 2026-11-27 — OpenVINO PyPI pinned wheel metadata resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
