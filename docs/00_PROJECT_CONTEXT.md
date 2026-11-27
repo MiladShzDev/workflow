@@ -4,7 +4,7 @@
 
 **Phase II — Runtime Acquisition & Installation** is separate and deferred. It owns official-source resolution, consent, provenance/artifact verification, dependency closure, managed provisioning/installation, activation, rollback and recovery. Existing acquisition code is preserved and is not invoked from Phase-I adapters.
 
-The 30-entry Desktop catalog, cards and UI are unchanged. Adapter implementation, installability, installed state, activation, runtime health, model readiness and verified generation remain independent. Phase I is **in progress**, not complete. Local validation for the latest adapter-state change is pending; no test PASS is claimed.
+The 30-entry Desktop catalog, cards and UI are unchanged. Adapter implementation, installability, installed state, activation, runtime health, model readiness and verified generation remain independent. Registry admission now rejects non-boolean implementation states, malformed/duplicate capability declarations, and deferred entries that claim executable support; focused regression tests were added. Local validation for this hardening change is pending because a local checkout could not be obtained in this environment; no PASS is claimed. Phase I is **in progress**, not complete. Local validation for the latest adapter-state change is pending; no test PASS is claimed.
 
 Governing decision: `docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md`.
 
