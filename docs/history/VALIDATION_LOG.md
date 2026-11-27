@@ -6,7 +6,7 @@
 - `python -m unittest tests.test_triton_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`: **FAIL**, 49 tests run; 47 passed, one failure and one error. Both failures were caused by the macOS `/var -> /private/var` canonical path alias being rejected by strict parent-symlink checks: the model-path test errored and the mocked Linux health-check test reported unhealthy.
 - Targeted Ruff: **FAIL**, `I001` import ordering in the registry composition and `TRY004` exception type in Triton HTTP JSON validation.
 - Targeted compileall and root `git diff --check`: completed without diagnostics.
-- Fixes committed: `a47a9cb94faf2671a977d3d5730a557a0094b151` allows only the canonical macOS `/var` alias while continuing to reject other symlinked parents; `0730485efd4c1fe20e55bf2b72631b8acb3da2ad` sorts registry imports and raises `TypeError` for a non-dictionary JSON result.
+- Fixes committed: `a47a9cb94faf2671a977d3d5730a557a0094b151` allows only the canonical macOS `/var` alias while continuing to reject other symlinked parents; `0730485efd4c1fe20e55bf2b72631b8acb3da2ad` sorts registry imports; `b21b8dfc54b69786fa2d10a011bea67c909929a9` normalizes invalid JSON result types into the adapter error taxonomy.
 - **Rerun required:** the focused tests and Ruff have not yet been rerun against these fixes. No final PASS is claimed.
 
 **Source and regression commits:**
