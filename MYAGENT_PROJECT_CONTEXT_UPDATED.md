@@ -1,3 +1,13 @@
+## 2026-11-27 — ADR-123 Phase II activated: Runtime Installability Audit (SOURCE DOCUMENTED; LOCAL VALIDATION PENDING)
+
+Phase II now starts with Batch 1, the 30-runtime installability audit: [docs/roadmap/RUNTIME_INSTALLABILITY_AUDIT.md](docs/roadmap/RUNTIME_INSTALLABILITY_AUDIT.md). It records each official upstream source, the Adapter's currently declared host tuple, the upstream distribution family and known execution dependencies. It explicitly distinguishes Adapter target from verified install target and does not mark any Runtime installable, active or ready based on discovery metadata.
+
+Repository evidence at main baseline `03fadb7f7a4ec1df1914d078cf5c9d95f752f803`: the signed Manifest v2 installer is install-only and publishes inactive records; ZIP/TAR.GZ are the currently supported archive formats; Ollama Windows x86_64 acquisition and OpenVINO wheel metadata review are partial discovery/review slices; production acquisition remains fail-closed until release-owned trust configuration and replay checkpoint are provisioned. The audit is a source/documentation milestone only. No local validation, real package installation, activation or model inference is claimed.
+
+Governing decision: [ADR-123](docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md). Next: resolve one exact Runtime/host package candidate and its complete dependency closure without introducing a parallel installer.
+
+---
+
 ## 2026-11-27 — BentoML and Ray fixed local embeddings adapters (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Added and registered two source-specific inference drivers:
