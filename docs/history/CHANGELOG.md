@@ -1,11 +1,12 @@
-## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (SOURCE IMPLEMENTED; VALIDATION PENDING)
+## 2026-11-27 — ADR-123 Phase II Batch 3: Install Workflow Integration (FOCUSED LOCAL VALIDATION PASS; PRODUCTION RELEASE BLOCKED)
 
 - Connected each Bundled inference engine card to the existing model-scoped compatibility and signed-candidate review flow.
 - Enabled Install only for the exact mapped Runtime ID when the current compatibility response reports both installability and a registered inference adapter; the 30-entry discovery catalog remains non-authoritative and unchanged.
 - Bound card-triggered review and displayed consent to the selected model/source/revision/artifact/task and exact Runtime ID. Existing one-time consent, update confirmation and fresh Backend revalidation remain authoritative.
 - Reused the existing durable install operation, progress polling, cancellation, latest-operation recovery and inactive Registry publication. No parallel installer or trust bypass was introduced.
 - Added widget regressions for exact Runtime ID callback routing and disabled states.
-- Developer-local Flutter/Backend formatting, tests and analyzer validation are pending. Production acquisition remains fail-closed because release-owned trust/replay inputs and signed artifacts are not provisioned.
+- Developer-reported macOS validation: 126 focused Flutter tests passed; targeted Flutter analyze reported no issues. The focused Backend consent/operation suites previously passed 33 tests (22 consent API + 11 operation manager). The stale legacy test without the required review fingerprint was removed and the redundant non-null assertion corrected before the successful Flutter rerun. Focused source validation is PASS; real signed production candidate, package installation, activation, health and model-backed inference are not validated.
+- Production acquisition remains fail-closed because release-owned trust/replay inputs, approved signed artifacts and the production endpoint are not provisioned.
 
 ---
 
