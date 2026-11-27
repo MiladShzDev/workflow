@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
+from packaging.specifiers import SpecifierSet
 from packaging.tags import compatible_tags, cpython_tags, mac_platforms
 from packaging.utils import canonicalize_name, parse_wheel_filename
 from packaging.version import InvalidVersion, Version
@@ -26,7 +27,7 @@ MAX_WHEELHOUSE_PACKAGES = 128
 MAX_WHEELHOUSE_BYTES = 1024 * 1024 * 1024
 MAX_WHEEL_BYTES = 256 * 1024 * 1024
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
-_PYTHON_VERSION = re.compile(r"^3\\.(?:11|12|13|14)$")
+_PYTHON_VERSION = re.compile(r"^3\.(?:11|12|13|14)$")
 
 
 class OpenVinoWheelhouseContractError(ValueError):
@@ -174,15 +175,13 @@ class OpenVinoWheelhouseContract:
                 raise OpenVinoWheelhouseContractError("wheelhouse_package_duplicate")
             try:
                 _name, _version, _build, wheel_tags = parse_wheel_filename(package.filename)
-                from packaging.specifiers import SpecifierSet
-                if not SpecifierSet(package.requires_python).contains(
+                python_requirement_matches = SpecifierSet(package.requires_python).contains(
                     Version(f"{python_version}.0"), prereleases=True
-                ):
-                    raise OpenVinoWheelhouseContractError("wheelhouse_python_requirement_mismatch")
+                )
             except (InvalidVersion, ValueError) as exc:
-                if isinstance(exc, OpenVinoWheelhouseContractError):
-                    raise
                 raise OpenVinoWheelhouseContractError("wheelhouse_metadata_invalid") from exc
+            if not python_requirement_matches:
+                raise OpenVinoWheelhouseContractError("wheelhouse_python_requirement_mismatch")
             if not wheel_tags.intersection(target_tags):
                 raise OpenVinoWheelhouseContractError("wheelhouse_wheel_tag_incompatible")
             by_name[name] = package
