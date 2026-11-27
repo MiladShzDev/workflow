@@ -1,3 +1,7 @@
+## 2026-11-27 — MLC-LLM focused Backend validation PASS
+
+Developer-local macOS evidence: 23/23 focused adapter/registry unittest cases passed with zero skips; targeted Ruff returned `All checks passed!`; targeted compileall completed without diagnostics. This closes focused source/registry validation only. Real MLC model-backed generation, model readiness, Runtime provisioning, Desktop integration and operational acceptance remain open. The inventory remains nine implemented drivers and 21 fail-closed declarations. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-27 — MLC-LLM Phase-I adapter source update (LOCAL VALIDATION PENDING)
 
 The MLC-LLM source-specific text-generation adapter is implemented and registered directly on `main`. It is limited to precompiled local MLC model directories on Linux x86_64 CPU, requires an app-managed Python venv plus `mlc-chat-config.json` and one root-level `.so` model library, and calls the documented `MLCEngine` API with the library explicitly supplied. No model compilation, Runtime/package installation or model download is performed. Inventory is nine implemented drivers and 21 fail-closed declarations. Focused tests are authored; local unittest, Ruff and compileall are pending. See `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/history/VALIDATION_LOG.md`.
