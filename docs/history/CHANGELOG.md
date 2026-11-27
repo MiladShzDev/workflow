@@ -5,7 +5,7 @@
 - User model repositories/configurations, Python/custom backends, remote endpoints, GPU and generic text generation remain unsupported; generic `generate()` fails closed.
 - Registry inventory: 26 implemented drivers and 4 fail-closed declarations across 30 catalog identities.
 - Added focused adapter and registry regression tests. Local unittest, Ruff, compileall and `git diff --check` are pending; real Linux model-backed smoke and API/Desktop dispatch are unverified.
-- Source: `f78b32486c32655fd96a7bad7a0f58905cb60a6f`; registry: `1c8f8e70f43a79dd7b371a307b89b706b1eecf16`; tests: `097174bd4d492b2dc76dfab846e0245f43e354c1`; registry tests: `79667c98dbecdb13663c82037e838a8cf428252f`.
+- Source: `1cb103acce3775e67bbb3f45fd3d1c53c8bbc101`; registry: `1c8f8e70f43a79dd7b371a307b89b706b1eecf16`; tests: `097174bd4d492b2dc76dfab846e0245f43e354c1`; registry tests: `79667c98dbecdb13663c82037e838a8cf428252f`.
 
 ## 2026-11-27 — TensorRT static-engine image-classification adapter
 
