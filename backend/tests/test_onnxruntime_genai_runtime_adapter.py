@@ -6,8 +6,8 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from agent.inference.onnxruntime_genai_runtime_adapter import (
-    OnnxRuntimeGenAiManagedInferenceAdapter,
     OnnxRuntimeGenAiError,
+    OnnxRuntimeGenAiManagedInferenceAdapter,
 )
 
 
