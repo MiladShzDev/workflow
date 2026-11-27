@@ -123,6 +123,9 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.piper_runtime_adapter import (
         PiperManagedRuntimeInferenceAdapter,
     )
+    from agent.inference.pytorch_runtime_adapter import (
+        PyTorchManagedInferenceAdapter,
+    )
     from agent.inference.sglang_runtime_adapter import (
         SglangManagedRuntimeInferenceAdapter,
     )
@@ -159,7 +162,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
             "whisper.cpp", "faster-whisper", "mlx-lm", "openvino",
             "onnxruntime-genai", "piper", "mlc-llm", "transformers", "vllm",
             "sglang", "tensorrt-llm", "deepspeed", "executorch", "onnxruntime",
-            "mediapipe", "tensorflow"
+            "mediapipe", "tensorflow", "pytorch"
         }
     )
     return (
@@ -170,6 +173,7 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         OpenVinoManagedRuntimeInferenceAdapter(),
         OnnxRuntimeGenAiManagedInferenceAdapter(),
         PiperManagedRuntimeInferenceAdapter(),
+        PyTorchManagedInferenceAdapter(),
         MlcLlmManagedRuntimeInferenceAdapter(),
         MediaPipeManagedInferenceAdapter(),
         TransformersManagedRuntimeInferenceAdapter(),
