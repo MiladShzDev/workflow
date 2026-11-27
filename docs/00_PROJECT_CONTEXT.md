@@ -1,3 +1,9 @@
+## 2026-11-26 — Batch 2 direct-upstream release review: focused Backend validation PASS
+
+The release-review/acquisition API slice has developer-local focused Backend evidence: **34/34 tests passed**, targeted compileall completed without diagnostics, and final targeted Ruff reported `All checks passed!`. Three import-order-only corrections were committed on `main` (`ca17f9af`, `737176b8`, `50b921a9`); the test/compileall runs preceded these non-behavioral corrections. This is a focused Backend validation PASS, not complete Batch 2 acceptance. Desktop validation and real Runtime installation, activation, probes and inference remain open. Details: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-26 — Provenance validation update
 
 Developer-local report: all 8 focused provenance unit tests passed; compileall and diff-check completed without diagnostics. Ruff identified two style findings (import ordering and quoted forward annotation), corrected on `main` in commit `11680b517632000fcbe882ac8b894ec180f5d348`. A post-fix rerun remains pending. See `docs/history/VALIDATION_LOG.md`.
