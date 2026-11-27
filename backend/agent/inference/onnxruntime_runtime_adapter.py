@@ -30,7 +30,7 @@ class OnnxRuntimeManagedInferenceAdapter:
     source_repository = "microsoft/onnxruntime"
     runtime_capabilities = ("onnx-encoder-embeddings", "tokenizers-json", "cpu")
     supported_formats = ("onnx",)
-    supported_tasks = ("embeddings",)
+    supported_tasks = ("embeddings", "feature_extraction")
     declared_formats = supported_formats
     declared_tasks = supported_tasks
     supported_host_targets = (
@@ -52,13 +52,13 @@ class OnnxRuntimeManagedInferenceAdapter:
         "import onnxruntime as ort\n"
         "from tokenizers import Tokenizer\n"
         "model_path,tokenizer_path,prompt=sys.argv[1:4]\n"
-        "max_length=int(sys.argv[4])\n"
+        "max_length=int(sys.argv[4]); threads=int(sys.argv[5])\n"
         "tokenizer=Tokenizer.from_file(tokenizer_path)\n"
         "encoding=tokenizer.encode(prompt,add_special_tokens=True)\n"
         "if not encoding.ids or len(encoding.ids)>max_length: "
         "raise ValueError('onnxruntime_token_count_invalid')\n"
         "session_options=ort.SessionOptions()\n"
-        "session_options.intra_op_num_threads=1\n"
+        "session_options.intra_op_num_threads=threads\n"
         "session_options.inter_op_num_threads=1\n"
         "session_options.execution_mode=ort.ExecutionMode.ORT_SEQUENTIAL\n"
         "session=ort.InferenceSession(model_path,sess_options=session_options,"
@@ -109,7 +109,7 @@ class OnnxRuntimeManagedInferenceAdapter:
         self._semaphore = asyncio.Semaphore(1)
 
     def supports(self, *, model_format: str, task: str) -> bool:
-        return model_format == "onnx" and task == "embeddings"
+        return model_format == "onnx" and task in {"embeddings", "feature_extraction"}
 
     @staticmethod
     def _host_supported() -> bool:
@@ -155,8 +155,14 @@ class OnnxRuntimeManagedInferenceAdapter:
         ):
             raise OnnxRuntimeError("onnxruntime_model_path_invalid")
         try:
-            model = model_path.resolve(strict=True)
-            if not model.is_dir():
+            selected = model_path.resolve(strict=True)
+            if selected.is_file() and selected.name == "model.onnx":
+                model = selected.parent
+            elif selected.is_dir():
+                model = selected
+            else:
+                raise OnnxRuntimeError("onnxruntime_model_path_invalid")
+            if model.is_symlink() or not model.is_dir():
                 raise OnnxRuntimeError("onnxruntime_model_path_invalid")
             graph = model / "model.onnx"
             tokenizer = model / "tokenizer.json"
@@ -356,19 +362,53 @@ class OnnxRuntimeManagedInferenceAdapter:
                 or len(prompt) > self._MAX_PROMPT_CHARS
             ):
                 raise OnnxRuntimeError("onnxruntime_prompt_invalid")
-            if (
-                not isinstance(options, dict)
-                or set(options) - {"max_length", "timeout_seconds"}
-            ):
+            allowed_options = {
+                "max_length",
+                "timeout_seconds",
+                "max_tokens",
+                "threads",
+                "gpu_layers",
+                "context_size",
+            }
+            if not isinstance(options, dict) or set(options) - allowed_options:
                 raise OnnxRuntimeError("onnxruntime_options_invalid")
-            max_length = options.get("max_length", min(256, max_positions))
+            context_size = options.get("context_size", max_positions)
+            max_length = options.get(
+                "max_length",
+                min(256, context_size, max_positions)
+                if isinstance(context_size, int) and not isinstance(context_size, bool)
+                else 0,
+            )
+            threads = options.get("threads", 4)
+            max_tokens = options.get("max_tokens", 512)
+            gpu_layers = options.get("gpu_layers", 0)
             timeout = options.get("timeout_seconds", 300.0)
+            if (
+                isinstance(context_size, bool)
+                or not isinstance(context_size, int)
+                or not 1 <= context_size <= 32_768
+            ):
+                raise OnnxRuntimeError("onnxruntime_context_size_invalid")
             if (
                 isinstance(max_length, bool)
                 or not isinstance(max_length, int)
-                or not 1 <= max_length <= min(max_positions, 4096)
+                or not 1 <= max_length <= min(max_positions, context_size, 4096)
             ):
                 raise OnnxRuntimeError("onnxruntime_max_length_invalid")
+            if (
+                isinstance(threads, bool)
+                or not isinstance(threads, int)
+                or not 1 <= threads <= 16
+            ):
+                raise OnnxRuntimeError("onnxruntime_threads_invalid")
+            if (
+                isinstance(max_tokens, bool)
+                or not isinstance(max_tokens, int)
+                or not 1 <= max_tokens <= 4096
+            ):
+                raise OnnxRuntimeError("onnxruntime_max_tokens_invalid")
+            if gpu_layers != 0 or isinstance(gpu_layers, bool):
+                raise OnnxRuntimeError("onnxruntime_gpu_unsupported")
             if (
                 isinstance(timeout, bool)
                 or not isinstance(timeout, (int, float))
@@ -385,6 +425,7 @@ class OnnxRuntimeManagedInferenceAdapter:
                     str(tokenizer),
                     prompt,
                     str(max_length),
+                    str(threads),
                 ],
                 executable=executable,
                 timeout_seconds=float(timeout),
