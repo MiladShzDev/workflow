@@ -1,3 +1,18 @@
+## 2026-11-27 — Piper TTS adapter source batch (LOCAL VALIDATION PENDING)
+
+**Scope:** Added the source-specific Piper TTS adapter, composed it into the 30-entry Backend registry, and authored direct adapter plus registry regressions. The adapter declares only ONNX voice models, text-to-speech and Linux x86_64 CPU; no Runtime/model provisioning or downloads are part of this batch.
+
+**Files:** `backend/agent/inference/piper_runtime_adapter.py`, `backend/agent/inference/bundled_runtime_inference_adapters.py`, `backend/tests/test_piper_runtime_adapter.py`, `backend/tests/test_bundled_runtime_inference_adapters.py`.
+
+**Validation commands for developer-local execution (from `backend/`):**
+- `python -m unittest tests.test_piper_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`
+- `ruff check agent/inference/piper_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_piper_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/piper_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_piper_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py`
+
+**Evidence:** Source and test changes are committed on `main`; these commands were not executable in the current GitHub-only editing environment. No test, Ruff or compileall PASS is claimed. Developer-local validation is required. No Piper executable, package, voice or model was downloaded or installed.
+
+---
+
 ## 2026-11-27 — Faster-Whisper focused Backend validation PASS (REAL MODEL SMOKE PENDING)
 
 **Developer-local evidence received (macOS; commands run from `backend/`):**
