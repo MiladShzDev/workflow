@@ -2644,3 +2644,7 @@ OpenSSL reporting follow-up: build metadata now distinguishes the Darwin builder
 - Added the pinned python-multipart 0.0.32 Backend dependency required by FastAPI multipart parsing; the route rejects unsupported hosts before model inventory/dispatch and serializes model hashing, audio staging and inference to one active request.
 
 The metadata resolver is exposed through an authenticated, host-derived read-only review endpoint; API regressions cover successful metadata review and fail-closed unsupported-host behavior. No Desktop install action or package provisioning is included.
+
+## 2026-11-27 — MediaPipe focused validation
+
+Developer-local macOS focused validation passed: 35/35 MediaPipe adapter and bundled-registry tests, targeted Ruff, compileall and root diff-check. This closes the focused source regression gate only; real model-backed TFLite embedding, model/tokenizer compatibility, vector quality, provisioning, Desktop integration and operational acceptance remain unverified.
