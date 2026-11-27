@@ -104,6 +104,17 @@ class TritonManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(TritonRuntimeError):
                 self.adapter._model_file(other)
 
+    def test_model_rejects_symlinked_parent_directories(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            target = root / "target"
+            target.mkdir()
+            (target / "model.onnx").write_bytes(b"onnx-placeholder")
+            linked = root / "linked"
+            linked.symlink_to(target, target_is_directory=True)
+            with self.assertRaises(TritonRuntimeError):
+                self.adapter._model_file(linked / "model.onnx")
+
     def test_token_inputs_are_bounded_and_deterministic(self):
         ids, mask = self.adapter._tokens([101, 10, 102], [1, 1, 0])
         self.assertEqual(ids, [101, 10, 102])
