@@ -10,11 +10,11 @@ This remains metadata-only: `trust_status=pypi_release_metadata_only`, `installa
 
 The metadata review is exposed by authenticated GET `/api/v1/native-inference/runtime-discovery/openvino/pypi/review`. Backend derives OS, architecture and CPython version from the measured host/runtime; no client-supplied target or Python version is accepted. The endpoint remains read-only and non-installable.
 
-## 2026-11-27 — OpenVINO PyPI release metadata discovery (FOCUSED BACKEND VALIDATION PASS; PROVISIONING PENDING)
+## 2026-11-27 — Initial OpenVINO root-wheel metadata discovery (HISTORICAL; SUPERSEDED BY THE RECURSIVE RESOLVER ABOVE)
 
 The Backend now contains a source-specific, read-only PyPI resolver for the OpenVINO GenAI package set. It admits only the pinned projects/versions openvino==2026.4.1, openvino-genai==2026.4.1.0 and openvino-tokenizers==2026.4.1.0, the exact darwin/arm64 target, and CPython 3.11–3.14. It selects a unique wheel with the matching interpreter/ABI and macosx_11_0_arm64 tag, rejects yanked or ambiguous wheels, requires the exact PyPI JSON metadata origin and files.pythonhosted.org artifact host, and validates bounded size and SHA-256 metadata.
 
-This is discovery metadata only. The response says pypi_release_metadata_only, installable=false, dependency_closure_complete=false and not_installed. A PyPI SHA-256 field is a publisher-provided metadata claim, not a cryptographic publisher signature or MYAGENT trust-root proof. The resolver does not fetch wheel bytes, verify downloaded bytes, resolve every transitive dependency, create a venv, or enter the UMRP install/activation lifecycle. Local focused validation remains pending; see docs/history/VALIDATION_LOG.md.
+This paragraph records the initial root-only implementation before the recursive resolver above. At that revision the response reported dependency_closure_complete=false. The focused validation evidence below applies only to that earlier resolver/review endpoint source. The current recursive resolver now validates the complete active dependency graph, but remains metadata-only: a PyPI SHA-256 field is not downloaded-byte verification, a publisher signature or MYAGENT trust-root proof. No venv or UMRP installation/activation lifecycle is entered.
 
 
 Developer-local validation on main commit `35c6ef354d3de17f9ddc1ff777577f70e4d23947`: 27/27 focused Backend tests passed, targeted Ruff reported `All checks passed!`, and targeted compileall completed without diagnostics. This evidence validates the resolver/review endpoint source only. Wheel-byte verification, complete dependency closure, managed installation and Runtime readiness are not established.
