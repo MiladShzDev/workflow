@@ -68,7 +68,8 @@ class TransformersManagedRuntimeInferenceAdapter:
         "print(json.dumps({'system':platform.system(),'machine':platform.machine(),"
         "'transformers':getattr(transformers,'__version__','unknown'),"
         "'torch':getattr(torch,'__version__','unknown'),"
-        "'accelerate':getattr(accelerate,'__version__','unknown'),'cpu':torch.device('cpu').type == 'cpu'}))\n"
+        "'accelerate':getattr(accelerate,'__version__','unknown'),"
+        "'cpu':torch.device('cpu').type == 'cpu'}))\n"
     )
 
     def __init__(self) -> None:
