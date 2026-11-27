@@ -1,3 +1,11 @@
+## 2026-11-27 — vLLM Phase-I CUDA adapter
+
+- Added and registered a vLLM offline text-generation driver restricted to local safetensors models on Linux x86_64 CUDA.
+- Enforced app-managed venv, offline local-only loading, trust_remote_code=False, safetensors-only weights, CUDA health probing, bounded generation/GPU memory/deadline and process-group cleanup.
+- Added adapter and registry regressions. Developer-local unittest, Ruff and compileall are pending; no package/model provisioning was performed.
+- Inventory: eleven implemented drivers and 19 fail-closed declarations across the unchanged 30-engine catalog.
+
+---
 - Transformers focused validation follow-up: 25/25 adapter/registry tests passed locally, Ruff reported All checks passed!, and compileall completed without diagnostics. Model-backed inference and operational acceptance remain unverified.
 
 - Follow-up: health probing now verifies Accelerate, which is required by the adapter's low-memory model-loading path; regression fixture updated. Local validation remains pending.
