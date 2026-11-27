@@ -42,7 +42,7 @@ Separate delivery into two independently testable phases.
 
 ## Current implementation evidence
 
-On `main`, the shared registry/lifecycle contract exists and eleven identities have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai`, `piper`, `mlc-llm`, `transformers` and `vllm`. The remaining 19 identities are explicit fail-closed declarations. This ADR does not claim that all 30 drivers, all host targets, any new installation path or operational smoke have been completed.
+On `main`, the shared registry/lifecycle contract exists and fourteen identities have source-specific inference drivers: `llama.cpp-cli`, `ollama`, `whisper.cpp`, `faster-whisper`, `mlx-lm`, `openvino`, `onnxruntime-genai`, `piper`, `mlc-llm`, `transformers`, `vllm`, `sglang`, `tensorrt-llm` and `deepspeed`. The remaining 16 identities are explicit fail-closed declarations. This ADR does not claim that all 30 drivers, all host targets, any new installation path or operational smoke have been completed.
 
 The Phase-I descriptor now reports `adapter_state=implemented|deferred` and a stable `deferred_reason`. Its compatibility `execution_state` reports `ready|adapter_not_implemented`; it does not encode installation state. Deferred resolution and direct invocation fail with `ADAPTER_NOT_IMPLEMENTED`.
 
@@ -80,3 +80,7 @@ The implementation can progress independently from provisioning. Existing instal
 - `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`
 - `docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md`
 - `docs/architecture/ADR-121-native-inference-adapter-architecture.md`
+
+## Phase-I Batch — DeepSpeed single-GPU CUDA text generation (2026-11-27; LOCAL VALIDATION PENDING)
+
+The DeepSpeed adapter is restricted to local Safetensors causal-LM models on Linux x86_64 CUDA, with tensor parallel size one. It uses the documented deepspeed.init_inference() API and kernel injection only for GPT-2, GPT-Neo and GPT-J architecture identifiers. Model artifacts are preflighted through the existing Transformers Safetensors-only local-directory validator; remote model code and network-backed model lookup are disabled. The adapter does not launch DeepSpeed's multi-GPU launcher, perform training, provision packages/models, or claim CPU/other OS/architecture support. Health checks establish imported framework and CUDA-device availability, not model readiness. Local unit/regression, Ruff and compileall validation remain pending; real CUDA model-backed inference is unverified.
