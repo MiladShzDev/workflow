@@ -1,6 +1,6 @@
 # Trusted Runtime Catalog & Package Resolution Contract
 
-**Status:** Source implemented on `main`; developer-local validation pending. This contract does not enable runtime acquisition.
+**Status:** Source implemented and focused local validation passed on `main` (95 tests; targeted Ruff, compileall and diff checks). This contract does not enable production runtime acquisition.
 
 ## 1. Purpose and boundary
 
