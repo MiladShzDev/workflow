@@ -38,6 +38,11 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         }
         adapter_ids = {adapter.runtime_id for adapter in BUNDLED_RUNTIME_ADAPTERS}
         self.assertEqual(mapped_ids, adapter_ids | {"ollama"})
+        tensorrt_source = next(
+            source for source in catalog["sources"]
+            if source["repository"] == "NVIDIA/TensorRT-LLM"
+        )
+        self.assertEqual(tensorrt_source["formats"], ["safetensors"])
         self.assertEqual(len(catalog["sources"]), 30)
 
     def test_registry_contains_30_descriptors_with_thirteen_drivers_ready(self):
