@@ -1,26 +1,48 @@
-## 2026-11-27 — MLX-LM isolated Apple-Silicon driver (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-27 — OpenVINO GenAI CPU adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-**Scope:** add a source-specific `mlx-lm` text-generation driver using only an app-managed Python virtual environment on macOS arm64. The driver validates the interpreter/venv marker and managed model directory, disables Hugging Face network access, passes prompt/options as argv data to a fixed Python entrypoint, bounds prompt/output/deadline/token parameters, and terminates/reaps the owned process group on timeout or cancellation. It declares only the `mlx` + `text_generation` contract and the exact `darwin/arm64/macos-arm64/metal` target.
+**Scope:** add an isolated openvino text-generation driver for an app-managed Python virtual environment on macOS arm64/CPU. It requires a converted OpenVINO GenAI model directory containing config.json, IR XML and weights; rejects symlinks and bounds model file count/size. A fixed Python entrypoint loads openvino_genai.LLMPipeline, passes only the prompt, bounded token count and selected device, and runs in an offline, filtered environment with output/deadline bounds and process-group cleanup. The adapter discovers actual OpenVINO Core devices through Core.available_devices, reports discovered plugin devices and supports only CPU on this host target. It does not claim generic ONNX graph execution, GPU/NPU support on macOS, package provisioning, model conversion, Desktop installation or real inference acceptance.
 
-**Source commits on `main`:**
-- `6ebaf446a77d9e43782ce05659e39fccb3490a74` — MLX-LM driver.
-- `6a5fed0329bf3c0963075f173f52f357608c79ec` — focused driver tests.
-- `d6b129083faed7cae299b44996554f3bdf5ffc35` — registry composition.
-- `90ec8301150c95162cdb66bd240ea4612465dbec` — registry capability regressions.
-- `1c5b3f22f26cda5d202c66337296fe33b5ed6bdc` — serialize MLX generation and enforce managed model file-count/size bounds.
-- `3c5418871217bc15817e89617e357b0a4edaac81` — align bundled-registry regression expectations with the already executable whisper.cpp ASR driver.
-- `e2c020355432792edf59490bf13b3f7fbe53c510` — make subprocess stdout test doubles terminate with EOF.
+**Official basis:** OpenVINO 2026 PyPI documentation states the Python distribution supports macOS x86_64/arm64 and macOS CPU inference only; the GenAI guide uses openvino_genai.LLMPipeline for text generation; the Core API exposes available_devices. References: https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html, https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html and https://docs.openvino.ai/2026/api/ie_python_api/_autosummary/openvino.Core.html.
 
-**Developer-local validation (run from `backend/`):**
+**Source commits on main:**
+- 03c241597658523c55de463df82a420a45b9dd92 — isolated OpenVINO GenAI adapter and CPU plugin inventory.
+- 32556f5a01cf2c81407e7f9d7fc00694b493a50a — registry composition.
+- afd19c1e9e821774104556f94f9bafdf75711dbd — focused driver tests.
+- 23e0e5f7468cb747a2fdf0deac9d8d2b99ce5ebb — registry contract regressions.
+- ee0fb9959b2952e79e9d800cc27240e439ea6442, 052c7971f95eb8954e5b5787b6b7acc515180441, d1273ca64fd4e3113ded3a60f44a7e1b7aa173fd — test formatting.
+
+**Developer-local validation (run from backend/; pending):**
 ```bash
-python -m unittest tests.test_mlx_lm_runtime_adapter tests.test_bundled_runtime_inference_adapters -v
-ruff check agent/inference/mlx_lm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_mlx_lm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
-python -m compileall -q agent/inference/mlx_lm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_mlx_lm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+python -m unittest tests.test_openvino_runtime_adapter tests.test_bundled_runtime_inference_adapters -v
+ruff check agent/inference/openvino_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_openvino_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+python -m compileall -q agent/inference/openvino_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_openvino_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
 ```
 
-**Result:** NOT RUN by the assistant; developer-local output is pending. No PASS is claimed. Real MLX package installation in the isolated environment, real model generation smoke, Desktop installation UX and macOS Apple-Silicon operational acceptance remain pending. This source slice does not download MLX packages/models or create a managed Runtime installation.
+**Result:** NOT RUN. Local test, Ruff and compileall evidence is pending. No OpenVINO package installation, converted-model provisioning, Desktop install path, model-specific readiness or real generation smoke is claimed.
 
 ---
+
+## 2026-11-27 — MLX-LM isolated Apple-Silicon driver (FOCUSED LOCAL VALIDATION PASS; OPERATIONAL SMOKE PENDING)
+
+**Scope:** add a source-specific mlx-lm text-generation driver using only an app-managed Python virtual environment on macOS arm64. The driver validates the interpreter/venv marker and managed model directory, disables Hugging Face network access, passes prompt/options as argv data to a fixed Python entrypoint, bounds prompt/output/deadline/token parameters, and terminates/reaps the owned process group on timeout or cancellation. It declares only the mlx + text_generation contract and the exact darwin/arm64/macos-arm64/metal target.
+
+**Source commits on main:**
+- 6ebaf446a77d9e43782ce05659e39fccb3490a74 — MLX-LM driver.
+- 6a5fed0329bf3c0963075f173f52f357608c79ec — focused driver tests.
+- d6b129083faed7cae299b44996554f3bdf5ffc35 — registry composition.
+- 90ec8301150c95162cdb66bd240ea4612465dbec — registry capability regressions.
+- 1c5b3f22f26cda5d202c66337296fe33b5ed6bdc — serialize MLX generation and enforce managed model file-count/size bounds.
+- 3c5418871217bc15817e89617e357b0a4edaac81 — align bundled-registry regression expectations with the executable Whisper ASR driver.
+- e2c020355432792edf59490bf13b3f7fbe53c510 — make subprocess stdout test doubles terminate with EOF.
+- 8486548291dc656fbee3b54b31eebd5d7a77434c, 43c5e3ad3546faabe40dc6e91b65f748d115c3e8, e29c4fc409f185276416c6835b220f5caf5062ea, 8dbc5e602a3e7eef7ef9bec9ffaac31bdca4e5c3 — macOS resolved-interpreter-path regression and source/test formatting fixes.
+
+**Developer-local validation received from the developer (run from backend/; checkout at 8dbc5e602a3e7eef7ef9bec9ffaac31bdca4e5c3):**
+- python -m unittest tests.test_mlx_lm_runtime_adapter tests.test_bundled_runtime_inference_adapters -v — **PASS**, 13 tests, 0 failures.
+- Targeted Ruff command for the MLX driver, composition and both test files — **PASS**, output: All checks passed!
+- Targeted compileall command for the same four files — completed without diagnostics.
+
+**Disposition:** focused MLX source-level Backend validation is **PASS** for the reported checkout and commands. Real MLX package installation in the isolated environment, real model generation smoke, Desktop installation UX and macOS Apple-Silicon operational acceptance remain pending. This source slice does not download MLX packages/models or create a managed Runtime installation.
+
 
 ## 2026-11-26 — Batch 2 direct-upstream release review API: focused Backend validation PASS
 
