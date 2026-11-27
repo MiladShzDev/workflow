@@ -51,7 +51,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(deepspeed_source["formats"], ["pytorch", "safetensors"])
         self.assertEqual(len(catalog["sources"]), 30)
 
-    def test_registry_contains_30_descriptors_with_fifteen_drivers_ready(self):
+    def test_registry_contains_30_descriptors_with_sixteen_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
         registry.register(GGUFManagedRuntimeInferenceAdapter())
         for adapter in build_bundled_runtime_inference_adapters():
