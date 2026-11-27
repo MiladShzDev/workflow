@@ -1,3 +1,11 @@
+## 2026-11-27 — PaddleNLP local embeddings adapter
+
+- Added and registered a source-specific PaddleNLP driver for local `paddle` model artifacts and the `embeddings` task on Linux x86_64 CPU.
+- Uses the upstream local-directory AutoModel/AutoTokenizer APIs, CPU-only execution and attention-mask mean pooling; requires PaddleNLP model config/weights and tokenizer assets.
+- Added bounded artifact preflight, offline subprocess execution, cancellation/deadline cleanup and registry/catalog regression coverage.
+- Inventory is 21 implemented drivers and 9 fail-closed declarations across the unchanged 30 identities.
+- Local unittest, Ruff, compileall and diff-check are pending. Real model-backed embedding and operational acceptance remain unverified. No package/model/runtime provisioning is included.
+
 ## 2026-11-27 — TensorFlow Lite embeddings validation
 
 Recorded developer-reported focused local validation for the macOS arm64 CPU TensorFlow Lite embeddings adapter: 34/34 unit tests passed; targeted Ruff, compileall and repository diff-check completed cleanly. Real model-backed inference, model/tokenizer compatibility, embedding quality, provisioning, Desktop integration and operational acceptance remain unverified.
