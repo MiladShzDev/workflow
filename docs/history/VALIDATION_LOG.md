@@ -12,7 +12,7 @@
 
 **Initial developer-local validation (macOS):** 54 tests ran; 52 passed and two model-preflight tests errored because the adapters rejected the canonical `/var` → `/private/var` system alias. Ruff reported two `TRY004` findings for non-object JSON values and one `I001` import-order finding. Targeted compileall and root `git diff --check` completed without diagnostics.
 
-**Remediation committed to `main`:** both adapters now allow only the canonical macOS `/var` alias and continue rejecting arbitrary symlinked parents; non-dictionary JSON values raise `TypeError`; the bundled registry import is normalized; explicit symlinked-parent regression tests were added for both adapters. The post-fix local rerun is pending; **no post-fix PASS is claimed**.
+**Remediation committed to `main`:** both adapters now allow only the canonical macOS `/var` alias and continue rejecting arbitrary symlinked parents; non-dictionary JSON values raise `TypeError`; the bundled registry import is normalized; explicit symlinked-parent regression tests were added for both adapters. The post-fix local rerun is pending; **no post-fix PASS is claimed**. Remediation commits: BentoML adapter `9d3702a361ebfefa35860f9b5f22437b156dba59` / `d96f79b6a9ee84cd0078dfbc7d5abb19911f2325`, Ray adapter `779e13294f1662a493fc62f145ca3e995bb645ff` / `47da2ef61482320b3d4797141e5af3566dd87c69`, BentoML tests `10123aad1c4a813d8a2825719142e4569a6587f0` / `44d29acd415bcc27f7b9fa9cef58f3c3c96937d7`, Ray tests `ae3573e85aaed9489ac9c320ab1c22d4741b3296` / `14763b47579f36d419d420081b38373381357a52`, and registry import `3b385bb9218b8b36cf709b125fd252a2ef0460ec`.
 
 **Required developer-local validation** (run from `backend/`):
 
