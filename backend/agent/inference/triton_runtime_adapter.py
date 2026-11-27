@@ -403,6 +403,9 @@ class TritonManagedInferenceAdapter:
                     cwd=str(root),
                     env={
                         "PATH": str(binary.parent) + os.pathsep + "/usr/bin:/bin",
+                        "LD_LIBRARY_PATH": os.pathsep.join(
+                            (str(root / "lib"), str(root / "backends" / "onnxruntime"))
+                        ),
                         "HOME": str(Path.home()),
                         "TMPDIR": os.environ.get("TMPDIR", "/tmp"),
                         "CUDA_VISIBLE_DEVICES": "",
