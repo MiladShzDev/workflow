@@ -36,7 +36,7 @@ Official API basis: https://developers.google.com/edge/mediapipe/solutions/text/
 # ADR-123 — Two-Phase Runtime Adapter and Provisioning Boundary
 
 **Date:** 2026-11-27  
-**Status:** ACCEPTED — Phase I implementation in progress  
+**Status:** ACCEPTED — Phase I source implementation remains validation-pending; Phase II active (Batch 1 audit)  
 **Scope:** 30-entry Local AI Setup inference catalog
 
 ## Context
@@ -58,7 +58,19 @@ Separate delivery into two independently testable phases.
 - Preserve the existing llama.cpp API and generation behavior.
 - Do not download, extract, install, update or provision Runtime artifacts, packages, environments or dependencies. Do not write to managed installation roots, publish installed records, activate or roll back Runtime state, or call acquisition/installer APIs.
 
-### Phase II — Runtime Acquisition & Installation (deferred)
+### Phase II — Runtime Acquisition & Installation (active; Batch 1 audit)
+
+Phase II starts with the installability audit, not with a universal installer. The canonical inventory and per-Runtime source/distribution/target/dependency assessment are recorded in [RUNTIME_INSTALLABILITY_AUDIT.md](../roadmap/RUNTIME_INSTALLABILITY_AUDIT.md). The audit keeps Adapter target separate from install target and records unresolved dependencies as unverified rather than inventing package versions or host support.
+
+Batch 1 exit criteria:
+- all 30 catalog identities map to one official source identity;
+- each row distinguishes the existing Adapter target from a verified install target;
+- distribution family and known runtime dependencies are identified;
+- missing release, package, ABI, driver, dependency-closure or install-strategy evidence remains explicitly blocked;
+- no Runtime is marked installable/active/ready from discovery metadata or Adapter registration alone.
+
+The audit is an engineering input, not an authorization artifact. Batch 2 must resolve one Runtime and one exact host tuple at a time into immutable release/package candidates, with complete dependency closure and the existing trust/consent boundary.
+
 
 - Resolve exact official publisher/repository/release candidates for a measured host.
 - Require immutable candidate review and explicit user consent.
