@@ -193,7 +193,15 @@ class FasterWhisperManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioT
             FasterWhisperRuntimeError,
             "faster_whisper_isolated_interpreter_required",
         ):
-            await self.adapter.health_check(executable=outside)
+            self.adapter._interpreter(outside)
+
+        health = await self.adapter.health_check(executable=outside)
+        self.assertFalse(health.healthy)
+        self.assertFalse(health.ready)
+        self.assertEqual(
+            health.reason_code,
+            "FASTER_WHISPER_HEALTH_PROBE_FAILED",
+        )
 
 
 if __name__ == "__main__":
