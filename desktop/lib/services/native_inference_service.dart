@@ -3895,64 +3895,77 @@ Fresh local AX evidence:
     }
   }
 
-  static Future<Map<String, dynamic>> acquireOfficialRuntimeRelease({
+  static Future<Map<String, dynamic>> reviewOfficialRuntimeRelease({
     required String repository,
-    required bool consent,
     http.Client? client,
   }) async {
     final parts = repository.split('/');
-    if (parts.length != 2 ||
-        parts.any((part) =>
-            part.isEmpty ||
-            part.length > 100 ||
-            part.contains(RegExp(r'[^A-Za-z0-9_.-]'))) ||
-        consent != true) {
-      throw ArgumentError(
-        'An exact official Runtime repository and explicit consent are required.',
-      );
+    if (parts.length != 2 || parts.any((part) => part.isEmpty || part.length > 100 || part.contains(RegExp(r'[^A-Za-z0-9_.-]')))) {
+      throw ArgumentError('An exact official Runtime repository is required.');
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient
-          .post(
-            Uri.parse(
-              'http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/releases/acquire',
-            ).replace(queryParameters: {'repository': repository}),
-            headers: {
-              ...LocalBackendAuth.headers(),
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode({'consent': consent}),
-          )
-          .timeout(const Duration(minutes: 20));
+      final response = await requestClient.get(
+        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/releases/review')
+            .replace(queryParameters: {'repository': repository}),
+        headers: LocalBackendAuth.headers(),
+      ).timeout(const Duration(seconds: 45));
       final decoded = jsonDecode(response.body);
-      final asset = decoded is Map<String, dynamic> ? decoded['asset'] : null;
-      if (response.statusCode != 200 ||
-          decoded is! Map<String, dynamic> ||
-          decoded['status'] != 'downloaded' ||
-          decoded['installation_status'] != 'not_installed' ||
-          asset is! Map<String, dynamic> ||
-          asset['repository'] != repository ||
-          asset['path'] is! String ||
-          (asset['path'] as String).isEmpty ||
-          asset['sha256'] is! String ||
-          !RegExp(r'^[0-9a-f]{64}').hasMatch(asset['sha256'] as String) ||
-          (asset['sha256'] as String).length != 64 ||
-          asset['publisher_digest_status'] is! String) {
+      final review = decoded is Map<String, dynamic> ? decoded['review'] : null;
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'review_required' || review is! Map<String, dynamic> ||
+          review['repository'] != repository || review['review_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(review['review_fingerprint'] as String) ||
+          review['installable'] != false || review['installation_status'] != 'not_installed' ||
+          review['trust_status'] != 'upstream_release_metadata_only') {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
-        final codeText = code?.toString() ??
-            'HTTP_' + response.statusCode.toString();
-        throw FormatException(
-          'Official Runtime acquisition failed: ' + codeText + '.',
-        );
+        throw FormatException('Official Runtime review failed: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) + '.');
       }
-      return {
-        'status': 'downloaded',
-        'installation_status': 'not_installed',
-        'asset': Map<String, dynamic>.from(asset),
-      };
+      return Map<String, dynamic>.from(review);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> acquireOfficialRuntimeRelease({
+    required String repository,
+    required String reviewFingerprint,
+    required bool consent,
+    http.Client? client,
+  }) async {
+    final parts = repository.split('/');
+    if (parts.length != 2 || parts.any((part) => part.isEmpty || part.length > 100 || part.contains(RegExp(r'[^A-Za-z0-9_.-]'))) ||
+        !RegExp(r'^[0-9a-f]{64}$').hasMatch(reviewFingerprint) || consent != true) {
+      throw ArgumentError('An exact reviewed Runtime release and explicit consent are required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/releases/acquire')
+            .replace(queryParameters: {'repository': repository}),
+        headers: {...LocalBackendAuth.headers(), 'Content-Type': 'application/json'},
+        body: jsonEncode({'consent': consent, 'review_fingerprint': reviewFingerprint}),
+      ).timeout(const Duration(minutes: 20));
+      final decoded = jsonDecode(response.body);
+      final asset = decoded is Map<String, dynamic> ? decoded['asset'] : null;
+      final review = decoded is Map<String, dynamic> ? decoded['review'] : null;
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'downloaded' || decoded['installation_status'] != 'not_installed' ||
+          asset is! Map<String, dynamic> || asset['repository'] != repository ||
+          asset['path'] is! String || (asset['path'] as String).isEmpty ||
+          asset['sha256'] is! String || !RegExp(r'^[0-9a-f]{64}$').hasMatch(asset['sha256'] as String) ||
+          asset['publisher_digest_status'] is! String || review is! Map<String, dynamic> ||
+          review['review_fingerprint'] != reviewFingerprint || review['installable'] != false ||
+          review['installation_status'] != 'not_installed') {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException('Official Runtime acquisition failed: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) + '.');
+      }
+      return {'status': 'downloaded', 'installation_status': 'not_installed',
+        'asset': Map<String, dynamic>.from(asset), 'review': Map<String, dynamic>.from(review)};
     } finally {
       if (ownsClient) requestClient.close();
     }

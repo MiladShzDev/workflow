@@ -9,6 +9,7 @@ from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
 from agent.inference.runtime_upstream_candidate import (
     UpstreamRuntimeProvenance,
     UpstreamRuntimeProvenanceError,
+    OfficialRuntimeReleaseReview,
 )
 
 
@@ -147,6 +148,30 @@ class UpstreamRuntimeProvenanceTests(unittest.TestCase):
         provenance = UpstreamRuntimeProvenance.from_download(asset, result)
         self.assertEqual(provenance.publisher_digest_status, "not_provided")
         self.assertEqual(provenance.artifact_sha256, self.digest)
+
+
+    def test_release_review_binds_exact_asset_and_is_non_installable(self):
+        first = OfficialRuntimeReleaseReview(self.asset)
+        second = OfficialRuntimeReleaseReview(self.asset)
+        self.assertEqual(first.review_fingerprint, second.review_fingerprint)
+        document = first.to_dict()
+        self.assertEqual(document["repository"], self.asset.repository)
+        self.assertEqual(document["asset_name"], self.asset.name)
+        self.assertEqual(document["publisher_digest_status"], "publisher_declared_unverified")
+        self.assertEqual(document["trust_status"], "upstream_release_metadata_only")
+        self.assertFalse(document["installable"])
+        self.assertEqual(document["installation_status"], "not_installed")
+
+    def test_release_review_fingerprint_changes_when_asset_identity_changes(self):
+        first = OfficialRuntimeReleaseReview(self.asset)
+        changed = OfficialReleaseAsset(
+            repository=self.asset.repository, tag_name=self.asset.tag_name,
+            release_url=self.asset.release_url, name=self.asset.name,
+            download_url=self.asset.download_url, size_bytes=self.asset.size_bytes + 1,
+            publisher_sha256=self.asset.publisher_sha256, target_os=self.asset.target_os,
+            target_architecture=self.asset.target_architecture,
+        )
+        self.assertNotEqual(first.review_fingerprint, OfficialRuntimeReleaseReview(changed).review_fingerprint)
 
 
 if __name__ == "__main__":

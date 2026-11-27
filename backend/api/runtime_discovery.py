@@ -1,6 +1,7 @@
 """Authenticated Runtime Discovery and consent-gated official asset acquisition API."""
 from __future__ import annotations
 
+import hmac
 import re
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from agent.inference.runtime_discovery import (
     RuntimeDiscoveryService,
 )
 from agent.inference.runtime_packages import PlatformCapabilityDetector
+from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
 from agent.inference.runtime_upstream_acquisition import (
     OfficialGitHubRuntimeAcquirer,
     RuntimeUpstreamAcquisitionError,
@@ -190,10 +192,30 @@ async def latest_runtime_release(
         raise HTTPException(status_code=502, detail={"code": "RUNTIME_RELEASE_SOURCE_UNAVAILABLE"}) from exc
 
 
+@router.get("/releases/review")
+async def review_latest_official_runtime_release(repository: str = Query(min_length=3, max_length=201)):
+    """Return an exact, non-installable release identity for user review."""
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        profile = SystemProfiler().profile_system(storage_path=storage.app_state_root.parent)
+        target = PlatformCapabilityDetector.detect(system=profile.os_name, machine=profile.architecture)
+        asset = await OfficialGitHubRuntimeAcquirer().resolve_latest(repository, os_name=target.os_name, architecture=target.architecture)
+        return {"status": "review_required", "review": OfficialRuntimeReleaseReview(asset).to_dict()}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"code": "RUNTIME_UPSTREAM_HOST_TARGET_UNSUPPORTED"}) from exc
+    except RuntimeUpstreamAcquisitionError as exc:
+        code = str(exc)
+        status = 404 if code == "runtime_upstream_asset_not_found" else 409 if code in {"runtime_upstream_asset_ambiguous", "runtime_upstream_source_adapter_not_registered"} else 502
+        raise HTTPException(status_code=status, detail={"code": code.upper()}) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_UPSTREAM_REVIEW_UNAVAILABLE"}) from exc
+
+
 @router.post("/releases/acquire")
 async def acquire_latest_official_runtime_release(
     repository: str = Query(min_length=3, max_length=201),
     consent: bool = Body(embed=True),
+    review_fingerprint: str | None = Body(default=None, embed=True),
 ):
     """Download one unambiguous host-compatible asset from an exact official upstream.
 
@@ -203,6 +225,8 @@ async def acquire_latest_official_runtime_release(
     """
     if consent is not True:
         raise HTTPException(status_code=400, detail={"code": "RUNTIME_UPSTREAM_CONSENT_REQUIRED"})
+    if not isinstance(review_fingerprint, str) or not re.fullmatch(r"[0-9a-f]{64}", review_fingerprint):
+        raise HTTPException(status_code=409, detail={"code": "RUNTIME_UPSTREAM_REVIEW_REQUIRED"})
     try:
         storage = ManagedInferenceStorage.from_environment()
         profile = SystemProfiler().profile_system(storage_path=storage.app_state_root.parent)
@@ -215,6 +239,9 @@ async def acquire_latest_official_runtime_release(
         asset = await acquirer.resolve_latest(
             repository, os_name=os_name, architecture=architecture
         )
+        current_review = OfficialRuntimeReleaseReview(asset)
+        if not hmac.compare_digest(current_review.review_fingerprint, review_fingerprint):
+            raise HTTPException(status_code=409, detail={"code": "RUNTIME_UPSTREAM_REVIEW_STALE"})
         result = await acquirer.download(
             asset,
             destination_root=storage.app_state_root / "runtime-downloads",
@@ -224,6 +251,7 @@ async def acquire_latest_official_runtime_release(
             "status": "downloaded",
             "installation_status": "not_installed",
             "asset": result,
+            "review": current_review.to_dict(),
         }
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"code": "RUNTIME_UPSTREAM_HOST_TARGET_UNSUPPORTED"}) from exc

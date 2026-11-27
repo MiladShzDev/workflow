@@ -280,6 +280,23 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             "RUNTIME_UPSTREAM_CONSENT_REQUIRED",
         )
 
+    def test_upstream_acquisition_requires_exact_review_fingerprint(self):
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-discovery/releases/acquire",
+            params={"repository": "ggml-org/llama.cpp"}, json={"consent": True},
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_UPSTREAM_REVIEW_REQUIRED")
+
+    def test_upstream_acquisition_rejects_malformed_review_fingerprint(self):
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-discovery/releases/acquire",
+            params={"repository": "ggml-org/llama.cpp"},
+            json={"consent": True, "review_fingerprint": "not-a-digest"},
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_UPSTREAM_REVIEW_REQUIRED")
+
     def test_latest_release_endpoint_rejects_unverified_repository(self):
         with patch("api.runtime_discovery.RuntimeDiscoveryService.latest_release", new=AsyncMock(side_effect=ValueError("invalid"))):
             response = self.client.get(
