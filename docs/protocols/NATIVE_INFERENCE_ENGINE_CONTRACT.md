@@ -104,7 +104,7 @@ Runtime acquisition, model download, installation, activation/recovery provision
 
 ## Clarification — declared metadata versus implemented support (2026-11-26)
 
-For the 14 remaining deferred project declarations, the catalog format/task values are exposed only as declared_formats and declared_tasks for traceability. supported_formats and supported_tasks remain empty, supports() returns false, and resolve() cannot select these adapters. This prevents project identity or catalog metadata from being presented as implemented inference capability. A future concrete adapter must independently define and test its supported format/task matrix.
+For the 9 remaining deferred project declarations, the catalog format/task values are exposed only as declared_formats and declared_tasks for traceability. supported_formats and supported_tasks remain empty, supports() returns false, and resolve() cannot select these adapters. This prevents project identity or catalog metadata from being presented as implemented inference capability. A future concrete adapter must independently define and test its supported format/task matrix.
 
 ---
 
