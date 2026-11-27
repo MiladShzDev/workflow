@@ -1,3 +1,17 @@
+## 2026-11-27 — Runtime adapter/provisioning phase boundary (ADR-123)
+
+**Current focus: Phase I — Adapter Implementation.** Implement the shared inference-adapter contract and concrete source-specific drivers for the 30 catalog identities, including exact task/format/host compatibility, health/readiness, bounded execution, cancellation and fail-closed behavior. Phase I must not download, extract, install or provision Runtime binaries, packages, environments or dependencies, and must not activate or roll back Runtime records.
+
+**Deferred separate phase: Phase II — Runtime Acquisition & Installation.** Own exact official-source release resolution, immutable candidate review, consent, provenance and artifact verification, dependency closure, managed installation, Registry publication, activation, rollback/recovery and operational installation acceptance.
+
+Existing acquisition/provenance/installer code is preserved and classified as Phase II; it is not called from Phase-I adapter registration or execution. The 30-entry catalog and Desktop UI/cards are unchanged. Catalog declarations are not concrete adapters, and adapter support, installability, installed state, activation, health and model readiness remain independent.
+
+Governing references: `docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md`, `docs/architecture/ADR-121-native-inference-adapter-architecture.md`, `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md`, and `docs/roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md`.
+
+This is a documentation/architecture synchronization only. No code change, test execution or operational acceptance is claimed.
+
+---
+
 The resolver is exposed through the authenticated GET /api/v1/native-inference/runtime-discovery/openvino/pypi/review endpoint. The endpoint derives the host target and Backend CPython major/minor from the running application; clients cannot select another target or interpreter version. It remains read-only and non-installable.
 
 ## 2026-11-27 — OpenVINO pinned PyPI wheel resolver (FOCUSED BACKEND VALIDATION PASS; PROVISIONING PENDING)
