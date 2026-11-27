@@ -43,7 +43,7 @@ class TensorRTManagedInferenceAdapter:
     )
     execution_ready = True
 
-    _MAX_ENGINE_BYTES = 16 * 1024 * 1024 * 1024
+    _MAX_ENGINE_BYTES = 8 * 1024 * 1024 * 1024
     _MAX_MODEL_FILES = 16
     _MAX_IMAGE_BYTES = 20 * 1024 * 1024
     _MAX_MANIFEST_BYTES = 64 * 1024
@@ -71,7 +71,8 @@ class TensorRTManagedInferenceAdapter:
         "if inputs!=[m['input_name']] or outputs!=[m['output_name']]: raise ValueError('tensorrt_model_io_mismatch')\n"
         "input_name,output_name=inputs[0],outputs[0]\n"
         "input_shape=tuple(engine.get_tensor_shape(input_name)); output_shape=tuple(engine.get_tensor_shape(output_name))\n"
-        "if any(int(x)<=0 for x in input_shape+output_shape): raise ValueError('tensorrt_dynamic_shape_unsupported')\n"
+        "if any(int(x)<=0 for x in input_shape+output_shape): raise ValueError('tensorrt_dynamic_shape_unsupported')
+if int(np.prod(output_shape))>100000: raise ValueError('tensorrt_output_shape_too_large')\n"
         "if len(input_shape)!=4 or input_shape[0]!=1: raise ValueError('tensorrt_input_shape_unsupported')\n"
         "layout=m['layout']; channels=input_shape[1] if layout=='NCHW' else input_shape[3]; height=input_shape[2] if layout=='NCHW' else input_shape[1]; width=input_shape[3] if layout=='NCHW' else input_shape[2]\n"
         "if channels!=3 or width!=m['input_width'] or height!=m['input_height']: raise ValueError('tensorrt_input_shape_mismatch')\n"
@@ -184,8 +185,11 @@ class TensorRTManagedInferenceAdapter:
         if isinstance(scale, bool) or not isinstance(scale, (int, float)) or not 1 <= scale <= 255 or not math.isfinite(float(scale)):
             raise TensorRTRuntimeError("tensorrt_manifest_invalid")
         if (
-            value["channel_order"] not in {"RGB", "BGR"}
+            not isinstance(value["channel_order"], str)
+            or value["channel_order"] not in {"RGB", "BGR"}
+            or not isinstance(value["output_activation"], str)
             or value["output_activation"] not in {"probabilities", "logits"}
+            or not isinstance(value["layout"], str)
             or value["layout"] not in {"NCHW", "NHWC"}
         ):
             raise TensorRTRuntimeError("tensorrt_manifest_invalid")
@@ -204,18 +208,14 @@ class TensorRTManagedInferenceAdapter:
             root = model_path.resolve(strict=True)
             if not root.is_dir():
                 raise TensorRTRuntimeError("tensorrt_model_directory_invalid")
-            total = 0
-            count = 0
-            for item in root.rglob("*"):
-                count += 1
-                if count > cls._MAX_MODEL_FILES:
-                    raise TensorRTRuntimeError("tensorrt_model_too_large")
-                if item.is_symlink():
-                    raise TensorRTRuntimeError("tensorrt_model_symlink_rejected")
-                if item.is_file():
-                    total += item.stat().st_size
-                    if total > cls._MAX_ENGINE_BYTES + cls._MAX_MANIFEST_BYTES:
-                        raise TensorRTRuntimeError("tensorrt_model_too_large")
+            entries = tuple(root.iterdir())
+            if len(entries) != 2 or any(item.is_symlink() or not item.is_file() for item in entries):
+                raise TensorRTRuntimeError("tensorrt_model_layout_invalid")
+            if {item.name for item in entries} != {"model.plan", "myagent-tensorrt-inference.json"}:
+                raise TensorRTRuntimeError("tensorrt_model_layout_invalid")
+            total = sum(item.stat().st_size for item in entries)
+            if total > cls._MAX_ENGINE_BYTES + cls._MAX_MANIFEST_BYTES:
+                raise TensorRTRuntimeError("tensorrt_model_too_large")
             engine = root / "model.plan"
             if engine.is_symlink() or not engine.is_file() or not 1 <= engine.stat().st_size <= cls._MAX_ENGINE_BYTES:
                 raise TensorRTRuntimeError("tensorrt_engine_artifact_invalid")
