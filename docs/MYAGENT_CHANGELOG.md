@@ -1,3 +1,12 @@
+## 2026-11-27 — ADR-123: split adapter implementation from Runtime provisioning
+
+- Defined Phase I (Adapter Implementation) as the current focus: shared inference contract and source-specific adapters, host/task/format capability declarations, health/readiness, bounded execution, cancellation and fail-closed behavior.
+- Defined Phase II (Runtime Acquisition & Installation) as a separate phase for official-source resolution, consent/provenance, artifact verification, dependency closure, managed installation, activation, rollback and recovery.
+- Explicitly prohibited Phase-I adapters from downloading, extracting, installing or provisioning Runtime artifacts or invoking installer/acquisition APIs.
+- Preserved existing acquisition/provenance/installer implementation as Phase-II infrastructure; no code was deleted or disabled.
+- Kept the 30-entry catalog and Desktop UI/cards unchanged. No adapter completion, installation support or local validation is claimed by this documentation decision.
+- See ADR-123 and the Native Inference Engine Contract.
+
 ## 2026-11-21 — Batch 06 signed-manifest runtime probe policy integration (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added optional signed Runtime Manifest v2 package `probe_policy` metadata with bounded health/capability argv, timeout and environment.
