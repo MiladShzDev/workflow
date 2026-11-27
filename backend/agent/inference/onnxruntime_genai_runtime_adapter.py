@@ -107,6 +107,7 @@ class OnnxRuntimeGenAiManagedInferenceAdapter:
             total_bytes = 0
             required = {"genai_config.json", "model.onnx", "tokenizer.json"}
             found: set[str] = set()
+            artifact_paths: dict[str, Path] = {}
             for index, item in enumerate(model.rglob("*")):
                 if index >= 100_000:
                     raise OnnxRuntimeGenAiError(
@@ -123,12 +124,26 @@ class OnnxRuntimeGenAiManagedInferenceAdapter:
                     raise OnnxRuntimeGenAiError(
                         "onnxruntime_genai_model_size_limit_exceeded"
                     )
-                if item.name in required:
+                # The upstream Model(path) contract expects its configuration,
+                # graph and tokenizer at the model root, not in nested folders.
+                if item.parent == model and item.name in required:
                     found.add(item.name)
+                    artifact_paths[item.name] = item
             if found != required:
                 raise OnnxRuntimeGenAiError(
                     "onnxruntime_genai_model_artifacts_invalid"
                 )
+            for name in ("genai_config.json", "tokenizer.json"):
+                try:
+                    metadata = json.loads(artifact_paths[name].read_text(encoding="utf-8"))
+                except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                    raise OnnxRuntimeGenAiError(
+                        "onnxruntime_genai_model_artifacts_invalid"
+                    ) from exc
+                if not isinstance(metadata, dict):
+                    raise OnnxRuntimeGenAiError(
+                        "onnxruntime_genai_model_artifacts_invalid"
+                    )
             return model
         except OnnxRuntimeGenAiError:
             raise
