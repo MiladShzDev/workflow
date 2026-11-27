@@ -59,6 +59,18 @@ class ComfyUIManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ComfyUIRuntimeError):
                 self.adapter._model_file(link)
 
+    def test_model_symlinked_parent_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target_dir = root / "target"
+            target_dir.mkdir()
+            target = target_dir / "model.safetensors"
+            target.write_bytes(b"x" * 2048)
+            linked_dir = root / "linked"
+            linked_dir.symlink_to(target_dir, target_is_directory=True)
+            with self.assertRaises(ComfyUIRuntimeError):
+                self.adapter._model_file(linked_dir / "model.safetensors")
+
     async def test_generic_generate_fails_closed(self):
         with self.assertRaises(ComfyUIRuntimeError) as raised:
             await self.adapter.generate(
