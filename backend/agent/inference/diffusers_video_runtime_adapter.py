@@ -217,14 +217,14 @@ export_to_video(frames, str(output_path), fps=request["fps"])
                     await asyncio.wait_for(
                         process.communicate(), timeout=timeout_seconds
                     )
-                except (asyncio.TimeoutError, asyncio.CancelledError):
+                except (TimeoutError, asyncio.CancelledError):
                     try:
                         os.killpg(process.pid, signal.SIGTERM)
                     except ProcessLookupError:
                         pass
                     try:
                         await asyncio.wait_for(process.wait(), timeout=5)
-                    except asyncio.TimeoutError:
+                    except TimeoutError:
                         try:
                             os.killpg(process.pid, signal.SIGKILL)
                         except ProcessLookupError:
