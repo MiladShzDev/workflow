@@ -71,7 +71,7 @@ class DeepSpeedManagedRuntimeInferenceAdapter(TransformersManagedRuntimeInferenc
         "prompt_tokens=inputs['input_ids'].shape[-1]\n"
         "context_limit=getattr(model.config,'max_position_embeddings',"
         "getattr(model.config,'n_positions',None))\n"
-        "if prompt_tokens>8192 or not isinstance(context_limit,int) or "
+        "if prompt_tokens>" + str(_MAX_PROMPT_TOKENS) + " or not isinstance(context_limit,int) or "
         "prompt_tokens+max_tokens>context_limit:\n"
         " raise RuntimeError('deepspeed_context_window_exceeded')\n"
         "inputs={key:value.to('cuda') for key,value in inputs.items()}\n"
