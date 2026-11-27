@@ -1,3 +1,9 @@
+## 2026-11-27 — OpenVINO registry composition correction (REVALIDATION PENDING)
+
+Developer-local feedback showed the OpenVINO-specific adapter tests passed 8/8, while two bundled-registry tests failed because the OpenVINO driver had been imported and filtered out of deferred declarations but not added to the composition return tuple. Ruff also reported that import as unused; compileall completed without diagnostics. Registered the OpenVINO driver in the composition tuple on `main` in commit `eea25ad3d7544a7feac244af1ce2bff2528c8517`. The correction has not yet been validated locally. Rerun the focused OpenVINO/registry unittest, Ruff and compileall commands recorded in `docs/history/VALIDATION_LOG.md`; do not treat the previous run as a PASS. Package/model provisioning, Desktop install and real inference smoke remain separate open gates.
+
+---
+
 ## 2026-11-27 — Batch 2 OpenVINO GenAI CPU adapter source slice (LOCAL VALIDATION PENDING)
 
 Added and registered a source-specific OpenVINO GenAI text-generation adapter for macOS arm64 CPU. It requires an app-managed Python venv and converted OpenVINO IR model artifacts, discovers installed device plugins through OpenVINO Core, and executes a fixed offline LLMPipeline entrypoint with bounded inputs/output/deadline and process cleanup. The adapter returns the managed inference completion/response fields expected by the existing dispatch route and parses the current GenAI DecodedResults.texts output. Only the openvino + text_generation contract and darwin/arm64/macos-arm64/cpu target are declared. Generic ONNX graph execution, macOS GPU/NPU, app-managed non-symlink venv provisioning, converted-model package/inventory integration, Desktop installation and real inference smoke remain open. Focused Backend tests, Ruff and compileall are pending. See docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md and docs/history/VALIDATION_LOG.md.
