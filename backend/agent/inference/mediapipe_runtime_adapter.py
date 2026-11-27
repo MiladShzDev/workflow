@@ -308,12 +308,16 @@ class MediaPipeManagedInferenceAdapter:
             # The shared text-generation request envelope has no MediaPipe
             # equivalents for token, context or thread controls. Accept only
             # its defaults rather than silently implying those controls apply.
-            if (
-                options.get("max_tokens", 512) != 512
-                or options.get("threads", 4) != 4
-                or options.get("context_size", 4096) != 4096
-                or type(options.get("gpu_layers", 0)) is not int
-                or options.get("gpu_layers", 0) != 0
+            fixed_defaults = {
+                "max_tokens": 512,
+                "threads": 4,
+                "context_size": 4096,
+                "gpu_layers": 0,
+            }
+            if any(
+                type(options.get(name, expected)) is not int
+                or options.get(name, expected) != expected
+                for name, expected in fixed_defaults.items()
             ):
                 raise MediaPipeRuntimeError("mediapipe_generation_options_unsupported")
             timeout = options.get("timeout_seconds", 300.0)
