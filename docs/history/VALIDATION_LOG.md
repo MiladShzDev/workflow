@@ -1,3 +1,15 @@
+## 2026-11-27 — Faster-Whisper focused Backend validation PASS (REAL MODEL SMOKE PENDING)
+
+**Developer-local evidence received (macOS; commands run from `backend/`):**
+- `python -m unittest tests.test_faster_whisper_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **PASS**: 20 tests ran; 19 passed and 1 opt-in model-backed transcription smoke test was skipped. The skip reason was that `MYAGENT_FASTER_WHISPER_PYTHON`, `MYAGENT_FASTER_WHISPER_MODEL` and `MYAGENT_FASTER_WHISPER_AUDIO` were not configured. The test explicitly uses already-provisioned artifacts and never downloads them.
+- `ruff check agent/inference/faster_whisper_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_faster_whisper_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py` — **PASS**, output: `All checks passed!`.
+
+**Correction and disposition:** The earlier failing `test_rejects_non_venv_python` was a test-contract mismatch, not evidence that a non-venv interpreter was accepted. The test now asserts the isolation exception at `_interpreter()` and separately verifies that `health_check()` returns an unhealthy/not-ready result with `FASTER_WHISPER_HEALTH_PROBE_FAILED`. The updated test and Ruff corrections are committed on `main` (including `27cf133a5731677d2e1ff266c7077c9ee6dcfe56`, `414cccd74bfd69f7bf97dd5738b842033397d5f9` and `e375b177eb4a659399619fda641610f305469cc3`). The developer reran both exact commands successfully.
+
+**Result:** Focused Faster-Whisper + bundled-registry unit/regression validation and targeted lint are **PASS** for the developer-tested checkout. Real model-backed transcription, actual model readiness, provisioning/installation, Desktop integration and operational inference acceptance remain unverified/open. No Runtime or model download/installation is claimed.
+
+---
+
 ## 2026-11-27 — Faster-Whisper developer validation feedback and source corrections (REVALIDATION PENDING)
 
 **Developer-local evidence received (macOS; command run from `backend/`):**
