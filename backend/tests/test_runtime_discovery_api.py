@@ -297,6 +297,44 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()["detail"]["code"], "RUNTIME_UPSTREAM_REVIEW_REQUIRED")
 
+    def test_upstream_release_review_returns_exact_non_installable_identity(self):
+        from types import SimpleNamespace
+        from pathlib import Path
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+        from agent.inference.runtime_packages import PlatformTarget
+
+        asset = OfficialReleaseAsset(
+            repository="ollama/ollama",
+            tag_name="v0.40.18",
+            release_url="https://github.com/ollama/ollama/releases/tag/v0.40.18",
+            name="ollama-windows-amd64.zip",
+            download_url="https://github.com/ollama/ollama/releases/download/v0.40.18/ollama-windows-amd64.zip",
+            size_bytes=1024,
+            publisher_sha256=None,
+            target_os="windows",
+            target_architecture="x86_64",
+        )
+        storage = SimpleNamespace(app_state_root=Path("/tmp/myagent-test-state"))
+        profile = SimpleNamespace(os_name="windows", architecture="x86_64")
+        target = PlatformTarget(os_name="windows", architecture="x86_64", backend="cpu", abi="windows-x86_64")
+        with (
+            patch("api.runtime_discovery.ManagedInferenceStorage.from_environment", return_value=storage),
+            patch("api.runtime_discovery.SystemProfiler.profile_system", return_value=profile),
+            patch("api.runtime_discovery.PlatformCapabilityDetector.detect", return_value=target),
+            patch("api.runtime_discovery.OfficialGitHubRuntimeAcquirer.resolve_latest", new=AsyncMock(return_value=asset)),
+        ):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/releases/review",
+                params={"repository": "ollama/ollama"},
+            )
+        self.assertEqual(response.status_code, 200)
+        review = response.json()["review"]
+        self.assertEqual(review["repository"], "ollama/ollama")
+        self.assertEqual(review["asset_name"], "ollama-windows-amd64.zip")
+        self.assertRegex(review["review_fingerprint"], r"^[0-9a-f]{64}$")
+        self.assertFalse(review["installable"])
+        self.assertEqual(review["installation_status"], "not_installed")
+
     def test_latest_release_endpoint_rejects_unverified_repository(self):
         with patch("api.runtime_discovery.RuntimeDiscoveryService.latest_release", new=AsyncMock(side_effect=ValueError("invalid"))):
             response = self.client.get(

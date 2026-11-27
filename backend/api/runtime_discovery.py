@@ -253,6 +253,8 @@ async def acquire_latest_official_runtime_release(
             "asset": result,
             "review": current_review.to_dict(),
         }
+    except HTTPException:
+        raise
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"code": "RUNTIME_UPSTREAM_HOST_TARGET_UNSUPPORTED"}) from exc
     except RuntimeUpstreamAcquisitionError as exc:

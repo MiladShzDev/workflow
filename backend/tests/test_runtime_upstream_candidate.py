@@ -7,9 +7,9 @@ from pathlib import Path
 
 from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
 from agent.inference.runtime_upstream_candidate import (
+    OfficialRuntimeReleaseReview,
     UpstreamRuntimeProvenance,
     UpstreamRuntimeProvenanceError,
-    OfficialRuntimeReleaseReview,
 )
 
 
