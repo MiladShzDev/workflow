@@ -227,7 +227,8 @@
         "image_classification",
         "object_detection",
         "audio_classification",
-        "training"
+        "training",
+        "embeddings"
       ]
     },
     {
