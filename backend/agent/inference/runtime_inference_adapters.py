@@ -226,12 +226,12 @@ class ManagedRuntimeInferenceAdapterRegistry:
         def valid_tokens(values: object) -> bool:
             return (
                 isinstance(values, tuple)
-                and len(set(values)) == len(values)
                 and all(
                     isinstance(value, str)
                     and re.fullmatch(r"[a-z][a-z0-9._-]{0,63}", value) is not None
                     for value in values
                 )
+                and len(set(values)) == len(values)
             )
 
         if (
