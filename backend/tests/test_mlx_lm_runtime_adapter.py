@@ -56,9 +56,9 @@ class MlxLmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
             self.assertRaisesRegex(MlxLmRuntimeError, "mlx_lm_max_tokens_invalid"),
         ):
             await self.adapter.generate(
-                    executable=self.executable, model_path=self.model,
-                    prompt="hello", options={"max_tokens": True},
-                )
+                executable=self.executable, model_path=self.model,
+                prompt="hello", options={"max_tokens": True},
+            )
         create.assert_not_awaited()
 
     async def test_uses_fixed_python_entrypoint_and_returns_json_text(self):
@@ -101,9 +101,9 @@ class MlxLmManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase)
             self.assertRaisesRegex(MlxLmRuntimeError, "mlx_lm_response_invalid"),
         ):
             await self.adapter.generate(
-                    executable=self.executable, model_path=self.model,
-                    prompt="hello", options={},
-                )
+                executable=self.executable, model_path=self.model,
+                prompt="hello", options={},
+            )
 
 
 if __name__ == "__main__":
