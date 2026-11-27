@@ -1,3 +1,25 @@
+## 2026-11-27 — Batch 2 direct-upstream release review API: developer-local validation feedback
+
+**Validated checkout reported by developer:** `main` after merge commit `e6e8e7b6603a772b49103dee9016ddede397c241`.
+
+**Developer-local evidence received:**
+- `python -m unittest tests.test_runtime_upstream_candidate tests.test_runtime_upstream_acquisition tests.test_runtime_discovery_api -v` — **PASS**, 34 tests, 0.462s.
+- `python -m compileall -q agent/inference/runtime_upstream_candidate.py api/runtime_discovery.py tests/test_runtime_upstream_candidate.py tests/test_runtime_discovery_api.py` — no diagnostics (**PASS**).
+- `ruff check agent/inference/runtime_upstream_candidate.py api/runtime_discovery.py tests/test_runtime_upstream_candidate.py tests/test_runtime_discovery_api.py` — **FAIL**, four I001 import-order findings: one in `api/runtime_discovery.py` and three local import blocks in `tests/test_runtime_discovery_api.py`.
+
+**Source-only remediation on `main`:**
+- `ca17f9af8ad353384801f3a11005695b12e79dbf` — reorder API imports.
+- `737176b8b35fa43931f3d5e08977fc0d5a3b0384` — normalize three test-local import blocks.
+
+**Current status:** the 34-test suite and compileall have developer-provided PASS evidence on the pre-style-fix merge commit. The Ruff findings have been corrected in the source, but a post-fix Ruff rerun has not yet been reported. Do not mark the complete Batch 2 validation as PASS until that rerun is received. Desktop validation and operational installation/activation/inference acceptance are separate and remain unverified by this evidence.
+
+**Next command (run from `backend/`):**
+```bash
+ruff check agent/inference/runtime_upstream_candidate.py api/runtime_discovery.py tests/test_runtime_upstream_candidate.py tests/test_runtime_discovery_api.py
+```
+
+---
+
 ## 2026-11-26 — Direct-upstream provenance value object (UNIT TESTS PASS; RUFF RECHECK PENDING)
 
 **Source commits on main:**
