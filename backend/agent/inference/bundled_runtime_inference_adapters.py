@@ -90,11 +90,11 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
 
 def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     """Compose approved source-specific drivers and fail-closed declarations."""
-    from agent.inference.diffusers_video_runtime_adapter import (
-        DiffusersVideoGenerationAdapter,
-    )
     from agent.inference.deepspeed_runtime_adapter import (
         DeepSpeedManagedRuntimeInferenceAdapter,
+    )
+    from agent.inference.diffusers_video_runtime_adapter import (
+        DiffusersVideoGenerationAdapter,
     )
     from agent.inference.executorch_runtime_adapter import (
         ExecuTorchManagedRuntimeInferenceAdapter,
