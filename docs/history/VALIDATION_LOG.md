@@ -1,3 +1,18 @@
+## 2026-11-27 — DeepSpeed Phase-I adapter source batch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source implementation and registry/catalog synchronization are committed directly on main. Added DeepSpeedManagedRuntimeInferenceAdapter for local Safetensors text generation on Linux x86_64 CUDA, limited to one GPU and GPT-2/GPT-Neo/GPT-J architecture identifiers. It invokes the documented deepspeed.init_inference() API with tensor_parallel={"tp_size": 1} and kernel injection, reuses the existing app-managed venv and Safetensors model preflight, disables remote code/network model lookup, and bounds generation/output/deadline/concurrency with process-group cleanup. Health checks require DeepSpeed, Transformers, PyTorch and CUDA device availability but do not load a model or claim model readiness. The Desktop catalog still contains 30 identities; DeepSpeed format metadata now includes safetensors. Inventory is 14 implemented drivers and 16 fail-closed declarations.
+
+Validation is PENDING because no local project checkout is available to the assistant and the developer has not yet run this batch. Do not infer a PASS from source commits or GitHub Actions. Developer commands (from backend/):
+
+- python -m unittest tests.test_deepspeed_runtime_adapter tests.test_bundled_runtime_inference_adapters -v
+- ruff check agent/inference/deepspeed_runtime_adapter.py agent/inference/transformers_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_deepspeed_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+- python -m compileall -q agent/inference/deepspeed_runtime_adapter.py agent/inference/transformers_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_deepspeed_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+
+Source/test/registry/catalog commits: adapter d1251d2ac0599289492c538085327afd994e3cd7; adapter tests 5f3f50a1eb500c26812c779be50691738baf614e and unused-import cleanup 6583e29f80b7da681bdd237007b86166f1430aab; registry 94e76d474d0b43cf182b18d2beaaf57f9101bb6d and composition correction a1c69094d5cd5b6e6b878b2b160b39e15b1fdfd4; registry regressions e7087e761115ece7b16de0ffac76aababb07d000 and explicit implemented-count assertions add65b4e88c25039576db8b7ee33c22fd4e858c5; catalog format metadata 5c482c14a8185126c7fe2fdab81ceef8777f28c6.
+
+Real Linux x86_64 CUDA model-backed generation, supported-model matrix beyond the three explicit architectures, package/dependency provisioning, Desktop integration and operational acceptance remain unverified. No package, model or Runtime was downloaded or installed.
+
+---
 ## 2026-11-27 — TensorRT-LLM focused local validation PASS
 
 Developer-reported macOS validation from backend/:
