@@ -108,11 +108,11 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
     from agent.inference.ollama_runtime_adapter import (
         OllamaManagedRuntimeInferenceAdapter,
     )
-    from agent.inference.onnxruntime_runtime_adapter import (
-        OnnxRuntimeManagedInferenceAdapter,
-    )
     from agent.inference.onnxruntime_genai_runtime_adapter import (
         OnnxRuntimeGenAiManagedInferenceAdapter,
+    )
+    from agent.inference.onnxruntime_runtime_adapter import (
+        OnnxRuntimeManagedInferenceAdapter,
     )
     from agent.inference.openvino_runtime_adapter import (
         OpenVinoManagedRuntimeInferenceAdapter,
