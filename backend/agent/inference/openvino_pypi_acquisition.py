@@ -65,7 +65,7 @@ class OpenVinoPyPiWheel:
             "sha256": self.sha256,
             "requires_python": self.requires_python,
             "requires_dist": list(self.requires_dist),
-            "digest_source": "pypi_release_metadata",
+            "digest_source": "pypi_release_metadata_unverified",
         }
 
 
