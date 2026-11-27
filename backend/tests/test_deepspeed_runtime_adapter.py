@@ -294,6 +294,7 @@ class DeepSpeedManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestC
                 "machine": "x86_64",
                 "deepspeed": "test",
                 "transformers": "test",
+                "accelerate": "test",
                 "torch": "test",
                 "cuda_available": False,
                 "device_count": 0,
