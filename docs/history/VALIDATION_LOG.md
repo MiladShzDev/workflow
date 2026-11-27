@@ -4974,3 +4974,14 @@ Developer-local validation is **PENDING**. Run from `backend/` after pulling cur
 - `git diff --check 74279feccc2203fb3caf9212e4693db11af2a8e4..HEAD` (from repository root)
 
 Real TorchScript model-backed embedding, tokenizer/model compatibility, embedding quality, dependency provisioning, Desktop integration and operational acceptance remain unverified. Do not infer PASS from source commits or CI.
+
+## 2026-11-27 — Diffusers CogVideoX video adapter (LOCAL VALIDATION PENDING)
+
+Source implementation and registry regression tests were committed directly to `main`. The adapter is restricted to local CogVideoX text-to-video on Linux x86_64 CUDA and returns bounded, MP4-signature-validated bytes. No developer-local command output has been supplied or executed in this environment; therefore unittest, Ruff, compileall and repository diff-check are **PENDING**, not PASS. Real model-backed CUDA generation, video Chat asset persistence, Desktop playback and operational acceptance are also pending.
+
+Run locally from `backend/`:
+
+- `python -m unittest tests.test_bundled_runtime_inference_adapters -v`
+- `ruff check agent/inference/diffusers_video_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py`
+- `python -m compileall -q agent/inference/diffusers_video_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_bundled_runtime_inference_adapters.py`
+- `git diff --check` from the repository root.
