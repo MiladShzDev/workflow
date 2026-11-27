@@ -135,7 +135,9 @@ class OnnxRuntimeGenAiManagedInferenceAdapter:
                 )
             for name in ("genai_config.json", "tokenizer.json"):
                 try:
-                    metadata = json.loads(artifact_paths[name].read_text(encoding="utf-8"))
+                    metadata = json.loads(
+                        artifact_paths[name].read_text(encoding="utf-8")
+                    )
                 except (OSError, UnicodeError, json.JSONDecodeError) as exc:
                     raise OnnxRuntimeGenAiError(
                         "onnxruntime_genai_model_artifacts_invalid"
