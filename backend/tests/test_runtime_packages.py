@@ -82,6 +82,8 @@ class RuntimePackageManifestTests(unittest.TestCase):
             PlatformTarget("linux", "x86_64"),
         )
         with self.assertRaises(ValueError):
+            PlatformCapabilityDetector.detect(system="FreeBSD", machine="x86_64")
+        with self.assertRaises(ValueError):
             RuntimePackageManifest.from_dict(self._manifest(), allowed_hosts=set())
 
 
