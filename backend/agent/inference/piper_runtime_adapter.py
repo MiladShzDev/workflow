@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import json
 import os
 import platform
 import signal
@@ -90,8 +91,6 @@ class PiperManagedRuntimeInferenceAdapter:
             maximum_bytes=self._MAX_CONFIG_BYTES,
         )
         try:
-            import json
-
             payload = json.loads(config.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, ValueError) as exc:
             raise PiperRuntimeError("piper_model_config_invalid") from exc
@@ -191,13 +190,19 @@ class PiperManagedRuntimeInferenceAdapter:
             maximum_bytes=self._MAX_EXECUTABLE_BYTES, executable=True,
         )
         model, _ = self._model_files(model_path)
-        if not (platform.system().lower() == "linux" and platform.machine().lower() in {"x86_64", "amd64"}):
+        if not (
+            platform.system().lower() == "linux"
+            and platform.machine().lower() in {"x86_64", "amd64"}
+        ):
             raise PiperRuntimeError("piper_host_unsupported")
 
         async with self._semaphore:
             with tempfile.TemporaryDirectory(prefix="myagent-piper-") as output_dir:
                 output_path = Path(output_dir) / "speech.wav"
-                argv = [str(binary), "--model", str(model), "--output_file", str(output_path)]
+                argv = [
+                    str(binary), "--model", str(model),
+                    "--output_file", str(output_path),
+                ]
                 if speaker_id is not None:
                     argv.extend(["--speaker", str(speaker_id)])
                 process = None
@@ -253,7 +258,10 @@ class PiperManagedRuntimeInferenceAdapter:
         prompt: str,
         options: dict[str, Any],
     ) -> dict[str, Any]:
-        if not isinstance(options, dict) or set(options) - {"speaker_id", "timeout_seconds"}:
+        if (
+            not isinstance(options, dict)
+            or set(options) - {"speaker_id", "timeout_seconds"}
+        ):
             raise PiperRuntimeError("piper_generation_options_invalid")
         audio = await self.synthesize(
             executable=executable,
