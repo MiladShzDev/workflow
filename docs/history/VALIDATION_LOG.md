@@ -1,3 +1,25 @@
+## 2026-11-26 — Batch 2 direct-upstream release review API: focused Backend validation PASS
+
+**Validated source:** `main`; source baseline merge `e6e8e7b6603a772b49103dee9016ddede397c241`, followed by import-order-only corrections listed below.
+
+**Developer-local evidence received:**
+- `python -m unittest tests.test_runtime_upstream_candidate tests.test_runtime_upstream_acquisition tests.test_runtime_discovery_api -v` — **PASS**, 34 tests, 0.462s.
+- `python -m compileall -q agent/inference/runtime_upstream_candidate.py api/runtime_discovery.py tests/test_runtime_upstream_candidate.py tests/test_runtime_discovery_api.py` — no diagnostics (**PASS**).
+- `ruff check agent/inference/runtime_upstream_candidate.py api/runtime_discovery.py tests/test_runtime_upstream_candidate.py tests/test_runtime_discovery_api.py` — final post-correction rerun **PASS**, output: `All checks passed!`.
+
+**Lint-only corrections on `main`:**
+- `ca17f9af8ad353384801f3a11005695b12e79dbf` — API import ordering.
+- `737176b8b35fa43931f3d5e08977fc0d5a3b0384` — three test-local import blocks.
+- `50b921a9fa52bfed371948ec4e53724048576ad3` — final remaining test-local import block.
+
+The 34-test and compileall evidence was reported against the merged implementation before these import-order-only corrections; the final Ruff result is against the corrected source. No behavioral code change was made by the three lint corrections.
+
+**Disposition:** focused Backend validation for this release-review API slice is **PASS** for the reported test, compileall and Ruff commands. This does not constitute complete Batch 2 acceptance. Desktop validation and operational installation/extraction/Registry/activation/probe/real-inference acceptance remain separate and unverified. The current download/acquisition stage must not be described as Runtime installation.
+
+**Evidence source:** developer-provided local terminal output in the project conversation, 2026-11-26.
+
+---
+
 ## 2026-11-27 — Batch 2 direct-upstream release review API: developer-local validation feedback
 
 **Validated checkout reported by developer:** `main` after merge commit `e6e8e7b6603a772b49103dee9016ddede397c241`.
