@@ -2674,3 +2674,8 @@ Added a source-specific PyTorch adapter for offline BERT-style embeddings from a
 - Added bounded generation options, local-only model loading, process-group timeout/cancellation cleanup and MP4 signature/size validation.
 - Registry inventory is now 20 implemented drivers and 10 fail-closed declarations across the unchanged 30 catalog identities.
 - Video-specific Chat asset persistence/API and Desktop playback are not implemented by this change. Local validation and real model-backed CUDA smoke remain pending.
+
+
+## 2026-11-27 — PaddleNLP focused source validation
+
+Developer-reported macOS validation passed: 30/30 bundled-adapter unit/regression tests, targeted Ruff and targeted compileall. This closes source-level validation only. Repository diff-check was not reported; real Linux x86_64 CPU model-backed embeddings, dependency provisioning, model/tokenizer compatibility, embedding quality, Desktop integration and operational acceptance remain unverified. See `docs/history/VALIDATION_LOG.md`.
