@@ -5206,3 +5206,16 @@ Developer-reported macOS validation after fast-forward pull to `73d52fe96b557d54
 The initial failure was caused by rejecting macOS's canonical `/var` → `/private/var` system path alias while validating model-path parents. The adapter now permits only that specific canonical alias on macOS; other symlinked parents remain rejected. The added regression confirms symlinked parent directories are still rejected.
 
 This closes focused source-level unit/regression, lint, syntax and whitespace validation for ComfyUI and the bundled registry. Real Linux x86_64 CUDA ComfyUI model-backed image generation, checkpoint provenance approval, dependency/runtime readiness, API/Desktop image dispatch integration and operational acceptance remain unverified. No Runtime, package or model was installed or downloaded.
+
+
+## 2026-11-27 — ADR-123 Phase II Batch 2 signed catalog validation PASS
+
+Developer-reported local macOS validation on synchronized `main` at `0a962e63815754006030b5f3567fcfd36320fbf5`:
+
+- `python -m unittest tests.test_runtime_manifest_contract tests.test_runtime_packages tests.test_runtime_catalog tests.test_runtime_manifest_v2_loader tests.test_runtime_manifest_signatures tests.test_runtime_release tests.test_verify_runtime_release -v` — **PASS: 95 tests, 0 failures, 0 errors**.
+- Targeted Ruff over `runtime_manifest_contract.py`, `runtime_packages.py` and their two test modules — **PASS: All checks passed!**
+- Targeted `python -m compileall -q ...` — **PASS: completed without diagnostics**.
+- `git diff --check` — **PASS: completed without diagnostics**.
+- `git show --check --oneline 0a962e63815754006030b5f3567fcfd36320fbf5` — **PASS: clean commit check**; developer reports `HEAD`, `origin/main` and `origin/HEAD` at this commit.
+
+This closes the focused source-level validation gate for Phase II Batch 2: signed multi-runtime catalog/manifest contract, Linux CPU/CUDA target schema, exact platform/backend validation and runtime package target detection. It does **not** establish production release readiness or operational Runtime installation. No production signing key, approved artifact endpoint/host, measured release archives, bundled production public trust configuration or initialized durable production replay checkpoint has been provisioned. Production acquisition therefore remains fail-closed; the generic installer remains limited to ZIP/TAR.GZ. Real artifact release, platform-specific provisioning, installation/activation smoke tests and operational acceptance remain pending.
