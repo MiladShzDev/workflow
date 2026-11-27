@@ -390,7 +390,8 @@
         "vision",
         "object_detection",
         "pose_estimation",
-        "audio_classification"
+        "audio_classification",
+        "embeddings"
       ]
     },
     {
