@@ -74,7 +74,7 @@ BUNDLED_RUNTIME_ADAPTERS: tuple[BundledRuntimeInferenceAdapter, ...] = (
     BundledRuntimeInferenceAdapter("tensorflow", "tensorflow/tensorflow", ("saved_model", "tflite"), ("text_generation", "image_classification", "object_detection", "audio_classification", "training", "embeddings")),
     BundledRuntimeInferenceAdapter("executorch", "pytorch/executorch", ("executorch",), ("text_generation", "image_classification", "audio_classification", "vision")),
     BundledRuntimeInferenceAdapter("deepspeed", "deepspeedai/DeepSpeed", ("pytorch", "safetensors"), ("text_generation", "training")),
-    BundledRuntimeInferenceAdapter("nemo-speech", "NVIDIA-NeMo/Speech", ("pytorch",), ("automatic_speech_recognition", "text_to_speech", "speaker_recognition")),
+    BundledRuntimeInferenceAdapter("nemo-speech", "NVIDIA-NeMo/Speech", ("nemo",), ("automatic_speech_recognition", "text_to_speech", "speaker_recognition")),
     BundledRuntimeInferenceAdapter("speechbrain", "speechbrain/speechbrain", ("pytorch",), ("automatic_speech_recognition", "text_to_speech", "speaker_recognition", "audio_classification")),
     BundledRuntimeInferenceAdapter("espnet", "espnet/espnet", ("pytorch",), ("automatic_speech_recognition", "text_to_speech", "speech_translation")),
     BundledRuntimeInferenceAdapter("paddlepaddle", "PaddlePaddle/Paddle", ("paddle",), ("text_generation", "image_classification", "object_detection", "training")),
