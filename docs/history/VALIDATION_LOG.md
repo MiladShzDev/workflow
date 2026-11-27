@@ -1,3 +1,18 @@
+## 2026-11-27 — Transformers CPU adapter source batch (LOCAL VALIDATION PENDING)
+
+Scope: Added and registered a source-specific Transformers causal-language-model adapter. The implementation is restricted to safetensors text generation on Linux x86_64 CPU, requires an app-managed Python venv and an already-provisioned local model directory with config.json, tokenizer.json and either a single model.safetensors or a valid root-level sharded safetensors index. It runs fully offline, disables remote model code, rejects pickle weight formats and symlinked artifacts, and applies bounded options/output/deadline with process-group cleanup. No package, Runtime or model provisioning is included.
+
+Files: backend/agent/inference/transformers_runtime_adapter.py, backend/tests/test_transformers_runtime_adapter.py, backend/agent/inference/bundled_runtime_inference_adapters.py, backend/tests/test_bundled_runtime_inference_adapters.py.
+
+Validation commands for developer-local execution (from backend/):
+- python -m unittest tests.test_transformers_runtime_adapter tests.test_bundled_runtime_inference_adapters -v
+- ruff check agent/inference/transformers_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_transformers_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+- python -m compileall -q agent/inference/transformers_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_transformers_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
+
+Source/test commit SHAs: adapter initial b288e81b0a9242e44b9fdbacfea839123f648694; adapter hardening a5135ec9b2078849b80ccd02b564920d8663449d and 3019953ff317e62285c1e76001f62793c81ce4e9; adapter tests 7ec40f2fdeaceb4e39b0b34ee657350cb3fe03fe and formatting b0f4d5f75b315df68e38c819932e21e43d3d63ee / 1f595855e0a6e9be564a8e0d920de6ccf8359d10; registry b0e54d791fa55cbfc685223a7bf4edb4df6db046; registry tests d34a66a26ada4d687b270c3c2b75ce3c430bf080. All changes are committed directly on main. Developer-local validation is pending; no PASS is claimed. No package or model was downloaded or installed.
+
+---
+
 ## 2026-11-27 — MLC-LLM focused local validation PASS (REAL MODEL SMOKE NOT PERFORMED)
 
 Developer-local evidence received from the macOS `backend/` environment:
