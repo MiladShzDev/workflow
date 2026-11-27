@@ -1,5 +1,13 @@
 # Phase II — Runtime Acquisition & Installation
 
+**Current milestone:** Batch 2 — Signed Catalog & Manifest (source contract updated; local validation pending; production release blocked).
+**Status:** Manifest v2 remains the canonical signed multi-runtime catalog. The parser and exact host target resolver now accept Linux CPU and Linux CUDA targets; Metal remains Darwin-only and CUDA is rejected on Darwin.
+
+Batch 1 audit: [30-runtime installability audit](RUNTIME_INSTALLABILITY_AUDIT.md). Batch 2 contract: [Trusted Runtime Catalog](../protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md) and [Runtime Release Signing](../protocols/RUNTIME_RELEASE_SIGNING.md).
+
+The existing signed release tool, Ed25519 trust store, durable replay checkpoint, exact artifact digest/size binding, dependency resolver and install lifecycle remain the canonical implementation. No production artifact is approved or signed yet. Production acquisition remains fail-closed until real target-specific archives, measured metadata, a release-owned signing key, approved HTTPS endpoint/allowlist, bundled public trust configuration and production replay checkpoint are provisioned and reviewed. The generic installer accepts ZIP/TAR.GZ only; other package families need bounded family-specific provisioning.
+
+---
 **Current milestone:** Batch 1 — Runtime Installability Audit.  
 **Status:** Audit source committed; local validation and official release-by-release package verification remain pending.
 
