@@ -1,8 +1,8 @@
-## 2026-11-27 — ADR-123 Phase II Batch 2: Signed Catalog & Manifest (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING; RELEASE BLOCKED)
+## 2026-11-27 — ADR-123 Phase II Batch 2: Signed Catalog & Manifest (SOURCE VALIDATION PASS; PRODUCTION RELEASE BLOCKED)
 
 Batch 2 extends the existing Runtime Manifest v2 signed-catalog contract to Linux and Linux CUDA targets. Linux CPU/CUDA and invalid backend/OS combinations have focused regression tests. The canonical signed catalog is a multi-package Manifest v2 payload; unsigned discovery catalogs remain non-authoritative. Existing Ed25519 signing/verifying, release trust store, durable replay checkpoint, exact artifact digest/size binding and dependency resolver are reused.
 
-No production manifest was signed and no Runtime is declared installable: actual measured target archives, release-owned private signing key, approved artifact/manifest endpoint, bundled public trust configuration and production replay checkpoint remain external release blockers. Generic installation still accepts ZIP/TAR.GZ only. Local validation is pending.
+No production manifest was signed and no Runtime is declared installable: actual measured target archives, release-owned private signing key, approved artifact/manifest endpoint, bundled public trust configuration and production replay checkpoint remain external release blockers. Generic installation still accepts ZIP/TAR.GZ only. Developer-reported macOS validation passed: 95/95 focused tests, targeted Ruff, compileall, `git diff --check` and `git show --check` on source HEAD `0a962e63815754006030b5f3567fcfd36320fbf5`. This closes focused Batch 2 source validation, not production release or operational acceptance; production acquisition remains fail-closed.
 
 Governing contracts: [Trusted Runtime Catalog](docs/protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md), [Runtime Release Signing](docs/protocols/RUNTIME_RELEASE_SIGNING.md), and [ADR-123](docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md).
 
