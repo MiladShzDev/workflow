@@ -12,7 +12,10 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from agent.inference.runtime_inference_adapters import RuntimeInferenceHealth, RuntimeInferenceHostTarget
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceHealth,
+    RuntimeInferenceHostTarget,
+)
 
 
 class PaddlePaddleRuntimeError(RuntimeError):
@@ -26,7 +29,11 @@ class PaddlePaddleManagedInferenceAdapter:
 
     runtime_id = "paddlepaddle"
     source_repository = "PaddlePaddle/Paddle"
-    runtime_capabilities = ("paddle-inference-combined-model", "image-classification", "cpu")
+    runtime_capabilities = (
+        "paddle-inference-combined-model",
+        "image-classification",
+        "cpu",
+    )
     supported_formats = ("paddle",)
     supported_tasks = ("image_classification",)
     declared_formats = supported_formats
@@ -55,7 +62,10 @@ class PaddlePaddleManagedInferenceAdapter:
         "predictor=paddle_infer.create_predictor(cfg)\n"
         "input_names=predictor.get_input_names(); output_names=predictor.get_output_names()\n"
         "if m['input_name'] not in input_names or m['output_name'] not in output_names: raise ValueError('paddlepaddle_model_io_mismatch')\n"
-        "with Image.open(image_path) as source: image=source.convert('RGB').resize((m['input_width'],m['input_height']),Image.Resampling.BILINEAR)\n"
+        "Image.MAX_IMAGE_PIXELS=40000000\n"
+        "with Image.open(image_path) as source:\n"
+        " if source.width*source.height>40000000: raise ValueError('paddlepaddle_image_too_large')\n"
+        " image=source.convert('RGB').resize((m['input_width'],m['input_height']),Image.Resampling.BILINEAR)\n"
         "arr=np.asarray(image,dtype=np.float32)/float(m['scale'])\n"
         "arr=(arr-np.asarray(m['mean'],dtype=np.float32))/np.asarray(m['std'],dtype=np.float32)\n"
         "if m['channel_order']=='BGR': arr=arr[:,:,::-1]\n"
@@ -124,7 +134,11 @@ class PaddlePaddleManagedInferenceAdapter:
 
     @classmethod
     def _manifest(cls, path: Path) -> dict[str, Any]:
-        if path.is_symlink() or not path.is_file() or path.stat().st_size > cls._MAX_MANIFEST_BYTES:
+        if (
+            path.is_symlink()
+            or not path.is_file()
+            or path.stat().st_size > cls._MAX_MANIFEST_BYTES
+        ):
             raise PaddlePaddleRuntimeError("paddlepaddle_manifest_invalid")
         try:
             value = json.loads(path.read_text(encoding="utf-8"))
@@ -134,37 +148,71 @@ class PaddlePaddleManagedInferenceAdapter:
             "input_name", "output_name", "input_width", "input_height",
             "mean", "std", "scale", "channel_order", "output_activation",
         }
-        if not isinstance(value, dict) or not required.issubset(value) or set(value) - required - {"labels"}:
+        if (
+            not isinstance(value, dict)
+            or not required.issubset(value)
+            or set(value) - required - {"labels"}
+        ):
             raise PaddlePaddleRuntimeError("paddlepaddle_manifest_invalid")
         for key in ("input_name", "output_name"):
-            if not isinstance(value[key], str) or not value[key] or len(value[key]) > 128:
+            if (
+                not isinstance(value[key], str)
+                or not value[key]
+                or len(value[key]) > 128
+            ):
                 raise PaddlePaddleRuntimeError("paddlepaddle_manifest_invalid")
         for key in ("input_width", "input_height"):
             number = value[key]
-            if isinstance(number, bool) or not isinstance(number, int) or not 16 <= number <= 2048:
+            if (
+                isinstance(number, bool)
+                or not isinstance(number, int)
+                or not 16 <= number <= 2048
+            ):
                 raise PaddlePaddleRuntimeError("paddlepaddle_manifest_invalid")
         for key in ("mean", "std"):
             items = value[key]
             if (
                 not isinstance(items, list) or len(items) != 3
-                or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x) for x in items)
+                or any(
+                    isinstance(x, bool)
+                    or not isinstance(x, (int, float))
+                    or abs(x) > 10_000
+                    or not math.isfinite(float(x))
+                    for x in items
+                )
             ):
                 raise PaddlePaddleRuntimeError("paddlepaddle_manifest_invalid")
         if any(float(item) <= 0 for item in value["std"]):
             raise PaddlePaddleRuntimeError("paddlepaddle_manifest_invalid")
         scale = value["scale"]
-        if isinstance(scale, bool) or not isinstance(scale, (int, float)) or not math.isfinite(scale) or not 1 <= scale <= 255:
+        if (
+            isinstance(scale, bool)
+            or not isinstance(scale, (int, float))
+            or not 1 <= scale <= 255
+            or not math.isfinite(float(scale))
+        ):
             raise PaddlePaddleRuntimeError("paddlepaddle_manifest_invalid")
-        if value["channel_order"] not in {"RGB", "BGR"} or value["output_activation"] not in {"probabilities", "logits"}:
+        if (
+            value["channel_order"] not in {"RGB", "BGR"}
+            or value["output_activation"] not in {"probabilities", "logits"}
+        ):
             raise PaddlePaddleRuntimeError("paddlepaddle_manifest_invalid")
         labels = value.get("labels", [])
-        if not isinstance(labels, list) or len(labels) > cls._MAX_LABELS or any(not isinstance(x, str) or len(x) > 512 for x in labels):
+        if (
+            not isinstance(labels, list)
+            or len(labels) > cls._MAX_LABELS
+            or any(not isinstance(x, str) or len(x) > 512 for x in labels)
+        ):
             raise PaddlePaddleRuntimeError("paddlepaddle_manifest_invalid")
         return value
 
     @classmethod
     def _model_directory(cls, model_path: Path) -> tuple[Path, dict[str, Any]]:
-        if not isinstance(model_path, Path) or not model_path.is_absolute() or model_path.is_symlink():
+        if (
+            not isinstance(model_path, Path)
+            or not model_path.is_absolute()
+            or model_path.is_symlink()
+        ):
             raise PaddlePaddleRuntimeError("paddlepaddle_model_directory_invalid")
         try:
             root = model_path.resolve(strict=True)
@@ -173,12 +221,14 @@ class PaddlePaddleManagedInferenceAdapter:
             total = 0
             count = 0
             for item in root.rglob("*"):
+                count += 1
+                if count > cls._MAX_MODEL_FILES:
+                    raise PaddlePaddleRuntimeError("paddlepaddle_model_too_large")
                 if item.is_symlink():
                     raise PaddlePaddleRuntimeError("paddlepaddle_model_symlink_rejected")
                 if item.is_file():
-                    count += 1
                     total += item.stat().st_size
-                    if count > cls._MAX_MODEL_FILES or total > cls._MAX_MODEL_BYTES:
+                    if total > cls._MAX_MODEL_BYTES:
                         raise PaddlePaddleRuntimeError("paddlepaddle_model_too_large")
             for name in ("inference.pdmodel", "inference.pdiparams"):
                 item = root / name
@@ -211,13 +261,17 @@ class PaddlePaddleManagedInferenceAdapter:
         except TimeoutError:
             if process is not None:
                 await self._terminate(process)
-            return RuntimeInferenceHealth(self.runtime_id, False, False, "HEALTH_CHECK_TIMEOUT")
+            return RuntimeInferenceHealth(
+                self.runtime_id, False, False, "HEALTH_CHECK_TIMEOUT"
+            )
         except asyncio.CancelledError:
             if process is not None:
                 await self._terminate(process)
             raise
         except (OSError, ValueError, asyncio.SubprocessError, PaddlePaddleRuntimeError):
-            return RuntimeInferenceHealth(self.runtime_id, False, False, "HEALTH_CHECK_FAILED")
+            return RuntimeInferenceHealth(
+                self.runtime_id, False, False, "HEALTH_CHECK_FAILED"
+            )
         return RuntimeInferenceHealth(
             self.runtime_id, True, True, "RUNTIME_HEALTHY_MODEL_NOT_PROBED"
         )
@@ -268,11 +322,19 @@ class PaddlePaddleManagedInferenceAdapter:
         interpreter = self._interpreter(executable)
         model, manifest = self._model_directory(model_path)
         del manifest
-        if not isinstance(image_bytes, bytes) or not 1 <= len(image_bytes) <= self._MAX_IMAGE_BYTES:
+        if (
+            not isinstance(image_bytes, bytes)
+            or not 1 <= len(image_bytes) <= self._MAX_IMAGE_BYTES
+        ):
             raise PaddlePaddleRuntimeError("paddlepaddle_image_invalid")
         if isinstance(top_k, bool) or not isinstance(top_k, int) or not 1 <= top_k <= 100:
             raise PaddlePaddleRuntimeError("paddlepaddle_top_k_invalid")
-        if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float)) or not math.isfinite(timeout_seconds) or not 1 <= timeout_seconds <= 600:
+        if (
+            isinstance(timeout_seconds, bool)
+            or not isinstance(timeout_seconds, (int, float))
+            or not 1 <= timeout_seconds <= 600
+            or not math.isfinite(float(timeout_seconds))
+        ):
             raise PaddlePaddleRuntimeError("paddlepaddle_deadline_invalid")
 
         async with self._semaphore:
@@ -312,7 +374,11 @@ class PaddlePaddleManagedInferenceAdapter:
                 except (OSError, UnicodeError, json.JSONDecodeError) as exc:
                     raise PaddlePaddleRuntimeError("paddlepaddle_response_invalid") from exc
                 predictions = result.get("predictions") if isinstance(result, dict) else None
-                if not isinstance(predictions, list) or not predictions or len(predictions) > top_k:
+                if (
+                    not isinstance(predictions, list)
+                    or not predictions
+                    or len(predictions) > top_k
+                ):
                     raise PaddlePaddleRuntimeError("paddlepaddle_response_invalid")
                 for item in predictions:
                     if (
@@ -321,9 +387,12 @@ class PaddlePaddleManagedInferenceAdapter:
                         or not isinstance(item.get("class_id"), int)
                         or isinstance(item.get("score"), bool)
                         or not isinstance(item.get("score"), (int, float))
-                        or not math.isfinite(item["score"])
                         or not 0 <= item["score"] <= 1
-                        or (item.get("label") is not None and not isinstance(item["label"], str))
+                        or not math.isfinite(float(item["score"]))
+                        or (
+                            item.get("label") is not None
+                            and not isinstance(item["label"], str)
+                        )
                     ):
                         raise PaddlePaddleRuntimeError("paddlepaddle_response_invalid")
                 return {
