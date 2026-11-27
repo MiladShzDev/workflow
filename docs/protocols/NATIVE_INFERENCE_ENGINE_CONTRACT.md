@@ -21,6 +21,10 @@ The main-branch registry contains 30 identities. Six have source-specific infere
 The declared format is deliberately `onnx-genai`, not generic `onnx`. No generic ONNX graph execution, vision/audio task, Windows/Linux host, CUDA/DirectML/Metal backend, package acquisition or model download is enabled. The upstream Python API is preview; source compatibility and real model-backed smoke remain validation gates.
 
 ## Registry adapter admission validation (2026-11-27)
+## ONNX Runtime GenAI model artifact preflight hardening (2026-11-27)
+
+The `onnxruntime-genai` adapter accepts the required `genai_config.json`, `model.onnx` and `tokenizer.json` only when they are regular files at the root of the selected model directory. Nested files with matching names do not satisfy the contract. The configuration and tokenizer JSON documents must each parse to an object. Symlinks remain rejected and the existing model file-count and aggregate-size bounds remain in force. This is a local preflight contract only; it does not establish model integrity, provenance, installability or successful model loading.
+
 
 `ManagedRuntimeInferenceAdapterRegistry.register()` rejects malformed implementation metadata before registration:
 
