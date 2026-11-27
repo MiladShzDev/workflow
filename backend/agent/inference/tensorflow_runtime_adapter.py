@@ -114,7 +114,7 @@ class TensorFlowLiteManagedInferenceAdapter:
         "print(json.dumps({'system':platform.system(),'machine':platform.machine(),"
         "'tensorflow':getattr(tf,'__version__','unknown'),"
         "'interpreter':callable(tf.lite.Interpreter),"
-        "'cpu':len(tf.config.list_physical_devices('GPU'))==0}))\n"
+        "'cpu':len(tf.config.list_logical_devices('CPU'))>0}))\n"
     )
 
     def __init__(self) -> None:
