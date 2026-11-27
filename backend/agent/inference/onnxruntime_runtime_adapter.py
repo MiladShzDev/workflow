@@ -407,7 +407,7 @@ class OnnxRuntimeManagedInferenceAdapter:
                 or not 1 <= max_tokens <= 4096
             ):
                 raise OnnxRuntimeError("onnxruntime_max_tokens_invalid")
-            if gpu_layers != 0 or isinstance(gpu_layers, bool):
+            if type(gpu_layers) is not int or gpu_layers != 0:
                 raise OnnxRuntimeError("onnxruntime_gpu_unsupported")
             if (
                 isinstance(timeout, bool)
