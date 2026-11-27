@@ -1,6 +1,6 @@
-## 2026-11-27 — Register OpenVINO in the composed runtime adapter set
+## 2026-11-27 — Register and validate OpenVINO in the composed runtime adapter set
 
-Developer-local feedback found that the OpenVINO adapter was imported but omitted from the composition return tuple, causing two bundled-registry count assertions to fail and Ruff to report an unused import. Registered the adapter in the returned tuple and corrected the deferred declaration count comment in source commit `eea25ad3d7544a7feac244af1ce2bff2528c8517`. The 8 dedicated OpenVINO adapter tests had passed in the reported run; registry tests and Ruff failed before this correction. Post-correction local validation is pending. See `docs/history/VALIDATION_LOG.md`.
+Developer-local feedback first found that the OpenVINO adapter was imported but omitted from the composition return tuple. Registered it and corrected the deferred declaration count comment in source commit `eea25ad3d7544a7feac244af1ce2bff2528c8517`. The developer then reran the focused suite on checkout `a12bade3f5f16d7d2b816822c3fc569888cc1953`: **16/16 tests passed**, targeted Ruff reported `All checks passed!`, and targeted compileall completed without diagnostics. Focused Backend source validation is PASS; real OpenVINO package/model provisioning, Desktop installation and inference smoke remain open. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
