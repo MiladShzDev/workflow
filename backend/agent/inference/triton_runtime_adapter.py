@@ -69,8 +69,8 @@ class TritonManagedInferenceAdapter:
             and platform.machine().lower() in {"x86_64", "amd64"}
         )
 
-    @classmethod
-    def _runtime_root(cls, executable: Path) -> tuple[Path, Path]:
+    @staticmethod
+    def _runtime_root(executable: Path) -> tuple[Path, Path]:
         if (
             not isinstance(executable, Path)
             or not executable.is_absolute()
