@@ -151,6 +151,14 @@ class ExecuTorchManagedRuntimeInferenceAdapter:
                 raise ExecuTorchRuntimeError(
                     "executorch_tokenizer_artifacts_invalid"
                 )
+            if tokenizer.name == "tokenizer.json":
+                tokenizer_data = json.loads(
+                    tokenizer.read_text(encoding="utf-8")
+                )
+                if not isinstance(tokenizer_data, dict):
+                    raise ExecuTorchRuntimeError(
+                        "executorch_tokenizer_artifacts_invalid"
+                    )
 
             total_bytes = 0
             for index, item in enumerate(model.rglob("*")):
