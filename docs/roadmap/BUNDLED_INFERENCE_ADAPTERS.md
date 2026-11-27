@@ -1,3 +1,18 @@
+# Phase I — Adapter Implementation / Phase II — Runtime Acquisition
+
+**Current focus:** Phase I — Adapter Implementation.  
+**Governing decision:** [ADR-123](../architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md).
+
+Phase I is strictly the inference-adapter layer: shared registry/lifecycle, source-specific drivers, verified task/format/host support, health/readiness, deadlines, cancellation, failure taxonomy and source-specific tests. No Runtime download, extraction, installation, environment provisioning, dependency installation, activation or rollback is part of Phase I.
+
+Phase II owns official-source resolution, candidate review/consent, artifact verification, dependency closure, managed provisioning/installation, Registry publication, activation, health/capability probes and rollback/recovery. Existing acquisition code is preserved as Phase-II infrastructure and must not be called from Phase-I adapter registration or dispatch.
+
+**Main-branch status (2026-11-27):** 30 identities are registered. Five have source-specific inference drivers (`llama.cpp-cli`, `ollama`, `whisper.cpp`, `mlx-lm`, `openvino`); 25 remain fail-closed declarations. Their descriptor state is `adapter_state=deferred`, reason `source_specific_inference_driver_not_implemented`, compatibility state `adapter_not_implemented`, and failure code `ADAPTER_NOT_IMPLEMENTED`. No unsupported task, format or host target is inferred. This does not claim Phase I complete.
+
+The 30-entry Desktop catalog, cards and UI are outside this scope and remain unchanged.
+
+---
+
 ## 2026-11-27 — OpenVINO PyPI pinned wheel metadata resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a read-only resolver for the OpenVINO GenAI PyPI distribution on macOS arm64 CPU. It resolves the exact release set openvino==2026.4.1, openvino-genai==2026.4.1.0 and openvino-tokenizers==2026.4.1.0 for CPython 3.11–3.14, validates exact wheel tags and PyPI/file-host metadata, and records size/SHA-256 claims. PyPI publisher metadata is not a MYAGENT trust statement; the resolver never downloads or installs packages and always returns installable=false and dependency_closure_complete=false. Full dependency closure, verified acquisition, isolated venv provisioning, UMRP candidate/consent/install integration, activation, Desktop workflow and real model smoke remain open. Focused local validation is pending. Official basis: OpenVINO 2026 PyPI install docs (macOS CPU-only) and PyPI release files for OpenVINO, GenAI and Tokenizers.
@@ -80,7 +95,7 @@ Developer-provided macOS validation against `ab3b2782575eca252369bd6cbbaf6275c13
 
 ## Clarification — project metadata is not implemented capability (2026-11-26)
 
-The deferred adapter declarations expose the catalog values as declared_formats and declared_tasks only. They do not populate supported_formats or supported_tasks, their supports() method returns false, and registry resolution remains unavailable. This is intentional: upstream catalog metadata is not evidence that a specific MYAGENT driver implements a task or accepts a model format. The remaining 28 projects remain declarations awaiting concrete drivers and source-specific tests; Ollama has a separate source-specific text-generation driver.
+The deferred adapter declarations expose the catalog values as declared_formats and declared_tasks only. They do not populate supported_formats or supported_tasks, their supports() method returns false, and registry resolution remains unavailable. This is intentional: upstream catalog metadata is not evidence that a specific MYAGENT driver implements a task or accepts a model format. The remaining 25 projects remain declarations awaiting concrete drivers and source-specific tests; Ollama has a separate source-specific text-generation driver.
 
 ---
 
@@ -88,7 +103,7 @@ The deferred adapter declarations expose the catalog values as declared_formats 
 
 The existing ManagedRuntimeInferenceAdapterRegistry now registers one explicit app-owned adapter declaration for each of the 29 non-llama.cpp catalog projects, alongside the existing llama.cpp-cli adapter. The Desktop catalog maps those 29 project cards to stable managed runtime IDs. Registry descriptors expose source repository, declared formats/tasks, exact host targets and an explicit adapter execution state.
 
-The remaining 28 declarations are deliberately NOT executable drivers: execution_ready is false, resolve() fails closed for them, and direct generate() returns the stable RUNTIME_ADAPTER_REQUIRES_INSTALLATION_AND_DRIVER failure. Empty format/task declarations remain unsupported. No OS/architecture/ABI/backend target is claimed. No executable, library, package, model or dependency is downloaded or installed; Desktop Install remains unsupported/disabled.
+The remaining 25 declarations are deliberately NOT executable drivers: execution_ready is false, resolve() fails closed with ADAPTER_NOT_IMPLEMENTED, and direct generate() returns the same stable failure. Their descriptor state is adapter_state=deferred and deferred_reason=source_specific_inference_driver_not_implemented. Empty supported format/task declarations remain unsupported. No OS/architecture/ABI/backend target is claimed. No executable, library, package, model or dependency is downloaded or installed in Phase I.
 
 Source commits: d5e9ba8695b2bcbaddb21cae05f078b8d74fd7f3; 188f458164e1425e631ac325b13476769d8be8db; 707e90e3d25e56d4de18d3ca8a0412be56eade80; 24a4d5a96a5507c9be54a983ae3855b0dc73ac3d; d67dd64db5cc200d5a429c9564793dec69ac0a70; bd45929b93a69bc17a1e0d99d072a3cb5383d2a2.
 
@@ -109,7 +124,7 @@ Source commits: registry `f70f28dae37e8afe7862c4aa13641b4b9bc9cc44`; tests `4110
 
 **Target:** Windows + macOS; native local inference execution.
 **Architecture:** ADR-121 and `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
-**Current status:** The registry contains 30 identities: llama.cpp-cli and Ollama have source-specific drivers; the remaining 28 project entries are fail-closed declarations. The registry/declaration slices have developer-local macOS source-level validation (10 and 16 focused tests respectively). Batch 1's shared lifecycle/error contract has also passed focused macOS validation (129 tests, targeted Ruff, compileall and root diff-check). Real Ollama installation/inference smoke, Windows execution, and the remaining 28 drivers are still open.
+**Current status (superseded by ADR-123):** the registry contains 30 identities; five have source-specific drivers (llama.cpp-cli, Ollama, whisper.cpp, MLX-LM and OpenVINO), while 25 remain fail-closed declarations. The shared lifecycle contract and initial driver slices exist. Phase I remains open for the remaining source-specific adapter classifications/drivers and per-host acceptance. No install or real-inference smoke is inferred from source registration.
 
 ## Baseline
 
