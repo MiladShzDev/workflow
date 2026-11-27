@@ -235,3 +235,69 @@ class UpstreamRuntimeProvenance:
             "installable": False,
             "provenance_fingerprint": self.provenance_fingerprint,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class OfficialRuntimeReleaseReview:
+    """Exact, read-only release identity presented before download consent."""
+
+    asset: OfficialReleaseAsset
+
+    def __post_init__(self) -> None:
+        asset = self.asset
+        if not isinstance(asset, OfficialReleaseAsset):
+            raise UpstreamRuntimeProvenanceError("upstream_release_asset_required")
+        if asset.repository not in _GITHUB_RELEASE_ASSET_ADAPTERS:
+            raise UpstreamRuntimeProvenanceError("upstream_repository_not_allowlisted")
+        if not isinstance(asset.tag_name, str) or not _TAG.fullmatch(asset.tag_name):
+            raise UpstreamRuntimeProvenanceError("upstream_release_tag_invalid")
+        if asset.release_url != f"https://github.com/{asset.repository}/releases/tag/{asset.tag_name}":
+            raise UpstreamRuntimeProvenanceError("upstream_release_url_mismatch")
+        if not isinstance(asset.name, str) or not _ASSET.fullmatch(asset.name):
+            raise UpstreamRuntimeProvenanceError("upstream_asset_name_invalid")
+        prefix = f"https://github.com/{asset.repository}/releases/download/{asset.tag_name}/"
+        if not isinstance(asset.download_url, str) or not asset.download_url.startswith(prefix) or asset.download_url[len(prefix):] != asset.name:
+            raise UpstreamRuntimeProvenanceError("upstream_asset_url_mismatch")
+        if asset.target_os not in {"darwin", "windows"} or asset.target_architecture not in {"arm64", "x86_64"} or not _matches_release_asset(asset.repository, (asset.target_os, asset.target_architecture), asset.name):
+            raise UpstreamRuntimeProvenanceError("upstream_target_asset_mismatch")
+        if isinstance(asset.size_bytes, bool) or not isinstance(asset.size_bytes, int) or not 1 <= asset.size_bytes <= 2 * 1024**3:
+            raise UpstreamRuntimeProvenanceError("upstream_asset_size_invalid")
+        if asset.publisher_sha256 is not None and (not isinstance(asset.publisher_sha256, str) or not _SHA256.fullmatch(asset.publisher_sha256)):
+            raise UpstreamRuntimeProvenanceError("upstream_publisher_digest_invalid")
+
+    @property
+    def review_fingerprint(self) -> str:
+        asset = self.asset
+        payload = {
+            "schema": "myagent.official-runtime-release-review.v1",
+            "repository": asset.repository,
+            "release_tag": asset.tag_name,
+            "release_url": asset.release_url,
+            "asset_name": asset.name,
+            "asset_url": asset.download_url,
+            "target_os": asset.target_os,
+            "target_architecture": asset.target_architecture,
+            "size_bytes": asset.size_bytes,
+            "publisher_sha256": asset.publisher_sha256,
+        }
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return hashlib.sha256(canonical).hexdigest()
+
+    def to_dict(self) -> dict[str, object]:
+        asset = self.asset
+        return {
+            "schema": "myagent.official-runtime-release-review.v1",
+            "repository": asset.repository,
+            "release_tag": asset.tag_name,
+            "release_url": asset.release_url,
+            "asset_name": asset.name,
+            "asset_url": asset.download_url,
+            "target": {"os": asset.target_os, "architecture": asset.target_architecture},
+            "size_bytes": asset.size_bytes,
+            "publisher_sha256": asset.publisher_sha256,
+            "publisher_digest_status": "publisher_declared_unverified" if asset.publisher_sha256 is not None else "not_provided",
+            "review_fingerprint": self.review_fingerprint,
+            "trust_status": "upstream_release_metadata_only",
+            "installable": False,
+            "installation_status": "not_installed",
+        }

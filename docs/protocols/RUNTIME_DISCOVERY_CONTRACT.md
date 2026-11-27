@@ -1,3 +1,13 @@
+## 2026-11-27 — Candidate-bound direct-upstream release review (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The Backend now exposes `GET /api/v1/native-inference/runtime-discovery/releases/review`. It resolves one exact source-specific host-compatible release asset and returns a deterministic review fingerprint bound to repository, release tag/URL, asset name/URL, target, size and publisher-declared digest metadata. The response explicitly remains `upstream_release_metadata_only`, `installable=false`, and `not_installed`; the fingerprint is an identity checksum, not a signature or proof that an upstream tag is immutable.
+
+The acquisition endpoint now requires explicit consent plus that exact review fingerprint. It resolves the current release again and compares the fingerprint before downloading; changed or missing review identity is rejected, and a stale review cannot start a download. Desktop's service exposes the review request and sends the fingerprint with the explicit acquisition decision.
+
+This slice still downloads only into managed Runtime download storage. It does not create a managed Runtime Registry record, extract/install/activate/probe a Runtime, or enable inference. Local Backend and Flutter validation is pending; do not treat this source commit as accepted.
+
+---
+
 ## 2026-11-26 — Typed direct-upstream provenance (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Backend now defines a frozen `UpstreamRuntimeProvenance` value object for a completed official GitHub asset download. Its schema binds the exact allowlisted repository, release tag and release URL, asset name and URL, target OS/architecture, declared byte size, publisher-provided SHA-256 when available, locally computed artifact SHA-256, digest status and deterministic provenance fingerprint.
