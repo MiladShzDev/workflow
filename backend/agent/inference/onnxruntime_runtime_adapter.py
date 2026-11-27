@@ -278,7 +278,7 @@ class OnnxRuntimeManagedInferenceAdapter:
                 total += len(chunk)
                 if total > self._MAX_RESULT_BYTES:
                     await self._terminate(process)
-                    raise OnnxRuntimeError("onnxruntime_output_limit_exceeded")
+                    raise OnnxRuntimeError("onnxruntime_response_too_large")
                 chunks.append(chunk)
             remaining = deadline - asyncio.get_running_loop().time()
             if (
