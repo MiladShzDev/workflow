@@ -1,4 +1,3 @@
-import asyncio.subprocess as asyncio_subprocess
 import json
 import tempfile
 import unittest
