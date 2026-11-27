@@ -6,9 +6,10 @@ must remain disabled until the caller verifies a trusted signature.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 import platform as host_platform
-from typing import Any, Iterable
+from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import Any
 from urllib.parse import urlparse
 
 
@@ -107,7 +108,7 @@ class RuntimePackageManifest:
         *,
         allowed_hosts: Iterable[str],
         max_package_bytes: int = 2 * 1024**3,
-    ) -> "RuntimePackageManifest":
+    ) -> RuntimePackageManifest:
         if not isinstance(payload, dict) or payload.get("schema_version") != 1:
             raise RuntimeManifestError("unsupported or malformed manifest schema")
         raw_packages = payload.get("packages")
@@ -236,7 +237,7 @@ class PlatformCapabilityDetector:
         system = getattr(profile, "os_name", None)
         machine = getattr(profile, "architecture", None)
         if not isinstance(system, str) or not isinstance(machine, str):
-            raise ValueError("invalid system profile for runtime target")
+            raise TypeError("invalid system profile for runtime target")
         normalized_os = system.strip().lower()
         normalized_machine = machine.strip().lower()
         if backend is None:
