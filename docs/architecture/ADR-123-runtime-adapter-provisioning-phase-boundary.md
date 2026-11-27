@@ -52,6 +52,14 @@ The shared registry validates adapter implementation metadata at registration ti
 
 These checks protect the descriptor and resolver from contradictory or ambiguous adapter declarations. They do not prove that a Runtime is installed, active, healthy or model-ready.
 
+## Phase-I Batch — ONNX Runtime GenAI CPU driver (2026-11-27)
+
+Added a source-specific `onnxruntime-genai` text-generation adapter for the exact macOS arm64 / `macos-arm64` / CPU target. The driver uses an app-managed Python virtual environment and the upstream ONNX Runtime GenAI Python API; it accepts only the dedicated `onnx-genai` model format and requires a local model directory containing `genai_config.json`, `model.onnx` and `tokenizer.json`. It runs offline, bounds prompt/output/model traversal/generation options/deadline, serializes model execution, and terminates/reaps its owned process on timeout or cancellation.
+
+The official PyPI release page exposes macOS 12+ ARM64 wheels for CPython 3.11–3.14; the official GenAI Python API documents model loading, tokenization, generation parameters and `Model.generate()`. No Windows, Linux, CUDA, DirectML, Metal or generic ONNX support is claimed by this adapter. The Python API is documented as preview and may change. The driver does not acquire or install the package or model.
+
+Source commits: adapter `d7f39cfdaba9bc7e1591c9aa34fd3faee9b8f2e5`; output-slice correction `ec896b055bbc698e9e6d0fe58feafcff65a27f86`; registry composition `1af5852e0e74c98c522b97bd274310b993c3eacb`. Tests: `0984beebea8c4d5165502ddf5ca40a551751f10c` and `b731ec5e9f26e5ac5728053367ae188dca9c99e1`. Local unittest, Ruff, compileall and model-backed inference smoke remain pending.
+
 ## Consequences
 
 The implementation can progress independently from provisioning. Existing installer/acquisition code remains available for Phase II but is prohibited from Phase-I adapter registration and dispatch. Adapter support is never inferred from catalog metadata or from the presence of downloaded files.
