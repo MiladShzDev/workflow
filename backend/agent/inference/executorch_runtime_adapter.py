@@ -152,9 +152,14 @@ class ExecuTorchManagedRuntimeInferenceAdapter:
                     "executorch_tokenizer_artifacts_invalid"
                 )
             if tokenizer.name == "tokenizer.json":
-                tokenizer_data = json.loads(
-                    tokenizer.read_text(encoding="utf-8")
-                )
+                try:
+                    tokenizer_data = json.loads(
+                        tokenizer.read_text(encoding="utf-8")
+                    )
+                except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                    raise ExecuTorchRuntimeError(
+                        "executorch_tokenizer_artifacts_invalid"
+                    ) from exc
                 if not isinstance(tokenizer_data, dict):
                     raise ExecuTorchRuntimeError(
                         "executorch_tokenizer_artifacts_invalid"
