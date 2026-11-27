@@ -2724,3 +2724,10 @@ Added a narrow Paddle Inference driver for local combined `inference.pdmodel` / 
 - Refined the six remaining fail-closed declarations with stable, runtime-specific deferred reasons and added regression assertions for the exact mapping.
 - No new inference driver was enabled by this change. All six remain `adapter_state=deferred` with empty supported format/task/host matrices until a bounded execution contract is implemented and validated.
 - Local unittest/Ruff/compileall validation is pending; no validation PASS is claimed.
+
+
+## 2026-11-27 — Restricted ComfyUI text-to-image driver added
+
+- Added `ComfyUIManagedInferenceAdapter` for a single local `.safetensors` checkpoint on Linux x86_64 CUDA. It executes a fixed built-in core-node sequence; caller workflow JSON and external custom nodes are not loaded.
+- Added bounded request validation, a one-request semaphore, isolated child execution, deadline/cancellation process-group cleanup and bounded PNG output validation. Generic `generate()` fails closed; `generate_image()` is the supported task-specific entrypoint.
+- Registry inventory is now 25 implemented drivers and 5 deferred declarations. Local tests/Ruff/compileall and Linux CUDA model-backed smoke are pending; no validation PASS is claimed.
