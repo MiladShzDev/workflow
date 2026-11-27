@@ -4974,4 +4974,3 @@ Developer-local validation is **PENDING**. Run from `backend/` after pulling cur
 - `git diff --check 74279feccc2203fb3caf9212e4693db11af2a8e4..HEAD` (from repository root)
 
 Real TorchScript model-backed embedding, tokenizer/model compatibility, embedding quality, dependency provisioning, Desktop integration and operational acceptance remain unverified. Do not infer PASS from source commits or CI.
-
