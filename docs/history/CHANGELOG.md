@@ -1,3 +1,11 @@
+## 2026-11-27 — Phase-I registry admission hardening
+
+- Registry admission now requires `execution_ready` to be an actual boolean.
+- Capability, supported-format/task and declared-format/task metadata must be unique tuples of normalized identifiers.
+- Deferred declarations require a stable snake-case reason and cannot advertise executable formats, tasks or host targets; implemented adapters cannot carry a deferred reason.
+- Added regression tests for invalid implementation states and contradictory/malformed metadata.
+- Local tests, Ruff and compileall have not been run in this environment; no PASS is claimed.
+
 ## 2026-11-27 — Phase I adapter-state separation (ADR-123)
 
 - Added a stable `ADAPTER_NOT_IMPLEMENTED` failure category for catalogued projects that do not yet have a concrete inference driver.
