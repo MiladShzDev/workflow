@@ -1,3 +1,11 @@
+## 2026-11-27 — ADR-123 Phase II: Runtime Installability Audit (SOURCE DOCUMENTED; LOCAL VALIDATION PENDING)
+
+Phase II is active at Batch 1. The canonical audit is [RUNTIME_INSTALLABILITY_AUDIT.md](roadmap/RUNTIME_INSTALLABILITY_AUDIT.md), covering all 30 catalog identities, official upstream repositories, currently declared Adapter host tuples, distribution families, known runtime dependencies and installability gaps. Adapter target and install target are explicitly separate; no Runtime is claimed installable/active/ready by this audit.
+
+The existing Signed Manifest v2 installer remains install-only and publishes inactive records. It accepts the current ZIP/TAR.GZ package closure; Python wheels and native installers require dedicated, bounded provisioning strategies. Ollama Windows x86_64 acquisition and OpenVINO wheel metadata review are partial paths only. Production acquisition remains fail-closed until release-owned trust configuration and replay checkpoint are provisioned. Local validation and actual install/activation/model inference are pending.
+
+---
+
 ## 2026-11-27 — Runtime adapter inventory after BentoML and Ray (SOURCE HARDENED; LOCAL REVALIDATION PENDING)
 
 The 30-entry registry contains 28 source-specific drivers and two fail-closed declarations. BentoML and Ray each support only local TorchScript text embeddings (`pytorch` + `embeddings`) on Linux x86_64 CPU through fixed MYAGENT-owned service/actor code. BentoML binds its generated Service to loopback; Ray starts a new loopback-only local cluster with one CPU and a 100 MiB object store. Both require an already-approved local model and an existing app-managed Python environment. They do not accept user Service/Actor/Worker code, remote endpoints/clusters, generic text generation, or perform provisioning.
