@@ -1,3 +1,13 @@
+## 2026-11-27 — ExecuTorch Phase-I inference adapter
+
+- Added a source-specific local `.pte` text-generation driver using the upstream ExecuTorch Python LLM Runner bindings in an existing app-managed venv.
+- Restricted the adapter to Linux x86_64 CPU, local `model.pte` plus exactly one root-level tokenizer, offline execution, bounded generation/output/deadline and cancellation-safe process cleanup.
+- Registered the driver and added source/registry tests. Catalog identities and Desktop UI are unchanged; inventory is now 15 implemented and 15 fail-closed declarations.
+- Developer-local unittest, Ruff and compileall remain pending. Real model-backed inference and operational acceptance are unverified; no package/model/Runtime was downloaded or installed.
+- Upstream LLM Runner APIs are experimental. Source commits: `395858030a6f5b176421fcd364a83f7d489e5d80`, `3d8470515acc1a789a7a66bcd68840d37d27fc7d`, `31c643b2cf5b65a42b1d621fa5abb01dfd4be6a`; test commits: `34a364b3147dd09dc43cb71a599586fc379ba6b5`, `1b65784af2b59936f503942afede5e83c8d08209`.
+
+---
+
 ## 2026-11-27 — DeepSpeed follow-up corrections
 
 - Corrected all seven test subprocess patches to target the inherited implementation in the Transformers adapter module.
