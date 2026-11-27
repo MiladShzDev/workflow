@@ -57,12 +57,16 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(by_id["mlx-lm"].supported_formats, ("mlx",))
         self.assertEqual(by_id["mlx-lm"].supported_tasks, ("text_generation",))
         self.assertEqual(by_id["mlx-lm"].supported_host_targets[0].architecture, "arm64")
+        self.assertEqual(by_id["openvino"].execution_state, "ready")
+        self.assertEqual(by_id["openvino"].supported_formats, ("openvino",))
+        self.assertEqual(by_id["openvino"].supported_tasks, ("text_generation",))
+        self.assertEqual(by_id["openvino"].supported_host_targets[0].backend, "cpu")
         self.assertEqual(
             sum(
                 descriptor.execution_state == "requires_installation_and_driver"
                 for descriptor in descriptors
             ),
-            26,
+            25,
         )
         self.assertEqual(
             by_id["whisper.cpp"].supported_formats,
@@ -132,6 +136,28 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
                 "mlx-lm", model_format="mlx", task="text_generation",
                 os_name="darwin", architecture="x86_64",
                 abi="macos-x86_64", backend="cpu",
+            )
+        )
+
+    def test_openvino_driver_is_registered_for_apple_silicon_cpu(self):
+        from agent.inference.openvino_runtime_adapter import (
+            OpenVinoManagedRuntimeInferenceAdapter,
+        )
+
+        registry = ManagedRuntimeInferenceAdapterRegistry()
+        adapter = OpenVinoManagedRuntimeInferenceAdapter()
+        registry.register(adapter)
+        self.assertIs(
+            registry.resolve(
+                "openvino", model_format="openvino", task="text_generation"
+            ),
+            adapter,
+        )
+        self.assertIsNone(
+            registry.resolve_for_host(
+                "openvino", model_format="openvino", task="text_generation",
+                os_name="darwin", architecture="arm64",
+                abi="macos-arm64", backend="metal",
             )
         )
 
