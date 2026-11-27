@@ -441,7 +441,7 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             "runtime_id": "openvino",
             "target": {"os": "darwin", "architecture": "arm64", "backend": "cpu"},
             "installable": False,
-            "dependency_closure_complete": False,
+            "dependency_closure_complete": True,
             "installation_status": "not_installed",
         })
         with (
@@ -459,7 +459,7 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()["release_set"]["installable"])
-        self.assertFalse(response.json()["release_set"]["dependency_closure_complete"])
+        self.assertTrue(response.json()["release_set"]["dependency_closure_complete"])
         resolve.assert_awaited_once_with(
             os_name="darwin", architecture="arm64", python_version="3.11"
         )
