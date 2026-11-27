@@ -15,6 +15,8 @@ void main() {
   Widget buildSubject({
     List<Map<String, dynamic>> installedRuntimes = const [],
     Map<String, dynamic>? activeRuntime,
+    Set<String> installableRuntimeIds = const {},
+    ValueChanged<String>? onInstallRuntime,
   }) {
     return MaterialApp(
       home: Scaffold(
@@ -24,6 +26,8 @@ void main() {
             child: BundledInferenceEnginesSection(
               installedRuntimes: installedRuntimes,
               activeRuntime: activeRuntime,
+              installableRuntimeIds: installableRuntimeIds,
+              onInstallRuntime: onInstallRuntime,
               catalogLoader: () async => catalog,
             ),
           ),
@@ -81,6 +85,52 @@ void main() {
   testWidgets('keeps Install disabled when no managed installer exists',
       (tester) async {
     await pumpCatalog(tester, buildSubject());
+
+    final install = tester.widget<FilledButton>(
+      find.byKey(const ValueKey(
+        'runtime-engine-install-ggml-org/llama.cpp',
+      )),
+    );
+    expect(install.onPressed, isNull);
+  });
+
+
+  testWidgets('enables only the exact compatible installable engine card',
+      (tester) async {
+    String? selectedRuntimeId;
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        installableRuntimeIds: const {'llama.cpp-cli'},
+        onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
+      ),
+    );
+
+    final install = tester.widget<FilledButton>(
+      find.byKey(const ValueKey(
+        'runtime-engine-install-ggml-org/llama.cpp',
+      )),
+    );
+    expect(install.onPressed, isNotNull);
+    await tester.tap(find.byKey(const ValueKey(
+      'runtime-engine-install-ggml-org/llama.cpp',
+    )));
+    expect(selectedRuntimeId, 'llama.cpp-cli');
+
+    final unrelated = tester.widget<FilledButton>(
+      find.byKey(const ValueKey(
+        'runtime-engine-install-ollama/ollama',
+      )),
+    );
+    expect(unrelated.onPressed, isNull);
+  });
+
+  testWidgets('keeps install disabled without a review callback',
+      (tester) async {
+    await pumpCatalog(
+      tester,
+      buildSubject(installableRuntimeIds: const {'llama.cpp-cli'}),
+    );
 
     final install = tester.widget<FilledButton>(
       find.byKey(const ValueKey(
