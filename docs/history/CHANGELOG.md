@@ -2,7 +2,7 @@
 
 - Added an offline TensorRT-LLM Python LLM API adapter for local safetensors text generation on Linux x86_64 CUDA; current upstream 1.2 uses the PyTorch backend and has removed the legacy TensorRT backend.
 - Added strict local model/venv checks, offline loading, remote-code denial, telemetry opt-out, bounded generation/output/deadline and process-group cleanup.
-- Registered the adapter and updated the catalog contract from the removed `tensorrt` format to `safetensors`; added adapter and registry regressions.
+- Registered the adapter and updated both Backend and Desktop catalog format metadata from the removed `tensorrt` format to `safetensors`; added adapter and registry regressions. Catalog identities and UI layout are unchanged.
 - Developer-local unittest, Ruff and compileall are pending; no PASS is claimed. No package/model/engine provisioning was performed. Inventory: thirteen implemented drivers and 17 fail-closed declarations.
 
 ---
