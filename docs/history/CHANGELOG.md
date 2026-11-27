@@ -1,10 +1,10 @@
-## 2026-11-27 — ADR-123 Phase II Batch 4A: bounded recursive OpenVINO dependency resolver (SOURCE IMPLEMENTED; LOCAL REVALIDATION PENDING)
+## 2026-11-27 — ADR-123 Phase II Batch 4A: bounded recursive OpenVINO dependency resolver (FOCUSED LOCAL VALIDATION PASS; BATCH 4A CLOSED)
 
-- Extended the pinned PyPI resolver from the three root-wheel metadata records to active transitive PEP 508 dependency closure for CPython 3.11–3.14 on macOS arm64.
-- Added bounded release enumeration, stable-version constraint filtering, compatible binary-wheel selection, measured CPython implementation and per-wheel `Requires-Python` validation, target marker evaluation, 512 total metadata requests, 32 candidate versions per dependency, 2 MiB metadata responses, 256 MiB wheel and 120-second dependency-resolution deadline, plus fail-closed handling for direct references, extras, yanked/missing/ambiguous wheels and constraint conflicts.
-- The resolver validates the completed graph through the immutable wheelhouse contract before setting `dependency_closure_complete=true`. No backtracking is attempted; a later conflict rejects the resolution.
-- Added recursive dependency, transitive dependency, platform-marker and unsatisfied-constraint regression cases; updated the read-only review API expectation.
-- This remains metadata-only: no wheel bytes, publisher trust, managed environment or install authority. Local tests, Ruff and compileall for this implementation are pending developer execution.
+- Extended the pinned PyPI resolver from three root-wheel metadata records to the active transitive PEP 508 dependency closure for CPython 3.11–3.14 on macOS arm64.
+- Added bounded release enumeration, stable-version constraint filtering, compatible binary-wheel selection, measured CPython implementation and per-wheel `Requires-Python` validation, target marker evaluation, metadata/candidate/package/byte limits and a 120-second dependency-resolution deadline. Direct references, extras, yanked/missing/ambiguous wheels, malformed metadata and constraint conflicts fail closed. No backtracking is attempted.
+- The resolver validates the completed graph through the immutable wheelhouse contract before setting `dependency_closure_complete=true`.
+- Developer-reported macOS local validation on `f3a0e5d068024cc0eafaa140d6b05024382ed847`: 38/38 focused Backend tests passed; targeted Ruff reported `All checks passed!`; targeted compileall, `git diff --check` and `git show --check` completed cleanly. The initial `I001` finding was corrected before this successful rerun.
+- Batch 4A source validation is closed. This is still metadata-only: no wheel bytes are downloaded or verified, no publisher trust or signed-candidate binding is established, and no managed Python environment or installation is provisioned. Batch 4B remains separate.
 
 ---
 
