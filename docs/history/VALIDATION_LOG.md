@@ -1,3 +1,15 @@
+## 2026-11-27 — TensorRT local validation report (user-run)
+
+User ran the focused commands on macOS Apple Silicon. Results:
+- `python -m unittest tests.test_tensorrt_runtime_adapter tests.test_bundled_runtime_inference_adapters -v`: **PASS**, 48 tests.
+- `python -m compileall -q ...` for the four changed backend source/test files: **PASS**.
+- `git diff --check`: **PASS**.
+- Initial `ruff check ...`: **FAIL**, one `I001` import-order issue in `tests/test_tensorrt_runtime_adapter.py`. Fixed in source commit `9b5b7d388673491626866312abb9d1d50ef79baa`. The user must rerun Ruff to establish final PASS.
+
+The test suite is host-independent and does not execute a TensorRT engine. macOS is intentionally unsupported for this adapter; Linux x86_64 CUDA integration, TensorRT/PyTorch/CUDA compatibility, and real model-backed inference remain unverified.
+
+---
+
 ## 2026-11-27 — TensorRT CUDA image-classification adapter (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added and registered `TensorRTManagedInferenceAdapter` for the exact `tensorrt` + `image_classification` contract on `linux/x86_64/generic/cuda`. The adapter accepts only an app-managed local directory containing one prebuilt `model.plan` and `myagent-tensorrt-inference.json`. The manifest explicitly binds one static rank-4 image input and one static output, dimensions, NCHW/NHWC layout, RGB/BGR normalization, output activation and optional labels. Execution uses TensorRT's named-I/O API (`set_tensor_address`, `execute_async_v3`) with PyTorch-owned CUDA buffers and a serialized child process. Dynamic shapes, multiple I/O tensors, non-float tensor types, custom generation/object-detection tasks, engine building, custom plugin loading, CPU/macOS/Windows/ARM and provisioning are not supported. Generic `generate()` fails closed; callers must use the image-classification entrypoint.
