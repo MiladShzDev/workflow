@@ -129,7 +129,12 @@ class OpenVinoPyPiReleaseResolver:
         os_name: str,
         architecture: str,
         python_version: str,
+        python_implementation: str = "cpython",
     ) -> OpenVinoPyPiReleaseSet:
+        if python_implementation != "cpython":
+            raise OpenVinoPyPiResolutionError(
+                "openvino_pypi_python_implementation_unsupported"
+            )
         if (os_name, architecture) != ("darwin", "arm64"):
             raise OpenVinoPyPiResolutionError("openvino_pypi_target_unsupported")
         if python_version not in _SUPPORTED_PYTHON:
