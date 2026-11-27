@@ -104,6 +104,9 @@ class TensorFlowLiteManagedInferenceAdapter:
         "if values.ndim!=2 or values.shape[0]!=1: "
         "raise ValueError('tflite_output_shape_invalid')\n"
         "embedding=values[0].astype(np.float64).tolist()\n"
+        "hidden_size=config.get('hidden_size')\n"
+        "if hidden_size is not None and len(embedding)!=int(hidden_size): "
+        "raise ValueError('tflite_embedding_dimension_invalid')\n"
         "if not 1<=len(embedding)<=16384 or not all("
         "np.isfinite(v) for v in embedding): "
         "raise ValueError('tflite_embedding_invalid')\n"
@@ -209,6 +212,13 @@ class TensorFlowLiteManagedInferenceAdapter:
                     and (
                         type(config_data["pad_token_id"]) is not int
                         or config_data["pad_token_id"] < 0
+                    )
+                )
+                or (
+                    "hidden_size" in config_data
+                    and (
+                        type(config_data["hidden_size"]) is not int
+                        or not 1 <= config_data["hidden_size"] <= cls._MAX_EMBEDDING_DIMENSION
                     )
                 )
             ):
