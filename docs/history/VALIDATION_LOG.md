@@ -1,3 +1,14 @@
+## 2026-11-27 — MLC-LLM focused local validation PASS (REAL MODEL SMOKE NOT PERFORMED)
+
+Developer-local evidence received from the macOS `backend/` environment:
+- `python -m unittest tests.test_mlc_llm_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **PASS**: 23 tests ran, all 23 passed, zero failures or skips.
+- `ruff check agent/inference/mlc_llm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_mlc_llm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py` — **PASS**, output: `All checks passed!`.
+- `python -m compileall -q agent/inference/mlc_llm_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_mlc_llm_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py` — **PASS**, completed without diagnostics.
+
+**Result:** Focused MLC-LLM adapter and bundled-registry unit/regression, lint and syntax validation are PASS for the developer-tested checkout. This does not establish real MLC model-backed generation, model readiness, Runtime/package provisioning, Desktop integration or operational acceptance. No package, model or model library was downloaded or installed. Source/test commit evidence is listed in the preceding MLC-LLM source-batch entry.
+
+---
+
 ## 2026-11-27 — MLC-LLM precompiled CPU adapter source batch (LOCAL VALIDATION PENDING)
 
 **Scope:** Added a source-specific MLC-LLM text-generation adapter, registered it in the unchanged 30-engine Backend catalog, and authored adapter/registry regressions. Support is deliberately limited to local precompiled MLC model directories on Linux x86_64 CPU. The adapter requires an app-managed Python venv, `mlc-chat-config.json`, and one root-level `.so` model library, passed explicitly to the documented `MLCEngine` API. No model compilation, download, package installation or Runtime provisioning is part of this Phase-I batch.
