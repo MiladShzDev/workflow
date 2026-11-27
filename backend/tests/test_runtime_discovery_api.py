@@ -449,7 +449,10 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             patch("api.runtime_discovery.ManagedInferenceStorage.from_environment", return_value=storage),
             patch("api.runtime_discovery.SystemProfiler.profile_system", return_value=profile),
             patch("api.runtime_discovery.PlatformCapabilityDetector.detect", return_value=target),
-            patch("api.runtime_discovery.sys", SimpleNamespace(version_info=SimpleNamespace(major=3, minor=11))),
+            patch("api.runtime_discovery.sys", SimpleNamespace(
+                version_info=SimpleNamespace(major=3, minor=11),
+                implementation=SimpleNamespace(name="cpython"),
+            )),
             patch(
                 "api.runtime_discovery.OpenVinoPyPiReleaseResolver.resolve",
                 new=AsyncMock(return_value=release_set),
@@ -463,7 +466,8 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         self.assertTrue(response.json()["release_set"]["dependency_closure_complete"])
         self.assertEqual(len(response.json()["release_set"]["wheelhouse_fingerprint"]), 64)
         resolve.assert_awaited_once_with(
-            os_name="darwin", architecture="arm64", python_version="3.11"
+            os_name="darwin", architecture="arm64", python_version="3.11",
+            python_implementation="cpython",
         )
 
     def test_openvino_pypi_review_fails_closed_on_unsupported_host(self):
