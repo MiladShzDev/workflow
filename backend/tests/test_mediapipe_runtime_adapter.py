@@ -81,6 +81,13 @@ class MediaPipeManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         ):
             self.adapter._model_file(self.model)
         model_file.write_bytes(b"\x00\x00\x00\x00TFL3model")
+        with (
+            patch.object(self.adapter, "_MAX_MODEL_BYTES", 8),
+            self.assertRaisesRegex(
+                MediaPipeRuntimeError, "mediapipe_model_artifact_invalid"
+            ),
+        ):
+            self.adapter._model_file(self.model)
         model_file.write_bytes(b"not-a-tflite")
         with self.assertRaisesRegex(
             MediaPipeRuntimeError, "mediapipe_model_artifact_invalid"
