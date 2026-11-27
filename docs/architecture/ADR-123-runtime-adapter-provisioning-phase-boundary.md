@@ -60,6 +60,10 @@ The official PyPI release page exposes macOS 12+ ARM64 wheels for CPython 3.11â€
 
 Source commits: adapter `d7f39cfdaba9bc7e1591c9aa34fd3faee9b8f2e5`; output-slice correction `ec896b055bbc698e9e6d0fe58feafcff65a27f86`; registry composition `1af5852e0e74c98c522b97bd274310b993c3eacb`; duplicate-declaration correction `588bc950ee59cb0003fd8b30da4627080bcb129d`. Tests: `0984beebea8c4d5165502ddf5ca40a551751f10c` and `b731ec5e9f26e5ac5728053367ae188dca9c99e1`. Local unittest, Ruff, compileall and model-backed inference smoke remain pending.
 
+## Phase-I feature branch â€” faster-whisper CPU ASR driver (2026-11-27)
+
+A feature-branch source slice adds `faster-whisper` as a concrete ASR driver, restricted to `ctranslate2` models on `darwin/arm64/macos-arm64/cpu`. It runs the official Python API from an existing app-managed venv, requires local model artifacts and sets `local_files_only=True`; it never provisions Python packages or downloads models. Health checks distinguish environment/import availability from model readiness. The feature branch therefore has seven source-specific drivers and 23 deferred declarations; `main` remains unchanged until merge. Local tests, Ruff, compileall and real model-backed smoke are pending, so this source implementation is not validation-accepted or operationally accepted.
+
 ## Consequences
 ## Phase-I ONNX Runtime GenAI model-root validation hardening (2026-11-27)
 
