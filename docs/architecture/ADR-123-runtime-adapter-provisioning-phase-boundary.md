@@ -168,3 +168,8 @@ Phase I now includes a narrow TensorRT image-classification adapter for a prebui
 ## 2026-11-27 — ComfyUI focused validation evidence
 
 Developer-reported macOS focused validation passed for the restricted ComfyUI driver and bundled registry: 48 unittest cases, targeted Ruff, compileall and root diff-check. The model-path validator permits only macOS's canonical `/var` → `/private/var` system alias and continues to reject arbitrary symlinked parents. This is source-level validation, not runtime acceptance. Real Linux x86_64 CUDA model-backed image generation, checkpoint provenance approval, API/Desktop dispatch integration and operational acceptance remain open. The registry remains at 25 implemented drivers and five fail-closed declarations.
+## 2026-11-27 — Phase II Batch 2: signed catalog contract (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING; RELEASE BLOCKED)
+
+Runtime Manifest v2 is the canonical signed install catalog and can contain multiple exact Runtime package records. Discovery catalogs are not install authority. Manifest v2 target validation now supports Linux and Linux CUDA; Metal remains Darwin-only and CUDA is rejected on Darwin. The package digest, byte sizes, target tuple, dependency closure, entrypoint, capabilities and provenance remain covered by the signed payload and candidate fingerprint.
+
+This source change does not create a production signature or enable acquisition. Production release remains fail-closed until approved real artifacts, release signing key, endpoint/allowlist, bundled public trust configuration and production replay checkpoint are provisioned and reviewed. Python wheels, native installers and containers remain outside the ZIP/TAR.GZ installer contract.
