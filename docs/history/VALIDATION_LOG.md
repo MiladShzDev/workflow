@@ -1,4 +1,4 @@
-## 2026-11-27 — OpenVINO GenAI CPU adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-27 — OpenVINO GenAI CPU adapter (FOCUSED BACKEND VALIDATION PASS; OPERATIONAL SMOKE PENDING)
 
 **Scope:** add an isolated openvino text-generation driver for an app-managed Python virtual environment on macOS arm64/CPU. It requires a converted OpenVINO GenAI model directory containing config.json, IR XML and weights; rejects symlinks and bounds model file count/size. A fixed Python entrypoint loads openvino_genai.LLMPipeline, passes only the prompt, bounded token count and selected device, and runs in an offline, filtered environment with output/deadline bounds and process-group cleanup. The adapter discovers actual OpenVINO Core devices through Core.available_devices, reports discovered plugin devices and supports only CPU on this host target. It does not claim generic ONNX graph execution, GPU/NPU support on macOS, package provisioning, model conversion, Desktop installation or real inference acceptance.
 
@@ -11,14 +11,19 @@
 - 23e0e5f7468cb747a2fdf0deac9d8d2b99ce5ebb — registry contract regressions.
 - ee0fb9959b2952e79e9d800cc27240e439ea6442, 052c7971f95eb8954e5b5787b6b7acc515180441, d1273ca64fd4e3113ded3a60f44a7e1b7aa173fd — initial test formatting.\n- 1ff3ab0d7b2706fb6569838aa858b2a8b9d549dd, 8b1dfc8ffac4b0fb377cde059d3e59858559bba9 — registry import and declaration cleanup.\n- 0d3eb7b7bd265d33bc271b30c65929a169f6b776, 4f61730c656c41395318bbf18d9ef122149866a6, dbfb5deecc39e9964d6be30786941471ef574a49 — test formatting.\n- 7bd6bc0a358b6681bd725e7f3de27ddf181d37b1, 67add27b0a587f94c90a146dddefc8906e5461b7, 08a708af4a15a114be9610ec06e1aaa91c131984, 6727c7cfca2775f3fa6d38d43c972d2872ca2158, 58139afdcab2bbe20f44cb0e687b1623240ae0c3, 19a50b6e98a419aa6cf95e3b973367905a7f9b18, abf677ac19c3c537a374e1704186f533f4d1b194, 84923905e1e81893ccd452e162748b1fb3bc24f2 and 2c45647b73cbf6852bbd3bd682e26ccc2d150584 — generic inference option compatibility, managed completion payload and current DecodedResults output parsing.
 
-**Developer-local validation (run from backend/; pending):**
+**Developer-local validation received after correction (macOS, checkout updated by `git pull --ff-only origin main` to `a12bade3f5f16d7d2b816822c3fc569888cc1953`):**
+- `python -m unittest tests.test_openvino_runtime_adapter tests.test_bundled_runtime_inference_adapters -v` — **PASS**, 16 tests, 0 failures.
+- Targeted Ruff command for the OpenVINO adapter, composition and both test files — **PASS**, output: `All checks passed!`.
+- Targeted compileall command for the same four files — completed without diagnostics (**PASS**).
+
+The earlier failed run and its source correction are retained below as historical feedback; the post-correction evidence above supersedes its pending disposition.
 ```bash
 python -m unittest tests.test_openvino_runtime_adapter tests.test_bundled_runtime_inference_adapters -v
 ruff check agent/inference/openvino_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_openvino_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
 python -m compileall -q agent/inference/openvino_runtime_adapter.py agent/inference/bundled_runtime_inference_adapters.py tests/test_openvino_runtime_adapter.py tests/test_bundled_runtime_inference_adapters.py
 ```
 
-**Result:** NOT RUN. Local test, Ruff and compileall evidence is pending. No OpenVINO package installation, converted-model provisioning, Desktop install path, model-specific readiness or real generation smoke is claimed.
+**Result:** Focused Backend source validation is **PASS** for the reported checkout and exact commands above. No OpenVINO package installation, converted-model provisioning, Desktop install path, model-specific readiness or real generation smoke is claimed.
 
 ---
 
@@ -29,9 +34,7 @@ The developer reported the focused OpenVINO command on macOS:
 - Targeted Ruff — **FAIL**, one F401 for the imported but unregistered `OpenVinoManagedRuntimeInferenceAdapter`.
 - Targeted compileall — completed without diagnostics.
 
-Root cause: the OpenVINO adapter was imported and excluded from the deferred declarations but was omitted from the final composition tuple. Corrected on `main` in source commit `eea25ad3d7544a7feac244af1ce2bff2528c8517` by adding the OpenVINO driver to the returned tuple and correcting the deferred-entry comment. This source correction is **not yet locally revalidated**.
-
-**Required revalidation:** rerun the three commands in the OpenVINO section above after pulling the correction. Status remains **LOCAL VALIDATION PENDING** until new output is received. The earlier 8/8 OpenVINO driver tests do not validate the corrected composition, and no operational OpenVINO package/model smoke is implied.
+Root cause: the OpenVINO adapter was imported and excluded from the deferred declarations but was omitted from the final composition tuple. Corrected on `main` in source commit `eea25ad3d7544a7feac244af1ce2bff2528c8517` by adding the OpenVINO driver to the returned tuple and correcting the deferred-entry comment. This source correction was subsequently validated by the developer: the focused suite passed 16/16, Ruff reported `All checks passed!`, and compileall completed without diagnostics on checkout `a12bade3f5f16d7d2b816822c3fc569888cc1953`. See the post-correction evidence in the OpenVINO section above. Operational OpenVINO package/model smoke remains separate and unverified.
 
 ---
 
