@@ -134,20 +134,23 @@ class OpenVinoManagedRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCa
             returncode=0,
             pid=123,
         )
-        with patch(
-            "agent.inference.openvino_runtime_adapter.asyncio.create_subprocess_exec",
-            new=AsyncMock(return_value=process),
-        ) as create:
-            with patch(
+        with (
+            patch(
+                "agent.inference.openvino_runtime_adapter.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ) as create,
+            patch(
                 "agent.inference.openvino_runtime_adapter.platform.system",
                 return_value="Darwin",
-            ), patch(
+            ),
+            patch(
                 "agent.inference.openvino_runtime_adapter.platform.machine",
                 return_value="arm64",
-            ):
-                inventory = await self.adapter.device_inventory(
-                    executable=self.executable
-                )
+            ),
+        ):
+            inventory = await self.adapter.device_inventory(
+                executable=self.executable
+            )
         self.assertEqual(inventory["devices"], ["CPU"])
         self.assertEqual(inventory["supported_devices"], ["CPU"])
         self.assertEqual(inventory["openvino_version"], "2026.4.1")
