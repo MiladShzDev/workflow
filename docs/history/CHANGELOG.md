@@ -1,7 +1,7 @@
 ## 2026-11-27 — ADR-123 Phase II Batch 4A: bounded recursive OpenVINO dependency resolver (SOURCE IMPLEMENTED; LOCAL REVALIDATION PENDING)
 
 - Extended the pinned PyPI resolver from the three root-wheel metadata records to active transitive PEP 508 dependency closure for CPython 3.11–3.14 on macOS arm64.
-- Added bounded release enumeration, stable-version constraint filtering, compatible binary-wheel selection, target marker evaluation, 512 total metadata requests, 32 candidate versions per dependency, 2 MiB metadata responses, 256 MiB wheel and 120-second dependency-resolution deadline, plus fail-closed handling for direct references, extras, yanked/missing/ambiguous wheels and constraint conflicts.
+- Added bounded release enumeration, stable-version constraint filtering, compatible binary-wheel selection, measured CPython implementation and per-wheel `Requires-Python` validation, target marker evaluation, 512 total metadata requests, 32 candidate versions per dependency, 2 MiB metadata responses, 256 MiB wheel and 120-second dependency-resolution deadline, plus fail-closed handling for direct references, extras, yanked/missing/ambiguous wheels and constraint conflicts.
 - The resolver validates the completed graph through the immutable wheelhouse contract before setting `dependency_closure_complete=true`. No backtracking is attempted; a later conflict rejects the resolution.
 - Added recursive dependency, transitive dependency, platform-marker and unsatisfied-constraint regression cases; updated the read-only review API expectation.
 - This remains metadata-only: no wheel bytes, publisher trust, managed environment or install authority. Local tests, Ruff and compileall for this implementation are pending developer execution.
