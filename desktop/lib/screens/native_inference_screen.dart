@@ -424,6 +424,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeConsentMessage = null;
       _runtimeConsentReviewModelId = null;
       _runtimeConsentReviewTask = null;
+      _runtimeConsentRuntimeFilter = null;
       _runtimeConsentCandidates = const [];
       _runtimeConsentError = null;
       _runtimeConsentMessage = null;
@@ -470,7 +471,29 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _reviewRuntimeCandidates() async {
+  bool _hasInstallableRuntimeCandidate({String? runtimeId}) {
+    final rawCandidates = _runtimeCompatibility?['candidates'];
+    if (rawCandidates is! List) return false;
+    return rawCandidates.whereType<Map>().any((candidate) =>
+        candidate['installable'] == true &&
+        candidate['inference_adapter_available'] == true &&
+        (runtimeId == null || candidate['runtime_id'] == runtimeId));
+  }
+
+  Set<String> _installableRuntimeIds() {
+    final rawCandidates = _runtimeCompatibility?['candidates'];
+    if (rawCandidates is! List) return const {};
+    return rawCandidates
+        .whereType<Map>()
+        .where((candidate) =>
+            candidate['installable'] == true &&
+            candidate['inference_adapter_available'] == true &&
+            candidate['runtime_id'] is String)
+        .map((candidate) => candidate['runtime_id'] as String)
+        .toSet();
+  }
+
+  Future<void> _reviewRuntimeCandidates({String? runtimeId}) async {
     if (_reviewingRuntimeCandidates) return;
     final modelId = _runtimeHandoffModelId;
     final task = _runtimeHandoffTask;
@@ -486,7 +509,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           'Select a downloaded model with an exact source identity before reviewing installable Runtime candidates.');
       return;
     }
-    if (_runtimeCompatibility?['installable'] != true) {
+    if (!_hasInstallableRuntimeCandidate(runtimeId: runtimeId)) {
       await _checkRuntimeCompatibility();
       if (!mounted ||
           _runtimeHandoffModelId != modelId ||
@@ -495,7 +518,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffSourceKind != sourceKind ||
           _runtimeHandoffRevision != revision ||
           _runtimeHandoffArtifactId != artifactId ||
-          _runtimeCompatibility?['installable'] != true) {
+          !_hasInstallableRuntimeCandidate(runtimeId: runtimeId)) {
+        if (mounted) {
+          setState(() => _runtimeConsentError =
+              'No compatible, installable and adapter-backed signed candidate is available for this engine and model.');
+        }
         return;
       }
     }
@@ -512,16 +539,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeConsentMessage = null;
       _runtimeConsentReviewModelId = null;
       _runtimeConsentReviewTask = null;
+      _runtimeConsentRuntimeFilter = runtimeId;
       _runtimeConsentCandidates = const [];
     });
     try {
-      final candidates = await NativeInferenceService.reviewRuntimeCandidates(
+      final reviewedCandidates = await NativeInferenceService.reviewRuntimeCandidates(
         modelId: reviewModelId,
         task: task,
         sourceKind: sourceKind,
         revision: revision,
         artifactId: artifactId,
       );
+      final candidates = reviewedCandidates
+          .where((candidate) =>
+              (runtimeId == null || candidate['runtime_id'] == runtimeId) &&
+              candidate['installable'] == true)
+          .toList(growable: false);
       if (!mounted ||
           _runtimeHandoffModelId != modelId ||
           _runtimeHandoffTask != task ||
@@ -529,7 +562,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffSourceKind != sourceKind ||
           _runtimeHandoffRevision != revision ||
           _runtimeHandoffArtifactId != artifactId ||
-          _runtimeCompatibility?['installable'] != true) {
+          !_hasInstallableRuntimeCandidate(runtimeId: runtimeId)) {
         return;
       }
       setState(() {
@@ -567,7 +600,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         (candidate['installable'] != true ||
             _runtimeConsentReviewModelId != currentReviewScope ||
             _runtimeConsentReviewTask != _runtimeHandoffTask ||
-            _runtimeCompatibility?['installable'] != true)) {
+            !_hasInstallableRuntimeCandidate(
+              runtimeId: _runtimeConsentRuntimeFilter,
+            ) ||
+            (_runtimeConsentRuntimeFilter != null &&
+                candidate['runtime_id'] != _runtimeConsentRuntimeFilter))) {
       return;
     }
     final isUpdate = candidate['is_update'] == true;
@@ -3774,6 +3811,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 _runtimeActivationStatus!['active_runtime'] as Map,
               )
             : null,
+        installableRuntimeIds: _installableRuntimeIds(),
+        onInstallRuntime: (runtimeId) =>
+            _reviewRuntimeCandidates(runtimeId: runtimeId),
       ),
     ], showTitle: false);
   }
