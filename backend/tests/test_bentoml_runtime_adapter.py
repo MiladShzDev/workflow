@@ -52,11 +52,26 @@ class BentoMLManagedInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
     def test_model_preflight_rejects_symlinked_parent(self):
         with tempfile.TemporaryDirectory() as temporary:
             target = Path(temporary) / "target"
-            target.mkdir()
+            (target / "model").mkdir(parents=True)
             alias = Path(temporary) / "alias"
             alias.symlink_to(target, target_is_directory=True)
             with self.assertRaises(BentoMLRuntimeError):
-                BentoMLManagedInferenceAdapter._model_artifacts(alias)
+                BentoMLManagedInferenceAdapter._model_artifacts(alias / "model")
+
+    def test_model_preflight_rejects_non_object_json_metadata(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "model"
+            root.mkdir()
+            with zipfile.ZipFile(root / "model.pt", "w") as archive:
+                archive.writestr("model/data.pkl", b"p" * 64)
+                archive.writestr("model/constants.pkl", b"c" * 16)
+                archive.writestr("model/code/__torch__.py", b"class Model: pass")
+            (root / "config.json").write_text("[]", encoding="utf-8")
+            (root / "tokenizer.json").write_text("{}", encoding="utf-8")
+            with self.assertRaisesRegex(
+                BentoMLRuntimeError, "bentoml_model_artifacts_invalid"
+            ):
+                BentoMLManagedInferenceAdapter._model_artifacts(root)
 
     def test_model_preflight_rejects_symlink_artifacts(self):
         with tempfile.TemporaryDirectory() as temporary:
