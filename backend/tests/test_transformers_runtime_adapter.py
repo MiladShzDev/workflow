@@ -200,6 +200,7 @@ class TransformersManagedRuntimeInferenceAdapterTests(
                 "machine": "x86_64",
                 "transformers": "test",
                 "torch": "test",
+                "accelerate": "test",
                 "cpu": True,
             }
         ).encode()
