@@ -217,9 +217,10 @@ class VllmManagedRuntimeInferenceAdapter:
             "LD_LIBRARY_PATH",
             "NVIDIA_VISIBLE_DEVICES",
         ):
-            value = os.environ.get(key)
-            if value:
-                env[key] = value
+            if key in os.environ:
+                value = os.environ[key]
+                if value or key == "CUDA_VISIBLE_DEVICES":
+                    env[key] = value
         return env
 
     @staticmethod
