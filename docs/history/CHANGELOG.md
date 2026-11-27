@@ -1,3 +1,11 @@
+## 2026-11-27 — Piper Phase-I TTS adapter
+
+- Added a source-specific Piper adapter for local ONNX voices on Linux x86_64 CPU, using the documented Piper CLI stdin and WAV output contract.
+- Added strict local model/config and executable validation, bounded text/speaker/deadline handling, serialized synthesis, WAV response validation and process cleanup on timeout/cancellation.
+- Registered Piper in the shared 30-engine registry; implemented driver count is now eight and deferred declarations are 22.
+- Added adapter and registry regression tests. Developer-local unittest, Ruff and compileall are pending; see `docs/history/VALIDATION_LOG.md`. No Runtime, package or voice was downloaded or installed.
+
+---
 ## 2026-11-27 — Faster-Whisper focused Backend validation confirmed
 
 - Developer-local macOS focused unittest suite passed: 20 tests run, 19 passed, and the opt-in pre-provisioned real-model transcription smoke was skipped because its interpreter/model/audio environment variables were not set.
