@@ -166,5 +166,6 @@ def build_bundled_runtime_inference_adapters() -> tuple[object, ...]:
         SglangManagedRuntimeInferenceAdapter(),
         TensorRtLlmManagedRuntimeInferenceAdapter(),
         DeepSpeedManagedRuntimeInferenceAdapter(),
+        ExecuTorchManagedRuntimeInferenceAdapter(),
         *remaining,
     )
