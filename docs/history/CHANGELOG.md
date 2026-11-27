@@ -2656,3 +2656,7 @@ Developer-local macOS focused validation passed: 35/35 MediaPipe adapter and bun
 ## 2026-11-27 — TensorFlow Lite BERT-style embeddings adapter
 
 Added a narrow macOS arm64 CPU TensorFlow Lite adapter for local BERT-style text embeddings. It requires a local TFLite FlatBuffer, model configuration and tokenizer JSON; validates static token-input and float embedding-output contracts; executes offline through the CPU Interpreter with bounded threads, output, deadline and serialized process ownership. The Backend and Desktop catalogs now declare the TensorFlow `embeddings` task. Focused local validation is pending; model-backed embedding and operational acceptance are not claimed.
+## 2026-11-27 — PyTorch TorchScript embeddings adapter
+
+Added a source-specific PyTorch adapter for offline BERT-style embeddings from a local TorchScript bundle on macOS arm64 CPU. Backend and Desktop catalogs now declare the embeddings task; registry inventory is 19 implemented drivers and 11 deferred declarations. Local validation and real model-backed smoke remain pending.
+
