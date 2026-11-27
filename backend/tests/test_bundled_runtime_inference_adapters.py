@@ -93,6 +93,18 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         descriptors = registry.descriptors
         self.assertEqual(len(descriptors), 30)
         by_id = {descriptor.runtime_id: descriptor for descriptor in descriptors}
+        self.assertEqual(by_id["comfyui"].adapter_state, "implemented")
+        self.assertEqual(by_id["comfyui"].supported_formats, ("safetensors",))
+        self.assertEqual(by_id["comfyui"].supported_tasks, ("text_to_image",))
+        self.assertEqual(
+            (
+                by_id["comfyui"].supported_host_targets[0].os_name,
+                by_id["comfyui"].supported_host_targets[0].architecture,
+                by_id["comfyui"].supported_host_targets[0].abi,
+                by_id["comfyui"].supported_host_targets[0].backend,
+            ),
+            ("linux", "x86_64", "generic", "cuda"),
+        )
         self.assertEqual(
             sum(item.adapter_state == "implemented" for item in descriptors), 25
         )
