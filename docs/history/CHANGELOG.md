@@ -1,6 +1,6 @@
 ## 2026-11-28 — MLX-LM wheelhouse timeout diagnostics (LOCAL VALIDATION INCOMPLETE)
 
-The first developer-local rerun passed the 9 tests that unittest discovered, but Ruff reported import-order findings and SIM117. Review also found the acquisition timeout/staging-cleanup regression had been appended outside the test class and therefore was not collected. The test placement, import ordering and context-manager style have been corrected on `main`; fresh local unittest/Ruff/compileall validation is required. No validation PASS or live PyPI success is claimed.
+The developer's next local rerun discovered and passed all 10 acquisition/API tests, including the timeout/staging-cleanup regression. Ruff then identified a duplicate definition of that regression test (`F811`); compileall and `git diff --check` completed without diagnostics. The duplicate definition was removed on `main` in commit `cbc2531ee37916365cf983016e19071da5b27f83`. Fresh local unittest/Ruff/compileall/diff validation is pending. No focused validation PASS or live PyPI success is claimed.
 
 ---
 ## 2026-11-28 — MLX-LM PEP 691 Simple Index response bound correction (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
