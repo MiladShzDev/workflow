@@ -3,7 +3,10 @@ import unittest
 
 import httpx
 
-from agent.inference.mlx_lm_pypi_acquisition import MlxLmPyPiReleaseResolver
+from agent.inference.mlx_lm_pypi_acquisition import (
+    MlxLmPyPiReleaseResolver,
+    MlxLmPyPiResolutionError,
+)
 from agent.inference.mlx_lm_wheelhouse_contract import (
     MlxLmWheelhouseContract,
     MlxLmWheelhouseContractError,
@@ -135,6 +138,97 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
         )
         self.assertEqual(release_set.python_version, "3.14")
         self.assertEqual(len(release_set.wheelhouse_fingerprint), 64)
+
+    def test_reports_root_release_metadata_size_limit(self):
+        async def resolve():
+            def handler(request):
+                return httpx.Response(200, content=b"x" * 256, request=request)
+
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler),
+                follow_redirects=False,
+                trust_env=False,
+            ) as client:
+                resolver = MlxLmPyPiReleaseResolver(
+                    client=client, max_metadata_bytes=128
+                )
+                await resolver._resolve_wheel(
+                    client,
+                    project="mlx-lm",
+                    version="0.32.2",
+                    python_version="3.14",
+                )
+
+        with self.assertRaisesRegex(
+            MlxLmPyPiResolutionError,
+            "mlx_lm_pypi_root_release_metadata_size_limit",
+        ):
+            asyncio.run(resolve())
+
+    def test_reports_dependency_simple_index_metadata_size_limit(self):
+        async def resolve():
+            def handler(request):
+                return httpx.Response(200, content=b"x" * 256, request=request)
+
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler),
+                follow_redirects=False,
+                trust_env=False,
+            ) as client:
+                resolver = MlxLmPyPiReleaseResolver(
+                    client=client, max_metadata_bytes=128
+                )
+                await resolver._resolve_dependency(
+                    client,
+                    project="mlx",
+                    constraints=(),
+                    python_version="3.14",
+                    request_count=[0],
+                )
+
+        with self.assertRaisesRegex(
+            MlxLmPyPiResolutionError,
+            "mlx_lm_pypi_simple_index_metadata_size_limit",
+        ):
+            asyncio.run(resolve())
+
+    def test_reports_dependency_release_metadata_size_limit(self):
+        index_payload = {
+            "name": "sample",
+            "files": [
+                {"filename": "sample-1.0-py3-none-any.whl", "yanked": False},
+            ],
+        }
+
+        async def resolve():
+            def handler(request):
+                if request.url.path == "/simple/sample/":
+                    return httpx.Response(200, json=index_payload, request=request)
+                if request.url.path == "/pypi/sample/1.0/json":
+                    return httpx.Response(200, content=b"x" * 256, request=request)
+                return httpx.Response(404, request=request)
+
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler),
+                follow_redirects=False,
+                trust_env=False,
+            ) as client:
+                resolver = MlxLmPyPiReleaseResolver(
+                    client=client, max_metadata_bytes=128
+                )
+                await resolver._resolve_dependency(
+                    client,
+                    project="sample",
+                    constraints=(),
+                    python_version="3.14",
+                    request_count=[0],
+                )
+
+        with self.assertRaisesRegex(
+            MlxLmPyPiResolutionError,
+            "mlx_lm_pypi_dependency_release_metadata_size_limit",
+        ):
+            asyncio.run(resolve())
 
     def test_rejects_missing_active_dependency(self):
         packages = (
