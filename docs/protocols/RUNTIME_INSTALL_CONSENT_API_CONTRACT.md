@@ -1,3 +1,17 @@
+## 2026-11-28 — Direct Upstream PyPI OpenVINO consent and install contract (FOCUSED SOURCE VALIDATION PASS)
+
+The consent API supports two distinct candidate identities:
+- `signed_manifest_v2`: the existing signed Manifest v2 identity and trust/replay checks remain unchanged.
+- `direct_upstream_pypi`: OpenVINO-only identity bound to `https://pypi.org`, exact macOS arm64 CPU target, CPython version, candidate fingerprint and wheelhouse fingerprint. Manifest sequence/digest are null; no synthetic signed-manifest fields are accepted.
+
+For Direct Upstream review, Backend freshly resolves the three OpenVINO root distributions and their bounded dependency closure from PyPI, revalidates the already-acquired wheelhouse and returns exact per-wheel project/version/filename/URL/size/SHA-256 metadata. These digests retain their source meaning: they are PyPI release metadata values, not a MYAGENT signature or publisher-identity proof. The user-facing Install/Update action is the explicit consent; Backend binds it to the short-lived review and exact installed-version baseline, re-resolves PyPI and the wheelhouse before consuming the one-time approval, and starts the existing durable install operation. No second confirmation step is introduced.
+
+The existing installer creates a managed CPython venv and installs the exact wheel paths offline with `--no-index --no-deps`, then runs `pip check` and an import/version probe. It publishes one inactive Registry record with the three root distribution versions and Direct Upstream provenance. Failure after approval consumption requires a fresh review/approval. Decline/defer never install. The client supplies no wheel URLs, hashes, sizes, paths or commands.
+
+The installed record is not active or ready. This path does not run the Adapter health/readiness probe, activate the Runtime, or perform inference. Signed-manifest trust/replay behavior and the static discovery catalog are unchanged. Focused source validation passed on `4ae295713ed7db2616f207d05777fa68a8cf7ece`; see `docs/history/VALIDATION_LOG.md`. A real package installation smoke remains pending.
+
+---
+
 ## 2026-11-24 — T5 source-aware exact candidate review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing authenticated `POST /api/v1/native-inference/runtime-consent/review` endpoint now supports the canonical source selector (`model_id`, `source_kind`, optional `revision`, optional `artifact_id`, optional `task`) in addition to the backward-compatible legacy managed-model selector. Source-aware review delegates to the existing T3 compatibility API implementation, then intersects only installable + adapter-backed candidate identities with current trust-verified signed-catalog review records. The exact source identity is echoed to Desktop and checked before a review is presented.
@@ -33,7 +47,7 @@ The Flutter Native Inference service and screen now consume the operation API: s
 
 # Runtime install consent API contract
 
-**Status: PARTIALLY IMPLEMENTED — operation lifecycle endpoints exist; acquisition remains gated**
+**Status: PARTIALLY IMPLEMENTED — signed Manifest v2 flow remains trust/replay-gated; OpenVINO Direct Upstream install strategy is source-implemented and focused-local validated, with activation/readiness still separate**
 
 This contract defines the next safe integration boundary between the verified runtime catalog, an explicit user decision, and the runtime updater. It does not authorize runtime acquisition and does not provision release trust material.
 
