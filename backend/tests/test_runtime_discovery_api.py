@@ -229,6 +229,10 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             "/api/v1/native-inference/runtime-discovery/openvino/pypi/review",
             app.openapi()["paths"],
         )
+        self.assertIn(
+            "/api/v1/native-inference/runtime-discovery/openvino/pypi/acquire",
+            app.openapi()["paths"],
+        )
 
     def test_query_length_is_bounded_by_api_contract(self):
         response = self.client.get(
@@ -465,6 +469,18 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         self.assertFalse(response.json()["release_set"]["installable"])
         self.assertTrue(response.json()["release_set"]["dependency_closure_complete"])
         self.assertEqual(len(response.json()["release_set"]["wheelhouse_fingerprint"]), 64)
+        self.assertTrue(
+            response.json()["acquisition_policy"]["download_requires_explicit_consent"]
+        )
+        self.assertTrue(
+            response.json()["acquisition_policy"]["download_requires_exact_review_fingerprint"]
+        )
+        self.assertTrue(
+            response.json()["acquisition_policy"]["download_verifies_actual_wheel_bytes"]
+        )
+        self.assertTrue(
+            response.json()["acquisition_policy"]["download_does_not_install_or_activate_runtime"]
+        )
         resolve.assert_awaited_once_with(
             os_name="darwin", architecture="arm64", python_version="3.11",
             python_implementation="cpython",
