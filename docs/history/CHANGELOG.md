@@ -1,3 +1,14 @@
+## 2026-11-27 — ADR-123 Phase II Batch 4B1: OpenVINO wheelhouse byte acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added `OpenVinoWheelhouseAcquirer` to download the exact recursively resolved OpenVINO wheel set after explicit consent and fresh wheelhouse-fingerprint comparison.
+- Restricted downloads to direct HTTPS `files.pythonhosted.org` responses; redirects and non-identity content encoding are rejected. Exact size and streamed SHA-256 of actual bytes are checked against PyPI release metadata.
+- Added private staging, all-or-nothing directory publication, failure cleanup, per-wheel/aggregate/time bounds and an authenticated acquisition API.
+- Added focused acquisition and API regression tests for success, digest mismatch, truncated bytes, redirects, consent and stale review fingerprints.
+- This is byte-integrity verification against PyPI metadata only—not publisher authentication or a MYAGENT signed candidate. The persisted record and API retain `installable=false` and `not_installed`. No virtual environment, pip install, Runtime registration or activation is performed.
+- Source commits: `bf064c9ac6b5313d437ac27f3c7a05b0a495a9da`, `47da5dea74145d46cd7c1114c29be5d8c8a5e2ed`, `58d3eea39594e006d7a2e90dec0a80ac9c944852`, `129166320072c3be69612c83d663eb97bd4229bf`, `b6b39089f0c62517ba508e324055a6e93732dccc`, `4d801e5a18ac2da43adc23bf73c7e88147f195bd`, `d19fde69b7ef71f6e00a62a6513f0dbe63575c66` and `e73c87bf540dd5479fb9acd71488346e4b357a52`. Local validation is pending; no Validation Log PASS is recorded. Batch 4B remains open pending trust/candidate binding, managed venv and offline installation.
+
+---
+
 ## 2026-11-27 — ADR-123 Phase II Batch 4A: bounded recursive OpenVINO dependency resolver (FOCUSED LOCAL VALIDATION PASS; BATCH 4A CLOSED)
 
 - Extended the pinned PyPI resolver from three root-wheel metadata records to the active transitive PEP 508 dependency closure for CPython 3.11–3.14 on macOS arm64.
