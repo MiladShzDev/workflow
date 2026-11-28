@@ -302,6 +302,13 @@ async def review_openvino_pypi_release_set():
         return {
             "status": "review_required",
             "release_set": release_set.to_dict(),
+            "acquisition_policy": {
+                "download_available": True,
+                "download_requires_explicit_consent": True,
+                "download_requires_exact_review_fingerprint": True,
+                "download_verifies_actual_wheel_bytes": True,
+                "download_does_not_install_or_activate_runtime": True,
+            },
         }
     except OpenVinoPyPiResolutionError as exc:
         code = str(exc)
