@@ -204,6 +204,7 @@ async def review_runtime_candidates(
     source_kind: str | None = Query(default=None, min_length=1, max_length=32),
     revision: str | None = Query(default=None, min_length=1, max_length=71),
     artifact_id: str | None = Query(default=None, min_length=1, max_length=512),
+    runtime_id: str | None = Query(default=None, min_length=1, max_length=128),
 ):
     """Return exact trusted candidates for a canonical model source selector."""
     provider = _candidate_provider(request)
@@ -217,6 +218,8 @@ async def review_runtime_candidates(
         raise HTTPException(status_code=422, detail={"code": "MODEL_ID_AND_TASK_REQUIRED_TOGETHER"})
     if task is not None and not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", task):
         raise HTTPException(status_code=422, detail={"code": "MODEL_TASK_INVALID"})
+    if runtime_id is not None and not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,127}", runtime_id):
+        raise HTTPException(status_code=422, detail={"code": "RUNTIME_ID_INVALID"})
     compatibility = None
     source_identity = None
     try:
@@ -361,6 +364,11 @@ async def review_runtime_candidates(
                     review.identity.target,
                     review.identity.candidate_fingerprint,
                 ) in compatible_identities
+            )
+        if runtime_id is not None:
+            reviews = tuple(
+                review for review in reviews
+                if review.identity.runtime_id == runtime_id
             )
         candidates = _session_manager(request).create(
             reviews,
