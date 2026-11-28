@@ -1,7 +1,7 @@
 import asyncio
 import unittest
-from unittest.mock import AsyncMock, patch
 from datetime import UTC, datetime
+from unittest.mock import AsyncMock, patch
 
 from agent.inference.mlx_lm_pypi_acquisition import (
     MlxLmPyPiReleaseSet,
@@ -62,8 +62,10 @@ class MlxLmDirectUpstreamConsentTests(unittest.TestCase):
         )
         self.assertIsNone(review.identity.manifest_sequence)
         self.assertIsNone(review.identity.manifest_sha256)
-        self.assertEqual(review.package_artifacts[0].digest_source,
-                         "pypi_release_metadata_unverified")
+        self.assertEqual(
+            review.package_artifacts[0].digest_source,
+            "pypi_release_metadata_unverified",
+        )
 
     def test_provider_includes_mlx_lm_direct_review_without_signed_manifest(self):
         review = RuntimeConsentReview.from_mlx_lm_direct_candidate(
