@@ -20,8 +20,8 @@ import httpx
 
 from agent.inference.openvino_pypi_acquisition import OpenVinoPyPiReleaseSet
 from agent.inference.openvino_wheelhouse_contract import (
-    MAX_WHEELHOUSE_BYTES,
     MAX_WHEEL_BYTES,
+    MAX_WHEELHOUSE_BYTES,
     OpenVinoWheelhouseContract,
     OpenVinoWheelhouseContractError,
     OpenVinoWheelhousePackage,
