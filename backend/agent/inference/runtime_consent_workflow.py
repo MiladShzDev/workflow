@@ -262,9 +262,13 @@ class RuntimeConsentReview:
             project: (version, size, digest)
             for project, version, size, digest in candidate.packages
         }
-        if len(candidate_packages) != len(candidate.packages) or set(candidate_packages) != {
-            wheel.project for wheel in release_set.wheels
-        }:
+        release_projects = [wheel.project for wheel in release_set.wheels]
+        if (
+            len(candidate_packages) != len(candidate.packages)
+            or len(release_projects) != len(candidate_packages)
+            or len(set(release_projects)) != len(release_projects)
+            or set(candidate_packages) != set(release_projects)
+        ):
             raise RuntimeConsentWorkflowError("openvino_direct_upstream_review_invalid")
 
         artifacts = []
