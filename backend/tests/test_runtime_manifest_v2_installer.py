@@ -29,6 +29,11 @@ from agent.inference.runtime_manifest_v2_installer import (
     RuntimeManifestV2Installer,
     RuntimeV2InstallError,
 )
+from agent.inference.openvino_pypi_acquisition import (
+    OpenVinoPyPiReleaseSet,
+    OpenVinoPyPiWheel,
+)
+from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
 from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2
 from agent.inference.runtime_manifest_v2_update import (
     RuntimeManifestV2UpdateCoordinator,
@@ -777,6 +782,99 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
                 downloader=_Downloader(self.payload),
             )
         self.assertFalse(self.runtime_root.exists())
+
+
+    @unittest.skipUnless(
+        os.sys.platform == "darwin" and os.uname().machine.lower() in {"arm64", "aarch64"},
+        "OpenVINO managed wheel installation is macOS arm64 only",
+    )
+    def test_openvino_wheelhouse_installs_offline_and_publishes_one_provenance_record(self):
+        root = Path(self.temp.name)
+        wheelhouse_root = root / "wheelhouses"
+        wheelhouse_root.mkdir(mode=0o700)
+        fingerprint = "c" * 64
+        wheelhouse = wheelhouse_root / fingerprint
+        wheelhouse.mkdir(mode=0o700)
+        versions = {
+            "openvino": "2026.4.1",
+            "openvino-genai": "2026.4.1.0",
+            "openvino-tokenizers": "2026.4.1.0",
+        }
+        wheels = []
+        package_identity = []
+        for project, version in sorted(versions.items()):
+            filename = f"{project.replace('-', '_')}-{version}-py3-none-any.whl"
+            payload = f"wheel:{project}:{version}".encode()
+            (wheelhouse / filename).write_bytes(payload)
+            digest = hashlib.sha256(payload).hexdigest()
+            wheels.append(OpenVinoPyPiWheel(
+                project=project,
+                version=version,
+                filename=filename,
+                url=f"https://files.pythonhosted.org/packages/test/{filename}",
+                size_bytes=len(payload),
+                sha256=digest,
+                requires_python=">=3.11",
+                requires_dist=(),
+            ))
+            package_identity.append((project, version, len(payload), digest))
+        release_set = OpenVinoPyPiReleaseSet(
+            python_version=f"{os.sys.version_info.major}.{os.sys.version_info.minor}",
+            wheels=tuple(wheels),
+            wheelhouse_fingerprint=fingerprint,
+        )
+        candidate = OpenVinoDirectUpstreamCandidate(
+            python_version=release_set.python_version,
+            wheelhouse_id=fingerprint,
+            packages=tuple(package_identity),
+            candidate_fingerprint="b" * 64,
+        )
+        commands = []
+
+        def fake_command(command, **kwargs):
+            commands.append(command)
+            if "-m" in command and "venv" in command:
+                venv_root = Path(command[-1])
+                binary_dir = venv_root / "bin"
+                binary_dir.mkdir(parents=True)
+                python = binary_dir / "python"
+                python.write_bytes(b"managed-python-test-double")
+                python.chmod(0o700)
+
+        with (
+            patch.object(
+                OpenVinoDirectUpstreamCandidate,
+                "from_acquired_wheelhouse",
+                return_value=candidate,
+            ),
+            patch.object(
+                RuntimeManifestV2Installer,
+                "_run_openvino_command",
+                side_effect=fake_command,
+            ),
+        ):
+            records = self.installer.install_openvino_wheelhouse(
+                candidate=candidate,
+                release_set=release_set,
+                wheelhouse_root=wheelhouse_root,
+            )
+
+        self.assertEqual(len(records), 1)
+        record = records[0]
+        self.assertEqual(record.runtime_id, "openvino")
+        self.assertEqual(record.source_kind, "direct_upstream_pypi")
+        self.assertEqual(record.wheelhouse_fingerprint, fingerprint)
+        self.assertEqual(dict(record.installed_packages), versions)
+        self.assertEqual(record.entrypoint, "venv/bin/python")
+        self.assertFalse(record.active)
+        self.assertEqual(len(commands), 3)
+        pip_command = next(command for command in commands if "pip" in command)
+        self.assertIn("--no-index", pip_command)
+        self.assertIn("--no-deps", pip_command)
+        self.assertEqual(
+            len(ManagedRuntimeRegistry(self.state_root).list()),
+            1,
+        )
 
 
 if __name__ == "__main__":
