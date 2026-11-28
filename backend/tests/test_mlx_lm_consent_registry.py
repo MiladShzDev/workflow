@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from agent.inference.mlx_lm_pypi_acquisition import (
@@ -100,6 +101,117 @@ class MlxLmDirectUpstreamConsentTests(unittest.TestCase):
                 return await provider.list_reviews()
 
         self.assertEqual(asyncio.run(exercise()), (review,))
+
+    def test_direct_review_re_resolves_pyPI_and_requires_metal_wheelhouse(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            app_state_root = Path(temporary)
+            wheelhouse_root = app_state_root / "mlx-lm-wheelhouses"
+            wheelhouse_root.mkdir(mode=0o700)
+            (wheelhouse_root / self.release_set.wheelhouse_fingerprint).mkdir(
+                mode=0o700
+            )
+            provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
+            with (
+                patch(
+                    "agent.inference.runtime_consent_provider.sys.version_info",
+                    SimpleNamespace(major=3, minor=14),
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.ManagedInferenceStorage.from_environment",
+                    return_value=SimpleNamespace(app_state_root=app_state_root),
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.SystemProfiler.profile_system",
+                    return_value=SimpleNamespace(os_name="macos", architecture="arm64"),
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.SystemProfiler._metal_support",
+                    return_value=True,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.PlatformCapabilityDetector.detect_profile",
+                    return_value=PlatformTarget(
+                        "darwin", "arm64", "metal", "macos-arm64"
+                    ),
+                ),
+                patch(
+                    "agent.inference.mlx_lm_pypi_acquisition.MlxLmPyPiReleaseResolver.resolve",
+                    new=AsyncMock(return_value=self.release_set),
+                ) as resolve,
+                patch(
+                    "agent.inference.mlx_lm_runtime_candidate.MlxLmDirectUpstreamCandidate.from_acquired_wheelhouse",
+                    return_value=self.candidate,
+                ) as verify,
+                patch(
+                    "agent.inference.runtime_consent_provider.ManagedRuntimeRegistry.list",
+                    return_value=[],
+                ),
+            ):
+                result = asyncio.run(provider._resolve_mlx_lm_direct_review())
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result.identity.runtime_id, "mlx-lm")
+        self.assertEqual(result.identity.target[2], "metal")
+        resolve.assert_awaited_once_with(
+            os_name="darwin",
+            architecture="arm64",
+            python_version="3.14",
+            python_implementation="cpython",
+        )
+        verify.assert_called_once()
+        self.assertEqual(
+            verify.call_args.kwargs["wheelhouse_root"],
+            wheelhouse_root,
+        )
+
+    def test_direct_upstream_approval_dispatches_to_mlx_lm_installer(self):
+        reviewed = RuntimeConsentReview.from_mlx_lm_direct_candidate(
+            self.candidate,
+            self.release_set,
+        )
+        decision = SimpleNamespace(
+            action="approve",
+            identity=reviewed.identity,
+            consumed=False,
+            usable_approval=True,
+            installed_version=None,
+        )
+        decision_store = SimpleNamespace(get=lambda _decision_id: decision)
+        with tempfile.TemporaryDirectory() as temporary:
+            storage = SimpleNamespace(
+                app_state_root=Path(temporary),
+                runtime_root=Path(temporary) / "runtimes",
+            )
+            provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
+            installed = (SimpleNamespace(runtime_id="mlx-lm", version="0.32.2"),)
+            with (
+                patch(
+                    "agent.inference.runtime_consent_provider.ManagedInferenceStorage.from_environment",
+                    return_value=storage,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_workflow.RuntimeConsentDecisionStore",
+                    return_value=decision_store,
+                ),
+                patch.object(
+                    provider,
+                    "_install_mlx_lm_approved",
+                    return_value=installed,
+                ) as install,
+                patch.object(provider, "_ensure_acquisition_context") as signed_context,
+            ):
+                result = asyncio.run(provider.install_approved("d" * 32))
+
+        self.assertEqual(result, installed)
+        install.assert_called_once_with(
+            "d" * 32,
+            decision_store=decision_store,
+            decision=decision,
+            storage=storage,
+            checkpoint=None,
+            cancelled=None,
+        )
+        signed_context.assert_not_called()
 
     def test_mlx_lm_metal_identity_survives_durable_consent_round_trip(self):
         review = RuntimeConsentReview.from_mlx_lm_direct_candidate(
