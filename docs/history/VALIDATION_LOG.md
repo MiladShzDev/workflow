@@ -1,3 +1,19 @@
+## 2026-11-28 — MLX-LM Simple Index 16 MiB response bound (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
+
+**Validated source HEAD:** `064bad418` on synchronized `main`. Evidence was supplied by the developer from the local macOS checkout after `git pull --ff-only origin main`; commands were run locally by the developer, not by the assistant.
+
+**Commands and results:**
+- From `backend/`, `python -m unittest tests.test_mlx_lm_wheelhouse_contract tests.test_runtime_discovery_api -v` — **PASS: 30 tests, 0 failures, 0 errors** (`Ran 30 tests in 0.472s`, `OK`).
+- From `backend/`, `ruff check agent/inference/mlx_lm_pypi_acquisition.py tests/test_mlx_lm_wheelhouse_contract.py` — **PASS: All checks passed!**
+- From `backend/`, `python -m compileall -q agent/inference/mlx_lm_pypi_acquisition.py tests/test_mlx_lm_wheelhouse_contract.py` — completed without diagnostics.
+- From repository root, `git diff --check` and `git show --check --oneline HEAD` — completed without diagnostics; HEAD reported as `064bad418`.
+
+**Result:** focused local Backend resolver/API source validation **PASS**. The regression suite covers accepting the reported 8,447,184-byte Simple Index response under the dedicated 16 MiB cap and rejecting a response above that cap. Root-release and dependency version-release metadata retain the 8 MiB limit.
+
+**Status:** the focused source-validation gate for this resolver correction is closed. A live PyPI release review is still required. This evidence does not establish successful live PyPI resolution/acquisition, wheelhouse creation, managed installation, Runtime activation/readiness or model-backed inference.
+
+---
+
 ## 2026-11-28 — MLX-LM Simple Index oversize diagnostic context (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
 
 **Trigger:** Desktop release review surfaced `MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT`. The specific dependency was not present in the original error, so bounded diagnostic context was added through Resolver, API and Desktop.
