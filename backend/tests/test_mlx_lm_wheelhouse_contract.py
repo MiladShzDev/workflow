@@ -186,11 +186,16 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
                     request_count=[0],
                 )
 
-        with self.assertRaisesRegex(
-            MlxLmPyPiResolutionError,
-            "mlx_lm_pypi_simple_index_metadata_size_limit",
-        ):
+        with self.assertRaises(MlxLmPyPiResolutionError) as raised:
             asyncio.run(resolve())
+
+        self.assertEqual(
+            str(raised.exception),
+            "mlx_lm_pypi_simple_index_metadata_size_limit",
+        )
+        self.assertEqual(raised.exception.project, "mlx")
+        self.assertEqual(raised.exception.observed_bytes, 256)
+        self.assertEqual(raised.exception.limit_bytes, 128)
 
     def test_reports_dependency_release_metadata_size_limit(self):
         index_payload = {
