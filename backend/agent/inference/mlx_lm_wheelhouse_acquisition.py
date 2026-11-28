@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import tempfile
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -33,7 +34,11 @@ _MAX_ACQUISITION_SECONDS = 300
 
 
 class MlxLmWheelhouseAcquisitionError(RuntimeError):
-    """Wheel download or byte verification failed closed."""
+    """Wheel download or byte verification failed closed with safe diagnostics."""
+
+    def __init__(self, code: str, *, diagnostics: dict[str, object] | None = None) -> None:
+        super().__init__(code)
+        self.diagnostics = diagnostics
 
 
 class MlxLmWheelhouseAcquirer:
@@ -230,12 +235,31 @@ class MlxLmWheelhouseAcquirer:
             },
         )
         verified: list[dict[str, object]] = []
+        started_at = time.monotonic()
+        progress: dict[str, object] = {
+            "current_project": None,
+            "current_expected_bytes": 0,
+            "current_received_bytes": 0,
+            "completed_packages": 0,
+            "downloaded_bytes": 0,
+        }
         try:
             async with asyncio.timeout(_MAX_ACQUISITION_SECONDS):
                 for wheel in release_set.wheels:
-                    verified.append(await self._download_one(
-                        client, wheel=wheel, staging=staging
-                    ))
+                    progress.update({
+                        "current_project": wheel.project,
+                        "current_expected_bytes": wheel.size_bytes,
+                        "current_received_bytes": 0,
+                    })
+                    item = await self._download_one(
+                        client, wheel=wheel, staging=staging, progress=progress
+                    )
+                    verified.append(item)
+                    progress["completed_packages"] = len(verified)
+                    progress["downloaded_bytes"] = int(progress["downloaded_bytes"]) + int(item["size_bytes"])
+                    progress["current_project"] = None
+                    progress["current_expected_bytes"] = 0
+                    progress["current_received_bytes"] = 0
             verification = {
                 "schema": "myagent.mlx-lm-wheelhouse-byte-verification.v1",
                 "wheelhouse_fingerprint": release_set.wheelhouse_fingerprint,
@@ -258,8 +282,16 @@ class MlxLmWheelhouseAcquirer:
                 os.fsync(stream.fileno())
             os.rename(staging, destination)
         except TimeoutError as exc:
+            diagnostics: dict[str, object] = {
+                **progress,
+                "package_count": len(release_set.wheels),
+                "total_expected_bytes": total_expected,
+                "elapsed_seconds": round(time.monotonic() - started_at, 3),
+                "deadline_seconds": _MAX_ACQUISITION_SECONDS,
+            }
             raise MlxLmWheelhouseAcquisitionError(
-                "mlx_lm_wheelhouse_acquisition_timeout"
+                "mlx_lm_wheelhouse_acquisition_timeout",
+                diagnostics=diagnostics,
             ) from exc
         except MlxLmWheelhouseAcquisitionError:
             raise
@@ -297,6 +329,7 @@ class MlxLmWheelhouseAcquirer:
         *,
         wheel,
         staging: Path,
+        progress: dict[str, object] | None = None,
     ) -> dict[str, object]:
         destination = staging / wheel.filename
         digest = hashlib.sha256()
@@ -330,6 +363,8 @@ class MlxLmWheelhouseAcquirer:
                 with os.fdopen(descriptor, "wb") as stream:
                     async for chunk in response.aiter_raw(1024 * 1024):
                         received += len(chunk)
+                        if progress is not None:
+                            progress["current_received_bytes"] = received
                         if received > wheel.size_bytes or received > self._max_wheel_bytes:
                             raise MlxLmWheelhouseAcquisitionError(
                                 "mlx_lm_wheelhouse_download_size_limit"
