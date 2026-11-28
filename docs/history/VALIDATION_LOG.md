@@ -1,30 +1,25 @@
-## 2026-11-27 — ADR-123 Phase II Batch 4B2 OpenVINO PyPI update check (VALIDATION PENDING)
+## 2026-11-27 — ADR-123 Phase II Batch 4B2 OpenVINO PyPI update check (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:**
 - `backend/agent/inference/openvino_pypi_updates.py`
-- `backend/api/runtime_discovery.py` — authenticated `GET /api/v1/native-inference/runtime-discovery/openvino/pypi/updates`
+- `backend/api/runtime_discovery.py` — authenticated read-only `GET /api/v1/native-inference/runtime-discovery/openvino/pypi/updates`
 - `backend/tests/test_openvino_pypi_updates.py`
 - `backend/tests/test_openvino_pypi_update_api.py`
 
-The new read-only checker queries the official PyPI JSON endpoint for `openvino`, `openvino-genai` and `openvino-tokenizers`. It validates project identity and stable PEP 440 versions, bounds metadata responses, rejects redirects, reports the earliest valid file upload timestamp for each current release, and compares the latest version with the installed version. The API reads installed versions only from matching managed Runtime Registry records on macOS arm64 CPU. Missing or ambiguous records are unknown; the API does not infer an installed version from the Backend's own Python interpreter or downloaded wheelhouse.
+**Developer-reported local validation:** synchronized `main` at `bac33b13676172af68aaea579adefa2e1b821f46`.
 
-The release date is informational; update ordering uses PEP 440 version comparison. The endpoint is read-only and does not download, install, activate or mutate Runtime state. No signing, manifest, publisher-authentication or replay mechanism is added.
+From `backend/`:
 
-**Developer-local validation: PENDING.** Run from `backend/`:
+- `python -m unittest tests.test_openvino_pypi_updates tests.test_openvino_pypi_update_api tests.test_openvino_pypi_acquisition tests.test_openvino_wheelhouse_api tests.test_runtime_discovery_api -v` — **PASS: 42 tests, 0 failures, 0 errors** (`Ran 42 tests in 0.514s`).
+- `ruff check agent/inference/openvino_pypi_updates.py api/runtime_discovery.py tests/test_openvino_pypi_updates.py tests/test_openvino_pypi_update_api.py tests/test_openvino_pypi_acquisition.py tests/test_openvino_wheelhouse_api.py tests/test_runtime_discovery_api.py` — **PASS: All checks passed!**
+- `python -m compileall -q agent/inference/openvino_pypi_updates.py api/runtime_discovery.py tests/test_openvino_pypi_updates.py tests/test_openvino_pypi_update_api.py` — **PASS: completed without diagnostics**.
 
-```bash
-python -m unittest tests.test_openvino_pypi_updates tests.test_openvino_pypi_update_api tests.test_openvino_pypi_acquisition tests.test_openvino_wheelhouse_api tests.test_runtime_discovery_api -v
-ruff check agent/inference/openvino_pypi_updates.py api/runtime_discovery.py tests/test_openvino_pypi_updates.py tests/test_openvino_pypi_update_api.py tests/test_openvino_pypi_acquisition.py tests/test_openvino_wheelhouse_api.py tests/test_runtime_discovery_api.py
-python -m compileall -q agent/inference/openvino_pypi_updates.py api/runtime_discovery.py tests/test_openvino_pypi_updates.py tests/test_openvino_pypi_update_api.py
-```
+From repository root:
 
-Then run from repository root:
+- `git diff --check` — **PASS: completed without diagnostics**.
+- `git show --check --oneline HEAD` — **PASS: clean commit check**, HEAD `bac33b136`.
 
-```bash
-git diff --check
-```
-
-The source is on temporary branch `batch-4b2-openvino-update-check`; it has not been merged to `main`. Do not mark Batch 4B2 validated or merge it until the developer returns successful output. A passing update-check test does not establish wheel installation or inference readiness.
+**Status: PASS — Batch 4B2 focused source validation closed.** Evidence is developer-reported terminal output. This does not establish publisher authentication, signed-candidate binding, managed virtual environment creation, package installation, Runtime registration/activation or model inference. The broader Batch 4B and production installability remain open/blocked on genuine release-owned signed-candidate and trust/replay inputs.
 
 ---
 ## 2026-11-27 — ADR-123 Phase II Batch 4B1 OpenVINO wheelhouse acquisition validation PASS
