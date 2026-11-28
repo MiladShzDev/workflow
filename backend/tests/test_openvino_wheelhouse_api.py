@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -8,9 +9,6 @@ from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from agent.inference.openvino_wheelhouse_acquisition import (
-    OpenVinoWheelhouseAcquirer,
-)
 from api.local_client_auth import require_local_desktop_client
 from api.runtime_discovery import router
 
@@ -59,17 +57,17 @@ class OpenVinoWheelhouseApiTests(unittest.TestCase):
         )
 
     def test_acquisition_rejects_stale_review_before_downloading(self):
-        with (
-            *self._host_patches(),
-            patch(
+        with ExitStack() as stack:
+            for host_patch in self._host_patches():
+                stack.enter_context(host_patch)
+            stack.enter_context(patch(
                 "api.runtime_discovery.OpenVinoPyPiReleaseResolver.resolve",
                 new=AsyncMock(return_value=self.release_set),
-            ),
-            patch(
+            ))
+            acquire = stack.enter_context(patch(
                 "api.runtime_discovery.OpenVinoWheelhouseAcquirer.acquire",
                 new=AsyncMock(),
-            ) as acquire,
-        ):
+            ))
             response = self.client.post(
                 "/api/v1/native-inference/runtime-discovery/openvino/pypi/acquire",
                 json={"consent": True, "review_fingerprint": "b" * 64},
@@ -90,17 +88,17 @@ class OpenVinoWheelhouseApiTests(unittest.TestCase):
             "installable": False,
             "installation_status": "not_installed",
         }
-        with (
-            *self._host_patches(),
-            patch(
+        with ExitStack() as stack:
+            for host_patch in self._host_patches():
+                stack.enter_context(host_patch)
+            stack.enter_context(patch(
                 "api.runtime_discovery.OpenVinoPyPiReleaseResolver.resolve",
                 new=AsyncMock(return_value=self.release_set),
-            ),
-            patch(
+            ))
+            acquire = stack.enter_context(patch(
                 "api.runtime_discovery.OpenVinoWheelhouseAcquirer.acquire",
                 new=AsyncMock(return_value=acquired),
-            ) as acquire,
-        ):
+            ))
             response = self.client.post(
                 "/api/v1/native-inference/runtime-discovery/openvino/pypi/acquire",
                 json={"consent": True, "review_fingerprint": "a" * 64},
