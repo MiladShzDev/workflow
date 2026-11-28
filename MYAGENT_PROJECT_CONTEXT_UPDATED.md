@@ -1,3 +1,9 @@
+## 2026-11-27 — ADR-123 Phase II Batch 4B1 CLOSED (focused local validation PASS)
+
+Developer-reported local validation passed at `7fa52b61c9827a337c6d4a9608f0784d6b8ad4f9`: 46/46 focused Backend tests, targeted Ruff, compileall, `git diff --check` and `git show --check`. OpenVINO wheelhouse acquisition now verifies actual downloaded bytes against PyPI release metadata after explicit consent and fresh fingerprint review. This remains metadata-only integrity, not publisher authentication or MYAGENT signed-candidate authorization. No managed venv, installation, Runtime registration, activation or inference is claimed. Batch 4B1 is closed; broader Batch 4B and production installability remain blocked on genuine release-owned signed candidate and trust/replay inputs. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-27 — ADR-123 Phase II Batch 4B1: OpenVINO wheelhouse byte acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING; INSTALL BLOCKED)
 
 Added a consent-gated OpenVINO wheelhouse acquisition path for the exact metadata wheelhouse reviewed by the authenticated PyPI review endpoint. `POST /api/v1/native-inference/runtime-discovery/openvino/pypi/acquire` requires explicit consent and the reviewed `wheelhouse_fingerprint`. Backend resolves the release set again against the measured macOS arm64 / CPython target and rejects a stale fingerprint before any download.
