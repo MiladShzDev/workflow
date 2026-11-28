@@ -490,24 +490,30 @@ class RuntimeManifestV2Installer:
                 raise RuntimeV2InstallError("openvino_package_publication_sync_failed") from exc
 
             with managed_runtime_file_lock(self.app_state_root):
-                registry.register_many((record,))
+                registry.register_many([record])
                 self._remove_publication_marker(final_dir)
             with suppress(Exception):
                 emit("complete", 1, 1)
             return (record,)
         except RuntimeV2InstallError:
-            if committed and final_dir is not None:
+            if (
+                committed
+                and final_dir is not None
+                and not (final_dir / _PUBLICATION_OWNER_NAME).is_file()
+            ):
                 # A registry commit error can be ambiguous; the durable ownership
                 # marker is intentionally retained for the next recovery pass.
-                if not (final_dir / _PUBLICATION_OWNER_NAME).is_file():
-                    with suppress(Exception):
-                        shutil.rmtree(final_dir)
+                with suppress(Exception):
+                    shutil.rmtree(final_dir)
             raise
         except Exception as exc:
-            if committed and final_dir is not None:
-                if not (final_dir / _PUBLICATION_OWNER_NAME).is_file():
-                    with suppress(Exception):
-                        shutil.rmtree(final_dir)
+            if (
+                committed
+                and final_dir is not None
+                and not (final_dir / _PUBLICATION_OWNER_NAME).is_file()
+            ):
+                with suppress(Exception):
+                    shutil.rmtree(final_dir)
             raise RuntimeV2InstallError("openvino_runtime_install_failed") from exc
         finally:
             if stage.exists() and not stage.is_symlink():
