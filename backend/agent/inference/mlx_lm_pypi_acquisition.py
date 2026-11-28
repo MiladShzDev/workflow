@@ -39,6 +39,7 @@ _MAX_DEPENDENCY_PACKAGES = 128
 _MAX_METADATA_REQUESTS = 512
 _MAX_RELEASE_CANDIDATES = 32
 _MAX_RELEASE_VERSIONS = 2048
+_MAX_SIMPLE_INDEX_FILES = 16384
 _MAX_DEPENDENCY_RESOLUTION_SECONDS = 120
 
 
@@ -296,10 +297,11 @@ class MlxLmPyPiReleaseResolver:
             ) from exc
 
     async def _fetch_json(
-        self, client: httpx.AsyncClient, *, url: str
+        self, client: httpx.AsyncClient, *, url: str,
+        accept: str = "application/json",
     ) -> dict[str, object]:
         try:
-            async with client.stream("GET", url) as response:
+            async with client.stream("GET", url, headers={"Accept": accept}) as response:
                 if response.status_code != 200 or str(response.url) != url or response.history:
                     raise MlxLmPyPiResolutionError("mlx_lm_pypi_metadata_unavailable")
                 declared_length = response.headers.get("Content-Length")
@@ -343,17 +345,22 @@ class MlxLmPyPiReleaseResolver:
         request_count[0] += 1
         if request_count[0] > _MAX_METADATA_REQUESTS:
             raise MlxLmPyPiResolutionError("mlx_lm_pypi_metadata_request_limit")
+        # The project-level PyPI JSON endpoint returns the complete release
+        # history, which grows without bound for popular projects (for example
+        # transformers). Use the bounded PEP 691 Simple API to enumerate wheel
+        # versions, then fetch metadata only for the bounded candidate releases.
         index = await self._fetch_json(
-            client, url=f"https://pypi.org/pypi/{project}/json"
+            client,
+            url=f"https://pypi.org/simple/{project}/",
+            accept="application/vnd.pypi.simple.v1+json",
         )
-        info = index.get("info")
-        releases = index.get("releases")
+        index_name = index.get("name")
+        files = index.get("files")
         if (
-            not isinstance(info, dict)
-            or not isinstance(info.get("name"), str)
-            or canonicalize_name(info["name"]) != project
-            or not isinstance(releases, dict)
-            or len(releases) > _MAX_RELEASE_VERSIONS
+            not isinstance(index_name, str)
+            or canonicalize_name(index_name) != project
+            or not isinstance(files, list)
+            or len(files) > _MAX_SIMPLE_INDEX_FILES
         ):
             raise MlxLmPyPiResolutionError("mlx_lm_pypi_project_index_invalid")
         try:
@@ -363,26 +370,34 @@ class MlxLmPyPiReleaseResolver:
                 "mlx_lm_pypi_dependency_constraint_invalid"
             ) from exc
 
-        # PyPI's release mapping can contain legacy/non-PEP-440 keys. Those
-        # entries are not usable candidates, but they do not make a valid
-        # dependency constraint invalid. Skip them and continue evaluating
-        # the remaining bounded release set.
-        candidates = []
-        for value in releases:
-            if not isinstance(value, str):
+        candidates: set[Version] = set()
+        for item in files:
+            if not isinstance(item, dict):
+                continue
+            filename = item.get("filename")
+            if (
+                not isinstance(filename, str)
+                or item.get("yanked", False) is not False
+            ):
                 continue
             try:
-                candidate = Version(value)
-            except InvalidVersion:
+                wheel_name, candidate, _build, _tags = parse_wheel_filename(filename)
+            except (InvalidWheelFilename, ValueError):
                 continue
-            if candidate.is_prerelease or candidate.is_devrelease:
+            if (
+                canonicalize_name(str(wheel_name)) != project
+                or candidate.is_prerelease
+                or candidate.is_devrelease
+            ):
                 continue
             if all(
                 specifier.contains(candidate, prereleases=False)
                 for specifier in specifiers
             ):
-                candidates.append(candidate)
+                candidates.add(candidate)
         versions = sorted(candidates, reverse=True)
+        if len(versions) > _MAX_RELEASE_VERSIONS:
+            raise MlxLmPyPiResolutionError("mlx_lm_pypi_project_index_invalid")
         tried = 0
         for version in versions:
             if tried >= _MAX_RELEASE_CANDIDATES:
