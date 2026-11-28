@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from agent.inference.mlx_lm_pypi_acquisition import MlxLmPyPiResolutionError
 from agent.inference.runtime_discovery import RuntimeDiscoveryResult
 from api.local_client_auth import require_local_desktop_client
 from api.runtime_discovery import router
@@ -86,6 +87,61 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
             },
             "generation_enabled": False,
         }
+
+    def test_mlx_lm_simple_index_size_error_exposes_bounded_project_context(self):
+        target = type(
+            "Target",
+            (),
+            {"backend": "metal", "os_name": "darwin", "architecture": "arm64"},
+        )()
+        storage = type(
+            "Storage",
+            (),
+            {"app_state_root": __import__("pathlib").Path("/tmp/myagent/state")},
+        )()
+        with (
+            patch(
+                "api.runtime_discovery.ManagedInferenceStorage.from_environment",
+                return_value=storage,
+            ),
+            patch(
+                "api.runtime_discovery.SystemProfiler.profile_system",
+                return_value=object(),
+            ),
+            patch(
+                "api.runtime_discovery.SystemProfiler._metal_support",
+                return_value=True,
+            ),
+            patch(
+                "api.runtime_discovery.PlatformCapabilityDetector.detect_profile",
+                return_value=target,
+            ),
+            patch(
+                "api.runtime_discovery.MlxLmPyPiReleaseResolver.resolve",
+                new=AsyncMock(
+                    side_effect=MlxLmPyPiResolutionError(
+                        "mlx_lm_pypi_simple_index_metadata_size_limit",
+                        project="transformers",
+                        observed_bytes=9 * 1024 * 1024,
+                        limit_bytes=8 * 1024 * 1024,
+                    )
+                ),
+            ),
+        ):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/review"
+            )
+
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(
+            response.json()["detail"],
+            {
+                "code": "MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT",
+                "project": "transformers",
+                "observed_bytes": 9 * 1024 * 1024,
+                "limit_bytes": 8 * 1024 * 1024,
+            },
+        )
 
     def test_search_works_when_hugging_face_model_task_is_unknown(self):
         item = self._inventory_item()
