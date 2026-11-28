@@ -1,14 +1,19 @@
-## 2026-11-28 — MLX-LM Simple Index oversize diagnostic context (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-28 — MLX-LM Simple Index oversize diagnostic context (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
 
-**Trigger:** after the stage-specific codes were deployed, the developer reran the Desktop release review and received `MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT`. This confirms that a dependency PEP 691 Simple Index response exceeds the existing 8 MiB ceiling. The specific dependency was not present in the original UI error.
+**Trigger:** Desktop release review surfaced `MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT`. The specific dependency was not present in the original error, so bounded diagnostic context was added through Resolver, API and Desktop.
 
-**Implementation:** preserve the 8 MiB cap and all existing request, candidate, file-count, deadline and wheel bounds. The resolver exception now carries the canonical dependency project name, observed/declared response bytes and configured limit for this Simple Index failure only. The API returns those bounded fields alongside the stable error code; Desktop includes them in its failure message. No URL, response body, credentials or other remote metadata is exposed. Root-release and dependency-release size failures retain their existing code-only shape.
+**Validated source HEAD:** `1423e12d0cf236f78ac31a663be6c7075737439c` on `main`. Evidence below was supplied by the developer from the local macOS checkout after fast-forward pull.
 
-**Regression coverage:** Backend resolver test asserts project/observed/limit fields; Runtime Discovery API test asserts the safe response detail; Desktop service test asserts the diagnostic context is surfaced.
+**Commands and results:**
+- From `backend/`, `python -m unittest tests.test_mlx_lm_wheelhouse_contract tests.test_runtime_discovery_api -v` — **PASS: 28 tests, 0 failures, 0 errors** (`Ran 28 tests in 0.436s`, `OK`).
+- From `backend/`, targeted `ruff check` over the resolver, Runtime Discovery API and the two corresponding test files — **PASS: All checks passed!**
+- From `backend/`, targeted `python -m compileall -q` over those four Python files — completed without diagnostics.
+- From `desktop/`, `flutter test test/native_inference_service_test.dart` — **PASS: 124 tests** (`+124: All tests passed!`). Flutter dependency resolution completed; the output noted 22 packages with newer versions incompatible with current dependency constraints. No dependency upgrades were performed.
+- From repository root, `git diff --check` — completed without diagnostics.
 
-**Commits:** resolver 4c3511a09509632954c8bb3fba3cdbdcf6dd5288; resolver test 32831ffa5fca6c47326d32f7e3aa75a0fa237141; API ccd24a13e935eb65629ea548d5f60d9f2a9fb85f; API test da7b6019c1025dd506a1d2025ab94392b30c17b4; Desktop service 00b18183e430d6585e5b0ca262c813732fe871ad; Desktop test d3c578e1f93a694115dcd38ec7522ed2b6848f89 and formatting dbf1a4d35a0f1e423e6760e2f1e0239bf79573a8.
+**Result:** focused local validation **PASS**, based on developer-provided terminal output; the assistant did not execute these commands. This validates the safe Simple Index diagnostic context across resolver, API and Desktop. The 8 MiB metadata cap and all existing request/candidate/file-count/deadline/wheel bounds remain unchanged.
 
-**Validation:** PENDING developer-local macOS run. No unittest, Ruff, compileall, Flutter test/analyze, diff-check or fresh live PyPI review PASS is claimed. Next review should identify the exact dependency project and response size. This diagnostic change does not itself make the oversized index smaller or relax resource limits.
+**Status:** the focused Backend/API/Desktop source-validation gate is closed. The next live PyPI release review is still required to identify the exact oversized dependency project and response size. This validation does not establish successful PyPI resolution/acquisition, wheelhouse creation, managed installation, Runtime activation/readiness or model-backed inference.
 
 ---
 
