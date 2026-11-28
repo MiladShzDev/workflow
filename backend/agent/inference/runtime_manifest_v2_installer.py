@@ -745,7 +745,7 @@ class RuntimeManifestV2Installer:
                 cancelled=cancelled,
             )
             probe = (
-                "import importlib.metadata as m; import mlx-lm; import mlx-lm_genai; "
+                "import importlib.metadata as m; import mlx; import mlx_lm; "
                 f"expected = {expected_versions!r}; "
                 "actual = {name: m.version(name) for name in expected}; "
                 "assert actual == expected, (actual, expected)"
