@@ -3049,8 +3049,26 @@ Fresh local AX evidence:
           review['release_set'] is! Map<String, dynamic>) {
         final detail = review is Map ? review['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
+        final diagnostic = <String>[];
+        final project = detail is Map ? detail['project'] : null;
+        final observedBytes = detail is Map
+            ? detail['observed_bytes']
+            : null;
+        final limitBytes = detail is Map ? detail['limit_bytes'] : null;
+        if (project is String && project.isNotEmpty) {
+          diagnostic.add('dependency=$project');
+        }
+        if (observedBytes is num) {
+          diagnostic.add('observed_bytes=${observedBytes.toInt()}');
+        }
+        if (limitBytes is num) {
+          diagnostic.add('limit_bytes=${limitBytes.toInt()}');
+        }
+        final diagnosticSuffix =
+            diagnostic.isEmpty ? '' : ' (${diagnostic.join(', ')})';
         throw StateError(
-          'MLX-LM release review failed: ${code ?? 'HTTP_${reviewResponse.statusCode}'}.',
+          'MLX-LM release review failed: ${code ?? 'HTTP_${reviewResponse.statusCode}'}'
+          '$diagnosticSuffix.',
         );
       }
       final releaseSet = review['release_set'] as Map<String, dynamic>;
