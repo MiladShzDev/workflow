@@ -21,6 +21,17 @@ from agent.inference.mlx_lm_wheelhouse_contract import (
 )
 
 
+class _AsyncBytesStream(httpx.AsyncByteStream):
+    def __init__(self, content: bytes) -> None:
+        self._content = content
+
+    async def __aiter__(self):
+        yield self._content
+
+    async def aclose(self) -> None:
+        return None
+
+
 class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
     def _release_set(self, contents, *, digest_overrides=None):
         definitions = (
@@ -98,7 +109,7 @@ class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
             data = contents[filename]
             return httpx.Response(
                 200,
-                content=data,
+                stream=_AsyncBytesStream(data),
                 headers={
                     "Content-Length": str(len(data)),
                     "Content-Encoding": "identity",
@@ -135,6 +146,7 @@ class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
             )
 
             self.assertEqual(request_count[0], 2)
+            self.assertEqual(first_result["wheelhouse_id"], result["wheelhouse_id"])
             self.assertEqual(result["installation_status"], "not_installed")
             self.assertEqual(result["trust_status"], "pypi_release_metadata_only")
             self.assertFalse(result["publisher_identity_verified"])
