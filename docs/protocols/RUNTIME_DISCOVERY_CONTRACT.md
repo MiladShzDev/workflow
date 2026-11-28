@@ -358,3 +358,14 @@ The Discovery Runtime result card presents a source-origin badge:
 ## 16. 30-engine official discovery catalog (2026-11-25)
 
 The app-owned catalog is expanded to 30 curated upstream identities. It broadens descriptive discovery across LLMs, vision, diffusion/image/video generation, speech, on-device/edge inference, model serving and distributed execution. This is a discovery inventory only: exact repository allowlisting identifies the upstream project, not its release artifacts, host compatibility, package installability or managed inference readiness. The existing native-only policy and signed/consent-gated installation lifecycle remain unchanged. Only llama.cpp currently advertises the registered direct acquisition adapter; the other 29 records remain discovery-only until their own distribution and managed-lifecycle adapters are implemented.
+
+## 2026-11-28 — OpenVINO PyPI optional metadata compatibility validation
+
+Developer-reported focused local validation on macOS after pulling `main` at `00cbe96db5f43472b65a40cc89e0b1a563e13935`:
+
+- `python -m unittest tests.test_openvino_pypi_acquisition tests.test_openvino_wheelhouse_contract tests.test_openvino_wheelhouse_acquisition tests.test_openvino_runtime_candidate -v` — **PASS: 34 tests, 0 failures, 0 errors**.
+- Targeted Ruff over the resolver, wheelhouse contract and their test modules — **PASS: All checks passed!**
+- Targeted `python -m compileall -q ...` — **PASS: completed without diagnostics**.
+- `git diff --check` — **PASS: completed without diagnostics**.
+
+The regression covers a dependency release whose PyPI metadata explicitly has `requires_python=null` and `requires_dist=null`; the fixture now emits wheel tags compatible with the measured Python 3.14 target. Missing required metadata remains rejected. This is focused source validation only: live PyPI review/acquisition, wheelhouse download, managed installation, Runtime registration, activation, readiness and inference are not established. Batch 4B remains operationally open; see `docs/history/VALIDATION_LOG.md`.
