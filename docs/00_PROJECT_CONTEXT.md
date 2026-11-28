@@ -1,4 +1,10 @@
-## 2026-11-27 — ADR-123 Phase II Batch 4A: bounded recursive OpenVINO wheelhouse resolver (FOCUSED LOCAL VALIDATION PASS; BATCH 4A CLOSED)
+## 2026-11-27 — ADR-123 Phase II Batch 4B1: OpenVINO wheelhouse acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The exact reviewed OpenVINO wheelhouse can now be downloaded through a new authenticated, consent-gated API. The Backend re-resolves the metadata and requires the same wheelhouse fingerprint, then checks HTTPS origin, no redirects, exact byte size, SHA-256 of every downloaded wheel, per-wheel/aggregate limits and a total deadline. Downloads use private staging and are published only after the complete set verifies.
+
+This is not publisher authentication or install authorization: the digest is compared to PyPI release metadata, `trust_status=pypi_release_metadata_only` remains, and `publisher_identity_verified=false` / `signed_candidate_bound=false` / `installable=false` remain explicit. No managed Python environment or package installation is created. Batch 4B1 source implementation is committed; local validation is pending. Signed-candidate binding and isolated offline installation remain blocked on genuine release-owned trust/replay inputs. See [ADR-123](architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md) and [Runtime Discovery Contract](protocols/RUNTIME_DISCOVERY_CONTRACT.md).
+
+---## 2026-11-27 — ADR-123 Phase II Batch 4A: bounded recursive OpenVINO wheelhouse resolver (FOCUSED LOCAL VALIDATION PASS; BATCH 4A CLOSED)
 
 The PyPI resolver expands the pinned OpenVINO/GenAI/Tokenizers roots into a bounded active transitive dependency graph for CPython 3.11–3.14 on macOS arm64. It evaluates target markers and version constraints, selects compatible non-yanked binary wheels for the measured CPython implementation, enforces per-wheel Python constraints, rejects direct references/extras and ambiguous or missing candidates, and validates the completed graph with the immutable wheelhouse contract. Package count, 512 total metadata requests, candidate count, metadata response, wheel/aggregate byte and 120-second dependency-resolution limits are enforced. The resolver does not backtrack; any later constraint conflict fails closed.
 
