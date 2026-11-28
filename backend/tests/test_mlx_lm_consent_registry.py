@@ -234,7 +234,7 @@ class MlxLmDirectUpstreamConsentTests(unittest.TestCase):
 
         self.assertEqual(exact, review)
         self.assertIsNone(changed)
-        resolve.assert_awaited_twice()
+        self.assertEqual(resolve.await_count, 2)
 
     def test_mlx_lm_metal_identity_survives_durable_consent_round_trip(self):
         review = RuntimeConsentReview.from_mlx_lm_direct_candidate(
