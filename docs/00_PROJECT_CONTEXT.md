@@ -1,8 +1,8 @@
-## 2026-11-27 — ADR-123 Phase II Batch 4B2: OpenVINO PyPI update check (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-27 — ADR-123 Phase II Batch 4B2: OpenVINO PyPI update check (FOCUSED LOCAL VALIDATION PASS; BATCH 4B2 CLOSED)
 
-Added a read-only authenticated update-check endpoint for OpenVINO on macOS arm64. It queries official PyPI JSON metadata for the latest stable versions of the three OpenVINO packages, includes release upload dates, and compares installed versions from the managed Runtime Registry using PEP 440. Missing or ambiguous installed records are reported as unknown. No download, installation, activation or trust-boundary change is performed.
+The authenticated read-only OpenVINO update endpoint is implemented for macOS arm64 CPU. It checks stable releases of `openvino`, `openvino-genai` and `openvino-tokenizers` against official PyPI JSON metadata, compares installed versions only from managed Runtime Registry records using PEP 440, and reports unknown when installed identity is absent or ambiguous. Release dates are informational. The endpoint performs no download, install, activation or Runtime mutation and adds no signing/replay mechanism.
 
-Source branch: `batch-4b2-openvino-update-check`. Local Backend tests, Ruff, compileall and root diff-check are pending developer execution. See `docs/history/VALIDATION_LOG.md`.
+Developer-reported local validation on `main` at `bac33b13676172af68aaea579adefa2e1b821f46`: 42/42 focused tests passed; targeted Ruff, compileall, root `git diff --check` and `git show --check` passed. Batch 4B2 focused source validation is closed. Batch 4B overall remains open: publisher trust, genuine signed-candidate binding, managed environment, installation, activation and inference are not established. Production installability remains blocked on release-owned trust/replay inputs. See `docs/history/VALIDATION_LOG.md`, [ADR-123](architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md) and [Runtime Discovery Contract](protocols/RUNTIME_DISCOVERY_CONTRACT.md).
 
 ---
 ## 2026-11-27 — ADR-123 Phase II Batch 4B1 CLOSED (focused local validation PASS)
