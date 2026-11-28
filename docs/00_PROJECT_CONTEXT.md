@@ -1,3 +1,9 @@
+## 2026-11-28 — MLX-LM Simple Index failure context diagnostics (SOURCE COMMITTED; VALIDATION PENDING)
+
+A developer rerun surfaced `MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT`, confirming that a dependency PEP 691 index exceeds the 8 MiB cap. The resolver/API/Desktop path now carries the canonical dependency project and observed/declared response size plus the configured limit, without returning URLs or response bodies. Backend resolver/API and Desktop regression tests were added. Local validation and a fresh live PyPI review remain pending; the next review should identify the exact oversized dependency. The 8 MiB cap and all resource bounds are unchanged. See [Runtime Package Installation Contract](protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md) and [Validation Log](history/VALIDATION_LOG.md).
+
+---
+
 ## 2026-11-28 — MLX-LM PyPI metadata size diagnostics focused validation PASS (LIVE REVIEW PENDING)
 
 Stage-specific metadata-size diagnostics are implemented for the pinned root release, dependency PEP 691 Simple Index and dependency version-release metadata. Developer-reported macOS validation at source HEAD `650d9b973fe1aefe0b3e122eceb08cb078c66ea` passed all 8 focused Backend contract tests; targeted Ruff passed; targeted compileall and `git diff --check` (from `backend/`) completed without diagnostics. This closes focused source validation only. A live PyPI review remains necessary to identify the oversized response stage; acquisition, managed installation, Runtime activation/readiness and inference remain unverified. The 8 MiB metadata cap and existing resource bounds are unchanged. See [Validation Log](history/VALIDATION_LOG.md).
