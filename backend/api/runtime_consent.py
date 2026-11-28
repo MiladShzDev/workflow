@@ -125,6 +125,16 @@ class RuntimeConsentSessionManager:
                     "package_artifacts": [
                         item.to_document() for item in review.package_artifacts
                     ],
+                    **(
+                        {
+                            "trust_status": "pypi_release_metadata_only",
+                            "publisher_identity_verified": False,
+                            "signed_candidate_bound": False,
+                            "installation_status": "not_installed",
+                        }
+                        if identity.source_kind == "direct_upstream_pypi"
+                        else {}
+                    ),
                     "license_id": review.license_id,
                     "source_url": review.source_url,
                     "source_revision": review.source_revision,
