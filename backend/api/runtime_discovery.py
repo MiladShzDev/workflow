@@ -9,15 +9,14 @@ from pathlib import Path
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
 from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.openvino_pypi_acquisition import (
+    OpenVinoPyPiReleaseResolver,
+    OpenVinoPyPiResolutionError,
+)
 from agent.inference.openvino_pypi_updates import (
     OPENVINO_PYPI_PROJECTS,
     OpenVinoPyPiUpdateChecker,
     OpenVinoPyPiUpdateError,
-)
-from agent.inference.runtime_registry import ManagedRuntimeRegistry
-from agent.inference.openvino_pypi_acquisition import (
-    OpenVinoPyPiReleaseResolver,
-    OpenVinoPyPiResolutionError,
 )
 from agent.inference.openvino_wheelhouse_acquisition import (
     OpenVinoWheelhouseAcquirer,
@@ -28,13 +27,13 @@ from agent.inference.runtime_discovery import (
     RuntimeDiscoveryService,
 )
 from agent.inference.runtime_packages import PlatformCapabilityDetector
+from agent.inference.runtime_registry import ManagedRuntimeRegistry
 from agent.inference.runtime_upstream_acquisition import (
     OfficialGitHubRuntimeAcquirer,
     RuntimeUpstreamAcquisitionError,
 )
 from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
 from agent.inference.system_profiler import SystemProfiler
-from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
     prefix="/api/v1/native-inference/runtime-discovery",
