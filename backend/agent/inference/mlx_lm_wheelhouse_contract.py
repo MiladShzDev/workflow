@@ -148,7 +148,7 @@ class MlxLmWheelhouseContract:
 
         by_name: dict[str, MlxLmWheelhousePackage] = {}
         total_bytes = 0
-        platform_tags = set(mac_platforms(version=(11, 0), arch="arm64"))
+        platform_tags = set(mac_platforms(version=(14, 0), arch="arm64"))
         interpreter = f"cp{python_version.replace('.', '')}"
         target_tags = set(cpython_tags(
             python_version=tuple(int(part) for part in python_version.split(".")),
