@@ -5,11 +5,11 @@
 
 The resolver now validates PEP 440 dependency specifiers independently, then skips individual PyPI release keys that cannot be parsed as PEP 440 versions. The existing stable-version filter, combined constraints, descending candidate ordering, candidate/request bounds and fail-closed behavior for malformed constraints remain intact. The resolver test fixture includes an invalid legacy release key and a valid compatible release to ensure that one malformed key does not abort dependency resolution.
 
-**Developer-reported local validation (macOS; commands run from `backend/`, with `git diff --check` run from the repository root):**
+**Developer-reported local validation (macOS; commands run from `backend/`, with `git diff --check` run from `backend/`):**
 - `python -m unittest tests.test_mlx_lm_wheelhouse_contract -v` — **PASS: 5 tests, 0 failures, 0 errors** (`Ran 5 tests in 0.003s`, `OK`). Coverage includes the invalid PyPI release-version key regression, complete CPython 3.14 Metal dependency closure, incompatible native wheel tags, missing active dependencies and incorrect pinned root versions.
 - `ruff check agent/inference/mlx_lm_pypi_acquisition.py tests/test_mlx_lm_wheelhouse_contract.py` — **PASS: All checks passed!**
 - `python -m compileall -q agent/inference/mlx_lm_pypi_acquisition.py tests/test_mlx_lm_wheelhouse_contract.py` — **PASS: completed without diagnostics**.
-- Repository-root `git diff --check` — **PASS: completed without diagnostics**.
+- From `backend/`: `git diff --check` — **PASS: completed without diagnostics**. This checks the Backend working-tree diff; a repository-root-wide diff check was not reported.
 
 **Result:** focused local source validation **PASS**, based on terminal output supplied by the developer; the assistant did not execute these commands. The reported `git diff --check` is a working-tree whitespace check and does not identify a source HEAD, so no validated commit SHA is inferred from it.
 
