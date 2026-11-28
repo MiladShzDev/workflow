@@ -1,5 +1,10 @@
+import asyncio
+import json
 import unittest
 
+import httpx
+
+from agent.inference.mlx_lm_pypi_acquisition import MlxLmPyPiReleaseResolver
 from agent.inference.mlx_lm_wheelhouse_contract import (
     MlxLmWheelhouseContract,
     MlxLmWheelhouseContractError,
@@ -58,6 +63,76 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
             {item.project for item in contract.packages},
             {"mlx-lm", "mlx"},
         )
+
+    def test_resolves_pinned_root_and_cpython_314_mlx_dependency_from_pypi_metadata(self):
+        root_filename = "mlx_lm-0.32.2-py3-none-any.whl"
+        mlx_filename = "mlx-0.32.5-cp314-cp314-macosx_14_0_arm64.whl"
+
+        def wheel_file(filename, digest):
+            return {
+                "filename": filename,
+                "packagetype": "bdist_wheel",
+                "yanked": False,
+                "requires_python": ">=3.10",
+                "url": f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
+                "size": 1024,
+                "digests": {"sha256": digest},
+            }
+
+        root_payload = {
+            "info": {
+                "name": "mlx-lm",
+                "version": "0.32.2",
+                "requires_python": ">=3.11",
+                "requires_dist": [
+                    "mlx>=0.32.2; platform_system == 'Darwin'",
+                ],
+            },
+            "urls": [wheel_file(root_filename, "a" * 64)],
+        }
+        mlx_index = {
+            "info": {"name": "mlx", "version": "0.32.5"},
+            "releases": {"0.32.5": []},
+        }
+        mlx_payload = {
+            "info": {
+                "name": "mlx",
+                "version": "0.32.5",
+                "requires_python": ">=3.10",
+                "requires_dist": [],
+            },
+            "urls": [wheel_file(mlx_filename, "b" * 64)],
+        }
+
+        def handler(request):
+            if request.url.path == "/pypi/mlx-lm/0.32.2/json":
+                return httpx.Response(200, json=root_payload, request=request)
+            if request.url.path == "/pypi/mlx/json":
+                return httpx.Response(200, json=mlx_index, request=request)
+            if request.url.path == "/pypi/mlx/0.32.5/json":
+                return httpx.Response(200, json=mlx_payload, request=request)
+            return httpx.Response(404, request=request)
+
+        async def resolve():
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler),
+                follow_redirects=False,
+                trust_env=False,
+            ) as client:
+                return await MlxLmPyPiReleaseResolver(client=client).resolve(
+                    os_name="darwin",
+                    architecture="arm64",
+                    python_version="3.14",
+                    python_implementation="cpython",
+                )
+
+        release_set = asyncio.run(resolve())
+        self.assertEqual(
+            {wheel.project for wheel in release_set.wheels},
+            {"mlx-lm", "mlx"},
+        )
+        self.assertEqual(release_set.python_version, "3.14")
+        self.assertEqual(len(release_set.wheelhouse_fingerprint), 64)
 
     def test_rejects_missing_active_dependency(self):
         packages = (
