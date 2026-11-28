@@ -3006,6 +3006,100 @@ Fresh local AX evidence:
       if (ownsClient) requestClient.close();
     }
   }
+  /// Resolves and byte-verifies the exact MLX-LM wheelhouse for this host.
+  /// This prepares reviewed artifacts only; installation still requires the
+  /// candidate-bound Runtime consent decision.
+  static Future<Map<String, dynamic>> prepareMlxLmRuntime({
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final reviewResponse = await requestClient
+          .get(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/review',
+            ),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 30));
+      final review = jsonDecode(reviewResponse.body);
+      if (reviewResponse.statusCode != 200 ||
+          review is! Map<String, dynamic> ||
+          review['status'] != 'review_required' ||
+          review['release_set'] is! Map<String, dynamic>) {
+        final detail = review is Map ? review['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError(
+          'MLX-LM release review failed: ${code ?? 'HTTP_${reviewResponse.statusCode}'}.',
+        );
+      }
+      final releaseSet = review['release_set'] as Map<String, dynamic>;
+      final fingerprint = releaseSet['wheelhouse_fingerprint'];
+      final target = releaseSet['target'];
+      if (releaseSet['runtime_id'] != 'mlx-lm' ||
+          target is! Map ||
+          target['os'] != 'darwin' ||
+          target['architecture'] != 'arm64' ||
+          target['backend'] != 'metal' ||
+          releaseSet['python_implementation'] != 'cpython' ||
+          fingerprint is! String ||
+          !_sha256Pattern.hasMatch(fingerprint) ||
+          releaseSet['installable'] != false ||
+          releaseSet['dependency_closure_complete'] != true) {
+        throw const FormatException(
+          'MLX-LM release review violates the exact Apple Silicon Metal wheelhouse contract.',
+        );
+      }
+
+      final acquireResponse = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/acquire',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({
+              'consent': true,
+              'review_fingerprint': fingerprint,
+            }),
+          )
+          .timeout(const Duration(minutes: 6));
+      final acquired = jsonDecode(acquireResponse.body);
+      if (acquireResponse.statusCode != 200 ||
+          acquired is! Map<String, dynamic> ||
+          acquired['status'] != 'downloaded_and_verified' ||
+          acquired['installation_status'] != 'not_installed' ||
+          acquired['wheelhouse'] is! Map<String, dynamic>) {
+        final detail = acquired is Map ? acquired['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError(
+          'MLX-LM wheelhouse acquisition failed: ${code ?? 'HTTP_${acquireResponse.statusCode}'}.',
+        );
+      }
+      final wheelhouse = acquired['wheelhouse'] as Map<String, dynamic>;
+      if (wheelhouse['wheelhouse_id'] != fingerprint ||
+          wheelhouse['byte_verification_status'] !=
+              'verified_against_pypi_release_metadata' ||
+          wheelhouse['trust_status'] != 'pypi_release_metadata_only' ||
+          wheelhouse['publisher_identity_verified'] != false ||
+          wheelhouse['signed_candidate_bound'] != false ||
+          wheelhouse['installable'] != false ||
+          wheelhouse['installation_status'] != 'not_installed') {
+        throw const FormatException(
+          'MLX-LM acquisition response violates the byte-verification and provenance contract.',
+        );
+      }
+      return {
+        'release_set': releaseSet,
+        'wheelhouse': wheelhouse,
+      };
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> generateManagedModel({
     required String modelId,
     required String prompt,
