@@ -9,6 +9,10 @@ from pathlib import Path
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
 from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.openvino_wheelhouse_acquisition import (
+    OpenVinoWheelhouseAcquirer,
+    OpenVinoWheelhouseAcquisitionError,
+)
 from agent.inference.openvino_pypi_acquisition import (
     OpenVinoPyPiReleaseResolver,
     OpenVinoPyPiResolutionError,
@@ -318,4 +322,89 @@ async def review_openvino_pypi_release_set():
         raise HTTPException(
             status_code=503,
             detail={"code": "OPENVINO_PYPI_RELEASE_REVIEW_UNAVAILABLE"},
+        ) from exc
+
+
+
+@router.post("/openvino/pypi/acquire")
+async def acquire_openvino_pypi_wheelhouse(
+    consent: bool = Body(embed=True),
+    review_fingerprint: str | None = Body(default=None, embed=True),
+):
+    """Download and byte-verify the exact reviewed wheelhouse; never install it."""
+    if consent is not True:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "OPENVINO_PYPI_EXPLICIT_CONSENT_REQUIRED"},
+        )
+    if not isinstance(review_fingerprint, str) or not re.fullmatch(
+        r"[0-9a-f]{64}", review_fingerprint
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "OPENVINO_PYPI_REVIEW_REQUIRED"},
+        )
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        profile = SystemProfiler().profile_system(
+            storage_path=storage.app_state_root.parent
+        )
+        target = PlatformCapabilityDetector.detect(
+            system=profile.os_name, machine=profile.architecture
+        )
+        python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+        release_set = await OpenVinoPyPiReleaseResolver().resolve(
+            os_name=target.os_name,
+            architecture=target.architecture,
+            python_version=python_version,
+            python_implementation=sys.implementation.name,
+        )
+        if not hmac.compare_digest(
+            release_set.wheelhouse_fingerprint, review_fingerprint
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "OPENVINO_PYPI_REVIEW_STALE"},
+            )
+        result = await OpenVinoWheelhouseAcquirer().acquire(
+            release_set,
+            destination_root=storage.app_state_root / "openvino-wheelhouses",
+            consent=consent,
+        )
+        return {
+            "status": "downloaded_and_verified",
+            "installation_status": "not_installed",
+            "wheelhouse": result,
+        }
+    except HTTPException:
+        raise
+    except OpenVinoPyPiResolutionError as exc:
+        code = str(exc)
+        status = 409 if code in {
+            "openvino_pypi_target_unsupported",
+            "openvino_pypi_python_version_unsupported",
+            "openvino_pypi_python_implementation_unsupported",
+        } else 502
+        raise HTTPException(
+            status_code=status, detail={"code": code.upper()}
+        ) from exc
+    except OpenVinoWheelhouseAcquisitionError as exc:
+        code = str(exc)
+        status = 409 if code in {
+            "openvino_wheelhouse_explicit_consent_required",
+            "openvino_wheelhouse_destination_exists",
+            "openvino_wheelhouse_fingerprint_mismatch",
+        } else 502
+        raise HTTPException(
+            status_code=status, detail={"code": code.upper()}
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "OPENVINO_PYPI_HOST_TARGET_INVALID"},
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "OPENVINO_PYPI_ACQUISITION_UNAVAILABLE"},
         ) from exc
