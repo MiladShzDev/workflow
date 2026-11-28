@@ -240,6 +240,11 @@ class OpenVinoWheelhouseAcquirer:
             "installation_status": "not_installed",
         }
 
+    @staticmethod
+    def _flush_file(stream) -> None:
+        stream.flush()
+        os.fsync(stream.fileno())
+
     async def _download_one(
         self,
         client: httpx.AsyncClient,
@@ -270,8 +275,11 @@ class OpenVinoWheelhouseAcquirer:
                     raise OpenVinoWheelhouseAcquisitionError(
                         "openvino_wheelhouse_download_size_mismatch"
                     )
-                descriptor = os.open(
-                    destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
+                descriptor = await asyncio.to_thread(
+                    os.open,
+                    destination,
+                    os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                    0o600,
                 )
                 with os.fdopen(descriptor, "wb") as stream:
                     async for chunk in response.aiter_raw(1024 * 1024):
@@ -281,9 +289,8 @@ class OpenVinoWheelhouseAcquirer:
                                 "openvino_wheelhouse_download_size_limit"
                             )
                         digest.update(chunk)
-                        stream.write(chunk)
-                    stream.flush()
-                    os.fsync(stream.fileno())
+                        await asyncio.to_thread(stream.write, chunk)
+                    await asyncio.to_thread(self._flush_file, stream)
         except OpenVinoWheelhouseAcquisitionError:
             raise
         except httpx.HTTPError as exc:
