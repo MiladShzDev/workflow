@@ -1,3 +1,22 @@
+## 2026-11-28 — Bundled inference engine card-scoped install workflow (Batch UI-1)
+
+**Validated source HEAD:** `a724d3ed4282d63d0491c01903262b7197c91631` on `main`. Evidence supplied by the developer from the local macOS checkout.
+
+- Command: `cd desktop && flutter test test/bundled_inference_engines_section_test.dart`
+- Result: **PASS — 9 tests passed** (`00:02 +9: All tests passed!`).
+- Command: targeted `flutter analyze` for `lib/screens/bundled_inference_engines_section.dart`, `lib/screens/native_inference_screen.dart` and `test/bundled_inference_engines_section_test.dart`.
+- Result: **PASS — No issues found!**
+- Command: root `git diff --check`.
+- Result: **PASS — completed without diagnostics**.
+
+The UI workflow removes the standalone OpenVINO review button and associates Candidate review and the existing durable install-operation progress/cancellation presentation with the corresponding engine card. The Backend's existing single-active-install-operation constraint is unchanged; parallel installation is not introduced. Runtime activation, Adapter health/readiness and inference remain outside this batch.
+
+The developer's pre-pull `git status --short` showed unrelated modified/untracked files under `backend/data` (request-state JSON, computer-use session/evidence directories and `providers.json`). These files were not part of the UI-1 commit and were not cleaned or committed. The reported `git diff --check` completed without diagnostics.
+
+**Scope:** focused Desktop widget test, targeted analyzer and whitespace validation. This is not an end-to-end live installation validation for other Runtime engines and does not establish that the seven planned engines are installable. Batch UI-1 focused local validation is PASS.
+  
+---
+
 ## 2026-11-28 — OpenVINO wheelhouse acquisition deadline extension validation
 
 Developer-reported local macOS validation after fast-forwarding `main` to `ff448e17208141fd7f15047cc68163dd5295c746`.
