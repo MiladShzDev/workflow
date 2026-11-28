@@ -1,12 +1,28 @@
 # Phase II — Runtime Acquisition & Installation
 
-**Current milestone:** Batch 2 — Signed Catalog & Manifest (source contract updated; local validation pending; production release blocked).
-**Status:** Manifest v2 remains the canonical signed multi-runtime catalog. The parser and exact host target resolver now accept Linux CPU and Linux CUDA targets; Metal remains Darwin-only and CUDA is rejected on Darwin.
+**Current milestone:** Batch 4 — Installation Strategies (source-level implementation in progress; operational acceptance remains open).
+
+**Current evidence:** Batch 4B5's OpenVINO managed-venv installation strategy has focused source validation PASS. It installs the reviewed wheelhouse offline and publishes an installed-but-inactive Runtime record. A real PyPI-to-managed-venv installation smoke has not yet been reported. This does not establish activation, Adapter health/readiness or model-backed inference.
+
+**Production boundary:** The OpenVINO Direct Upstream path uses the official PyPI metadata and explicit candidate review described by its contract; it does not fabricate signed Manifest v2 identity or claim publisher identity verification. Other Runtime candidates remain subject to their own source, trust and release evidence. Production acquisition must remain fail-closed wherever the required candidate/trust inputs are absent.
+
+## Canonical Phase-II batch boundaries
+
+Follow the ownership and exit criteria in [ADR-123](../architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md):
+
+1. **Batch 1 — Runtime Installability Audit:** official source, target, package family and dependency evidence.
+2. **Batch 2 — Signed Catalog & Manifest:** immutable target-bound candidates, dependency closure, provenance and authorization contract.
+3. **Batch 3 — Install Workflow Integration:** Runtime card, consent, durable operation, progress and cancellation.
+4. **Batch 4 — Installation Strategies:** package-family-specific acquisition/install, managed environment, install-time verification and installed-but-inactive Registry publication. Only failed-install transaction cleanup belongs here.
+5. **Batch 5 — Activation & Health:** activation transition, active Registry consistency, Adapter health/readiness and failed-activation rollback.
+6. **Batch 6 — Model-to-Runtime Execution:** active Runtime selection, model compatibility and real model-backed execution.
+7. **Batch 7 — Lifecycle Management:** update, uninstall, version retention and restart/reconciliation recovery.
+
+**Non-overlap rule:** Batch 4 Registry publication is inventory registration of an inactive installation, not activation. Its transaction recovery is not Batch 5 activation rollback or Batch 7 lifecycle recovery. Batch 4's install-time import/version checks are not Batch 5 health/readiness probes.
+
+**Next Batch 4 acceptance gate:** run and record a real OpenVINO PyPI-to-managed-venv installation smoke on the target host. Do not claim Batch 5/6/7 completion from Batch 4 source tests or installation publication.
 
 Batch 1 audit: [30-runtime installability audit](RUNTIME_INSTALLABILITY_AUDIT.md). Batch 2 contract: [Trusted Runtime Catalog](../protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md) and [Runtime Release Signing](../protocols/RUNTIME_RELEASE_SIGNING.md).
-
-The existing signed release tool, Ed25519 trust store, durable replay checkpoint, exact artifact digest/size binding, dependency resolver and install lifecycle remain the canonical implementation. No production artifact is approved or signed yet. Production acquisition remains fail-closed until real target-specific archives, measured metadata, a release-owned signing key, approved HTTPS endpoint/allowlist, bundled public trust configuration and production replay checkpoint are provisioned and reviewed. The generic installer accepts ZIP/TAR.GZ only; other package families need bounded family-specific provisioning.
-
 ---
 **Current milestone:** Batch 1 — Runtime Installability Audit.  
 **Status:** Audit source committed; local validation and official release-by-release package verification remain pending.
