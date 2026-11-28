@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import httpx
@@ -15,6 +17,7 @@ from agent.inference.openvino_pypi_acquisition import (
 from agent.inference.openvino_wheelhouse_acquisition import (
     OpenVinoWheelhouseAcquirer,
     OpenVinoWheelhouseAcquisitionError,
+    _MAX_ACQUISITION_SECONDS,
 )
 from agent.inference.openvino_wheelhouse_contract import (
     OpenVinoWheelhouseContract,
@@ -191,6 +194,45 @@ class OpenVinoWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
                     release_set, destination_root=root, consent=False
                 )
             self.assertFalse(root.exists())
+
+
+    async def test_acquisition_deadline_is_bounded_to_five_minutes(self):
+        self.assertEqual(_MAX_ACQUISITION_SECONDS, 300)
+        with self.assertRaises(ValueError):
+            OpenVinoWheelhouseAcquirer(timeout_seconds=301)
+
+    async def test_total_acquisition_timeout_fails_closed_and_cleans_staging(self):
+        release_set, contents = make_release_set()
+
+        class SlowBytes(httpx.AsyncByteStream):
+            async def __aiter__(self):
+                await asyncio.sleep(0.05)
+                yield b"late"
+
+            async def aclose(self):
+                return None
+
+        def slow_response(_request, _filename, _payload):
+            return httpx.Response(200, stream=SlowBytes())
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "wheelhouses"
+            with (
+                patch(
+                    "agent.inference.openvino_wheelhouse_acquisition._MAX_ACQUISITION_SECONDS",
+                    0.001,
+                ),
+                self.assertRaisesRegex(
+                    OpenVinoWheelhouseAcquisitionError,
+                    "acquisition_timeout",
+                ),
+            ):
+                await self._acquire(
+                    release_set, contents, root, override=slow_response
+                )
+            self.assertFalse((root / release_set.wheelhouse_fingerprint).exists())
+            self.assertEqual(list(root.iterdir()), [])
+
 
 
 if __name__ == "__main__":
