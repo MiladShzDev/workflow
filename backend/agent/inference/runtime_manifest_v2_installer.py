@@ -547,7 +547,7 @@ class RuntimeManifestV2Installer:
         except RuntimeV2InstallError:
             raise
         except Exception as exc:
-            raise RuntimeV2InstallError("mlx-lm_runtime_install_lock_unavailable") from exc
+            raise RuntimeV2InstallError("mlx_lm_runtime_install_lock_unavailable") from exc
 
     def _install_mlx_lm_wheelhouse_locked(
         self,
