@@ -462,6 +462,45 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertEqual(operation["status"], "completed")
         self.assertEqual(len(self.provider.install_calls), 1)
 
+    def test_direct_upstream_install_click_is_explicit_update_consent(self):
+        reviewed = direct_upstream_review(installed_version="2026.3.0")
+        self.provider.current = reviewed
+        review_response = self.client.post("/api/v1/native-inference/runtime-consent/review")
+        self.assertEqual(review_response.status_code, 200)
+        candidate = review_response.json()["candidates"][0]
+        self.assertTrue(candidate["is_update"])
+        app_state_root = Path(self.temp.name) / "app-state"
+        app_state_root.mkdir(mode=0o700)
+        with patch(
+            "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
+            return_value=ManagedInferenceStorage(
+                app_state_root=app_state_root,
+                runtime_root=Path(self.temp.name) / "runtimes",
+                model_root=Path(self.temp.name) / "models",
+            ),
+        ):
+            decision_response = self.client.post(
+                "/api/v1/native-inference/runtime-consent/decisions",
+                json={
+                    "review_id": candidate["review_id"],
+                    "action": "approve",
+                    "explicit_update_approval": False,
+                },
+            )
+        self.assertEqual(decision_response.status_code, 202)
+        self.assertTrue(decision_response.json()["explicit_update_approval"])
+        self.assertEqual(decision_response.json()["installed_version"], "2026.3.0")
+        operation_id = decision_response.json()["operation_id"]
+        for _ in range(100):
+            operation = self.client.get(
+                f"/api/v1/native-inference/runtime-consent/operations/{operation_id}"
+            ).json()["operation"]
+            if operation["status"] in {"completed", "failed", "cancelled"}:
+                break
+            time.sleep(0.01)
+        self.assertEqual(operation["status"], "completed")
+        self.assertEqual(len(self.provider.install_calls), 1)
+
     def test_review_requires_provider_and_returns_only_non_installing_candidate(self):
         review_id = self.review_id()
         self.assertEqual(len(review_id), 32)
