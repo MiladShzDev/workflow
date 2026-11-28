@@ -9,6 +9,14 @@ from pathlib import Path
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
 from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.mlx_lm_pypi_acquisition import (
+    MlxLmPyPiReleaseResolver,
+    MlxLmPyPiResolutionError,
+)
+from agent.inference.mlx_lm_wheelhouse_acquisition import (
+    MlxLmWheelhouseAcquirer,
+    MlxLmWheelhouseAcquisitionError,
+)
 from agent.inference.openvino_pypi_acquisition import (
     OpenVinoPyPiReleaseResolver,
     OpenVinoPyPiResolutionError,
