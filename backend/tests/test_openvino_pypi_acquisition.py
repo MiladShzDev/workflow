@@ -270,7 +270,7 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
                     ],
                 })
             project = parts[1]
-            payload = release(project)
+            payload = release(project, "3.14")
             if project == "openvino":
                 payload["info"]["requires_dist"] = ["openvino-telemetry>=2026.5.0"]
             return httpx.Response(200, json=payload)
