@@ -1,3 +1,17 @@
+## 2026-11-28 — ADR-123 Phase II Batch 4: MLX-LM managed wheelhouse strategy (FOCUSED LOCAL VALIDATION PASS; OPERATIONAL SMOKE PENDING)
+
+The MLX-LM source-specific provisioning strategy extends the existing `RuntimeManifestV2Installer`; it does not create a parallel installer. Its exact target is `darwin/arm64/metal`, with CPython 3.14 included in the supported resolver/installer target set. The PyPI resolver computes the active dependency closure, the wheelhouse contract enforces the pinned `mlx-lm==0.32.2` root and compatible binary wheel tags, and acquisition streams exact wheel bytes into private staging before publishing a complete wheelhouse. Downloaded bytes are checked against the per-file SHA-256 values supplied by the freshly resolved PyPI release metadata.
+
+The candidate binds the exact target, Python version and wheelhouse fingerprint. Existing Direct Upstream consent/review and durable install operation are reused. The installer revalidates the candidate and wheelhouse, creates a managed venv, installs only explicit wheel paths offline (`--no-index --no-deps --only-binary=:all:`), verifies the installed package closure and publishes an inactive `mlx-lm` Runtime record atomically through the existing registry transaction/recovery path.
+
+The provenance is deliberately non-signed: `source_kind=direct_upstream_pypi`; Manifest sequence/digest and package archive digest are not synthesized; publisher identity and signed-candidate binding remain false. This strategy does not activate the Runtime, run Adapter health/readiness, load a model or perform inference.
+
+Developer-reported local validation on synchronized `main` at `3204ff1d8ab43659ed7b82484f85dc309a815aa0`: **116/116** focused Backend tests passed; targeted Ruff returned `All checks passed!`; `python -m compileall -q agent api tests` and repository-root `git diff --check` completed without diagnostics. Earlier focused Desktop validation on the implementation revision passed 134 tests; targeted analyze had 86 info-level diagnostics and no warning/error diagnostics. Full command evidence is in [VALIDATION_LOG.md](../history/VALIDATION_LOG.md).
+
+**Status:** Runtime-1 source-validation gate PASS. Live PyPI acquisition and managed installation are not yet evidenced. Batch 5 activation/readiness, Batch 6 model-backed inference and Batch 7 lifecycle management remain separate.
+
+---
+
 ## 2026-11-28 — OpenVINO wheelhouse acquisition deadline adjustment (FOCUSED LOCAL VALIDATION PASS; LIVE RETRY PENDING)
 
 The total acquisition deadline is 300 seconds (previously 120) to accommodate the measured slow but continuous transfer of the largest OpenVINO wheel. The default per-request HTTP timeout remains 30 seconds; its validation bound is unchanged. Timeout still fails closed, removes private staging and prevents partial publication. Regression tests cover the deadline ceiling and cleanup behavior.
