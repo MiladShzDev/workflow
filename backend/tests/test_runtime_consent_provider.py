@@ -142,6 +142,54 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         verify.assert_called_once()
         self.assertEqual(verify.call_args.kwargs["wheelhouse_root"], wheelhouse_root)
 
+    def test_direct_upstream_approval_dispatches_without_signed_manifest_prerequisites(self):
+        reviewed = direct_upstream_review()
+        decision = SimpleNamespace(
+            action="approve",
+            identity=reviewed.identity,
+            consumed=False,
+            usable_approval=True,
+            installed_version=None,
+        )
+        decision_store = SimpleNamespace(get=lambda _decision_id: decision)
+        with tempfile.TemporaryDirectory() as temporary:
+            storage = SimpleNamespace(
+                app_state_root=Path(temporary),
+                runtime_root=Path(temporary) / "runtimes",
+            )
+            provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
+            installed = (SimpleNamespace(runtime_id="openvino", version="2026.4.1"),)
+            with (
+                patch(
+                    "agent.inference.runtime_consent_provider.ManagedInferenceStorage.from_environment",
+                    return_value=storage,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_workflow.RuntimeConsentDecisionStore",
+                    return_value=decision_store,
+                ),
+                patch.object(
+                    provider,
+                    "_install_openvino_approved",
+                    return_value=installed,
+                ) as install,
+                patch.object(provider, "_ensure_acquisition_context") as signed_context,
+            ):
+                result = asyncio.run(
+                    provider.install_approved("a" * 32)
+                )
+
+        self.assertEqual(result, installed)
+        install.assert_called_once_with(
+            "a" * 32,
+            decision_store=decision_store,
+            decision=decision,
+            storage=storage,
+            checkpoint=None,
+            cancelled=None,
+        )
+        signed_context.assert_not_called()
+
     def test_empty_release_config_fails_closed_without_network_or_state_creation(self):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
         with (
