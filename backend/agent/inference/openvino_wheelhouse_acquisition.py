@@ -18,12 +18,10 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from agent.inference.openvino_pypi_acquisition import (
-    OpenVinoPyPiReleaseSet,
-    _MAX_WHEEL_BYTES,
-)
+from agent.inference.openvino_pypi_acquisition import OpenVinoPyPiReleaseSet
 from agent.inference.openvino_wheelhouse_contract import (
     MAX_WHEELHOUSE_BYTES,
+    MAX_WHEEL_BYTES,
     OpenVinoWheelhouseContract,
     OpenVinoWheelhouseContractError,
     OpenVinoWheelhousePackage,
@@ -46,7 +44,7 @@ class OpenVinoWheelhouseAcquirer:
         *,
         client: httpx.AsyncClient | None = None,
         timeout_seconds: float = 30.0,
-        max_wheel_bytes: int = _MAX_WHEEL_BYTES,
+        max_wheel_bytes: int = MAX_WHEEL_BYTES,
     ) -> None:
         if (
             isinstance(timeout_seconds, bool)
@@ -57,7 +55,7 @@ class OpenVinoWheelhouseAcquirer:
         if (
             isinstance(max_wheel_bytes, bool)
             or not isinstance(max_wheel_bytes, int)
-            or not 1 <= max_wheel_bytes <= _MAX_WHEEL_BYTES
+            or not 1 <= max_wheel_bytes <= MAX_WHEEL_BYTES
         ):
             raise ValueError("openvino_wheelhouse_size_limit_invalid")
         self._client = client
