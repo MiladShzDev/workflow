@@ -113,12 +113,17 @@ class _BundledInferenceEnginesSectionState
         .toList(growable: false);
     final installableRuntimeId =
         installableRuntimeIds.isEmpty ? null : installableRuntimeIds.first;
-    final directUpstreamReview = managedIds.contains('openvino');
+    final directUpstreamRuntimeId = managedIds.contains('openvino')
+        ? 'openvino'
+        : managedIds.contains('mlx-lm')
+            ? 'mlx-lm'
+            : null;
+    final directUpstreamReview = directUpstreamRuntimeId != null;
     final canInstall = !installed &&
         (installableRuntimeId != null || directUpstreamReview) &&
         widget.onInstallRuntime != null;
     final runtimeId = directUpstreamReview && installableRuntimeId == null
-        ? 'openvino'
+        ? directUpstreamRuntimeId
         : installableRuntimeId;
     final cardCandidates = widget.runtimeConsentCandidates
         .where((candidate) => candidate['runtime_id'] != null &&
