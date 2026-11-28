@@ -9,6 +9,11 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.mlx_lm_pypi_acquisition import (
+    MlxLmPyPiReleaseSet,
+    MlxLmPyPiWheel,
+)
+from agent.inference.mlx_lm_runtime_candidate import MlxLmDirectUpstreamCandidate
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentIdentity,
     RuntimeConsentReview,
@@ -79,6 +84,34 @@ class FakeCandidateProvider:
             source_kind=identity.source_kind,
             installed_packages=packages,
         ),)
+
+
+def mlx_lm_direct_upstream_review():
+    wheel = MlxLmPyPiWheel(
+        project="mlx-lm",
+        version="0.32.2",
+        filename="mlx_lm-0.32.2-py3-none-any.whl",
+        url="https://files.pythonhosted.org/packages/test/mlx_lm-0.32.2-py3-none-any.whl",
+        size_bytes=100,
+        sha256="a" * 64,
+        requires_python=">=3.11",
+        requires_dist=(),
+    )
+    release_set = MlxLmPyPiReleaseSet(
+        python_version="3.14",
+        wheels=(wheel,),
+        wheelhouse_fingerprint="b" * 64,
+    )
+    candidate = MlxLmDirectUpstreamCandidate(
+        python_version="3.14",
+        wheelhouse_id="b" * 64,
+        packages=(("mlx-lm", "0.32.2", 100, "a" * 64),),
+        candidate_fingerprint="c" * 64,
+    )
+    return RuntimeConsentReview.from_mlx_lm_direct_candidate(
+        candidate,
+        release_set,
+    )
 
 
 class RuntimeConsentApiTests(unittest.TestCase):
@@ -470,6 +503,49 @@ class RuntimeConsentApiTests(unittest.TestCase):
                 break
             time.sleep(0.01)
         self.assertEqual(operation["status"], "completed")
+        self.assertEqual(len(self.provider.install_calls), 1)
+
+    def test_mlx_lm_direct_upstream_install_operation_accepts_metal_package_inventory(self):
+        self.provider.current = mlx_lm_direct_upstream_review()
+        review_response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/review?runtime_id=mlx-lm"
+        )
+        self.assertEqual(review_response.status_code, 200)
+        candidate = review_response.json()["candidates"][0]
+        self.assertEqual(candidate["runtime_id"], "mlx-lm")
+        self.assertEqual(candidate["target"], ["darwin", "arm64", "metal", "macos-arm64"])
+        self.assertTrue(candidate["installable"])
+        self.assertEqual(len(candidate["package_artifacts"]), 1)
+
+        app_state_root = Path(self.temp.name) / "mlx-app-state"
+        app_state_root.mkdir(mode=0o700)
+        with patch(
+            "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
+            return_value=ManagedInferenceStorage(
+                app_state_root=app_state_root,
+                runtime_root=Path(self.temp.name) / "mlx-runtimes",
+                model_root=Path(self.temp.name) / "mlx-models",
+            ),
+        ):
+            decision_response = self.client.post(
+                "/api/v1/native-inference/runtime-consent/decisions",
+                json={
+                    "review_id": candidate["review_id"],
+                    "action": "approve",
+                    "explicit_update_approval": False,
+                },
+            )
+        self.assertEqual(decision_response.status_code, 202)
+        operation_id = decision_response.json()["operation_id"]
+        for _ in range(100):
+            operation = self.client.get(
+                f"/api/v1/native-inference/runtime-consent/operations/{operation_id}"
+            ).json()["operation"]
+            if operation["status"] in {"completed", "failed", "cancelled"}:
+                break
+            time.sleep(0.01)
+        self.assertEqual(operation["status"], "completed")
+        self.assertEqual(operation["result"]["runtime_id"], "mlx-lm")
         self.assertEqual(len(self.provider.install_calls), 1)
 
     def test_direct_upstream_install_click_is_explicit_update_consent(self):
