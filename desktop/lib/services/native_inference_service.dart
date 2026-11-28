@@ -3026,10 +3026,14 @@ Fresh local AX evidence:
   /// candidate-bound Runtime consent decision.
   static Future<Map<String, dynamic>> prepareMlxLmRuntime({
     http.Client? client,
+    void Function(String message)? onProgress,
   }) async {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
+      onProgress?.call(
+        'Resolving the official PyPI dependency closure for MLX-LM on this host.',
+      );
       final reviewResponse = await requestClient
           .get(
             Uri.parse(
@@ -3037,7 +3041,7 @@ Fresh local AX evidence:
             ),
             headers: LocalBackendAuth.headers(),
           )
-          .timeout(const Duration(seconds: 30));
+          .timeout(const Duration(seconds: 150));
       final review = jsonDecode(reviewResponse.body);
       if (reviewResponse.statusCode != 200 ||
           review is! Map<String, dynamic> ||
@@ -3067,6 +3071,9 @@ Fresh local AX evidence:
         );
       }
 
+      onProgress?.call(
+        'Downloading and verifying the exact reviewed MLX-LM wheels from PyPI.',
+      );
       final acquireResponse = await requestClient
           .post(
             Uri.parse(
