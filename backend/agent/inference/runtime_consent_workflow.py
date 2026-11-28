@@ -258,7 +258,9 @@ class RuntimeConsentReview:
             return False
         from urllib.parse import urlsplit
 
-        from agent.inference.openvino_wheelhouse_contract import OPENVINO_WHEELHOUSE_ROOTS
+        from agent.inference.openvino_wheelhouse_contract import (
+            OPENVINO_WHEELHOUSE_ROOTS,
+        )
 
         projects: dict[str, str] = {}
         total_size = 0
