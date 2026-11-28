@@ -708,6 +708,7 @@ class RuntimeConsentCandidateProvider:
             if (
                 decision is None
                 or decision.action != "approve"
+                or decision.identity.source_kind != "signed_manifest_v2"
                 or decision.consumed
                 or not decision.usable_approval
             ):
