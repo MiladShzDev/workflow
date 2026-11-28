@@ -201,16 +201,17 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
         self.assertEqual(raised.exception.limit_bytes, 128)
 
     def test_resolves_simple_index_metadata_above_default_metadata_limit(self):
-        filename = "sample-1.0-py3-none-any.whl"
+        filename = "pydantic_core-1.0-py3-none-any.whl"
         index_payload = {
-            "name": "sample",
+            "name": "pydantic-core",
             "files": [{"filename": filename, "yanked": False}],
         }
         index_body = json.dumps(index_payload, separators=(",", ":")).encode()
-        index_body += b" " * (8 * 1024 * 1024 + 1 - len(index_body))
+        index_body += b" " * (8_447_184 - len(index_body))
+        self.assertEqual(len(index_body), 8_447_184)
         release_payload = {
             "info": {
-                "name": "sample",
+                "name": "pydantic-core",
                 "version": "1.0",
                 "requires_python": ">=3.10",
                 "requires_dist": [],
@@ -229,9 +230,9 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
         }
 
         def handler(request):
-            if request.url.path == "/simple/sample/":
+            if request.url.path == "/simple/pydantic-core/":
                 return httpx.Response(200, content=index_body, request=request)
-            if request.url.path == "/pypi/sample/1.0/json":
+            if request.url.path == "/pypi/pydantic-core/1.0/json":
                 return httpx.Response(200, json=release_payload, request=request)
             return httpx.Response(404, request=request)
 
@@ -244,14 +245,14 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
                 resolver = MlxLmPyPiReleaseResolver(client=client)
                 return await resolver._resolve_dependency(
                     client,
-                    project="sample",
+                    project="pydantic-core",
                     constraints=(),
                     python_version="3.14",
                     request_count=[0],
                 )
 
         wheel = asyncio.run(resolve())
-        self.assertEqual(wheel.project, "sample")
+        self.assertEqual(wheel.project, "pydantic-core")
         self.assertEqual(wheel.version, "1.0")
 
     def test_reports_dependency_release_metadata_size_limit(self):
