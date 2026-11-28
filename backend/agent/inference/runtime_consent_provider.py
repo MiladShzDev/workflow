@@ -125,26 +125,27 @@ class RuntimeConsentCandidateProvider:
             signed_reviews = ()
             signed_error = exc
 
+        direct_error = None
         try:
             direct_review = await self._resolve_openvino_direct_review()
-        except RuntimeConsentCandidateProviderError:
-            if not signed_reviews:
-                direct_review = None
-            else:
-                direct_review = None
+        except RuntimeConsentCandidateProviderError as exc:
+            direct_review = None
+            direct_error = exc
 
+        mlx_lm_error = None
         try:
             mlx_lm_review = await self._resolve_mlx_lm_direct_review()
-        except RuntimeConsentCandidateProviderError:
+        except RuntimeConsentCandidateProviderError as exc:
             mlx_lm_review = None
+            mlx_lm_error = exc
 
-        if (
-            not signed_reviews
-            and direct_review is None
-            and mlx_lm_review is None
-            and signed_error is not None
-        ):
-            raise signed_error
+        if not signed_reviews and direct_review is None and mlx_lm_review is None:
+            if signed_error is not None:
+                raise signed_error
+            if direct_error is not None:
+                raise direct_error
+            if mlx_lm_error is not None:
+                raise mlx_lm_error
         return signed_reviews + tuple(
             item for item in (direct_review, mlx_lm_review) if item is not None
         )
