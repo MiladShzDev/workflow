@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 from agent.inference.runtime_consent_provider import (
@@ -13,9 +13,54 @@ from agent.inference.runtime_consent_provider import (
     RuntimeConsentCandidateProviderError,
 )
 from agent.inference.runtime_packages import PlatformTarget
+from tests.test_runtime_consent_workflow import direct_upstream_review
 
 
 class RuntimeConsentCandidateProviderTests(unittest.TestCase):
+    def test_direct_upstream_review_is_available_without_signed_manifest_and_resolves_exact_identity(self):
+        provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
+        reviewed = direct_upstream_review()
+
+        async def exercise():
+            with (
+                patch.object(
+                    provider,
+                    "_resolve_reviews",
+                    side_effect=RuntimeConsentCandidateProviderError(
+                        "runtime_acquisition_config_unavailable"
+                    ),
+                ),
+                patch.object(
+                    provider,
+                    "_resolve_openvino_direct_review",
+                    new=AsyncMock(return_value=reviewed),
+                ),
+            ):
+                reviews = await provider.list_reviews()
+                current = await provider.resolve_current(reviewed.identity)
+                changed = await provider.resolve_current(
+                    RuntimeConsentIdentity(
+                        manifest_sequence=None,
+                        manifest_sha256=None,
+                        candidate_fingerprint="f" * 64,
+                        runtime_id="openvino",
+                        version=reviewed.identity.version,
+                        target=reviewed.identity.target,
+                        source_kind="direct_upstream_pypi",
+                        upstream_source="https://pypi.org",
+                        wheelhouse_fingerprint=reviewed.identity.wheelhouse_fingerprint,
+                        python_version=reviewed.identity.python_version,
+                    )
+                )
+                return reviews, current, changed
+
+        from agent.inference.runtime_consent_workflow import RuntimeConsentIdentity
+
+        reviews, current, changed = asyncio.run(exercise())
+        self.assertEqual(reviews, (reviewed,))
+        self.assertEqual(current, reviewed)
+        self.assertIsNone(changed)
+
     def test_empty_release_config_fails_closed_without_network_or_state_creation(self):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
         with (
