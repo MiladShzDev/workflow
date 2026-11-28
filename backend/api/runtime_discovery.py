@@ -34,6 +34,7 @@ from agent.inference.runtime_upstream_acquisition import (
 )
 from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
 from agent.inference.system_profiler import SystemProfiler
+from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
     prefix="/api/v1/native-inference/runtime-discovery",
