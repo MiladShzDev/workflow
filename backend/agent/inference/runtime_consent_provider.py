@@ -321,7 +321,7 @@ class RuntimeConsentCandidateProvider:
                 acquisition_result=acquisition_result,
             )
             runtime_target = PlatformTarget(
-                "darwin", "arm64", "cpu", "macos-arm64"
+                "darwin", "arm64", "metal", "macos-arm64"
             )
             installed_records = await asyncio.to_thread(
                 ManagedRuntimeRegistry(storage.app_state_root).list
