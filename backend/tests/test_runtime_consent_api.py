@@ -59,7 +59,18 @@ class FakeCandidateProvider:
         self.install_calls.append(decision_id)
         if checkpoint is not None:
             checkpoint({"stage": "downloading", "completed": 1, "total": 1})
-        return (SimpleNamespace(runtime_id="runtime.test", version="1.2.3"),)
+        identity = self.current.identity
+        packages = tuple(sorted(
+            (item.project, item.version)
+            for item in self.current.package_artifacts
+        ))
+        return (SimpleNamespace(
+            runtime_id=identity.runtime_id,
+            version=identity.version,
+            candidate_fingerprint=identity.candidate_fingerprint,
+            source_kind=identity.source_kind,
+            installed_packages=packages,
+        ),)
 
 
 class RuntimeConsentApiTests(unittest.TestCase):
