@@ -1,3 +1,7 @@
+## 2026-11-28 — Bundled inference engine card-scoped install workflow validated
+
+Batch UI-1 is implemented on `main`: the standalone OpenVINO review action is removed and Candidate review plus the existing durable installation operation presentation are scoped to the corresponding Bundled inference engine card. Progress, package progress, errors and cancellation are shown with that Runtime card. The Backend single-active-install-operation constraint remains unchanged. Developer-reported local macOS validation passed: 9 focused Flutter tests, targeted Flutter analyze with no issues, and root `git diff --check`. This does not make the other planned Runtime engines installable and does not include activation, readiness or inference. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-28 — OpenVINO wheelhouse acquisition deadline validation
 
 The complete wheelhouse acquisition deadline is now 300 seconds; the existing 30-second per-request HTTP timeout and all origin, redirect, byte-integrity, resource-bound and atomic-publication checks remain unchanged. Developer-reported local validation passed: 36 focused tests, targeted Ruff, compileall and `git diff --check`. The live retry is still pending after the previous attempt timed out under the former 120-second global deadline. Batch 4B remains open for operational acceptance; no successful new acquisition, installation, activation, readiness or inference is claimed. See `docs/history/VALIDATION_LOG.md`.
