@@ -1,9 +1,8 @@
-## 2026-11-28 — MLX-LM wheelhouse acquisition timeout diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-28 — MLX-LM wheelhouse timeout diagnostics (LOCAL VALIDATION INCOMPLETE)
 
-The MLX-LM wheelhouse downloader now preserves bounded, safe progress diagnostics when its existing 300-second total deadline expires. The API reports current package, completed/total package counts, current/aggregate bytes and elapsed/deadline seconds without exposing URLs or response contents. Sequential transfer, 30-second per-request timeout, package/byte limits, SHA-256 checks and private staging cleanup are unchanged. A timeout/cleanup regression was added. Local macOS validation is pending; the deadline has deliberately not been increased until an observed timeout payload establishes whether the bottleneck is transfer throughput or another stage. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+Initial developer-local evidence: the 9 discovered acquisition/API tests passed; Ruff reported three style findings; compileall and root `git diff --check` completed without diagnostics. A source review found the acquisition timeout/staging-cleanup regression had been outside the unittest class and was not collected. Main now contains the test placement and lint corrections; rerun locally before recording PASS. The 300-second deadline remains unchanged. Live PyPI acquisition, installation, activation/readiness and inference remain unverified.
 
 ---
-
 ## 2026-11-28 — MLX-LM Simple Index response bound validated (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
 
 The dedicated 16 MiB PEP 691 Simple Index response ceiling is now locally validated on synchronized `main` at `064bad418`: 30 focused Backend resolver/API tests passed, targeted Ruff passed, targeted compileall completed without diagnostics, and repository-root `git diff --check` plus `git show --check --oneline HEAD` completed without diagnostics. Root-release and dependency version-release metadata remain capped at 8 MiB. This closes focused source validation only; live PyPI review/acquisition, wheelhouse creation, managed installation, Runtime activation/readiness and model-backed inference remain unverified. See `docs/history/VALIDATION_LOG.md`.
