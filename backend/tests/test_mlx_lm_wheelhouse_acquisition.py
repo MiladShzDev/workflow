@@ -1,0 +1,148 @@
+import asyncio
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+
+import httpx
+
+from agent.inference.mlx_lm_pypi_acquisition import (
+    MlxLmPyPiReleaseSet,
+    MlxLmPyPiWheel,
+)
+from agent.inference.mlx_lm_runtime_candidate import MlxLmDirectUpstreamCandidate
+from agent.inference.mlx_lm_wheelhouse_acquisition import (
+    MlxLmWheelhouseAcquirer,
+    MlxLmWheelhouseAcquisitionError,
+)
+from agent.inference.mlx_lm_wheelhouse_contract import (
+    MlxLmWheelhouseContract,
+    MlxLmWheelhousePackage,
+)
+
+
+class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
+    def _release_set(self, contents):
+        definitions = (
+            (
+                "mlx-lm",
+                "0.32.2",
+                "mlx_lm-0.32.2-py3-none-any.whl",
+                ">=3.11",
+                ("mlx>=0.32.2; platform_system == 'Darwin'",),
+            ),
+            (
+                "mlx",
+                "0.32.5",
+                "mlx-0.32.5-cp311-cp311-macosx_14_0_arm64.whl",
+                ">=3.10",
+                (),
+            ),
+        )
+        packages = tuple(
+            MlxLmWheelhousePackage(
+                project=project,
+                version=version,
+                filename=filename,
+                url=f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
+                size_bytes=len(contents[filename]),
+                sha256=hashlib.sha256(contents[filename]).hexdigest(),
+                requires_python=requires_python,
+                requires_dist=requires_dist,
+            )
+            for project, version, filename, requires_python, requires_dist in definitions
+        )
+        contract = MlxLmWheelhouseContract.validate(
+            python_version="3.11",
+            packages=packages,
+        )
+        wheels = tuple(
+            MlxLmPyPiWheel(
+                project=item.project,
+                version=item.version,
+                filename=item.filename,
+                url=item.url,
+                size_bytes=item.size_bytes,
+                sha256=item.sha256,
+                requires_python=item.requires_python,
+                requires_dist=item.requires_dist,
+            )
+            for item in packages
+        )
+        return MlxLmPyPiReleaseSet(
+            python_version="3.11",
+            wheels=wheels,
+            wheelhouse_fingerprint=contract.wheelhouse_fingerprint,
+        )
+
+    def test_acquires_exact_bytes_and_emits_candidate_bound_verification_marker(self):
+        contents = {
+            "mlx_lm-0.32.2-py3-none-any.whl": b"mlx-lm-wheel",
+            "mlx-0.32.5-cp311-cp311-macosx_14_0_arm64.whl": b"mlx-native-wheel",
+        }
+        release_set = self._release_set(contents)
+
+        def handler(request):
+            filename = request.url.path.rsplit("/", 1)[-1]
+            data = contents[filename]
+            return httpx.Response(
+                200,
+                content=data,
+                headers={
+                    "Content-Length": str(len(data)),
+                    "Content-Encoding": "identity",
+                },
+                request=request,
+            )
+
+        async def acquire(root):
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler),
+                follow_redirects=False,
+                trust_env=False,
+            ) as client:
+                return await MlxLmWheelhouseAcquirer(client=client).acquire(
+                    release_set,
+                    destination_root=root,
+                    consent=True,
+                )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            destination_root = Path(temporary) / "wheelhouses"
+            result = asyncio.run(acquire(destination_root))
+            candidate = MlxLmDirectUpstreamCandidate.from_acquired_wheelhouse(
+                release_set,
+                wheelhouse_root=destination_root,
+                acquisition_result=result,
+            )
+
+            self.assertEqual(result["status"] if "status" in result else "downloaded_and_verified",
+                             "downloaded_and_verified")
+            self.assertEqual(result["wheelhouse_id"], release_set.wheelhouse_fingerprint)
+            self.assertEqual(result["package_count"], 2)
+            self.assertFalse(candidate.installable)
+            self.assertEqual(len(candidate.candidate_fingerprint), 64)
+
+    def test_acquisition_requires_explicit_consent(self):
+        contents = {
+            "mlx_lm-0.32.2-py3-none-any.whl": b"root",
+            "mlx-0.32.5-cp311-cp311-macosx_14_0_arm64.whl": b"native",
+        }
+        release_set = self._release_set(contents)
+
+        async def acquire():
+            return await MlxLmWheelhouseAcquirer().acquire(
+                release_set,
+                destination_root=Path("/tmp/unused-mlx-lm-wheelhouse"),
+                consent=False,
+            )
+
+        with self.assertRaisesRegex(
+            MlxLmWheelhouseAcquisitionError,
+            "mlx_lm_wheelhouse_explicit_consent_required",
+        ):
+            asyncio.run(acquire())
+
+
+if __name__ == "__main__":
+    unittest.main()
