@@ -1,12 +1,18 @@
+## 2026-11-28 — MLX-LM Simple Index response bound correction (SOURCE FIX COMMITTED; LOCAL VALIDATION PENDING)
+
+The reported `pydantic-core` PEP 691 Simple Index response (8,447,184 bytes) exceeded the former 8 MiB shared metadata cap by 58,576 bytes. The MLX-LM resolver now has a separately bounded 16 MiB Simple Index response limit; pinned root-release and dependency version-release metadata retain the 8 MiB limit. Existing 16,384-file, 2,048-version, 32-candidate, request, package, wheel and 120-second resolution bounds remain in force. A regression fixture exercises a valid Simple Index response above 8 MiB. Local unittest, Ruff, compileall and diff validation are pending; no PASS is claimed. Live PyPI review, wheelhouse acquisition, managed installation, Runtime activation/readiness and inference remain unverified.
+
+---
+
 ## 2026-11-28 — MLX-LM Simple Index oversize context diagnostics (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
 
-The latest Desktop rerun surfaced `MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT`. Simple Index oversize failures now carry the canonical dependency project name, observed/declared response bytes and configured limit through the API and Desktop error message. No response body or URL is exposed, and the 8 MiB ceiling and other resource bounds are unchanged. Developer-reported macOS validation at `1423e12d0cf236f78ac31a663be6c7075737439c`: 28 Backend resolver/API tests passed, targeted Ruff and compileall passed, 124 focused Flutter service tests passed, and repository-root `git diff --check` completed without diagnostics. Another live PyPI review is required to identify the exact oversized dependency. Successful acquisition, managed installation, Runtime activation/readiness and inference remain unverified. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+The latest Desktop rerun surfaced `MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT`. Simple Index oversize failures now carry the canonical dependency project name, observed/declared response bytes and configured limit through the API and Desktop error message. No response body or URL is exposed. The shared root/version metadata ceiling remains 8 MiB; the Simple Index now has its own 16 MiB ceiling. Developer-reported macOS validation at `1423e12d0cf236f78ac31a663be6c7075737439c`: 28 Backend resolver/API tests passed, targeted Ruff and compileall passed, 124 focused Flutter service tests passed, and repository-root `git diff --check` completed without diagnostics. Another live PyPI review is required to identify the exact oversized dependency. Successful acquisition, managed installation, Runtime activation/readiness and inference remain unverified. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
 ## 2026-11-28 — MLX-LM PyPI metadata size diagnostics validated (FOCUSED SOURCE VALIDATION PASS)
 
-The stage-specific metadata-size diagnostics are implemented on `main` for pinned root-release metadata, dependency PEP 691 Simple Index metadata and dependency version-release metadata. The 8 MiB cap and existing streaming/resource bounds remain unchanged.
+The stage-specific metadata-size diagnostics are implemented on `main` for pinned root-release metadata, dependency PEP 691 Simple Index metadata and dependency version-release metadata. Root/version metadata remains capped at 8 MiB; the PEP 691 Simple Index has a separately bounded 16 MiB cap. Existing streaming and resource bounds remain enforced.
 
 Developer-reported macOS validation after fast-forward pull to source HEAD `650d9b973fe1aefe0b3e122eceb08cb078c66ea`: 8/8 focused Backend contract tests passed; targeted Ruff passed; targeted compileall and `git diff --check` (run from `backend/`) completed without diagnostics. This closes the focused source-validation gate only. The next live PyPI review must identify the exact oversized response stage. Successful resolution/acquisition, wheelhouse creation, managed installation, Runtime activation/readiness and model-backed inference remain unverified. See `docs/history/VALIDATION_LOG.md`.
 
