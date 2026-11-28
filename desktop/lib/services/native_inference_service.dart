@@ -2910,15 +2910,67 @@ Fresh local AX evidence:
         }
       }
       final candidates = <Map<String, dynamic>>[];
+      bool validDirectArtifacts(Object? value) {
+        if (value is! List || value.isEmpty || value.length > 128) return false;
+        return value.every((item) =>
+            item is Map<String, dynamic> &&
+            item['project'] is String &&
+            item['version'] is String &&
+            item['filename'] is String &&
+            item['artifact_url'] is String &&
+            (item['artifact_url'] as String).startsWith(
+              'https://files.pythonhosted.org/',
+            ) &&
+            item['size_bytes'] is int &&
+            (item['size_bytes'] as int) > 0 &&
+            item['sha256'] is String &&
+            _sha256Pattern.hasMatch(item['sha256'] as String) &&
+            item['digest_source'] == 'pypi_release_metadata_unverified');
+      }
+
       for (final raw in decoded['candidates'] as List) {
-        if (raw is! Map<String, dynamic> ||
-            raw['review_id'] is! String ||
-            !RegExp(r'^[0-9a-f]{32}$').hasMatch(raw['review_id'] as String) ||
-            raw['manifest_sequence'] is! int ||
-            raw['manifest_sha256'] is! String ||
-            !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['manifest_sha256'] as String) ||
+        if (raw is! Map<String, dynamic>) {
+          throw const FormatException(
+            'Runtime candidate review response violates the candidate-bound contract.',
+          );
+        }
+        final directUpstream = raw['source_kind'] == 'direct_upstream_pypi';
+        final manifestIdentityValid = directUpstream
+            ? raw['manifest_sequence'] == null &&
+                raw['manifest_sha256'] == null &&
+                raw['upstream_source'] == 'https://pypi.org' &&
+                raw['wheelhouse_fingerprint'] is String &&
+                _sha256Pattern.hasMatch(raw['wheelhouse_fingerprint'] as String) &&
+                raw['python_version'] is String &&
+                const {'3.11', '3.12', '3.13', '3.14'}
+                    .contains(raw['python_version'])
+            : raw['source_kind'] == null &&
+                raw['manifest_sequence'] is int &&
+                raw['manifest_sha256'] is String &&
+                _sha256Pattern.hasMatch(raw['manifest_sha256'] as String);
+        final packageIdentityValid = directUpstream
+            ? raw['package_sha256'] == null &&
+                raw['artifact_url'] == null &&
+                validDirectArtifacts(raw['package_artifacts']) &&
+                raw['trust_status'] == 'pypi_release_metadata_only' &&
+                raw['publisher_identity_verified'] == false &&
+                raw['signed_candidate_bound'] == false &&
+                raw['installation_status'] == 'not_installed'
+            : raw['package_sha256'] is String &&
+                _sha256Pattern.hasMatch(raw['package_sha256'] as String) &&
+                raw['artifact_url'] is String &&
+                raw['package_artifacts'] is List &&
+                (raw['package_artifacts'] as List).isEmpty;
+        final reviewStateValid = directUpstream
+            ? raw['review_metadata_complete'] == false &&
+                raw['installable'] == false
+            : raw['review_metadata_complete'] == true &&
+                raw['installable'] == true;
+        if (raw['review_id'] is! String ||
+            !_opaqueIdPattern.hasMatch(raw['review_id'] as String) ||
+            !manifestIdentityValid ||
             raw['candidate_fingerprint'] is! String ||
-            !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['candidate_fingerprint'] as String) ||
+            !_sha256Pattern.hasMatch(raw['candidate_fingerprint'] as String) ||
             raw['runtime_id'] is! String ||
             raw['version'] is! String ||
             raw['target'] is! List ||
@@ -2926,9 +2978,7 @@ Fresh local AX evidence:
             (raw['target'] as List).any((value) => value is! String) ||
             raw['package_size_bytes'] is! int ||
             (raw['package_size_bytes'] as int) <= 0 ||
-            raw['package_sha256'] is! String ||
-            !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['package_sha256'] as String) ||
-            raw['artifact_url'] is! String ||
+            !packageIdentityValid ||
             raw['license_id'] is! String ||
             raw['source_url'] is! String ||
             raw['source_revision'] is! String ||
@@ -2936,8 +2986,7 @@ Fresh local AX evidence:
             raw['dependency_ids'] is! List ||
             raw['is_update'] is! bool ||
             raw['expires_at'] is! String ||
-            raw['review_metadata_complete'] != true ||
-            raw['installable'] != true ||
+            !reviewStateValid ||
             raw['download_started'] != false ||
             raw['activation_started'] != false) {
           throw const FormatException(
