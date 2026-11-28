@@ -121,6 +121,8 @@ class RuntimeRecord:
         if self.installed_packages and (
             self.runtime_id != "openvino"
             or not {"openvino", "openvino-genai", "openvino-tokenizers"}.issubset(package_names)
+            or dict(self.installed_packages)["openvino"] != self.version
+            or self.target != PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
         ):
             raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
 
