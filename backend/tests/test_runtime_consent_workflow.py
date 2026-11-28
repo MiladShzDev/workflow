@@ -3,6 +3,7 @@ import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentDecisionStore,
     RuntimeConsentIdentity,
@@ -201,3 +202,106 @@ class RuntimeConsentDecisionStoreTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name) / "app-state"
+        self.root.mkdir()
+        self.now = datetime(2026, 11, 28, 12, 0, tzinfo=UTC)
+
+    @staticmethod
+    def candidate():
+        return OpenVinoDirectUpstreamCandidate(
+            python_version="3.11",
+            wheelhouse_id="d" * 64,
+            packages=(
+                ("openvino", "2026.4.1", 100, "a" * 64),
+                ("openvino-genai", "2026.4.1.0", 200, "b" * 64),
+                ("openvino-tokenizers", "2026.4.1.0", 300, "c" * 64),
+            ),
+            candidate_fingerprint="e" * 64,
+        )
+
+    def test_direct_upstream_identity_does_not_fabricate_manifest_fields(self):
+        identity_value = RuntimeConsentIdentity.from_openvino_direct_candidate(
+            self.candidate()
+        )
+        document = identity_value.to_document()
+        self.assertEqual(identity_value.source_kind, "direct_upstream_pypi")
+        self.assertIsNone(identity_value.manifest_sequence)
+        self.assertIsNone(identity_value.manifest_sha256)
+        self.assertNotIn("manifest_sequence", document)
+        self.assertNotIn("manifest_sha256", document)
+        self.assertEqual(document["wheelhouse_fingerprint"], "d" * 64)
+        self.assertEqual(document["upstream_source"], "https://pypi.org")
+
+    def test_direct_upstream_decision_round_trips_and_is_single_use(self):
+        identity_value = RuntimeConsentIdentity.from_openvino_direct_candidate(
+            self.candidate()
+        )
+        reviewed = RuntimeConsentReview(
+            identity=identity_value,
+            package_size_bytes=600,
+            package_sha256="f" * 64,
+            artifact_url="https://files.pythonhosted.org/",
+            license_id="",
+            source_url="https://pypi.org",
+            source_revision="2026.4.1",
+            provenance_url="https://pypi.org/project/openvino/",
+            dependency_ids=(
+                "openvino-genai@2026.4.1.0",
+                "openvino-tokenizers@2026.4.1.0",
+            ),
+            review_metadata_complete=True,
+            is_update=False,
+            installed_version=None,
+        )
+        store = RuntimeConsentDecisionStore(self.root)
+        decision = store.decide(
+            reviewed=reviewed,
+            current=reviewed,
+            submitted_identity=identity_value,
+            action="approve",
+            now=self.now,
+        )
+        reopened = RuntimeConsentDecisionStore(self.root)
+        restored = reopened.get(
+            decision.decision_id, now=self.now + timedelta(seconds=1)
+        )
+        self.assertEqual(restored.identity, identity_value)
+        consumed = reopened.consume_approval(
+            decision.decision_id,
+            identity=identity_value,
+            now=self.now + timedelta(seconds=2),
+        )
+        self.assertIsNotNone(consumed)
+        self.assertTrue(consumed.consumed)
+        self.assertIsNone(reopened.consume_approval(
+            decision.decision_id,
+            identity=identity_value,
+            now=self.now + timedelta(seconds=3),
+        ))
+
+    def test_direct_upstream_identity_rejects_manifest_or_target_substitution(self):
+        candidate = self.candidate()
+        identity_value = RuntimeConsentIdentity.from_openvino_direct_candidate(
+            candidate
+        )
+        with self.assertRaisesRegex(
+            RuntimeConsentWorkflowError, "invalid_runtime_consent_identity"
+        ):
+            RuntimeConsentIdentity(
+                manifest_sequence=1,
+                manifest_sha256="a" * 64,
+                candidate_fingerprint=identity_value.candidate_fingerprint,
+                runtime_id="openvino",
+                version="2026.4.1",
+                target=("darwin", "arm64", "cpu", "macos-arm64"),
+                source_kind="direct_upstream_pypi",
+                upstream_source="https://pypi.org",
+                wheelhouse_fingerprint="d" * 64,
+                python_version="3.11",
+            )
+
