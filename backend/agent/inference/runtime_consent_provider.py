@@ -1147,11 +1147,22 @@ class RuntimeConsentCandidateProvider:
             )
             target_tuple = ("darwin", "arm64", "metal", "macos-arm64")
             python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+            detected_target = PlatformCapabilityDetector.detect_profile(
+                profile,
+                metal_supported=SystemProfiler._metal_support(),
+            )
             if (
                 not isinstance(profile.os_name, str)
                 or profile.os_name.strip().lower() not in {"darwin", "macos"}
                 or not isinstance(profile.architecture, str)
                 or profile.architecture.strip().lower() not in {"arm64", "aarch64"}
+                or detected_target.backend != "metal"
+                or (
+                    detected_target.os_name,
+                    detected_target.architecture,
+                    detected_target.backend,
+                    detected_target.abi,
+                ) != target_tuple
                 or target_tuple != identity.target
                 or sys.implementation.name != "cpython"
                 or python_version != identity.python_version
