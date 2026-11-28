@@ -103,7 +103,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             with (
                 patch(
                     "agent.inference.runtime_consent_provider.sys.version_info",
-                    (3, 11, 0),
+                    SimpleNamespace(major=3, minor=11),
                 ),
                 patch(
                     "agent.inference.runtime_consent_provider.ManagedInferenceStorage.from_environment",
