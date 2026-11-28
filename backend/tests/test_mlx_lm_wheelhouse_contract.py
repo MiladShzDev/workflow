@@ -1,4 +1,5 @@
 import asyncio
+import json
 import unittest
 
 import httpx
@@ -176,7 +177,9 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
                 trust_env=False,
             ) as client:
                 resolver = MlxLmPyPiReleaseResolver(
-                    client=client, max_metadata_bytes=128
+                    client=client,
+                    max_metadata_bytes=128,
+                    max_simple_index_metadata_bytes=128,
                 )
                 await resolver._resolve_dependency(
                     client,
@@ -196,6 +199,60 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
         self.assertEqual(raised.exception.project, "mlx")
         self.assertEqual(raised.exception.observed_bytes, 256)
         self.assertEqual(raised.exception.limit_bytes, 128)
+
+    def test_resolves_simple_index_metadata_above_default_metadata_limit(self):
+        filename = "sample-1.0-py3-none-any.whl"
+        index_payload = {
+            "name": "sample",
+            "files": [{"filename": filename, "yanked": False}],
+        }
+        index_body = json.dumps(index_payload, separators=(",", ":")).encode()
+        index_body += b" " * (8 * 1024 * 1024 + 1 - len(index_body))
+        release_payload = {
+            "info": {
+                "name": "sample",
+                "version": "1.0",
+                "requires_python": ">=3.10",
+                "requires_dist": [],
+            },
+            "urls": [
+                {
+                    "filename": filename,
+                    "packagetype": "bdist_wheel",
+                    "yanked": False,
+                    "requires_python": ">=3.10",
+                    "url": f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
+                    "size": 1024,
+                    "digests": {"sha256": "a" * 64},
+                }
+            ],
+        }
+
+        def handler(request):
+            if request.url.path == "/simple/sample/":
+                return httpx.Response(200, content=index_body, request=request)
+            if request.url.path == "/pypi/sample/1.0/json":
+                return httpx.Response(200, json=release_payload, request=request)
+            return httpx.Response(404, request=request)
+
+        async def resolve():
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler),
+                follow_redirects=False,
+                trust_env=False,
+            ) as client:
+                resolver = MlxLmPyPiReleaseResolver(client=client)
+                return await resolver._resolve_dependency(
+                    client,
+                    project="sample",
+                    constraints=(),
+                    python_version="3.14",
+                    request_count=[0],
+                )
+
+        wheel = asyncio.run(resolve())
+        self.assertEqual(wheel.project, "sample")
+        self.assertEqual(wheel.version, "1.0")
 
     def test_reports_dependency_release_metadata_size_limit(self):
         index_payload = {
