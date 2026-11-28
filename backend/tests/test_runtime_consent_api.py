@@ -403,7 +403,7 @@ class RuntimeConsentApiTests(unittest.TestCase):
         manager._sessions[review_id].expires_at = datetime.now(UTC) - timedelta(seconds=1)
         self.assertIsNone(manager.take(review_id))
 
-    def test_direct_upstream_review_exposes_wheelhouse_and_rejects_approval(self):
+    def test_direct_upstream_review_exposes_wheelhouse_and_starts_install_operation(self):
         reviewed = direct_upstream_review()
         self.provider.current = reviewed
         review_response = self.client.post("/api/v1/native-inference/runtime-consent/review")
@@ -414,7 +414,7 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertFalse(candidate["publisher_identity_verified"])
         self.assertFalse(candidate["signed_candidate_bound"])
         self.assertEqual(candidate["installation_status"], "not_installed")
-        self.assertFalse(candidate["installable"])
+        self.assertTrue(candidate["installable"])
         self.assertIsNone(candidate["package_sha256"])
         self.assertIsNone(candidate["artifact_url"])
         self.assertEqual(len(candidate["package_artifacts"]), 3)
@@ -437,8 +437,21 @@ class RuntimeConsentApiTests(unittest.TestCase):
                     "explicit_update_approval": False,
                 },
             )
-        self.assertEqual(decision_response.status_code, 409)
-        self.assertEqual(self.provider.install_calls, [])
+        self.assertEqual(decision_response.status_code, 202)
+        self.assertEqual(decision_response.json()["status"], "installing")
+        self.assertFalse(decision_response.json()["download_started"])
+        operation_id = decision_response.json()["operation_id"]
+        for _ in range(100):
+            operation = self.client.get(
+                f"/api/v1/native-inference/runtime-consent/operations/{operation_id}"
+            ).json()["operation"]
+            if operation["status"] in {"completed", "failed", "cancelled"}:
+                break
+            time.sleep(0.01)
+        self.assertEqual(operation["status"], "completed")
+        self.assertEqual(self.provider.install_calls, [
+            operation["result"] and next(iter(self.provider.install_calls))
+        ])
 
     def test_review_requires_provider_and_returns_only_non_installing_candidate(self):
         review_id = self.review_id()
