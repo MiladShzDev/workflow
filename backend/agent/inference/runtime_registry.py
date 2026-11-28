@@ -162,7 +162,10 @@ class RuntimeRecord:
         ):
             raise ManagedRuntimeRegistryError("invalid_runtime_record")
         raw_installed_packages = payload.get("installed_packages", {})
-        if not isinstance(raw_installed_packages, dict):
+        if (
+            not isinstance(raw_installed_packages, dict)
+            or any(not isinstance(name, str) for name in raw_installed_packages)
+        ):
             raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
         installed_packages = tuple(sorted(raw_installed_packages.items()))
         target = payload["target"]
