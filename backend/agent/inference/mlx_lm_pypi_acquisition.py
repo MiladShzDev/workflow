@@ -46,6 +46,19 @@ _MAX_DEPENDENCY_RESOLUTION_SECONDS = 120
 class MlxLmPyPiResolutionError(RuntimeError):
     """Pinned MLX-LM PyPI release metadata is invalid or unavailable."""
 
+    def __init__(
+        self,
+        code: str,
+        *,
+        project: str | None = None,
+        observed_bytes: int | None = None,
+        limit_bytes: int | None = None,
+    ) -> None:
+        super().__init__(code)
+        self.project = project
+        self.observed_bytes = observed_bytes
+        self.limit_bytes = limit_bytes
+
 
 @dataclass(frozen=True, slots=True)
 class MlxLmPyPiWheel:
@@ -300,6 +313,7 @@ class MlxLmPyPiReleaseResolver:
         self, client: httpx.AsyncClient, *, url: str,
         accept: str = "application/json",
         size_limit_code: str = "mlx_lm_pypi_metadata_size_limit",
+        diagnostic_project: str | None = None,
     ) -> dict[str, object]:
         try:
             async with client.stream("GET", url, headers={"Accept": accept}) as response:
@@ -310,13 +324,27 @@ class MlxLmPyPiReleaseResolver:
                     not declared_length.isdigit()
                     or int(declared_length) > self._max_metadata_bytes
                 ):
-                    raise MlxLmPyPiResolutionError(size_limit_code)
+                    raise MlxLmPyPiResolutionError(
+                        size_limit_code,
+                        project=diagnostic_project,
+                        observed_bytes=(
+                            int(declared_length)
+                            if declared_length.isdigit()
+                            else None
+                        ),
+                        limit_bytes=self._max_metadata_bytes,
+                    )
                 chunks: list[bytes] = []
                 received = 0
                 async for chunk in response.aiter_bytes():
                     received += len(chunk)
                     if received > self._max_metadata_bytes:
-                        raise MlxLmPyPiResolutionError(size_limit_code)
+                        raise MlxLmPyPiResolutionError(
+                            size_limit_code,
+                            project=diagnostic_project,
+                            observed_bytes=received,
+                            limit_bytes=self._max_metadata_bytes,
+                        )
                     chunks.append(chunk)
             payload = json.loads(
                 b"".join(chunks).decode("utf-8", errors="strict"),
@@ -355,6 +383,7 @@ class MlxLmPyPiReleaseResolver:
             url=f"https://pypi.org/simple/{project}/",
             accept="application/vnd.pypi.simple.v1+json",
             size_limit_code="mlx_lm_pypi_simple_index_metadata_size_limit",
+            diagnostic_project=project,
         )
         index_name = index.get("name")
         files = index.get("files")
