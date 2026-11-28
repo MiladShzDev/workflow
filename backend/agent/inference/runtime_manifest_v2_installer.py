@@ -579,10 +579,12 @@ class RuntimeManifestV2Installer:
             mac_version = Version(platform.mac_ver()[0])
         except (TypeError, ValueError) as exc:
             raise RuntimeV2InstallError("mlx_lm_macos_version_unavailable") from exc
+        from agent.inference.system_profiler import SystemProfiler
         if (
             sys.platform != "darwin"
             or platform.machine().lower() not in {"arm64", "aarch64"}
             or mac_version < Version("14.0")
+            or not SystemProfiler._metal_support()
         ):
             raise RuntimeV2InstallError("mlx_lm_runtime_host_unsupported")
 
