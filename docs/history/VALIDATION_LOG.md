@@ -1,3 +1,32 @@
+## 2026-11-28 — ADR-123 Phase II Batch 4B5 OpenVINO Direct Upstream installer integration (FOCUSED LOCAL VALIDATION PASS)
+
+**Validated source HEAD:** `4ae295713ed7db2616f207d05777fa68a8cf7ece` on synchronized `main`. Evidence below is developer-reported terminal output.
+
+**Backend — from `backend/`:**
+- Command: `python -m unittest tests.test_runtime_manifest_v2_installer tests.test_runtime_consent_provider tests.test_runtime_consent_api tests.test_runtime_consent_workflow tests.test_runtime_install_operations tests.test_runtime_registry tests.test_openvino_runtime_candidate tests.test_openvino_wheelhouse_contract tests.test_openvino_pypi_acquisition -v`
+- Result: **PASS — 153 tests, 0 failures, 0 errors** (`Ran 153 tests in 0.838s`).
+- Command: focused `ruff check` over the 9 changed Python implementation/API/test files.
+- Result: **PASS — All checks passed!**
+- Command: `python -m compileall -q agent api tests`.
+- Result: completed without diagnostics.
+- Commands: root `git diff --check` and `git show --check --oneline HEAD`.
+- Result: both completed without diagnostics; source HEAD was `4ae295713ed7db2616f207d05777fa68a8cf7ece).
+
+**Desktop — from `desktop/`:**
+- Command: `flutter test test/native_inference_service_test.dart`.
+- Result: **PASS — 121 tests passed**.
+- Command: targeted `flutter analyze` for `lib/services/native_inference_service.dart`, `lib/screens/native_inference_screen.dart` and `test/native_inference_service_test.dart`.
+- Result: 86 info-level diagnostics; no warning/error diagnostics. This is not a zero-diagnostic analyzer result.
+- Dart formatting was explicitly waived by the developer and was not run.
+
+**Repository hygiene:**
+- The test run modified three tracked request fixtures under `backend/data/requests/` and created untracked `backend/data/computer_use_sessions/` and `backend/data/computer_use_task_evidence/`.
+- Developer restored the three tracked fixtures, removed the two generated directories, and then reported an empty `git status --short`. These artifacts were not committed.
+
+**Disposition:** focused source-level validation for Batch 4B5 is PASS. The implementation uses the existing installer/operation/consent/Registry boundaries and publishes one inactive OpenVINO record after offline package and version checks. This evidence does not establish a real PyPI-to-managed-venv installation smoke, Adapter health/readiness, Runtime activation, model inference, publisher identity verification or signed-candidate binding. Batch 4B5 focused source validation is closed; broader Batch 4B remains OPEN.
+
+---
+
 ## 2026-11-28 — ADR-123 Phase II Batch 4B4: Direct Upstream consent identity and review integration (FOCUSED SOURCE VALIDATION PASS)
 
 Developer-reported local macOS validation on synchronized `main` at source HEAD `a0e4c25a8aca10903887d8b813e62626049d8bd2`:
