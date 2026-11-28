@@ -1,0 +1,316 @@
+"""Consent-gated MLX-LM wheel download with byte-level SHA-256 verification.
+
+A matching PyPI digest proves byte consistency with the fetched PyPI metadata only.
+It does not establish publisher identity, signed-candidate authorization, or installability.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import hmac
+import json
+import os
+import re
+import shutil
+import tempfile
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import httpx
+
+from agent.inference.mlx_lm_pypi_acquisition import MlxLmPyPiReleaseSet
+from agent.inference.mlx_lm_wheelhouse_contract import (
+    MAX_WHEEL_BYTES,
+    MAX_WHEELHOUSE_BYTES,
+    MlxLmWheelhouseContract,
+    MlxLmWheelhouseContractError,
+    MlxLmWheelhousePackage,
+)
+
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_SAFE_WHEEL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]{0,254}\.whl$")
+_MAX_ACQUISITION_SECONDS = 300
+
+
+class MlxLmWheelhouseAcquisitionError(RuntimeError):
+    """Wheel download or byte verification failed closed."""
+
+
+class MlxLmWheelhouseAcquirer:
+    """Download one reviewed metadata wheelhouse into private quarantine storage."""
+
+    def __init__(
+        self,
+        *,
+        client: httpx.AsyncClient | None = None,
+        timeout_seconds: float = 30.0,
+        max_wheel_bytes: int = MAX_WHEEL_BYTES,
+    ) -> None:
+        if (
+            isinstance(timeout_seconds, bool)
+            or not isinstance(timeout_seconds, (int, float))
+            or not 0 < timeout_seconds <= 120
+        ):
+            raise ValueError("mlx_lm_wheelhouse_timeout_invalid")
+        if (
+            isinstance(max_wheel_bytes, bool)
+            or not isinstance(max_wheel_bytes, int)
+            or not 1 <= max_wheel_bytes <= MAX_WHEEL_BYTES
+        ):
+            raise ValueError("mlx_lm_wheelhouse_size_limit_invalid")
+        self._client = client
+        self._timeout = float(timeout_seconds)
+        self._max_wheel_bytes = max_wheel_bytes
+
+    async def acquire(
+        self,
+        release_set: MlxLmPyPiReleaseSet,
+        *,
+        destination_root: str | os.PathLike[str],
+        consent: bool,
+    ) -> dict[str, object]:
+        if consent is not True:
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_explicit_consent_required"
+            )
+        if not isinstance(release_set, MlxLmPyPiReleaseSet):
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_release_set_invalid"
+            )
+        if (
+            not _SHA256.fullmatch(release_set.wheelhouse_fingerprint)
+            or not release_set.wheels
+            or len(release_set.wheels) > 128
+        ):
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_release_set_invalid"
+            )
+
+        try:
+            contract = MlxLmWheelhouseContract.validate(
+                python_version=release_set.python_version,
+                packages=tuple(
+                    MlxLmWheelhousePackage.from_mapping({
+                        "project": wheel.project,
+                        "version": wheel.version,
+                        "filename": wheel.filename,
+                        "url": wheel.url,
+                        "size_bytes": wheel.size_bytes,
+                        "sha256": wheel.sha256,
+                        "requires_python": wheel.requires_python,
+                        "requires_dist": list(wheel.requires_dist),
+                    })
+                    for wheel in release_set.wheels
+                ),
+            )
+        except (MlxLmWheelhouseContractError, TypeError, ValueError) as exc:
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_contract_invalid"
+            ) from exc
+        if not hmac.compare_digest(
+            contract.wheelhouse_fingerprint, release_set.wheelhouse_fingerprint
+        ):
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_fingerprint_mismatch"
+            )
+
+        total_expected = 0
+        for wheel in release_set.wheels:
+            parsed = urlsplit(wheel.url)
+            if (
+                not _SAFE_WHEEL_NAME.fullmatch(wheel.filename)
+                or isinstance(wheel.size_bytes, bool)
+                or not isinstance(wheel.size_bytes, int)
+                or not 1 <= wheel.size_bytes <= self._max_wheel_bytes
+                or not _SHA256.fullmatch(wheel.sha256)
+                or parsed.scheme != "https"
+                or parsed.hostname != "files.pythonhosted.org"
+                or parsed.username or parsed.password
+                or parsed.port not in (None, 443)
+                or not parsed.path.startswith("/packages/")
+                or parsed.path.rsplit("/", 1)[-1] != wheel.filename
+                or parsed.query or parsed.fragment
+            ):
+                raise MlxLmWheelhouseAcquisitionError(
+                    "mlx_lm_wheelhouse_wheel_identity_invalid"
+                )
+            total_expected += wheel.size_bytes
+            if total_expected > MAX_WHEELHOUSE_BYTES:
+                raise MlxLmWheelhouseAcquisitionError(
+                    "mlx_lm_wheelhouse_total_size_limit"
+                )
+
+        root = Path(destination_root).expanduser()
+        if not root.is_absolute() or ".." in root.parts or root.is_symlink():
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_storage_unsafe"
+            )
+        try:
+            root.mkdir(parents=True, exist_ok=True, mode=0o700)
+            if root.is_symlink() or not root.is_dir():
+                raise MlxLmWheelhouseAcquisitionError(
+                    "mlx_lm_wheelhouse_storage_unsafe"
+                )
+            if os.name != "nt" and root.stat().st_mode & 0o077:
+                raise MlxLmWheelhouseAcquisitionError(
+                    "mlx_lm_wheelhouse_storage_permissions_rejected"
+                )
+        except MlxLmWheelhouseAcquisitionError:
+            raise
+        except OSError as exc:
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_storage_unavailable"
+            ) from exc
+
+        destination = root / release_set.wheelhouse_fingerprint
+        if destination.exists() or destination.is_symlink():
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_destination_exists"
+            )
+        staging = Path(tempfile.mkdtemp(prefix=".mlx-lm-wheelhouse-", dir=root))
+        if os.name != "nt":
+            os.chmod(staging, 0o700)
+
+        owns_client = self._client is None
+        client = self._client or httpx.AsyncClient(
+            timeout=httpx.Timeout(self._timeout),
+            follow_redirects=False,
+            trust_env=False,
+            headers={
+                "User-Agent": "MYAGENT-MLX-LM-Wheelhouse",
+                "Accept-Encoding": "identity",
+            },
+        )
+        verified: list[dict[str, object]] = []
+        try:
+            async with asyncio.timeout(_MAX_ACQUISITION_SECONDS):
+                for wheel in release_set.wheels:
+                    verified.append(await self._download_one(
+                        client, wheel=wheel, staging=staging
+                    ))
+            verification = {
+                "schema": "myagent.mlx-lm-wheelhouse-byte-verification.v1",
+                "wheelhouse_fingerprint": release_set.wheelhouse_fingerprint,
+                "python_version": release_set.python_version,
+                "packages": verified,
+                "byte_verification_status": "verified_against_pypi_release_metadata",
+                "trust_status": "pypi_release_metadata_only",
+                "publisher_identity_verified": False,
+                "signed_candidate_bound": False,
+                "installable": False,
+                "installation_status": "not_installed",
+            }
+            marker = staging / "verification.json"
+            descriptor = os.open(
+                marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
+            )
+            with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+                json.dump(verification, stream, sort_keys=True, separators=(",", ":"))
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.rename(staging, destination)
+        except TimeoutError as exc:
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_acquisition_timeout"
+            ) from exc
+        except MlxLmWheelhouseAcquisitionError:
+            raise
+        except (httpx.HTTPError, OSError, ValueError, TypeError) as exc:
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_acquisition_failed"
+            ) from exc
+        finally:
+            if owns_client:
+                await client.aclose()
+            if staging.exists() and not staging.is_symlink():
+                shutil.rmtree(staging, ignore_errors=True)
+
+        return {
+            "wheelhouse_id": release_set.wheelhouse_fingerprint,
+            "packages": verified,
+            "package_count": len(verified),
+            "total_size_bytes": sum(int(item["size_bytes"]) for item in verified),
+            "byte_verification_status": "verified_against_pypi_release_metadata",
+            "trust_status": "pypi_release_metadata_only",
+            "publisher_identity_verified": False,
+            "signed_candidate_bound": False,
+            "installable": False,
+            "installation_status": "not_installed",
+        }
+
+    @staticmethod
+    def _flush_file(stream) -> None:
+        stream.flush()
+        os.fsync(stream.fileno())
+
+    async def _download_one(
+        self,
+        client: httpx.AsyncClient,
+        *,
+        wheel,
+        staging: Path,
+    ) -> dict[str, object]:
+        destination = staging / wheel.filename
+        digest = hashlib.sha256()
+        received = 0
+        try:
+            async with client.stream("GET", wheel.url) as response:
+                if (
+                    response.status_code != 200
+                    or str(response.url) != wheel.url
+                    or response.history
+                    or response.headers.get("Content-Encoding", "identity").lower()
+                    != "identity"
+                ):
+                    raise MlxLmWheelhouseAcquisitionError(
+                        "mlx_lm_wheelhouse_download_response_rejected"
+                    )
+                content_length = response.headers.get("Content-Length")
+                if content_length is not None and (
+                    not content_length.isdigit()
+                    or int(content_length) != wheel.size_bytes
+                ):
+                    raise MlxLmWheelhouseAcquisitionError(
+                        "mlx_lm_wheelhouse_download_size_mismatch"
+                    )
+                descriptor = await asyncio.to_thread(
+                    os.open,
+                    destination,
+                    os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                    0o600,
+                )
+                with os.fdopen(descriptor, "wb") as stream:
+                    async for chunk in response.aiter_raw(1024 * 1024):
+                        received += len(chunk)
+                        if received > wheel.size_bytes or received > self._max_wheel_bytes:
+                            raise MlxLmWheelhouseAcquisitionError(
+                                "mlx_lm_wheelhouse_download_size_limit"
+                            )
+                        digest.update(chunk)
+                        await asyncio.to_thread(stream.write, chunk)
+                    await asyncio.to_thread(self._flush_file, stream)
+        except MlxLmWheelhouseAcquisitionError:
+            raise
+        except httpx.HTTPError as exc:
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_download_failed"
+            ) from exc
+
+        actual_digest = digest.hexdigest()
+        if received != wheel.size_bytes:
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_download_size_mismatch"
+            )
+        if not hmac.compare_digest(actual_digest, wheel.sha256):
+            raise MlxLmWheelhouseAcquisitionError(
+                "mlx_lm_wheelhouse_digest_mismatch"
+            )
+        return {
+            "project": wheel.project,
+            "version": wheel.version,
+            "filename": wheel.filename,
+            "size_bytes": received,
+            "expected_sha256": wheel.sha256,
+            "actual_sha256": actual_digest,
+            "digest_match": True,
+        }
