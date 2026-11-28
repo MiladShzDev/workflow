@@ -5358,3 +5358,18 @@ Developer-reported local macOS validation on synchronized `main` at `0a962e63815
 - `git show --check --oneline 0a962e63815754006030b5f3567fcfd36320fbf5` — **PASS: clean commit check**; developer reports `HEAD`, `origin/main` and `origin/HEAD` at this commit.
 
 This closes the focused source-level validation gate for Phase II Batch 2: signed multi-runtime catalog/manifest contract, Linux CPU/CUDA target schema, exact platform/backend validation and runtime package target detection. It does **not** establish production release readiness or operational Runtime installation. No production signing key, approved artifact endpoint/host, measured release archives, bundled production public trust configuration or initialized durable production replay checkpoint has been provisioned. Production acquisition therefore remains fail-closed; the generic installer remains limited to ZIP/TAR.GZ. Real artifact release, platform-specific provisioning, installation/activation smoke tests and operational acceptance remain pending.
+
+## 2026-11-28 — OpenVINO PyPI optional metadata compatibility regression
+
+Developer-reported local macOS validation after fast-forwarding `main` from `f522cc327b0fc8b5225c523e708575bf4aca63b4` to `00cbe96db5f43472b65a40cc89e0b1a563e13935`.
+
+Commands and evidence:
+
+- `python -m unittest tests.test_openvino_pypi_acquisition tests.test_openvino_wheelhouse_contract tests.test_openvino_wheelhouse_acquisition tests.test_openvino_runtime_candidate -v` — **PASS: 34 tests, 0 failures, 0 errors**.
+- `ruff check agent/inference/openvino_pypi_acquisition.py agent/inference/openvino_wheelhouse_contract.py tests/test_openvino_pypi_acquisition.py tests/test_openvino_wheelhouse_contract.py` — **PASS: All checks passed!**
+- `python -m compileall -q agent/inference/openvino_pypi_acquisition.py agent/inference/openvino_wheelhouse_contract.py tests/test_openvino_pypi_acquisition.py tests/test_openvino_wheelhouse_contract.py` — **PASS: completed without diagnostics**.
+- `git diff --check` — **PASS: completed without diagnostics**.
+
+The first run after the optional-metadata implementation exposed a regression-fixture mismatch: the helper generated CPython 3.11 wheel filenames while the test resolved for Python 3.14. The fixture was corrected to generate the mocked release using Python 3.14. The rerun above passed all 34 tests. This is a test-fixture correction; it does not weaken the production wheel-tag compatibility checks.
+
+Scope: focused source/regression validation only. No live PyPI API review or acquisition, wheel download, managed venv installation, Registry publication, activation, Adapter health/readiness probe or model-backed inference was performed or established. Batch 4B remains OPEN for operational acceptance; Batch 5 and Batch 6 gates remain separate.
