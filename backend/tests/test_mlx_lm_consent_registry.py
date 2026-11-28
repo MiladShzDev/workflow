@@ -1,4 +1,5 @@
 import asyncio
+from dataclasses import replace
 import tempfile
 import unittest
 from datetime import UTC, datetime
@@ -212,6 +213,28 @@ class MlxLmDirectUpstreamConsentTests(unittest.TestCase):
             cancelled=None,
         )
         signed_context.assert_not_called()
+
+    def test_resolve_current_revalidates_only_exact_mlx_lm_identity(self):
+        review = RuntimeConsentReview.from_mlx_lm_direct_candidate(
+            self.candidate,
+            self.release_set,
+        )
+        provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
+        with patch.object(
+            provider,
+            "_resolve_mlx_lm_direct_review",
+            new=AsyncMock(side_effect=(review, review)),
+        ) as resolve:
+            exact = asyncio.run(provider.resolve_current(review.identity))
+            changed = asyncio.run(
+                provider.resolve_current(
+                    replace(review.identity, candidate_fingerprint="d" * 64)
+                )
+            )
+
+        self.assertEqual(exact, review)
+        self.assertIsNone(changed)
+        resolve.assert_awaited_twice()
 
     def test_mlx_lm_metal_identity_survives_durable_consent_round_trip(self):
         review = RuntimeConsentReview.from_mlx_lm_direct_candidate(
