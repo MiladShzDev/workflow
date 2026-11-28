@@ -1,6 +1,6 @@
 ## 2026-11-28 — MLX-LM wheelhouse acquisition timeout diagnostics (VALIDATION PENDING)
 
-Source HEAD after implementation commits: `0b10ee45ab5742d1d40b09ccc9c40731bf5b97fa` (test commit; API and acquisition implementation precede it).
+Source HEAD after implementation and regression-test commits: `b11b8afb4cb591144f0138aced40ab52b53b59b0`. The batch includes acquisition diagnostics, MLX-LM API propagation, timeout/staging cleanup coverage, and API response coverage.
 
 Validation has **not** been run in the developer's local macOS checkout. No PASS is claimed.
 
