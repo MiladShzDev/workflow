@@ -174,7 +174,7 @@ void main() {
             'source_kind': 'direct_upstream_pypi',
             'trust_status': 'pypi_release_metadata_only',
             'python_version': '3.14',
-            'wheelhouse_fingerprint': 'a' * 64,
+            'wheelhouse_fingerprint': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
             'installable': true,
           },
         ],
