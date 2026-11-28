@@ -400,7 +400,7 @@ class RuntimeConsentReview:
         from agent.inference.mlx_lm_wheelhouse_contract import (
             MAX_WHEEL_BYTES,
             MAX_WHEELHOUSE_BYTES,
-            OPENVINO_WHEELHOUSE_ROOTS,
+            MLX_LM_WHEELHOUSE_ROOTS,
         )
 
         if (
@@ -440,7 +440,7 @@ class RuntimeConsentReview:
             if total_size > MAX_WHEELHOUSE_BYTES:
                 raise RuntimeConsentWorkflowError("mlx-lm_direct_upstream_candidate_invalid")
 
-        if any(versions.get(name) != version for name, version in OPENVINO_WHEELHOUSE_ROOTS.items()):
+        if any(versions.get(name) != version for name, version in MLX_LM_WHEELHOUSE_ROOTS.items()):
             raise RuntimeConsentWorkflowError("mlx-lm_direct_upstream_candidate_invalid")
         version = versions["mlx-lm"]
         return cls(
@@ -449,7 +449,7 @@ class RuntimeConsentReview:
             candidate_fingerprint=candidate.candidate_fingerprint,
             runtime_id="mlx-lm",
             version=version,
-            target=("darwin", "arm64", "cpu", "macos-arm64"),
+            target=("darwin", "arm64", "metal", "macos-arm64"),
             source_kind="direct_upstream_pypi",
             upstream_source="https://pypi.org",
             wheelhouse_fingerprint=candidate.wheelhouse_id,
