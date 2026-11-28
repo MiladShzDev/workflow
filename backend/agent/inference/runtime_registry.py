@@ -56,15 +56,19 @@ class RuntimeRecord:
     runtime_id: str
     version: str
     target: PlatformTarget
-    package_sha256: str
-    manifest_sequence: int
-    manifest_sha256: str
+    package_sha256: str | None
+    manifest_sequence: int | None
+    manifest_sha256: str | None
     candidate_fingerprint: str
     package_directory: str
     entrypoint: str
     installed_at: str
     active: bool = False
     installed_packages: tuple[tuple[str, str], ...] = ()
+    source_kind: str = "signed_manifest_v2"
+    upstream_source: str | None = None
+    wheelhouse_fingerprint: str | None = None
+    python_version: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.runtime_id, str) or not _RUNTIME_ID.fullmatch(self.runtime_id):
@@ -79,16 +83,37 @@ class RuntimeRecord:
             raise ManagedRuntimeRegistryError("invalid_runtime_version")
         if not isinstance(self.target, PlatformTarget):
             raise ManagedRuntimeRegistryError("invalid_runtime_target")
-        for field_name in ("package_sha256", "manifest_sha256", "candidate_fingerprint"):
-            value = getattr(self, field_name)
-            if not isinstance(value, str) or not _SHA256.fullmatch(value):
-                raise ManagedRuntimeRegistryError(f"invalid_runtime_{field_name}")
-        if (
-            isinstance(self.manifest_sequence, bool)
-            or not isinstance(self.manifest_sequence, int)
-            or self.manifest_sequence < 1
-        ):
-            raise ManagedRuntimeRegistryError("invalid_runtime_manifest_sequence")
+        if not isinstance(self.candidate_fingerprint, str) or not _SHA256.fullmatch(self.candidate_fingerprint):
+            raise ManagedRuntimeRegistryError("invalid_runtime_candidate_fingerprint")
+        if self.source_kind == "signed_manifest_v2":
+            for field_name in ("package_sha256", "manifest_sha256"):
+                value = getattr(self, field_name)
+                if not isinstance(value, str) or not _SHA256.fullmatch(value):
+                    raise ManagedRuntimeRegistryError(f"invalid_runtime_{field_name}")
+            if (
+                isinstance(self.manifest_sequence, bool)
+                or not isinstance(self.manifest_sequence, int)
+                or self.manifest_sequence < 1
+                or any(value is not None for value in (
+                    self.upstream_source, self.wheelhouse_fingerprint, self.python_version
+                ))
+            ):
+                raise ManagedRuntimeRegistryError("invalid_runtime_manifest_sequence")
+        elif self.source_kind == "direct_upstream_pypi":
+            if (
+                self.runtime_id != "openvino"
+                or self.target != PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
+                or self.package_sha256 is not None
+                or self.manifest_sequence is not None
+                or self.manifest_sha256 is not None
+                or self.upstream_source != "https://pypi.org"
+                or not isinstance(self.wheelhouse_fingerprint, str)
+                or not _SHA256.fullmatch(self.wheelhouse_fingerprint)
+                or self.python_version not in {"3.11", "3.12", "3.13", "3.14"}
+            ):
+                raise ManagedRuntimeRegistryError("invalid_runtime_direct_upstream_provenance")
+        else:
+            raise ManagedRuntimeRegistryError("invalid_runtime_source_kind")
         _validate_relative_path(self.package_directory, "package_directory")
         _validate_relative_path(self.entrypoint, "entrypoint")
         if not isinstance(self.installed_at, str) or not self.installed_at or len(self.installed_at) > 64:
@@ -125,6 +150,10 @@ class RuntimeRecord:
             or self.target != PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
         ):
             raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
+        if self.source_kind == "direct_upstream_pypi" and not {
+            "openvino", "openvino-genai", "openvino-tokenizers"
+        }.issubset(package_names):
+            raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
 
     @property
     def identity(self) -> tuple[str, str, PlatformTarget]:
@@ -140,28 +169,45 @@ class RuntimeRecord:
                 "backend": self.target.backend,
                 "abi": self.target.abi,
             },
-            "package_sha256": self.package_sha256,
-            "manifest_sequence": self.manifest_sequence,
-            "manifest_sha256": self.manifest_sha256,
             "candidate_fingerprint": self.candidate_fingerprint,
             "package_directory": self.package_directory,
             "entrypoint": self.entrypoint,
             "installed_at": self.installed_at,
             "active": self.active,
             "installed_packages": dict(self.installed_packages),
+            **(
+                {
+                    "package_sha256": self.package_sha256,
+                    "manifest_sequence": self.manifest_sequence,
+                    "manifest_sha256": self.manifest_sha256,
+                }
+                if self.source_kind == "signed_manifest_v2"
+                else {
+                    "source_kind": self.source_kind,
+                    "upstream_source": self.upstream_source,
+                    "wheelhouse_fingerprint": self.wheelhouse_fingerprint,
+                    "python_version": self.python_version,
+                }
+            ),
         }
 
     @classmethod
     def from_dict(cls, payload: Any) -> RuntimeRecord:
-        fields = {
+        signed_fields = {
             "runtime_id", "version", "target", "package_sha256",
             "manifest_sequence", "manifest_sha256", "candidate_fingerprint",
             "package_directory", "entrypoint", "installed_at", "active",
         }
-        if (
-            not isinstance(payload, dict)
-            or set(payload) not in (fields, fields | {"installed_packages"})
-        ):
+        direct_fields = {
+            "runtime_id", "version", "target", "candidate_fingerprint",
+            "package_directory", "entrypoint", "installed_at", "active",
+            "source_kind", "upstream_source", "wheelhouse_fingerprint", "python_version",
+        }
+        if not isinstance(payload, dict):
+            raise ManagedRuntimeRegistryError("invalid_runtime_record")
+        is_direct = payload.get("source_kind") == "direct_upstream_pypi"
+        allowed_fields = direct_fields if is_direct else signed_fields
+        if set(payload) not in (allowed_fields, allowed_fields | {"installed_packages"}):
             raise ManagedRuntimeRegistryError("invalid_runtime_record")
         raw_installed_packages = payload.get("installed_packages", {})
         if (
@@ -187,15 +233,19 @@ class RuntimeRecord:
             runtime_id=payload["runtime_id"],
             version=payload["version"],
             target=platform_target,
-            package_sha256=payload["package_sha256"],
-            manifest_sequence=payload["manifest_sequence"],
-            manifest_sha256=payload["manifest_sha256"],
+            package_sha256=payload.get("package_sha256"),
+            manifest_sequence=payload.get("manifest_sequence"),
+            manifest_sha256=payload.get("manifest_sha256"),
             candidate_fingerprint=payload["candidate_fingerprint"],
             package_directory=payload["package_directory"],
             entrypoint=payload["entrypoint"],
             installed_at=payload["installed_at"],
             active=payload["active"],
             installed_packages=installed_packages,
+            source_kind=payload.get("source_kind", "signed_manifest_v2"),
+            upstream_source=payload.get("upstream_source"),
+            wheelhouse_fingerprint=payload.get("wheelhouse_fingerprint"),
+            python_version=payload.get("python_version"),
         )
 
 
