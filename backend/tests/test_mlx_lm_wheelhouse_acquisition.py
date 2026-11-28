@@ -323,10 +323,7 @@ class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
                 caught.exception.diagnostics["current_received_bytes"], 0
             )
             self.assertEqual(list(destination_root.iterdir()), [])
-
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_timeout_reports_bounded_progress_and_cleans_staging(self):
         contents = {
             "mlx_lm-0.32.2-py3-none-any.whl": b"root",
             "mlx-0.32.5-cp311-cp311-macosx_14_0_arm64.whl": b"native",
@@ -367,12 +364,14 @@ if __name__ == "__main__":
 
         with tempfile.TemporaryDirectory() as temporary:
             destination_root = Path(temporary) / "wheelhouses"
-            with patch(
-                "agent.inference.mlx_lm_wheelhouse_acquisition._MAX_ACQUISITION_SECONDS",
-                0.01,
+            with (
+                patch(
+                    "agent.inference.mlx_lm_wheelhouse_acquisition._MAX_ACQUISITION_SECONDS",
+                    0.01,
+                ),
+                self.assertRaises(MlxLmWheelhouseAcquisitionError) as caught,
             ):
-                with self.assertRaises(MlxLmWheelhouseAcquisitionError) as caught:
-                    asyncio.run(acquire(destination_root))
+                asyncio.run(acquire(destination_root))
 
             self.assertEqual(
                 str(caught.exception),
@@ -388,3 +387,6 @@ if __name__ == "__main__":
             )
             self.assertEqual(list(destination_root.iterdir()), [])
 
+
+if __name__ == "__main__":
+    unittest.main()
