@@ -56,7 +56,7 @@ class MlxLmRuntimeInstallerTests(unittest.TestCase):
         )
         release_set = MlxLmPyPiReleaseSet(
             python_version="3.11",
-            wheels=(
+            wheels=tuple(
                 MlxLmPyPiWheel(
                     project=item.project,
                     version=item.version,
@@ -68,7 +68,7 @@ class MlxLmRuntimeInstallerTests(unittest.TestCase):
                     requires_dist=item.requires_dist,
                 )
                 for item in packages
-            ),
+            )),
             wheelhouse_fingerprint=contract.wheelhouse_fingerprint,
         )
 
@@ -94,6 +94,7 @@ class MlxLmRuntimeInstallerTests(unittest.TestCase):
                         "size_bytes": item.size_bytes,
                         "expected_sha256": item.sha256,
                         "actual_sha256": item.sha256,
+                        "digest_match": True,
                     }
                     for item in sorted(packages, key=lambda value: value.filename)
                 ],
