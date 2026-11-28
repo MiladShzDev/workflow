@@ -42,7 +42,7 @@ class OpenVinoWheelhousePackage:
     url: str
     size_bytes: int
     sha256: str
-    requires_python: str
+    requires_python: str | None
     requires_dist: tuple[str, ...]
 
     @classmethod
@@ -72,7 +72,14 @@ class OpenVinoWheelhousePackage:
             or isinstance(size, bool) or not isinstance(size, int)
             or not 1 <= size <= MAX_WHEEL_BYTES
             or not isinstance(digest, str) or not _SHA256.fullmatch(digest)
-            or not isinstance(requires_python, str) or not requires_python or len(requires_python) > 256
+            or (
+                requires_python is not None
+                and (
+                    not isinstance(requires_python, str)
+                    or not requires_python
+                    or len(requires_python) > 256
+                )
+            )
             or not isinstance(requires_dist, list) or len(requires_dist) > 256
             or any(not isinstance(item, str) or not item or len(item) > 512 for item in requires_dist)
         ):
@@ -175,8 +182,11 @@ class OpenVinoWheelhouseContract:
                 raise OpenVinoWheelhouseContractError("wheelhouse_package_duplicate")
             try:
                 _name, _version, _build, wheel_tags = parse_wheel_filename(package.filename)
-                python_requirement_matches = SpecifierSet(package.requires_python).contains(
-                    Version(f"{python_version}.0"), prereleases=True
+                python_requirement_matches = (
+                    package.requires_python is None
+                    or SpecifierSet(package.requires_python).contains(
+                        Version(f"{python_version}.0"), prereleases=True
+                    )
                 )
             except (InvalidVersion, ValueError) as exc:
                 raise OpenVinoWheelhouseContractError("wheelhouse_metadata_invalid") from exc
