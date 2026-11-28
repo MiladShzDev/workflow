@@ -36,7 +36,7 @@ OPENVINO_PYPI_VERSIONS = {
     "openvino-tokenizers": "2026.4.1.0",
 }
 _SUPPORTED_PYTHON = frozenset({"3.11", "3.12", "3.13", "3.14"})
-_MAX_METADATA_BYTES = 2 * 1024 * 1024
+_MAX_METADATA_BYTES = 8 * 1024 * 1024
 _MAX_WHEEL_BYTES = 256 * 1024 * 1024
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _MAX_DEPENDENCY_PACKAGES = 128
