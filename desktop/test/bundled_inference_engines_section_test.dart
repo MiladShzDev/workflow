@@ -111,7 +111,7 @@ void main() {
   });
 
 
-  testWidgets('enables only the exact compatible installable engine card',
+  testWidgets('enables the exact compatible engine without enabling unrelated cards',
       (tester) async {
     String? selectedRuntimeId;
     await pumpCatalog(
@@ -156,6 +156,29 @@ void main() {
     expect(install.onPressed, isNull);
   });
 
+
+
+  testWidgets('routes OpenVINO Install to its dedicated Direct Upstream review',
+      (tester) async {
+    String? selectedRuntimeId;
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
+      ),
+    );
+
+    final install = tester.widget<FilledButton>(
+      find.byKey(const ValueKey(
+        'runtime-engine-install-openvinotoolkit/openvino',
+      )),
+    );
+    expect(install.onPressed, isNotNull);
+    await tester.tap(find.byKey(const ValueKey(
+      'runtime-engine-install-openvinotoolkit/openvino',
+    )));
+    expect(selectedRuntimeId, 'openvino');
+  });
 
   testWidgets('renders OpenVINO review and install progress inside its engine card',
       (tester) async {
