@@ -144,10 +144,7 @@ class RuntimeConsentSessionManager:
                     "is_update": review.is_update,
                     "installed_version": review.installed_version,
                     "expires_at": expires.isoformat(),
-                    "installable": (
-                        review.identity.source_kind == "signed_manifest_v2"
-                        and bool(review.review_metadata_complete)
-                    ),
+                    "installable": review.approval_ready,
                     "download_started": False,
                     "activation_started": False,
                 })
@@ -684,10 +681,14 @@ async def decide_runtime_candidate(
             "version": decision.identity.version,
             "candidate_fingerprint": decision.identity.candidate_fingerprint,
             "installed_packages": [
-                {"runtime_id": item.runtime_id, "version": item.version}
+                {
+                    "runtime_id": item.runtime_id,
+                    "version": item.version,
+                    "packages": dict(item.installed_packages),
+                }
                 for item in installed_records
             ],
-            "download_started": True,
+            "download_started": decision.identity.source_kind != "direct_upstream_pypi",
             "installation_enabled": True,
             "generation_enabled": False,
         }
