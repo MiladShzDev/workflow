@@ -71,6 +71,41 @@ class OpenVinoWheelhouseContractTests(unittest.TestCase):
             ["openvino", "openvino-genai", "openvino-tokenizers"],
         )
 
+    def test_accepts_package_without_published_python_requirement(self):
+        roots = list(root_packages())
+        roots[0] = package(
+            "openvino",
+            OPENVINO_WHEELHOUSE_ROOTS["openvino"],
+            "openvino-2026.4.1-22982-cp314-cp314-macosx_11_0_arm64.whl",
+            requires_dist=["openvino-telemetry==2026.5.0"],
+        )
+        telemetry = OpenVinoWheelhousePackage.from_mapping({
+            "project": "openvino-telemetry",
+            "version": "2026.5.0",
+            "filename": "openvino_telemetry-2026.5.0-py3-none-any.whl",
+            "url": (
+                "https://files.pythonhosted.org/packages/aa/bb/"
+                "openvino_telemetry-2026.5.0-py3-none-any.whl"
+            ),
+            "size_bytes": 1024,
+            "sha256": hashlib.sha256(
+                b"openvino_telemetry-2026.5.0-py3-none-any.whl"
+            ).hexdigest(),
+            "requires_python": None,
+            "requires_dist": [],
+        })
+
+        contract = OpenVinoWheelhouseContract.validate(
+            python_version="3.14", packages=(*roots, telemetry)
+        )
+
+        telemetry_document = next(
+            item for item in contract.to_dict()["packages"]
+            if item["project"] == "openvino-telemetry"
+        )
+        self.assertIsNone(telemetry_document["requires_python"])
+        self.assertEqual(telemetry_document["requires_dist"], [])
+
     def test_ignores_requirements_guarded_by_inactive_extras(self):
         roots = list(root_packages())
         roots[1] = package(
