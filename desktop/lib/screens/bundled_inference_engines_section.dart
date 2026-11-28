@@ -11,6 +11,16 @@ class BundledInferenceEnginesSection extends StatefulWidget {
     this.activeRuntime,
     this.installableRuntimeIds = const {},
     this.onInstallRuntime,
+    this.runtimeConsentCandidates = const [],
+    this.reviewRuntimeId,
+    this.reviewingRuntime = false,
+    this.pendingReviewIds = const {},
+    this.installOperation,
+    this.installCancelling = false,
+    this.installError,
+    this.installMessage,
+    this.onDecideRuntimeCandidate,
+    this.onCancelInstall,
     this.catalogLoader = RuntimeEngineCatalog.load,
   });
 
@@ -18,6 +28,16 @@ class BundledInferenceEnginesSection extends StatefulWidget {
   final Map<String, dynamic>? activeRuntime;
   final Set<String> installableRuntimeIds;
   final ValueChanged<String>? onInstallRuntime;
+  final List<Map<String, dynamic>> runtimeConsentCandidates;
+  final String? reviewRuntimeId;
+  final bool reviewingRuntime;
+  final Set<String> pendingReviewIds;
+  final Map<String, dynamic>? installOperation;
+  final bool installCancelling;
+  final String? installError;
+  final String? installMessage;
+  final void Function(Map<String, dynamic>, String)? onDecideRuntimeCandidate;
+  final VoidCallback? onCancelInstall;
   final Future<List<Map<String, dynamic>>> Function() catalogLoader;
 
   @override
@@ -93,9 +113,21 @@ class _BundledInferenceEnginesSectionState
         .toList(growable: false);
     final installableRuntimeId =
         installableRuntimeIds.isEmpty ? null : installableRuntimeIds.first;
+    final directUpstreamReview = managedIds.contains('openvino');
     final canInstall = !installed &&
-        installableRuntimeId != null &&
+        (installableRuntimeId != null || directUpstreamReview) &&
         widget.onInstallRuntime != null;
+    final runtimeId = directUpstreamReview && installableRuntimeId == null
+        ? 'openvino'
+        : installableRuntimeId;
+    final cardCandidates = widget.runtimeConsentCandidates
+        .where((candidate) => candidate['runtime_id'] != null &&
+            managedIds.contains(candidate['runtime_id']))
+        .toList(growable: false);
+    final operation = widget.installOperation != null &&
+            managedIds.contains(widget.installOperation!['runtime_id'])
+        ? widget.installOperation
+        : null;
     final status = active
         ? 'Installed · Active'
         : installed
@@ -194,18 +226,164 @@ class _BundledInferenceEnginesSectionState
                 if (!installed)
                   Tooltip(
                     message: canInstall
-                        ? 'Review the exact signed package and approve installation.'
-                        : 'No compatible, installable, adapter-backed signed candidate is available for the selected model and host.',
+                        ? 'Review the exact verified candidate for this engine.'
+                        : 'No compatible, installable candidate is available for this engine and host.',
                     child: FilledButton(
                       key: ValueKey('runtime-engine-install-$repository'),
                       onPressed: canInstall
-                          ? () => widget.onInstallRuntime!(installableRuntimeId)
+                          ? () => widget.onInstallRuntime!(runtimeId!)
                           : null,
-                      child: const Text('Install'),
+                      child: widget.reviewingRuntime &&
+                              widget.reviewRuntimeId == runtimeId
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Install'),
                     ),
                   ),
               ],
             ),
+            if (widget.reviewRuntimeId != null &&
+                managedIds.contains(widget.reviewRuntimeId) &&
+                widget.installMessage != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                widget.installMessage!,
+                key: ValueKey('runtime-engine-message-$repository'),
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+            if (widget.reviewRuntimeId != null &&
+                managedIds.contains(widget.reviewRuntimeId) &&
+                widget.installError != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                widget.installError!,
+                key: ValueKey('runtime-engine-error-$repository'),
+                style: const TextStyle(
+                  color: MyAgentTokens.danger,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+            for (final candidate in cardCandidates) ...[
+              const SizedBox(height: 8),
+              Container(
+                key: ValueKey('runtime-engine-candidate-$repository-${candidate['review_id']}'),
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: MyAgentTokens.surface,
+                  borderRadius: BorderRadius.circular(MyAgentTokens.radiusMedium),
+                  border: Border.all(color: MyAgentTokens.glassBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${candidate['runtime_id']} · ${candidate['version']}',
+                      style: const TextStyle(
+                        color: MyAgentTokens.textPrimary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      candidate['source_kind'] == 'direct_upstream_pypi'
+                          ? 'PyPI · ${candidate['trust_status']} · ${candidate['python_version']}'
+                          : 'Signed candidate · sequence ${candidate['manifest_sequence']}',
+                      style: const TextStyle(
+                        color: MyAgentTokens.textSecondary,
+                        fontSize: 10,
+                      ),
+                    ),
+                    if (candidate['source_kind'] == 'direct_upstream_pypi')
+                      const Text(
+                        'Publisher identity is not independently verified; signed-candidate binding is absent.',
+                        style: TextStyle(
+                          color: MyAgentTokens.warning,
+                          fontSize: 10,
+                        ),
+                      ),
+                    if (candidate['candidate_fingerprint'] is String)
+                      SelectableText(
+                        'Fingerprint: ${candidate['candidate_fingerprint']}',
+                        style: const TextStyle(fontSize: 9),
+                      ),
+                    if (candidate['wheelhouse_fingerprint'] is String)
+                      SelectableText(
+                        'Wheelhouse: ${candidate['wheelhouse_fingerprint']}',
+                        style: const TextStyle(fontSize: 9),
+                      ),
+                    Wrap(
+                      spacing: 6,
+                      children: [
+                        OutlinedButton(
+                          onPressed: widget.pendingReviewIds.contains(candidate['review_id'])
+                              ? null
+                              : () => widget.onDecideRuntimeCandidate?.call(candidate, 'decline'),
+                          child: const Text('Decline'),
+                        ),
+                        FilledButton(
+                          key: ValueKey('runtime-engine-approve-${candidate['review_id']}'),
+                          onPressed: widget.pendingReviewIds.contains(candidate['review_id']) ||
+                                  candidate['installable'] != true
+                              ? null
+                              : () => widget.onDecideRuntimeCandidate?.call(candidate, 'approve'),
+                          child: const Text('Install verified candidate'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            if (operation != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Installation · ${operation['version']}',
+                key: ValueKey('runtime-engine-operation-$repository'),
+                style: const TextStyle(
+                  color: MyAgentTokens.textPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                'Status: ${operation['status']} · Stage: ${operation['stage']}',
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 11,
+                ),
+              ),
+              if (operation['total'] is int && (operation['total'] as int) > 0)
+                LinearProgressIndicator(
+                  value: ((operation['completed'] as int? ?? 0) /
+                          (operation['total'] as int))
+                      .clamp(0.0, 1.0)
+                      .toDouble(),
+                )
+              else if (const {'queued', 'running'}.contains(operation['status']))
+                const LinearProgressIndicator(),
+              if (const {'queued', 'running'}.contains(operation['status']))
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: widget.installCancelling ? null : widget.onCancelInstall,
+                    child: Text(widget.installCancelling ? 'Cancelling…' : 'Cancel'),
+                  ),
+                ),
+              if (operation['error_code'] is String)
+                Text(
+                  'Error: ${operation['error_code']}',
+                  style: const TextStyle(color: MyAgentTokens.danger, fontSize: 11),
+                ),
+            ],
           ],
         ),
       ),
@@ -246,7 +424,7 @@ class _BundledInferenceEnginesSectionState
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 320,
-              mainAxisExtent: 190,
+              mainAxisExtent: 300,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
             ),
