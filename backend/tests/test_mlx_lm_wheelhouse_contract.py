@@ -255,6 +255,38 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
         self.assertEqual(wheel.project, "pydantic-core")
         self.assertEqual(wheel.version, "1.0")
 
+    def test_rejects_simple_index_metadata_above_dedicated_limit(self):
+        index_body = b"x" * (16 * 1024 * 1024 + 1)
+
+        async def resolve():
+            def handler(request):
+                return httpx.Response(200, content=index_body, request=request)
+
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler),
+                follow_redirects=False,
+                trust_env=False,
+            ) as client:
+                resolver = MlxLmPyPiReleaseResolver(client=client)
+                await resolver._resolve_dependency(
+                    client,
+                    project="pydantic-core",
+                    constraints=(),
+                    python_version="3.14",
+                    request_count=[0],
+                )
+
+        with self.assertRaises(MlxLmPyPiResolutionError) as raised:
+            asyncio.run(resolve())
+
+        self.assertEqual(
+            str(raised.exception),
+            "mlx_lm_pypi_simple_index_metadata_size_limit",
+        )
+        self.assertEqual(raised.exception.project, "pydantic-core")
+        self.assertEqual(raised.exception.observed_bytes, 16 * 1024 * 1024 + 1)
+        self.assertEqual(raised.exception.limit_bytes, 16 * 1024 * 1024)
+
     def test_reports_dependency_release_metadata_size_limit(self):
         index_payload = {
             "name": "sample",
