@@ -1,3 +1,14 @@
+## 2026-11-28 — Bundled inference engine card-scoped install workflow (Batch UI-1)
+
+- Removed the standalone `Review OpenVINO CPU installation` action from the Native Inference screen; OpenVINO review/install is initiated from the OpenVINO engine card.
+- Moved Candidate review details and the existing consent actions into the relevant engine card.
+- Associated durable install-operation stage/progress, package progress, errors and cancellation with the matching Runtime card.
+- Preserved the existing Backend operation lifecycle and single-active-install constraint; no parallel installer or activation path was added.
+- Developer-reported macOS validation on `a724d3ed4282d63d0491c01903262b7197c91631`: 9 focused Flutter tests passed, targeted `flutter analyze` reported no issues, and root `git diff --check` completed without diagnostics.
+- Unrelated local `backend/data` changes were not included. See `VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-28 — OpenVINO wheelhouse acquisition deadline extended and focused validation passed
 
 - Increased the complete OpenVINO wheelhouse acquisition deadline from 120 to 300 seconds to accommodate the observed slow but progressing download of the largest wheel.
