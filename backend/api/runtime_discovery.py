@@ -9,13 +9,13 @@ from pathlib import Path
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
 from agent.inference.managed_storage import ManagedInferenceStorage
-from agent.inference.openvino_wheelhouse_acquisition import (
-    OpenVinoWheelhouseAcquirer,
-    OpenVinoWheelhouseAcquisitionError,
-)
 from agent.inference.openvino_pypi_acquisition import (
     OpenVinoPyPiReleaseResolver,
     OpenVinoPyPiResolutionError,
+)
+from agent.inference.openvino_wheelhouse_acquisition import (
+    OpenVinoWheelhouseAcquirer,
+    OpenVinoWheelhouseAcquisitionError,
 )
 from agent.inference.runtime_discovery import (
     RuntimeDiscoveryError,
