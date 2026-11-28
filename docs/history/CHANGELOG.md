@@ -1,3 +1,13 @@
+## 2026-11-28 — ADR-123 Phase II Batch 4B4: Direct Upstream consent and review integration
+
+- Added a typed Direct Upstream PyPI consent identity alongside the legacy signed-manifest identity; the new identity binds source kind, official upstream, wheelhouse fingerprint and Python version without inventing a signed manifest sequence or digest.
+- Integrated fresh Direct Upstream candidate resolution and wheelhouse revalidation into the existing consent review provider/API. Review data exposes exact per-wheel project/version/URL/size/SHA-256 and the wheelhouse fingerprint.
+- Kept the manifest-only installer boundary intact: Direct Upstream is rejected by that installer, approval remains fail-closed, and `installable=false`.
+- Updated the Desktop service parser and regression coverage for multi-wheel Direct Upstream review data.
+- Developer-reported validation on source HEAD `a0e4c25a8aca10903887d8b813e62626049d8bd2`: 108 Backend tests and 121 focused Flutter tests passed; targeted Ruff and compileall passed. Targeted Flutter analyze reported 85 info-level lint diagnostics and no warning/error diagnostics. Root diff/show checks completed without diagnostics. Dart formatting was waived by the developer.
+- Local test-generated request-state files and computer-use evidence/session directories are not source changes and must not be committed.
+- Batch 4B4 focused source validation is closed. Batch 4B overall remains open; no managed venv, wheel installation, Runtime registration/activation or inference is claimed.
+
 ## 2026-11-27 — OpenVINO PyPI update check (FOCUSED LOCAL VALIDATION PASS; BATCH 4B2 CLOSED)
 
 - Added authenticated read-only `GET /api/v1/native-inference/runtime-discovery/openvino/pypi/updates` for macOS arm64 CPU.
