@@ -256,7 +256,9 @@ class MlxLmWheelhouseAcquirer:
                     )
                     verified.append(item)
                     progress["completed_packages"] = len(verified)
-                    progress["downloaded_bytes"] = int(progress["downloaded_bytes"]) + int(item["size_bytes"])
+                    progress["downloaded_bytes"] = (
+                        int(progress["downloaded_bytes"]) + int(item["size_bytes"])
+                    )
                     progress["current_project"] = None
                     progress["current_expected_bytes"] = 0
                     progress["current_received_bytes"] = 0
