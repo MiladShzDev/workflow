@@ -1,3 +1,13 @@
+## 2026-11-28 — Bundled inference engine card-scoped install workflow (Batch UI-1; focused local validation PASS)
+
+Removed the standalone OpenVINO installation review entry point from the Native Inference screen. OpenVINO review and installation are now initiated from its own Bundled inference engine card. Candidate review details and the existing consent actions are rendered in that card; durable install-operation stage/progress, package progress, errors and cancellation are associated with the matching Runtime card. The existing Backend operation lifecycle remains authoritative and still serializes installation; this UI change does not add parallel Runtime installation.
+
+Runtime installation remains separate from activation and readiness. Successful installation must continue to publish an inactive Runtime record; no activation, health/readiness or inference behavior is added by Batch UI-1.
+
+Developer-reported macOS validation after fast-forwarding `main` to `a724d3ed4282d63d0491c01903262b7197c91631`: the focused Bundled inference engine widget suite passed 9 tests; targeted `flutter analyze` over the section, screen and test reported no issues; root `git diff --check` completed without diagnostics. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-28 — ADR-123 Phase II Batch 4B5: Direct Upstream OpenVINO install operation (FOCUSED LOCAL VALIDATION PASS)
 
 Desktop now consumes the Direct Upstream PyPI review through the existing Runtime consent and durable install-operation workflow. The Install/Update action is the explicit user consent; it does not introduce a second confirmation. The service submits the server-owned review identity/decision, then the screen tracks the existing operation ID, stage/progress, terminal result and cancellation. On successful installation it refreshes the managed Runtime inventory.
