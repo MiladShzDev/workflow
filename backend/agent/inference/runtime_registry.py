@@ -64,6 +64,7 @@ class RuntimeRecord:
     entrypoint: str
     installed_at: str
     active: bool = False
+    installed_packages: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.runtime_id, str) or not _RUNTIME_ID.fullmatch(self.runtime_id):
@@ -100,6 +101,28 @@ class RuntimeRecord:
             raise ManagedRuntimeRegistryError("invalid_runtime_installed_at")
         if type(self.active) is not bool:
             raise ManagedRuntimeRegistryError("invalid_runtime_active")
+        if not isinstance(self.installed_packages, tuple) or len(self.installed_packages) > 128:
+            raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
+        package_names: list[str] = []
+        for item in self.installed_packages:
+            if (
+                not isinstance(item, tuple) or len(item) != 2
+                or not isinstance(item[0], str)
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", item[0])
+                or not isinstance(item[1], str)
+                or not item[1] or item[1] != item[1].strip()
+                or len(item[1]) > 128
+                or any(ord(char) < 33 for char in item[1])
+            ):
+                raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
+            package_names.append(item[0])
+        if package_names != sorted(set(package_names)):
+            raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
+        if self.installed_packages and (
+            self.runtime_id != "openvino"
+            or not {"openvino", "openvino-genai", "openvino-tokenizers"}.issubset(package_names)
+        ):
+            raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
 
     @property
     def identity(self) -> tuple[str, str, PlatformTarget]:
@@ -123,6 +146,7 @@ class RuntimeRecord:
             "entrypoint": self.entrypoint,
             "installed_at": self.installed_at,
             "active": self.active,
+            "installed_packages": dict(self.installed_packages),
         }
 
     @classmethod
@@ -132,8 +156,15 @@ class RuntimeRecord:
             "manifest_sequence", "manifest_sha256", "candidate_fingerprint",
             "package_directory", "entrypoint", "installed_at", "active",
         }
-        if not isinstance(payload, dict) or set(payload) != fields:
+        if (
+            not isinstance(payload, dict)
+            or set(payload) not in (fields, fields | {"installed_packages"})
+        ):
             raise ManagedRuntimeRegistryError("invalid_runtime_record")
+        raw_installed_packages = payload.get("installed_packages", {})
+        if not isinstance(raw_installed_packages, dict):
+            raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
+        installed_packages = tuple(sorted(raw_installed_packages.items()))
         target = payload["target"]
         if (
             not isinstance(target, dict)
@@ -159,6 +190,7 @@ class RuntimeRecord:
             entrypoint=payload["entrypoint"],
             installed_at=payload["installed_at"],
             active=payload["active"],
+            installed_packages=installed_packages,
         )
 
 
@@ -415,37 +447,13 @@ class ManagedRuntimeRegistry:
             selected = records[selected_index]
             if active:
                 records = [
-                    RuntimeRecord(
-                        runtime_id=item.runtime_id,
-                        version=item.version,
-                        target=item.target,
-                        package_sha256=item.package_sha256,
-                        manifest_sequence=item.manifest_sequence,
-                        manifest_sha256=item.manifest_sha256,
-                        candidate_fingerprint=item.candidate_fingerprint,
-                        package_directory=item.package_directory,
-                        entrypoint=item.entrypoint,
-                        installed_at=item.installed_at,
-                        active=(index == selected_index),
-                    )
+                    replace(item, active=(index == selected_index))
                     if item.runtime_id == runtime_id and item.target == target
                     else item
                     for index, item in enumerate(records)
                 ]
             else:
-                records[selected_index] = RuntimeRecord(
-                    runtime_id=selected.runtime_id,
-                    version=selected.version,
-                    target=selected.target,
-                    package_sha256=selected.package_sha256,
-                    manifest_sequence=selected.manifest_sequence,
-                    manifest_sha256=selected.manifest_sha256,
-                    candidate_fingerprint=selected.candidate_fingerprint,
-                    package_directory=selected.package_directory,
-                    entrypoint=selected.entrypoint,
-                    installed_at=selected.installed_at,
-                    active=False,
-                )
+                records[selected_index] = replace(selected, active=False)
             self._save(records)
             return records[selected_index]
 
