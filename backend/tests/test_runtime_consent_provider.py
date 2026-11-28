@@ -102,6 +102,10 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
             with (
                 patch(
+                    "agent.inference.runtime_consent_provider.sys.version_info",
+                    (3, 11, 0),
+                ),
+                patch(
                     "agent.inference.runtime_consent_provider.ManagedInferenceStorage.from_environment",
                     return_value=SimpleNamespace(app_state_root=app_state_root),
                 ),
@@ -571,6 +575,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 manifest_sequence=7,
                 manifest_sha256="b" * 64,
                 candidate_fingerprint="c" * 64,
+                source_kind="signed_manifest_v2",
             )
             decision = SimpleNamespace(
                 action="approve",
