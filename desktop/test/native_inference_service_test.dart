@@ -102,6 +102,90 @@ void main() {
       expect(result.single['candidate_fingerprint'], 'c' * 64);
     });
 
+    test('accepts direct PyPI wheelhouse review without fabricating manifest identity', () async {
+      await _initializeLocalBackendAuthForTest();
+      final directCandidate = <String, dynamic>{
+        'review_id': 'f' * 32,
+        'source_kind': 'direct_upstream_pypi',
+        'upstream_source': 'https://pypi.org',
+        'wheelhouse_fingerprint': 'd' * 64,
+        'python_version': '3.11',
+        'manifest_sequence': null,
+        'manifest_sha256': null,
+        'candidate_fingerprint': 'e' * 64,
+        'runtime_id': 'openvino',
+        'version': '2026.4.1',
+        'target': ['darwin', 'arm64', 'cpu', 'macos-arm64'],
+        'package_size_bytes': 301,
+        'package_sha256': null,
+        'artifact_url': null,
+        'package_artifacts': [
+          {
+            'project': 'openvino',
+            'version': '2026.4.1',
+            'filename': 'openvino-2026.4.1-cp311-cp311-macosx_14_0_arm64.whl',
+            'artifact_url': 'https://files.pythonhosted.org/packages/test/openvino.whl',
+            'size_bytes': 100,
+            'sha256': 'a' * 64,
+            'digest_source': 'pypi_release_metadata_unverified',
+          },
+          {
+            'project': 'openvino-genai',
+            'version': '2026.4.1.0',
+            'filename': 'openvino_genai-2026.4.1.0-cp311-cp311-macosx_14_0_arm64.whl',
+            'artifact_url': 'https://files.pythonhosted.org/packages/test/openvino-genai.whl',
+            'size_bytes': 100,
+            'sha256': 'b' * 64,
+            'digest_source': 'pypi_release_metadata_unverified',
+          },
+          {
+            'project': 'openvino-tokenizers',
+            'version': '2026.4.1.0',
+            'filename': 'openvino_tokenizers-2026.4.1.0-cp311-cp311-macosx_14_0_arm64.whl',
+            'artifact_url': 'https://files.pythonhosted.org/packages/test/openvino-tokenizers.whl',
+            'size_bytes': 101,
+            'sha256': 'c' * 64,
+            'digest_source': 'pypi_release_metadata_unverified',
+          },
+        ],
+        'license_id': '',
+        'source_url': 'https://pypi.org',
+        'source_revision': '',
+        'provenance_url': '',
+        'dependency_ids': <String>[],
+        'is_update': false,
+        'expires_at': '2026-11-21T12:15:00+00:00',
+        'review_metadata_complete': false,
+        'installable': false,
+        'trust_status': 'pypi_release_metadata_only',
+        'publisher_identity_verified': false,
+        'signed_candidate_bound': false,
+        'installation_status': 'not_installed',
+        'download_started': false,
+        'activation_started': false,
+      };
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.queryParameters, isEmpty);
+        return http.Response(jsonEncode({
+          'consent_required': true,
+          'download_started': false,
+          'install_started': false,
+          'candidates': [directCandidate],
+        }), 200);
+      });
+
+      final result = await NativeInferenceService.reviewRuntimeCandidates(
+        client: client,
+      );
+      expect(result, hasLength(1));
+      expect(result.single['source_kind'], 'direct_upstream_pypi');
+      expect(result.single['manifest_sha256'], isNull);
+      expect(result.single['package_sha256'], isNull);
+      expect(result.single['installable'], isFalse);
+      expect(result.single['package_artifacts'], hasLength(3));
+    });
+
     test('scopes runtime review to the selected model and explicit task', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
