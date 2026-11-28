@@ -281,7 +281,7 @@ class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
             now=self.now + timedelta(seconds=3),
         ))
 
-    def test_direct_upstream_identity_rejects_manifest_or_target_substitution(self):
+    def test_direct_upstream_identity_rejects_manifest_substitution(self):
         candidate = self.candidate()
         identity_value = RuntimeConsentIdentity.from_openvino_direct_candidate(
             candidate
@@ -296,6 +296,23 @@ class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
                 runtime_id="openvino",
                 version="2026.4.1",
                 target=("darwin", "arm64", "cpu", "macos-arm64"),
+                source_kind="direct_upstream_pypi",
+                upstream_source="https://pypi.org",
+                wheelhouse_fingerprint="d" * 64,
+                python_version="3.11",
+            )
+
+    def test_direct_upstream_identity_rejects_target_substitution(self):
+        with self.assertRaisesRegex(
+            RuntimeConsentWorkflowError, "invalid_runtime_consent_identity"
+        ):
+            RuntimeConsentIdentity(
+                manifest_sequence=None,
+                manifest_sha256=None,
+                candidate_fingerprint="e" * 64,
+                runtime_id="openvino",
+                version="2026.4.1",
+                target=("darwin", "arm64", "metal", "macos-arm64"),
                 source_kind="direct_upstream_pypi",
                 upstream_source="https://pypi.org",
                 wheelhouse_fingerprint="d" * 64,
