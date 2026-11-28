@@ -248,7 +248,6 @@ class RuntimeManifestV2Installer:
             OpenVinoDirectUpstreamCandidate,
             OpenVinoRuntimeCandidateError,
         )
-        from agent.inference.runtime_packages import PlatformTarget
 
         if (
             not isinstance(candidate, OpenVinoDirectUpstreamCandidate)
@@ -332,6 +331,7 @@ class RuntimeManifestV2Installer:
         registry = ManagedRuntimeRegistry(self.app_state_root)
         with managed_runtime_file_lock(self.app_state_root):
             self._recover_abandoned_publications(self.runtime_root, registry)
+        self._recover_abandoned_staging(staging_root)
         existing = next(
             (
                 record for record in registry.list()
