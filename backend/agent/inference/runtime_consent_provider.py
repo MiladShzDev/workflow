@@ -854,16 +854,14 @@ class RuntimeConsentCandidateProvider:
             profile = SystemProfiler().profile_system(
                 storage_path=storage.app_state_root.parent
             )
-            target = PlatformCapabilityDetector.detect(
-                system=profile.os_name,
-                machine=profile.architecture,
-            )
-            target_tuple = (
-                target.os_name, target.architecture, target.backend, target.abi
-            )
+            target_tuple = ("darwin", "arm64", "cpu", "macos-arm64")
             python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
             if (
-                target_tuple != identity.target
+                not isinstance(profile.os_name, str)
+                or profile.os_name.strip().lower() not in {"darwin", "macos"}
+                or not isinstance(profile.architecture, str)
+                or profile.architecture.strip().lower() not in {"arm64", "aarch64"}
+                or target_tuple != identity.target
                 or sys.implementation.name != "cpython"
                 or python_version != identity.python_version
             ):
@@ -948,7 +946,7 @@ class RuntimeConsentCandidateProvider:
             installer = RuntimeManifestV2Installer(
                 app_state_root=storage.app_state_root,
                 runtime_root=storage.runtime_root,
-                app_version=self._app_version or "0.0.0",
+                app_version=self._app_version,
                 capabilities=self._capabilities or ("openvino-inference",),
             )
             with _RUNTIME_INSTALL_LOCK:
