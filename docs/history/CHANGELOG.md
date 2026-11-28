@@ -1,3 +1,14 @@
+## 2026-11-28 — MLX-LM dependency discovery switched to bounded PyPI Simple API
+
+- Replaced dependency candidate enumeration through the unbounded project-level PyPI JSON release mapping with the PEP 691 JSON Simple API.
+- Candidate versions are derived from valid, non-yanked wheel filenames, filtered by the existing PEP 440 constraints, and then checked through version-specific PyPI JSON metadata.
+- Retained the 8 MiB metadata cap and added a 16,384-file bound; existing version, candidate, request, deadline, wheel-tag, digest-metadata and wheelhouse-contract checks remain fail-closed.
+- Added a regression fixture with a malformed wheel filename and a valid compatible CPython 3.14 MLX wheel.
+- Fix commits: `0fbf638cf81a1ac29444199b8bdbc24091a402a6`; test: `0d07c04ff276e69e4b14e4f728a5024a35b5de06`.
+- Focused local validation and a fresh live PyPI review are pending. This change does not establish wheelhouse acquisition, managed installation, Runtime activation/readiness or inference. See `VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-28 — MLX-LM PyPI resolver malformed release-key handling
 
 - Separated dependency-specifier parsing from candidate-version parsing in the recursive PyPI resolver.
