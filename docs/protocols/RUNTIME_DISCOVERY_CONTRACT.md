@@ -13,8 +13,7 @@ For each package, the response includes the installed version (when uniquely res
 
 The response identifies `pypi.org` as its metadata source. Project identity, stable version syntax, response size and non-redirected HTTPS response are validated. This endpoint is read-only: it does not download, install, activate or mutate Runtime state. It introduces no signing, manifest, publisher authentication or replay mechanism.
 
-Source implementation is on `batch-4b2-openvino-update-check`; local validation is pending. See `docs/history/VALIDATION_LOG.md`.
-
+**Focused validation: PASS.** Developer-reported local validation on `main` at `bac33b13676172af68aaea579adefa2e1b821f46`: 42/42 focused tests, targeted Ruff, compileall, root diff-check and commit check passed. See `docs/history/VALIDATION_LOG.md`. This is not installation or operational acceptance.
 
 ## 17. OpenVINO wheelhouse acquisition — focused validation status (2026-11-27)
 
