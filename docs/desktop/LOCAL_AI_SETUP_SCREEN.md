@@ -1,3 +1,9 @@
+## 2026-11-28 — Direct Upstream PyPI review parsing (FOCUSED LOCAL VALIDATION PASS)
+
+The Desktop Native Inference service now parses the Direct Upstream review shape containing a wheelhouse fingerprint and multiple exact wheel records (project, version, URL, size and SHA-256). This is review metadata only; it does not create an install action or bypass the existing Backend consent/installer boundary. Direct Upstream approval remains fail-closed while the existing installer accepts only its established signed-manifest contract.
+
+Developer-reported local validation on source HEAD `a0e4c25a8aca10903887d8b813e62626049d8bd2`: `flutter test test/native_inference_service_test.dart` passed 121 tests. Targeted `flutter analyze` reported 85 info-level lint diagnostics and no warning/error diagnostics. No Dart formatting command was run, per developer direction. The complete Backend and root validation evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-27 — ADR-123 Phase II Batch 3: engine-card Install workflow (FOCUSED LOCAL VALIDATION PASS; PRODUCTION RELEASE BLOCKED)
 
 Bundled inference engine cards are connected to the existing model-scoped compatibility → signed candidate review → one-time consent → durable install operation workflow. Install is enabled only for the exact mapped Runtime ID when the current model/host compatibility response reports both `installable=true` and `inference_adapter_available=true`. The selected model/source/revision/artifact/task context is retained, and review is restricted to that Runtime ID. Approval reuses the existing Backend trust/replay/candidate revalidation, downloader, installer and inactive Registry publication. Desktop polls/restores operation status, displays stage/package progress, supports cancellation and refreshes installed inventory after completion.
