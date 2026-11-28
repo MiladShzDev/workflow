@@ -1,4 +1,34 @@
-## 2026-11-27 — OpenVINO Wheelhouse Contract and bounded recursive resolver / Batch 4A (FOCUSED LOCAL VALIDATION PASS; BATCH 4A CLOSED)
+## 2026-11-27 — OpenVINO PyPI wheelhouse acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+### Authenticated acquisition API
+
+`POST /api/v1/native-inference/runtime-discovery/openvino/pypi/acquire` accepts a JSON body with:
+- `consent`: explicit boolean `true`;
+- `review_fingerprint`: the 64-character `wheelhouse_fingerprint` returned by the current `GET /openvino/pypi/review` response.
+
+Before download, Backend remeasures the host/CPython tuple, resolves the exact PyPI release set again, and constant-time compares its fingerprint with the submitted review. A stale or malformed review is rejected before acquisition. The request cannot select a URL, package, version, Python interpreter or target.
+
+### Download and byte-verification contract
+
+`OpenVinoWheelhouseAcquirer` revalidates the complete immutable dependency graph and fingerprint, then:
+- accepts only exact HTTPS artifact URLs on `files.pythonhosted.org`, with no userinfo, non-default port, query, fragment or path/filename mismatch;
+- disables redirects and environment proxy inheritance; only a direct HTTP 200 response at the exact reviewed URL is accepted;
+- requires identity content encoding and exact declared `Content-Length` when present;
+- streams raw response bytes and computes SHA-256 over the received bytes (not the metadata JSON);
+- requires exact byte count and digest equality for every wheel;
+- enforces 256 MiB per wheel, 1 GiB aggregate and 120 seconds for the complete acquisition;
+- writes mode-restricted files in a private staging directory and publishes the fingerprint directory only after every wheel and the verification record are durable; failed staging is removed.
+
+The response and persisted `verification.json` record identify the result as `verified_against_pypi_release_metadata`. This proves only that downloaded bytes match the digest returned by the PyPI metadata resolver. It is not a publisher signature, an independent trust root, a signed MYAGENT Candidate, or install authorization.
+
+### Lifecycle boundary
+
+The acquired wheelhouse remains quarantine data:
+`trust_status=pypi_release_metadata_only`, `publisher_identity_verified=false`, `signed_candidate_bound=false`, `installable=false`, `installation_status=not_installed`. The API does not create a virtual environment, invoke pip, import a wheel, publish a Runtime Registry record, activate a Runtime or enable inference.
+
+Batch 4B1 source implementation and focused acquisition/API regressions are committed; local validation is pending. The next steps require a genuine release-owned signed candidate and configured trust/replay inputs before the existing authorization boundary can be reused for environment creation and offline installation. The current generic Manifest v2 installer remains ZIP/TAR.GZ-only. No parallel unsigned wheel installer is permitted.
+
+---## 2026-11-27 — OpenVINO Wheelhouse Contract and bounded recursive resolver / Batch 4A (FOCUSED LOCAL VALIDATION PASS; BATCH 4A CLOSED)
 
 `agent.inference.openvino_pypi_acquisition` resolves the three pinned roots (OpenVINO 2026.4.1, GenAI 2026.4.1.0 and Tokenizers 2026.4.1.0) plus their active transitive PEP 508 dependencies for the measured CPython 3.11–3.14 / macOS arm64 target. The API passes the measured interpreter implementation, and both release-level and per-wheel `Requires-Python` constraints are enforced. It reads only bounded PyPI JSON metadata from the exact `pypi.org` origin and accepts only non-yanked binary wheels from `files.pythonhosted.org`. Wheel selection uses target CPython/macOS arm64 compatibility tags; source distributions are never candidates.
 
