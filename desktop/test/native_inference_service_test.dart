@@ -67,6 +67,7 @@ void main() {
       'package_size_bytes': 2048,
       'package_sha256': 'd' * 64,
       'artifact_url': 'https://downloads.example.test/runtime.zip',
+      'package_artifacts': <dynamic>[],
       'license_id': 'apache-2.0',
       'source_url': 'https://github.com/example/runtime',
       'source_revision': 'e' * 40,
