@@ -234,6 +234,70 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
                 os_name="darwin", architecture="arm64", python_version="3.11"
             )
 
+    async def test_accepts_dependency_with_optional_python_and_requires_dist_metadata(self):
+        def handler(request: httpx.Request):
+            parts = request.url.path.strip("/").split("/")
+            if len(parts) == 3 and parts[1] == "openvino-telemetry":
+                return httpx.Response(200, json={
+                    "info": {"name": "openvino-telemetry", "version": "2026.5.0"},
+                    "releases": {"2026.5.0": []},
+                })
+            if len(parts) == 4 and parts[1] == "openvino-telemetry":
+                filename = "openvino_telemetry-2026.5.0-py3-none-any.whl"
+                return httpx.Response(200, json={
+                    "info": {
+                        "name": "openvino-telemetry",
+                        "version": "2026.5.0",
+                        "requires_python": None,
+                        "requires_dist": None,
+                    },
+                    "urls": [
+                        {
+                            "filename": filename,
+                            "packagetype": "bdist_wheel",
+                            "yanked": False,
+                            "requires_python": None,
+                            "url": f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
+                            "size": 1024,
+                            "digests": {
+                                "sha256": hashlib.sha256(filename.encode()).hexdigest()
+                            },
+                        },
+                        {
+                            "filename": "openvino_telemetry-2026.5.0.tar.gz",
+                            "packagetype": "sdist",
+                        },
+                    ],
+                })
+            project = parts[1]
+            payload = release(project)
+            if project == "openvino":
+                payload["info"]["requires_dist"] = ["openvino-telemetry>=2026.5.0"]
+            return httpx.Response(200, json=payload)
+
+        client = httpx.AsyncClient(
+            transport=httpx.MockTransport(handler), follow_redirects=False
+        )
+        self.addAsyncCleanup(client.aclose)
+
+        result = await OpenVinoPyPiReleaseResolver(client=client).resolve(
+            os_name="darwin", architecture="arm64", python_version="3.14"
+        )
+
+        telemetry = next(
+            wheel for wheel in result.wheels
+            if wheel.project == "openvino-telemetry"
+        )
+        self.assertEqual(telemetry.version, "2026.5.0")
+        self.assertIsNone(telemetry.requires_python)
+        self.assertEqual(telemetry.requires_dist, ())
+        package = next(
+            item for item in result.to_dict()["packages"]
+            if item["project"] == "openvino-telemetry"
+        )
+        self.assertIsNone(package["requires_python"])
+        self.assertEqual(package["requires_dist"], [])
+
     async def test_rejects_missing_dependency_metadata(self):
         def handler(request: httpx.Request):
             project = request.url.path.split("/")[-3]
