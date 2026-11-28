@@ -411,6 +411,16 @@ class RuntimeManifestV2Installer:
             expected_versions = {
                 wheel.project: wheel.version for wheel in release_set.wheels
             }
+            self._run_openvino_command(
+                [str(python_path), "-I", "-m", "pip", "check"],
+                env={
+                    **base_env,
+                    "VIRTUAL_ENV": str(venv_root),
+                    "PATH": str(venv_root / "bin") + os.pathsep + os.defpath,
+                },
+                timeout_seconds=60,
+                cancelled=cancelled,
+            )
             probe = (
                 "import importlib.metadata as m; import openvino; import openvino_genai; "
                 f"expected = {expected_versions!r}; "
