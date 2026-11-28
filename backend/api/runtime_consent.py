@@ -693,13 +693,20 @@ async def decide_runtime_candidate(
         if decision.identity.source_kind == "direct_upstream_pypi":
             root = root_records[0]
             package_versions = dict(getattr(root, "installed_packages", ()))
+            direct_package_roots = {
+                "openvino": (
+                    {"openvino", "openvino-genai", "openvino-tokenizers"},
+                    "openvino",
+                ),
+                "mlx-lm": ({"mlx-lm"}, "mlx-lm"),
+            }
+            root_contract = direct_package_roots.get(decision.identity.runtime_id)
             if (
                 len(installed_records) != 1
                 or getattr(root, "source_kind", None) != "direct_upstream_pypi"
-                or not {
-                    "openvino", "openvino-genai", "openvino-tokenizers"
-                }.issubset(package_versions)
-                or package_versions.get("openvino") != decision.identity.version
+                or root_contract is None
+                or not root_contract[0].issubset(package_versions)
+                or package_versions.get(root_contract[1]) != decision.identity.version
             ):
                 raise RuntimeError("runtime_install_package_map_invalid")
         # Returning from the installer means the inactive registry publication
