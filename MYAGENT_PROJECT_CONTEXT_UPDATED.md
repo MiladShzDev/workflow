@@ -1,8 +1,8 @@
-## 2026-11-27 — ADR-123 Phase II Batch 4B2: OpenVINO PyPI update check (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-27 — ADR-123 Phase II Batch 4B2: OpenVINO PyPI update check (FOCUSED LOCAL VALIDATION PASS; BATCH 4B2 CLOSED)
 
-Added a read-only authenticated update-check endpoint for OpenVINO on macOS arm64. It queries the official PyPI JSON API for the latest stable releases of `openvino`, `openvino-genai` and `openvino-tokenizers`, reports release upload dates, and compares registered installed versions using PEP 440 ordering. Installed versions are read only from the managed Runtime Registry; absent or ambiguous records remain unknown. The endpoint does not download, install, activate or modify a Runtime. No new signing, manifest or replay mechanism is introduced.
+Implemented the authenticated, read-only macOS arm64 CPU endpoint `GET /api/v1/native-inference/runtime-discovery/openvino/pypi/updates`. It checks stable PyPI releases for `openvino`, `openvino-genai` and `openvino-tokenizers`, compares managed Runtime Registry versions using PEP 440, and treats missing/ambiguous installed versions as unknown. Release dates are informational. No download, installation, activation, Runtime mutation, signing, manifest or replay mechanism is introduced.
 
-Source branch: `batch-4b2-openvino-update-check`. Developer-local unit tests, targeted Ruff, compileall and root diff-check are pending. Do not merge to `main` or record a validation PASS until the developer supplies successful local output.
+Developer-reported local validation on synchronized `main` at `bac33b13676172af68aaea579adefa2e1b821f46` passed: 42/42 focused Backend tests, targeted Ruff, targeted compileall, root `git diff --check` and `git show --check`. Batch 4B2 focused source validation is closed. This does not establish publisher authentication, signed-candidate binding, managed venv creation, package installation, Runtime registration/activation or model inference. Batch 4B remains open; production installation remains blocked on genuine release-owned signed-candidate and trust/replay inputs. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 ## 2026-11-27 — ADR-123 Phase II Batch 4B1 CLOSED (focused local validation PASS)
