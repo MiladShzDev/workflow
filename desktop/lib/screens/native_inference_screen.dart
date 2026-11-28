@@ -628,7 +628,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     setState(() {
       _reviewingRuntimeCandidates = true;
       _runtimeConsentError = null;
-      _runtimeConsentMessage = null;
+      _runtimeConsentMessage =
+          'Resolving the official PyPI dependency closure and downloading exact MLX-LM wheels for byte verification.';
       _runtimeConsentRuntimeFilter = 'mlx-lm';
       _runtimeConsentCandidates = const [];
     });
