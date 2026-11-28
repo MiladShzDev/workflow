@@ -163,7 +163,7 @@ class MlxLmRuntimeInstallerTests(unittest.TestCase):
                     "agent.inference.system_profiler.SystemProfiler._metal_support",
                     return_value=True,
                 ),
-                patch.object(installer, "_run_openvino_command", side_effect=fake_command),
+                patch.object(installer, "_run_mlx_lm_command", side_effect=fake_command),
             ):
                 records = installer.install_mlx_lm_wheelhouse(
                     candidate=candidate,
