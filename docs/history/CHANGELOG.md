@@ -1,3 +1,13 @@
+## 2026-11-28 — MLX-LM PyPI metadata size failure-stage diagnostics
+
+- Replaced the single generic metadata-size error with distinct codes for pinned root-release metadata, dependency PEP 691 Simple Index metadata, and dependency version-release metadata.
+- Kept the 8 MiB response cap and all existing streaming, request, candidate, deadline, wheel and dependency bounds unchanged; this is observability, not a relaxation of resource limits.
+- Added focused regression tests for all three oversize response paths.
+- Commits: resolver 119af8f2ed99591c30a8c4c82e14b5610c18fd68; tests b4b651362f3549ed03a247528b14b280ed8510e9.
+- Local validation and a fresh live PyPI review are pending. The diagnostic code will identify the oversized response stage; it does not itself resolve an oversized upstream response. See VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-28 — MLX-LM dependency discovery switched to bounded PyPI Simple API
 
 - Replaced dependency candidate enumeration through the unbounded project-level PyPI JSON release mapping with the PEP 691 JSON Simple API.
