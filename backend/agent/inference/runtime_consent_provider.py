@@ -838,12 +838,16 @@ class RuntimeConsentCandidateProvider:
         cancelled=None,
     ):
         """Re-resolve and install the exact approved PyPI wheelhouse offline."""
-        from agent.inference.openvino_pypi_acquisition import OpenVinoPyPiReleaseResolver
+        from agent.inference.openvino_pypi_acquisition import (
+            OpenVinoPyPiReleaseResolver,
+        )
         from agent.inference.openvino_runtime_candidate import (
             OpenVinoDirectUpstreamCandidate,
         )
         from agent.inference.runtime_consent_workflow import RuntimeConsentReview
-        from agent.inference.runtime_manifest_v2_installer import RuntimeManifestV2Installer
+        from agent.inference.runtime_manifest_v2_installer import (
+            RuntimeManifestV2Installer,
+        )
         from agent.inference.runtime_packages import PlatformTarget
         from agent.inference.runtime_registry import ManagedRuntimeRegistry
 
@@ -971,8 +975,10 @@ class RuntimeConsentCandidateProvider:
                         ) from exc
                 except RuntimeConsentCandidateProviderError:
                     raise
-                except Exception:
-                    pass
+                except Exception as cancellation_error:  # noqa: BLE001 - cancellation callback is injected by the operation manager.
+                    raise RuntimeConsentCandidateProviderError(
+                        "runtime_install_cancellation_check_failed"
+                    ) from cancellation_error
             raise RuntimeConsentCandidateProviderError(
                 "runtime_install_failed_after_approval_consumed"
             ) from exc
