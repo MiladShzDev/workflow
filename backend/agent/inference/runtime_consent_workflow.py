@@ -1,9 +1,9 @@
-"""Durable, candidate-bound UMRMP consent decisions.
+"""Durable, candidate-bound Runtime consent decisions.
 
 This module is a policy/persistence boundary only. It never fetches manifests,
 downloads packages, creates an install root, or invokes an installer. Callers
-must supply candidates produced from a currently trust-verified catalog and
-must re-resolve the candidate immediately before accepting an approval.
+must supply server-resolved candidate reviews and re-resolve the exact source
+identity immediately before accepting an approval.
 """
 from __future__ import annotations
 
