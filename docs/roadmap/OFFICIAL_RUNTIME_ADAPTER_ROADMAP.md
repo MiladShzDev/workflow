@@ -1,10 +1,10 @@
 # Phase II — Runtime Acquisition & Installation
 
-**Current milestone:** Batch 4 — Installation Strategies (source-level implementation in progress; operational acceptance remains open).
+**Current milestone:** Batch 4 — Installation Strategies. Source-validation gates now pass for OpenVINO Batch 4B5 and MLX-LM Runtime-1; operational acceptance remains open pending target-host acquisition/installation evidence.
 
-**Current evidence:** Batch 4B5's OpenVINO managed-venv installation strategy has focused source validation PASS. It installs the reviewed wheelhouse offline and publishes an installed-but-inactive Runtime record. A real PyPI-to-managed-venv installation smoke has not yet been reported. This does not establish activation, Adapter health/readiness or model-backed inference.
+**Current evidence:** OpenVINO has a source-validated managed-venv wheelhouse strategy and a previously reported live installation smoke. MLX-LM now has source-validated PyPI dependency resolution, wheelhouse acquisition, Direct Upstream consent binding and managed inactive-install publication for `darwin/arm64/metal` / CPython 3.14. MLX-LM live PyPI acquisition and managed installation have not yet been reported. Neither source validation nor inactive Registry publication establishes Batch 5 activation/readiness or Batch 6 model-backed inference.
 
-**Production boundary:** The OpenVINO Direct Upstream path uses the official PyPI metadata and explicit candidate review described by its contract; it does not fabricate signed Manifest v2 identity or claim publisher identity verification. Other Runtime candidates remain subject to their own source, trust and release evidence. Production acquisition must remain fail-closed wherever the required candidate/trust inputs are absent.
+**Production boundary:** Direct Upstream paths use exact official PyPI metadata and explicit candidate review; they do not fabricate signed Manifest v2 identity or claim publisher identity verification. For MLX-LM, `publisher_identity_verified=false` and `signed_candidate_bound=false` remain explicit. Each other Runtime still requires its own source, trust, dependency, target and release evidence. Production acquisition remains fail-closed wherever required candidate/trust inputs are absent.
 
 ## Canonical Phase-II batch boundaries
 
