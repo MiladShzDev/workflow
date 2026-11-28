@@ -1,3 +1,20 @@
+## 2026-11-28 — OpenVINO wheelhouse acquisition deadline extension validation
+
+Developer-reported local macOS validation after fast-forwarding `main` to `ff448e17208141fd7f15047cc68163dd5295c746`.
+
+Commands and evidence:
+
+- `python -m unittest tests.test_openvino_wheelhouse_acquisition tests.test_openvino_pypi_acquisition tests.test_openvino_wheelhouse_contract tests.test_openvino_runtime_candidate -v` — **PASS: 36 tests, 0 failures, 0 errors**.
+- Targeted Ruff over `agent/inference/openvino_wheelhouse_acquisition.py` and `tests/test_openvino_wheelhouse_acquisition.py` — **PASS: All checks passed!** The first Ruff run identified import ordering in the new test; it was corrected in commit `ff448e1`, then the user reran Ruff successfully.
+- Targeted `python -m compileall -q agent/inference/openvino_wheelhouse_acquisition.py tests/test_openvino_wheelhouse_acquisition.py` — **PASS: completed without diagnostics**.
+- `git diff --check` — **PASS: completed without diagnostics**.
+
+The complete acquisition deadline is now 300 seconds (previously 120); the per-request HTTP timeout remains at its existing 30-second default and constructor bound. Regression coverage asserts the five-minute global ceiling and verifies that a timed-out acquisition fails closed and removes private staging. The existing direct-origin, redirect, size, SHA-256, consent, fingerprint and atomic-publication checks are unchanged.
+
+The user's `git status --short` also showed generated or pre-existing changes under `backend/data` (request-state JSON files, computer-use evidence/session directories and `providers.json`). These were not modified, cleaned or committed.
+
+**Scope:** focused source/test/lint/syntax/whitespace validation only. The previous live PyPI acquisition attempt timed out under the old 120-second deadline. A real acquisition retry with the new 300-second deadline has **not yet been run**. No successful wheelhouse acquisition, package installation, Runtime registration, activation, Adapter health/readiness or model-backed inference is claimed. Batch 4B remains OPEN for operational acceptance; Batch 5 and Batch 6 gates remain separate.
+
 ## 2026-11-28 — OpenVINO recursive PyPI metadata bound focused validation PASS
 
 Developer-reported macOS validation after fast-forward pull to `849947e58d6bb4f54eae0f1e32237f074be88209`:
