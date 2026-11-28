@@ -420,6 +420,14 @@ class _BundledInferenceEnginesSectionState
                           (operation['total'] as int))
                       .clamp(0.0, 1.0)
                       .toDouble(),
+                ),
+              if (operation['total'] is int && (operation['total'] as int) > 0)
+                Text(
+                  '${operation['completed'] ?? 0} / ${operation['total']} packages',
+                  style: const TextStyle(
+                    color: MyAgentTokens.textSecondary,
+                    fontSize: 10,
+                  ),
                 )
               else if (const {'queued', 'running'}.contains(operation['status']))
                 const LinearProgressIndicator(),
