@@ -1,3 +1,14 @@
+## 2026-11-28 — MLX-LM PyPI metadata size failure-stage diagnostics (SOURCE COMMITTED; VALIDATION PENDING)
+
+The MLX-LM resolver now distinguishes metadata-size failures at the pinned root release, dependency PEP 691 Simple Index, and dependency version-release metadata stages. The existing 8 MiB cap and all streaming/resource bounds remain unchanged. The API/Desktop error path exposes only the stable diagnostic code, not URLs or response contents. Regression tests cover all three paths.
+
+Resolver commit: 119af8f2ed99591c30a8c4c82e14b5610c18fd68.
+Regression test commit: b4b651362f3549ed03a247528b14b280ed8510e9.
+
+Local macOS validation and a new live PyPI review are pending. This change identifies the oversized metadata stage; it does not claim to make the upstream response fit within the existing cap. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-28 — MLX-LM PyPI invalid release-key handling (SOURCE FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 The MLX-LM recursive PyPI resolver now parses dependency constraints separately from release candidates. A release mapping key that is not a valid PEP 440 version is skipped as an unusable candidate; malformed dependency constraints still fail closed with `mlx_lm_pypi_dependency_constraint_invalid`. The resolver regression fixture now includes a legacy invalid release key alongside a valid compatible release. Candidate ordering, prerelease exclusion, dependency constraints, metadata/request/package bounds, wheel selection and the existing installer/trust boundaries are unchanged.
