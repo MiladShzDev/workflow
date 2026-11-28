@@ -1,3 +1,17 @@
+## 2026-11-28 — MLX-LM oversized PyPI project metadata response (SOURCE FIX COMMITTED; LOCAL VALIDATION PENDING)
+
+**Observed failure:** developer-reported Desktop release review returned `MLX_LM_PYPI_METADATA_SIZE_LIMIT`.
+
+**Cause addressed:** the recursive dependency resolver previously requested `/pypi/{project}/json`, which returns the project's complete release history. PyPI documents that the project endpoint includes all releases, while the version-specific endpoint omits the `releases` mapping. Large projects can therefore exceed the resolver's 8 MiB metadata cap before candidate selection.
+
+**Implementation:** dependency version discovery now negotiates the PEP 691 JSON Simple API at `/simple/{project}/`, extracts bounded, non-yanked wheel versions matching the dependency constraints, and fetches version-specific JSON only for the existing bounded candidate set. The 8 MiB response cap, 16,384-file index bound, 2,048-version bound, 32-candidate bound, request/deadline limits, wheel compatibility checks and fail-closed behavior remain in place. The pinned root release still uses its version-specific JSON endpoint.
+
+**Commits:** resolver `0fbf638cf81a1ac29444199b8bdbc24091a402a6`; regression fixture `0d07c04ff276e69e4b14e4f728a5024a35b5de06`.
+
+**Validation:** PENDING developer-local macOS run. No unittest, Ruff, compileall, diff-check or live PyPI release-review PASS is claimed for this fix. After pulling `main`, rerun the focused test/lint/syntax/whitespace commands. Operational review, wheelhouse acquisition, managed installation, Runtime activation/readiness and model-backed inference remain unverified.
+
+---
+
 ## 2026-11-28 — MLX-LM invalid PyPI release-version key regression (VALIDATION PENDING)
 
 **Implementation:** `backend/agent/inference/mlx_lm_pypi_acquisition.py`, commit `bcfc0189e83990677452e11585c483e5b3ab7a54`.
