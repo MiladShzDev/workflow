@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from agent.inference.openvino_pypi_acquisition import OpenVinoPyPiReleaseSet
+from agent.inference.openvino_wheelhouse_contract import OpenVinoWheelhouseContract, OpenVinoWheelhouseContractError, OpenVinoWheelhousePackage
 
 _SHA256 = re.compile(r"[0-9a-f]{64}\\Z")
 _MAX_MARKER_BYTES = 1024 * 1024
@@ -54,6 +55,27 @@ def _digest_file(path: Path, expected_size: int, *, max_size: int) -> str:
     return digest.hexdigest()
 
 
+
+def _read_bounded_file(path: Path, *, max_size: int) -> bytes:
+    if path.is_symlink():
+        raise OpenVinoRuntimeCandidateError("openvino_candidate_file_unsafe")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        descriptor = os.open(path, flags)
+        with os.fdopen(descriptor, "rb") as stream:
+            metadata = os.fstat(stream.fileno())
+            if not stat.S_ISREG(metadata.st_mode) or not 1 <= metadata.st_size <= max_size:
+                raise OpenVinoRuntimeCandidateError("openvino_candidate_file_invalid")
+            payload = stream.read(max_size + 1)
+    except OpenVinoRuntimeCandidateError:
+        raise
+    except OSError as exc:
+        raise OpenVinoRuntimeCandidateError("openvino_candidate_file_unavailable") from exc
+    if len(payload) != metadata.st_size or len(payload) > max_size:
+        raise OpenVinoRuntimeCandidateError("openvino_candidate_file_size_mismatch")
+    return payload
+
+
 @dataclass(frozen=True, slots=True)
 class OpenVinoDirectUpstreamCandidate:
     """Candidate fingerprint bound to every exact wheel and its downloaded bytes."""
@@ -86,6 +108,21 @@ class OpenVinoDirectUpstreamCandidate:
             raise OpenVinoRuntimeCandidateError("openvino_candidate_acquisition_mismatch")
         if not 1 <= len(release_set.wheels) <= 128 or not _SHA256.fullmatch(release_set.wheelhouse_fingerprint):
             raise OpenVinoRuntimeCandidateError("openvino_candidate_release_set_invalid")
+        try:
+            contract = OpenVinoWheelhouseContract.validate(
+                python_version=release_set.python_version,
+                packages=tuple(OpenVinoWheelhousePackage.from_mapping({
+                    "project": wheel.project, "version": wheel.version,
+                    "filename": wheel.filename, "url": wheel.url,
+                    "size_bytes": wheel.size_bytes, "sha256": wheel.sha256,
+                    "requires_python": wheel.requires_python,
+                    "requires_dist": list(wheel.requires_dist),
+                }) for wheel in release_set.wheels),
+            )
+        except (OpenVinoWheelhouseContractError, TypeError, ValueError) as exc:
+            raise OpenVinoRuntimeCandidateError("openvino_candidate_release_set_invalid") from exc
+        if contract.wheelhouse_fingerprint != release_set.wheelhouse_fingerprint:
+            raise OpenVinoRuntimeCandidateError("openvino_candidate_wheelhouse_fingerprint_mismatch")
 
         root = Path(wheelhouse_root).expanduser()
         if not root.is_absolute() or root.is_symlink() or not root.is_dir():
@@ -101,8 +138,7 @@ class OpenVinoDirectUpstreamCandidate:
             if {item.name for item in folder.iterdir()} != expected_names | {"verification.json"}:
                 raise OpenVinoRuntimeCandidateError("openvino_candidate_contents_mismatch")
             marker_path = folder / "verification.json"
-            marker_size = marker_path.stat(follow_symlinks=False).st_size
-            marker_bytes = marker_path.read_bytes()
+            marker_bytes = _read_bounded_file(marker_path, max_size=_MAX_MARKER_BYTES)
         except OpenVinoRuntimeCandidateError:
             raise
         except OSError as exc:
@@ -119,6 +155,11 @@ class OpenVinoDirectUpstreamCandidate:
             raise OpenVinoRuntimeCandidateError("openvino_candidate_verification_invalid") from exc
         if (
             not isinstance(marker, dict)
+            or set(marker) != {
+                "schema", "wheelhouse_fingerprint", "python_version", "packages",
+                "byte_verification_status", "trust_status", "publisher_identity_verified",
+                "signed_candidate_bound", "installable", "installation_status",
+            }
             or marker.get("schema") != "myagent.openvino-wheelhouse-byte-verification.v1"
             or marker.get("wheelhouse_fingerprint") != release_set.wheelhouse_fingerprint
             or marker.get("python_version") != release_set.python_version
