@@ -9,10 +9,10 @@ from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from api.local_client_auth import require_local_desktop_client
 from agent.inference.mlx_lm_wheelhouse_acquisition import (
     MlxLmWheelhouseAcquisitionError,
 )
+from api.local_client_auth import require_local_desktop_client
 from api.runtime_discovery import router
 
 
