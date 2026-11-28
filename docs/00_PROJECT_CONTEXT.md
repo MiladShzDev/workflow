@@ -1,3 +1,9 @@
+## 2026-11-28 — MLX-LM wheelhouse acquisition timeout diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing MLX-LM acquisition deadline remains 300 seconds. Timeout errors now include bounded package/byte/elapsed progress diagnostics in the API, without exposing URLs or response bodies. A regression covers timeout diagnostics and private staging cleanup. Local validation is pending; live acquisition and later installation/activation/inference gates remain unverified. Details: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-28 — MLX-LM Simple Index response bound focused validation PASS (LIVE PYPI REVIEW PENDING)
 
 The dependency PEP 691 Simple Index has a dedicated 16 MiB response ceiling; pinned root-release and dependency version-release metadata remain capped at 8 MiB. Developer-reported local macOS validation on synchronized `main` at `064bad418` passed 30 focused Backend resolver/API tests, targeted Ruff and compileall; repository-root `git diff --check` and `git show --check --oneline HEAD` completed without diagnostics. This closes focused source validation only. Live PyPI review/acquisition, wheelhouse creation, managed installation, Runtime activation/readiness and inference remain unverified. See [Validation Log](history/VALIDATION_LOG.md).
