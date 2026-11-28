@@ -1,17 +1,16 @@
-## 2026-11-28 — MLX-LM PyPI metadata size failure-stage diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-28 — MLX-LM PyPI metadata size failure-stage diagnostics (FOCUSED LOCAL VALIDATION PASS; LIVE REVIEW PENDING)
 
-**Trigger:** the developer reran the MLX-LM release review after the PEP 691 project-index change; Desktop still returned the generic MLX_LM_PYPI_METADATA_SIZE_LIMIT. This establishes that at least one real response still crosses the configured cap, but does not identify which endpoint or dependency caused it.
+**Validated source HEAD:** `650d9b973fe1aefe0b3e122eceb08cb078c66ea` on `main`. Evidence was supplied by the developer from the local macOS checkout after a fast-forward pull.
 
-**Implementation:** preserve the existing 8 MiB metadata cap and streaming/Content-Length enforcement, but return distinct fail-closed error codes for the three bounded response stages:
-- MLX_LM_PYPI_ROOT_RELEASE_METADATA_SIZE_LIMIT — pinned mlx-lm version metadata.
-- MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT — dependency PEP 691 Simple API index.
-- MLX_LM_PYPI_DEPENDENCY_RELEASE_METADATA_SIZE_LIMIT — version-specific metadata for a dependency candidate.
+**Commands and results (from `backend/` unless noted):**
+- `python -m unittest tests.test_mlx_lm_wheelhouse_contract -v` — **PASS: 8 tests, 0 failures, 0 errors** (`Ran 8 tests in 0.004s`, `OK`). This includes the three stage-specific metadata-size regression tests and the five existing wheelhouse/dependency contract tests.
+- `ruff check agent/inference/mlx_lm_pypi_acquisition.py tests/test_mlx_lm_wheelhouse_contract.py` — **PASS: All checks passed!**
+- `python -m compileall -q agent/inference/mlx_lm_pypi_acquisition.py tests/test_mlx_lm_wheelhouse_contract.py` — completed without diagnostics.
+- `git diff --check` (run from `backend/`) — completed without diagnostics; this checks the Backend subtree's working-tree diff, not a repository-root-wide diff.
 
-The API already exposes resolver error codes as detail.code, and the Desktop review failure surfaces that code. No endpoint URL, response body, credentials or other sensitive metadata is returned. The byte ceiling and all existing request, candidate, file-count, deadline and wheel bounds are unchanged.
+**Result:** focused local source validation **PASS**, based on developer-provided terminal output; the assistant did not execute these commands. The diagnostic implementation preserves the 8 MiB metadata cap and existing resource bounds while distinguishing oversize responses for pinned root-release metadata, dependency PEP 691 Simple Index metadata, and dependency version-release metadata.
 
-**Commits:** resolver 119af8f2ed99591c30a8c4c82e14b5610c18fd68; regression tests b4b651362f3549ed03a247528b14b280ed8510e9.
-
-**Validation:** PENDING developer-local macOS run. No unittest, Ruff, compileall, diff-check or live PyPI review PASS is claimed. After pulling main, run the focused commands listed in the handoff. The next live review should reveal which of the three metadata stages exceeds the cap. This diagnostic batch does not claim that the underlying oversized response has been made smaller or that release review now succeeds.
+**Status:** the focused resolver/test/lint/syntax/whitespace gate is closed. A fresh live PyPI release review is still required to identify which response stage triggers the reported size limit. This validation does not establish successful PyPI resolution/acquisition, wheelhouse creation, managed installation, Runtime activation/readiness or model-backed inference.
 
 ---
 
