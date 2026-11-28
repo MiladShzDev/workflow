@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 import json
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import httpx
 from packaging.utils import canonicalize_name
@@ -143,7 +143,7 @@ class OpenVinoPyPiUpdateChecker:
         return {
             "schema": "myagent.openvino-pypi-update-check.v1",
             "source": "pypi.org",
-            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "checked_at": datetime.now(UTC).isoformat(),
             "update_available": overall,
             "packages": [item.to_dict() for item in packages],
             "policy": {
@@ -253,10 +253,10 @@ class OpenVinoPyPiUpdateChecker:
             if not isinstance(raw, str):
                 continue
             try:
-                parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+                parsed = datetime.fromisoformat(raw)
             except ValueError:
                 continue
             if parsed.tzinfo is not None and parsed.utcoffset() is not None:
-                timestamps.append(parsed.astimezone(timezone.utc))
+                timestamps.append(parsed.astimezone(UTC))
         release_date = min(timestamps).isoformat() if timestamps else None
         return str(version), release_date
