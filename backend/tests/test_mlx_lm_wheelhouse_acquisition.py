@@ -113,15 +113,21 @@ class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
                 trust_env=False,
             ) as client:
                 acquirer = MlxLmWheelhouseAcquirer(client=client)
-                return await acquirer.acquire(
+                first = await acquirer.acquire(
                     release_set,
                     destination_root=root,
                     consent=True,
                 )
+                second = await acquirer.acquire(
+                    release_set,
+                    destination_root=root,
+                    consent=True,
+                )
+                return first, second
 
         with tempfile.TemporaryDirectory() as temporary:
             destination_root = Path(temporary) / "wheelhouses"
-            result = asyncio.run(acquire(destination_root))
+            first_result, result = asyncio.run(acquire(destination_root))
             candidate = MlxLmDirectUpstreamCandidate.from_acquired_wheelhouse(
                 release_set,
                 wheelhouse_root=destination_root,
