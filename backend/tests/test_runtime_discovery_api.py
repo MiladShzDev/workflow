@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 from fastapi import FastAPI
@@ -97,7 +98,7 @@ class RuntimeDiscoveryApiTests(unittest.TestCase):
         storage = type(
             "Storage",
             (),
-            {"app_state_root": __import__("pathlib").Path("/tmp/myagent/state")},
+            {"app_state_root": Path("/tmp/myagent/state")},
         )()
         with (
             patch(
