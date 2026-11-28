@@ -3,6 +3,11 @@ import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from agent.inference.openvino_pypi_acquisition import (
+    OPENVINO_PYPI_VERSIONS,
+    OpenVinoPyPiReleaseSet,
+    OpenVinoPyPiWheel,
+)
 from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentDecisionStore,
@@ -40,6 +45,41 @@ def review(*, fingerprint="a" * 64, version="1.2.3", installed_version=None):
     )
 
 
+def direct_upstream_review(*, installed_version=None):
+    wheels = tuple(
+        OpenVinoPyPiWheel(
+            project=project,
+            version=version,
+            filename=f"{project}-{version}-cp311-cp311-macosx_14_0_arm64.whl",
+            url=f"https://files.pythonhosted.org/packages/test/{project}-{version}.whl",
+            size_bytes=100 + index,
+            sha256=chr(ord("a") + index) * 64,
+            requires_python=">=3.11",
+            requires_dist=(),
+        )
+        for index, (project, version) in enumerate(OPENVINO_PYPI_VERSIONS.items())
+    )
+    release_set = OpenVinoPyPiReleaseSet(
+        python_version="3.11",
+        wheels=wheels,
+        wheelhouse_fingerprint="d" * 64,
+    )
+    candidate = OpenVinoDirectUpstreamCandidate(
+        python_version="3.11",
+        wheelhouse_id=release_set.wheelhouse_fingerprint,
+        packages=tuple(
+            (wheel.project, wheel.version, wheel.size_bytes, wheel.sha256)
+            for wheel in wheels
+        ),
+        candidate_fingerprint="e" * 64,
+    )
+    return RuntimeConsentReview.from_openvino_direct_candidate(
+        candidate,
+        release_set,
+        installed_version=installed_version,
+    )
+
+
 class RuntimeConsentDecisionStoreTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -60,6 +100,42 @@ class RuntimeConsentDecisionStoreTests(unittest.TestCase):
             explicit_update_approval=explicit_update_approval,
             now=self.now,
         )
+
+    def test_direct_upstream_review_preserves_per_wheel_metadata_without_fake_archive_digest(self):
+        reviewed = direct_upstream_review()
+        self.assertEqual(reviewed.identity.source_kind, "direct_upstream_pypi")
+        self.assertIsNone(reviewed.identity.manifest_sequence)
+        self.assertIsNone(reviewed.identity.manifest_sha256)
+        self.assertIsNone(reviewed.package_sha256)
+        self.assertIsNone(reviewed.artifact_url)
+        self.assertFalse(reviewed.review_metadata_complete)
+        self.assertEqual(len(reviewed.package_artifacts), 3)
+        self.assertTrue(all(
+            item.digest_source == "pypi_release_metadata_unverified"
+            for item in reviewed.package_artifacts
+        ))
+
+    def test_direct_upstream_review_cannot_be_approved_before_installer_integration(self):
+        reviewed = direct_upstream_review()
+        with self.assertRaisesRegex(
+            RuntimeConsentWorkflowError,
+            "runtime_candidate_review_metadata_incomplete",
+        ):
+            self.store.decide(
+                reviewed=reviewed,
+                current=reviewed,
+                submitted_identity=reviewed.identity,
+                action="approve",
+                now=self.now,
+            )
+        declined = self.store.decide(
+            reviewed=reviewed,
+            current=reviewed,
+            submitted_identity=reviewed.identity,
+            action="decline",
+            now=self.now,
+        )
+        self.assertEqual(declined.action, "decline")
 
     def test_construction_is_read_only_and_decision_creates_only_private_security_state(self):
         self.assertFalse(self.store.path.parent.exists())
