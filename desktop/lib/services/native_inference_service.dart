@@ -2941,6 +2941,20 @@ Fresh local AX evidence:
           );
         }
         final directUpstream = raw['source_kind'] == 'direct_upstream_pypi';
+        final directTarget = raw['target'];
+        final directTargetValid = !directUpstream ||
+            (directTarget is List &&
+                directTarget.length == 4 &&
+                ((raw['runtime_id'] == 'openvino' &&
+                        directTarget[0] == 'darwin' &&
+                        directTarget[1] == 'arm64' &&
+                        directTarget[2] == 'cpu' &&
+                        directTarget[3] == 'macos-arm64') ||
+                    (raw['runtime_id'] == 'mlx-lm' &&
+                        directTarget[0] == 'darwin' &&
+                        directTarget[1] == 'arm64' &&
+                        directTarget[2] == 'metal' &&
+                        directTarget[3] == 'macos-arm64')));
         final manifestIdentityValid = directUpstream
             ? raw['manifest_sequence'] == null &&
                 raw['manifest_sha256'] == null &&
@@ -2981,6 +2995,7 @@ Fresh local AX evidence:
             raw['version'] is! String ||
             raw['target'] is! List ||
             (raw['target'] as List).length != 4 ||
+            !directTargetValid ||
             (raw['target'] as List).any((value) => value is! String) ||
             raw['package_size_bytes'] is! int ||
             (raw['package_size_bytes'] as int) <= 0 ||
