@@ -60,7 +60,7 @@ Official API basis: https://developers.google.com/edge/mediapipe/solutions/text/
 # ADR-123 — Two-Phase Runtime Adapter and Provisioning Boundary
 
 **Date:** 2026-11-27  
-**Status:** ACCEPTED — Phase I source implementation remains separately validation-tracked; Phase II Batch 4 is in progress. OpenVINO Batch 4B5 focused source validation PASS; real installation smoke and operational acceptance remain open  
+**Status:** ACCEPTED — Phase I source implementation remains separately validation-tracked; Phase II Batch 4 is in progress. OpenVINO Batch 4B5 focused source validation PASS; real installation smoke and operational acceptance remain open
 **Scope:** 30-entry Local AI Setup inference catalog
 
 ## Context
