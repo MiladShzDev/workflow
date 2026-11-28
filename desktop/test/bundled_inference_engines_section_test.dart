@@ -182,6 +182,79 @@ void main() {
     expect(selectedRuntimeId, 'openvino');
   });
 
+  testWidgets('routes MLX-LM Install to its dedicated Direct Upstream review',
+      (tester) async {
+    String? selectedRuntimeId;
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
+      ),
+    );
+
+    final installFinder = find.byKey(const ValueKey(
+      'runtime-engine-install-ml-explore/mlx-lm',
+    ));
+    await tester.ensureVisible(installFinder);
+    await tester.tap(installFinder);
+    expect(selectedRuntimeId, 'mlx-lm');
+  });
+
+  testWidgets('renders MLX-LM review and progress inside its engine card',
+      (tester) async {
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        onInstallRuntime: (_) {},
+        reviewRuntimeId: 'mlx-lm',
+        runtimeConsentCandidates: const [
+          {
+            'review_id': 'review-mlx-lm-1',
+            'runtime_id': 'mlx-lm',
+            'version': '0.32.2',
+            'source_kind': 'direct_upstream_pypi',
+            'trust_status': 'pypi_release_metadata_only',
+            'python_version': '3.14',
+            'wheelhouse_fingerprint': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+            'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+            'installable': true,
+          },
+        ],
+        installOperation: const {
+          'runtime_id': 'mlx-lm',
+          'version': '0.32.2',
+          'status': 'running',
+          'stage': 'install',
+          'completed': 2,
+          'total': 5,
+        },
+      ),
+    );
+
+    final card = find.byKey(const ValueKey(
+      'runtime-engine-card-ml-explore/mlx-lm',
+    ));
+    expect(card, findsOneWidget);
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.byKey(const ValueKey(
+          'runtime-engine-candidate-ml-explore/mlx-lm-review-mlx-lm-1',
+        )),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.byKey(const ValueKey(
+          'runtime-engine-operation-ml-explore/mlx-lm',
+        )),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('renders OpenVINO review and install progress inside its engine card',
       (tester) async {
     Map<String, dynamic>? decidedCandidate;
