@@ -2845,7 +2845,9 @@ Fresh local AX evidence:
     final validLegacy = sourceScoped || ((modelId == null) == (task == null));
     final validRuntimeId = runtimeId == null ||
         (runtimeId.trim() == runtimeId &&
-            RegExp(r'^[a-z0-9][a-z0-9._-]{0,127}        (artifactId.trim() == artifactId &&
+            RegExp(r'^[a-z0-9][a-z0-9._-]{0,127}$').hasMatch(runtimeId));
+    final validArtifactId = artifactId == null ||
+        (artifactId.trim() == artifactId &&
             artifactId.length <= 512 &&
             !artifactId.startsWith('/') &&
             !artifactId.contains(String.fromCharCode(92)) &&
