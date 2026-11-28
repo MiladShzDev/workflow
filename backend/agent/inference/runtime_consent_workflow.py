@@ -114,10 +114,52 @@ class RuntimeConsentIdentity:
 
         if not isinstance(candidate, OpenVinoDirectUpstreamCandidate):
             raise RuntimeConsentWorkflowError("openvino_direct_upstream_candidate_required")
-        versions = dict((name, version) for name, version, _size, _digest in candidate.packages)
-        version = versions.get("openvino")
-        if not isinstance(version, str):
+        from agent.inference.openvino_wheelhouse_contract import (
+            MAX_WHEELHOUSE_BYTES,
+            MAX_WHEEL_BYTES,
+            OPENVINO_WHEELHOUSE_ROOTS,
+        )
+
+        if (
+            candidate.installable is not False
+            or not isinstance(candidate.python_version, str)
+            or candidate.python_version not in {"3.11", "3.12", "3.13", "3.14"}
+            or not isinstance(candidate.wheelhouse_id, str)
+            or not _DIGEST.fullmatch(candidate.wheelhouse_id)
+            or not isinstance(candidate.candidate_fingerprint, str)
+            or not _DIGEST.fullmatch(candidate.candidate_fingerprint)
+            or not isinstance(candidate.packages, tuple)
+            or not 1 <= len(candidate.packages) <= 128
+        ):
             raise RuntimeConsentWorkflowError("openvino_direct_upstream_candidate_invalid")
+
+        versions: dict[str, str] = {}
+        total_size = 0
+        for package in candidate.packages:
+            if (
+                not isinstance(package, tuple)
+                or len(package) != 4
+                or not isinstance(package[0], str)
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", package[0])
+                or not isinstance(package[1], str)
+                or not package[1]
+                or len(package[1]) > 128
+                or isinstance(package[2], bool)
+                or not isinstance(package[2], int)
+                or not 1 <= package[2] <= MAX_WHEEL_BYTES
+                or not isinstance(package[3], str)
+                or not _DIGEST.fullmatch(package[3])
+                or package[0] in versions
+            ):
+                raise RuntimeConsentWorkflowError("openvino_direct_upstream_candidate_invalid")
+            versions[package[0]] = package[1]
+            total_size += package[2]
+            if total_size > MAX_WHEELHOUSE_BYTES:
+                raise RuntimeConsentWorkflowError("openvino_direct_upstream_candidate_invalid")
+
+        if any(versions.get(name) != version for name, version in OPENVINO_WHEELHOUSE_ROOTS.items()):
+            raise RuntimeConsentWorkflowError("openvino_direct_upstream_candidate_invalid")
+        version = versions["openvino"]
         return cls(
             manifest_sequence=None,
             manifest_sha256=None,
