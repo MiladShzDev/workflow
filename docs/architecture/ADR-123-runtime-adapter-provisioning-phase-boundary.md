@@ -1,3 +1,11 @@
+## 2026-11-28 — MLX-LM bounded PyPI dependency index
+
+The MLX-LM dependency resolver no longer enumerates candidate versions from the project-level `/pypi/{project}/json` response, because that response includes the complete release history and can exceed the fixed metadata bound for large projects. It negotiates the PEP 691 JSON Simple API at `/simple/{project}/`, validates the normalized project identity and bounded file list, derives stable candidate versions only from non-yanked wheel filenames, applies the existing PEP 440 constraints, and then retrieves version-specific JSON metadata for the bounded candidate set. The resolver retains its 8 MiB per-response bound, 16,384 Simple API file bound, 2,048 version bound, 32 candidate bound, request/deadline limits and fail-closed wheelhouse checks. The pinned root release continues to use its version-specific JSON endpoint.
+
+Source and regression fixture are committed to `main`; developer-local validation and a fresh live release-review retry are pending. No wheelhouse acquisition, managed installation, Runtime activation/readiness or inference is claimed.
+
+---
+
 ## 2026-11-28 — MLX-LM PyPI release-key parsing hardening
 
 The recursive dependency resolver treats the PyPI `releases` mapping as untrusted metadata. It now parses the dependency's PEP 440 specifiers in a separate validation step, then skips individual release keys that cannot be parsed as PEP 440 versions. A malformed release key is not itself evidence that the dependency constraint is invalid. Invalid constraints continue to fail closed. Stable/prerelease filtering, highest-compatible ordering, the bounded candidate/request limits, wheel tag selection, wheelhouse validation and the Direct Upstream consent/install boundaries are unchanged.
