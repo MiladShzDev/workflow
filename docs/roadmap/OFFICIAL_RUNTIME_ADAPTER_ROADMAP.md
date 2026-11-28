@@ -4,6 +4,8 @@
 
 **Current evidence:** OpenVINO has a source-validated managed-venv wheelhouse strategy and a previously reported live installation smoke. MLX-LM now has source-validated PyPI dependency resolution, wheelhouse acquisition, Direct Upstream consent binding and managed inactive-install publication for `darwin/arm64/metal` / CPython 3.14. MLX-LM live PyPI acquisition and managed installation have not yet been reported. Neither source validation nor inactive Registry publication establishes Batch 5 activation/readiness or Batch 6 model-backed inference.
 
+**MLX-LM Runtime-1 source-validation evidence:** developer-reported validation on `main` at `3204ff1d8ab43659ed7b82484f85dc309a815aa0` passed 116 focused Backend tests, targeted Ruff, `python -m compileall -q agent api tests`, and repository-root `git diff --check`. The exact command/results are recorded in [Validation Log](../history/VALIDATION_LOG.md). This is not a live wheelhouse acquisition or managed installation smoke.
+
 **Production boundary:** Direct Upstream paths use exact official PyPI metadata and explicit candidate review; they do not fabricate signed Manifest v2 identity or claim publisher identity verification. For MLX-LM, `publisher_identity_verified=false` and `signed_candidate_bound=false` remain explicit. Each other Runtime still requires its own source, trust, dependency, target and release evidence. Production acquisition remains fail-closed wherever required candidate/trust inputs are absent.
 
 ## Canonical Phase-II batch boundaries
