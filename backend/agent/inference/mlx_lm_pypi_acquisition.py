@@ -299,6 +299,7 @@ class MlxLmPyPiReleaseResolver:
     async def _fetch_json(
         self, client: httpx.AsyncClient, *, url: str,
         accept: str = "application/json",
+        size_limit_code: str = "mlx_lm_pypi_metadata_size_limit",
     ) -> dict[str, object]:
         try:
             async with client.stream("GET", url, headers={"Accept": accept}) as response:
@@ -309,13 +310,13 @@ class MlxLmPyPiReleaseResolver:
                     not declared_length.isdigit()
                     or int(declared_length) > self._max_metadata_bytes
                 ):
-                    raise MlxLmPyPiResolutionError("mlx_lm_pypi_metadata_size_limit")
+                    raise MlxLmPyPiResolutionError(size_limit_code)
                 chunks: list[bytes] = []
                 received = 0
                 async for chunk in response.aiter_bytes():
                     received += len(chunk)
                     if received > self._max_metadata_bytes:
-                        raise MlxLmPyPiResolutionError("mlx_lm_pypi_metadata_size_limit")
+                        raise MlxLmPyPiResolutionError(size_limit_code)
                     chunks.append(chunk)
             payload = json.loads(
                 b"".join(chunks).decode("utf-8", errors="strict"),
@@ -353,6 +354,7 @@ class MlxLmPyPiReleaseResolver:
             client,
             url=f"https://pypi.org/simple/{project}/",
             accept="application/vnd.pypi.simple.v1+json",
+            size_limit_code="mlx_lm_pypi_simple_index_metadata_size_limit",
         )
         index_name = index.get("name")
         files = index.get("files")
@@ -407,7 +409,9 @@ class MlxLmPyPiReleaseResolver:
             if request_count[0] > _MAX_METADATA_REQUESTS:
                 raise MlxLmPyPiResolutionError("mlx_lm_pypi_metadata_request_limit")
             metadata = await self._fetch_json(
-                client, url=f"https://pypi.org/pypi/{project}/{version}/json"
+                client,
+                url=f"https://pypi.org/pypi/{project}/{version}/json",
+                size_limit_code="mlx_lm_pypi_dependency_release_metadata_size_limit",
             )
             try:
                 wheel = self._select_dependency_wheel(
@@ -583,13 +587,13 @@ class MlxLmPyPiReleaseResolver:
                 if declared_length is not None and (
                     not declared_length.isdigit() or int(declared_length) > self._max_metadata_bytes
                 ):
-                    raise MlxLmPyPiResolutionError("mlx_lm_pypi_metadata_size_limit")
+                    raise MlxLmPyPiResolutionError("mlx_lm_pypi_root_release_metadata_size_limit")
                 chunks: list[bytes] = []
                 received = 0
                 async for chunk in response.aiter_bytes():
                     received += len(chunk)
                     if received > self._max_metadata_bytes:
-                        raise MlxLmPyPiResolutionError("mlx_lm_pypi_metadata_size_limit")
+                        raise MlxLmPyPiResolutionError("mlx_lm_pypi_root_release_metadata_size_limit")
                     chunks.append(chunk)
             payload = json.loads(
                 b"".join(chunks).decode("utf-8", errors="strict"),
