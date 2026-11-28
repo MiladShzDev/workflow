@@ -619,7 +619,14 @@ async def decide_runtime_candidate(
             current=current,
             submitted_identity=session.review.identity,
             action=payload.action,
-            explicit_update_approval=payload.explicit_update_approval,
+            explicit_update_approval=(
+                payload.explicit_update_approval
+                or (
+                    payload.action == "approve"
+                    and session.review.identity.source_kind == "direct_upstream_pypi"
+                    and session.review.is_update
+                )
+            ),
         )
     except RuntimeConsentWorkflowError as exc:
         code = str(exc)
