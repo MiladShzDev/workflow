@@ -1,3 +1,15 @@
+## 2026-11-28 — ADR-123 Phase II Batch 4B4: Direct Upstream consent identity and review (FOCUSED LOCAL VALIDATION PASS; BATCH 4B4 CLOSED)
+
+Added a distinct `direct_upstream_pypi` consent identity bound to the official PyPI source, Python version and exact wheelhouse fingerprint. It does not fabricate a signed-manifest sequence or digest. The existing consent provider/API now performs fresh Direct Upstream resolution and wheelhouse validation and returns exact per-wheel project/version/URL/size/SHA-256 metadata. Desktop parses this multi-wheel review response.
+
+Developer-reported local validation on synchronized `main` at `a0e4c25a8aca10903887d8b813e62626049d8bd2`: targeted Backend Ruff passed, 108 Backend tests passed, targeted compileall completed without diagnostics, 121 focused Flutter tests passed, and root diff/show checks completed without diagnostics. Targeted Flutter analyze reported 85 info-level lint diagnostics and no warning/error diagnostics; Dart formatting was explicitly waived. See `docs/history/VALIDATION_LOG.md`.
+
+The existing manifest-only installer still rejects Direct Upstream; approval remains fail-closed and `installable=false`. No managed venv, wheel installation, Runtime registration, activation or inference is claimed. Batch 4B4 focused source validation is closed; Batch 4B remains open. Next: integrate with the existing bounded operation/installer lifecycle without creating a parallel installer.
+
+Relevant commits: `e742a122ffb423ef34d2e71e35184d1c8b99f53d`, `59f8f029`, `331864588e54e224ec2d794d36b834e663b6df67`, `1784f8f7087adffb239ce4c71e15f0371e717eb0`, `a0e4c25a8aca10903887d8b813e62626049d8bd2`.
+
+---
+
 ## 2026-11-27 — ADR-123 Phase II Batch 4B2: OpenVINO PyPI update check (FOCUSED LOCAL VALIDATION PASS; BATCH 4B2 CLOSED)
 
 Implemented the authenticated, read-only macOS arm64 CPU endpoint `GET /api/v1/native-inference/runtime-discovery/openvino/pypi/updates`. It checks stable PyPI releases for `openvino`, `openvino-genai` and `openvino-tokenizers`, compares managed Runtime Registry versions using PEP 440, and treats missing/ambiguous installed versions as unknown. Release dates are informational. No download, installation, activation, Runtime mutation, signing, manifest or replay mechanism is introduced.
