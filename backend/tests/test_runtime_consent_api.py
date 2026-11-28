@@ -449,9 +449,7 @@ class RuntimeConsentApiTests(unittest.TestCase):
                 break
             time.sleep(0.01)
         self.assertEqual(operation["status"], "completed")
-        self.assertEqual(self.provider.install_calls, [
-            operation["result"] and next(iter(self.provider.install_calls))
-        ])
+        self.assertEqual(len(self.provider.install_calls), 1)
 
     def test_review_requires_provider_and_returns_only_non_installing_candidate(self):
         review_id = self.review_id()
