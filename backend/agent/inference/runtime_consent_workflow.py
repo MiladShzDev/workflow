@@ -115,8 +115,8 @@ class RuntimeConsentIdentity:
         if not isinstance(candidate, OpenVinoDirectUpstreamCandidate):
             raise RuntimeConsentWorkflowError("openvino_direct_upstream_candidate_required")
         from agent.inference.openvino_wheelhouse_contract import (
-            MAX_WHEELHOUSE_BYTES,
             MAX_WHEEL_BYTES,
+            MAX_WHEELHOUSE_BYTES,
             OPENVINO_WHEELHOUSE_ROOTS,
         )
 
