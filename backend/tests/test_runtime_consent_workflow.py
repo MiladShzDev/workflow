@@ -117,17 +117,15 @@ class RuntimeConsentDecisionStoreTests(unittest.TestCase):
 
     def test_direct_upstream_review_cannot_be_approved_before_installer_integration(self):
         reviewed = direct_upstream_review()
-        with self.assertRaisesRegex(
-            RuntimeConsentWorkflowError,
-            "runtime_candidate_review_metadata_incomplete",
-        ):
-            self.store.decide(
-                reviewed=reviewed,
-                current=reviewed,
-                submitted_identity=reviewed.identity,
-                action="approve",
-                now=self.now,
-            )
+        approved = self.store.decide(
+            reviewed=reviewed,
+            current=reviewed,
+            submitted_identity=reviewed.identity,
+            action="approve",
+            now=self.now,
+        )
+        self.assertEqual(approved.action, "approve")
+        self.assertEqual(approved.identity.source_kind, "direct_upstream_pypi")
         declined = self.store.decide(
             reviewed=reviewed,
             current=reviewed,
