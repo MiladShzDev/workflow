@@ -1,3 +1,13 @@
+## 2026-11-28 — ADR-123 Phase II Batch 4B4 CLOSED (focused source validation PASS; Batch 4B remains OPEN)
+
+Direct Upstream PyPI consent identity and review are integrated through the existing consent workflow. The identity binds source kind, upstream source, Python version and wheelhouse fingerprint without fabricating a signed-manifest sequence/digest. The provider re-resolves current PyPI metadata and revalidates the wheelhouse before review; API review exposes exact per-wheel metadata. Desktop parses the multi-wheel review response.
+
+Developer-reported validation on source HEAD `a0e4c25a8aca10903887d8b813e62626049d8bd2`: 108/108 Backend tests passed, targeted Ruff passed, targeted compileall completed without diagnostics, and 121/121 focused Flutter tests passed. Targeted Flutter analyze reported 85 info-level lint diagnostics (no warning/error diagnostics shown); Dart formatting was explicitly waived. Root diff/show checks completed without diagnostics. See `docs/history/VALIDATION_LOG.md`.
+
+Direct Upstream remains **not installable**: the existing manifest-only installer rejects it and approval remains fail-closed. No managed venv, wheel installation, Runtime registration, activation or inference is claimed. Batch 4B4 focused source validation is closed; Batch 4B remains open. Next is bounded integration with the existing operation manager and installer strategy, without a parallel installer.
+
+---
+
 ## 2026-11-27 — ADR-123 Phase II Batch 4B2: OpenVINO PyPI update check (FOCUSED LOCAL VALIDATION PASS; BATCH 4B2 CLOSED)
 
 The authenticated read-only OpenVINO update endpoint is implemented for macOS arm64 CPU. It checks stable releases of `openvino`, `openvino-genai` and `openvino-tokenizers` against official PyPI JSON metadata, compares installed versions only from managed Runtime Registry records using PEP 440, and reports unknown when installed identity is absent or ambiguous. Release dates are informational. The endpoint performs no download, install, activation or Runtime mutation and adds no signing/replay mechanism.
