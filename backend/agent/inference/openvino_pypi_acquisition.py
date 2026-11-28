@@ -234,12 +234,14 @@ class OpenVinoPyPiReleaseResolver:
                     raise OpenVinoPyPiResolutionError(
                         "openvino_pypi_requirement_invalid"
                     ) from exc
+                # Evaluate environment markers before rejecting unsupported
+                # requirement forms. Optional extras are inactive for this base install.
+                if requirement.marker is not None and not requirement.marker.evaluate(environment):
+                    continue
                 if requirement.url or requirement.extras:
                     raise OpenVinoPyPiResolutionError(
                         "openvino_pypi_requirement_form_unsupported"
                     )
-                if requirement.marker is not None and not requirement.marker.evaluate(environment):
-                    continue
                 name = canonicalize_name(requirement.name)
                 constraints.setdefault(name, []).append(str(requirement.specifier))
                 pending.add(name)
