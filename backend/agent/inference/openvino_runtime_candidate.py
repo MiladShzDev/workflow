@@ -96,7 +96,7 @@ class OpenVinoDirectUpstreamCandidate:
         *,
         wheelhouse_root: str | os.PathLike[str],
         acquisition_result: dict[str, object],
-    ) -> "OpenVinoDirectUpstreamCandidate":
+    ) -> OpenVinoDirectUpstreamCandidate:
         if not isinstance(release_set, OpenVinoPyPiReleaseSet) or not isinstance(acquisition_result, dict):
             raise OpenVinoRuntimeCandidateError("openvino_candidate_input_invalid")
         expected_result = {
