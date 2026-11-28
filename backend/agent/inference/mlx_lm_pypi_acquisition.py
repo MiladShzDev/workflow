@@ -326,7 +326,7 @@ class MlxLmPyPiReleaseResolver:
         max_response_bytes: int | None = None,
     ) -> dict[str, object]:
         response_limit = (
-            response_limit
+            self._max_metadata_bytes
             if max_response_bytes is None
             else max_response_bytes
         )
