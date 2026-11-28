@@ -1,3 +1,13 @@
+## 2026-11-28 — ADR-123 Phase II Batch 4B5: Direct Upstream OpenVINO install operation (FOCUSED LOCAL VALIDATION PASS)
+
+Desktop now consumes the Direct Upstream PyPI review through the existing Runtime consent and durable install-operation workflow. The Install/Update action is the explicit user consent; it does not introduce a second confirmation. The service submits the server-owned review identity/decision, then the screen tracks the existing operation ID, stage/progress, terminal result and cancellation. On successful installation it refreshes the managed Runtime inventory.
+
+Backend installation creates the managed OpenVINO CPython environment offline and registers one inactive Runtime record. Desktop must not represent that record as active or ready: the install-time package import/version check is not the Adapter health/readiness probe. Activation and inference remain separate lifecycle steps.
+
+Developer-reported macOS validation on source HEAD `4ae295713ed7db2616f207d05777fa68a8cf7ece`: `flutter test test/native_inference_service_test.dart` passed 121 tests. Targeted `flutter analyze` on the service, screen and test reported 86 info-level diagnostics and no warning/error diagnostics. Dart formatting was explicitly waived. Backend validation and clean-tree evidence are recorded in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-28 — Direct Upstream PyPI review parsing (FOCUSED LOCAL VALIDATION PASS)
 
 The Desktop Native Inference service now parses the Direct Upstream review shape containing a wheelhouse fingerprint and multiple exact wheel records (project, version, URL, size and SHA-256). This is review metadata only; it does not create an install action or bypass the existing Backend consent/installer boundary. Direct Upstream approval remains fail-closed while the existing installer accepts only its established signed-manifest contract.
