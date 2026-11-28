@@ -1,3 +1,9 @@
+## 2026-11-28 — MLX-LM Simple Index oversize context diagnostics (SOURCE COMMITTED; VALIDATION PENDING)
+
+The latest Desktop rerun surfaced `MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT`. Simple Index oversize failures now carry the canonical dependency project name, observed/declared response bytes and configured limit through the API and Desktop error message. No response body or URL is exposed, and the 8 MiB ceiling and other resource bounds are unchanged. Backend resolver/API and Desktop regression tests were added. Developer-local validation and another live PyPI review are pending. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-28 — MLX-LM PyPI metadata size diagnostics validated (FOCUSED SOURCE VALIDATION PASS)
 
 The stage-specific metadata-size diagnostics are implemented on `main` for pinned root-release metadata, dependency PEP 691 Simple Index metadata and dependency version-release metadata. The 8 MiB cap and existing streaming/resource bounds remain unchanged.
