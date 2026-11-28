@@ -14,9 +14,9 @@ from agent.inference.runtime_consent_workflow import (
     RuntimeConsentReview,
 )
 from agent.inference.runtime_install_operations import RuntimeInstallOperationManager
-from tests.test_runtime_consent_workflow import direct_upstream_review
 from api.local_client_auth import require_local_desktop_client
 from api.runtime_consent import RuntimeConsentSessionManager, router
+from tests.test_runtime_consent_workflow import direct_upstream_review
 
 
 def make_review(*, fingerprint="a" * 64, version="1.2.3", installed_version=None):
