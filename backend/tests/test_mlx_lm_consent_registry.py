@@ -1,4 +1,6 @@
+import asyncio
 import unittest
+from unittest.mock import AsyncMock, patch
 from datetime import UTC, datetime
 
 from agent.inference.mlx_lm_pypi_acquisition import (
@@ -6,6 +8,10 @@ from agent.inference.mlx_lm_pypi_acquisition import (
     MlxLmPyPiWheel,
 )
 from agent.inference.mlx_lm_runtime_candidate import MlxLmDirectUpstreamCandidate
+from agent.inference.runtime_consent_provider import (
+    RuntimeConsentCandidateProvider,
+    RuntimeConsentCandidateProviderError,
+)
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentIdentity,
     RuntimeConsentReview,
@@ -58,6 +64,37 @@ class MlxLmDirectUpstreamConsentTests(unittest.TestCase):
         self.assertIsNone(review.identity.manifest_sha256)
         self.assertEqual(review.package_artifacts[0].digest_source,
                          "pypi_release_metadata_unverified")
+
+    def test_provider_includes_mlx_lm_direct_review_without_signed_manifest(self):
+        review = RuntimeConsentReview.from_mlx_lm_direct_candidate(
+            self.candidate,
+            self.release_set,
+        )
+        provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
+
+        async def exercise():
+            with (
+                patch.object(
+                    provider,
+                    "_resolve_reviews",
+                    side_effect=RuntimeConsentCandidateProviderError(
+                        "runtime_acquisition_config_unavailable"
+                    ),
+                ),
+                patch.object(
+                    provider,
+                    "_resolve_openvino_direct_review",
+                    new=AsyncMock(return_value=None),
+                ),
+                patch.object(
+                    provider,
+                    "_resolve_mlx_lm_direct_review",
+                    new=AsyncMock(return_value=review),
+                ),
+            ):
+                return await provider.list_reviews()
+
+        self.assertEqual(asyncio.run(exercise()), (review,))
 
     def test_direct_identity_rejects_cpu_target(self):
         with self.assertRaises(RuntimeConsentWorkflowError):
