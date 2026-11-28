@@ -1,6 +1,6 @@
 ## 2026-11-28 — MLX-LM wheelhouse timeout diagnostics (LOCAL VALIDATION INCOMPLETE)
 
-Initial developer-local evidence: the 9 discovered acquisition/API tests passed; Ruff reported three style findings; compileall and root `git diff --check` completed without diagnostics. A source review found the acquisition timeout/staging-cleanup regression had been outside the unittest class and was not collected. Main now contains the test placement and lint corrections; rerun locally before recording PASS. The 300-second deadline remains unchanged. Live PyPI acquisition, installation, activation/readiness and inference remain unverified.
+The next local rerun discovered and passed all 10 acquisition/API tests, including the timeout/staging-cleanup regression. Ruff then found the regression test was defined twice (`F811`); compileall and root `git diff --check` completed without diagnostics. The duplicate definition was removed on `main` in commit `cbc2531ee37916365cf983016e19071da5b27f83`; rerun the focused checks before recording PASS. The 300-second deadline remains unchanged. Live PyPI acquisition, installation, activation/readiness and inference remain unverified.
 
 ---
 ## 2026-11-28 — MLX-LM Simple Index response bound validated (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
