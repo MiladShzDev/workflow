@@ -22,6 +22,14 @@ from agent.inference.openvino_wheelhouse_contract import (
 )
 
 
+class _AsyncBytes(httpx.AsyncByteStream):
+    def __init__(self, payload: bytes) -> None:
+        self._payload = payload
+
+    async def __aiter__(self):
+        yield self._payload
+
+
 def make_release_set():
     specifications = (
         (
@@ -84,7 +92,7 @@ class OpenVinoWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
             filename = request.url.path.rsplit("/", 1)[-1]
             if override is not None:
                 return override(request, filename, contents[filename])
-            return httpx.Response(200, stream=httpx.ByteStream(contents[filename]))
+            return httpx.Response(200, stream=_AsyncBytes(contents[filename]))
 
         client = httpx.AsyncClient(
             transport=httpx.MockTransport(handler),
@@ -120,7 +128,7 @@ class OpenVinoWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
         release_set, contents = make_release_set()
 
         def tampered(_request, _filename, payload):
-            return httpx.Response(200, stream=httpx.ByteStream(b"X" * len(payload)))
+            return httpx.Response(200, stream=_AsyncBytes(b"X" * len(payload)))
 
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "wheelhouses"
@@ -156,7 +164,7 @@ class OpenVinoWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
         release_set, contents = make_release_set()
 
         def truncated(_request, _filename, payload):
-            return httpx.Response(200, stream=httpx.ByteStream(payload[:-1]))
+            return httpx.Response(200, stream=_AsyncBytes(payload[:-1]))
 
         with (
             tempfile.TemporaryDirectory() as temporary,
