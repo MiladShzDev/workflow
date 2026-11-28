@@ -1,3 +1,9 @@
+## 2026-11-28 — OpenVINO wheelhouse acquisition deadline adjustment
+
+The complete OpenVINO wheelhouse download deadline is 300 seconds (formerly 120) after the measured large-wheel transfer exceeded the old global window. The existing 30-second per-request HTTP timeout, host/redirect/proxy restrictions, exact size/SHA-256 verification, resource bounds, private staging and atomic publication remain unchanged. Developer-reported focused validation on `ff448e17208141fd7f15047cc68163dd5295c746` passed: 36 tests, targeted Ruff, compileall and `git diff --check`. The real acquisition retry is still pending; Batch 4B remains OPEN and no successful installation, activation, readiness or inference is claimed. See [Validation Log](history/VALIDATION_LOG.md), [ADR-123](architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md) and [Runtime Discovery Contract](protocols/RUNTIME_DISCOVERY_CONTRACT.md).
+
+---
+
 ## 2026-11-28 — OpenVINO recursive PyPI metadata bound validated
 
 The OpenVINO recursive PyPI resolver's per-response metadata ceiling is 8 MiB (previously 2 MiB). This accommodates the observed NumPy project index response of 3,785,289 bytes while retaining declared-length and cumulative streamed-byte enforcement. The change is limited to `OpenVinoPyPiReleaseResolver`; other PyPI consumers and wheel/acquisition bounds are unchanged.
