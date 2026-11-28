@@ -100,9 +100,13 @@ class RuntimeRecord:
             ):
                 raise ManagedRuntimeRegistryError("invalid_runtime_manifest_sequence")
         elif self.source_kind == "direct_upstream_pypi":
+            allowed_targets = {
+                "openvino": PlatformTarget("darwin", "arm64", "cpu", "macos-arm64"),
+                "mlx-lm": PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
+            }
             if (
-                self.runtime_id != "openvino"
-                or self.target != PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
+                self.runtime_id not in allowed_targets
+                or self.target != allowed_targets.get(self.runtime_id)
                 or self.package_sha256 is not None
                 or self.manifest_sequence is not None
                 or self.manifest_sha256 is not None
@@ -143,17 +147,33 @@ class RuntimeRecord:
             package_names.append(item[0])
         if package_names != sorted(set(package_names)):
             raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
-        if self.installed_packages and (
-            self.runtime_id != "openvino"
-            or not {"openvino", "openvino-genai", "openvino-tokenizers"}.issubset(package_names)
-            or dict(self.installed_packages)["openvino"] != self.version
-            or self.target != PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
-        ):
-            raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
-        if self.source_kind == "direct_upstream_pypi" and not {
-            "openvino", "openvino-genai", "openvino-tokenizers"
-        }.issubset(package_names):
-            raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
+        if self.installed_packages:
+            package_roots = {
+                "openvino": (
+                    {"openvino", "openvino-genai", "openvino-tokenizers"},
+                    PlatformTarget("darwin", "arm64", "cpu", "macos-arm64"),
+                ),
+                "mlx-lm": (
+                    {"mlx-lm"},
+                    PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
+                ),
+            }
+            root_contract = package_roots.get(self.runtime_id)
+            if (
+                root_contract is None
+                or not root_contract[0].issubset(package_names)
+                or dict(self.installed_packages).get(self.runtime_id) != self.version
+                or self.target != root_contract[1]
+            ):
+                raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
+        if self.source_kind == "direct_upstream_pypi":
+            package_roots = {
+                "openvino": {"openvino", "openvino-genai", "openvino-tokenizers"},
+                "mlx-lm": {"mlx-lm"},
+            }
+            required_roots = package_roots.get(self.runtime_id)
+            if required_roots is None or not required_roots.issubset(package_names):
+                raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
 
     @property
     def identity(self) -> tuple[str, str, PlatformTarget]:
