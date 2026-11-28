@@ -109,7 +109,7 @@ class OpenVinoWheelhouseApiTests(unittest.TestCase):
         self.assertFalse(response.json()["wheelhouse"]["installable"])
         acquire.assert_awaited_once()
         self.assertEqual(acquire.await_args.kwargs["destination_root"], self.storage.app_state_root / "openvino-wheelhouses")
-        self.assertIs(acquire.await_args.kwargs["release_set"], self.release_set)
+        self.assertIs(acquire.await_args.args[0], self.release_set)
         self.assertIs(acquire.await_args.kwargs["consent"], True)
 
 
