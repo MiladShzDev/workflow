@@ -97,7 +97,6 @@ void main() {
       });
 
       final result = await NativeInferenceService.reviewRuntimeCandidates(
-        runtimeId: 'openvino',
         client: client,
       );
       expect(result, hasLength(1));
@@ -178,6 +177,7 @@ void main() {
       });
 
       final result = await NativeInferenceService.reviewRuntimeCandidates(
+        runtimeId: 'openvino',
         client: client,
       );
       expect(result, hasLength(1));
