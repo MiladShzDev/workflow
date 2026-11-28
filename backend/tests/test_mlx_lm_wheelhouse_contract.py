@@ -63,7 +63,7 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
             {"mlx-lm", "mlx"},
         )
 
-    def test_resolves_pinned_root_and_cpython_314_mlx_dependency_from_pypi_metadata(self):
+    def test_resolves_pinned_root_and_cpython_314_mlx_dependency_from_pypi_simple_index(self):
         root_filename = "mlx_lm-0.32.2-py3-none-any.whl"
         mlx_filename = "mlx-0.32.5-cp314-cp314-macosx_14_0_arm64.whl"
 
@@ -90,8 +90,11 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
             "urls": [wheel_file(root_filename, "a" * 64, ">=3.11")],
         }
         mlx_index = {
-            "info": {"name": "mlx", "version": "0.32.5"},
-            "releases": {"legacy-invalid-version": [], "0.32.5": []},
+            "name": "mlx",
+            "files": [
+                {"filename": "mlx-legacy-invalid-version.whl", "yanked": False},
+                {"filename": mlx_filename, "yanked": False},
+            ],
         }
         mlx_payload = {
             "info": {
@@ -106,7 +109,7 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
         def handler(request):
             if request.url.path == "/pypi/mlx-lm/0.32.2/json":
                 return httpx.Response(200, json=root_payload, request=request)
-            if request.url.path == "/pypi/mlx/json":
+            if request.url.path == "/simple/mlx/":
                 return httpx.Response(200, json=mlx_index, request=request)
             if request.url.path == "/pypi/mlx/0.32.5/json":
                 return httpx.Response(200, json=mlx_payload, request=request)
