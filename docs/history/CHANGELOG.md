@@ -1,3 +1,13 @@
+## 2026-11-27 — ADR-123 Phase II Batch 4B1 OpenVINO wheelhouse acquisition validation complete
+
+- Developer-reported local macOS validation passed: **46/46** focused acquisition, API, recursive resolver, wheelhouse contract and Runtime Discovery API tests; targeted Ruff; targeted compileall; root `git diff --check`; and `git show --check` on `7fa52b61c9827a337c6d4a9608f0784d6b8ad4f9`.
+- The initial Mock streaming failures and positional API assertion were fixed; the asynchronous mock stream now exercises the same raw-byte streaming interface as the downloader. Ruff `SIM117` findings were also fixed.
+- **Batch 4B1 is CLOSED — focused local source validation PASS.** This does not authenticate the publisher or authorize installation. PyPI-metadata-only trust, `installable=false` and `not_installed` remain explicit.
+- **Batch 4B remains OPEN.** Signed-candidate binding, release-owned trust/replay inputs, managed virtual environment and authorized offline installation remain unimplemented. No Runtime activation or inference is claimed.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-27 — ADR-123 Phase II Batch 4B1: OpenVINO wheelhouse byte acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added `OpenVinoWheelhouseAcquirer` to download the exact recursively resolved OpenVINO wheel set after explicit consent and fresh wheelhouse-fingerprint comparison.
