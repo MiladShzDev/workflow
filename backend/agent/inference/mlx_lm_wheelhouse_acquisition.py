@@ -36,7 +36,9 @@ _MAX_ACQUISITION_SECONDS = 300
 class MlxLmWheelhouseAcquisitionError(RuntimeError):
     """Wheel download or byte verification failed closed with safe diagnostics."""
 
-    def __init__(self, code: str, *, diagnostics: dict[str, object] | None = None) -> None:
+    def __init__(
+        self, code: str, *, diagnostics: dict[str, object] | None = None
+    ) -> None:
         super().__init__(code)
         self.diagnostics = diagnostics
 
