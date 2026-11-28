@@ -381,7 +381,9 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
         )
         self.assertEqual(self.registry.list(), [record])
         self.assertEqual(
-            self.registry.set_active("openvino", "1.2.3", self.target, True).installed_packages,
+            self.registry.set_active(
+                "openvino", "2026.4.1", record.target, True
+            ).installed_packages,
             packages,
         )
 
