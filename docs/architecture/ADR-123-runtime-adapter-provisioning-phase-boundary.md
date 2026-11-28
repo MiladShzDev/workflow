@@ -1,8 +1,8 @@
-## 2026-11-27 — Phase II Batch 4B2: OpenVINO PyPI update check (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-27 — Phase II Batch 4B2: OpenVINO PyPI update check (FOCUSED LOCAL VALIDATION PASS; BATCH 4B2 CLOSED)
 
-The authenticated Backend exposes a read-only OpenVINO update-check endpoint for macOS arm64 CPU. It queries the official PyPI JSON API for the latest stable versions and release upload dates of `openvino`, `openvino-genai` and `openvino-tokenizers`. Installed versions are resolved only from exact managed Runtime Registry records. A missing or ambiguous record yields an unknown comparison; the Backend interpreter version and downloaded wheelhouse metadata are not substituted for an installed package version.
+The authenticated Backend exposes a read-only OpenVINO update-check endpoint for macOS arm64 CPU. It queries official PyPI JSON metadata for stable releases of `openvino`, `openvino-genai` and `openvino-tokenizers`; installed versions are read only from exact managed Runtime Registry records. Missing or ambiguous records remain unknown. PEP 440 ordering determines update availability; release dates are informational.
 
-PEP 440 version ordering determines update availability. Release dates are informational only. The endpoint does not download, install, activate or mutate Runtime state, and it adds no signing, manifest or replay mechanism. Focused tests, Ruff, compileall and root diff-check are pending developer-local execution. The implementation is on `batch-4b2-openvino-update-check`; do not close Batch 4B2 before validation.
+The endpoint does not download, install, activate or mutate Runtime state and adds no signing, manifest, publisher-authentication or replay mechanism. Developer-reported local validation on `main` at `bac33b13676172af68aaea579adefa2e1b821f46` passed: 42/42 focused Backend tests, targeted Ruff, compileall, root `git diff --check` and `git show --check`. Batch 4B2 focused source validation is closed. This does not establish wheel installation or production installability; broader Batch 4B remains open pending genuine signed-candidate and trust/replay inputs.
 
 ---
 ## 2026-11-27 — Phase II Batch 4A: OpenVINO recursive wheelhouse resolution (FOCUSED LOCAL VALIDATION PASS; BATCH 4A CLOSED)
