@@ -2963,7 +2963,7 @@ Fresh local AX evidence:
                 (raw['package_artifacts'] as List).isEmpty;
         final reviewStateValid = directUpstream
             ? raw['review_metadata_complete'] == false &&
-                raw['installable'] == false
+                raw['installable'] == true
             : raw['review_metadata_complete'] == true &&
                 raw['installable'] == true;
         if (raw['review_id'] is! String ||
