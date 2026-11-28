@@ -1,3 +1,21 @@
+## 2026-11-27 — ADR-123 Phase II Batch 4B1 OpenVINO wheelhouse acquisition validation PASS
+
+Developer-reported local macOS validation after synchronizing `main` at commit `7fa52b61c9827a337c6d4a9608f0784d6b8ad4f9`:
+
+- `python -m unittest tests.test_openvino_wheelhouse_acquisition tests.test_openvino_wheelhouse_api tests.test_openvino_pypi_acquisition tests.test_openvino_wheelhouse_contract tests.test_runtime_discovery_api -v` — **PASS: 46 tests, 0 failures, 0 errors** (`Ran 46 tests in 0.531s`).
+- Targeted Ruff over the nine acquisition, resolver, contract, API and test files — **PASS: All checks passed!**
+- Targeted `python -m compileall -q` over the same nine files — **PASS: completed without diagnostics**.
+- Root `git diff --check` — **PASS: completed without diagnostics**.
+- `git show --check --oneline HEAD` — **PASS: clean commit check**; developer reports local `HEAD`, `origin/main` and `origin/HEAD` at `7fa52b61c9827a337c6d4a9608f0784d6b8ad4f9`.
+
+This closes the focused source-level validation gate for Batch 4B1: explicit-consent wheelhouse acquisition, fresh review-fingerprint enforcement, actual downloaded-byte size/SHA-256 verification, bounded direct-origin downloads, private staging and all-or-nothing publication. The two initial acquisition test failures (`httpx.StreamConsumed`) and the API test's positional-argument assertion were corrected; the Mock response now uses an asynchronous byte stream, and the Ruff `SIM117` findings were fixed.
+
+**Scope boundary:** This validation proves only the focused source/test behavior. The SHA-256 values are compared with PyPI release metadata; publisher identity and a MYAGENT release signature are not verified. `trust_status=pypi_release_metadata_only`, `publisher_identity_verified=false`, `signed_candidate_bound=false`, `installable=false` and `installation_status=not_installed` remain. No managed virtual environment, pip installation, Runtime Registry publication, activation or inference was performed. Batch 4B1 is CLOSED; the broader Batch 4B remains OPEN and production installation remains BLOCKED pending genuine release-owned signed candidate data and configured trust/replay inputs.
+
+The commands and results above were supplied by the developer. They were not executed by the assistant.
+
+---
+
 ## 2026-11-27 — ADR-123 Phase II Batch 4A: OpenVINO bounded recursive wheelhouse resolver (FOCUSED LOCAL VALIDATION PASS; BATCH 4A CLOSED)
 
 **Scope:** Read-only PyPI metadata resolution for the pinned OpenVINO 2026.4.1 / GenAI 2026.4.1.0 / Tokenizers 2026.4.1.0 roots and their active transitive PEP 508 dependency closure, targeting CPython 3.11–3.14 on macOS arm64. The resolver evaluates target markers and combined version constraints, selects compatible non-yanked binary wheels, enforces release-level and per-wheel `Requires-Python`, applies bounded metadata/candidate/package/deadline limits, and validates the completed graph through the immutable wheelhouse contract. It deliberately does not backtrack; later constraint conflicts fail closed.
