@@ -1,3 +1,13 @@
+## 2026-11-28 — Phase II Batch 4B5: OpenVINO Direct Upstream install strategy (FOCUSED LOCAL VALIDATION PASS)
+
+The existing Manifest v2 installer now hosts a source-specific OpenVINO wheelhouse strategy. It re-resolves PyPI metadata and the exact reviewed wheelhouse, verifies each wheel's bytes against the current PyPI metadata, creates a private managed CPython venv, installs exact wheels offline without dependency resolution, checks the installed dependency graph and package versions, then publishes one inactive Runtime Record atomically. The operation reuses existing consent, durable operation, install locking, staging ownership, publication recovery and Registry transaction boundaries.
+
+Direct Upstream identity remains distinct from signed Manifest v2: no manifest sequence/digest or synthetic archive digest is created; the record explicitly identifies PyPI source, wheelhouse fingerprint and Python version, while publisher identity and signed-candidate binding remain unverified. Approval is bound to the exact review identity and installed baseline and is consumed once. The Desktop uses the existing operation progress/cancellation flow.
+
+This strategy does not activate the Runtime, run its Adapter health/readiness probe, or perform model inference. The install-time import/version check is not a readiness probe. No real machine installation smoke has been reported. Developer-reported focused local validation passed on source HEAD `4ae295713ed7db2616f207d05777fa68a8cf7ece`: 153 Backend tests, focused Ruff, compileall and root diff/show checks; 121 focused Flutter tests; targeted Flutter analyze with 86 info-only diagnostics and no warning/error diagnostics. Dart formatting was waived. See [VALIDATION_LOG.md](../history/VALIDATION_LOG.md). Batch 4B5 source validation is closed; broader Batch 4B and operational activation/inference validation remain open.
+
+---
+
 ## 2026-11-27 — Phase II Batch 4B2: OpenVINO PyPI update check (FOCUSED LOCAL VALIDATION PASS; BATCH 4B2 CLOSED)
 
 The authenticated Backend exposes a read-only OpenVINO update-check endpoint for macOS arm64 CPU. It queries official PyPI JSON metadata for stable releases of `openvino`, `openvino-genai` and `openvino-tokenizers`; installed versions are read only from exact managed Runtime Registry records. Missing or ambiguous records remain unknown. PEP 440 ordering determines update availability; release dates are informational.
