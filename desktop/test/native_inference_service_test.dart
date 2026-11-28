@@ -270,6 +270,7 @@ void main() {
     test('prepares the exact MLX-LM Metal wheelhouse before consent review', () async {
       await _initializeLocalBackendAuthForTest();
       final fingerprint = 'a' * 64;
+      final progressMessages = <String>[];
       var requestIndex = 0;
       final client = MockClient((request) async {
         expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
@@ -323,7 +324,12 @@ void main() {
 
       final result = await NativeInferenceService.prepareMlxLmRuntime(
         client: client,
+        onProgress: progressMessages.add,
       );
+      expect(progressMessages, [
+        'Resolving the official PyPI dependency closure for MLX-LM on this host.',
+        'Downloading and verifying the exact reviewed MLX-LM wheels from PyPI.',
+      ]);
       expect(requestIndex, 2);
       expect(
         (result['wheelhouse'] as Map)['wheelhouse_id'],
