@@ -163,10 +163,58 @@ class MlxLmWheelhouseAcquirer:
             ) from exc
 
         destination = root / release_set.wheelhouse_fingerprint
-        if destination.exists() or destination.is_symlink():
+        if destination.is_symlink():
             raise MlxLmWheelhouseAcquisitionError(
-                "mlx_lm_wheelhouse_destination_exists"
+                "mlx_lm_wheelhouse_destination_unsafe"
             )
+        if destination.exists():
+            from agent.inference.mlx_lm_runtime_candidate import (
+                MlxLmDirectUpstreamCandidate,
+                MlxLmRuntimeCandidateError,
+            )
+
+            try:
+                MlxLmDirectUpstreamCandidate.from_acquired_wheelhouse(
+                    release_set,
+                    wheelhouse_root=root,
+                    acquisition_result={
+                        "wheelhouse_id": release_set.wheelhouse_fingerprint,
+                        "byte_verification_status": "verified_against_pypi_release_metadata",
+                        "trust_status": "pypi_release_metadata_only",
+                        "publisher_identity_verified": False,
+                        "signed_candidate_bound": False,
+                        "installable": False,
+                        "installation_status": "not_installed",
+                    },
+                )
+            except (MlxLmRuntimeCandidateError, OSError, ValueError) as exc:
+                raise MlxLmWheelhouseAcquisitionError(
+                    "mlx_lm_wheelhouse_existing_artifact_invalid"
+                ) from exc
+            verified = [
+                {
+                    "project": wheel.project,
+                    "version": wheel.version,
+                    "filename": wheel.filename,
+                    "size_bytes": wheel.size_bytes,
+                    "expected_sha256": wheel.sha256,
+                    "actual_sha256": wheel.sha256,
+                    "digest_match": True,
+                }
+                for wheel in release_set.wheels
+            ]
+            return {
+                "wheelhouse_id": release_set.wheelhouse_fingerprint,
+                "packages": verified,
+                "package_count": len(verified),
+                "total_size_bytes": sum(wheel.size_bytes for wheel in release_set.wheels),
+                "byte_verification_status": "verified_against_pypi_release_metadata",
+                "trust_status": "pypi_release_metadata_only",
+                "publisher_identity_verified": False,
+                "signed_candidate_bound": False,
+                "installable": False,
+                "installation_status": "not_installed",
+            }
         staging = Path(tempfile.mkdtemp(prefix=".mlx-lm-wheelhouse-", dir=root))
         if os.name != "nt":
             os.chmod(staging, 0o700)
