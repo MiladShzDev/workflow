@@ -1,9 +1,9 @@
-## 2026-11-28 — MLX-LM Simple Index failure context (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-28 — MLX-LM Simple Index diagnostic context (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
 
 - Preserved the 8 MiB metadata ceiling and all existing resource bounds.
-- Simple Index size failures now include only the canonical dependency project, observed/declared byte count and configured limit in the API detail; Desktop surfaces those fields without exposing URLs or response contents.
-- Added Backend resolver, API response and Desktop service regression coverage.
-- Validation and another live PyPI review are pending. See `VALIDATION_LOG.md`.
+- Simple Index size failures include the canonical dependency project, observed/declared byte count and configured limit in API detail; Desktop surfaces these fields without exposing URLs or response contents.
+- Developer-reported macOS validation at `1423e12d0cf236f78ac31a663be6c7075737439c`: 28 Backend resolver/API tests passed; targeted Ruff and compileall passed; 124 focused Flutter service tests passed; root `git diff --check` completed without diagnostics.
+- Exact oversized dependency and response size are still unknown until another live PyPI review. Successful acquisition, installation, Runtime activation/readiness and inference are not claimed. See `VALIDATION_LOG.md`.
 
 ---
 
