@@ -25,15 +25,15 @@ from agent.inference.runtime_manifest_contract import (
     RuntimeResourceRequirements,
 )
 from agent.inference.runtime_manifest_signatures import VerifiedRuntimeManifest
-from agent.inference.runtime_manifest_v2_installer import (
-    RuntimeManifestV2Installer,
-    RuntimeV2InstallError,
-)
 from agent.inference.openvino_pypi_acquisition import (
     OpenVinoPyPiReleaseSet,
     OpenVinoPyPiWheel,
 )
 from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
+from agent.inference.runtime_manifest_v2_installer import (
+    RuntimeManifestV2Installer,
+    RuntimeV2InstallError,
+)
 from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2
 from agent.inference.runtime_manifest_v2_update import (
     RuntimeManifestV2UpdateCoordinator,
