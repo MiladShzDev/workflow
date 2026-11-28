@@ -1,3 +1,16 @@
+## 2026-11-28 — OpenVINO recursive PyPI metadata bound focused validation PASS
+
+Developer-reported macOS validation after fast-forward pull to `849947e58d6bb4f54eae0f1e32237f074be88209`:
+
+- `python -m unittest tests.test_openvino_pypi_acquisition tests.test_openvino_wheelhouse_contract tests.test_runtime_discovery_api -v` — **PASS: 42 tests, 0 failures, 0 errors**.
+- Targeted Ruff over `agent/inference/openvino_pypi_acquisition.py` and `tests/test_openvino_pypi_acquisition.py` — **PASS: All checks passed!**.
+- Targeted `python -m compileall -q agent/inference/openvino_pypi_acquisition.py tests/test_openvino_pypi_acquisition.py` — **PASS: completed without diagnostics**.
+- `git diff --check` — **PASS: completed without diagnostics**.
+
+The regression suite confirms that the recursive OpenVINO resolver accepts a dependency metadata response above the former 2 MiB limit and rejects a response above the new 8 MiB limit. The bounded response streaming checks remain in force. The user supplied the command output; validation was not executed by the assistant.
+
+This closes the focused source-level test/lint/syntax/whitespace gate for the OpenVINO PyPI metadata response-bound adjustment. It does not yet establish a successful live PyPI review, wheelhouse acquisition, package installation, Runtime registration, activation, Adapter readiness or model-backed inference. Batch 4B remains OPEN and its operational acceptance gates are unchanged.
+
 ## 2026-11-28 — ADR-123 Phase II Batch 4B5: OpenVINO Direct Upstream installation source integration
 
 - Extended the existing `RuntimeManifestV2Installer` with an OpenVINO-specific offline wheelhouse installation strategy.
