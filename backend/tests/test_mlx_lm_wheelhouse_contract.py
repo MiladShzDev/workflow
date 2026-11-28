@@ -68,12 +68,12 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
         root_filename = "mlx_lm-0.32.2-py3-none-any.whl"
         mlx_filename = "mlx-0.32.5-cp314-cp314-macosx_14_0_arm64.whl"
 
-        def wheel_file(filename, digest):
+        def wheel_file(filename, digest, requires_python=">=3.10"):
             return {
                 "filename": filename,
                 "packagetype": "bdist_wheel",
                 "yanked": False,
-                "requires_python": ">=3.10",
+                "requires_python": requires_python,
                 "url": f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
                 "size": 1024,
                 "digests": {"sha256": digest},
@@ -88,7 +88,7 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
                     "mlx>=0.32.2; platform_system == 'Darwin'",
                 ],
             },
-            "urls": [wheel_file(root_filename, "a" * 64)],
+            "urls": [wheel_file(root_filename, "a" * 64, ">=3.11")],
         }
         mlx_index = {
             "info": {"name": "mlx", "version": "0.32.5"},
