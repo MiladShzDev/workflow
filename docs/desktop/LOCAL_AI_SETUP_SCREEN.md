@@ -1,3 +1,11 @@
+## 2026-11-28 — MLX-LM card-scoped managed installation path (SOURCE VALIDATED; LIVE SMOKE PENDING)
+
+The MLX-LM engine card now uses the existing Direct Upstream PyPI review/consent and durable installation-operation flow. The card presents its exact candidate review and installation state in context; the Backend operation manager remains authoritative for progress, cancellation and terminal status. This does not add parallel installation or a second consent prompt.
+
+A successful install is represented as an inactive Runtime inventory record. Desktop must not infer activation, Adapter health/readiness or model capability from package installation. Focused Desktop validation on the implementation revision passed 134 tests; targeted `flutter analyze` reported 86 info-level diagnostics and no warning/error diagnostics. Backend Runtime-1 validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0` passed 116 tests plus targeted Ruff, compileall and root diff-check. Real PyPI acquisition, managed install, model loading and Metal inference remain pending.
+
+---
+
 ## 2026-11-28 — Bundled inference engine card-scoped install workflow (Batch UI-1; focused local validation PASS)
 
 Removed the standalone OpenVINO installation review entry point from the Native Inference screen. OpenVINO review and installation are now initiated from its own Bundled inference engine card. Candidate review details and the existing consent actions are rendered in that card; durable install-operation stage/progress, package progress, errors and cancellation are associated with the matching Runtime card. The existing Backend operation lifecycle remains authoritative and still serializes installation; this UI change does not add parallel Runtime installation.
