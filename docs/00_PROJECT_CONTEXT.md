@@ -1,3 +1,19 @@
+## 2026-11-28 — MLX-LM Runtime-1 provisioning source validation PASS (operational smoke pending)
+
+The MLX-LM provisioning slice is implemented on `main` for the exact `darwin/arm64/metal` target with CPython 3.14 support. It adds bounded recursive PyPI dependency resolution, an immutable wheelhouse contract, streamed wheel acquisition with per-wheel size/SHA-256 verification against PyPI release metadata, a candidate bound to the exact wheelhouse, the existing one-time consent/review workflow, and a source-specific strategy inside the existing `RuntimeManifestV2Installer`. Installation uses a managed virtual environment and exact wheel paths offline (`--no-index --no-deps --only-binary=:all:`), then publishes the MLX-LM package inventory as an inactive Runtime record through the existing registry transaction/recovery path. No parallel installer or fabricated Manifest v2 identity is introduced.
+
+Trust remains accurately scoped: `source_kind=direct_upstream_pypi`, PyPI release metadata is the digest reference, `publisher_identity_verified=false`, and `signed_candidate_bound=false`. The implementation does not claim publisher authentication or a MYAGENT signature. It does not activate the Runtime, run Adapter readiness, load a model or perform inference.
+
+Developer-reported local Backend validation on synchronized `main` at `3204ff1d8ab43659ed7b82484f85dc309a815aa0`:
+- Focused Runtime/consent/installer suite: **116 tests passed, 0 failures, 0 errors**.
+- Targeted Ruff over the 15 MLX-LM, consent, installer, API and test files: **All checks passed!**.
+- `python -m compileall -q agent api tests`: completed without diagnostics.
+- Repository-root `git diff --check`: completed without diagnostics.
+
+The earlier Desktop-focused run on the implementation revision passed **134 Flutter tests**; targeted `flutter analyze` reported 86 info-level diagnostics and no warning/error diagnostics. The final backend-only fixture corrections did not change Desktop files. This is focused source validation, not live provisioning acceptance. Actual PyPI wheelhouse acquisition, managed installation on the target Mac, Registry inspection, activation/readiness and model-backed inference remain separate gates. See [ADR-123](architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md), [Runtime Package Installation Contract](protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md), [Runtime Install Consent Contract](protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md), [Runtime Roadmap](roadmap/OFFICIAL_RUNTIME_ADAPTER_ROADMAP.md) and [Validation Log](history/VALIDATION_LOG.md).
+
+---
+
 ## 2026-11-28 — Bundled inference engine card-scoped install workflow (Batch UI-1 CLOSED)
 
 The standalone OpenVINO review action has been removed from the Native Inference screen. Candidate review and the existing consent/install-operation workflow are initiated and presented within the corresponding Bundled inference engine card. Operation progress, package progress, cancellation and errors are associated with the matching Runtime card. The Backend's existing single-active-operation constraint remains unchanged; this is not parallel installation support.
