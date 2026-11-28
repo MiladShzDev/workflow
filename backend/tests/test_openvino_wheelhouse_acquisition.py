@@ -84,7 +84,7 @@ class OpenVinoWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
             filename = request.url.path.rsplit("/", 1)[-1]
             if override is not None:
                 return override(request, filename, contents[filename])
-            return httpx.Response(200, content=contents[filename])
+            return httpx.Response(200, stream=httpx.ByteStream(contents[filename]))
 
         client = httpx.AsyncClient(
             transport=httpx.MockTransport(handler),
@@ -120,7 +120,7 @@ class OpenVinoWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
         release_set, contents = make_release_set()
 
         def tampered(_request, _filename, payload):
-            return httpx.Response(200, content=b"X" * len(payload))
+            return httpx.Response(200, stream=httpx.ByteStream(b"X" * len(payload)))
 
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "wheelhouses"
@@ -141,29 +141,33 @@ class OpenVinoWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
                 302, headers={"Location": "https://attacker.example/wheel.whl"}
             )
 
-        with tempfile.TemporaryDirectory() as temporary:
-            with self.assertRaisesRegex(
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            self.assertRaisesRegex(
                 OpenVinoWheelhouseAcquisitionError, "download_response_rejected"
-            ):
-                await self._acquire(
-                    release_set, contents, Path(temporary) / "wheelhouses",
-                    override=redirect,
-                )
+            ),
+        ):
+            await self._acquire(
+                release_set, contents, Path(temporary) / "wheelhouses",
+                override=redirect,
+            )
 
     async def test_rejects_truncated_download(self):
         release_set, contents = make_release_set()
 
         def truncated(_request, _filename, payload):
-            return httpx.Response(200, content=payload[:-1])
+            return httpx.Response(200, stream=httpx.ByteStream(payload[:-1]))
 
-        with tempfile.TemporaryDirectory() as temporary:
-            with self.assertRaisesRegex(
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            self.assertRaisesRegex(
                 OpenVinoWheelhouseAcquisitionError, "download_size_mismatch"
-            ):
-                await self._acquire(
-                    release_set, contents, Path(temporary) / "wheelhouses",
-                    override=truncated,
-                )
+            ),
+        ):
+            await self._acquire(
+                release_set, contents, Path(temporary) / "wheelhouses",
+                override=truncated,
+            )
 
     async def test_requires_explicit_consent_before_creating_storage(self):
         release_set, _contents = make_release_set()
