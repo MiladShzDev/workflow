@@ -1,3 +1,25 @@
+## 2026-11-28 — ADR-123 Phase II Batch 4B4: Direct Upstream consent identity and review integration (FOCUSED SOURCE VALIDATION PASS)
+
+Developer-reported local macOS validation on synchronized `main` at source HEAD `a0e4c25a8aca10903887d8b813e62626049d8bd2`:
+
+- Backend: targeted Ruff — **PASS: All checks passed!**
+- Backend: `python -m unittest` — **PASS: 108 tests, 0 failures, 0 errors**.
+- Backend: targeted `python -m compileall -q ...` — **PASS: completed without diagnostics**.
+- Desktop: `flutter test test/native_inference_service_test.dart` — **PASS: 121 tests**.
+- Desktop: targeted `flutter analyze` completed and reported **85 info-level lint diagnostics**, with no warning/error diagnostics shown. This is not a zero-diagnostic analyzer result; the findings are recorded rather than silently treated as clean.
+- Root: `git diff --check bf5c26e9ce6de446c50d7dda2d9cf3b8e560e137..HEAD`, `git diff --check` and `git show --check --oneline HEAD` completed without diagnostics.
+- Dart formatting was not run, as explicitly waived by the developer.
+
+Batch 4B4 adds a Direct Upstream PyPI consent identity without fabricating a signed-manifest digest, integrates fresh Direct Upstream review into the existing consent provider/API, validates per-wheel metadata and wheelhouse fingerprint, and updates the Desktop review parser for multi-wheel review data. The existing installer remains manifest-only and rejects this source; Direct Upstream approval remains fail-closed and `installable=false`.
+
+The test run modified three persisted request fixtures under `backend/data/requests/` and created untracked `backend/data/computer_use_sessions/` and `backend/data/computer_use_task_evidence/` directories. These are local test/runtime artifacts, not Batch 4B4 source changes, and must remain excluded from commits. No claim is made that these local artifacts were cleaned by the validation commands.
+
+This closes focused source-level validation for Batch 4B4 only. It does not establish publisher identity, signed-candidate authorization, managed CPython venv creation, wheel installation, Runtime registration, activation or inference. Batch 4B remains open. Next: connect the validated candidate to the existing bounded operation/installer lifecycle without creating a parallel installer, while retaining fail-closed installability until end-to-end installation is actually implemented and validated.
+
+Relevant implementation/fix commits: `e742a122ffb423ef34d2e71e35184d1c8b99f53d`, `59f8f029`, `331864588e54e224ec2d794d36b834e663b6df67`, `1784f8f7087adffb239ce4c71e15f0371e717eb0`, `a0e4c25a8aca10903887d8b813e62626049d8bd2`.
+
+---
+
 ## 2026-11-27 — ADR-123 Phase II Batch 4B2 OpenVINO PyPI update check (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:**
