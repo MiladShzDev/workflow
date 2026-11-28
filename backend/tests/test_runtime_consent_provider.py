@@ -12,6 +12,7 @@ from agent.inference.runtime_consent_provider import (
     RuntimeConsentCandidateProvider,
     RuntimeConsentCandidateProviderError,
 )
+from agent.inference.runtime_consent_workflow import RuntimeConsentIdentity
 from agent.inference.runtime_packages import PlatformTarget
 from tests.test_runtime_consent_workflow import direct_upstream_review
 
@@ -53,8 +54,6 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                     )
                 )
                 return reviews, current, changed
-
-        from agent.inference.runtime_consent_workflow import RuntimeConsentIdentity
 
         reviews, current, changed = asyncio.run(exercise())
         self.assertEqual(reviews, (reviewed,))
