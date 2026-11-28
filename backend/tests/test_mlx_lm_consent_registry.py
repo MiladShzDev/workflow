@@ -2,8 +2,8 @@ import asyncio
 import tempfile
 import unittest
 from datetime import UTC, datetime
-from unittest.mock import AsyncMock, patch
 from pathlib import Path
+from unittest.mock import AsyncMock, patch
 
 from agent.inference.mlx_lm_pypi_acquisition import (
     MlxLmPyPiReleaseSet,
