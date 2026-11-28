@@ -62,6 +62,40 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(document["wheelhouse_fingerprint"]), 64)
         self.assertEqual(document["trust_status"], "pypi_release_metadata_only")
 
+    async def test_skips_optional_extra_requirements_for_base_install(self):
+        def handler(request: httpx.Request):
+            project = request.url.path.split("/")[-3]
+            payload = release(project)
+            if project == "openvino-genai":
+                payload["info"]["requires_dist"] = [
+                    "openvino==2026.4.1",
+                    "pytest>=6.0; extra == 'testing'",
+                ]
+            elif project == "openvino-tokenizers":
+                payload["info"]["requires_dist"] = [
+                    "openvino~=2026.4.1.dev",
+                    "transformers[sentencepiece]>=4.36.0; extra == 'transformers'",
+                    "tiktoken>=0.3.0; extra == 'transformers'",
+                ]
+            return httpx.Response(200, json=payload)
+
+        client = httpx.AsyncClient(
+            transport=httpx.MockTransport(handler), follow_redirects=False
+        )
+        self.addAsyncCleanup(client.aclose)
+
+        result = await OpenVinoPyPiReleaseResolver(client=client).resolve(
+            os_name="darwin", architecture="arm64", python_version="3.11"
+        )
+
+        projects = {wheel.project for wheel in result.wheels}
+        self.assertEqual(projects, {
+            "openvino", "openvino-genai", "openvino-tokenizers"
+        })
+        self.assertNotIn("pytest", projects)
+        self.assertNotIn("transformers", projects)
+        self.assertNotIn("tiktoken", projects)
+
     async def test_resolves_transitive_dependencies_and_applies_target_markers(self):
         def wheel_payload(project: str, version: str, requirements: list[str]) -> dict:
             filename = f"{project.replace('-', '_')}-{version}-py3-none-any.whl"
