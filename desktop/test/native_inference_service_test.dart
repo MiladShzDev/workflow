@@ -361,7 +361,10 @@ void main() {
         await NativeInferenceService.prepareMlxLmRuntime(client: client);
         fail('Expected the MLX-LM release review to fail.');
       } on StateError catch (error) {
-        expect(error.message, contains('MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT'));
+        expect(
+          error.message,
+          contains('MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT'),
+        );
         expect(error.message, contains('dependency=transformers'));
         expect(error.message, contains('observed_bytes=9437184'));
         expect(error.message, contains('limit_bytes=8388608'));
