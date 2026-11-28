@@ -1,3 +1,15 @@
+## 2026-11-28 — ADR-123 Phase II Batch 4B5 CLOSED (focused source validation PASS; Batch 4B remains OPEN)
+
+OpenVINO Direct Upstream installation is now implemented inside the existing `RuntimeManifestV2Installer`. The path re-resolves PyPI metadata, revalidates the exact wheelhouse, creates a managed CPython venv, installs the wheel closure offline without dependency resolution, checks dependencies and installed versions, and atomically registers one inactive Runtime record with all distribution versions and Direct Upstream provenance. The existing consent decision and durable operation manager own approval, progress and cancellation; Desktop refreshes inventory after completion.
+
+The Direct Upstream identity remains separate from signed Manifest v2 and does not fabricate manifest or archive digest fields. PyPI metadata consistency is not publisher identity verification. The installer does not activate the Runtime or perform the Adapter health/readiness probe; no real machine installation smoke or model inference is claimed.
+
+Developer-reported local validation on source HEAD `4ae295713ed7db2616f207d05777fa68a8cf7ece`: 153/153 focused Backend tests passed, focused Ruff passed, compileall and root diff/show checks completed without diagnostics, 121/121 focused Flutter tests passed, and targeted Flutter analyze reported 86 info-level diagnostics with no warning/error diagnostics. Dart formatting was explicitly waived. Generated `backend/data` test artifacts were cleaned and the developer confirmed an empty Working Tree. See `docs/history/VALIDATION_LOG.md`.
+
+Batch 4B5 focused source validation is closed. Batch 4B remains open for real package installation smoke, Adapter health/readiness, activation and model-backed inference.
+
+---
+
 ## 2026-11-28 — ADR-123 Phase II Batch 4B5: OpenVINO Direct Upstream installer integration (FOCUSED LOCAL VALIDATION PASS; BATCH 4B REMAINS OPEN)
 
 The existing `RuntimeManifestV2Installer` now contains a source-specific OpenVINO wheelhouse strategy; no parallel installer or synthetic signed-manifest identity was added. After a fresh PyPI resolution and exact approval revalidation, the installer revalidates the wheelhouse fingerprint and every wheel's size/SHA-256, creates a managed CPython virtual environment in private staging, installs only the explicit wheel paths offline (`--no-index --no-deps --only-binary=:all:`), runs `pip check` and a package import/version probe, then atomically publishes one inactive OpenVINO Runtime Record through the existing Registry transaction/recovery path.
