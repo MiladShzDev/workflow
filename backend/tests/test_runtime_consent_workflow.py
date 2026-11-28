@@ -281,6 +281,19 @@ class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
             now=self.now + timedelta(seconds=3),
         ))
 
+    def test_direct_upstream_identity_rejects_incomplete_package_closure(self):
+        candidate = self.candidate()
+        incomplete = OpenVinoDirectUpstreamCandidate(
+            python_version=candidate.python_version,
+            wheelhouse_id=candidate.wheelhouse_id,
+            packages=candidate.packages[:-1],
+            candidate_fingerprint=candidate.candidate_fingerprint,
+        )
+        with self.assertRaisesRegex(
+            RuntimeConsentWorkflowError, "openvino_direct_upstream_candidate_invalid"
+        ):
+            RuntimeConsentIdentity.from_openvino_direct_candidate(incomplete)
+
     def test_direct_upstream_identity_rejects_manifest_substitution(self):
         candidate = self.candidate()
         identity_value = RuntimeConsentIdentity.from_openvino_direct_candidate(
