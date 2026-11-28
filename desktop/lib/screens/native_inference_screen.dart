@@ -3645,188 +3645,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
       const SizedBox(height: 14),
       const Divider(height: 28),
-      OutlinedButton.icon(
-        key: const ValueKey('review-openvino-direct-upstream'),
-        onPressed: _reviewingRuntimeCandidates ? null : _reviewOpenVinoRuntime,
-        icon: const Icon(Icons.download),
-        label: const Text('Review OpenVINO CPU installation'),
-      ),
-      if (_runtimeConsentCandidates.isNotEmpty)
-        Text(
-          _runtimeConsentCandidates.any(
-            (item) => item['source_kind'] == 'direct_upstream_pypi',
-          )
-              ? 'Review OpenVINO installation'
-              : 'Review & approve installation',
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-      const SizedBox(height: 8),
-      if (_runtimeConsentCandidates.isNotEmpty)
-        Text(
-          _runtimeConsentCandidates.any(
-            (item) => item['source_kind'] == 'direct_upstream_pypi',
-          )
-              ? 'Review the exact official PyPI wheelhouse. Selecting Install is explicit consent to install the verified local wheels into a managed environment; activation remains separate.'
-              : 'Review the exact signed package and approve it here. Approval starts the verified download and installation; activation is a separate step after installation.',
-          style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
-        ),
-      for (final candidate in _runtimeConsentCandidates) ...[
-        const SizedBox(height: 10),
-        Card(
-          key: ValueKey('runtime-consent-${candidate['review_id']}'),
-          color: MyAgentTokens.surface,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${candidate['runtime_id']} · ${candidate['version']}',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    if (candidate['is_update'] == true)
-                      Chip(
-                        label: Text(
-                          candidate['source_kind'] == 'direct_upstream_pypi'
-                              ? 'Update'
-                              : 'Update approval required',
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  (candidate['target'] as List).join(' / '),
-                  style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  candidate['source_kind'] == 'direct_upstream_pypi'
-                      ? 'Wheelhouse: ${_humanBytes(candidate['package_size_bytes'])} · Python ${candidate['python_version']}'
-                      : 'Package: ${_humanBytes(candidate['package_size_bytes'])} · License: ${candidate['license_id']}',
-                  style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
-                ),
-                if (candidate['source_kind'] != 'direct_upstream_pypi')
-                  Text(
-                    'Manifest sequence: ${candidate['manifest_sequence']}',
-                    style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
-                  ),
-                Text(
-                  'Consent expires: ${candidate['expires_at']}',
-                  style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
-                ),
-                if (candidate['source_kind'] == 'direct_upstream_pypi') ...[
-                  SelectableText(
-                    'Source: ${candidate['upstream_source']} · Trust: ${candidate['trust_status']}',
-                    style: const TextStyle(fontSize: 11),
-                  ),
-                  const Text(
-                    'Publisher identity: not independently verified · Signed candidate: not bound',
-                    style: TextStyle(color: MyAgentTokens.warning, fontSize: 11),
-                  ),
-                  SelectableText(
-                    'Wheelhouse fingerprint: ${candidate['wheelhouse_fingerprint']}',
-                    style: const TextStyle(fontSize: 11),
-                  ),
-                  for (final artifact in (candidate['package_artifacts'] as List)
-                      .whereType<Map<String, dynamic>>())
-                    SelectableText(
-                      '${artifact['project']} ${artifact['version']} · ${_humanBytes(artifact['size_bytes'])} · SHA-256 ${artifact['sha256']}',
-                      style: const TextStyle(fontSize: 11),
-                    ),
-                ] else ...[
-                  SelectableText(
-                    'Manifest SHA-256: ${candidate['manifest_sha256']}',
-                    style: const TextStyle(fontSize: 11),
-                  ),
-                  SelectableText(
-                    'Package SHA-256: ${candidate['package_sha256']}',
-                    style: const TextStyle(fontSize: 11),
-                  ),
-                ],
-                if (candidate['dependency_ids'] is List &&
-                    (candidate['dependency_ids'] as List).isNotEmpty)
-                  Text(
-                    'Required dependencies: ${(candidate['dependency_ids'] as List).join(', ')}',
-                    style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
-                  ),
-                if (candidate['source_url'] is String &&
-                    candidate['source_kind'] != 'direct_upstream_pypi')
-                  SelectableText(
-                    'Source: ${candidate['source_url']}',
-                    style: const TextStyle(fontSize: 11),
-                  ),
-                if (candidate['source_revision'] is String &&
-                    (candidate['source_revision'] as String).isNotEmpty)
-                  SelectableText(
-                    'Source revision: ${candidate['source_revision']}',
-                    style: const TextStyle(fontSize: 11),
-                  ),
-                if (candidate['provenance_url'] is String &&
-                    (candidate['provenance_url'] as String).isNotEmpty)
-                  SelectableText(
-                    'Provenance: ${candidate['provenance_url']}',
-                    style: const TextStyle(fontSize: 11),
-                  ),
-                if (candidate['artifact_url'] is String)
-                  SelectableText(
-                    'Artifact: ${candidate['artifact_url']}',
-                    style: const TextStyle(fontSize: 11),
-                  ),
-                if (candidate['is_update'] == true)
-                  Text(
-                    'Installed version: ${candidate['installed_version']}. This action explicitly approves the update.',
-                    style: const TextStyle(color: MyAgentTokens.warning, fontSize: 12),
-                  ),
-                const SizedBox(height: 5),
-                SelectableText(
-                  'Candidate SHA-256: ${candidate['candidate_fingerprint']}',
-                  style: const TextStyle(fontSize: 11),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    OutlinedButton(
-                      onPressed: _runtimeConsentPending.contains(candidate['review_id'])
-                          ? null
-                          : () => _decideRuntimeCandidate(candidate, 'decline'),
-                      child: const Text('Decline'),
-                    ),
-                    OutlinedButton(
-                      onPressed: _runtimeConsentPending.contains(candidate['review_id'])
-                          ? null
-                          : () => _decideRuntimeCandidate(candidate, 'defer'),
-                      child: const Text('Defer'),
-                    ),
-                    FilledButton(
-                      key: ValueKey('runtime-consent-approve-${candidate['review_id']}'),
-                      onPressed: _runtimeConsentPending.contains(candidate['review_id']) ||
-                              candidate['installable'] != true
-                          ? null
-                          : () => _decideRuntimeCandidate(candidate, 'approve'),
-                      child: Text(
-                        candidate['source_kind'] == 'direct_upstream_pypi'
-                            ? (candidate['is_update'] == true
-                                ? 'Install OpenVINO update'
-                                : 'Install OpenVINO')
-                            : (candidate['is_update'] == true
-                                ? 'Approve & Install update'
-                                : 'Approve & Install'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
              if (_runtimeActivationStatus != null) ...[
         const SizedBox(height: 14),
         Card(
@@ -3913,8 +3731,23 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               )
             : null,
         installableRuntimeIds: _installableRuntimeIds(),
-        onInstallRuntime: (runtimeId) =>
-            _reviewRuntimeCandidates(runtimeId: runtimeId),
+        onInstallRuntime: (runtimeId) => runtimeId == 'openvino'
+            ? _reviewOpenVinoRuntime()
+            : _reviewRuntimeCandidates(runtimeId: runtimeId),
+        runtimeConsentCandidates: _runtimeConsentCandidates,
+        reviewRuntimeId: _runtimeConsentRuntimeFilter,
+        reviewingRuntime: _reviewingRuntimeCandidates,
+        pendingReviewIds: Set<String>.unmodifiable(_runtimeConsentPending),
+        installOperation: _runtimeInstallOperation,
+        installCancelling: _runtimeInstallCancelling,
+        installError: _runtimeConsentRuntimeFilter == null
+            ? null
+            : _runtimeConsentError,
+        installMessage: _runtimeConsentRuntimeFilter == null
+            ? null
+            : _runtimeConsentMessage,
+        onDecideRuntimeCandidate: _decideRuntimeCandidate,
+        onCancelInstall: _cancelRuntimeInstallOperation,
       ),
     ], showTitle: false);
   }
@@ -3935,68 +3768,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_runtimeInstallOperation != null) ...[
-          const SizedBox(height: 12),
-          Card(
-            key: const ValueKey('runtime-install-operation'),
-            color: MyAgentTokens.surface,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Runtime installation', style: TextStyle(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${_runtimeInstallOperation!['runtime_id']} · ${_runtimeInstallOperation!['version']}',
-                    style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Status: ${_runtimeInstallOperation!['status']} · Stage: ${_runtimeInstallOperation!['stage']}',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  if (_runtimeInstallOperation!['total'] is int &&
-                      (_runtimeInstallOperation!['total'] as int) > 0) ...[
-                    const SizedBox(height: 8),
-                    LinearProgressIndicator(
-                      value: ((_runtimeInstallOperation!['completed'] as int? ?? 0) /
-                              (_runtimeInstallOperation!['total'] as int))
-                          .clamp(0.0, 1.0).toDouble(),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${_runtimeInstallOperation!['completed']} / ${_runtimeInstallOperation!['total']} packages',
-                      style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
-                    ),
-                  ] else if (const {'queued', 'running'}.contains(_runtimeInstallOperation!['status']))
-                    const LinearProgressIndicator(),
-                  if (const {'queued', 'running'}.contains(_runtimeInstallOperation!['status']))
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: OutlinedButton(
-                        onPressed: _runtimeInstallCancelling ||
-                                _runtimeInstallOperation!['cancellation_requested'] == true
-                            ? null
-                            : _cancelRuntimeInstallOperation,
-                        child: Text(
-                          _runtimeInstallCancelling ||
-                                  _runtimeInstallOperation!['cancellation_requested'] == true
-                              ? 'Cancellation requested…'
-                              : 'Cancel installation',
-                        ),
-                      ),
-                    ),
-                  if (_runtimeInstallOperation!['error_code'] is String)
-                    Text(
-                      'Error: ${_runtimeInstallOperation!['error_code']}',
-                      style: const TextStyle(color: MyAgentTokens.danger, fontSize: 12),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
         const SizedBox(height: 14),
         _runtimeStorageSection(),
         const SizedBox(height: 14),
