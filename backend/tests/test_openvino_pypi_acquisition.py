@@ -347,6 +347,65 @@ class OpenVinoPyPiReleaseResolverTests(unittest.IsolatedAsyncioTestCase):
                 client=client2, max_metadata_bytes=100
             ).resolve(os_name="darwin", architecture="arm64", python_version="3.11")
 
+    async def test_accepts_dependency_index_above_previous_two_mib_limit(self):
+        def handler(request: httpx.Request):
+            parts = request.url.path.strip("/").split("/")
+            if parts[1] == "numpy" and len(parts) == 3:
+                return httpx.Response(200, json={
+                    "info": {"name": "numpy", "version": "1.0"},
+                    "releases": {"1.0": []},
+                    "padding": "x" * (2 * 1024 * 1024),
+                })
+            if parts[1] == "numpy" and len(parts) == 4:
+                filename = "numpy-1.0-py3-none-any.whl"
+                return httpx.Response(200, json={
+                    "info": {
+                        "name": "numpy",
+                        "version": "1.0",
+                        "requires_python": ">=3.11",
+                        "requires_dist": [],
+                    },
+                    "urls": [{
+                        "filename": filename,
+                        "packagetype": "bdist_wheel",
+                        "yanked": False,
+                        "url": f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
+                        "size": 1024,
+                        "digests": {
+                            "sha256": hashlib.sha256(filename.encode()).hexdigest()
+                        },
+                    }],
+                })
+            project = parts[-3]
+            payload = release(project)
+            if project == "openvino":
+                payload["info"]["requires_dist"] = ["numpy>=1.0"]
+            return httpx.Response(200, json=payload)
+
+        client = httpx.AsyncClient(
+            transport=httpx.MockTransport(handler), follow_redirects=False
+        )
+        self.addAsyncCleanup(client.aclose)
+
+        result = await OpenVinoPyPiReleaseResolver(client=client).resolve(
+            os_name="darwin", architecture="arm64", python_version="3.11"
+        )
+
+        self.assertIn("numpy", {wheel.project for wheel in result.wheels})
+
+    async def test_rejects_metadata_response_above_eight_mib_default_limit(self):
+        client = httpx.AsyncClient(transport=httpx.MockTransport(
+            lambda _request: httpx.Response(
+                200, content=b"x" * (8 * 1024 * 1024 + 1)
+            )
+        ))
+        self.addAsyncCleanup(client.aclose)
+
+        with self.assertRaisesRegex(OpenVinoPyPiResolutionError, "metadata_size_limit"):
+            await OpenVinoPyPiReleaseResolver(client=client).resolve(
+                os_name="darwin", architecture="arm64", python_version="3.11"
+            )
+
     async def test_rejects_yanked_release_wheel(self):
         def handler(request: httpx.Request):
             project = request.url.path.split("/")[-3]
