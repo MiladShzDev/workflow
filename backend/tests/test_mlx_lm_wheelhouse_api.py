@@ -10,6 +10,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from api.local_client_auth import require_local_desktop_client
+from agent.inference.mlx_lm_wheelhouse_acquisition import (
+    MlxLmWheelhouseAcquisitionError,
+)
 from api.runtime_discovery import router
 
 
@@ -100,6 +103,44 @@ class MlxLmWheelhouseApiTests(unittest.TestCase):
             response.json()["detail"]["code"], "MLX_LM_PYPI_REVIEW_STALE"
         )
         acquire.assert_not_awaited()
+
+
+    def test_acquisition_timeout_returns_safe_progress_diagnostics(self):
+        diagnostics = {
+            "current_project": "mlx-lm",
+            "current_expected_bytes": 100,
+            "current_received_bytes": 40,
+            "completed_packages": 1,
+            "downloaded_bytes": 80,
+            "package_count": 3,
+            "total_expected_bytes": 300,
+            "elapsed_seconds": 300.0,
+            "deadline_seconds": 300,
+        }
+        with ExitStack() as stack:
+            for host_patch in self._host_patches():
+                stack.enter_context(host_patch)
+            stack.enter_context(patch(
+                "api.runtime_discovery.MlxLmPyPiReleaseResolver.resolve",
+                new=AsyncMock(return_value=self.release_set),
+            ))
+            stack.enter_context(patch(
+                "api.runtime_discovery.MlxLmWheelhouseAcquirer.acquire",
+                new=AsyncMock(side_effect=MlxLmWheelhouseAcquisitionError(
+                    "mlx_lm_wheelhouse_acquisition_timeout",
+                    diagnostics=diagnostics,
+                )),
+            ))
+            response = self.client.post(
+                "/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/acquire",
+                json={"consent": True, "review_fingerprint": "a" * 64},
+            )
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "MLX_LM_WHEELHOUSE_ACQUISITION_TIMEOUT",
+        )
+        self.assertEqual(response.json()["detail"]["diagnostics"], diagnostics)
 
     def test_acquisition_passes_exact_reviewed_wheelhouse_and_consent(self):
         acquired = {
