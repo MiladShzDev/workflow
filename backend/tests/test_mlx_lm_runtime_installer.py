@@ -68,7 +68,7 @@ class MlxLmRuntimeInstallerTests(unittest.TestCase):
                     requires_dist=item.requires_dist,
                 )
                 for item in packages
-            )),
+            ),
             wheelhouse_fingerprint=contract.wheelhouse_fingerprint,
         )
 
