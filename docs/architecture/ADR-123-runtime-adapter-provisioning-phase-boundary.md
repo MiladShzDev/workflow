@@ -93,14 +93,57 @@ Batch 1 exit criteria:
 - missing release, package, ABI, driver, dependency-closure or install-strategy evidence remains explicitly blocked;
 - no Runtime is marked installable/active/ready from discovery metadata or Adapter registration alone.
 
-The audit is an engineering input, not an authorization artifact. Batch 2 must resolve one Runtime and one exact host tuple at a time into immutable release/package candidates, with complete dependency closure and the existing trust/consent boundary.
+The audit is an engineering input, not an authorization artifact. Batch 2 resolves one Runtime and one exact host tuple at a time into immutable release/package candidates, with complete dependency closure and the existing trust/consent boundary.
 
+### Phase-II delivery batches and non-overlapping ownership
 
-- Resolve exact official publisher/repository/release candidates for a measured host.
-- Require immutable candidate review and explicit user consent.
-- Verify artifact provenance, size, digest/signature and complete dependency closure.
-- Stage and provision safely, install into managed roots, publish Registry state, activate, health/capability probe, and support rollback/recovery.
-- Reuse the existing signed Manifest v2, UMRP, provenance, consent and lifecycle boundaries. Do not create a parallel installer or weaken trust requirements.
+The seven batches are sequential delivery boundaries. A later batch may consume the previous batch's output, but must not absorb its acceptance criteria or be marked complete by work performed in an earlier batch.
+
+1. **Batch 1 — Runtime Installability Audit**
+   - Identify the official source, exact candidate distribution family, install target and known dependency requirements for each Runtime.
+   - Keep Adapter host support distinct from verified package installability.
+   - Output: an evidence-backed installability matrix; no installation or readiness claim.
+
+2. **Batch 2 — Signed Catalog & Manifest**
+   - Define immutable, target-bound package candidates, dependency closure, provenance and the canonical signed Manifest v2 representation.
+   - Preserve explicitly approved official-upstream candidate handling where applicable; never fabricate a signed-manifest identity for an unsigned upstream source.
+   - Output: an authorization/reviewable candidate contract, not an installed Runtime.
+
+3. **Batch 3 — Install Workflow Integration**
+   - Connect the existing Runtime card, candidate review, explicit consent, durable install operation, progress and cancellation UI to the canonical Backend workflow.
+   - Do not implement package-family installation semantics here.
+   - Output: a user-visible and durable workflow that invokes the selected installation strategy.
+
+4. **Batch 4 — Installation Strategies**
+   - Implement bounded, source/package-family-specific acquisition and installation strategies inside the existing installer and operation lifecycle; do not create a parallel installer.
+   - Own staging, package/environment creation, exact dependency installation, install-time verification, and atomic publication of an installed-but-inactive Runtime record.
+   - The Registry write here records installed inventory/provenance only. It must not select or activate the Runtime, assert Adapter readiness, or authorize inference.
+   - Failure rollback in this batch is limited to the installation transaction: discard partial staging/publication and preserve the previously committed installed/active state. It is not activation rollback or general lifecycle recovery.
+   - Output: a verifiably installed, registered, inactive Runtime. Import/version checks performed during installation are not health/readiness probes.
+
+5. **Batch 5 — Activation & Health**
+   - Own the explicit transition from installed-inactive to active, including active-Runtime Registry consistency, Adapter health/readiness and capability probes.
+   - Define activation ordering and fail-closed behavior. If activation or readiness fails, roll back the activation transition and restore the prior active Runtime without uninstalling a valid installed package.
+   - Do not implement package acquisition/installation strategies or general update/uninstall lifecycle management here.
+   - Output: an active Runtime whose Adapter readiness has been established for the exact host/runtime identity.
+
+6. **Batch 6 — Model-to-Runtime Execution**
+   - Resolve the selected model's compatibility against the active Runtime and its capabilities; dispatch model-backed execution through the existing managed adapter/lease boundary.
+   - Verify model artifact identity, task/format compatibility, bounded execution, cancellation and result/error propagation.
+   - Do not install or activate Runtimes in the inference path.
+   - Output: demonstrated model-backed inference through the selected active Runtime.
+
+7. **Batch 7 — Lifecycle Management**
+   - Own post-install lifecycle operations: update/version replacement, uninstall, version retention/cleanup, durable restart recovery and reconciliation of interrupted lifecycle operations.
+   - Reuse Batch 4 installation strategies and Batch 5 activation/readiness contracts. Updates must preserve a known-good active version until the replacement passes the required activation/readiness gate.
+   - This batch's recovery scope is cross-operation and restart/lifecycle recovery; it is distinct from Batch 4's failed-install transaction cleanup and Batch 5's failed-activation rollback.
+   - Output: deterministic, recoverable management of installed and active Runtime versions over time.
+
+### Boundary rules for already implemented work
+
+The current OpenVINO Batch 4B5 path creates a managed CPython venv, installs the reviewed wheelhouse offline, runs pip check and package import/version checks, and publishes one inactive Runtime record through the existing Registry transaction/recovery mechanism. This is correctly classified as a Batch 4 installation strategy. Reusing the existing Registry transaction and its installation-publication recovery does not mean Batch 5 activation/health or Batch 7 lifecycle management has been implemented.
+
+The remaining real PyPI-to-managed-venv smoke is operational acceptance evidence for Batch 4. Adapter health/readiness, activation and active Registry consistency belong to Batch 5; model-backed inference belongs to Batch 6; update/uninstall/version lifecycle and restart reconciliation belong to Batch 7.
 
 ## Cross-phase invariants
 
