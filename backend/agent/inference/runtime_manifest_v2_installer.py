@@ -590,7 +590,7 @@ class RuntimeManifestV2Installer:
 
         wheelhouse = Path(wheelhouse_root).expanduser()
         if not wheelhouse.is_absolute() or wheelhouse.is_symlink() or not wheelhouse.is_dir():
-            raise RuntimeV2InstallError("mlx-lm_wheelhouse_root_unsafe")
+            raise RuntimeV2InstallError("mlx_lm_wheelhouse_root_unsafe")
         try:
             current = MlxLmDirectUpstreamCandidate.from_acquired_wheelhouse(
                 release_set,
@@ -606,7 +606,7 @@ class RuntimeManifestV2Installer:
                 },
             )
         except (MlxLmRuntimeCandidateError, OSError, ValueError) as exc:
-            raise RuntimeV2InstallError("mlx-lm_wheelhouse_revalidation_failed") from exc
+            raise RuntimeV2InstallError("mlx_lm_wheelhouse_revalidation_failed") from exc
         if current != candidate or candidate.wheelhouse_id != release_set.wheelhouse_fingerprint:
             raise RuntimeV2InstallError("mlx_lm_runtime_candidate_changed_before_install")
 
@@ -618,7 +618,7 @@ class RuntimeManifestV2Installer:
             or len(release_set.wheels) > 128
             or sum(wheel.size_bytes for wheel in release_set.wheels) > 1024 * 1024 * 1024
         ):
-            raise RuntimeV2InstallError("mlx-lm_wheelhouse_closure_invalid")
+            raise RuntimeV2InstallError("mlx_lm_wheelhouse_closure_invalid")
 
         def emit(stage: str, completed: int, total: int) -> None:
             if cancelled is not None:
@@ -681,15 +681,15 @@ class RuntimeManifestV2Installer:
                 emit("staging", index - 1, len(release_set.wheels))
                 wheel_path = wheelhouse / release_set.wheelhouse_fingerprint / wheel.filename
                 if wheel_path.is_symlink() or not wheel_path.is_file():
-                    raise RuntimeV2InstallError("mlx-lm_wheelhouse_artifact_unavailable")
+                    raise RuntimeV2InstallError("mlx_lm_wheelhouse_artifact_unavailable")
                 if wheel_path.stat().st_size != wheel.size_bytes:
-                    raise RuntimeV2InstallError("mlx-lm_wheelhouse_artifact_size_mismatch")
+                    raise RuntimeV2InstallError("mlx_lm_wheelhouse_artifact_size_mismatch")
                 digest = hashlib.sha256()
                 with wheel_path.open("rb") as stream:
                     for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                         digest.update(chunk)
                 if digest.hexdigest() != wheel.sha256:
-                    raise RuntimeV2InstallError("mlx-lm_wheelhouse_artifact_digest_mismatch")
+                    raise RuntimeV2InstallError("mlx_lm_wheelhouse_artifact_digest_mismatch")
                 wheel_paths.append(str(wheel_path))
                 emit("staging", index, len(release_set.wheels))
 
@@ -713,7 +713,7 @@ class RuntimeManifestV2Installer:
             )
             python_path = venv_root / "bin" / "python"
             if python_path.is_symlink() or not python_path.is_file():
-                raise RuntimeV2InstallError("mlx-lm_managed_python_unavailable")
+                raise RuntimeV2InstallError("mlx_lm_managed_python_unavailable")
 
             emit("installing", 0, len(wheel_paths))
             self._run_mlx_lm_command(
@@ -768,16 +768,16 @@ class RuntimeManifestV2Installer:
                 for name in directories:
                     path = Path(root) / name
                     if path.is_symlink():
-                        raise RuntimeV2InstallError("mlx-lm_managed_environment_symlink_rejected")
+                        raise RuntimeV2InstallError("mlx_lm_managed_environment_symlink_rejected")
                     entry_count += 1
                 for name in files:
                     path = Path(root) / name
                     if path.is_symlink() or not path.is_file():
-                        raise RuntimeV2InstallError("mlx-lm_managed_environment_file_invalid")
+                        raise RuntimeV2InstallError("mlx_lm_managed_environment_file_invalid")
                     total_bytes += path.stat().st_size
                     entry_count += 1
                     if total_bytes > 4 * 1024 * 1024 * 1024 or entry_count > 200000:
-                        raise RuntimeV2InstallError("mlx-lm_managed_environment_resource_limit")
+                        raise RuntimeV2InstallError("mlx_lm_managed_environment_resource_limit")
 
             root_version = expected_versions["mlx-lm"]
             package_directory = f"mlx-lm-{root_version}-{candidate.candidate_fingerprint[:16]}"
@@ -801,7 +801,7 @@ class RuntimeManifestV2Installer:
                 python_version=candidate.python_version,
             )
             if final_dir.exists() or final_dir.is_symlink():
-                raise RuntimeV2InstallError("mlx-lm_install_destination_conflict")
+                raise RuntimeV2InstallError("mlx_lm_install_destination_conflict")
             self._mark_publication_owned(stage, record)
             self._fsync_package_tree(stage)
             emit("installing", 0, 1)
@@ -810,7 +810,7 @@ class RuntimeManifestV2Installer:
             try:
                 self._fsync_directory(self.runtime_root)
             except OSError as exc:
-                raise RuntimeV2InstallError("mlx-lm_package_publication_sync_failed") from exc
+                raise RuntimeV2InstallError("mlx_lm_package_publication_sync_failed") from exc
 
             with managed_runtime_file_lock(self.app_state_root):
                 registry.register_many([record])
@@ -837,7 +837,7 @@ class RuntimeManifestV2Installer:
             ):
                 with suppress(Exception):
                     shutil.rmtree(final_dir)
-            raise RuntimeV2InstallError("mlx-lm_runtime_install_failed") from exc
+            raise RuntimeV2InstallError("mlx_lm_runtime_install_failed") from exc
         finally:
             if stage.exists() and not stage.is_symlink():
                 with suppress(Exception):
