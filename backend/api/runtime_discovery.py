@@ -331,10 +331,9 @@ async def review_openvino_pypi_release_set():
             "openvino_pypi_python_version_unsupported",
             "openvino_pypi_python_implementation_unsupported",
         } else 502
-        detail: dict[str, object] = {"code": code.upper()}
-        if exc.diagnostics is not None:
-            detail["diagnostics"] = exc.diagnostics
-        raise HTTPException(status_code=status, detail=detail) from exc
+        raise HTTPException(
+            status_code=status, detail={"code": code.upper()}
+        ) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
@@ -573,9 +572,10 @@ async def acquire_mlx_lm_pypi_wheelhouse(
             "mlx_lm_wheelhouse_destination_exists",
             "mlx_lm_wheelhouse_fingerprint_mismatch",
         } else 502
-        raise HTTPException(
-            status_code=status, detail={"code": code.upper()}
-        ) from exc
+        detail: dict[str, object] = {"code": code.upper()}
+        if exc.diagnostics is not None:
+            detail["diagnostics"] = exc.diagnostics
+        raise HTTPException(status_code=status, detail=detail) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
