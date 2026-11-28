@@ -1,3 +1,10 @@
+
+
+## 17. OpenVINO wheelhouse acquisition — focused validation status (2026-11-27)
+
+Batch 4B1 is closed after developer-reported local macOS validation on `main` at `7fa52b61c9827a337c6d4a9608f0784d6b8ad4f9`: 46 focused unittest cases passed across acquisition, acquisition API, recursive resolver, wheelhouse contract and Runtime Discovery API; targeted Ruff, compileall, `git diff --check` and `git show --check` also passed. See `docs/history/VALIDATION_LOG.md` for the exact commands and evidence provenance.
+
+This is source-level validation only. PyPI metadata digest matching is not publisher authentication. The acquired wheelhouse remains metadata-only trust and non-installable; no virtualenv, pip install, Runtime registration, activation or inference is part of this batch. The wider Batch 4B remains open pending genuine signed candidate/trust/replay material and subsequent authorized lifecycle integration.
 ## 2026-11-27 — OpenVINO PyPI wheelhouse acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 ### Authenticated acquisition API
