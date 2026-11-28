@@ -473,9 +473,13 @@ async def review_mlx_lm_pypi_release_set():
             "mlx_lm_pypi_python_version_unsupported",
             "mlx_lm_pypi_python_implementation_unsupported",
         } else 502
-        raise HTTPException(
-            status_code=status, detail={"code": code.upper()}
-        ) from exc
+        detail: dict[str, object] = {"code": code.upper()}
+        if exc.project is not None:
+            detail["project"] = exc.project
+            detail["limit_bytes"] = exc.limit_bytes
+            if exc.observed_bytes is not None:
+                detail["observed_bytes"] = exc.observed_bytes
+        raise HTTPException(status_code=status, detail=detail) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
@@ -554,9 +558,13 @@ async def acquire_mlx_lm_pypi_wheelhouse(
             "mlx_lm_pypi_python_version_unsupported",
             "mlx_lm_pypi_python_implementation_unsupported",
         } else 502
-        raise HTTPException(
-            status_code=status, detail={"code": code.upper()}
-        ) from exc
+        detail: dict[str, object] = {"code": code.upper()}
+        if exc.project is not None:
+            detail["project"] = exc.project
+            detail["limit_bytes"] = exc.limit_bytes
+            if exc.observed_bytes is not None:
+                detail["observed_bytes"] = exc.observed_bytes
+        raise HTTPException(status_code=status, detail=detail) from exc
     except MlxLmWheelhouseAcquisitionError as exc:
         code = str(exc)
         status = 409 if code in {
