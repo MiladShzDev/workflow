@@ -848,7 +848,11 @@ class RuntimeConsentCandidateProvider:
         from agent.inference.runtime_registry import ManagedRuntimeRegistry
 
         identity = decision.identity
-        if identity.source_kind != "direct_upstream_pypi":
+        if (
+            not isinstance(self._app_version, str)
+            or not self._app_version.strip()
+            or identity.source_kind != "direct_upstream_pypi"
+        ):
             raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
         try:
             profile = SystemProfiler().profile_system(
@@ -922,6 +926,7 @@ class RuntimeConsentCandidateProvider:
             )
             if (
                 current_review.identity != identity
+                or not current_review.approval_ready
                 or expected_baseline != decision.installed_version
             ):
                 raise RuntimeConsentCandidateProviderError(
