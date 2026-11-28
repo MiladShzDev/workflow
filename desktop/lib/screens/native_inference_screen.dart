@@ -571,8 +571,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentReviewTask = task;
         _runtimeConsentCandidates = candidates;
         _runtimeConsentMessage = candidates.isEmpty
-            ? 'No exact trusted, installable Runtime candidate is available for this model source.'
-            : 'The exact signed candidate, immutable artifact and dependency closure are bound. Explicit approval is still required before installation.';
+            ? 'No exact installable Runtime candidate is available for this model source.'
+            : candidates.every((item) => item['source_kind'] == 'direct_upstream_pypi')
+                ? 'The exact PyPI wheelhouse and every wheel digest are bound to this review. Selecting Install is the explicit consent to install it offline.'
+                : 'The exact signed candidate, immutable artifact and dependency closure are bound. Explicit approval is still required before installation.';
       });
     } catch (exception) {
       if (!mounted) return;
@@ -609,7 +611,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       return;
     }
     final isUpdate = candidate['is_update'] == true;
-    if (action == 'approve' && isUpdate) {
+    final directUpstream = candidate['source_kind'] == 'direct_upstream_pypi';
+    if (action == 'approve' && isUpdate && !directUpstream) {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -3607,9 +3610,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
       const SizedBox(height: 8),
       if (_runtimeConsentCandidates.isNotEmpty)
-        const Text(
-          'Review the exact signed package and approve it here. Approval starts the verified download and installation; activation is a separate step after installation.',
-          style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
+        Text(
+          _runtimeConsentCandidates.any(
+            (item) => item['source_kind'] == 'direct_upstream_pypi',
+          )
+              ? 'Review the exact official PyPI wheelhouse. Selecting Install is explicit consent to install the verified local wheels into a managed environment; activation remains separate.'
+              : 'Review the exact signed package and approve it here. Approval starts the verified download and installation; activation is a separate step after installation.',
+          style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
         ),
       for (final candidate in _runtimeConsentCandidates) ...[
         const SizedBox(height: 10),
@@ -3640,25 +3647,49 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  'Package: ${_humanBytes(candidate['package_size_bytes'])} · License: ${candidate['license_id']}',
+                  candidate['source_kind'] == 'direct_upstream_pypi'
+                      ? 'Wheelhouse: ${_humanBytes(candidate['package_size_bytes'])} · Python ${candidate['python_version']}'
+                      : 'Package: ${_humanBytes(candidate['package_size_bytes'])} · License: ${candidate['license_id']}',
                   style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12),
                 ),
-                Text(
-                  'Manifest sequence: ${candidate['manifest_sequence']}',
-                  style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
-                ),
+                if (candidate['source_kind'] != 'direct_upstream_pypi')
+                  Text(
+                    'Manifest sequence: ${candidate['manifest_sequence']}',
+                    style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
+                  ),
                 Text(
                   'Consent expires: ${candidate['expires_at']}',
                   style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
                 ),
-                SelectableText(
-                  'Manifest SHA-256: ${candidate['manifest_sha256']}',
-                  style: const TextStyle(fontSize: 11),
-                ),
-                SelectableText(
-                  'Package SHA-256: ${candidate['package_sha256']}',
-                  style: const TextStyle(fontSize: 11),
-                ),
+                if (candidate['source_kind'] == 'direct_upstream_pypi') ...[
+                  SelectableText(
+                    'Source: ${candidate['upstream_source']} · Trust: ${candidate['trust_status']}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                  const Text(
+                    'Publisher identity: not independently verified · Signed candidate: not bound',
+                    style: TextStyle(color: MyAgentTokens.warning, fontSize: 11),
+                  ),
+                  SelectableText(
+                    'Wheelhouse fingerprint: ${candidate['wheelhouse_fingerprint']}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                  for (final artifact in (candidate['package_artifacts'] as List)
+                      .whereType<Map<String, dynamic>>())
+                    SelectableText(
+                      '${artifact['project']} ${artifact['version']} · ${_humanBytes(artifact['size_bytes'])} · SHA-256 ${artifact['sha256']}',
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                ] else ...[
+                  SelectableText(
+                    'Manifest SHA-256: ${candidate['manifest_sha256']}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                  SelectableText(
+                    'Package SHA-256: ${candidate['package_sha256']}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                ],
                 if (candidate['dependency_ids'] is List &&
                     (candidate['dependency_ids'] as List).isNotEmpty)
                   Text(
@@ -3718,7 +3749,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                               candidate['installable'] != true
                           ? null
                           : () => _decideRuntimeCandidate(candidate, 'approve'),
-                      child: Text(candidate['is_update'] == true ? 'Approve & Install update' : 'Approve & Install'),
+                      child: Text(
+                        candidate['source_kind'] == 'direct_upstream_pypi'
+                            ? (candidate['is_update'] == true
+                                ? 'Install OpenVINO update'
+                                : 'Install OpenVINO')
+                            : (candidate['is_update'] == true
+                                ? 'Approve & Install update'
+                                : 'Approve & Install'),
+                      ),
                     ),
                   ],
                 ),
