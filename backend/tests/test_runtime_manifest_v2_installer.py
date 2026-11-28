@@ -821,7 +821,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             ))
             package_identity.append((project, version, len(payload), digest))
         release_set = OpenVinoPyPiReleaseSet(
-            python_version=f"{os.sys.version_info.major}.{os.sys.version_info.minor}",
+            python_version=f"{sys.version_info.major}.{sys.version_info.minor}",
             wheels=tuple(wheels),
             wheelhouse_fingerprint=fingerprint,
         )
