@@ -629,12 +629,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _reviewingRuntimeCandidates = true;
       _runtimeConsentError = null;
       _runtimeConsentMessage =
-          'Resolving the official PyPI dependency closure and downloading exact MLX-LM wheels for byte verification.';
+          'Preparing the MLX-LM PyPI dependency review.';
       _runtimeConsentRuntimeFilter = 'mlx-lm';
       _runtimeConsentCandidates = const [];
     });
     try {
-      await NativeInferenceService.prepareMlxLmRuntime();
+      await NativeInferenceService.prepareMlxLmRuntime(
+        onProgress: (message) {
+          if (!mounted) return;
+          setState(() => _runtimeConsentMessage = message);
+        },
+      );
       final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
         runtimeId: 'mlx-lm',
       );
