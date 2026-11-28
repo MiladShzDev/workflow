@@ -2915,3 +2915,12 @@ Added a narrow Paddle Inference driver for local combined `inference.pdmodel` / 
 - Developer-reported local validation passed: 34/34 focused tests, targeted Ruff, compileall and `git diff --check`.
 - This is source-level validation only. Live PyPI review/acquisition, managed installation, Runtime activation/readiness and model-backed inference remain unverified.
 - Evidence: `docs/history/VALIDATION_LOG.md`; source HEAD: `00cbe96db5f43472b65a40cc89e0b1a563e13935`.
+
+
+## 2026-11-28 — MLX-LM managed provisioning source validation
+
+Added a source-specific MLX-LM PyPI dependency resolver, wheelhouse contract and acquisition flow for Apple Silicon Metal, CPython 3.14; bound the exact wheelhouse to a Direct Upstream candidate and the existing consent workflow; and extended the existing managed Runtime installer to install exact wheels offline and publish an inactive `mlx-lm` inventory record. Desktop presents the review/install operation within the MLX-LM engine card. No parallel installer, synthetic signed Manifest identity, publisher-trust claim, Runtime activation or inference path was introduced.
+
+Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0`: 116 focused Backend tests passed; targeted Ruff, compileall and root `git diff --check` passed. Earlier focused Desktop tests passed 134 cases; analyzer reported 86 info-only diagnostics. The first failing digest-mismatch test was traced to a buffered mock response and corrected to use an async byte stream; the final full Backend rerun passed. Live acquisition/installation, activation/readiness and model-backed inference remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
