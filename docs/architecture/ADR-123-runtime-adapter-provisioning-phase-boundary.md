@@ -223,4 +223,11 @@ A dedicated acquisition-only slice allows actual wheel bytes to be checked again
 
 **Status**
 
-Source implementation and focused acquisition/API regression tests are committed. Developer-local unittest, Ruff, compileall and diff validation are pending; no Validation Log PASS is claimed. Batch 4B1 is implementation-complete but not validation-accepted. Batch 4B remains OPEN and production installability remains BLOCKED.
+Source implementation and focused acquisition/API regression tests are committed. Developer-reported local validation passed: 46 focused unittest cases, targeted Ruff, compileall and Git whitespace/commit checks. Batch 4B1 is CLOSED — focused source validation PASS. Batch 4B remains OPEN and production installability remains BLOCKED.
+
+
+## Batch 4B1 validation closure — 2026-11-27
+
+Developer-reported local macOS validation passed on `main` at `7fa52b61c9827a337c6d4a9608f0784d6b8ad4f9`: 46/46 focused unittest cases across wheelhouse acquisition, acquisition API, recursive PyPI resolver, wheelhouse contract and Runtime Discovery API; targeted Ruff; targeted compileall; root `git diff --check`; and `git show --check`. Initial Mock streaming and positional-argument assertion failures were corrected before this successful run. The developer supplied the output; the assistant did not execute these commands.
+
+**Batch 4B1 status: CLOSED — focused local source validation PASS.** The broader Batch 4B remains OPEN. This validation does not establish publisher identity or MYAGENT signature trust. The wheelhouse remains `pypi_release_metadata_only`, `publisher_identity_verified=false`, `signed_candidate_bound=false`, `installable=false` and `installation_status=not_installed`. No venv creation, pip installation, Registry publication, activation or inference is claimed. Further installation work remains blocked until genuine release-owned signed candidate data and configured trust/replay inputs exist.
