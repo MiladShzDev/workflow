@@ -7,6 +7,7 @@ import os
 import platform
 import secrets
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -484,7 +485,8 @@ class RuntimeManifestV2Installer:
             with managed_runtime_file_lock(self.app_state_root):
                 registry.register_many((record,))
                 self._remove_publication_marker(final_dir)
-            emit("complete", 1, 1)
+            with suppress(Exception):
+                emit("complete", 1, 1)
             return (record,)
         except RuntimeV2InstallError:
             if committed and final_dir is not None:
@@ -541,20 +543,29 @@ class RuntimeManifestV2Installer:
                 try:
                     should_cancel = cancelled() is True
                 except Exception as exc:
-                    process.kill()
-                    process.wait()
+                    RuntimeManifestV2Installer._kill_openvino_process(process)
                     raise RuntimeV2InstallError("runtime_cancellation_check_failed") from exc
                 if should_cancel:
-                    process.kill()
-                    process.wait()
+                    RuntimeManifestV2Installer._kill_openvino_process(process)
                     raise RuntimeV2InstallError("runtime_install_cancelled")
             if time.monotonic() >= deadline:
-                process.kill()
-                process.wait()
+                RuntimeManifestV2Installer._kill_openvino_process(process)
                 raise RuntimeV2InstallError("openvino_install_command_timeout")
             time.sleep(0.1)
         if process.returncode != 0:
             raise RuntimeV2InstallError("openvino_install_command_failed")
+
+    @staticmethod
+    def _kill_openvino_process(process: subprocess.Popen) -> None:
+        """Terminate the owned command process group, including local child processes."""
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        except OSError:
+            with suppress(ProcessLookupError):
+                process.kill()
+        process.wait()
 
     def _install_locked(
         self,
