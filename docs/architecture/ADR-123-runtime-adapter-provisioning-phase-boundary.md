@@ -1,3 +1,11 @@
+## 2026-11-28 — MLX-LM PyPI release-key parsing hardening
+
+The recursive dependency resolver treats the PyPI `releases` mapping as untrusted metadata. It now parses the dependency's PEP 440 specifiers in a separate validation step, then skips individual release keys that cannot be parsed as PEP 440 versions. A malformed release key is not itself evidence that the dependency constraint is invalid. Invalid constraints continue to fail closed. Stable/prerelease filtering, highest-compatible ordering, the bounded candidate/request limits, wheel tag selection, wheelhouse validation and the Direct Upstream consent/install boundaries are unchanged.
+
+A regression fixture includes an invalid legacy release key alongside a valid compatible release. Source and test changes are committed on `main`; focused local validation is pending. No live acquisition or installation acceptance is claimed by this correction.
+
+---
+
 ## 2026-11-28 — ADR-123 Phase II Batch 4: MLX-LM managed wheelhouse strategy (FOCUSED LOCAL VALIDATION PASS; OPERATIONAL SMOKE PENDING)
 
 The MLX-LM source-specific provisioning strategy extends the existing `RuntimeManifestV2Installer`; it does not create a parallel installer. Its exact target is `darwin/arm64/metal`, with CPython 3.14 included in the supported resolver/installer target set. The PyPI resolver computes the active dependency closure, the wheelhouse contract enforces the pinned `mlx-lm==0.32.2` root and compatible binary wheel tags, and acquisition streams exact wheel bytes into private staging before publishing a complete wheelhouse. Downloaded bytes are checked against the per-file SHA-256 values supplied by the freshly resolved PyPI release metadata.
