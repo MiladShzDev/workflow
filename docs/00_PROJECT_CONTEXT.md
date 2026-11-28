@@ -10,27 +10,6 @@ Batch 4B5 focused source validation is closed. Batch 4B remains open for real pa
 
 ---
 
-## 2026-11-28 — ADR-123 Phase II Batch 4B5: OpenVINO Direct Upstream installer integration (FOCUSED LOCAL VALIDATION PASS; BATCH 4B REMAINS OPEN)
-
-The existing `RuntimeManifestV2Installer` now contains a source-specific OpenVINO wheelhouse strategy; no parallel installer or synthetic signed-manifest identity was added. After a fresh PyPI resolution and exact approval revalidation, the installer revalidates the wheelhouse fingerprint and every wheel's size/SHA-256, creates a managed CPython virtual environment in private staging, installs only the explicit wheel paths offline (`--no-index --no-deps --only-binary=:all:`), runs `pip check` and a package import/version probe, then atomically publishes one inactive OpenVINO Runtime Record through the existing Registry transaction/recovery path.
-
-The record carries all three root/transitive distribution versions and Direct Upstream provenance (`source_kind=direct_upstream_pypi`, `upstream_source=https://pypi.org`, wheelhouse fingerprint and Python version). Manifest sequence/digest and package archive digest remain absent; publisher identity and signed-candidate binding remain false. The existing durable install operation owns progress and cancellation. The installer does not activate the Runtime, run the Adapter health/readiness probe, or execute model inference. The import/version probe is installation verification, not Runtime readiness.
-
-Developer-reported local validation on synchronized `main` at source HEAD `4ae295713ed7db2616f207d05777fa68a8cf7ece`:
-- Backend focused suite: **153 tests passed, 0 failures, 0 errors**.
-- Focused Ruff over the 9 changed Python files: **All checks passed**.
-- `python -m compileall -q agent api tests`: completed without diagnostics.
-- Root `git diff --check` and `git show --check --oneline HEAD`: completed without diagnostics.
-- Desktop `flutter test test/native_inference_service_test.dart`: **121 tests passed**.
-- Targeted `flutter analyze` for the Native Inference service, screen and test: **86 info-level diagnostics; no warning/error diagnostics**. Dart formatting was explicitly waived.
-- Test-generated files under `backend/data` were restored/removed; developer then confirmed `git status --short` was empty.
-
-This closes focused source-level validation for Batch 4B5. It does **not** claim a real PyPI-to-managed-venv installation smoke, Adapter health/readiness, activation, or model inference. The broader Batch 4B remains open. See `docs/history/VALIDATION_LOG.md`.
-
-Relevant source HEAD: `4ae295713ed7db2616f207d05777fa68a8cf7ece`.
-
----
-
 ## 2026-11-28 — ADR-123 Phase II Batch 4B4 CLOSED (focused source validation PASS; Batch 4B remains OPEN)
 
 Direct Upstream PyPI consent identity and review are integrated through the existing consent workflow. The identity binds source kind, upstream source, Python version and wheelhouse fingerprint without fabricating a signed-manifest sequence/digest. The provider re-resolves current PyPI metadata and revalidates the wheelhouse before review; API review exposes exact per-wheel metadata. Desktop parses the multi-wheel review response.
