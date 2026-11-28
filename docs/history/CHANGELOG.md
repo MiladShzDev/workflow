@@ -1,10 +1,11 @@
-## 2026-11-27 — OpenVINO PyPI update check (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-27 — OpenVINO PyPI update check (FOCUSED LOCAL VALIDATION PASS; BATCH 4B2 CLOSED)
 
-- Added authenticated read-only `GET /api/v1/native-inference/runtime-discovery/openvino/pypi/updates` for macOS arm64.
-- Queries the official PyPI JSON API for the latest stable versions and release dates of `openvino`, `openvino-genai` and `openvino-tokenizers`.
-- Compares installed versions sourced from the managed Runtime Registry with PEP 440 ordering; missing or ambiguous installed records remain unknown.
-- Release dates are informational. No package download, installation, activation, Runtime mutation, signing or replay mechanism is added.
-- Focused Backend tests, Ruff, compileall and root diff-check are pending developer execution on branch `batch-4b2-openvino-update-check`.
+- Added authenticated read-only `GET /api/v1/native-inference/runtime-discovery/openvino/pypi/updates` for macOS arm64 CPU.
+- Checks stable PyPI versions and release upload dates for `openvino`, `openvino-genai` and `openvino-tokenizers`; installed versions come only from managed Runtime Registry records.
+- Uses PEP 440 ordering; release dates are informational; absent/ambiguous installed records remain unknown.
+- No download, installation, activation, Runtime mutation, signing, manifest or replay mechanism is added.
+- Developer-reported local validation on `main` at `bac33b13676172af68aaea579adefa2e1b821f46`: 42/42 focused tests, targeted Ruff, compileall, root `git diff --check` and `git show --check` passed.
+- Batch 4B2 focused source validation is closed. Batch 4B overall remains open; signed-candidate/trust binding and managed installation are not implemented.
 
 ---
 ## 2026-11-27 — ADR-123 Phase II Batch 4B1 OpenVINO wheelhouse acquisition validation complete
