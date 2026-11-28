@@ -196,3 +196,31 @@ Approve continues through the existing fresh trust/replay/candidate revalidation
 The fixed 30-entry source catalog remains discovery-only (`install_supported=false`). Missing model context, missing compatible signed candidate, incomplete signed installability/probe policy, missing adapter, or missing release trust/replay inputs leaves Install disabled or review unavailable. The checked-in acquisition config remains empty; no production Runtime is made installable by this integration. Installation does not imply activation, health or model readiness.
 
 **Validation status:** focused developer-local source validation is PASS. On macOS, the two targeted Flutter test files passed (126 tests) and targeted Flutter analyze reported no issues. The focused Backend consent API and install operation suites previously passed 33 tests. The initial obsolete test lacking `reviewFingerprint` was removed, and the redundant non-null assertion was corrected before the successful Flutter rerun. This closes the focused source-validation gate only; it does not close production release or operational acceptance.
+
+
+## Phase II — Batch 4B1: OpenVINO wheel byte acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Decision**
+
+Add a narrow acquisition-only path for the existing recursive OpenVINO PyPI wheelhouse. Download only the exact wheel set freshly re-resolved from the measured host and reviewed through the existing read-only metadata endpoint. Require explicit user consent and compare the submitted wheelhouse fingerprint with the freshly resolved fingerprint before opening any artifact URL.
+
+**Context**
+
+Batch 4A established the bounded dependency closure and immutable metadata fingerprint, but did not fetch wheel bytes. The existing generic Runtime Manifest v2 installer accepts ZIP/TAR.GZ and does not define Python wheel/virtual-environment semantics. Production release-owned trust configuration and replay checkpoint are not provisioned, and PyPI JSON metadata is not a publisher signature or MYAGENT trust statement.
+
+**Rationale**
+
+A dedicated acquisition-only slice allows actual wheel bytes to be checked against their declared PyPI SHA-256 values without bypassing the signed-candidate authorization boundary or extending the generic archive installer to an incompatible distribution type. Private staging and all-or-nothing publication prevent a partial dependency set from being mistaken for a complete wheelhouse.
+
+**Consequences**
+
+- Only HTTPS `files.pythonhosted.org` artifact URLs are accepted; redirects, proxies, URL userinfo, query/fragment, unexpected path identity and non-identity content encoding are rejected.
+- The Backend freshly resolves the current wheelhouse and compares the submitted fingerprint before download. Client-provided package URLs, sizes, digests, target or Python version are not accepted.
+- Actual response bytes are streamed and hashed. Exact byte counts and SHA-256 equality are required per wheel. Bounds are 256 MiB per wheel, 1 GiB aggregate and 120 seconds total.
+- Wheelhouse staging is private and is atomically published only after all wheels and a verification record are written. Partial staging is removed on failure.
+- The verification record explicitly retains `pypi_release_metadata_only` trust, `publisher_identity_verified=false`, `signed_candidate_bound=false` and `installable=false`. No venv creation, pip invocation, wheel import, Runtime Registry publication, activation or inference is performed.
+- The next 4B steps require genuine release-owned signed candidate data plus configured trust/replay inputs. Do not create or invent signing keys, signatures, manifests or trust anchors. After authorization exists, managed environment creation and offline-only installation must be integrated behind the existing consent and operation lifecycle—not a parallel installer.
+
+**Status**
+
+Source implementation and focused acquisition/API regression tests are committed. Developer-local unittest, Ruff, compileall and diff validation are pending; no Validation Log PASS is claimed. Batch 4B1 is implementation-complete but not validation-accepted. Batch 4B remains OPEN and production installability remains BLOCKED.
