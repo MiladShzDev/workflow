@@ -174,7 +174,7 @@ class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
             data = contents[selected]
             return httpx.Response(
                 200,
-                content=data,
+                stream=_AsyncBytesStream(data),
                 headers={
                     "Content-Length": str(len(data)),
                     "Content-Encoding": "identity",
