@@ -331,9 +331,10 @@ async def review_openvino_pypi_release_set():
             "openvino_pypi_python_version_unsupported",
             "openvino_pypi_python_implementation_unsupported",
         } else 502
-        raise HTTPException(
-            status_code=status, detail={"code": code.upper()}
-        ) from exc
+        detail: dict[str, object] = {"code": code.upper()}
+        if exc.diagnostics is not None:
+            detail["diagnostics"] = exc.diagnostics
+        raise HTTPException(status_code=status, detail=detail) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
