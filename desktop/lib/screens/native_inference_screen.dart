@@ -3645,7 +3645,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
       const SizedBox(height: 14),
       const Divider(height: 28),
-             if (_runtimeActivationStatus != null) ...[
+      if (_runtimeActivationStatus != null) ...[
         const SizedBox(height: 14),
         Card(
           key: const ValueKey('runtime-activation-panel'),
@@ -3721,7 +3721,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           ),
         ),
       ],
-            BundledInferenceEnginesSection(
+      BundledInferenceEnginesSection(
         installedRuntimes: List<Map<String, dynamic>>.unmodifiable(
           _installedRuntimeCandidates,
         ),
