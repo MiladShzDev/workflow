@@ -310,33 +310,15 @@ class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
         self.assertEqual(document["wheelhouse_fingerprint"], "d" * 64)
         self.assertEqual(document["upstream_source"], "https://pypi.org")
 
-    def test_direct_upstream_decision_round_trips_and_is_single_use(self):
-        identity_value = RuntimeConsentIdentity.from_openvino_direct_candidate(
-            self.candidate()
-        )
-        reviewed = RuntimeConsentReview(
-            identity=identity_value,
-            package_size_bytes=600,
-            package_sha256="f" * 64,
-            artifact_url="https://files.pythonhosted.org/",
-            license_id="",
-            source_url="https://pypi.org",
-            source_revision="2026.4.1",
-            provenance_url="https://pypi.org/project/openvino/",
-            dependency_ids=(
-                "openvino-genai@2026.4.1.0",
-                "openvino-tokenizers@2026.4.1.0",
-            ),
-            review_metadata_complete=True,
-            is_update=False,
-            installed_version=None,
-        )
+    def test_direct_upstream_decline_round_trips_and_cannot_be_consumed_as_approval(self):
+        reviewed = direct_upstream_review()
+        identity_value = reviewed.identity
         store = RuntimeConsentDecisionStore(self.root)
         decision = store.decide(
             reviewed=reviewed,
             current=reviewed,
             submitted_identity=identity_value,
-            action="approve",
+            action="decline",
             now=self.now,
         )
         reopened = RuntimeConsentDecisionStore(self.root)
@@ -344,17 +326,11 @@ class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
             decision.decision_id, now=self.now + timedelta(seconds=1)
         )
         self.assertEqual(restored.identity, identity_value)
-        consumed = reopened.consume_approval(
-            decision.decision_id,
-            identity=identity_value,
-            now=self.now + timedelta(seconds=2),
-        )
-        self.assertIsNotNone(consumed)
-        self.assertTrue(consumed.consumed)
+        self.assertEqual(restored.action, "decline")
         self.assertIsNone(reopened.consume_approval(
             decision.decision_id,
             identity=identity_value,
-            now=self.now + timedelta(seconds=3),
+            now=self.now + timedelta(seconds=2),
         ))
 
     def test_direct_upstream_identity_rejects_incomplete_package_closure(self):
