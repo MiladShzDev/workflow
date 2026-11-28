@@ -323,69 +323,6 @@ class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
                 caught.exception.diagnostics["current_received_bytes"], 0
             )
             self.assertEqual(list(destination_root.iterdir()), [])
-    def test_timeout_reports_bounded_progress_and_cleans_staging(self):
-        contents = {
-            "mlx_lm-0.32.2-py3-none-any.whl": b"root",
-            "mlx-0.32.5-cp311-cp311-macosx_14_0_arm64.whl": b"native",
-        }
-        release_set = self._release_set(contents)
-
-        class _SlowStream(httpx.AsyncByteStream):
-            async def __aiter__(self):
-                yield b"r"
-                await asyncio.sleep(0.05)
-
-            async def aclose(self):
-                return None
-
-        def handler(request):
-            filename = request.url.path.rsplit("/", 1)[-1]
-            return httpx.Response(
-                200,
-                stream=_SlowStream(),
-                headers={
-                    "Content-Length": str(len(contents[filename])),
-                    "Content-Encoding": "identity",
-                },
-                request=request,
-            )
-
-        async def acquire(root):
-            async with httpx.AsyncClient(
-                transport=httpx.MockTransport(handler),
-                follow_redirects=False,
-                trust_env=False,
-            ) as client:
-                return await MlxLmWheelhouseAcquirer(client=client).acquire(
-                    release_set,
-                    destination_root=root,
-                    consent=True,
-                )
-
-        with tempfile.TemporaryDirectory() as temporary:
-            destination_root = Path(temporary) / "wheelhouses"
-            with (
-                patch(
-                    "agent.inference.mlx_lm_wheelhouse_acquisition._MAX_ACQUISITION_SECONDS",
-                    0.01,
-                ),
-                self.assertRaises(MlxLmWheelhouseAcquisitionError) as caught,
-            ):
-                asyncio.run(acquire(destination_root))
-
-            self.assertEqual(
-                str(caught.exception),
-                "mlx_lm_wheelhouse_acquisition_timeout",
-            )
-            self.assertEqual(caught.exception.diagnostics["package_count"], 2)
-            self.assertEqual(caught.exception.diagnostics["completed_packages"], 0)
-            self.assertEqual(
-                caught.exception.diagnostics["current_project"], "mlx-lm"
-            )
-            self.assertGreaterEqual(
-                caught.exception.diagnostics["current_received_bytes"], 0
-            )
-            self.assertEqual(list(destination_root.iterdir()), [])
 
 
 if __name__ == "__main__":
