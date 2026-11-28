@@ -240,6 +240,69 @@ class RuntimeConsentReview:
     installed_version: str | None
     package_artifacts: tuple[RuntimeConsentPackageArtifact, ...] = ()
 
+    @property
+    def approval_ready(self) -> bool:
+        """Whether the current source-specific review has all installer inputs."""
+        if self.identity.source_kind == "signed_manifest_v2":
+            return self.review_metadata_complete
+        if (
+            self.identity.source_kind != "direct_upstream_pypi"
+            or self.review_metadata_complete
+            or self.package_sha256 is not None
+            or self.artifact_url is not None
+            or self.source_url != "https://pypi.org"
+            or not self.package_artifacts
+            or len(self.package_artifacts) > 128
+            or self.identity.python_version not in {"3.11", "3.12", "3.13", "3.14"}
+        ):
+            return False
+        from urllib.parse import urlsplit
+
+        from agent.inference.openvino_wheelhouse_contract import OPENVINO_WHEELHOUSE_ROOTS
+
+        projects: dict[str, str] = {}
+        total_size = 0
+        for item in self.package_artifacts:
+            if (
+                not isinstance(item.project, str)
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", item.project)
+                or item.project in projects
+                or not isinstance(item.version, str)
+                or not item.version
+                or not isinstance(item.filename, str)
+                or not item.filename.endswith(".whl")
+                or isinstance(item.size_bytes, bool)
+                or not isinstance(item.size_bytes, int)
+                or item.size_bytes < 1
+                or not isinstance(item.sha256, str)
+                or not _DIGEST.fullmatch(item.sha256)
+                or item.digest_source != "pypi_release_metadata_unverified"
+            ):
+                return False
+            try:
+                parsed = urlsplit(item.artifact_url)
+                port = parsed.port
+            except ValueError:
+                return False
+            if (
+                parsed.scheme != "https"
+                or parsed.hostname != "files.pythonhosted.org"
+                or parsed.username is not None
+                or parsed.password is not None
+                or port not in (None, 443)
+                or parsed.query
+                or parsed.fragment
+                or parsed.path.rsplit("/", 1)[-1] != item.filename
+            ):
+                return False
+            projects[item.project] = item.version
+            total_size += item.size_bytes
+        return (
+            all(projects.get(name) == version for name, version in OPENVINO_WHEELHOUSE_ROOTS.items())
+            and total_size == self.package_size_bytes
+            and 1 <= total_size <= 1024 * 1024 * 1024
+        )
+
     @classmethod
     def from_openvino_direct_candidate(
         cls,
@@ -430,10 +493,7 @@ class RuntimeConsentDecisionStore:
                 explicit_update_approval=False,
                 installed_version=reviewed.installed_version,
             )
-        if action == "approve" and (
-            reviewed.identity.source_kind != "signed_manifest_v2"
-            or not reviewed.review_metadata_complete
-        ):
+        if action == "approve" and not reviewed.approval_ready:
             raise RuntimeConsentWorkflowError("runtime_candidate_review_metadata_incomplete")
         if action != "approve" and explicit_update_approval is not False:
             raise RuntimeConsentWorkflowError("unexpected_update_approval_flag")
