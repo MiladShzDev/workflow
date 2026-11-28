@@ -98,5 +98,120 @@ class OpenVinoPyPiUpdateApiTests(unittest.TestCase):
         )
 
 
+    def test_reads_all_installed_versions_from_one_openvino_runtime_record(self):
+        storage = SimpleNamespace(app_state_root=self.state_root)
+        target = SimpleNamespace(
+            os_name="darwin", architecture="arm64", backend="cpu"
+        )
+        packages = (
+            ("openvino", "2026.4.1"),
+            ("openvino-genai", "2026.4.1.0"),
+            ("openvino-tokenizers", "2026.4.1.0"),
+        )
+        record = SimpleNamespace(
+            runtime_id="openvino",
+            target=target,
+            active=True,
+            installed_packages=packages,
+        )
+        result = {
+            "schema": "myagent.openvino-pypi-update-check.v1",
+            "update_available": False,
+            "packages": [],
+        }
+        with (
+            patch(
+                "api.runtime_discovery.ManagedInferenceStorage.from_environment",
+                return_value=storage,
+            ),
+            patch(
+                "api.runtime_discovery.SystemProfiler.profile_system",
+                return_value=SimpleNamespace(os_name="macos", architecture="arm64"),
+            ),
+            patch(
+                "api.runtime_discovery.PlatformCapabilityDetector.detect",
+                return_value=target,
+            ),
+            patch(
+                "api.runtime_discovery.ManagedRuntimeRegistry.list",
+                return_value=[record],
+            ),
+            patch(
+                "api.runtime_discovery.OpenVinoPyPiUpdateChecker.check",
+                new=AsyncMock(return_value=result),
+            ) as check,
+        ):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/openvino/pypi/updates"
+            )
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(
+            body["installed_version_resolution"],
+            {project: "active_runtime_record" for project, _version in packages},
+        )
+        check.assert_awaited_once_with(installed_versions=dict(packages))
+
+    def test_multiple_openvino_runtime_records_remain_ambiguous(self):
+        storage = SimpleNamespace(app_state_root=self.state_root)
+        target = SimpleNamespace(
+            os_name="darwin", architecture="arm64", backend="cpu"
+        )
+        record = SimpleNamespace(
+            runtime_id="openvino",
+            target=target,
+            active=False,
+            installed_packages=(
+                ("openvino", "2026.4.1"),
+                ("openvino-genai", "2026.4.1.0"),
+                ("openvino-tokenizers", "2026.4.1.0"),
+            ),
+        )
+        result = {
+            "schema": "myagent.openvino-pypi-update-check.v1",
+            "update_available": None,
+            "packages": [],
+        }
+        with (
+            patch(
+                "api.runtime_discovery.ManagedInferenceStorage.from_environment",
+                return_value=storage,
+            ),
+            patch(
+                "api.runtime_discovery.SystemProfiler.profile_system",
+                return_value=SimpleNamespace(os_name="macos", architecture="arm64"),
+            ),
+            patch(
+                "api.runtime_discovery.PlatformCapabilityDetector.detect",
+                return_value=target,
+            ),
+            patch(
+                "api.runtime_discovery.ManagedRuntimeRegistry.list",
+                return_value=[record, record],
+            ),
+            patch(
+                "api.runtime_discovery.OpenVinoPyPiUpdateChecker.check",
+                new=AsyncMock(return_value=result),
+            ) as check,
+        ):
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/openvino/pypi/updates"
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()["installed_version_resolution"],
+            {project: "ambiguous_runtime_records" for project in (
+                "openvino", "openvino-genai", "openvino-tokenizers"
+            )},
+        )
+        check.assert_awaited_once_with(installed_versions={
+            "openvino": None,
+            "openvino-genai": None,
+            "openvino-tokenizers": None,
+        })
+
+
 if __name__ == "__main__":
     unittest.main()
