@@ -1,3 +1,9 @@
+## 2026-11-28 — MLX-LM wheelhouse acquisition timeout diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The MLX-LM wheelhouse acquisition timeout now carries safe progress diagnostics through the authenticated Runtime Discovery API: current package, completed/total package counts, current and aggregate byte progress, elapsed time and the fixed 300-second deadline. The implementation retains sequential downloads, existing per-request timeout, resource limits, digest verification and atomic cleanup/publication semantics. No deadline increase or live PyPI success is claimed. A regression test covers timeout diagnostics and staging cleanup. Developer-local unittest, Ruff, compileall and root diff-check are pending.
+
+---
+
 ## 2026-11-28 — MLX-LM PEP 691 Simple Index response bound correction (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
 
 - Added a dedicated 16 MiB response ceiling for dependency PEP 691 Simple Index metadata after the reported `pydantic-core` response measured 8,447,184 bytes and exceeded the former shared 8 MiB ceiling by 58,576 bytes.
