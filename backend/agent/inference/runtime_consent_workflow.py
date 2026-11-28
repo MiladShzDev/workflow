@@ -199,13 +199,37 @@ class RuntimeConsentIdentity:
 
 
 @dataclass(frozen=True, slots=True)
+class RuntimeConsentPackageArtifact:
+    """One package in a multi-artifact Runtime review; digests retain source semantics."""
+
+    project: str
+    version: str
+    filename: str
+    artifact_url: str
+    size_bytes: int
+    sha256: str
+    digest_source: str
+
+    def to_document(self) -> dict[str, object]:
+        return {
+            "project": self.project,
+            "version": self.version,
+            "filename": self.filename,
+            "artifact_url": self.artifact_url,
+            "size_bytes": self.size_bytes,
+            "sha256": self.sha256,
+            "digest_source": self.digest_source,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class RuntimeConsentReview:
-    """Candidate review payload assembled exclusively from a trusted catalog item."""
+    """Candidate review payload assembled exclusively from a current source candidate."""
 
     identity: RuntimeConsentIdentity
     package_size_bytes: int
-    package_sha256: str
-    artifact_url: str
+    package_sha256: str | None
+    artifact_url: str | None
     license_id: str
     source_url: str
     source_revision: str
@@ -214,6 +238,75 @@ class RuntimeConsentReview:
     review_metadata_complete: bool
     is_update: bool
     installed_version: str | None
+    package_artifacts: tuple[RuntimeConsentPackageArtifact, ...] = ()
+
+    @classmethod
+    def from_openvino_direct_candidate(
+        cls,
+        candidate,
+        release_set,
+        *,
+        installed_version: str | None = None,
+    ) -> RuntimeConsentReview:
+        from agent.inference.openvino_pypi_acquisition import OpenVinoPyPiReleaseSet
+        from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
+
+        if (
+            not isinstance(candidate, OpenVinoDirectUpstreamCandidate)
+            or not isinstance(release_set, OpenVinoPyPiReleaseSet)
+            or candidate.python_version != release_set.python_version
+            or candidate.wheelhouse_id != release_set.wheelhouse_fingerprint
+        ):
+            raise RuntimeConsentWorkflowError("openvino_direct_upstream_review_invalid")
+        candidate_packages = {
+            project: (version, size, digest)
+            for project, version, size, digest in candidate.packages
+        }
+        if len(candidate_packages) != len(candidate.packages) or set(candidate_packages) != {
+            wheel.project for wheel in release_set.wheels
+        }:
+            raise RuntimeConsentWorkflowError("openvino_direct_upstream_review_invalid")
+
+        artifacts = []
+        total_size = 0
+        for wheel in sorted(release_set.wheels, key=lambda item: item.project):
+            expected = candidate_packages.get(wheel.project)
+            if expected != (wheel.version, wheel.size_bytes, wheel.sha256):
+                raise RuntimeConsentWorkflowError("openvino_direct_upstream_review_invalid")
+            total_size += wheel.size_bytes
+            artifacts.append(RuntimeConsentPackageArtifact(
+                project=wheel.project,
+                version=wheel.version,
+                filename=wheel.filename,
+                artifact_url=wheel.url,
+                size_bytes=wheel.size_bytes,
+                sha256=wheel.sha256,
+                digest_source="pypi_release_metadata_unverified",
+            ))
+        if installed_version is not None and (
+            not isinstance(installed_version, str) or not installed_version.strip()
+        ):
+            raise RuntimeConsentWorkflowError("invalid_installed_runtime_version")
+        identity = RuntimeConsentIdentity.from_openvino_direct_candidate(candidate)
+        return cls(
+            identity=identity,
+            package_size_bytes=total_size,
+            package_sha256=None,
+            artifact_url=None,
+            license_id="",
+            source_url="https://pypi.org",
+            source_revision="",
+            provenance_url="",
+            dependency_ids=tuple(
+                f"{item.project}@{item.version}"
+                for item in artifacts
+                if item.project not in {"openvino", "openvino-genai", "openvino-tokenizers"}
+            ),
+            review_metadata_complete=False,
+            is_update=installed_version is not None and installed_version != identity.version,
+            installed_version=installed_version,
+            package_artifacts=tuple(artifacts),
+        )
 
     @classmethod
     def from_candidate(
@@ -331,6 +424,11 @@ class RuntimeConsentDecisionStore:
                 explicit_update_approval=False,
                 installed_version=reviewed.installed_version,
             )
+        if action == "approve" and (
+            reviewed.identity.source_kind != "signed_manifest_v2"
+            or not reviewed.review_metadata_complete
+        ):
+            raise RuntimeConsentWorkflowError("runtime_candidate_review_metadata_incomplete")
         if action != "approve" and explicit_update_approval is not False:
             raise RuntimeConsentWorkflowError("unexpected_update_approval_flag")
         if reviewed.is_update:
