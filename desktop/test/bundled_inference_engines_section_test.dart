@@ -174,9 +174,11 @@ void main() {
       )),
     );
     expect(install.onPressed, isNotNull);
-    await tester.tap(find.byKey(const ValueKey(
+    final installFinder = find.byKey(const ValueKey(
       'runtime-engine-install-openvinotoolkit/openvino',
-    )));
+    ));
+    await tester.ensureVisible(installFinder);
+    await tester.tap(installFinder);
     expect(selectedRuntimeId, 'openvino');
   });
 
@@ -239,9 +241,11 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.byKey(const ValueKey(
+    final approveFinder = find.byKey(const ValueKey(
       'runtime-engine-approve-review-openvino-1',
-    )));
+    ));
+    await tester.ensureVisible(approveFinder);
+    await tester.tap(approveFinder);
     expect(decidedCandidate?['runtime_id'], 'openvino');
     expect(decision, 'approve');
   });
