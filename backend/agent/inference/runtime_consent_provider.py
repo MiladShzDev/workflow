@@ -10,6 +10,7 @@ import asyncio
 import json
 import os
 import re
+import sys
 import threading
 from datetime import UTC, datetime
 
@@ -117,17 +118,131 @@ class RuntimeConsentCandidateProvider:
             self._model_format_inspectors = (*self._model_format_inspectors, inspector)
 
     async def list_reviews(self) -> tuple[RuntimeConsentReview, ...]:
-        return await asyncio.to_thread(self._resolve_reviews)
+        signed_error = None
+        try:
+            signed_reviews = await asyncio.to_thread(self._resolve_reviews)
+        except RuntimeConsentCandidateProviderError as exc:
+            signed_reviews = ()
+            signed_error = exc
+
+        try:
+            direct_review = await self._resolve_openvino_direct_review()
+        except RuntimeConsentCandidateProviderError:
+            if not signed_reviews:
+                raise
+            direct_review = None
+
+        if not signed_reviews and direct_review is None and signed_error is not None:
+            raise signed_error
+        return signed_reviews + ((direct_review,) if direct_review is not None else ())
 
     async def resolve_current(
         self, identity: RuntimeConsentIdentity
     ) -> RuntimeConsentReview | None:
         if not isinstance(identity, RuntimeConsentIdentity):
             raise RuntimeConsentCandidateProviderError("runtime_consent_identity_required")
-        reviews = await asyncio.to_thread(self._resolve_reviews)
-        return next((item for item in reviews if item.identity.runtime_id == identity.runtime_id
-                     and item.identity.version == identity.version
-                     and item.identity.target == identity.target), None)
+        reviews = await self.list_reviews()
+        return next((item for item in reviews if item.identity == identity), None)
+
+    async def _resolve_openvino_direct_review(self) -> RuntimeConsentReview | None:
+        """Re-resolve PyPI metadata and bind an existing verified wheelhouse to consent."""
+        from agent.inference.openvino_pypi_acquisition import (
+            OpenVinoPyPiReleaseResolver,
+            OpenVinoPyPiResolutionError,
+        )
+        from agent.inference.openvino_runtime_candidate import (
+            OpenVinoDirectUpstreamCandidate,
+            OpenVinoRuntimeCandidateError,
+        )
+
+        try:
+            storage = ManagedInferenceStorage.from_environment()
+        except (ManagedInferenceStorageError, OSError, ValueError):
+            return None
+
+        wheelhouse_root = storage.app_state_root / "openvino-wheelhouses"
+        if wheelhouse_root.is_symlink() or not wheelhouse_root.is_dir():
+            return None
+        if os.name != "nt" and wheelhouse_root.stat().st_mode & 0o077:
+            raise RuntimeConsentCandidateProviderError(
+                "openvino_direct_upstream_storage_permissions_rejected"
+            )
+
+        with self._lock:
+            try:
+                profile = SystemProfiler().profile_system(
+                    storage_path=storage.app_state_root.parent
+                )
+                target = PlatformCapabilityDetector.detect(
+                    system=profile.os_name,
+                    machine=profile.architecture,
+                )
+                python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+                release_set = await OpenVinoPyPiReleaseResolver().resolve(
+                    os_name=target.os_name,
+                    architecture=target.architecture,
+                    python_version=python_version,
+                    python_implementation=sys.implementation.name,
+                )
+                wheelhouse = wheelhouse_root / release_set.wheelhouse_fingerprint
+                if wheelhouse.is_symlink() or not wheelhouse.is_dir():
+                    return None
+                acquisition_result = {
+                    "wheelhouse_id": release_set.wheelhouse_fingerprint,
+                    "byte_verification_status": "verified_against_pypi_release_metadata",
+                    "trust_status": "pypi_release_metadata_only",
+                    "publisher_identity_verified": False,
+                    "signed_candidate_bound": False,
+                    "installable": False,
+                    "installation_status": "not_installed",
+                }
+                candidate = await asyncio.to_thread(
+                    OpenVinoDirectUpstreamCandidate.from_acquired_wheelhouse,
+                    release_set,
+                    wheelhouse_root=wheelhouse_root,
+                    acquisition_result=acquisition_result,
+                )
+                runtime_target = PlatformTarget(
+                    "darwin", "arm64", "cpu", "macos-arm64"
+                )
+                installed = [
+                    item for item in ManagedRuntimeRegistry(storage.app_state_root).list()
+                    if item.runtime_id == "openvino" and item.target == runtime_target
+                ]
+                active = [item for item in installed if item.active]
+                selected = active[0] if len(active) == 1 else (
+                    installed[0] if len(installed) == 1 else None
+                )
+                if installed and selected is None:
+                    raise RuntimeConsentCandidateProviderError(
+                        "openvino_direct_upstream_installed_baseline_ambiguous"
+                    )
+                installed_version = None
+                if selected is not None:
+                    package_versions = dict(getattr(selected, "installed_packages", ()))
+                    installed_version = package_versions.get("openvino")
+                    if not isinstance(installed_version, str) or not installed_version.strip():
+                        raise RuntimeConsentCandidateProviderError(
+                            "openvino_direct_upstream_installed_baseline_unknown"
+                        )
+                return RuntimeConsentReview.from_openvino_direct_candidate(
+                    candidate,
+                    release_set,
+                    installed_version=installed_version,
+                )
+            except RuntimeConsentCandidateProviderError:
+                raise
+            except (
+                OpenVinoPyPiResolutionError,
+                OpenVinoRuntimeCandidateError,
+                ManagedInferenceStorageError,
+                OSError,
+                ValueError,
+                RuntimeError,
+            ) as exc:
+                raise RuntimeConsentCandidateProviderError(
+                    "openvino_direct_upstream_review_unavailable"
+                ) from exc
 
     def resolve_trusted_candidate(self, runtime_id: str, version: str):
         """Return one exact candidate from a freshly verified release manifest.
