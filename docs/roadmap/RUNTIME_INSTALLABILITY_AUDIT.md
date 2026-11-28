@@ -1,3 +1,7 @@
+## به‌روزرسانی 2026-11-28 — OpenVINO wheelhouse acquisition deadline
+
+مهلت کلی دریافت Wheelhouse از ۱۲۰ به ۳۰۰ ثانیه افزایش یافت؛ Timeout هر درخواست HTTP با مقدار پیش‌فرض ۳۰ ثانیه بدون تغییر باقی مانده است. تست متمرکز محلی موفق است (۳۶ تست، Ruff، compileall و diff-check). تلاش واقعی قبلی با مهلت ۱۲۰ ثانیه Timeout شده بود؛ اجرای مجدد Acquisition با مهلت جدید هنوز انجام نشده است. بنابراین این تغییر صرفاً source-validation است و Batch 4B از نظر عملیاتی همچنان OPEN است؛ نصب، readiness، activation و inference تأیید نشده‌اند. شواهد در [VALIDATION_LOG.md](../history/VALIDATION_LOG.md).
+
 ## به‌روزرسانی 2026-11-28 — OpenVINO Batch 4B5
 
 مسیر نصب Direct Upstream برای OpenVINO اکنون درون `RuntimeManifestV2Installer` پیاده‌سازی شده است: بازبینی مجدد PyPI و Wheelhouse، ساخت venv مدیریت‌شده CPython، نصب آفلاین Wheelهای دقیق بدون dependency resolution، بررسی وابستگی/نسخه و ثبت اتمیک یک Runtime Record غیرفعال. validation محلی متمرکز Batch 4B5 موفق است (153 تست Backend، Ruff، compileall و diff/show؛ 121 تست Flutter و analyzer با diagnostics سطح info). این وضعیت source-level است؛ نصب واقعی روی سیستم، health/readiness، activation و inference هنوز smoke نشده‌اند. جزئیات در [VALIDATION_LOG.md](../history/VALIDATION_LOG.md) و [ADR-123](../architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md).
