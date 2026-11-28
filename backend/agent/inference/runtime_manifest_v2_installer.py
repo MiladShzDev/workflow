@@ -705,7 +705,7 @@ class RuntimeManifestV2Installer:
                 "PYTHONPATH": "",
                 "LC_ALL": "C",
             }
-            self._run_mlx-lm_command(
+            self._run_mlx_lm_command(
                 [sys.executable, "-I", "-m", "venv", "--copies", str(venv_root)],
                 env=base_env,
                 timeout_seconds=180,
@@ -716,7 +716,7 @@ class RuntimeManifestV2Installer:
                 raise RuntimeV2InstallError("mlx-lm_managed_python_unavailable")
 
             emit("installing", 0, len(wheel_paths))
-            self._run_mlx-lm_command(
+            self._run_mlx_lm_command(
                 [
                     str(python_path), "-I", "-m", "pip", "install",
                     "--no-index", "--no-deps", "--only-binary=:all:",
@@ -734,7 +734,7 @@ class RuntimeManifestV2Installer:
             expected_versions = {
                 wheel.project: wheel.version for wheel in release_set.wheels
             }
-            self._run_mlx-lm_command(
+            self._run_mlx_lm_command(
                 [str(python_path), "-I", "-m", "pip", "check"],
                 env={
                     **base_env,
@@ -751,7 +751,7 @@ class RuntimeManifestV2Installer:
                 "assert actual == expected, (actual, expected)"
             )
             emit("installing", len(wheel_paths), len(wheel_paths))
-            self._run_mlx-lm_command(
+            self._run_mlx_lm_command(
                 [str(python_path), "-I", "-c", probe],
                 env={
                     **base_env,
@@ -890,6 +890,41 @@ class RuntimeManifestV2Installer:
             time.sleep(0.1)
         if process.returncode != 0:
             raise RuntimeV2InstallError("openvino_install_command_failed")
+
+    @staticmethod
+    def _run_mlx_lm_command(
+        command: list[str],
+        *,
+        env: dict[str, str],
+        timeout_seconds: int,
+        cancelled: Callable[[], bool] | None,
+    ) -> None:
+        """Run one bounded MLX-LM provisioning command using the shared process guard."""
+        try:
+            RuntimeManifestV2Installer._run_openvino_command(
+                command,
+                env=env,
+                timeout_seconds=timeout_seconds,
+                cancelled=cancelled,
+            )
+        except RuntimeV2InstallError as exc:
+            code = str(exc)
+            if code in {
+                "runtime_install_cancelled",
+                "runtime_cancellation_check_failed",
+            }:
+                raise
+            if code == "openvino_install_command_timeout":
+                raise RuntimeV2InstallError(
+                    "mlx_lm_install_command_timeout"
+                ) from exc
+            if code == "openvino_install_command_invalid":
+                raise RuntimeV2InstallError(
+                    "mlx_lm_install_command_invalid"
+                ) from exc
+            raise RuntimeV2InstallError(
+                "mlx_lm_install_command_failed"
+            ) from exc
 
     @staticmethod
     def _kill_openvino_process(process: subprocess.Popen) -> None:
