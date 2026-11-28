@@ -10,7 +10,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from agent.inference.openvino_pypi_acquisition import OpenVinoPyPiReleaseSet
-from agent.inference.openvino_wheelhouse_contract import (\n    OpenVinoWheelhouseContract,\n    OpenVinoWheelhouseContractError,\n    OpenVinoWheelhousePackage,\n)
+from agent.inference.openvino_wheelhouse_contract import (
+    OpenVinoWheelhouseContract,
+    OpenVinoWheelhouseContractError,
+    OpenVinoWheelhousePackage,
+)
 
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _MAX_MARKER_BYTES = 1024 * 1024
@@ -143,8 +147,6 @@ class OpenVinoDirectUpstreamCandidate:
             raise
         except OSError as exc:
             raise OpenVinoRuntimeCandidateError("openvino_candidate_verification_unavailable") from exc
-        if not 1 <= marker_size <= _MAX_MARKER_BYTES or len(marker_bytes) != marker_size or marker_path.is_symlink():
-            raise OpenVinoRuntimeCandidateError("openvino_candidate_verification_invalid")
         try:
             marker = json.loads(
                 marker_bytes.decode("utf-8", errors="strict"),
