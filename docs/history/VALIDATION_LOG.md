@@ -1,21 +1,16 @@
-## 2026-11-28 — MLX-LM wheelhouse acquisition timeout diagnostics (VALIDATION PENDING)
+## 2026-11-28 — MLX-LM wheelhouse timeout diagnostics (LOCAL VALIDATION INCOMPLETE)
 
-Source HEAD after implementation and regression-test commits: `b11b8afb4cb591144f0138aced40ab52b53b59b0`. The batch includes acquisition diagnostics, MLX-LM API propagation, timeout/staging cleanup coverage, and API response coverage.
+Developer-supplied local macOS evidence for the initial rerun:
+- `python -m unittest tests.test_mlx_lm_wheelhouse_acquisition tests.test_mlx_lm_wheelhouse_api -v` — **9 tests passed**. Review of the collected test names showed that the acquisition timeout/staging-cleanup regression was not collected: its function had been placed after the module's `unittest.main()` guard. The test has since been moved inside the test class; its execution is still pending.
+- Targeted `ruff check` — **FAILED**, with three findings: import ordering in both changed test modules and SIM117 in the acquisition timeout test.
+- Targeted `python -m compileall -q ...` — completed without diagnostics for the submitted checkout.
+- Repository-root `git diff --check` — completed without diagnostics.
 
-Validation has **not** been run in the developer's local macOS checkout. No PASS is claimed.
+The import ordering and context-manager lint findings have been corrected on `main`, and the timeout/staging-cleanup test has been moved into the test class so unittest discovers it. These corrections require a fresh developer-local rerun before any focused validation PASS is recorded.
 
-Run from `backend/`:
-
-```bash
-python -m unittest tests.test_mlx_lm_wheelhouse_acquisition tests.test_mlx_lm_wheelhouse_api -v
-ruff check agent/inference/mlx_lm_wheelhouse_acquisition.py api/runtime_discovery.py tests/test_mlx_lm_wheelhouse_acquisition.py tests/test_mlx_lm_wheelhouse_api.py
-python -m compileall -q agent/inference/mlx_lm_wheelhouse_acquisition.py api/runtime_discovery.py tests/test_mlx_lm_wheelhouse_acquisition.py tests/test_mlx_lm_wheelhouse_api.py
-```
-
-Then run `git diff --check` from the repository root. The timeout regression must prove diagnostic progress is bounded and partial staging is removed. Live PyPI acquisition, managed installation, Runtime activation/readiness and inference remain separate unverified gates.
+**Current source/test correction commits:** `f3eb77f297dedd8bb6723ce3c9dce0a8da3d09bd` (timeout regression placement) and `60c9d0228948030f20e16240fe12411a38870e91` (API test import order), with follow-up import/style corrections on `main`. Live PyPI acquisition, managed installation, Runtime activation/readiness and inference remain unverified.
 
 ---
-
 ## 2026-11-28 — MLX-LM Simple Index 16 MiB response bound (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
 
 **Validated source HEAD:** `064bad418` on synchronized `main`. Evidence was supplied by the developer from the local macOS checkout after `git pull --ff-only origin main`; commands were run locally by the developer, not by the assistant.
