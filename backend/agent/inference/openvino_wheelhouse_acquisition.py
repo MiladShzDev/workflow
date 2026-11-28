@@ -49,7 +49,7 @@ class OpenVinoWheelhouseAcquirer:
         if (
             isinstance(timeout_seconds, bool)
             or not isinstance(timeout_seconds, (int, float))
-            or not 0 < timeout_seconds <= 300
+            or not 0 < timeout_seconds <= 120
         ):
             raise ValueError("openvino_wheelhouse_timeout_invalid")
         if (
