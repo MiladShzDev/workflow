@@ -71,6 +71,33 @@ class OpenVinoWheelhouseContractTests(unittest.TestCase):
             ["openvino", "openvino-genai", "openvino-tokenizers"],
         )
 
+    def test_ignores_requirements_guarded_by_inactive_extras(self):
+        roots = list(root_packages())
+        roots[1] = package(
+            "openvino-tokenizers",
+            OPENVINO_WHEELHOUSE_ROOTS["openvino-tokenizers"],
+            "openvino_tokenizers-2026.4.1.0-py3-none-macosx_11_0_arm64.whl",
+            requires_dist=[
+                "openvino~=2026.4.1.dev",
+                "transformers[sentencepiece]>=4.36.0; extra == 'transformers'",
+                "tiktoken>=0.3.0; extra == 'transformers'",
+            ],
+        )
+        roots[2] = package(
+            "openvino-genai",
+            OPENVINO_WHEELHOUSE_ROOTS["openvino-genai"],
+            "openvino_genai-2026.4.1.0-2636-cp314-cp314-macosx_11_0_arm64.whl",
+            requires_dist=[
+                "pytest>=6.0; extra == 'testing'",
+            ],
+        )
+
+        contract = OpenVinoWheelhouseContract.validate(
+            python_version="3.14", packages=tuple(roots)
+        )
+        self.assertTrue(contract.dependency_closure_complete)
+        self.assertEqual(len(contract.packages), 3)
+
     def test_resolves_transitive_graph_and_rejects_unreferenced_packages(self):
         roots = list(root_packages())
         roots[0] = package(
