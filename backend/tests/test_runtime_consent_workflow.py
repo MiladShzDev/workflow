@@ -200,9 +200,6 @@ class RuntimeConsentDecisionStoreTests(unittest.TestCase):
             RuntimeConsentDecisionStore(self.root, ttl=timedelta(days=1))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -305,3 +302,5 @@ class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
                 python_version="3.11",
             )
 
+if __name__ == "__main__":
+    unittest.main()
