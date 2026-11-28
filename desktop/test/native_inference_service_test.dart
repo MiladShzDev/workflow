@@ -189,6 +189,84 @@ void main() {
       expect(result.single['package_artifacts'], hasLength(3));
     });
 
+    test('accepts only MLX-LM Direct Upstream reviews pinned to Metal', () async {
+      await _initializeLocalBackendAuthForTest();
+      final directCandidate = <String, dynamic>{
+        'review_id': 'f' * 32,
+        'source_kind': 'direct_upstream_pypi',
+        'upstream_source': 'https://pypi.org',
+        'wheelhouse_fingerprint': 'd' * 64,
+        'python_version': '3.14',
+        'manifest_sequence': null,
+        'manifest_sha256': null,
+        'candidate_fingerprint': 'e' * 64,
+        'runtime_id': 'mlx-lm',
+        'version': '0.32.2',
+        'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+        'package_size_bytes': 100,
+        'package_sha256': null,
+        'artifact_url': null,
+        'package_artifacts': [
+          {
+            'project': 'mlx-lm',
+            'version': '0.32.2',
+            'filename': 'mlx_lm-0.32.2-py3-none-any.whl',
+            'artifact_url':
+                'https://files.pythonhosted.org/packages/test/mlx_lm-0.32.2-py3-none-any.whl',
+            'size_bytes': 100,
+            'sha256': 'a' * 64,
+            'digest_source': 'pypi_release_metadata_unverified',
+          },
+        ],
+        'license_id': 'MIT',
+        'source_url': 'https://pypi.org',
+        'source_revision': '',
+        'provenance_url': '',
+        'dependency_ids': <String>[],
+        'is_update': false,
+        'expires_at': '2026-11-21T12:15:00+00:00',
+        'review_metadata_complete': false,
+        'installable': true,
+        'trust_status': 'pypi_release_metadata_only',
+        'publisher_identity_verified': false,
+        'signed_candidate_bound': false,
+        'installation_status': 'not_installed',
+        'download_started': false,
+        'activation_started': false,
+      };
+
+      Future<http.Response> responseFor(Map<String, dynamic> candidate) async {
+        final client = MockClient((request) async {
+          expect(request.url.queryParameters, {'runtime_id': 'mlx-lm'});
+          return http.Response(jsonEncode({
+            'consent_required': true,
+            'download_started': false,
+            'install_started': false,
+            'candidates': [candidate],
+          }), 200);
+        });
+        try {
+          final result = await NativeInferenceService.reviewRuntimeCandidates(
+            runtimeId: 'mlx-lm',
+            client: client,
+          );
+          return http.Response(jsonEncode(result), 200);
+        } finally {
+          client.close();
+        }
+      }
+
+      final accepted = await responseFor(directCandidate);
+      expect((jsonDecode(accepted.body) as List), hasLength(1));
+
+      final invalidTarget = Map<String, dynamic>.from(directCandidate)
+        ..['target'] = ['darwin', 'arm64', 'cpu', 'macos-arm64'];
+      await expectLater(
+        responseFor(invalidTarget),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
     test('prepares the exact MLX-LM Metal wheelhouse before consent review', () async {
       await _initializeLocalBackendAuthForTest();
       final fingerprint = 'a' * 64;
