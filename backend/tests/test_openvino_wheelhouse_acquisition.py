@@ -199,7 +199,7 @@ class OpenVinoWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
     async def test_acquisition_deadline_is_bounded_to_five_minutes(self):
         self.assertEqual(_MAX_ACQUISITION_SECONDS, 300)
         with self.assertRaises(ValueError):
-            OpenVinoWheelhouseAcquirer(timeout_seconds=301)
+            OpenVinoWheelhouseAcquirer(timeout_seconds=121)
 
     async def test_total_acquisition_timeout_fails_closed_and_cleans_staging(self):
         release_set, contents = make_release_set()
