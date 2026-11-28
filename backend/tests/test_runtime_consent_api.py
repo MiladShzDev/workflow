@@ -419,10 +419,12 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertIsNone(candidate["artifact_url"])
         self.assertEqual(len(candidate["package_artifacts"]), 3)
 
+        app_state_root = Path(self.temp.name) / "app-state"
+        app_state_root.mkdir(mode=0o700)
         with patch(
             "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
             return_value=ManagedInferenceStorage(
-                app_state_root=Path(self.temp.name) / "app-state",
+                app_state_root=app_state_root,
                 runtime_root=Path(self.temp.name) / "runtimes",
                 model_root=Path(self.temp.name) / "models",
             ),
