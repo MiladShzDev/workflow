@@ -60,7 +60,7 @@ Official API basis: https://developers.google.com/edge/mediapipe/solutions/text/
 # ADR-123 — Two-Phase Runtime Adapter and Provisioning Boundary
 
 **Date:** 2026-11-27  
-**Status:** ACCEPTED — Phase I source implementation remains separately validation-tracked; Phase II Batch 3 focused source validation PASS; production release and operational acceptance remain blocked  
+**Status:** ACCEPTED — Phase I source implementation remains separately validation-tracked; Phase II Batch 4 is in progress. OpenVINO Batch 4B5 focused source validation PASS; real installation smoke and operational acceptance remain open  
 **Scope:** 30-entry Local AI Setup inference catalog
 
 ## Context
@@ -82,7 +82,7 @@ Separate delivery into two independently testable phases.
 - Preserve the existing llama.cpp API and generation behavior.
 - Do not download, extract, install, update or provision Runtime artifacts, packages, environments or dependencies. Do not write to managed installation roots, publish installed records, activate or roll back Runtime state, or call acquisition/installer APIs.
 
-### Phase II — Runtime Acquisition & Installation (active; Batch 1 audit)
+### Phase II — Runtime Acquisition & Installation (active; Batch 4 — Installation Strategies)
 
 Phase II starts with the installability audit, not with a universal installer. The canonical inventory and per-Runtime source/distribution/target/dependency assessment are recorded in [RUNTIME_INSTALLABILITY_AUDIT.md](../roadmap/RUNTIME_INSTALLABILITY_AUDIT.md). The audit keeps Adapter target separate from install target and records unresolved dependencies as unverified rather than inventing package versions or host support.
 
