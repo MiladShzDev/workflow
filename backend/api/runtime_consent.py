@@ -122,6 +122,9 @@ class RuntimeConsentSessionManager:
                     "package_size_bytes": review.package_size_bytes,
                     "package_sha256": review.package_sha256,
                     "artifact_url": review.artifact_url,
+                    "package_artifacts": [
+                        item.to_document() for item in review.package_artifacts
+                    ],
                     "license_id": review.license_id,
                     "source_url": review.source_url,
                     "source_revision": review.source_revision,
@@ -131,7 +134,10 @@ class RuntimeConsentSessionManager:
                     "is_update": review.is_update,
                     "installed_version": review.installed_version,
                     "expires_at": expires.isoformat(),
-                    "installable": bool(review.review_metadata_complete),
+                    "installable": (
+                        review.identity.source_kind == "signed_manifest_v2"
+                        and bool(review.review_metadata_complete)
+                    ),
                     "download_started": False,
                     "activation_started": False,
                 })
