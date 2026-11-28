@@ -1,3 +1,11 @@
+## 2026-11-28 — MLX-LM managed provisioning path source validation PASS (operational smoke pending)
+
+The existing `MlxLmManagedRuntimeInferenceAdapter` now has a dedicated managed provisioning path. The path is scoped to `mlx-lm` on `darwin/arm64/macos-arm64/metal`, using CPython and the exact upstream PyPI wheelhouse dependency closure. It reuses the existing consent, durable operation, managed installer and inactive Runtime Registry publication; it does not create an alternate Python environment outside the managed lifecycle. The adapter's model execution/readiness contract is unchanged.
+
+Developer-reported local Backend validation on `main` at `3204ff1d8ab43659ed7b82484f85dc309a815aa0` passed 116 focused tests, targeted Ruff, compileall and root diff-check. Earlier Desktop focused tests passed 134 cases; analyzer output contained 86 info-level diagnostics and no warning/error diagnostics. This is source-level validation only. A real installed MLX-LM environment, compatible model load, Metal generation and model-backed inference remain unverified.
+
+---
+
 ## 2026-11-27 — BentoML and Ray fixed local embeddings drivers (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The registry now contains 28 implemented drivers and two deferred declarations across the unchanged 30 runtime identities. BentoML and Ray each implement only `pytorch` + `embeddings` on Linux x86_64 CPU using an existing app-managed Python environment and a local approved TorchScript encoder directory (`model.pt`, `config.json`, `tokenizer.json`).
