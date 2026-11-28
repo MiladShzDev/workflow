@@ -605,17 +605,8 @@ class MlxLmPyPiReleaseResolver:
         ):
             raise MlxLmPyPiResolutionError("mlx_lm_pypi_release_identity_invalid")
 
-        compact = python_version.replace(".", "")
         wheel_patterns = {
-            "mlx-lm": re.compile(
-                rf"^mlx-lm-2026\.4\.1-[0-9]+-cp{compact}-cp{compact}-macosx_11_0_arm64\.whl$"
-            ),
-            "mlx-lm-genai": re.compile(
-                rf"^mlx-lm_genai-2026\.4\.1\.0-[0-9]+-cp{compact}-cp{compact}-macosx_11_0_arm64\.whl$"
-            ),
-            "mlx-lm-tokenizers": re.compile(
-                r"^mlx-lm_tokenizers-2026\.4\.1\.0-py3-none-macosx_11_0_arm64\.whl$"
-            ),
+            "mlx-lm": re.compile(r"^mlx_lm-0\.32\.2-py3-none-any\.whl$"),
         }
         wheel_pattern = wheel_patterns[project]
         matches: list[tuple[dict[str, object], str | None]] = []
