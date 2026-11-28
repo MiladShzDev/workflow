@@ -10,7 +10,6 @@ import httpx
 from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
 
-
 OPENVINO_PYPI_PROJECTS = (
     "openvino",
     "openvino-genai",
