@@ -81,8 +81,10 @@ class RuntimeConsentIdentity:
             if (
                 self.manifest_sequence is not None
                 or self.manifest_sha256 is not None
-                or self.runtime_id != "openvino"
-                or self.target != ("darwin", "arm64", "cpu", "macos-arm64")
+                or (self.runtime_id, self.target) not in {
+                    ("openvino", ("darwin", "arm64", "cpu", "macos-arm64")),
+                    ("mlx-lm", ("darwin", "arm64", "metal", "macos-arm64")),
+                }
                 or self.upstream_source != "https://pypi.org"
                 or not isinstance(self.wheelhouse_fingerprint, str)
                 or not _DIGEST.fullmatch(self.wheelhouse_fingerprint)
@@ -258,9 +260,16 @@ class RuntimeConsentReview:
             return False
         from urllib.parse import urlsplit
 
-        from agent.inference.openvino_wheelhouse_contract import (
-            OPENVINO_WHEELHOUSE_ROOTS,
-        )
+        if self.identity.runtime_id == "openvino":
+            from agent.inference.openvino_wheelhouse_contract import (
+                OPENVINO_WHEELHOUSE_ROOTS as required_roots,
+            )
+        elif self.identity.runtime_id == "mlx-lm":
+            from agent.inference.mlx_lm_wheelhouse_contract import (
+                MLX_LM_WHEELHOUSE_ROOTS as required_roots,
+            )
+        else:
+            return False
 
         projects: dict[str, str] = {}
         total_size = 0
@@ -300,7 +309,7 @@ class RuntimeConsentReview:
             projects[item.project] = item.version
             total_size += item.size_bytes
         return (
-            all(projects.get(name) == version for name, version in OPENVINO_WHEELHOUSE_ROOTS.items())
+            all(projects.get(name) == version for name, version in required_roots.items())
             and total_size == self.package_size_bytes
             and 1 <= total_size <= 1024 * 1024 * 1024
         )
@@ -372,6 +381,285 @@ class RuntimeConsentReview:
                 f"{item.project}@{item.version}"
                 for item in artifacts
                 if item.project not in {"openvino", "openvino-genai", "openvino-tokenizers"}
+            ),
+            review_metadata_complete=False,
+            is_update=installed_version is not None and installed_version != identity.version,
+            installed_version=installed_version,
+            package_artifacts=tuple(artifacts),
+        )
+
+    @classmethod
+    def from_mlx_lm_direct_candidate(cls, candidate) -> RuntimeConsentIdentity:
+        """Bind consent to an acquired MLX-LM wheelhouse without inventing a manifest."""
+        from agent.inference.mlx_lm_runtime_candidate import (
+            MlxLmDirectUpstreamCandidate,
+        )
+
+        if not isinstance(candidate, MlxLmDirectUpstreamCandidate):
+            raise RuntimeConsentWorkflowError("mlx-lm_direct_upstream_candidate_required")
+        from agent.inference.mlx_lm_wheelhouse_contract import (
+            MAX_WHEEL_BYTES,
+            MAX_WHEELHOUSE_BYTES,
+            OPENVINO_WHEELHOUSE_ROOTS,
+        )
+
+        if (
+            candidate.installable is not False
+            or not isinstance(candidate.python_version, str)
+            or candidate.python_version not in {"3.11", "3.12", "3.13", "3.14"}
+            or not isinstance(candidate.wheelhouse_id, str)
+            or not _DIGEST.fullmatch(candidate.wheelhouse_id)
+            or not isinstance(candidate.candidate_fingerprint, str)
+            or not _DIGEST.fullmatch(candidate.candidate_fingerprint)
+            or not isinstance(candidate.packages, tuple)
+            or not 1 <= len(candidate.packages) <= 128
+        ):
+            raise RuntimeConsentWorkflowError("mlx-lm_direct_upstream_candidate_invalid")
+
+        versions: dict[str, str] = {}
+        total_size = 0
+        for package in candidate.packages:
+            if (
+                not isinstance(package, tuple)
+                or len(package) != 4
+                or not isinstance(package[0], str)
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", package[0])
+                or not isinstance(package[1], str)
+                or not package[1]
+                or len(package[1]) > 128
+                or isinstance(package[2], bool)
+                or not isinstance(package[2], int)
+                or not 1 <= package[2] <= MAX_WHEEL_BYTES
+                or not isinstance(package[3], str)
+                or not _DIGEST.fullmatch(package[3])
+                or package[0] in versions
+            ):
+                raise RuntimeConsentWorkflowError("mlx-lm_direct_upstream_candidate_invalid")
+            versions[package[0]] = package[1]
+            total_size += package[2]
+            if total_size > MAX_WHEELHOUSE_BYTES:
+                raise RuntimeConsentWorkflowError("mlx-lm_direct_upstream_candidate_invalid")
+
+        if any(versions.get(name) != version for name, version in OPENVINO_WHEELHOUSE_ROOTS.items()):
+            raise RuntimeConsentWorkflowError("mlx-lm_direct_upstream_candidate_invalid")
+        version = versions["mlx-lm"]
+        return cls(
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint=candidate.candidate_fingerprint,
+            runtime_id="mlx-lm",
+            version=version,
+            target=("darwin", "arm64", "cpu", "macos-arm64"),
+            source_kind="direct_upstream_pypi",
+            upstream_source="https://pypi.org",
+            wheelhouse_fingerprint=candidate.wheelhouse_id,
+            python_version=candidate.python_version,
+        )
+
+    def to_document(self) -> dict[str, Any]:
+        if self.source_kind == "signed_manifest_v2":
+            # Preserve the persisted v1 identity shape for existing decisions.
+            return {
+                "manifest_sequence": self.manifest_sequence,
+                "manifest_sha256": self.manifest_sha256,
+                "candidate_fingerprint": self.candidate_fingerprint,
+                "runtime_id": self.runtime_id,
+                "version": self.version,
+                "target": list(self.target),
+            }
+        return {
+            "source_kind": self.source_kind,
+            "upstream_source": self.upstream_source,
+            "wheelhouse_fingerprint": self.wheelhouse_fingerprint,
+            "python_version": self.python_version,
+            "candidate_fingerprint": self.candidate_fingerprint,
+            "runtime_id": self.runtime_id,
+            "version": self.version,
+            "target": list(self.target),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeConsentPackageArtifact:
+    """One package in a multi-artifact Runtime review; digests retain source semantics."""
+
+    project: str
+    version: str
+    filename: str
+    artifact_url: str
+    size_bytes: int
+    sha256: str
+    digest_source: str
+
+    def to_document(self) -> dict[str, object]:
+        return {
+            "project": self.project,
+            "version": self.version,
+            "filename": self.filename,
+            "artifact_url": self.artifact_url,
+            "size_bytes": self.size_bytes,
+            "sha256": self.sha256,
+            "digest_source": self.digest_source,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeConsentReview:
+    """Candidate review payload assembled exclusively from a current source candidate."""
+
+    identity: RuntimeConsentIdentity
+    package_size_bytes: int
+    package_sha256: str | None
+    artifact_url: str | None
+    license_id: str
+    source_url: str
+    source_revision: str
+    provenance_url: str
+    dependency_ids: tuple[str, ...]
+    review_metadata_complete: bool
+    is_update: bool
+    installed_version: str | None
+    package_artifacts: tuple[RuntimeConsentPackageArtifact, ...] = ()
+
+    @property
+    def approval_ready(self) -> bool:
+        """Whether the current source-specific review has all installer inputs."""
+        if self.identity.source_kind == "signed_manifest_v2":
+            return self.review_metadata_complete
+        if (
+            self.identity.source_kind != "direct_upstream_pypi"
+            or self.review_metadata_complete
+            or self.package_sha256 is not None
+            or self.artifact_url is not None
+            or self.source_url != "https://pypi.org"
+            or not self.package_artifacts
+            or len(self.package_artifacts) > 128
+            or self.identity.python_version not in {"3.11", "3.12", "3.13", "3.14"}
+        ):
+            return False
+        from urllib.parse import urlsplit
+
+        if self.identity.runtime_id == "mlx-lm":
+            from agent.inference.mlx_lm_wheelhouse_contract import (
+                OPENVINO_WHEELHOUSE_ROOTS as required_roots,
+            )
+        elif self.identity.runtime_id == "mlx-lm":
+            from agent.inference.mlx_lm_wheelhouse_contract import (
+                MLX_LM_WHEELHOUSE_ROOTS as required_roots,
+            )
+        else:
+            return False
+
+        projects: dict[str, str] = {}
+        total_size = 0
+        for item in self.package_artifacts:
+            if (
+                not isinstance(item.project, str)
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", item.project)
+                or item.project in projects
+                or not isinstance(item.version, str)
+                or not item.version
+                or not isinstance(item.filename, str)
+                or not item.filename.endswith(".whl")
+                or isinstance(item.size_bytes, bool)
+                or not isinstance(item.size_bytes, int)
+                or item.size_bytes < 1
+                or not isinstance(item.sha256, str)
+                or not _DIGEST.fullmatch(item.sha256)
+                or item.digest_source != "pypi_release_metadata_unverified"
+            ):
+                return False
+            try:
+                parsed = urlsplit(item.artifact_url)
+                port = parsed.port
+            except ValueError:
+                return False
+            if (
+                parsed.scheme != "https"
+                or parsed.hostname != "files.pythonhosted.org"
+                or parsed.username is not None
+                or parsed.password is not None
+                or port not in (None, 443)
+                or parsed.query
+                or parsed.fragment
+                or parsed.path.rsplit("/", 1)[-1] != item.filename
+            ):
+                return False
+            projects[item.project] = item.version
+            total_size += item.size_bytes
+        return (
+            all(projects.get(name) == version for name, version in required_roots.items())
+            and total_size == self.package_size_bytes
+            and 1 <= total_size <= 1024 * 1024 * 1024
+        )
+
+    @classmethod
+    def from_mlx_lm_direct_candidate(
+        cls,
+        candidate,
+        release_set,
+        *,
+        installed_version: str | None = None,
+    ) -> RuntimeConsentReview:
+        from agent.inference.mlx_lm_pypi_acquisition import MlxLmPyPiReleaseSet
+        from agent.inference.mlx_lm_runtime_candidate import (
+            MlxLmDirectUpstreamCandidate,
+        )
+
+        if (
+            not isinstance(candidate, MlxLmDirectUpstreamCandidate)
+            or not isinstance(release_set, MlxLmPyPiReleaseSet)
+            or candidate.python_version != release_set.python_version
+            or candidate.wheelhouse_id != release_set.wheelhouse_fingerprint
+        ):
+            raise RuntimeConsentWorkflowError("mlx-lm_direct_upstream_review_invalid")
+        candidate_packages = {
+            project: (version, size, digest)
+            for project, version, size, digest in candidate.packages
+        }
+        release_projects = [wheel.project for wheel in release_set.wheels]
+        if (
+            len(candidate_packages) != len(candidate.packages)
+            or len(release_projects) != len(candidate_packages)
+            or len(set(release_projects)) != len(release_projects)
+            or set(candidate_packages) != set(release_projects)
+        ):
+            raise RuntimeConsentWorkflowError("mlx-lm_direct_upstream_review_invalid")
+
+        artifacts = []
+        total_size = 0
+        for wheel in sorted(release_set.wheels, key=lambda item: item.project):
+            expected = candidate_packages.get(wheel.project)
+            if expected != (wheel.version, wheel.size_bytes, wheel.sha256):
+                raise RuntimeConsentWorkflowError("mlx-lm_direct_upstream_review_invalid")
+            total_size += wheel.size_bytes
+            artifacts.append(RuntimeConsentPackageArtifact(
+                project=wheel.project,
+                version=wheel.version,
+                filename=wheel.filename,
+                artifact_url=wheel.url,
+                size_bytes=wheel.size_bytes,
+                sha256=wheel.sha256,
+                digest_source="pypi_release_metadata_unverified",
+            ))
+        if installed_version is not None and (
+            not isinstance(installed_version, str) or not installed_version.strip()
+        ):
+            raise RuntimeConsentWorkflowError("invalid_installed_runtime_version")
+        identity = RuntimeConsentIdentity.from_mlx_lm_direct_candidate(candidate)
+        return cls(
+            identity=identity,
+            package_size_bytes=total_size,
+            package_sha256=None,
+            artifact_url=None,
+            license_id="",
+            source_url="https://pypi.org",
+            source_revision="",
+            provenance_url="",
+            dependency_ids=tuple(
+                f"{item.project}@{item.version}"
+                for item in artifacts
+                if item.project not in {"mlx-lm", "mlx-lm-genai", "mlx-lm-tokenizers"}
             ),
             review_metadata_complete=False,
             is_update=installed_version is not None and installed_version != identity.version,
