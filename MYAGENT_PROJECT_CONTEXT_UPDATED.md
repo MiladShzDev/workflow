@@ -1,11 +1,8 @@
-## 2026-11-28 — MLX-LM PyPI metadata size failure-stage diagnostics (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-28 — MLX-LM PyPI metadata size diagnostics validated (FOCUSED SOURCE VALIDATION PASS)
 
-The MLX-LM resolver now distinguishes metadata-size failures at the pinned root release, dependency PEP 691 Simple Index, and dependency version-release metadata stages. The existing 8 MiB cap and all streaming/resource bounds remain unchanged. The API/Desktop error path exposes only the stable diagnostic code, not URLs or response contents. Regression tests cover all three paths.
+The stage-specific metadata-size diagnostics are implemented on `main` for pinned root-release metadata, dependency PEP 691 Simple Index metadata and dependency version-release metadata. The 8 MiB cap and existing streaming/resource bounds remain unchanged.
 
-Resolver commit: 119af8f2ed99591c30a8c4c82e14b5610c18fd68.
-Regression test commit: b4b651362f3549ed03a247528b14b280ed8510e9.
-
-Local macOS validation and a new live PyPI review are pending. This change identifies the oversized metadata stage; it does not claim to make the upstream response fit within the existing cap. See docs/history/VALIDATION_LOG.md.
+Developer-reported macOS validation after fast-forward pull to source HEAD `650d9b973fe1aefe0b3e122eceb08cb078c66ea`: 8/8 focused Backend contract tests passed; targeted Ruff passed; targeted compileall and `git diff --check` (run from `backend/`) completed without diagnostics. This closes the focused source-validation gate only. The next live PyPI review must identify the exact oversized response stage. Successful resolution/acquisition, wheelhouse creation, managed installation, Runtime activation/readiness and model-backed inference remain unverified. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
