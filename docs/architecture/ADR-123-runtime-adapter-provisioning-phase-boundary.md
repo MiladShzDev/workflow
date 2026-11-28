@@ -1,3 +1,9 @@
+## 2026-11-28 — OpenVINO wheelhouse acquisition deadline adjustment (FOCUSED LOCAL VALIDATION PASS; LIVE RETRY PENDING)
+
+The total acquisition deadline is 300 seconds (previously 120) to accommodate the measured slow but continuous transfer of the largest OpenVINO wheel. The default per-request HTTP timeout remains 30 seconds; its validation bound is unchanged. Timeout still fails closed, removes private staging and prevents partial publication. Regression tests cover the deadline ceiling and cleanup behavior.
+
+Developer-reported local validation on `ff448e17208141fd7f15047cc68163dd5295c746`: 36 focused tests, targeted Ruff, compileall and `git diff --check` passed. The live acquisition retry is pending; this does not establish a successful download or install. Batch 4B remains OPEN.
+
 ## 2026-11-28 — OpenVINO PyPI metadata response bound (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 **Decision**
@@ -299,7 +305,7 @@ A dedicated acquisition-only slice allows actual wheel bytes to be checked again
 
 - Only HTTPS `files.pythonhosted.org` artifact URLs are accepted; redirects, proxies, URL userinfo, query/fragment, unexpected path identity and non-identity content encoding are rejected.
 - The Backend freshly resolves the current wheelhouse and compares the submitted fingerprint before download. Client-provided package URLs, sizes, digests, target or Python version are not accepted.
-- Actual response bytes are streamed and hashed. Exact byte counts and SHA-256 equality are required per wheel. Bounds are 256 MiB per wheel, 1 GiB aggregate and 120 seconds total.
+- Actual response bytes are streamed and hashed. Exact byte counts and SHA-256 equality are required per wheel. Bounds are 256 MiB per wheel, 1 GiB aggregate and 300 seconds total (the default per-request HTTP timeout remains 30 seconds).
 - Wheelhouse staging is private and is atomically published only after all wheels and a verification record are written. Partial staging is removed on failure.
 - The verification record explicitly retains `pypi_release_metadata_only` trust, `publisher_identity_verified=false`, `signed_candidate_bound=false` and `installable=false`. No venv creation, pip invocation, wheel import, Runtime Registry publication, activation or inference is performed.
 - The next 4B steps require genuine release-owned signed candidate data plus configured trust/replay inputs. Do not create or invent signing keys, signatures, manifests or trust anchors. After authorization exists, managed environment creation and offline-only installation must be integrated behind the existing consent and operation lifecycle—not a parallel installer.
