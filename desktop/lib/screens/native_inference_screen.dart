@@ -594,7 +594,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeConsentCandidates = const [];
     });
     try {
-      final reviewed = await NativeInferenceService.reviewRuntimeCandidates();
+      final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
+        runtimeId: 'openvino',
+      );
       final candidates = reviewed
           .where((candidate) =>
               candidate['source_kind'] == 'direct_upstream_pypi' &&
