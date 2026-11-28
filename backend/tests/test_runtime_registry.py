@@ -358,5 +358,61 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             ManagedRuntimeRegistry(alias)
 
 
+    def test_openvino_record_persists_all_distribution_versions_together(self):
+        packages = (
+            ("openvino", "2026.4.1"),
+            ("openvino-genai", "2026.4.1.0"),
+            ("openvino-tokenizers", "2026.4.1.0"),
+        )
+        record = self._record(
+            runtime_id="openvino",
+            package_directory="openvino/2026.4.1",
+            entrypoint="venv/bin/python",
+            installed_packages=packages,
+        )
+        self.registry.register(record)
+
+        persisted = json.loads((self.root / self.registry.FILE_NAME).read_text())
+        self.assertEqual(
+            persisted["runtimes"][0]["installed_packages"],
+            dict(packages),
+        )
+        self.assertEqual(self.registry.list(), [record])
+        self.assertEqual(
+            self.registry.set_active("openvino", "1.2.3", self.target, True).installed_packages,
+            packages,
+        )
+
+    def test_legacy_runtime_records_without_package_map_remain_readable(self):
+        payload = self.record.to_dict()
+        payload.pop("installed_packages")
+        self.assertEqual(RuntimeRecord.from_dict(payload), self.record)
+
+    def test_openvino_package_map_requires_all_root_distributions_and_one_runtime(self):
+        valid = {
+            "openvino": "2026.4.1",
+            "openvino-genai": "2026.4.1.0",
+            "openvino-tokenizers": "2026.4.1.0",
+        }
+        with self.assertRaisesRegex(
+            ManagedRuntimeRegistryError, "invalid_runtime_installed_packages"
+        ):
+            self._record(
+                runtime_id="openvino",
+                installed_packages=tuple(sorted({"openvino": "2026.4.1"}.items())),
+            )
+        with self.assertRaisesRegex(
+            ManagedRuntimeRegistryError, "invalid_runtime_installed_packages"
+        ):
+            self._record(installed_packages=tuple(sorted(valid.items())))
+        with self.assertRaisesRegex(
+            ManagedRuntimeRegistryError, "invalid_runtime_installed_packages"
+        ):
+            self._record(
+                runtime_id="openvino",
+                installed_packages=tuple(sorted({**valid, "bad name": "1.0"}.items())),
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
