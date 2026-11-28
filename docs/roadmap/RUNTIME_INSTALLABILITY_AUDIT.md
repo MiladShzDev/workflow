@@ -2,7 +2,7 @@
 
 **تاریخ ممیزی:** 2026-11-27  
 **مبنای Repository:** `main` در `03fadb7f7a4ec1df1914d078cf5c9d95f752f803`  
-**وضعیت:** ممیزی اولیه در سطح Source/Adapter تکمیل شده است. اعتبارسنجی محلی متمرکز برای مسیرهای OpenVINO در Batchهای 4A، 4B1 و 4B2 موفق است؛ اما تأیید بسته‌های قابل نصب، publisher trust، Candidate امضاشده، venv مدیریت‌شده و نصب/فعال‌سازی همچنان باز یا مسدود است.  
+**وضعیت:** ممیزی اولیه در سطح Source/Adapter تکمیل شده است. اعتبارسنجی محلی متمرکز برای مسیرهای OpenVINO در Batchهای 4A، 4B1 و 4B2 موفق است؛ اما تأیید بسته‌های قابل نصب، publisher trust، Candidate امضاشده، venv مدیریت‌شده و نصب/فعال‌سازی همچنان باز یا مسدود است.
 **مرجع معماری:** [ADR-123 — Two-Phase Runtime Adapter and Provisioning Boundary](../architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md)
 
 ## 1. هدف و مرز ممیزی
