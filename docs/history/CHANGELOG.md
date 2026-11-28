@@ -8,15 +8,6 @@
 
 ---
 
-- Added a dedicated 16 MiB response ceiling for dependency PEP 691 Simple Index metadata after the reported `pydantic-core` response measured 8,447,184 bytes and exceeded the former shared 8 MiB ceiling by 58,576 bytes.
-- Pinned root-release and dependency version-release metadata remain capped at 8 MiB.
-- Preserved the 16,384-file, 2,048-version, 32-candidate, 512-request, 128-package, wheel-size and 120-second resolution bounds.
-- Added a regression fixture proving that a valid Simple Index response above 8 MiB resolves; the existing size-limit regression now explicitly tests the Simple Index-specific bound.
-- Resolver commits: `ef84999b67cc6106859ed17863da03c4773bfe43` (separate bound) and `77615f4234f76632b457746896cbb3141236a39e` (default-limit correction). Regression-test commits: `fcc6cf46489a00c72576c9a99466651caa2943cc`, `680ccd3d06ed3259cde01623e41c5d2b4ed6aeb7` (exact 8,447,184-byte `pydantic-core` fixture), and `90cfb2a0bb487a36ee34892c32aab2c9e7d3c9d9` (16 MiB ceiling rejection).
-- Local unittest, Ruff, compileall and diff validation are pending. No validation PASS, live PyPI review, wheelhouse acquisition or installation is claimed.
-
----
-
 ## 2026-11-28 — MLX-LM Simple Index diagnostic context (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
 
 - Preserved the 8 MiB metadata ceiling and all existing resource bounds.
