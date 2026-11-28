@@ -513,7 +513,7 @@ class RuntimeConsentReview:
             package_size_bytes=total_size,
             package_sha256=None,
             artifact_url=None,
-            license_id="",
+            license_id="MIT",
             source_url="https://pypi.org",
             source_revision="",
             provenance_url="",
