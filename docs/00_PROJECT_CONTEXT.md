@@ -1,3 +1,9 @@
+## 2026-11-28 — MLX-LM Simple Index response bound focused validation PASS (LIVE PYPI REVIEW PENDING)
+
+The dependency PEP 691 Simple Index has a dedicated 16 MiB response ceiling; pinned root-release and dependency version-release metadata remain capped at 8 MiB. Developer-reported local macOS validation on synchronized `main` at `064bad418` passed 30 focused Backend resolver/API tests, targeted Ruff and compileall; repository-root `git diff --check` and `git show --check --oneline HEAD` completed without diagnostics. This closes focused source validation only. Live PyPI review/acquisition, wheelhouse creation, managed installation, Runtime activation/readiness and inference remain unverified. See [Validation Log](history/VALIDATION_LOG.md).
+
+---
+
 ## 2026-11-28 — MLX-LM Simple Index failure context diagnostics (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
 
 A developer rerun surfaced `MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT`, confirming that a dependency PEP 691 index exceeds the 8 MiB cap. The resolver/API/Desktop path now carries the canonical dependency project and observed/declared response size plus the configured limit, without returning URLs or response bodies. Developer-reported macOS validation at `1423e12d0cf236f78ac31a663be6c7075737439c`: 28 Backend resolver/API tests passed, targeted Ruff and compileall passed, 124 focused Flutter service tests passed, and repository-root `git diff --check` completed without diagnostics. A fresh live PyPI review is still required to identify the exact oversized dependency. The 8 MiB cap and all resource bounds are unchanged. Successful acquisition, managed installation, Runtime activation/readiness and inference remain unverified. See [Runtime Package Installation Contract](protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md) and [Validation Log](history/VALIDATION_LOG.md).
