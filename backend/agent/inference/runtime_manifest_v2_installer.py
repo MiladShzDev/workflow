@@ -7,6 +7,9 @@ import os
 import secrets
 import shutil
 import stat
+import subprocess
+import sys
+import time
 from collections.abc import Callable
 from contextlib import suppress
 from datetime import UTC, datetime
@@ -199,6 +202,357 @@ class RuntimeManifestV2Installer:
             raise
         except Exception as exc:
             raise RuntimeV2InstallError("runtime_install_lock_unavailable") from exc
+
+    def install_openvino_wheelhouse(
+        self,
+        *,
+        candidate,
+        release_set,
+        wheelhouse_root: str | os.PathLike[str],
+        checkpoint: Callable[[dict[str, object]], None] | None = None,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> tuple[RuntimeRecord, ...]:
+        """Install one exact OpenVINO PyPI wheelhouse into an inactive managed venv.
+
+        This is a source-specific strategy inside the existing installer lifecycle:
+        it reuses the install lock, private staging, publication marker, atomic
+        directory rename, Registry transaction and crash recovery.
+        """
+        try:
+            with managed_runtime_install_lock(self.app_state_root):
+                return self._install_openvino_wheelhouse_locked(
+                    candidate=candidate,
+                    release_set=release_set,
+                    wheelhouse_root=wheelhouse_root,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+        except RuntimeV2InstallError:
+            raise
+        except Exception as exc:
+            raise RuntimeV2InstallError("openvino_runtime_install_lock_unavailable") from exc
+
+    def _install_openvino_wheelhouse_locked(
+        self,
+        *,
+        candidate,
+        release_set,
+        wheelhouse_root: str | os.PathLike[str],
+        checkpoint: Callable[[dict[str, object]], None] | None,
+        cancelled: Callable[[], bool] | None,
+    ) -> tuple[RuntimeRecord, ...]:
+        from agent.inference.openvino_runtime_candidate import (
+            OpenVinoDirectUpstreamCandidate,
+            OpenVinoRuntimeCandidateError,
+        )
+        from agent.inference.runtime_packages import PlatformTarget
+
+        if (
+            not isinstance(candidate, OpenVinoDirectUpstreamCandidate)
+            or not isinstance(release_set, __import__(
+                "agent.inference.openvino_pypi_acquisition",
+                fromlist=["OpenVinoPyPiReleaseSet"],
+            ).OpenVinoPyPiReleaseSet)
+            or sys.implementation.name != "cpython"
+            or f"{sys.version_info.major}.{sys.version_info.minor}" != candidate.python_version
+            or candidate.python_version not in {"3.11", "3.12", "3.13", "3.14"}
+        ):
+            raise RuntimeV2InstallError("openvino_runtime_candidate_target_invalid")
+
+        target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
+        if (
+            sys.platform != "darwin"
+            or __import__("platform").machine().lower() not in {"arm64", "aarch64"}
+        ):
+            raise RuntimeV2InstallError("openvino_runtime_host_unsupported")
+
+        wheelhouse = Path(wheelhouse_root).expanduser()
+        if not wheelhouse.is_absolute() or wheelhouse.is_symlink() or not wheelhouse.is_dir():
+            raise RuntimeV2InstallError("openvino_wheelhouse_root_unsafe")
+        try:
+            current = OpenVinoDirectUpstreamCandidate.from_acquired_wheelhouse(
+                release_set,
+                wheelhouse_root=wheelhouse,
+                acquisition_result={
+                    "wheelhouse_id": release_set.wheelhouse_fingerprint,
+                    "byte_verification_status": "verified_against_pypi_release_metadata",
+                    "trust_status": "pypi_release_metadata_only",
+                    "publisher_identity_verified": False,
+                    "signed_candidate_bound": False,
+                    "installable": False,
+                    "installation_status": "not_installed",
+                },
+            )
+        except (OpenVinoRuntimeCandidateError, OSError, ValueError) as exc:
+            raise RuntimeV2InstallError("openvino_wheelhouse_revalidation_failed") from exc
+        if current != candidate or candidate.wheelhouse_id != release_set.wheelhouse_fingerprint:
+            raise RuntimeV2InstallError("openvino_runtime_candidate_changed_before_install")
+
+        required_roots = {"openvino", "openvino-genai", "openvino-tokenizers"}
+        wheel_by_project = {wheel.project: wheel for wheel in release_set.wheels}
+        if (
+            len(wheel_by_project) != len(release_set.wheels)
+            or not required_roots.issubset(wheel_by_project)
+            or len(release_set.wheels) > 128
+            or sum(wheel.size_bytes for wheel in release_set.wheels) > 1024 * 1024 * 1024
+        ):
+            raise RuntimeV2InstallError("openvino_wheelhouse_closure_invalid")
+
+        def emit(stage: str, completed: int, total: int) -> None:
+            if cancelled is not None:
+                try:
+                    if cancelled() is True:
+                        raise RuntimeV2InstallError("runtime_install_cancelled")
+                except RuntimeV2InstallError:
+                    raise
+                except Exception as exc:
+                    raise RuntimeV2InstallError("runtime_cancellation_check_failed") from exc
+            if checkpoint is not None:
+                checkpoint({"stage": stage, "completed": completed, "total": total})
+
+        if self.runtime_root.is_symlink() or (
+            self.runtime_root.exists() and not self.runtime_root.is_dir()
+        ):
+            raise RuntimeV2InstallError("runtime_install_root_unsafe")
+        if not self.runtime_root.exists():
+            self.runtime_root.mkdir(mode=0o700, parents=False)
+        elif os.name != "nt" and self.runtime_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_install_root_permissions_rejected")
+
+        staging_root = self.runtime_root / ".staging"
+        if staging_root.is_symlink() or (
+            staging_root.exists() and not staging_root.is_dir()
+        ):
+            raise RuntimeV2InstallError("runtime_staging_root_symlink_rejected")
+        if not staging_root.exists():
+            staging_root.mkdir(mode=0o700)
+        elif os.name != "nt" and staging_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_staging_root_permissions_rejected")
+
+        registry = ManagedRuntimeRegistry(self.app_state_root)
+        with managed_runtime_file_lock(self.app_state_root):
+            self._recover_abandoned_publications(self.runtime_root, registry)
+        existing = next(
+            (
+                record for record in registry.list()
+                if record.runtime_id == "openvino"
+                and record.target == target
+                and record.version == wheel_by_project["openvino"].version
+                and record.candidate_fingerprint == candidate.candidate_fingerprint
+                and record.source_kind == "direct_upstream_pypi"
+            ),
+            None,
+        )
+        if existing is not None:
+            installed_path = self.runtime_root / existing.package_directory
+            if installed_path.is_dir() and not installed_path.is_symlink():
+                return (existing,)
+
+        stage = self._create_owned_staging(staging_root)
+        committed = False
+        final_dir: Path | None = None
+        try:
+            emit("staging", 0, len(release_set.wheels))
+            wheel_paths: list[str] = []
+            for index, wheel in enumerate(sorted(release_set.wheels, key=lambda item: item.project), start=1):
+                emit("staging", index - 1, len(release_set.wheels))
+                wheel_path = wheelhouse / release_set.wheelhouse_fingerprint / wheel.filename
+                if wheel_path.is_symlink() or not wheel_path.is_file():
+                    raise RuntimeV2InstallError("openvino_wheelhouse_artifact_unavailable")
+                if wheel_path.stat().st_size != wheel.size_bytes:
+                    raise RuntimeV2InstallError("openvino_wheelhouse_artifact_size_mismatch")
+                digest = hashlib.sha256()
+                with wheel_path.open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                if digest.hexdigest() != wheel.sha256:
+                    raise RuntimeV2InstallError("openvino_wheelhouse_artifact_digest_mismatch")
+                wheel_paths.append(str(wheel_path))
+                emit("staging", index, len(release_set.wheels))
+
+            venv_root = stage / "venv"
+            base_env = {
+                "PATH": os.defpath,
+                "HOME": str(stage),
+                "TMPDIR": str(stage),
+                "PIP_CONFIG_FILE": os.devnull,
+                "PIP_NO_INDEX": "1",
+                "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+                "PYTHONNOUSERSITE": "1",
+                "PYTHONPATH": "",
+                "LC_ALL": "C",
+            }
+            self._run_openvino_command(
+                [sys.executable, "-I", "-m", "venv", "--copies", str(venv_root)],
+                env=base_env,
+                timeout_seconds=180,
+                cancelled=cancelled,
+            )
+            python_path = venv_root / "bin" / "python"
+            if python_path.is_symlink() or not python_path.is_file():
+                raise RuntimeV2InstallError("openvino_managed_python_unavailable")
+
+            emit("installing", 0, len(wheel_paths))
+            self._run_openvino_command(
+                [
+                    str(python_path), "-I", "-m", "pip", "install",
+                    "--no-index", "--no-deps", "--only-binary=:all:",
+                    "--no-cache-dir", "--disable-pip-version-check", "--no-input",
+                    *wheel_paths,
+                ],
+                env={
+                    **base_env,
+                    "VIRTUAL_ENV": str(venv_root),
+                    "PATH": str(venv_root / "bin") + os.pathsep + os.defpath,
+                },
+                timeout_seconds=600,
+                cancelled=cancelled,
+            )
+            expected_versions = {
+                wheel.project: wheel.version for wheel in release_set.wheels
+            }
+            probe = (
+                "import importlib.metadata as m; import openvino; import openvino_genai; "
+                f"expected = {expected_versions!r}; "
+                "actual = {name: m.version(name) for name in expected}; "
+                "assert actual == expected, (actual, expected)"
+            )
+            emit("installing", len(wheel_paths), len(wheel_paths))
+            self._run_openvino_command(
+                [str(python_path), "-I", "-c", probe],
+                env={
+                    **base_env,
+                    "VIRTUAL_ENV": str(venv_root),
+                    "PATH": str(venv_root / "bin") + os.pathsep + os.defpath,
+                },
+                timeout_seconds=60,
+                cancelled=cancelled,
+            )
+
+            total_bytes = 0
+            entry_count = 0
+            for root, directories, files in os.walk(stage, followlinks=False):
+                for name in directories:
+                    path = Path(root) / name
+                    if path.is_symlink():
+                        raise RuntimeV2InstallError("openvino_managed_environment_symlink_rejected")
+                    entry_count += 1
+                for name in files:
+                    path = Path(root) / name
+                    if path.is_symlink() or not path.is_file():
+                        raise RuntimeV2InstallError("openvino_managed_environment_file_invalid")
+                    total_bytes += path.stat().st_size
+                    entry_count += 1
+                    if total_bytes > 4 * 1024 * 1024 * 1024 or entry_count > 200000:
+                        raise RuntimeV2InstallError("openvino_managed_environment_resource_limit")
+
+            root_version = expected_versions["openvino"]
+            package_directory = f"openvino-{root_version}-{candidate.candidate_fingerprint[:16]}"
+            final_dir = self.runtime_root / package_directory
+            record = RuntimeRecord(
+                runtime_id="openvino",
+                version=root_version,
+                target=target,
+                package_sha256=None,
+                manifest_sequence=None,
+                manifest_sha256=None,
+                candidate_fingerprint=candidate.candidate_fingerprint,
+                package_directory=package_directory,
+                entrypoint="venv/bin/python",
+                installed_at=datetime.now(UTC).isoformat(),
+                active=False,
+                installed_packages=tuple(sorted(expected_versions.items())),
+                source_kind="direct_upstream_pypi",
+                upstream_source="https://pypi.org",
+                wheelhouse_fingerprint=candidate.wheelhouse_id,
+                python_version=candidate.python_version,
+            )
+            if final_dir.exists() or final_dir.is_symlink():
+                raise RuntimeV2InstallError("openvino_install_destination_conflict")
+            self._mark_publication_owned(stage, record)
+            self._fsync_package_tree(stage)
+            emit("installing", 0, 1)
+            os.replace(stage, final_dir)
+            committed = True
+            try:
+                self._fsync_directory(self.runtime_root)
+            except OSError as exc:
+                raise RuntimeV2InstallError("openvino_package_publication_sync_failed") from exc
+
+            with managed_runtime_file_lock(self.app_state_root):
+                registry.register_many((record,))
+                self._remove_publication_marker(final_dir)
+            emit("complete", 1, 1)
+            return (record,)
+        except RuntimeV2InstallError:
+            if committed and final_dir is not None:
+                # A registry commit error can be ambiguous; the durable ownership
+                # marker is intentionally retained for the next recovery pass.
+                if not (final_dir / _PUBLICATION_OWNER_NAME).is_file():
+                    with suppress(Exception):
+                        shutil.rmtree(final_dir)
+            raise
+        except Exception as exc:
+            if committed and final_dir is not None:
+                if not (final_dir / _PUBLICATION_OWNER_NAME).is_file():
+                    with suppress(Exception):
+                        shutil.rmtree(final_dir)
+            raise RuntimeV2InstallError("openvino_runtime_install_failed") from exc
+        finally:
+            if stage.exists() and not stage.is_symlink():
+                with suppress(Exception):
+                    shutil.rmtree(stage)
+
+    @staticmethod
+    def _run_openvino_command(
+        command: list[str],
+        *,
+        env: dict[str, str],
+        timeout_seconds: int,
+        cancelled: Callable[[], bool] | None,
+    ) -> None:
+        """Run one bounded, non-interactive offline provisioning subprocess."""
+        if (
+            not isinstance(command, list)
+            or not command
+            or any(not isinstance(item, str) or not item for item in command)
+            or isinstance(timeout_seconds, bool)
+            or not isinstance(timeout_seconds, int)
+            or not 1 <= timeout_seconds <= 600
+        ):
+            raise RuntimeV2InstallError("openvino_install_command_invalid")
+        try:
+            process = subprocess.Popen(
+                command,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                env=env,
+                shell=False,
+                start_new_session=True,
+            )
+        except OSError as exc:
+            raise RuntimeV2InstallError("openvino_install_process_start_failed") from exc
+        deadline = time.monotonic() + timeout_seconds
+        while process.poll() is None:
+            if cancelled is not None:
+                try:
+                    should_cancel = cancelled() is True
+                except Exception as exc:
+                    process.kill()
+                    process.wait()
+                    raise RuntimeV2InstallError("runtime_cancellation_check_failed") from exc
+                if should_cancel:
+                    process.kill()
+                    process.wait()
+                    raise RuntimeV2InstallError("runtime_install_cancelled")
+            if time.monotonic() >= deadline:
+                process.kill()
+                process.wait()
+                raise RuntimeV2InstallError("openvino_install_command_timeout")
+            time.sleep(0.1)
+        if process.returncode != 0:
+            raise RuntimeV2InstallError("openvino_install_command_failed")
 
     def _install_locked(
         self,
