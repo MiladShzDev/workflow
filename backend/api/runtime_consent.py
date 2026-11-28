@@ -673,6 +673,27 @@ async def decide_runtime_candidate(
             for item in installed_records
         ):
             raise RuntimeError("runtime_install_result_invalid")
+        root_records = [
+            item for item in installed_records
+            if item.runtime_id == decision.identity.runtime_id
+            and item.version == decision.identity.version
+            and getattr(item, "candidate_fingerprint", None)
+            == decision.identity.candidate_fingerprint
+        ]
+        if len(root_records) != 1:
+            raise RuntimeError("runtime_install_root_record_invalid")
+        if decision.identity.source_kind == "direct_upstream_pypi":
+            root = root_records[0]
+            package_versions = dict(getattr(root, "installed_packages", ()))
+            if (
+                len(installed_records) != 1
+                or getattr(root, "source_kind", None) != "direct_upstream_pypi"
+                or not {
+                    "openvino", "openvino-genai", "openvino-tokenizers"
+                }.issubset(package_versions)
+                or package_versions.get("openvino") != decision.identity.version
+            ):
+                raise RuntimeError("runtime_install_package_map_invalid")
         # Returning from the installer means the inactive registry publication
         # committed. A later cancellation request must not rewrite that success.
         return {
