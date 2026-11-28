@@ -131,7 +131,10 @@ class MlxLmWheelhouseApiTests(unittest.TestCase):
         self.assertEqual(response.json()["installation_status"], "not_installed")
         self.assertFalse(response.json()["wheelhouse"]["installable"])
         acquire.assert_awaited_once()
-        self.assertEqual(acquire.await_args.kwargs["destination_root"], self.storage.app_state_root / "mlx-lm-wheelhouses")
+        self.assertEqual(
+            acquire.await_args.kwargs["destination_root"],
+            self.storage.app_state_root / "mlx-lm-wheelhouses",
+        )
         self.assertIs(acquire.await_args.args[0], self.release_set)
         self.assertIs(acquire.await_args.kwargs["consent"], True)
 
