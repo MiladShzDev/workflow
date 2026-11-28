@@ -583,6 +583,43 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) setState(() => _reviewingRuntimeCandidates = false);
     }
   }
+  Future<void> _reviewOpenVinoRuntime() async {
+    if (_reviewingRuntimeCandidates) return;
+    const reviewScope = 'direct-upstream-openvino';
+    setState(() {
+      _reviewingRuntimeCandidates = true;
+      _runtimeConsentError = null;
+      _runtimeConsentMessage = null;
+      _runtimeConsentRuntimeFilter = 'openvino';
+      _runtimeConsentCandidates = const [];
+    });
+    try {
+      final reviewed = await NativeInferenceService.reviewRuntimeCandidates();
+      final candidates = reviewed
+          .where((candidate) =>
+              candidate['source_kind'] == 'direct_upstream_pypi' &&
+              candidate['runtime_id'] == 'openvino' &&
+              candidate['installable'] == true)
+          .toList(growable: false);
+      if (!mounted) return;
+      setState(() {
+        _runtimeConsentReviewModelId = reviewScope;
+        _runtimeConsentReviewTask = null;
+        _runtimeConsentCandidates = candidates;
+        _runtimeConsentMessage = candidates.isEmpty
+            ? 'No complete, byte-verified OpenVINO PyPI wheelhouse is available for this host and Python version.'
+            : 'Review each PyPI wheel and digest. Selecting Install is the explicit consent to install the exact wheelhouse offline.';
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _runtimeConsentError = exception.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _reviewingRuntimeCandidates = false);
+      }
+    }
+  }
+
   Future<void> _decideRuntimeCandidate(
     Map<String, dynamic> candidate,
     String action,
@@ -599,9 +636,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeHandoffArtifactId ?? '',
       _runtimeHandoffTask ?? '',
     ]);
+    final directUpstream = candidate['source_kind'] == 'direct_upstream_pypi';
+    if (action == 'approve' && candidate['installable'] != true) {
+      return;
+    }
     if (action == 'approve' &&
-        (candidate['installable'] != true ||
-            _runtimeConsentReviewModelId != currentReviewScope ||
+        !directUpstream &&
+        (_runtimeConsentReviewModelId != currentReviewScope ||
             _runtimeConsentReviewTask != _runtimeHandoffTask ||
             !_hasInstallableRuntimeCandidate(
               runtimeId: _runtimeConsentRuntimeFilter,
@@ -611,7 +652,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       return;
     }
     final isUpdate = candidate['is_update'] == true;
-    final directUpstream = candidate['source_kind'] == 'direct_upstream_pypi';
     if (action == 'approve' && isUpdate && !directUpstream) {
       final confirmed = await showDialog<bool>(
         context: context,
@@ -3603,6 +3643,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
       const SizedBox(height: 14),
       const Divider(height: 28),
+      OutlinedButton.icon(
+        key: const ValueKey('review-openvino-direct-upstream'),
+        onPressed: _reviewingRuntimeCandidates ? null : _reviewOpenVinoRuntime,
+        icon: const Icon(Icons.install_desktop),
+        label: const Text('Review OpenVINO CPU installation'),
+      ),
       if (_runtimeConsentCandidates.isNotEmpty)
         const Text(
           'Review & approve installation',
@@ -3637,7 +3683,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       ),
                     ),
                     if (candidate['is_update'] == true)
-                      const Chip(label: Text('Update approval required')),
+                      Chip(
+                        label: Text(
+                          candidate['source_kind'] == 'direct_upstream_pypi'
+                              ? 'Update'
+                              : 'Update approval required',
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 5),
@@ -3696,17 +3748,20 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     'Required dependencies: ${(candidate['dependency_ids'] as List).join(', ')}',
                     style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
                   ),
-                if (candidate['source_url'] is String)
+                if (candidate['source_url'] is String &&
+                    candidate['source_kind'] != 'direct_upstream_pypi')
                   SelectableText(
                     'Source: ${candidate['source_url']}',
                     style: const TextStyle(fontSize: 11),
                   ),
-                if (candidate['source_revision'] is String)
+                if (candidate['source_revision'] is String &&
+                    (candidate['source_revision'] as String).isNotEmpty)
                   SelectableText(
                     'Source revision: ${candidate['source_revision']}',
                     style: const TextStyle(fontSize: 11),
                   ),
-                if (candidate['provenance_url'] is String)
+                if (candidate['provenance_url'] is String &&
+                    (candidate['provenance_url'] as String).isNotEmpty)
                   SelectableText(
                     'Provenance: ${candidate['provenance_url']}',
                     style: const TextStyle(fontSize: 11),
