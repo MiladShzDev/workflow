@@ -1,3 +1,14 @@
+## 2026-11-28 — MLX-LM PyPI resolver malformed release-key handling
+
+- Separated dependency-specifier parsing from candidate-version parsing in the recursive PyPI resolver.
+- Skip individual PyPI release keys that are not valid PEP 440 versions instead of misreporting them as invalid dependency constraints.
+- Preserve fail-closed handling for malformed constraints and existing stable-release, compatibility, candidate-count and metadata bounds.
+- Added a regression fixture containing an invalid legacy release key plus a valid compatible release.
+- Implementation: `bcfc0189e83990677452e11585c483e5b3ab7a54`; regression fixture: `b379884dcf67787bdfb12d4ecfc7019b4b3d6f4e`.
+- Focused local unittest, Ruff, compileall and diff-check are pending; no validation PASS or live installation is claimed. See `VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-28 — Bundled inference engine card-scoped install workflow (Batch UI-1)
 
 - Removed the standalone `Review OpenVINO CPU installation` action from the Native Inference screen; OpenVINO review/install is initiated from the OpenVINO engine card.
