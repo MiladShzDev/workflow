@@ -52,7 +52,13 @@ class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
                 requires_python=requires_python,
                 requires_dist=requires_dist,
             )
-            for project, version, filename, requires_python, requires_dist in definitions
+            for (
+                project,
+                version,
+                filename,
+                requires_python,
+                requires_dist,
+            ) in definitions
         )
         contract = MlxLmWheelhouseContract.validate(
             python_version="3.11",
@@ -151,7 +157,10 @@ class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
             return httpx.Response(
                 200,
                 content=data,
-                headers={"Content-Length": str(len(data)), "Content-Encoding": "identity"},
+                headers={
+                    "Content-Length": str(len(data)),
+                    "Content-Encoding": "identity",
+                },
                 request=request,
             )
 
