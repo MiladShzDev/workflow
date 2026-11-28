@@ -702,18 +702,33 @@ class RuntimeConsentCandidateProvider:
         if not isinstance(decision_id, str) or len(decision_id) != 32:
             raise RuntimeConsentCandidateProviderError("runtime_approval_id_invalid")
         with self._lock:
-            config, storage, replay_store = self._ensure_acquisition_context()
+            try:
+                storage = ManagedInferenceStorage.from_environment()
+            except (ManagedInferenceStorageError, OSError, ValueError) as exc:
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_install_storage_unavailable"
+                ) from exc
             decision_store = RuntimeConsentDecisionStore(storage.app_state_root)
             decision = decision_store.get(decision_id)
             if (
                 decision is None
                 or decision.action != "approve"
-                or decision.identity.source_kind != "signed_manifest_v2"
                 or decision.consumed
                 or not decision.usable_approval
             ):
                 raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
-
+            if decision.identity.source_kind == "direct_upstream_pypi":
+                return self._install_openvino_approved(
+                    decision_id,
+                    decision_store=decision_store,
+                    decision=decision,
+                    storage=storage,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+            if decision.identity.source_kind != "signed_manifest_v2":
+                raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+            config, storage, replay_store = self._ensure_acquisition_context()
             try:
                 fetched = config.fetch_manifest()
                 trusted_manifest = TrustedRuntimeManifestV2Loader(
@@ -807,6 +822,153 @@ class RuntimeConsentCandidateProvider:
                 except RuntimeConsentCandidateProviderError:
                     raise
                 except Exception:  # noqa: BLE001, S110 - preserve the original install failure if cancellation inspection itself fails.
+                    pass
+            raise RuntimeConsentCandidateProviderError(
+                "runtime_install_failed_after_approval_consumed"
+            ) from exc
+
+    def _install_openvino_approved(
+        self,
+        decision_id: str,
+        *,
+        decision_store,
+        decision,
+        storage: ManagedInferenceStorage,
+        checkpoint=None,
+        cancelled=None,
+    ):
+        """Re-resolve and install the exact approved PyPI wheelhouse offline."""
+        from agent.inference.openvino_pypi_acquisition import OpenVinoPyPiReleaseResolver
+        from agent.inference.openvino_runtime_candidate import (
+            OpenVinoDirectUpstreamCandidate,
+        )
+        from agent.inference.runtime_consent_workflow import RuntimeConsentReview
+        from agent.inference.runtime_manifest_v2_installer import RuntimeManifestV2Installer
+        from agent.inference.runtime_packages import PlatformTarget
+        from agent.inference.runtime_registry import ManagedRuntimeRegistry
+
+        identity = decision.identity
+        if identity.source_kind != "direct_upstream_pypi":
+            raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+        try:
+            profile = SystemProfiler().profile_system(
+                storage_path=storage.app_state_root.parent
+            )
+            target = PlatformCapabilityDetector.detect(
+                system=profile.os_name,
+                machine=profile.architecture,
+            )
+            target_tuple = (
+                target.os_name, target.architecture, target.backend, target.abi
+            )
+            python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+            if (
+                target_tuple != identity.target
+                or sys.implementation.name != "cpython"
+                or python_version != identity.python_version
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "openvino_direct_upstream_target_changed"
+                )
+            release_set = asyncio.run(
+                OpenVinoPyPiReleaseResolver().resolve(
+                    os_name=target.os_name,
+                    architecture=target.architecture,
+                    python_version=python_version,
+                    python_implementation=sys.implementation.name,
+                )
+            )
+            wheelhouse_root = storage.app_state_root / "openvino-wheelhouses"
+            acquisition_result = {
+                "wheelhouse_id": release_set.wheelhouse_fingerprint,
+                "byte_verification_status": "verified_against_pypi_release_metadata",
+                "trust_status": "pypi_release_metadata_only",
+                "publisher_identity_verified": False,
+                "signed_candidate_bound": False,
+                "installable": False,
+                "installation_status": "not_installed",
+            }
+            candidate = OpenVinoDirectUpstreamCandidate.from_acquired_wheelhouse(
+                release_set,
+                wheelhouse_root=wheelhouse_root,
+                acquisition_result=acquisition_result,
+            )
+            records = ManagedRuntimeRegistry(storage.app_state_root).list()
+            runtime_target = PlatformTarget(*identity.target)
+            installed = [
+                item for item in records
+                if item.runtime_id == "openvino" and item.target == runtime_target
+            ]
+            active = [item for item in installed if item.active]
+            selected = active[0] if len(active) == 1 else (
+                installed[0] if len(installed) == 1 else None
+            )
+            if installed and selected is None:
+                raise RuntimeConsentCandidateProviderError(
+                    "openvino_direct_upstream_installed_baseline_ambiguous"
+                )
+            installed_version = None
+            if selected is not None:
+                installed_version = dict(selected.installed_packages).get("openvino")
+                if not isinstance(installed_version, str) or not installed_version.strip():
+                    raise RuntimeConsentCandidateProviderError(
+                        "openvino_direct_upstream_installed_baseline_unknown"
+                    )
+            current_review = RuntimeConsentReview.from_openvino_direct_candidate(
+                candidate,
+                release_set,
+                installed_version=installed_version,
+            )
+            expected_baseline = (
+                current_review.installed_version if current_review.is_update else None
+            )
+            if (
+                current_review.identity != identity
+                or expected_baseline != decision.installed_version
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_candidate_changed_after_approval"
+                )
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except Exception as exc:
+            raise RuntimeConsentCandidateProviderError(
+                "openvino_direct_upstream_revalidation_failed"
+            ) from exc
+
+        consumed = decision_store.consume_approval(
+            decision_id,
+            identity=identity,
+            installed_version=decision.installed_version,
+        )
+        if consumed is None:
+            raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+
+        try:
+            installer = RuntimeManifestV2Installer(
+                app_state_root=storage.app_state_root,
+                runtime_root=storage.runtime_root,
+                app_version=self._app_version or "0.0.0",
+                capabilities=self._capabilities or ("openvino-inference",),
+            )
+            with _RUNTIME_INSTALL_LOCK:
+                return installer.install_openvino_wheelhouse(
+                    candidate=candidate,
+                    release_set=release_set,
+                    wheelhouse_root=wheelhouse_root,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+        except Exception as exc:
+            if callable(cancelled):
+                try:
+                    if cancelled():
+                        raise RuntimeConsentCandidateProviderError(
+                            "runtime_install_cancelled"
+                        ) from exc
+                except RuntimeConsentCandidateProviderError:
+                    raise
+                except Exception:
                     pass
             raise RuntimeConsentCandidateProviderError(
                 "runtime_install_failed_after_approval_consumed"
