@@ -684,7 +684,11 @@ async def decide_runtime_candidate(
                 {
                     "runtime_id": item.runtime_id,
                     "version": item.version,
-                    "packages": dict(item.installed_packages),
+                    **(
+                        {"packages": dict(item.installed_packages)}
+                        if getattr(item, "installed_packages", ())
+                        else {}
+                    ),
                 }
                 for item in installed_records
             ],
