@@ -512,9 +512,15 @@ async def acquire_mlx_lm_pypi_wheelhouse(
         profile = SystemProfiler().profile_system(
             storage_path=storage.app_state_root.parent
         )
-        target = PlatformCapabilityDetector.detect(
-            system=profile.os_name, machine=profile.architecture
+        target = PlatformCapabilityDetector.detect_profile(
+            profile,
+            metal_supported=SystemProfiler._metal_support(),
         )
+        if target.backend != "metal":
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "MLX_LM_PYPI_METAL_TARGET_REQUIRED"},
+            )
         python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
         release_set = await MlxLmPyPiReleaseResolver().resolve(
             os_name=target.os_name,
