@@ -97,6 +97,7 @@ void main() {
       });
 
       final result = await NativeInferenceService.reviewRuntimeCandidates(
+        runtimeId: 'openvino',
         client: client,
       );
       expect(result, hasLength(1));
@@ -167,7 +168,7 @@ void main() {
       };
       final client = MockClient((request) async {
         expect(request.method, 'POST');
-        expect(request.url.queryParameters, isEmpty);
+        expect(request.url.queryParameters, {'runtime_id': 'openvino'});
         return http.Response(jsonEncode({
           'consent_required': true,
           'download_started': false,
