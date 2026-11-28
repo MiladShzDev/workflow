@@ -584,7 +584,7 @@ class RuntimeManifestV2Installer:
             or platform.machine().lower() not in {"arm64", "aarch64"}
             or mac_version < Version("14.0")
         ):
-            raise RuntimeV2InstallError("mlx-lm_runtime_host_unsupported")
+            raise RuntimeV2InstallError("mlx_lm_runtime_host_unsupported")
 
         wheelhouse = Path(wheelhouse_root).expanduser()
         if not wheelhouse.is_absolute() or wheelhouse.is_symlink() or not wheelhouse.is_dir():
@@ -608,7 +608,7 @@ class RuntimeManifestV2Installer:
         if current != candidate or candidate.wheelhouse_id != release_set.wheelhouse_fingerprint:
             raise RuntimeV2InstallError("mlx_lm_runtime_candidate_changed_before_install")
 
-        required_roots = {"mlx-lm", "mlx-lm-genai", "mlx-lm-tokenizers"}
+        required_roots = {"mlx-lm"}
         wheel_by_project = {wheel.project: wheel for wheel in release_set.wheels}
         if (
             len(wheel_by_project) != len(release_set.wheels)
