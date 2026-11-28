@@ -33,6 +33,7 @@ from agent.inference.mlx_lm_wheelhouse_contract import (
 MLX_LM_PYPI_VERSIONS = {"mlx-lm": "0.32.2"}
 _SUPPORTED_PYTHON = frozenset({"3.11", "3.12", "3.13", "3.14"})
 _MAX_METADATA_BYTES = 8 * 1024 * 1024
+_MAX_SIMPLE_INDEX_METADATA_BYTES = 16 * 1024 * 1024
 _MAX_WHEEL_BYTES = 256 * 1024 * 1024
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _MAX_DEPENDENCY_PACKAGES = 128
@@ -128,14 +129,22 @@ class MlxLmPyPiReleaseResolver:
         client: httpx.AsyncClient | None = None,
         timeout_seconds: float = 20.0,
         max_metadata_bytes: int = _MAX_METADATA_BYTES,
+        max_simple_index_metadata_bytes: int = _MAX_SIMPLE_INDEX_METADATA_BYTES,
     ) -> None:
         if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float)) or not 0 < timeout_seconds <= 120:
             raise ValueError("mlx_lm_pypi_timeout_invalid")
         if isinstance(max_metadata_bytes, bool) or not isinstance(max_metadata_bytes, int) or not 1 <= max_metadata_bytes <= _MAX_METADATA_BYTES:
             raise ValueError("mlx_lm_pypi_metadata_limit_invalid")
+        if (
+            isinstance(max_simple_index_metadata_bytes, bool)
+            or not isinstance(max_simple_index_metadata_bytes, int)
+            or not 1 <= max_simple_index_metadata_bytes <= _MAX_SIMPLE_INDEX_METADATA_BYTES
+        ):
+            raise ValueError("mlx_lm_pypi_simple_index_metadata_limit_invalid")
         self._client = client
         self._timeout = float(timeout_seconds)
         self._max_metadata_bytes = max_metadata_bytes
+        self._max_simple_index_metadata_bytes = max_simple_index_metadata_bytes
 
     async def resolve(
         self,
@@ -314,7 +323,19 @@ class MlxLmPyPiReleaseResolver:
         accept: str = "application/json",
         size_limit_code: str = "mlx_lm_pypi_metadata_size_limit",
         diagnostic_project: str | None = None,
+        max_response_bytes: int | None = None,
     ) -> dict[str, object]:
+        response_limit = (
+            response_limit
+            if max_response_bytes is None
+            else max_response_bytes
+        )
+        if (
+            isinstance(response_limit, bool)
+            or not isinstance(response_limit, int)
+            or not 1 <= response_limit <= _MAX_SIMPLE_INDEX_METADATA_BYTES
+        ):
+            raise MlxLmPyPiResolutionError("mlx_lm_pypi_metadata_limit_invalid")
         try:
             async with client.stream("GET", url, headers={"Accept": accept}) as response:
                 if response.status_code != 200 or str(response.url) != url or response.history:
@@ -322,7 +343,7 @@ class MlxLmPyPiReleaseResolver:
                 declared_length = response.headers.get("Content-Length")
                 if declared_length is not None and (
                     not declared_length.isdigit()
-                    or int(declared_length) > self._max_metadata_bytes
+                    or int(declared_length) > response_limit
                 ):
                     raise MlxLmPyPiResolutionError(
                         size_limit_code,
@@ -332,18 +353,18 @@ class MlxLmPyPiReleaseResolver:
                             if declared_length.isdigit()
                             else None
                         ),
-                        limit_bytes=self._max_metadata_bytes,
+                        limit_bytes=response_limit,
                     )
                 chunks: list[bytes] = []
                 received = 0
                 async for chunk in response.aiter_bytes():
                     received += len(chunk)
-                    if received > self._max_metadata_bytes:
+                    if received > response_limit:
                         raise MlxLmPyPiResolutionError(
                             size_limit_code,
                             project=diagnostic_project,
                             observed_bytes=received,
-                            limit_bytes=self._max_metadata_bytes,
+                            limit_bytes=response_limit,
                         )
                     chunks.append(chunk)
             payload = json.loads(
@@ -384,6 +405,7 @@ class MlxLmPyPiReleaseResolver:
             accept="application/vnd.pypi.simple.v1+json",
             size_limit_code="mlx_lm_pypi_simple_index_metadata_size_limit",
             diagnostic_project=project,
+            max_response_bytes=self._max_simple_index_metadata_bytes,
         )
         index_name = index.get("name")
         files = index.get("files")
