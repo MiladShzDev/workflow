@@ -249,7 +249,9 @@ class RuntimeConsentReview:
         installed_version: str | None = None,
     ) -> RuntimeConsentReview:
         from agent.inference.openvino_pypi_acquisition import OpenVinoPyPiReleaseSet
-        from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
+        from agent.inference.openvino_runtime_candidate import (
+            OpenVinoDirectUpstreamCandidate,
+        )
 
         if (
             not isinstance(candidate, OpenVinoDirectUpstreamCandidate)
