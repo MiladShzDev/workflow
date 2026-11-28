@@ -5,8 +5,8 @@ import hashlib
 import json
 import tempfile
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 
 import httpx
 
@@ -15,9 +15,9 @@ from agent.inference.openvino_pypi_acquisition import (
     OpenVinoPyPiWheel,
 )
 from agent.inference.openvino_wheelhouse_acquisition import (
+    _MAX_ACQUISITION_SECONDS,
     OpenVinoWheelhouseAcquirer,
     OpenVinoWheelhouseAcquisitionError,
-    _MAX_ACQUISITION_SECONDS,
 )
 from agent.inference.openvino_wheelhouse_contract import (
     OpenVinoWheelhouseContract,
