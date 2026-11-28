@@ -33,23 +33,22 @@ class RuntimeConsentWorkflowError(RuntimeError):
 
 @dataclass(frozen=True, slots=True)
 class RuntimeConsentIdentity:
-    """The complete identity shown to the user and echoed with the decision."""
+    """Exact consent identity for either signed-manifest or direct-upstream candidates."""
 
-    manifest_sequence: int
-    manifest_sha256: str
+    manifest_sequence: int | None
+    manifest_sha256: str | None
     candidate_fingerprint: str
     runtime_id: str
     version: str
     target: tuple[str, str, str, str]
+    source_kind: Literal["signed_manifest_v2", "direct_upstream_pypi"] = "signed_manifest_v2"
+    upstream_source: str | None = None
+    wheelhouse_fingerprint: str | None = None
+    python_version: str | None = None
 
     def __post_init__(self) -> None:
-        if (
-            isinstance(self.manifest_sequence, bool)
-            or not isinstance(self.manifest_sequence, int)
-            or self.manifest_sequence < 1
-            or not isinstance(self.manifest_sha256, str)
-            or not _DIGEST.fullmatch(self.manifest_sha256)
-            or not isinstance(self.candidate_fingerprint, str)
+        common_invalid = (
+            not isinstance(self.candidate_fingerprint, str)
             or not _DIGEST.fullmatch(self.candidate_fingerprint)
             or not isinstance(self.runtime_id, str)
             or not self.runtime_id.strip()
@@ -60,8 +59,40 @@ class RuntimeConsentIdentity:
             or not isinstance(self.target, tuple)
             or len(self.target) != 4
             or any(not isinstance(value, str) or not value.strip() for value in self.target)
-        ):
+        )
+        if common_invalid:
             raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
+
+        if self.source_kind == "signed_manifest_v2":
+            if (
+                isinstance(self.manifest_sequence, bool)
+                or not isinstance(self.manifest_sequence, int)
+                or self.manifest_sequence < 1
+                or not isinstance(self.manifest_sha256, str)
+                or not _DIGEST.fullmatch(self.manifest_sha256)
+                or any(value is not None for value in (
+                    self.upstream_source, self.wheelhouse_fingerprint, self.python_version
+                ))
+            ):
+                raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
+            return
+
+        if self.source_kind == "direct_upstream_pypi":
+            if (
+                self.manifest_sequence is not None
+                or self.manifest_sha256 is not None
+                or self.runtime_id != "openvino"
+                or self.target != ("darwin", "arm64", "cpu", "macos-arm64")
+                or self.upstream_source != "https://pypi.org"
+                or not isinstance(self.wheelhouse_fingerprint, str)
+                or not _DIGEST.fullmatch(self.wheelhouse_fingerprint)
+                or not isinstance(self.python_version, str)
+                or self.python_version not in {"3.11", "3.12", "3.13", "3.14"}
+            ):
+                raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
+            return
+
+        raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
 
     @classmethod
     def from_candidate(cls, candidate: RuntimeCatalogCandidate) -> RuntimeConsentIdentity:
@@ -76,10 +107,46 @@ class RuntimeConsentIdentity:
             target=candidate.target,
         )
 
+    @classmethod
+    def from_openvino_direct_candidate(cls, candidate) -> RuntimeConsentIdentity:
+        """Bind consent to an acquired OpenVINO wheelhouse without inventing a manifest."""
+        from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
+
+        if not isinstance(candidate, OpenVinoDirectUpstreamCandidate):
+            raise RuntimeConsentWorkflowError("openvino_direct_upstream_candidate_required")
+        versions = dict((name, version) for name, version, _size, _digest in candidate.packages)
+        version = versions.get("openvino")
+        if not isinstance(version, str):
+            raise RuntimeConsentWorkflowError("openvino_direct_upstream_candidate_invalid")
+        return cls(
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint=candidate.candidate_fingerprint,
+            runtime_id="openvino",
+            version=version,
+            target=("darwin", "arm64", "cpu", "macos-arm64"),
+            source_kind="direct_upstream_pypi",
+            upstream_source="https://pypi.org",
+            wheelhouse_fingerprint=candidate.wheelhouse_id,
+            python_version=candidate.python_version,
+        )
+
     def to_document(self) -> dict[str, Any]:
+        if self.source_kind == "signed_manifest_v2":
+            # Preserve the persisted v1 identity shape for existing decisions.
+            return {
+                "manifest_sequence": self.manifest_sequence,
+                "manifest_sha256": self.manifest_sha256,
+                "candidate_fingerprint": self.candidate_fingerprint,
+                "runtime_id": self.runtime_id,
+                "version": self.version,
+                "target": list(self.target),
+            }
         return {
-            "manifest_sequence": self.manifest_sequence,
-            "manifest_sha256": self.manifest_sha256,
+            "source_kind": self.source_kind,
+            "upstream_source": self.upstream_source,
+            "wheelhouse_fingerprint": self.wheelhouse_fingerprint,
+            "python_version": self.python_version,
             "candidate_fingerprint": self.candidate_fingerprint,
             "runtime_id": self.runtime_id,
             "version": self.version,
@@ -420,18 +487,37 @@ class RuntimeConsentDecisionStore:
         if set(record) != {"decision_id", "action", "identity", "created_at", "expires_at", "explicit_update_approval", "installed_version", "consumed"}:
             raise RuntimeConsentWorkflowError("runtime_consent_record_invalid")
         raw_identity = record["identity"]
-        if not isinstance(raw_identity, dict) or set(raw_identity) != {
+        if not isinstance(raw_identity, dict):
+            raise RuntimeConsentWorkflowError("runtime_consent_record_invalid")
+        if set(raw_identity) == {
             "manifest_sequence", "manifest_sha256", "candidate_fingerprint", "runtime_id", "version", "target"
         }:
+            identity = RuntimeConsentIdentity(
+                manifest_sequence=raw_identity["manifest_sequence"],
+                manifest_sha256=raw_identity["manifest_sha256"],
+                candidate_fingerprint=raw_identity["candidate_fingerprint"],
+                runtime_id=raw_identity["runtime_id"],
+                version=raw_identity["version"],
+                target=tuple(raw_identity["target"]) if isinstance(raw_identity["target"], list) else raw_identity["target"],
+            )
+        elif set(raw_identity) == {
+            "source_kind", "upstream_source", "wheelhouse_fingerprint", "python_version",
+            "candidate_fingerprint", "runtime_id", "version", "target",
+        }:
+            identity = RuntimeConsentIdentity(
+                manifest_sequence=None,
+                manifest_sha256=None,
+                candidate_fingerprint=raw_identity["candidate_fingerprint"],
+                runtime_id=raw_identity["runtime_id"],
+                version=raw_identity["version"],
+                target=tuple(raw_identity["target"]) if isinstance(raw_identity["target"], list) else raw_identity["target"],
+                source_kind=raw_identity["source_kind"],
+                upstream_source=raw_identity["upstream_source"],
+                wheelhouse_fingerprint=raw_identity["wheelhouse_fingerprint"],
+                python_version=raw_identity["python_version"],
+            )
+        else:
             raise RuntimeConsentWorkflowError("runtime_consent_record_invalid")
-        identity = RuntimeConsentIdentity(
-            manifest_sequence=raw_identity["manifest_sequence"],
-            manifest_sha256=raw_identity["manifest_sha256"],
-            candidate_fingerprint=raw_identity["candidate_fingerprint"],
-            runtime_id=raw_identity["runtime_id"],
-            version=raw_identity["version"],
-            target=tuple(raw_identity["target"]) if isinstance(raw_identity["target"], list) else raw_identity["target"],
-        )
         if (
             not isinstance(record["decision_id"], str)
             or not re.fullmatch(r"[0-9a-f]{32}", record["decision_id"])
