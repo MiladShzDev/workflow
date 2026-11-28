@@ -410,6 +410,10 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertEqual(review_response.status_code, 200)
         candidate = review_response.json()["candidates"][0]
         self.assertEqual(candidate["source_kind"], "direct_upstream_pypi")
+        self.assertEqual(candidate["trust_status"], "pypi_release_metadata_only")
+        self.assertFalse(candidate["publisher_identity_verified"])
+        self.assertFalse(candidate["signed_candidate_bound"])
+        self.assertEqual(candidate["installation_status"], "not_installed")
         self.assertFalse(candidate["installable"])
         self.assertIsNone(candidate["package_sha256"])
         self.assertIsNone(candidate["artifact_url"])
