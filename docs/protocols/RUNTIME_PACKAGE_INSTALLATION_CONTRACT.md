@@ -1,3 +1,9 @@
+## MLX-LM wheelhouse acquisition timeout diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The consent-gated MLX-LM wheelhouse downloader retains its existing 300-second total acquisition deadline, 30-second per-request timeout, sequential download order, 128-package / 1 GiB aggregate bounds, per-wheel SHA-256 verification and atomic staging publication. On total-deadline expiry, the Backend now returns a bounded, URL-free diagnostic object: current canonical project, completed/package counts, current and total expected/received byte counts, elapsed seconds and configured deadline. The diagnostic excludes artifact URLs, response bodies, credentials and file contents. Partial staging is still removed and no incomplete wheelhouse is published. This is diagnostic instrumentation, not a timeout increase or a claim that the live PyPI transfer succeeds. Focused local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## ADR-123 Phase II Batch 4 — MLX-LM Direct Upstream wheelhouse installation (FOCUSED LOCAL VALIDATION PASS; LIVE SMOKE PENDING)
 
 Implementation: `RuntimeManifestV2Installer.install_mlx_lm_wheelhouse()` in `backend/agent/inference/runtime_manifest_v2_installer.py`. This is a source-specific strategy within the existing installer, not a second installer.
