@@ -1,14 +1,15 @@
-## 2026-11-28 — MLX-LM wheelhouse timeout diagnostics (LOCAL VALIDATION INCOMPLETE)
+## 2026-11-28 — MLX-LM wheelhouse timeout diagnostics (FOCUSED LOCAL VALIDATION PASS; LIVE ACQUISITION PENDING)
 
-Developer-supplied local macOS evidence for the initial rerun:
-- `python -m unittest tests.test_mlx_lm_wheelhouse_acquisition tests.test_mlx_lm_wheelhouse_api -v` — **9 tests passed**. Review of the collected test names showed that the acquisition timeout/staging-cleanup regression was not collected: its function had been placed after the module's `unittest.main()` guard. The test has since been moved inside the test class; its execution is still pending.
-- Targeted `ruff check` — **FAILED**, with three findings: import ordering in both changed test modules and SIM117 in the acquisition timeout test.
-- Targeted `python -m compileall -q ...` — completed without diagnostics for the submitted checkout.
-- Repository-root `git diff --check` — completed without diagnostics.
+Developer-supplied local macOS validation after fast-forwarding `main` to source HEAD `de73d91c16e9bac45cd28e89d82eb7c0b79a591b5`:
 
-After fast-forwarding `main` to `52d6b57cd9762e51b9d1da7b3dbdedea769111b5`, the developer reran the focused unittest command: **10 tests passed**, including `test_timeout_reports_bounded_progress_and_cleans_staging`. Targeted Ruff then reported **F811** because that timeout regression method was defined twice in the acquisition test class. Targeted compileall and repository-root `git diff --check` completed without diagnostics.
+- From `backend/`, `python -m unittest tests.test_mlx_lm_wheelhouse_acquisition tests.test_mlx_lm_wheelhouse_api -v` — **PASS: 10 tests, 0 failures, 0 errors** (`Ran 10 tests in 0.052s; OK`). The run explicitly collected and passed `test_timeout_reports_bounded_progress_and_cleans_staging` and `test_acquisition_timeout_returns_safe_progress_diagnostics`.
+- From `backend/`, targeted `ruff check` over `agent/inference/mlx_lm_wheelhouse_acquisition.py`, `api/runtime_discovery.py`, `tests/test_mlx_lm_wheelhouse_acquisition.py` and `tests/test_mlx_lm_wheelhouse_api.py` — **PASS: `All checks passed!`**.
+- From `backend/`, targeted `python -m compileall -q` over the same four files — completed without diagnostics.
+- From repository root, `git diff --check` — completed without diagnostics.
 
-The duplicate method definition has been removed on `main` in commit `cbc2531ee37916365cf983016e19071da5b27f83`. A fresh local rerun of unittest, Ruff, compileall and `git diff --check` is pending; no focused validation PASS is recorded yet. The 300-second acquisition deadline remains unchanged. Live PyPI acquisition, managed installation, Runtime activation/readiness and inference remain unverified.
+The rerun followed removal of the duplicate timeout regression method in commit `cbc2531ee37916365cf983016e19071da5b27f83`. This closes the focused acquisition/API source and regression-test validation gate for the timeout diagnostics. The production 300-second global acquisition deadline, 30-second per-request timeout, sequential download behavior, resource limits, digest verification and staging atomicity were not changed by the test cleanup.
+
+**Scope:** no live PyPI wheelhouse acquisition, managed venv installation, Registry publication, Runtime activation/readiness, model load or Metal inference was performed or established. The diagnostics are covered by mocked timeout tests; an actual timeout's progress payload and the root cause of the reported production timeout remain to be observed during a subsequent live acquisition.
 
 ---
 ## 2026-11-28 — MLX-LM Simple Index 16 MiB response bound (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
