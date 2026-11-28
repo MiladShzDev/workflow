@@ -1,8 +1,8 @@
 import asyncio
-from contextlib import closing
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from agent.inference.runtime_install_operations import RuntimeInstallOperationManager
@@ -166,9 +166,8 @@ class RuntimeInstallOperationManagerTests(unittest.IsolatedAsyncioTestCase):
 
             created = first_manager.start(**self.identity, runner=runner)
             await self._task_for(first_manager, created["operation_id"])
-            with closing(sqlite3.connect(state_path)) as connection:
-                with connection:
-                    connection.execute(
+            with closing(sqlite3.connect(state_path)) as connection, connection:
+                connection.execute(
                         "UPDATE runtime_install_operations SET status=?, stage=?, error_code=NULL WHERE operation_id=?",
                         ("running", "downloading", created["operation_id"]),
                     )
