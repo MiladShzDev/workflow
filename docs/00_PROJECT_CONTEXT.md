@@ -8074,3 +8074,8 @@ Added a task-specific offline Diffusers adapter for local CogVideoX text-to-vide
 
 Approval reuses the existing durable RuntimeInstallOperation API and installer path. Desktop polls and restores operation status, displays stage/package progress, supports cooperative cancellation and refreshes the installed inactive inventory after success. The static 30-entry discovery catalog remains non-authoritative; all entries retain `install_supported=false`. No production trust material, replay checkpoint, signed artifact or Runtime installability is added. Local Flutter/Backend validation is pending; production acquisition remains fail-closed.
 
+## 2026-11-28 — OpenVINO PyPI focused validation checkpoint
+
+The optional PyPI release metadata compatibility regression is locally validated on macOS at source HEAD `00cbe96db5f43472b65a40cc89e0b1a563e13935`: 34/34 focused tests across resolver, wheelhouse contract, acquisition and Runtime candidate; targeted Ruff; targeted compileall; and `git diff --check` all passed (developer-reported output). The initial fixture mismatch was corrected to use Python 3.14-compatible wheel filenames.
+
+This checkpoint is not live operational acceptance. Batch 4B remains OPEN pending real PyPI review/acquisition and managed installation evidence. Runtime activation/Registry consistency and Adapter health/readiness belong to Batch 5; model-backed inference belongs to Batch 6. No success is claimed for those gates. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
