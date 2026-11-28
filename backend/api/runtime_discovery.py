@@ -441,24 +441,27 @@ async def check_openvino_pypi_updates():
             )
 
         records = ManagedRuntimeRegistry(storage.app_state_root).list()
+        matches = [
+            record for record in records
+            if record.runtime_id == "openvino"
+            and record.target.os_name == target.os_name
+            and record.target.architecture == target.architecture
+            and record.target.backend == "cpu"
+        ]
+        active = [record for record in matches if record.active]
+        selected = active[0] if len(active) == 1 else (
+            matches[0] if len(matches) == 1 else None
+        )
+        installed_packages = dict(selected.installed_packages) if selected else {}
         installed_versions: dict[str, str | None] = {}
         installed_resolution: dict[str, str] = {}
         for project in OPENVINO_PYPI_PROJECTS:
-            matches = [
-                record for record in records
-                if record.runtime_id == project
-                and record.target.os_name == target.os_name
-                and record.target.architecture == target.architecture
-                and record.target.backend == "cpu"
-            ]
-            active = [record for record in matches if record.active]
-            selected = active[0] if len(active) == 1 else (
-                matches[0] if len(matches) == 1 else None
-            )
-            installed_versions[project] = selected.version if selected else None
+            installed_version = installed_packages.get(project)
+            installed_versions[project] = installed_version
             installed_resolution[project] = (
-                "active_runtime_record" if selected and selected.active
-                else "single_installed_runtime_record" if selected
+                "active_runtime_record" if selected and selected.active and installed_version
+                else "single_installed_runtime_record" if selected and installed_version
+                else "package_version_missing" if selected
                 else "ambiguous_runtime_records" if matches
                 else "not_registered"
             )
