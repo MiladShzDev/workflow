@@ -1,3 +1,13 @@
+## 2026-11-28 — OpenVINO recursive PyPI metadata bound validated
+
+The OpenVINO recursive PyPI resolver's per-response metadata ceiling is 8 MiB (previously 2 MiB). This accommodates the observed NumPy project index response of 3,785,289 bytes while retaining declared-length and cumulative streamed-byte enforcement. The change is limited to `OpenVinoPyPiReleaseResolver`; other PyPI consumers and wheel/acquisition bounds are unchanged.
+
+Developer-reported macOS validation after pulling `main` at source HEAD `849947e58d6bb4f54eae0f1e32237f074be88209`: 42/42 focused Backend tests passed across the OpenVINO resolver, wheelhouse contract and Runtime Discovery API; targeted Ruff passed; targeted compileall and `git diff --check` completed without diagnostics. Regression coverage accepts metadata above 2 MiB and rejects metadata above 8 MiB. See `docs/history/VALIDATION_LOG.md`.
+
+This closes only the focused source-validation gate for the metadata bound. A live PyPI review/acquisition and real installation smoke remain unverified. Batch 4B remains OPEN; installation, Adapter health/readiness, activation and model-backed inference acceptance are not implied.
+
+---
+
 ## 2026-11-28 — ADR-123 Phase II Batch 4B5: OpenVINO Direct Upstream installer integration (FOCUSED LOCAL VALIDATION PASS; BATCH 4B REMAINS OPEN)
 
 The existing `RuntimeManifestV2Installer` now contains a source-specific OpenVINO wheelhouse strategy; no parallel installer or synthetic signed-manifest identity was added. After a fresh PyPI resolution and exact approval revalidation, the installer revalidates the wheelhouse fingerprint and every wheel's size/SHA-256, creates a managed CPython virtual environment in private staging, installs only the explicit wheel paths offline (`--no-index --no-deps --only-binary=:all:`), runs `pip check` and a package import/version probe, then atomically publishes one inactive OpenVINO Runtime Record through the existing Registry transaction/recovery path.
