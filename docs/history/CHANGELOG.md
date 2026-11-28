@@ -2886,3 +2886,10 @@ Added a narrow Paddle Inference driver for local combined `inference.pdmodel` / 
 - Reused the existing durable install operation, progress polling, cancellation, latest-operation recovery and inactive Registry publication. No parallel installer or trust bypass was introduced.
 - Added widget regressions for exact Runtime ID callback routing and disabled states.
 - Developer-local Flutter/Backend formatting, tests and analyzer validation are pending. Production acquisition remains fail-closed because release-owned trust/replay inputs and signed artifacts are not provisioned.
+
+## 2026-11-28 — OpenVINO PyPI optional metadata validation
+
+- Corrected the optional-metadata regression fixture to generate CPython 3.14-compatible wheel filenames for the Python 3.14 resolution target.
+- Developer-reported local validation passed: 34/34 focused tests, targeted Ruff, compileall and `git diff --check`.
+- This is source-level validation only. Live PyPI review/acquisition, managed installation, Runtime activation/readiness and model-backed inference remain unverified.
+- Evidence: `docs/history/VALIDATION_LOG.md`; source HEAD: `00cbe96db5f43472b65a40cc89e0b1a563e13935`.
