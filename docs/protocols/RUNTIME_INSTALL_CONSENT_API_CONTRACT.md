@@ -1,3 +1,13 @@
+## 2026-11-28 — MLX-LM Direct Upstream consent identity (FOCUSED LOCAL VALIDATION PASS; LIVE INSTALL PENDING)
+
+The existing `direct_upstream_pypi` consent path now admits the exact MLX-LM identity in addition to the previously documented OpenVINO strategy. MLX-LM review is restricted to Runtime ID `mlx-lm`, target `darwin/arm64/metal`, CPython and the exact reviewed wheelhouse fingerprint/Python version. The provider re-resolves current PyPI metadata and revalidates the wheelhouse before review/approval; stale candidate identity requires a new review. The user-facing Install action remains the explicit one-time consent and starts the existing durable Runtime install operation.
+
+The candidate and installed record retain Direct Upstream provenance. PyPI release metadata digests are not represented as a publisher signature: no Manifest sequence/digest or synthetic archive digest is fabricated, and `publisher_identity_verified=false` / `signed_candidate_bound=false` remain explicit. Installation uses the existing managed installer strategy and publishes an inactive Runtime record. Decline/defer remain non-installing decisions.
+
+Focused local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0`: 116 Backend tests passed, targeted Ruff passed, compileall and root diff-check completed without diagnostics. Live acquisition/installation, activation, readiness and inference are not established. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-28 — Direct Upstream PyPI OpenVINO consent and install contract (FOCUSED SOURCE VALIDATION PASS)
 
 The consent API supports two distinct candidate identities:
