@@ -1,3 +1,12 @@
+## 2026-11-27 — OpenVINO PyPI update check (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added authenticated read-only `GET /api/v1/native-inference/runtime-discovery/openvino/pypi/updates` for macOS arm64.
+- Queries the official PyPI JSON API for the latest stable versions and release dates of `openvino`, `openvino-genai` and `openvino-tokenizers`.
+- Compares installed versions sourced from the managed Runtime Registry with PEP 440 ordering; missing or ambiguous installed records remain unknown.
+- Release dates are informational. No package download, installation, activation, Runtime mutation, signing or replay mechanism is added.
+- Focused Backend tests, Ruff, compileall and root diff-check are pending developer execution on branch `batch-4b2-openvino-update-check`.
+
+---
 ## 2026-11-27 — ADR-123 Phase II Batch 4B1 OpenVINO wheelhouse acquisition validation complete
 
 - Developer-reported local macOS validation passed: **46/46** focused acquisition, API, recursive resolver, wheelhouse contract and Runtime Discovery API tests; targeted Ruff; targeted compileall; root `git diff --check`; and `git show --check` on `7fa52b61c9827a337c6d4a9608f0784d6b8ad4f9`.
