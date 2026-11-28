@@ -2676,3 +2676,9 @@ The restricted ComfyUI text-to-image adapter's focused macOS validation passed: 
 Approve reuses the existing fresh Backend trust/replay/candidate checks, durable operation manager, downloader, installer and inactive Registry publication. Desktop polls/restores operation state, displays stage/package progress, supports cancellation and refreshes installed inventory after completion. The 30-entry discovery catalog remains non-authoritative and unchanged (`install_supported=false`). No production trust, replay checkpoint, signed artifact or new installable Runtime is claimed. Developer-local Flutter/Backend validation remains pending; production acquisition remains fail-closed.
 
 See [ADR-123](docs/architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md), [Runtime install consent contract](docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md), and [Desktop Local AI Setup](docs/desktop/LOCAL_AI_SETUP_SCREEN.md).
+
+## 2026-11-28 — OpenVINO PyPI optional metadata regression validation
+
+Developer-reported macOS validation on `main` at `00cbe96db5f43472b65a40cc89e0b1a563e13935` passed: 34 focused tests across PyPI resolution, wheelhouse contract/acquisition and Runtime candidate; targeted Ruff; targeted compileall; and `git diff --check`. The test fixture was corrected to produce Python 3.14-compatible wheel tags, after which the complete focused suite passed.
+
+This remains source-level validation. Real PyPI review/acquisition and managed installation are not yet operationally accepted; Batch 4B remains open. Batch 5 activation/readiness and Batch 6 model-backed inference remain outstanding. See `docs/history/VALIDATION_LOG.md`.
