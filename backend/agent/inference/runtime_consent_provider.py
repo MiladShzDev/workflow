@@ -870,8 +870,8 @@ class RuntimeConsentCandidateProvider:
                 )
             release_set = asyncio.run(
                 OpenVinoPyPiReleaseResolver().resolve(
-                    os_name=target.os_name,
-                    architecture=target.architecture,
+                    os_name="darwin",
+                    architecture="arm64",
                     python_version=python_version,
                     python_implementation=sys.implementation.name,
                 )
