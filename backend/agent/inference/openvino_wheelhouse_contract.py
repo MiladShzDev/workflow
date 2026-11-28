@@ -201,10 +201,12 @@ class OpenVinoWheelhouseContract:
                     requirement = Requirement(raw_requirement)
                 except (InvalidVersion, ValueError) as exc:
                     raise OpenVinoWheelhouseContractError("wheelhouse_requirement_invalid") from exc
-                if requirement.url or requirement.extras:
-                    raise OpenVinoWheelhouseContractError("wheelhouse_requirement_form_unsupported")
+                # Ignore requirements guarded by inactive extras before checking
+                # forms that are unsupported for the selected base installation.
                 if requirement.marker is not None and not requirement.marker.evaluate(environment):
                     continue
+                if requirement.url or requirement.extras:
+                    raise OpenVinoWheelhouseContractError("wheelhouse_requirement_form_unsupported")
                 dependency_name = canonicalize_name(requirement.name)
                 dependency = by_name.get(dependency_name)
                 if dependency is None:
