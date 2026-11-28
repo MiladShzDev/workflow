@@ -197,7 +197,8 @@ class RuntimeConsentCandidateProvider:
                 "installation_status": "not_installed",
             }
             candidate = await asyncio.to_thread(
-                OpenVinoDirectUpstreamCandidate.from_acquired_wheelhouse,                release_set,
+                OpenVinoDirectUpstreamCandidate.from_acquired_wheelhouse,
+                release_set,
                 wheelhouse_root=wheelhouse_root,
                 acquisition_result=acquisition_result,
             )
@@ -396,7 +397,8 @@ class RuntimeConsentCandidateProvider:
             except RuntimeConsentCandidateProviderError:
                 raise
             except Exception as exc:
-                raise RuntimeConsentCandidateProviderError(                    "runtime_probe_policy_resolution_failed"
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_probe_policy_resolution_failed"
                 ) from exc
 
     def activation_storage(self) -> ManagedInferenceStorage:
@@ -595,7 +597,8 @@ class RuntimeConsentCandidateProvider:
                         continue
                     profile = RuntimeCapabilityProfile(
                         runtime_id=candidate.runtime_id,
-                        target=PlatformTarget(*candidate.target),                        supported_formats=frozenset(
+                        target=PlatformTarget(*candidate.target),
+                        supported_formats=frozenset(
                             ModelFormat(value) for value in declared.formats
                         ),
                         supported_architectures=frozenset(declared.architectures),
@@ -794,7 +797,8 @@ class RuntimeConsentCandidateProvider:
         try:
             downloader = RuntimeV2ResumableDownloader(
                 allowed_hosts=config.allowed_hosts,
-            )            installer = RuntimeManifestV2Installer(
+            )
+            installer = RuntimeManifestV2Installer(
                 app_state_root=storage.app_state_root,
                 runtime_root=storage.runtime_root,
                 app_version=self._app_version,
@@ -993,7 +997,8 @@ class RuntimeConsentCandidateProvider:
         # process. Serialize manifest acceptance to preserve anti-replay ordering.
         with self._lock:
             try:
-                _manifest, target, resolution, storage = self._load_trusted_catalog()                installed = ManagedRuntimeRegistry(storage.app_state_root).list()
+                _manifest, target, resolution, storage = self._load_trusted_catalog()
+                installed = ManagedRuntimeRegistry(storage.app_state_root).list()
                 active_by_identity = {
                     (record.runtime_id, record.target): record.version
                     for record in installed if record.active
