@@ -358,23 +358,31 @@ class MlxLmPyPiReleaseResolver:
             raise MlxLmPyPiResolutionError("mlx_lm_pypi_project_index_invalid")
         try:
             specifiers = tuple(SpecifierSet(value) for value in constraints if value)
-            candidates = []
-            for value in releases:
-                if not isinstance(value, str):
-                    continue
-                candidate = Version(value)
-                if candidate.is_prerelease or candidate.is_devrelease:
-                    continue
-                if all(
-                    specifier.contains(candidate, prereleases=False)
-                    for specifier in specifiers
-                ):
-                    candidates.append(candidate)
-            versions = sorted(candidates, reverse=True)
-        except (InvalidVersion, InvalidSpecifier, TypeError) as exc:
+        except (InvalidSpecifier, TypeError) as exc:
             raise MlxLmPyPiResolutionError(
                 "mlx_lm_pypi_dependency_constraint_invalid"
             ) from exc
+
+        # PyPI's release mapping can contain legacy/non-PEP-440 keys. Those
+        # entries are not usable candidates, but they do not make a valid
+        # dependency constraint invalid. Skip them and continue evaluating
+        # the remaining bounded release set.
+        candidates = []
+        for value in releases:
+            if not isinstance(value, str):
+                continue
+            try:
+                candidate = Version(value)
+            except InvalidVersion:
+                continue
+            if candidate.is_prerelease or candidate.is_devrelease:
+                continue
+            if all(
+                specifier.contains(candidate, prereleases=False)
+                for specifier in specifiers
+            ):
+                candidates.append(candidate)
+        versions = sorted(candidates, reverse=True)
         tried = 0
         for version in versions:
             if tried >= _MAX_RELEASE_CANDIDATES:
