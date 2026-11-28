@@ -133,7 +133,13 @@ class MlxLmRuntimeInstallerTests(unittest.TestCase):
                 if len(command) >= 4 and command[2:4] == ["-m", "venv"]:
                     venv_root = Path(command[-1])
                     (venv_root / "bin").mkdir(parents=True)
-                    (venv_root / "bin" / "python").write_bytes(b"managed-python")
+                    python_path = venv_root / "bin" / "python"
+                    python_path.write_bytes(b"managed-python")
+                    python_path.chmod(0o700)
+                    (venv_root / "pyvenv.cfg").write_text(
+                        "home = /usr/bin\\ninclude-system-site-packages = false\\n",
+                        encoding="utf-8",
+                    )
 
             with (
                 patch("agent.inference.runtime_manifest_v2_installer.sys.platform", "darwin"),
