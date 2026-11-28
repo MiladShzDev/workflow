@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -108,7 +109,7 @@ class OpenVinoWheelhouseAcquirer:
             raise OpenVinoWheelhouseAcquisitionError(
                 "openvino_wheelhouse_contract_invalid"
             ) from exc
-        if not hashlib.compare_digest(
+        if not hmac.compare_digest(
             contract.wheelhouse_fingerprint, release_set.wheelhouse_fingerprint
         ):
             raise OpenVinoWheelhouseAcquisitionError(
@@ -295,7 +296,7 @@ class OpenVinoWheelhouseAcquirer:
             raise OpenVinoWheelhouseAcquisitionError(
                 "openvino_wheelhouse_download_size_mismatch"
             )
-        if not hashlib.compare_digest(actual_digest, wheel.sha256):
+        if not hmac.compare_digest(actual_digest, wheel.sha256):
             raise OpenVinoWheelhouseAcquisitionError(
                 "openvino_wheelhouse_digest_mismatch"
             )
