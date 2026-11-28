@@ -365,7 +365,9 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             ("openvino-tokenizers", "2026.4.1.0"),
         )
         record = self._record(
+            version="2026.4.1",
             runtime_id="openvino",
+            target=PlatformTarget("darwin", "arm64", "cpu", "macos-arm64"),
             package_directory="openvino/2026.4.1",
             entrypoint="venv/bin/python",
             installed_packages=packages,
