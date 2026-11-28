@@ -315,6 +315,43 @@ class _BundledInferenceEnginesSectionState
                         'Fingerprint: ${candidate['candidate_fingerprint']}',
                         style: const TextStyle(fontSize: 9),
                       ),
+                    if (candidate['target'] is List)
+                      Text(
+                        'Target: ${(candidate['target'] as List).join(' / ')}',
+                        style: const TextStyle(
+                          color: MyAgentTokens.textSecondary,
+                          fontSize: 9,
+                        ),
+                      ),
+                    if (candidate['license_id'] is String)
+                      Text(
+                        'License: ${candidate['license_id']}',
+                        style: const TextStyle(fontSize: 9),
+                      ),
+                    if (candidate['manifest_sha256'] is String)
+                      SelectableText(
+                        'Manifest SHA-256: ${candidate['manifest_sha256']}',
+                        style: const TextStyle(fontSize: 9),
+                      ),
+                    if (candidate['package_sha256'] is String)
+                      SelectableText(
+                        'Package SHA-256: ${candidate['package_sha256']}',
+                        style: const TextStyle(fontSize: 9),
+                      ),
+                    if (candidate['dependency_ids'] is List &&
+                        (candidate['dependency_ids'] as List).isNotEmpty)
+                      Text(
+                        'Dependencies: ${(candidate['dependency_ids'] as List).join(', ')}',
+                        style: const TextStyle(
+                          color: MyAgentTokens.textSecondary,
+                          fontSize: 9,
+                        ),
+                      ),
+                    if (candidate['source_url'] is String)
+                      SelectableText(
+                        'Source: ${candidate['source_url']}',
+                        style: const TextStyle(fontSize: 9),
+                      ),
                     if (candidate['wheelhouse_fingerprint'] is String)
                       SelectableText(
                         'Wheelhouse: ${candidate['wheelhouse_fingerprint']}',
@@ -338,6 +375,12 @@ class _BundledInferenceEnginesSectionState
                               ? null
                               : () => widget.onDecideRuntimeCandidate?.call(candidate, 'decline'),
                           child: const Text('Decline'),
+                        ),
+                        OutlinedButton(
+                          onPressed: widget.pendingReviewIds.contains(candidate['review_id'])
+                              ? null
+                              : () => widget.onDecideRuntimeCandidate?.call(candidate, 'defer'),
+                          child: const Text('Defer'),
                         ),
                         FilledButton(
                           key: ValueKey('runtime-engine-approve-${candidate['review_id']}'),
