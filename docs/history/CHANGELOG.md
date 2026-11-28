@@ -1,3 +1,14 @@
+## 2026-11-28 — OpenVINO wheelhouse acquisition deadline extended and focused validation passed
+
+- Increased the complete OpenVINO wheelhouse acquisition deadline from 120 to 300 seconds to accommodate the observed slow but progressing download of the largest wheel.
+- Kept the per-request HTTP timeout at its existing 30-second default/bound. Direct HTTPS origin restrictions, redirect/proxy rejection, exact byte-size and SHA-256 checks, wheel/aggregate limits, private staging and atomic publication are unchanged.
+- Added regression coverage for the five-minute global bound and fail-closed timeout cleanup.
+- Developer-reported local validation on `ff448e17208141fd7f15047cc68163dd5295c746`: 36 focused tests passed; targeted Ruff, compileall and `git diff --check` passed.
+- The previous live PyPI attempt had timed out under the former 120-second limit. The real acquisition retry with the new deadline remains pending; no installation, Registry publication, activation, readiness or inference is claimed. Batch 4B remains open.
+- Generated/pre-existing `backend/data` changes shown by local `git status` were not committed. See `VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-28 — OpenVINO recursive PyPI metadata bound focused validation PASS
 
 Developer-reported macOS validation after fast-forward pull to `849947e58d6bb4f54eae0f1e32237f074be88209`:
