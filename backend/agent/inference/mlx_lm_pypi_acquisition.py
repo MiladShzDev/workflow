@@ -447,7 +447,7 @@ class MlxLmPyPiReleaseResolver:
                     "mlx_lm_pypi_python_requirement_invalid"
                 ) from exc
 
-        platforms = list(mac_platforms(version=(11, 0), arch="arm64"))
+        platforms = list(mac_platforms(version=(14, 0), arch="arm64"))
         interpreter = f"cp{python_version.replace('.', '')}"
         ordered_tags = list(cpython_tags(
             python_version=tuple(int(part) for part in python_version.split(".")),
