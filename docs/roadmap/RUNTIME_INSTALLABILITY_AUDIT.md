@@ -2,7 +2,7 @@
 
 **تاریخ ممیزی:** 2026-11-27  
 **مبنای Repository:** `main` در `03fadb7f7a4ec1df1914d078cf5c9d95f752f803`  
-**وضعیت:** ممیزی اولیه در سطح Source/Adapter تکمیل شده است. اعتبارسنجی محلی متمرکز برای مسیرهای OpenVINO در Batchهای 4A، 4B1 و 4B2 موفق است؛ اما تأیید بسته‌های قابل نصب، publisher trust، Candidate امضاشده، venv مدیریت‌شده و نصب/فعال‌سازی همچنان باز یا مسدود است.
+**وضعیت:** ممیزی اولیه در سطح Source/Adapter تکمیل شده است. اعتبارسنجی محلی متمرکز OpenVINO در Batchهای 4A، 4B1، 4B2 و 4B4 موفق است؛ اما publisher identity/signed-candidate authorization، venv مدیریت‌شده و نصب/فعال‌سازی همچنان باز یا مسدود است.
 **مرجع معماری:** [ADR-123 — Two-Phase Runtime Adapter and Provisioning Boundary](../architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md)
 
 ## 1. هدف و مرز ممیزی
@@ -23,7 +23,7 @@ Targetهای جدول زیر فقط Targetهای Adapter فعلی‌اند؛ آ�
 
 - کاتالوگ کشف Runtime در `backend/agent/inference/runtime_discovery_catalog.json` شامل ۳۰ منبع رسمی است. شناسه پایه `llama.cpp-cli` همان پروژه `ggml-org/llama.cpp` است و Runtime سی‌ویکمی محسوب نمی‌شود.
 - `runtime_source_catalog.json` فعلاً فقط یک رکورد منبع برای `llama.cpp-cli` دارد و خودش صراحتاً `discovery_only_until_signed_manifest_verification` است.
-- مسیرهای اختصاصی فعلی برای Ollama (دریافت محدود Windows x86_64) و OpenVINO (Resolver وابستگی، دریافت Wheelhouse با رضایت صریح و تطبیق SHA-256 بایت واقعی با Metadata در منبع پیاده‌سازی شده؛ validation محلی متمرکز برای Batchهای 4A، 4B1 و 4B2 موفق است) صرفاً بخش‌هایی از Acquisition را پوشش می‌دهند؛ برای OpenVINO هنوز publisher trust، Candidate امضاشده، venv مدیریت‌شده و نصب آفلاین وجود ندارد.
+- مسیرهای اختصاصی فعلی برای Ollama (دریافت محدود Windows x86_64) و OpenVINO (Resolver وابستگی، دریافت Wheelhouse با رضایت صریح، تطبیق SHA-256 بایت واقعی با Metadata و Direct Upstream consent/review integration پیاده‌سازی شده‌اند؛ validation محلی متمرکز برای Batchهای 4A، 4B1، 4B2 و 4B4 موفق است) صرفاً بخش‌هایی از Acquisition/Review را پوشش می‌دهند؛ برای OpenVINO هنوز publisher identity/signed-candidate authorization، venv مدیریت‌شده و نصب آفلاین وجود ندارد.
 - `RuntimeManifestV2Installer` فقط Candidate مبتنی بر Signed Manifest v2 و Dependency Closure تأییدشده را نصب می‌کند؛ خروجی آن Installed-but-inactive است و executable را اجرا، Health Check را اجرا یا Runtime را فعال نمی‌کند.
 - Installer عمومی فعلی آرشیوهای ZIP و TAR.GZ را می‌پذیرد. Wheel، DMG، PKG، MSI، EXE، DEB، RPM، Conda و Container image به‌عنوان فرمت قابل نصب عمومی پذیرفته نشده‌اند. ZIP بودن فایل Wheel نیز به معنی نصب صحیح آن در virtualenv نیست.
 - طبق قرارداد Batch 05، Release-owned trust configuration در Build فعلی خالی و replay checkpoint تولید/Provision نشده است؛ در نتیجه مسیر Production acquisition همچنان fail-closed است.
@@ -43,7 +43,7 @@ Targetهای جدول زیر فقط Targetهای Adapter فعلی‌اند؛ آ�
 | `mlc-llm` | [mlc-ai/mlc-llm](https://github.com/mlc-ai/mlc-llm) | Linux x86_64/CPU | Python distribution و Runtime کتابخانه‌ای؛ `mlc_llm`، TVM/Native runtime وابسته به توزیع و Model-specific precompiled `.so` | نیازمند Wheelhouse/venv و اعتبارسنجی جداگانه Model library؛ نصب عمومی موجود نیست |
 | `whisper.cpp` | [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) | macOS arm64/CPU | باینری Native یا Build قفل‌شده CMake؛ CLI، اجزای GGML و کتابخانه‌های سیستمی Target | Build lock برای Target محدود وجود دارد؛ Release candidate و UMRP install mapping کامل نیست |
 | `vllm` | [vllm-project/vllm](https://github.com/vllm-project/vllm) | Linux x86_64/CUDA | Python wheel/venv؛ vLLM، PyTorch با CUDA سازگار، CUDA runtime/driver و وابستگی‌های باینری Wheel | نسخه‌های سازگار Torch/CUDA و Wheel closure باید قفل شوند؛ Resolver و installer اختصاصی وجود ندارد |
-| `openvino` | [openvinotoolkit/openvino](https://github.com/openvinotoolkit/openvino) | macOS arm64/CPU | Python wheels؛ `openvino` و `openvino-genai` با Python ABI سازگار | Recursive metadata resolver و consent-gated wheel download با SHA-256 بایت واقعی در source پیاده‌سازی شده (local validation pending)؛ publisher trust، signed Candidate، managed venv و offline installer هنوز وجود ندارد |
+| `openvino` | [openvinotoolkit/openvino](https://github.com/openvinotoolkit/openvino) | macOS arm64/CPU | Python wheels؛ `openvino` و `openvino-genai` با Python ABI سازگار | Recursive metadata resolver، consent-gated wheel download با SHA-256 بایت واقعی و Direct Upstream consent/review integration در source پیاده‌سازی و focused local validation شده‌اند (Batch 4B4، 2026-11-28)؛ publisher identity/signed-candidate authorization، managed venv و offline installer هنوز وجود ندارند؛ installable=false باقی می‌ماند |
 | `tensorrt-llm` | [NVIDIA/TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM) | Linux x86_64/CUDA | Python wheel/venv؛ TensorRT-LLM، PyTorch، CUDA و کتابخانه‌های Native/NVIDIA سازگار | ماتریس نسخه CUDA/TensorRT/PyTorch و Wheel closure باید رسمی و دقیق قفل شود؛ نصب‌کننده وجود ندارد |
 | `sglang` | [sgl-project/sglang](https://github.com/sgl-project/sglang) | Linux x86_64/CUDA | Python wheel/venv؛ SGLang، PyTorch/CUDA و وابستگی‌های باینری Attention/Serving | Resolver، Wheelhouse و نصب CUDA-aware وجود ندارد |
 | `transformers` | [huggingface/transformers](https://github.com/huggingface/transformers) | Linux x86_64/CPU | Python wheel/venv؛ Transformers، PyTorch، Accelerate، Safetensors و Tokenizers | باید نسخه‌های هماهنگ و وابستگی‌های مدل/Tokenizer در محیط ایزوله قفل شوند؛ نصب‌کننده وجود ندارد |
@@ -118,6 +118,12 @@ Batch 1 این موارد را تثبیت می‌کند: inventory سی‌گان
 پیش از Batch 2، برای هر Runtime منتخب باید شواهد رسمی نسخه/Asset/Wheel و ماتریس Python/OS/ABI/Driver از Release جاری جمع‌آوری شود. وابستگی‌هایی که در این ممیزی فقط از import/entrypoint فعلی استنباط شده‌اند، هنوز Dependency Closure قطعی نیستند. Batch 2 باید یک Resolver/Manifest برای یک Runtime مشخص و یک Host tuple مشخص بسازد؛ نه یک Resolver مبهم برای تمام ۳۰ Runtime.
 
 **Validation status:** مستند ممیزی در Source نوشته شده است؛ هنوز command محلی، تست خودکار یا تأیید عملی دانلود/نصب اجرا نشده است. بنابراین این سند، PASS عملیاتی یا مجوز فعال‌سازی هیچ Runtime را اعلام نمی‌کند.
+## 2026-11-28 — OpenVINO Batch 4B4 status
+
+Direct Upstream PyPI consent identity, fresh review resolution, exact per-wheel metadata and Desktop multi-wheel review parsing are implemented and have focused local validation evidence: 108 Backend tests and 121 focused Flutter tests passed; targeted Ruff and compileall passed; root diff/show checks completed without diagnostics. Targeted Flutter analyze reported 85 info-level diagnostics (no warning/error diagnostics shown).
+
+This closes source validation for Batch 4B4 only. PyPI metadata and downloaded-wheel digest consistency do not establish publisher identity or signed-candidate authorization. Direct Upstream approval remains fail-closed; the existing manifest-only installer rejects this source. No managed CPython venv, offline wheel installation, Runtime registration, activation or inference exists. Keep OpenVINO `installable=false`. See `docs/history/VALIDATION_LOG.md`.
+
 ## Batch 2 — Signed Catalog & Manifest (source contract update; production release blocked)
 
 The canonical install catalog is the multi-package Runtime Manifest v2 payload verified by the existing Ed25519 verifier, release-owned trust store and durable replay checkpoint. The discovery catalogs remain non-authoritative. The signed package record already binds exact version/target, HTTPS artifact URL, ZIP/TAR.GZ metadata and SHA-256, entrypoint, resource limits, dependency versions, capabilities and source/license/provenance; production install review additionally requires signed probe policy. Model-specific candidate review requires signed model compatibility metadata.
