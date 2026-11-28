@@ -3065,7 +3065,7 @@ Fresh local AX evidence:
               'review_fingerprint': fingerprint,
             }),
           )
-          .timeout(const Duration(minutes: 6));
+          .timeout(const Duration(minutes: 8));
       final acquired = jsonDecode(acquireResponse.body);
       if (acquireResponse.statusCode != 200 ||
           acquired is! Map<String, dynamic> ||
