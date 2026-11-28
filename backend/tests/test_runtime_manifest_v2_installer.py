@@ -2,7 +2,9 @@ import hashlib
 import io
 import json
 import os
+import platform
 import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -11,6 +13,11 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
+from agent.inference.openvino_pypi_acquisition import (
+    OpenVinoPyPiReleaseSet,
+    OpenVinoPyPiWheel,
+)
+from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
 from agent.inference.runtime_catalog import TrustedRuntimeCatalogResolver
 from agent.inference.runtime_file_lock import (
     managed_runtime_file_lock,
@@ -25,11 +32,6 @@ from agent.inference.runtime_manifest_contract import (
     RuntimeResourceRequirements,
 )
 from agent.inference.runtime_manifest_signatures import VerifiedRuntimeManifest
-from agent.inference.openvino_pypi_acquisition import (
-    OpenVinoPyPiReleaseSet,
-    OpenVinoPyPiWheel,
-)
-from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
 from agent.inference.runtime_manifest_v2_installer import (
     RuntimeManifestV2Installer,
     RuntimeV2InstallError,
@@ -785,7 +787,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
 
 
     @unittest.skipUnless(
-        os.sys.platform == "darwin" and os.uname().machine.lower() in {"arm64", "aarch64"},
+        sys.platform == "darwin" and platform.machine().lower() in {"arm64", "aarch64"},
         "OpenVINO managed wheel installation is macOS arm64 only",
     )
     def test_openvino_wheelhouse_installs_offline_and_publishes_one_provenance_record(self):
