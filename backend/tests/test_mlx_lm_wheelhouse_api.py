@@ -49,6 +49,25 @@ class MlxLmWheelhouseApiTests(unittest.TestCase):
             ),
         )
 
+    def test_review_resolves_exact_release_set_for_metal_target(self):
+        with ExitStack() as stack:
+            for host_patch in self._host_patches():
+                stack.enter_context(host_patch)
+            resolver = stack.enter_context(patch(
+                "api.runtime_discovery.MlxLmPyPiReleaseResolver.resolve",
+                new=AsyncMock(return_value=self.release_set),
+            ))
+            response = self.client.get(
+                "/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/review"
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "review_required")
+        self.assertEqual(
+            response.json()["release_set"]["wheelhouse_fingerprint"],
+            "a" * 64,
+        )
+        resolver.assert_awaited_once()
+
     def test_acquisition_requires_consent(self):
         response = self.client.post(
             "/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/acquire",
