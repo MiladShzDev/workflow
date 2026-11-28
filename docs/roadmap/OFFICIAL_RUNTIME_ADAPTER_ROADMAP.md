@@ -24,14 +24,6 @@ Follow the ownership and exit criteria in [ADR-123](../architecture/ADR-123-runt
 
 Batch 1 audit: [30-runtime installability audit](RUNTIME_INSTALLABILITY_AUDIT.md). Batch 2 contract: [Trusted Runtime Catalog](../protocols/TRUSTED_RUNTIME_CATALOG_CONTRACT.md) and [Runtime Release Signing](../protocols/RUNTIME_RELEASE_SIGNING.md).
 ---
-**Current milestone:** Batch 1 — Runtime Installability Audit.  
-**Status:** Audit source committed; local validation and official release-by-release package verification remain pending.
-
-The Phase II implementation follows [ADR-123](../architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md). Begin with the [30-runtime installability audit](RUNTIME_INSTALLABILITY_AUDIT.md). The audit records official source identity, current Adapter host tuples, distribution family, known execution dependencies and missing installation evidence. Adapter support is not treated as package installability.
-
-The next milestone must select a single Runtime and exact host tuple, then establish immutable official release/package metadata, full dependency closure and a typed candidate before integrating with the existing signed Manifest v2, consent, installer and activation lifecycle. Production acquisition remains fail-closed until release-owned trust configuration and replay checkpoint are provisioned.
-
----
 
 ## 2026-11-27 — TensorFlow Lite BERT-style embeddings adapter (FOCUSED LOCAL VALIDATION PASS; MODEL SMOKE PENDING)
 
