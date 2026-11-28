@@ -1,4 +1,4 @@
-"""Read-only, bounded PyPI wheel resolution for MLX-LM GenAI on macOS arm64.
+"""Read-only, bounded PyPI wheel resolution for MLX-LM on macOS arm64.
 
 PyPI metadata is untrusted release metadata. This module does not download,
 install, or authorize packages; its complete dependency graph remains metadata-
@@ -149,11 +149,7 @@ class MlxLmPyPiReleaseResolver:
         )
         try:
             root_wheels: list[MlxLmPyPiWheel] = []
-            for project, version in (
-                ("mlx-lm", MLX_LM_PYPI_VERSIONS["mlx-lm"]),
-                ("mlx-lm-tokenizers", MLX_LM_PYPI_VERSIONS["mlx-lm-tokenizers"]),
-                ("mlx-lm-genai", MLX_LM_PYPI_VERSIONS["mlx-lm-genai"]),
-            ):
+            for project, version in (("mlx-lm", MLX_LM_PYPI_VERSIONS["mlx-lm"]),):
                 root_wheels.append(await self._resolve_wheel(
                     client, project=project, version=version, python_version=python_version
                 ))
