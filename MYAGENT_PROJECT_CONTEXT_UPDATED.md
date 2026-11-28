@@ -1,3 +1,14 @@
+## 2026-11-28 — MLX-LM PyPI invalid release-key handling (SOURCE FIX COMMITTED; LOCAL VALIDATION PENDING)
+
+The MLX-LM recursive PyPI resolver now parses dependency constraints separately from release candidates. A release mapping key that is not a valid PEP 440 version is skipped as an unusable candidate; malformed dependency constraints still fail closed with `mlx_lm_pypi_dependency_constraint_invalid`. The resolver regression fixture now includes a legacy invalid release key alongside a valid compatible release. Candidate ordering, prerelease exclusion, dependency constraints, metadata/request/package bounds, wheel selection and the existing installer/trust boundaries are unchanged.
+
+Implementation commit: `bcfc0189e83990677452e11585c483e5b3ab7a54`.
+Regression test commit: `b379884dcf67787bdfb12d4ecfc7019b4b3d6f4e`.
+
+Local macOS validation has not been run in this environment. The focused unittest, Ruff, compileall and diff-check commands remain pending; this correction is not marked validation-PASS. Live PyPI resolution/acquisition, managed installation, Runtime activation/readiness and model-backed inference remain separate acceptance gates.
+
+---
+
 ## 2026-11-28 — MLX-LM Runtime-1 provisioning source validation PASS (operational smoke pending)
 
 The MLX-LM provisioning slice is implemented on `main` for the exact `darwin/arm64/metal` target with CPython 3.14 support. It adds bounded recursive PyPI dependency resolution, an immutable wheelhouse contract, streamed wheel acquisition with per-wheel size/SHA-256 verification against PyPI release metadata, a candidate bound to the exact wheelhouse, the existing one-time consent/review workflow, and a source-specific strategy inside the existing `RuntimeManifestV2Installer`. Installation uses a managed virtual environment and exact wheel paths offline (`--no-index --no-deps --only-binary=:all:`), then publishes the MLX-LM package inventory as an inactive Runtime record through the existing registry transaction/recovery path. No parallel installer or fabricated Manifest v2 identity is introduced.
