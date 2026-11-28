@@ -137,7 +137,7 @@ class MlxLmRuntimeInstallerTests(unittest.TestCase):
                     python_path.write_bytes(b"managed-python")
                     python_path.chmod(0o700)
                     (venv_root / "pyvenv.cfg").write_text(
-                        "home = /usr/bin\\ninclude-system-site-packages = false\\n",
+                        "home = /usr/bin\ninclude-system-site-packages = false\n",
                         encoding="utf-8",
                     )
 
