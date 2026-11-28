@@ -252,10 +252,7 @@ class RuntimeManifestV2Installer:
 
         if (
             not isinstance(candidate, OpenVinoDirectUpstreamCandidate)
-            or not isinstance(release_set, __import__(
-                "agent.inference.openvino_pypi_acquisition",
-                fromlist=["OpenVinoPyPiReleaseSet"],
-            ).OpenVinoPyPiReleaseSet)
+            or not isinstance(release_set, OpenVinoPyPiReleaseSet)
             or sys.implementation.name != "cpython"
             or f"{sys.version_info.major}.{sys.version_info.minor}" != candidate.python_version
             or candidate.python_version not in {"3.11", "3.12", "3.13", "3.14"}
