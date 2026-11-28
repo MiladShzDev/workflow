@@ -1,3 +1,20 @@
+## ADR-123 Phase II Batch 4 — MLX-LM Direct Upstream wheelhouse installation (FOCUSED LOCAL VALIDATION PASS; LIVE SMOKE PENDING)
+
+Implementation: `RuntimeManifestV2Installer.install_mlx_lm_wheelhouse()` in `backend/agent/inference/runtime_manifest_v2_installer.py`. This is a source-specific strategy within the existing installer, not a second installer.
+
+- Exact Runtime identity: `mlx-lm`; target `darwin/arm64/metal`; CPython only, with Python 3.11–3.14 target handling.
+- The wheelhouse contract pins the root distribution `mlx-lm==0.32.2`, validates the active dependency closure, rejects incompatible wheel tags and enforces package/aggregate resource bounds.
+- The resolver uses official PyPI release metadata to select the compatible binary wheel closure. Acquisition streams actual bytes into private staging and checks exact sizes and SHA-256 values against the freshly resolved PyPI file metadata before publishing a complete wheelhouse.
+- Candidate identity binds the exact Runtime, target, Python version and wheelhouse fingerprint. Review/approval re-resolves the current upstream metadata and rejects stale candidate or wheelhouse identity.
+- The existing one-time consent and durable install-operation lifecycle are reused. The installer revalidates the exact candidate and wheelhouse before creating a managed CPython virtual environment.
+- Pip receives only explicit wheel paths and runs offline with `--no-index --no-deps --only-binary=:all:`; dependency resolution is not delegated to pip and no package index is available during installation.
+- Installation verification checks the installed package closure/versions. The existing atomic staging, publication marker/recovery and Registry transaction publish the installed package inventory as an inactive `mlx-lm` Runtime record.
+- Provenance is `source_kind=direct_upstream_pypi` with the PyPI upstream and exact wheelhouse/Python identity. No synthetic Manifest v2 sequence/digest or package archive digest is created. PyPI metadata digest matching is not publisher identity verification: `publisher_identity_verified=false` and `signed_candidate_bound=false`.
+
+This install strategy does not activate the Runtime, run Adapter health/readiness, load a model or perform inference. Import/version/package checks are install-time verification only. Live acquisition and a real target-host managed installation smoke remain pending; Batch 5, Batch 6 and Batch 7 remain separate lifecycle gates. Focused local evidence: 116 Backend tests, targeted Ruff, compileall and root diff-check passed on `3204ff1d8ab43659ed7b82484f85dc309a815aa0`; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## ADR-123 Phase II Batch 4B5 — OpenVINO Direct Upstream wheelhouse installation (FOCUSED LOCAL VALIDATION PASS)
 
 Implementation: `RuntimeManifestV2Installer.install_openvino_wheelhouse()` in `backend/agent/inference/runtime_manifest_v2_installer.py`. This is a source-specific strategy inside the existing installer lifecycle, not a parallel installer.
