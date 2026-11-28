@@ -14,6 +14,7 @@ from agent.inference.runtime_consent_workflow import (
     RuntimeConsentReview,
 )
 from agent.inference.runtime_install_operations import RuntimeInstallOperationManager
+from tests.test_runtime_consent_workflow import direct_upstream_review
 from api.local_client_auth import require_local_desktop_client
 from api.runtime_consent import RuntimeConsentSessionManager, router
 
@@ -401,6 +402,37 @@ class RuntimeConsentApiTests(unittest.TestCase):
         review_id = manager.create((review,))[0]["review_id"]
         manager._sessions[review_id].expires_at = datetime.now(UTC) - timedelta(seconds=1)
         self.assertIsNone(manager.take(review_id))
+
+    def test_direct_upstream_review_exposes_wheelhouse_and_rejects_approval(self):
+        reviewed = direct_upstream_review()
+        self.provider.current = reviewed
+        review_response = self.client.post("/api/v1/native-inference/runtime-consent/review")
+        self.assertEqual(review_response.status_code, 200)
+        candidate = review_response.json()["candidates"][0]
+        self.assertEqual(candidate["source_kind"], "direct_upstream_pypi")
+        self.assertFalse(candidate["installable"])
+        self.assertIsNone(candidate["package_sha256"])
+        self.assertIsNone(candidate["artifact_url"])
+        self.assertEqual(len(candidate["package_artifacts"]), 3)
+
+        with patch(
+            "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
+            return_value=ManagedInferenceStorage(
+                app_state_root=Path(self.temp.name) / "app-state",
+                runtime_root=Path(self.temp.name) / "runtimes",
+                model_root=Path(self.temp.name) / "models",
+            ),
+        ):
+            decision_response = self.client.post(
+                "/api/v1/native-inference/runtime-consent/decisions",
+                json={
+                    "review_id": candidate["review_id"],
+                    "action": "approve",
+                    "explicit_update_approval": False,
+                },
+            )
+        self.assertEqual(decision_response.status_code, 409)
+        self.assertEqual(self.provider.install_calls, [])
 
     def test_review_requires_provider_and_returns_only_non_installing_candidate(self):
         review_id = self.review_id()
