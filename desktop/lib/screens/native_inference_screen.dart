@@ -3646,13 +3646,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       OutlinedButton.icon(
         key: const ValueKey('review-openvino-direct-upstream'),
         onPressed: _reviewingRuntimeCandidates ? null : _reviewOpenVinoRuntime,
-        icon: const Icon(Icons.install_desktop),
+        icon: const Icon(Icons.download),
         label: const Text('Review OpenVINO CPU installation'),
       ),
       if (_runtimeConsentCandidates.isNotEmpty)
-        const Text(
-          'Review & approve installation',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        Text(
+          _runtimeConsentCandidates.any(
+            (item) => item['source_kind'] == 'direct_upstream_pypi',
+          )
+              ? 'Review OpenVINO installation'
+              : 'Review & approve installation',
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       const SizedBox(height: 8),
       if (_runtimeConsentCandidates.isNotEmpty)
