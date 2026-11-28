@@ -314,3 +314,13 @@ Source implementation and focused acquisition/API regression tests are committed
 Developer-reported local macOS validation passed on `main` at `7fa52b61c9827a337c6d4a9608f0784d6b8ad4f9`: 46/46 focused unittest cases across wheelhouse acquisition, acquisition API, recursive PyPI resolver, wheelhouse contract and Runtime Discovery API; targeted Ruff; targeted compileall; root `git diff --check`; and `git show --check`. Initial Mock streaming and positional-argument assertion failures were corrected before this successful run. The developer supplied the output; the assistant did not execute these commands.
 
 **Batch 4B1 status: CLOSED — focused local source validation PASS.** The broader Batch 4B remains OPEN. This validation does not establish publisher identity or MYAGENT signature trust. The wheelhouse remains `pypi_release_metadata_only`, `publisher_identity_verified=false`, `signed_candidate_bound=false`, `installable=false` and `installation_status=not_installed`. No venv creation, pip installation, Registry publication, activation or inference is claimed. Further installation work remains blocked until genuine release-owned signed candidate data and configured trust/replay inputs exist.
+
+## OpenVINO PyPI optional metadata regression validation — 2026-11-28
+
+Developer-reported local macOS validation on `main` at `00cbe96db5f43472b65a40cc89e0b1a563e13935` passed:
+
+- 34/34 focused tests across the PyPI resolver, wheelhouse contract, wheelhouse acquisition and direct-upstream Runtime candidate.
+- Targeted Ruff: `All checks passed!`
+- Targeted compileall and `git diff --check`: completed without diagnostics.
+
+The test-fixture correction aligns mocked OpenVINO wheels with Python 3.14, the target used by the optional PyPI metadata regression. This closes the focused regression-validation item only. It does not close Batch 4B operational acceptance: real PyPI review/acquisition, managed installation and the subsequent Batch 5 activation/readiness and Batch 6 inference gates remain outstanding.
