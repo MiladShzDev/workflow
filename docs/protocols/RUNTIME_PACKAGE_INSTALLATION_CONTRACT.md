@@ -1,3 +1,21 @@
+## ADR-123 Phase II Batch 4B5 — OpenVINO Direct Upstream wheelhouse installation (FOCUSED LOCAL VALIDATION PASS)
+
+Implementation: `RuntimeManifestV2Installer.install_openvino_wheelhouse()` in `backend/agent/inference/runtime_manifest_v2_installer.py`. This is a source-specific strategy inside the existing installer lifecycle, not a parallel installer.
+
+- Requires the exact Direct Upstream candidate and current PyPI release set for CPython 3.11–3.14 on macOS arm64 CPU; revalidates the candidate fingerprint and the complete wheelhouse before staging.
+- Rechecks every wheel's regular-file status, declared size and SHA-256 against the freshly resolved PyPI release metadata before invoking pip.
+- Creates the managed environment with the measured CPython executable and `venv --copies` inside the installer's private owned staging directory.
+- Installs only the exact wheel paths with `pip install --no-index --no-deps --only-binary=:all:`; dependency resolution is not delegated to pip and no network index is available. Runs `pip check` and verifies the installed distribution versions plus OpenVINO imports.
+- Bounds the wheel closure to 128 packages / 1 GiB and the staged environment to 4 GiB / 200,000 filesystem entries. The venv, pip install, pip check and import/version probe have explicit command deadlines; cancellation terminates the owned subprocess process group.
+- Uses the existing staging ownership marker, package-tree fsync, atomic directory rename, publication marker/recovery and Registry transaction. It publishes exactly one inactive `openvino` record with the complete installed distribution version map and Direct Upstream provenance. Manifest sequence/digest and package archive digest remain null.
+- The one-time approval is consumed only after fresh PyPI/wheelhouse/candidate and installed-baseline revalidation. A failed operation does not restore consumed consent; a new review is required.
+
+The install-time import/version probe is not the Runtime Adapter health/readiness probe. The installer never activates the record or routes inference. Activation, Adapter health/readiness and real model-backed inference remain separate, unvalidated lifecycle gates. The SHA-256 values are compared to PyPI release metadata; this does not assert publisher identity or signed-candidate binding.
+
+Developer-reported local validation on source HEAD `4ae295713ed7db2616f207d05777fa68a8cf7ece`: 153 focused Backend tests, targeted Ruff, compileall, root diff/show checks and clean Working Tree; 121 focused Flutter tests and targeted analyzer with info-only diagnostics. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Batch 06 — POSIX package-tree durability before registry publication (FOCUSED LOCAL VALIDATION PASS — macOS; DEVELOPER-REPORTED)
 
 For a newly extracted package, the installer now re-walks the private staging tree without following links. On POSIX it requires regular single-link files and real directories, fsyncs every regular file, and fsyncs directories from leaves to root before publication. After the staging-to-final atomic rename, it fsyncs both the staging parent and managed runtime root before writing the registry.
