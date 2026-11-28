@@ -1,3 +1,9 @@
+## 2026-11-28 — MLX-LM Simple Index response bound validated (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
+
+The dedicated 16 MiB PEP 691 Simple Index response ceiling is now locally validated on synchronized `main` at `064bad418`: 30 focused Backend resolver/API tests passed, targeted Ruff passed, targeted compileall completed without diagnostics, and repository-root `git diff --check` plus `git show --check --oneline HEAD` completed without diagnostics. Root-release and dependency version-release metadata remain capped at 8 MiB. This closes focused source validation only; live PyPI review/acquisition, wheelhouse creation, managed installation, Runtime activation/readiness and model-backed inference remain unverified. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-28 — MLX-LM Simple Index response bound correction (SOURCE FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 The reported `pydantic-core` PEP 691 Simple Index response (8,447,184 bytes) exceeded the former 8 MiB shared metadata cap by 58,576 bytes. The MLX-LM resolver now has a separately bounded 16 MiB Simple Index response limit; pinned root-release and dependency version-release metadata retain the 8 MiB limit. Existing 16,384-file, 2,048-version, 32-candidate, request, package, wheel and 120-second resolution bounds remain in force. A regression fixture exercises a valid Simple Index response above 8 MiB. Local unittest, Ruff, compileall and diff validation are pending; no PASS is claimed. Live PyPI review, wheelhouse acquisition, managed installation, Runtime activation/readiness and inference remain unverified.
