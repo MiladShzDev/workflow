@@ -1,3 +1,9 @@
+## 2026-11-28 — OpenVINO wheelhouse acquisition deadline adjustment (FOCUSED LOCAL VALIDATION PASS; LIVE RETRY PENDING)
+
+The total acquisition deadline is 300 seconds, increased from 120 seconds after a real PyPI acquisition attempt exceeded the previous global limit while the large OpenVINO wheel was still downloading. The default per-request HTTP timeout remains 30 seconds and its constructor bound is unchanged. Timeout remains fail-closed: private staging is removed and no partial wheelhouse is published. Regression tests cover the five-minute bound and timeout cleanup.
+
+Developer-reported local validation on `ff448e17208141fd7f15047cc68163dd5295c746`: 36/36 focused tests passed, targeted Ruff passed, compileall and `git diff --check` completed without diagnostics. A live acquisition retry with the new deadline has not yet been performed. Batch 4B remains OPEN; no new successful acquisition or installation is claimed.
+
 ## OpenVINO PyPI update check
 
 Authenticated endpoint:
@@ -38,7 +44,7 @@ Before download, Backend remeasures the host/CPython tuple, resolves the exact P
 - requires identity content encoding and exact declared `Content-Length` when present;
 - streams raw response bytes and computes SHA-256 over the received bytes (not the metadata JSON);
 - requires exact byte count and digest equality for every wheel;
-- enforces 256 MiB per wheel, 1 GiB aggregate and 120 seconds for the complete acquisition;
+- enforces 256 MiB per wheel, 1 GiB aggregate and a 300-second total acquisition deadline (the per-request HTTP timeout remains 30 seconds by default);
 - writes mode-restricted files in a private staging directory and publishes the fingerprint directory only after every wheel and the verification record are durable; failed staging is removed.
 
 The response and persisted `verification.json` record identify the result as `verified_against_pypi_release_metadata`. This proves only that downloaded bytes match the digest returned by the PyPI metadata resolver. It is not a publisher signature, an independent trust root, a signed MYAGENT Candidate, or install authorization.
