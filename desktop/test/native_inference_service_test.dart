@@ -157,7 +157,7 @@ void main() {
         'is_update': false,
         'expires_at': '2026-11-21T12:15:00+00:00',
         'review_metadata_complete': false,
-        'installable': false,
+        'installable': true,
         'trust_status': 'pypi_release_metadata_only',
         'publisher_identity_verified': false,
         'signed_candidate_bound': false,
@@ -183,7 +183,8 @@ void main() {
       expect(result.single['source_kind'], 'direct_upstream_pypi');
       expect(result.single['manifest_sha256'], isNull);
       expect(result.single['package_sha256'], isNull);
-      expect(result.single['installable'], isFalse);
+      expect(result.single['installable'], isTrue);
+      expect(result.single['review_metadata_complete'], isFalse);
       expect(result.single['package_artifacts'], hasLength(3));
     });
 
