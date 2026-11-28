@@ -29,6 +29,9 @@ class _AsyncBytes(httpx.AsyncByteStream):
     async def __aiter__(self):
         yield self._payload
 
+    async def aclose(self) -> None:
+        return None
+
 
 def make_release_set():
     specifications = (
