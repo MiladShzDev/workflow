@@ -423,6 +423,148 @@ async def acquire_openvino_pypi_wheelhouse(
         ) from exc
 
 
+@router.get("/mlx-lm/pypi/review")
+async def review_mlx_lm_pypi_release_set():
+    """Return exact MLX-LM PyPI wheel metadata for this host; never authorize installation."""
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        profile = SystemProfiler().profile_system(
+            storage_path=storage.app_state_root.parent
+        )
+        target = PlatformCapabilityDetector.detect_profile(
+            profile,
+            metal_supported=SystemProfiler._metal_support(),
+        )
+        if target.backend != "metal":
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "MLX_LM_PYPI_METAL_TARGET_REQUIRED"},
+            )
+        python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+        release_set = await MlxLmPyPiReleaseResolver().resolve(
+            os_name=target.os_name,
+            architecture=target.architecture,
+            python_version=python_version,
+            python_implementation=sys.implementation.name,
+        )
+        return {
+            "status": "review_required",
+            "release_set": release_set.to_dict(),
+            "acquisition_policy": {
+                "download_available": True,
+                "download_requires_explicit_consent": True,
+                "download_requires_exact_review_fingerprint": True,
+                "download_verifies_actual_wheel_bytes": True,
+                "download_does_not_install_or_activate_runtime": True,
+            },
+        }
+    except MlxLmPyPiResolutionError as exc:
+        code = str(exc)
+        status = 409 if code in {
+            "mlx_lm_pypi_target_unsupported",
+            "mlx_lm_pypi_python_version_unsupported",
+            "mlx_lm_pypi_python_implementation_unsupported",
+        } else 502
+        raise HTTPException(
+            status_code=status, detail={"code": code.upper()}
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "MLX_LM_PYPI_HOST_TARGET_INVALID"},
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "MLX_LM_PYPI_RELEASE_REVIEW_UNAVAILABLE"},
+        ) from exc
+
+
+
+@router.post("/mlx-lm/pypi/acquire")
+async def acquire_mlx_lm_pypi_wheelhouse(
+    consent: bool = Body(embed=True),
+    review_fingerprint: str | None = Body(default=None, embed=True),
+):
+    """Download and byte-verify the exact reviewed wheelhouse; never install it."""
+    if consent is not True:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "MLX_LM_PYPI_EXPLICIT_CONSENT_REQUIRED"},
+        )
+    if not isinstance(review_fingerprint, str) or not re.fullmatch(
+        r"[0-9a-f]{64}", review_fingerprint
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "MLX_LM_PYPI_REVIEW_REQUIRED"},
+        )
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        profile = SystemProfiler().profile_system(
+            storage_path=storage.app_state_root.parent
+        )
+        target = PlatformCapabilityDetector.detect(
+            system=profile.os_name, machine=profile.architecture
+        )
+        python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+        release_set = await MlxLmPyPiReleaseResolver().resolve(
+            os_name=target.os_name,
+            architecture=target.architecture,
+            python_version=python_version,
+            python_implementation=sys.implementation.name,
+        )
+        if not hmac.compare_digest(
+            release_set.wheelhouse_fingerprint, review_fingerprint
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "MLX_LM_PYPI_REVIEW_STALE"},
+            )
+        result = await MlxLmWheelhouseAcquirer().acquire(
+            release_set,
+            destination_root=storage.app_state_root / "mlx-lm-wheelhouses",
+            consent=consent,
+        )
+        return {
+            "status": "downloaded_and_verified",
+            "installation_status": "not_installed",
+            "wheelhouse": result,
+        }
+    except HTTPException:
+        raise
+    except MlxLmPyPiResolutionError as exc:
+        code = str(exc)
+        status = 409 if code in {
+            "mlx_lm_pypi_target_unsupported",
+            "mlx_lm_pypi_python_version_unsupported",
+            "mlx_lm_pypi_python_implementation_unsupported",
+        } else 502
+        raise HTTPException(
+            status_code=status, detail={"code": code.upper()}
+        ) from exc
+    except MlxLmWheelhouseAcquisitionError as exc:
+        code = str(exc)
+        status = 409 if code in {
+            "mlx_lm_wheelhouse_explicit_consent_required",
+            "mlx_lm_wheelhouse_destination_exists",
+            "mlx_lm_wheelhouse_fingerprint_mismatch",
+        } else 502
+        raise HTTPException(
+            status_code=status, detail={"code": code.upper()}
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "MLX_LM_PYPI_HOST_TARGET_INVALID"},
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "MLX_LM_PYPI_ACQUISITION_UNAVAILABLE"},
+        ) from exc
+
+
 @router.get("/openvino/pypi/updates")
 async def check_openvino_pypi_updates():
     """Compare installed OpenVINO package versions with official stable PyPI releases."""
