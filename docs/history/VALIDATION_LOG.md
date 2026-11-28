@@ -5409,3 +5409,56 @@ Commands and evidence:
 The first run after the optional-metadata implementation exposed a regression-fixture mismatch: the helper generated CPython 3.11 wheel filenames while the test resolved for Python 3.14. The fixture was corrected to generate the mocked release using Python 3.14. The rerun above passed all 34 tests. This is a test-fixture correction; it does not weaken the production wheel-tag compatibility checks.
 
 Scope: focused source/regression validation only. No live PyPI API review or acquisition, wheel download, managed venv installation, Registry publication, activation, Adapter health/readiness probe or model-backed inference was performed or established. Batch 4B remains OPEN for operational acceptance; Batch 5 and Batch 6 gates remain separate.
+
+
+## 2026-11-28 — MLX-LM Runtime-1 focused Backend validation PASS
+
+**Validated source HEAD:** `3204ff1d8ab43659ed7b82484f85dc309a815aa0` on `main`. Evidence supplied by the developer from the local macOS checkout (CPython 3.14.6).
+
+**Command:** from `backend/`:
+
+```bash
+python -m unittest \
+  tests.test_mlx_lm_wheelhouse_contract \
+  tests.test_mlx_lm_wheelhouse_acquisition \
+  tests.test_mlx_lm_wheelhouse_api \
+  tests.test_mlx_lm_runtime_installer \
+  tests.test_mlx_lm_consent_registry \
+  tests.test_runtime_consent_api \
+  tests.test_runtime_consent_provider \
+  tests.test_runtime_consent_workflow \
+  tests.test_runtime_manifest_v2_installer -v
+```
+
+**Result:** PASS — **116 tests**, 0 failures, 0 errors (`Ran 116 tests in 0.703s; OK`).
+
+**Command:** targeted `ruff check` over:
+`agent/inference/mlx_lm_pypi_acquisition.py`,
+`mlx_lm_runtime_candidate.py`,
+`mlx_lm_wheelhouse_acquisition.py`,
+`mlx_lm_wheelhouse_contract.py`,
+`runtime_consent_provider.py`,
+`runtime_consent_workflow.py`,
+`runtime_manifest_v2_installer.py`,
+`api/runtime_consent.py`,
+`api/runtime_discovery.py`,
+`tests/test_mlx_lm_consent_registry.py`,
+`test_mlx_lm_runtime_installer.py`,
+`test_mlx_lm_wheelhouse_acquisition.py`,
+`test_mlx_lm_wheelhouse_api.py`,
+`test_mlx_lm_wheelhouse_contract.py`,
+and `test_runtime_consent_api.py`.
+
+**Result:** PASS — `All checks passed!`.
+
+**Additional commands/results:**
+- `python -m compileall -q agent api tests` — PASS, completed without diagnostics.
+- From repository root, `git diff --check` — PASS, completed without diagnostics.
+
+The first local rerun after the original implementation exposed a buffered MockTransport fixture in the digest-mismatch test; the fixture was changed to an `httpx.AsyncByteStream` so it exercises the production streaming reader. The developer reran the complete suite after that correction and all 116 tests passed. The production downloader was not weakened.
+
+**Desktop evidence from the earlier implementation revision:** focused `flutter test test/bundled_inference_engines_section_test.dart test/native_inference_service_test.dart` passed **134 tests**. Targeted `flutter analyze` reported 86 info-level diagnostics and no warning/error diagnostics. These Desktop files were not changed by the subsequent Backend test-fixture/import/lint corrections.
+
+**Scope and limits:** This closes the Runtime-1 focused source-validation gate only. It does not prove a live PyPI metadata review/acquisition, wheelhouse download, managed venv installation, Registry publication on the target Mac, activation, Adapter readiness, model load or Metal inference. PyPI metadata digest verification is not publisher identity or signed-candidate verification. Batch 5 activation/readiness, Batch 6 inference and Batch 7 lifecycle remain separate.
+
+---
