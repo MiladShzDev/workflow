@@ -622,6 +622,46 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  Future<void> _reviewMlxLmRuntime() async {
+    if (_reviewingRuntimeCandidates) return;
+    const reviewScope = 'direct-upstream-mlx-lm';
+    setState(() {
+      _reviewingRuntimeCandidates = true;
+      _runtimeConsentError = null;
+      _runtimeConsentMessage = null;
+      _runtimeConsentRuntimeFilter = 'mlx-lm';
+      _runtimeConsentCandidates = const [];
+    });
+    try {
+      await NativeInferenceService.prepareMlxLmRuntime();
+      final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
+        runtimeId: 'mlx-lm',
+      );
+      final candidates = reviewed
+          .where((candidate) =>
+              candidate['source_kind'] == 'direct_upstream_pypi' &&
+              candidate['runtime_id'] == 'mlx-lm' &&
+              candidate['installable'] == true)
+          .toList(growable: false);
+      if (!mounted) return;
+      setState(() {
+        _runtimeConsentReviewModelId = reviewScope;
+        _runtimeConsentReviewTask = null;
+        _runtimeConsentCandidates = candidates;
+        _runtimeConsentMessage = candidates.isEmpty
+            ? 'No complete, byte-verified MLX-LM PyPI wheelhouse is available for this Apple Silicon Metal host and Python version.'
+            : 'Review each PyPI wheel and digest. Selecting Install is the explicit consent to install the exact wheelhouse offline.';
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _runtimeConsentError = exception.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _reviewingRuntimeCandidates = false);
+      }
+    }
+  }
+
   Future<void> _decideRuntimeCandidate(
     Map<String, dynamic> candidate,
     String action,
@@ -3733,7 +3773,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         installableRuntimeIds: _installableRuntimeIds(),
         onInstallRuntime: (runtimeId) => runtimeId == 'openvino'
             ? _reviewOpenVinoRuntime()
-            : _reviewRuntimeCandidates(runtimeId: runtimeId),
+            : runtimeId == 'mlx-lm'
+                ? _reviewMlxLmRuntime()
+                : _reviewRuntimeCandidates(runtimeId: runtimeId),
         runtimeConsentCandidates: _runtimeConsentCandidates,
         reviewRuntimeId: _runtimeConsentRuntimeFilter,
         reviewingRuntime: _reviewingRuntimeCandidates,
