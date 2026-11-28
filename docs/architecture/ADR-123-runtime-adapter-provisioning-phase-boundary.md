@@ -1,3 +1,26 @@
+## 2026-11-28 — OpenVINO PyPI metadata response bound (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Decision**
+
+Raise the OpenVINO recursive PyPI resolver's per-response metadata ceiling from 2 MiB to 8 MiB. Keep the existing streamed-response enforcement, dependency request/package/candidate bounds and 120-second resolution deadline unchanged.
+
+**Context and rationale**
+
+A live read-only size check measured the official `https://pypi.org/pypi/numpy/json` response at 3,785,289 bytes. The prior 2 MiB limit therefore rejected the dependency index required to resolve the pinned OpenVINO package closure, even though the response was well below 8 MiB. The root OpenVINO metadata responses were each below 50 KiB.
+
+**Consequences**
+
+- The resolver continues to reject responses whose declared `Content-Length` or cumulative streamed bytes exceed 8 MiB.
+- The larger cap applies only to `OpenVinoPyPiReleaseResolver`; other PyPI consumers and the wheel/acquisition bounds are unchanged.
+- Regression tests cover accepting a dependency index above 2 MiB and rejecting a response above 8 MiB.
+- This is metadata parsing only. It does not change PyPI trust semantics, signed-candidate binding, installability or Runtime lifecycle boundaries.
+
+**Status**
+
+Source and focused regression tests are committed; developer-local unittest, Ruff, compileall and root diff validation are pending. No validation PASS is claimed.
+
+---
+
 ## 2026-11-28 — Phase II Batch 4B5: OpenVINO Direct Upstream install strategy (FOCUSED LOCAL VALIDATION PASS)
 
 The existing Manifest v2 installer now hosts a source-specific OpenVINO wheelhouse strategy. It re-resolves PyPI metadata and the exact reviewed wheelhouse, verifies each wheel's bytes against the current PyPI metadata, creates a private managed CPython venv, installs exact wheels offline without dependency resolution, checks the installed dependency graph and package versions, then publishes one inactive Runtime Record atomically. The operation reuses existing consent, durable operation, install locking, staging ownership, publication recovery and Registry transaction boundaries.
