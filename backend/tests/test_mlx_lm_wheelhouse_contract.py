@@ -91,7 +91,7 @@ class MlxLmWheelhouseContractTests(unittest.TestCase):
         }
         mlx_index = {
             "info": {"name": "mlx", "version": "0.32.5"},
-            "releases": {"0.32.5": []},
+            "releases": {"legacy-invalid-version": [], "0.32.5": []},
         }
         mlx_payload = {
             "info": {
