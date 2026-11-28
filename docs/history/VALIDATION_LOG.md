@@ -6,9 +6,9 @@ Developer-supplied local macOS evidence for the initial rerun:
 - Targeted `python -m compileall -q ...` — completed without diagnostics for the submitted checkout.
 - Repository-root `git diff --check` — completed without diagnostics.
 
-The import ordering and context-manager lint findings have been corrected on `main`, and the timeout/staging-cleanup test has been moved into the test class so unittest discovers it. These corrections require a fresh developer-local rerun before any focused validation PASS is recorded.
+After fast-forwarding `main` to `52d6b57cd9762e51b9d1da7b3dbdedea769111b5`, the developer reran the focused unittest command: **10 tests passed**, including `test_timeout_reports_bounded_progress_and_cleans_staging`. Targeted Ruff then reported **F811** because that timeout regression method was defined twice in the acquisition test class. Targeted compileall and repository-root `git diff --check` completed without diagnostics.
 
-**Current source/test correction commits:** `f3eb77f297dedd8bb6723ce3c9dce0a8da3d09bd` (timeout regression placement) and `60c9d0228948030f20e16240fe12411a38870e91` (API test import order), with follow-up import/style corrections on `main`. Live PyPI acquisition, managed installation, Runtime activation/readiness and inference remain unverified.
+The duplicate method definition has been removed on `main` in commit `cbc2531ee37916365cf983016e19071da5b27f83`. A fresh local rerun of unittest, Ruff, compileall and `git diff --check` is pending; no focused validation PASS is recorded yet. The 300-second acquisition deadline remains unchanged. Live PyPI acquisition, managed installation, Runtime activation/readiness and inference remain unverified.
 
 ---
 ## 2026-11-28 — MLX-LM Simple Index 16 MiB response bound (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
