@@ -1,4 +1,12 @@
-## 2026-11-28 — MLX-LM PEP 691 Simple Index response bound correction (LOCAL VALIDATION PENDING)
+## 2026-11-28 — MLX-LM PEP 691 Simple Index response bound correction (FOCUSED LOCAL VALIDATION PASS; LIVE PYPI REVIEW PENDING)
+
+- Added a dedicated 16 MiB response ceiling for dependency PEP 691 Simple Index metadata after the reported `pydantic-core` response measured 8,447,184 bytes and exceeded the former shared 8 MiB ceiling by 58,576 bytes.
+- Pinned root-release and dependency version-release metadata remain capped at 8 MiB; existing file, version, candidate, request, package, wheel and resolution-deadline bounds remain in force.
+- Added regression coverage for accepting a valid Simple Index response above 8 MiB and rejecting a response above 16 MiB.
+- Developer-reported local macOS validation on synchronized `main` at `064bad418`: **30/30** focused resolver/API tests passed; targeted Ruff passed; targeted compileall completed without diagnostics; root `git diff --check` and `git show --check --oneline HEAD` completed without diagnostics.
+- This closes focused source validation only. A live PyPI review, wheelhouse acquisition, managed installation, Runtime activation/readiness and model-backed inference remain unverified. See `VALIDATION_LOG.md`.
+
+---
 
 - Added a dedicated 16 MiB response ceiling for dependency PEP 691 Simple Index metadata after the reported `pydantic-core` response measured 8,447,184 bytes and exceeded the former shared 8 MiB ceiling by 58,576 bytes.
 - Pinned root-release and dependency version-release metadata remain capped at 8 MiB.
