@@ -17,6 +17,14 @@ void main() {
     Map<String, dynamic>? activeRuntime,
     Set<String> installableRuntimeIds = const {},
     ValueChanged<String>? onInstallRuntime,
+    List<Map<String, dynamic>> runtimeConsentCandidates = const [],
+    String? reviewRuntimeId,
+    bool reviewingRuntime = false,
+    Map<String, dynamic>? installOperation,
+    String? installError,
+    String? installMessage,
+    void Function(Map<String, dynamic>, String)? onDecideRuntimeCandidate,
+    VoidCallback? onCancelInstall,
   }) {
     return MaterialApp(
       home: Scaffold(
@@ -28,6 +36,14 @@ void main() {
               activeRuntime: activeRuntime,
               installableRuntimeIds: installableRuntimeIds,
               onInstallRuntime: onInstallRuntime,
+              runtimeConsentCandidates: runtimeConsentCandidates,
+              reviewRuntimeId: reviewRuntimeId,
+              reviewingRuntime: reviewingRuntime,
+              installOperation: installOperation,
+              installError: installError,
+              installMessage: installMessage,
+              onDecideRuntimeCandidate: onDecideRuntimeCandidate,
+              onCancelInstall: onCancelInstall,
               catalogLoader: () async => catalog,
             ),
           ),
@@ -138,6 +154,104 @@ void main() {
       )),
     );
     expect(install.onPressed, isNull);
+  });
+
+
+  testWidgets('renders OpenVINO review and install progress inside its engine card',
+      (tester) async {
+    Map<String, dynamic>? decidedCandidate;
+    String? decision;
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        onInstallRuntime: (_) {},
+        reviewRuntimeId: 'openvino',
+        runtimeConsentCandidates: const [
+          {
+            'review_id': 'review-openvino-1',
+            'runtime_id': 'openvino',
+            'version': '2026.4.1',
+            'source_kind': 'direct_upstream_pypi',
+            'trust_status': 'pypi_release_metadata_only',
+            'python_version': '3.14',
+            'wheelhouse_fingerprint': 'a' * 64,
+            'installable': true,
+          },
+        ],
+        installOperation: const {
+          'runtime_id': 'openvino',
+          'version': '2026.4.1',
+          'status': 'running',
+          'stage': 'download',
+          'completed': 1,
+          'total': 5,
+        },
+        onDecideRuntimeCandidate: (candidate, action) {
+          decidedCandidate = candidate;
+          decision = action;
+        },
+      ),
+    );
+
+    final card = find.byKey(const ValueKey(
+      'runtime-engine-card-openvinotoolkit/openvino',
+    ));
+    expect(card, findsOneWidget);
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.byKey(const ValueKey(
+          'runtime-engine-candidate-openvinotoolkit/openvino-review-openvino-1',
+        )),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.byKey(const ValueKey(
+          'runtime-engine-operation-openvinotoolkit/openvino',
+        )),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey(
+      'runtime-engine-approve-review-openvino-1',
+    )));
+    expect(decidedCandidate?['runtime_id'], 'openvino');
+    expect(decision, 'approve');
+  });
+
+  testWidgets('keeps install progress scoped to the matching engine card',
+      (tester) async {
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        onInstallRuntime: (_) {},
+        installOperation: const {
+          'runtime_id': 'openvino',
+          'version': '2026.4.1',
+          'status': 'running',
+          'stage': 'install',
+          'completed': 2,
+          'total': 5,
+        },
+      ),
+    );
+
+    expect(
+      find.byKey(const ValueKey(
+        'runtime-engine-operation-openvinotoolkit/openvino',
+      )),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey(
+        'runtime-engine-operation-ollama/ollama',
+      )),
+      findsNothing,
+    );
   });
 
   testWidgets('marks the exact installed Runtime active without changing status',
