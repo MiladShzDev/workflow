@@ -82,7 +82,10 @@ class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
         }
         release_set = self._release_set(contents)
 
+        request_count = [0]
+
         def handler(request):
+            request_count[0] += 1
             filename = request.url.path.rsplit("/", 1)[-1]
             data = contents[filename]
             return httpx.Response(
@@ -101,21 +104,30 @@ class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
                 follow_redirects=False,
                 trust_env=False,
             ) as client:
-                return await MlxLmWheelhouseAcquirer(client=client).acquire(
+                acquirer = MlxLmWheelhouseAcquirer(client=client)
+                first = await acquirer.acquire(
                     release_set,
                     destination_root=root,
                     consent=True,
                 )
+                second = await acquirer.acquire(
+                    release_set,
+                    destination_root=root,
+                    consent=True,
+                )
+                return first, second
 
         with tempfile.TemporaryDirectory() as temporary:
             destination_root = Path(temporary) / "wheelhouses"
-            result = asyncio.run(acquire(destination_root))
+            first_result, result = asyncio.run(acquire(destination_root))
             candidate = MlxLmDirectUpstreamCandidate.from_acquired_wheelhouse(
                 release_set,
                 wheelhouse_root=destination_root,
                 acquisition_result=result,
             )
 
+            self.assertEqual(request_count[0], 2)
+            self.assertEqual(first_result["wheelhouse_id"], result["wheelhouse_id"])
             self.assertEqual(result["installation_status"], "not_installed")
             self.assertEqual(result["trust_status"], "pypi_release_metadata_only")
             self.assertFalse(result["publisher_identity_verified"])
