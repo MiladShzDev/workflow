@@ -7,16 +7,16 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from agent.inference.runtime_catalog import RuntimeCatalogCandidate
-from agent.inference.runtime_consent_provider import (
-    RuntimeConsentCandidateProvider,
-    RuntimeConsentCandidateProviderError,
-)
 from agent.inference.openvino_pypi_acquisition import (
     OpenVinoPyPiReleaseSet,
     OpenVinoPyPiWheel,
 )
 from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
+from agent.inference.runtime_catalog import RuntimeCatalogCandidate
+from agent.inference.runtime_consent_provider import (
+    RuntimeConsentCandidateProvider,
+    RuntimeConsentCandidateProviderError,
+)
 from agent.inference.runtime_consent_workflow import RuntimeConsentIdentity
 from agent.inference.runtime_packages import PlatformTarget
 from tests.test_runtime_consent_workflow import direct_upstream_review
