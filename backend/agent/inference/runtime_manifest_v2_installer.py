@@ -520,6 +520,327 @@ class RuntimeManifestV2Installer:
                 with suppress(Exception):
                     shutil.rmtree(stage)
 
+    def install_mlx_lm_wheelhouse(
+        self,
+        *,
+        candidate,
+        release_set,
+        wheelhouse_root: str | os.PathLike[str],
+        checkpoint: Callable[[dict[str, object]], None] | None = None,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> tuple[RuntimeRecord, ...]:
+        """Install one exact MLX-LM PyPI wheelhouse into an inactive managed venv.
+
+        This is a source-specific strategy inside the existing installer lifecycle:
+        it reuses the install lock, private staging, publication marker, atomic
+        directory rename, Registry transaction and crash recovery.
+        """
+        try:
+            with managed_runtime_install_lock(self.app_state_root):
+                return self._install_mlx_lm_wheelhouse_locked(
+                    candidate=candidate,
+                    release_set=release_set,
+                    wheelhouse_root=wheelhouse_root,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+        except RuntimeV2InstallError:
+            raise
+        except Exception as exc:
+            raise RuntimeV2InstallError("mlx-lm_runtime_install_lock_unavailable") from exc
+
+    def _install_mlx_lm_wheelhouse_locked(
+        self,
+        *,
+        candidate,
+        release_set,
+        wheelhouse_root: str | os.PathLike[str],
+        checkpoint: Callable[[dict[str, object]], None] | None,
+        cancelled: Callable[[], bool] | None,
+    ) -> tuple[RuntimeRecord, ...]:
+        from agent.inference.mlx_lm_pypi_acquisition import MlxLmPyPiReleaseSet
+        from agent.inference.mlx_lm_runtime_candidate import (
+            MlxLmDirectUpstreamCandidate,
+            MlxLmRuntimeCandidateError,
+        )
+
+        if (
+            not isinstance(candidate, MlxLmDirectUpstreamCandidate)
+            or not isinstance(release_set, MlxLmPyPiReleaseSet)
+            or sys.implementation.name != "cpython"
+            or f"{sys.version_info.major}.{sys.version_info.minor}" != candidate.python_version
+            or candidate.python_version not in {"3.11", "3.12", "3.13", "3.14"}
+        ):
+            raise RuntimeV2InstallError("mlx_lm_runtime_candidate_target_invalid")
+
+        target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        try:
+            from packaging.version import Version
+            mac_version = Version(platform.mac_ver()[0])
+        except (TypeError, ValueError) as exc:
+            raise RuntimeV2InstallError("mlx_lm_macos_version_unavailable") from exc
+        if (
+            sys.platform != "darwin"
+            or platform.machine().lower() not in {"arm64", "aarch64"}
+            or mac_version < Version("14.0")
+        ):
+            raise RuntimeV2InstallError("mlx-lm_runtime_host_unsupported")
+
+        wheelhouse = Path(wheelhouse_root).expanduser()
+        if not wheelhouse.is_absolute() or wheelhouse.is_symlink() or not wheelhouse.is_dir():
+            raise RuntimeV2InstallError("mlx-lm_wheelhouse_root_unsafe")
+        try:
+            current = MlxLmDirectUpstreamCandidate.from_acquired_wheelhouse(
+                release_set,
+                wheelhouse_root=wheelhouse,
+                acquisition_result={
+                    "wheelhouse_id": release_set.wheelhouse_fingerprint,
+                    "byte_verification_status": "verified_against_pypi_release_metadata",
+                    "trust_status": "pypi_release_metadata_only",
+                    "publisher_identity_verified": False,
+                    "signed_candidate_bound": False,
+                    "installable": False,
+                    "installation_status": "not_installed",
+                },
+            )
+        except (MlxLmRuntimeCandidateError, OSError, ValueError) as exc:
+            raise RuntimeV2InstallError("mlx-lm_wheelhouse_revalidation_failed") from exc
+        if current != candidate or candidate.wheelhouse_id != release_set.wheelhouse_fingerprint:
+            raise RuntimeV2InstallError("mlx_lm_runtime_candidate_changed_before_install")
+
+        required_roots = {"mlx-lm", "mlx-lm-genai", "mlx-lm-tokenizers"}
+        wheel_by_project = {wheel.project: wheel for wheel in release_set.wheels}
+        if (
+            len(wheel_by_project) != len(release_set.wheels)
+            or not required_roots.issubset(wheel_by_project)
+            or len(release_set.wheels) > 128
+            or sum(wheel.size_bytes for wheel in release_set.wheels) > 1024 * 1024 * 1024
+        ):
+            raise RuntimeV2InstallError("mlx-lm_wheelhouse_closure_invalid")
+
+        def emit(stage: str, completed: int, total: int) -> None:
+            if cancelled is not None:
+                try:
+                    if cancelled() is True:
+                        raise RuntimeV2InstallError("runtime_install_cancelled")
+                except RuntimeV2InstallError:
+                    raise
+                except Exception as exc:
+                    raise RuntimeV2InstallError("runtime_cancellation_check_failed") from exc
+            if checkpoint is not None:
+                checkpoint({"stage": stage, "completed": completed, "total": total})
+
+        if self.runtime_root.is_symlink() or (
+            self.runtime_root.exists() and not self.runtime_root.is_dir()
+        ):
+            raise RuntimeV2InstallError("runtime_install_root_unsafe")
+        if not self.runtime_root.exists():
+            self.runtime_root.mkdir(mode=0o700, parents=False)
+        elif os.name != "nt" and self.runtime_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_install_root_permissions_rejected")
+
+        staging_root = self.runtime_root / ".staging"
+        if staging_root.is_symlink() or (
+            staging_root.exists() and not staging_root.is_dir()
+        ):
+            raise RuntimeV2InstallError("runtime_staging_root_symlink_rejected")
+        if not staging_root.exists():
+            staging_root.mkdir(mode=0o700)
+        elif os.name != "nt" and staging_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_staging_root_permissions_rejected")
+
+        registry = ManagedRuntimeRegistry(self.app_state_root)
+        with managed_runtime_file_lock(self.app_state_root):
+            self._recover_abandoned_publications(self.runtime_root, registry)
+        self._recover_abandoned_staging(staging_root)
+        existing = next(
+            (
+                record for record in registry.list()
+                if record.runtime_id == "mlx-lm"
+                and record.target == target
+                and record.version == wheel_by_project["mlx-lm"].version
+                and record.candidate_fingerprint == candidate.candidate_fingerprint
+                and record.source_kind == "direct_upstream_pypi"
+            ),
+            None,
+        )
+        if existing is not None:
+            installed_path = self.runtime_root / existing.package_directory
+            if installed_path.is_dir() and not installed_path.is_symlink():
+                return (existing,)
+
+        stage = self._create_owned_staging(staging_root)
+        committed = False
+        final_dir: Path | None = None
+        try:
+            emit("staging", 0, len(release_set.wheels))
+            wheel_paths: list[str] = []
+            for index, wheel in enumerate(sorted(release_set.wheels, key=lambda item: item.project), start=1):
+                emit("staging", index - 1, len(release_set.wheels))
+                wheel_path = wheelhouse / release_set.wheelhouse_fingerprint / wheel.filename
+                if wheel_path.is_symlink() or not wheel_path.is_file():
+                    raise RuntimeV2InstallError("mlx-lm_wheelhouse_artifact_unavailable")
+                if wheel_path.stat().st_size != wheel.size_bytes:
+                    raise RuntimeV2InstallError("mlx-lm_wheelhouse_artifact_size_mismatch")
+                digest = hashlib.sha256()
+                with wheel_path.open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                if digest.hexdigest() != wheel.sha256:
+                    raise RuntimeV2InstallError("mlx-lm_wheelhouse_artifact_digest_mismatch")
+                wheel_paths.append(str(wheel_path))
+                emit("staging", index, len(release_set.wheels))
+
+            venv_root = stage / "venv"
+            base_env = {
+                "PATH": os.defpath,
+                "HOME": str(stage),
+                "TMPDIR": str(stage),
+                "PIP_CONFIG_FILE": os.devnull,
+                "PIP_NO_INDEX": "1",
+                "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+                "PYTHONNOUSERSITE": "1",
+                "PYTHONPATH": "",
+                "LC_ALL": "C",
+            }
+            self._run_mlx-lm_command(
+                [sys.executable, "-I", "-m", "venv", "--copies", str(venv_root)],
+                env=base_env,
+                timeout_seconds=180,
+                cancelled=cancelled,
+            )
+            python_path = venv_root / "bin" / "python"
+            if python_path.is_symlink() or not python_path.is_file():
+                raise RuntimeV2InstallError("mlx-lm_managed_python_unavailable")
+
+            emit("installing", 0, len(wheel_paths))
+            self._run_mlx-lm_command(
+                [
+                    str(python_path), "-I", "-m", "pip", "install",
+                    "--no-index", "--no-deps", "--only-binary=:all:",
+                    "--no-cache-dir", "--disable-pip-version-check", "--no-input",
+                    *wheel_paths,
+                ],
+                env={
+                    **base_env,
+                    "VIRTUAL_ENV": str(venv_root),
+                    "PATH": str(venv_root / "bin") + os.pathsep + os.defpath,
+                },
+                timeout_seconds=600,
+                cancelled=cancelled,
+            )
+            expected_versions = {
+                wheel.project: wheel.version for wheel in release_set.wheels
+            }
+            self._run_mlx-lm_command(
+                [str(python_path), "-I", "-m", "pip", "check"],
+                env={
+                    **base_env,
+                    "VIRTUAL_ENV": str(venv_root),
+                    "PATH": str(venv_root / "bin") + os.pathsep + os.defpath,
+                },
+                timeout_seconds=60,
+                cancelled=cancelled,
+            )
+            probe = (
+                "import importlib.metadata as m; import mlx-lm; import mlx-lm_genai; "
+                f"expected = {expected_versions!r}; "
+                "actual = {name: m.version(name) for name in expected}; "
+                "assert actual == expected, (actual, expected)"
+            )
+            emit("installing", len(wheel_paths), len(wheel_paths))
+            self._run_mlx-lm_command(
+                [str(python_path), "-I", "-c", probe],
+                env={
+                    **base_env,
+                    "VIRTUAL_ENV": str(venv_root),
+                    "PATH": str(venv_root / "bin") + os.pathsep + os.defpath,
+                },
+                timeout_seconds=60,
+                cancelled=cancelled,
+            )
+
+            total_bytes = 0
+            entry_count = 0
+            for root, directories, files in os.walk(stage, followlinks=False):
+                for name in directories:
+                    path = Path(root) / name
+                    if path.is_symlink():
+                        raise RuntimeV2InstallError("mlx-lm_managed_environment_symlink_rejected")
+                    entry_count += 1
+                for name in files:
+                    path = Path(root) / name
+                    if path.is_symlink() or not path.is_file():
+                        raise RuntimeV2InstallError("mlx-lm_managed_environment_file_invalid")
+                    total_bytes += path.stat().st_size
+                    entry_count += 1
+                    if total_bytes > 4 * 1024 * 1024 * 1024 or entry_count > 200000:
+                        raise RuntimeV2InstallError("mlx-lm_managed_environment_resource_limit")
+
+            root_version = expected_versions["mlx-lm"]
+            package_directory = f"mlx-lm-{root_version}-{candidate.candidate_fingerprint[:16]}"
+            final_dir = self.runtime_root / package_directory
+            record = RuntimeRecord(
+                runtime_id="mlx-lm",
+                version=root_version,
+                target=target,
+                package_sha256=None,
+                manifest_sequence=None,
+                manifest_sha256=None,
+                candidate_fingerprint=candidate.candidate_fingerprint,
+                package_directory=package_directory,
+                entrypoint="venv/bin/python",
+                installed_at=datetime.now(UTC).isoformat(),
+                active=False,
+                installed_packages=tuple(sorted(expected_versions.items())),
+                source_kind="direct_upstream_pypi",
+                upstream_source="https://pypi.org",
+                wheelhouse_fingerprint=candidate.wheelhouse_id,
+                python_version=candidate.python_version,
+            )
+            if final_dir.exists() or final_dir.is_symlink():
+                raise RuntimeV2InstallError("mlx-lm_install_destination_conflict")
+            self._mark_publication_owned(stage, record)
+            self._fsync_package_tree(stage)
+            emit("installing", 0, 1)
+            os.replace(stage, final_dir)
+            committed = True
+            try:
+                self._fsync_directory(self.runtime_root)
+            except OSError as exc:
+                raise RuntimeV2InstallError("mlx-lm_package_publication_sync_failed") from exc
+
+            with managed_runtime_file_lock(self.app_state_root):
+                registry.register_many([record])
+                self._remove_publication_marker(final_dir)
+            with suppress(Exception):
+                emit("complete", 1, 1)
+            return (record,)
+        except RuntimeV2InstallError:
+            if (
+                committed
+                and final_dir is not None
+                and not (final_dir / _PUBLICATION_OWNER_NAME).is_file()
+            ):
+                # A registry commit error can be ambiguous; the durable ownership
+                # marker is intentionally retained for the next recovery pass.
+                with suppress(Exception):
+                    shutil.rmtree(final_dir)
+            raise
+        except Exception as exc:
+            if (
+                committed
+                and final_dir is not None
+                and not (final_dir / _PUBLICATION_OWNER_NAME).is_file()
+            ):
+                with suppress(Exception):
+                    shutil.rmtree(final_dir)
+            raise RuntimeV2InstallError("mlx-lm_runtime_install_failed") from exc
+        finally:
+            if stage.exists() and not stage.is_symlink():
+                with suppress(Exception):
+                    shutil.rmtree(stage)
+
     @staticmethod
     def _run_openvino_command(
         command: list[str],
