@@ -110,7 +110,9 @@ class RuntimeConsentIdentity:
     @classmethod
     def from_openvino_direct_candidate(cls, candidate) -> RuntimeConsentIdentity:
         """Bind consent to an acquired OpenVINO wheelhouse without inventing a manifest."""
-        from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
+        from agent.inference.openvino_runtime_candidate import (
+            OpenVinoDirectUpstreamCandidate,
+        )
 
         if not isinstance(candidate, OpenVinoDirectUpstreamCandidate):
             raise RuntimeConsentWorkflowError("openvino_direct_upstream_candidate_required")
