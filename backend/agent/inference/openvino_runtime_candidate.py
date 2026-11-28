@@ -12,7 +12,7 @@ from pathlib import Path
 from agent.inference.openvino_pypi_acquisition import OpenVinoPyPiReleaseSet
 from agent.inference.openvino_wheelhouse_contract import OpenVinoWheelhouseContract, OpenVinoWheelhouseContractError, OpenVinoWheelhousePackage
 
-_SHA256 = re.compile(r"[0-9a-f]{64}\\Z")
+_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _MAX_MARKER_BYTES = 1024 * 1024
 
 
