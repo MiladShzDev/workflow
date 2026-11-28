@@ -58,7 +58,15 @@ class FakeCandidateProvider:
         from types import SimpleNamespace
         self.install_calls.append(decision_id)
         if checkpoint is not None:
-            checkpoint({"stage": "downloading", "completed": 1, "total": 1})
+            checkpoint({
+                "stage": (
+                    "installing"
+                    if self.current.identity.source_kind == "direct_upstream_pypi"
+                    else "downloading"
+                ),
+                "completed": 1,
+                "total": 1,
+            })
         identity = self.current.identity
         packages = tuple(sorted(
             (item.project, item.version)
