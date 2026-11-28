@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import secrets
 import shutil
 import stat
@@ -241,6 +242,7 @@ class RuntimeManifestV2Installer:
         checkpoint: Callable[[dict[str, object]], None] | None,
         cancelled: Callable[[], bool] | None,
     ) -> tuple[RuntimeRecord, ...]:
+        from agent.inference.openvino_pypi_acquisition import OpenVinoPyPiReleaseSet
         from agent.inference.openvino_runtime_candidate import (
             OpenVinoDirectUpstreamCandidate,
             OpenVinoRuntimeCandidateError,
@@ -262,7 +264,7 @@ class RuntimeManifestV2Installer:
         target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
         if (
             sys.platform != "darwin"
-            or __import__("platform").machine().lower() not in {"arm64", "aarch64"}
+            or platform.machine().lower() not in {"arm64", "aarch64"}
         ):
             raise RuntimeV2InstallError("openvino_runtime_host_unsupported")
 
