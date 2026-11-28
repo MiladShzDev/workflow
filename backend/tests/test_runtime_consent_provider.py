@@ -12,6 +12,11 @@ from agent.inference.runtime_consent_provider import (
     RuntimeConsentCandidateProvider,
     RuntimeConsentCandidateProviderError,
 )
+from agent.inference.openvino_pypi_acquisition import (
+    OpenVinoPyPiReleaseSet,
+    OpenVinoPyPiWheel,
+)
+from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
 from agent.inference.runtime_consent_workflow import RuntimeConsentIdentity
 from agent.inference.runtime_packages import PlatformTarget
 from tests.test_runtime_consent_workflow import direct_upstream_review
@@ -59,6 +64,79 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         self.assertEqual(reviews, (reviewed,))
         self.assertEqual(current, reviewed)
         self.assertIsNone(changed)
+
+    def test_direct_review_re_resolves_pypi_and_revalidates_existing_wheelhouse(self):
+        reviewed = direct_upstream_review()
+        wheels = tuple(
+            OpenVinoPyPiWheel(
+                project=item.project,
+                version=item.version,
+                filename=item.filename,
+                url=item.artifact_url,
+                size_bytes=item.size_bytes,
+                sha256=item.sha256,
+                requires_python=">=3.11",
+                requires_dist=(),
+            )
+            for item in reviewed.package_artifacts
+        )
+        release_set = OpenVinoPyPiReleaseSet(
+            python_version=reviewed.identity.python_version,
+            wheels=wheels,
+            wheelhouse_fingerprint=reviewed.identity.wheelhouse_fingerprint,
+        )
+        candidate = OpenVinoDirectUpstreamCandidate(
+            python_version=reviewed.identity.python_version,
+            wheelhouse_id=reviewed.identity.wheelhouse_fingerprint,
+            packages=tuple(
+                (item.project, item.version, item.size_bytes, item.sha256)
+                for item in reviewed.package_artifacts
+            ),
+            candidate_fingerprint=reviewed.identity.candidate_fingerprint,
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            app_state_root = Path(temporary)
+            wheelhouse_root = app_state_root / "openvino-wheelhouses"
+            wheelhouse_root.mkdir(mode=0o700)
+            (wheelhouse_root / release_set.wheelhouse_fingerprint).mkdir(mode=0o700)
+            provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
+            with (
+                patch(
+                    "agent.inference.runtime_consent_provider.ManagedInferenceStorage.from_environment",
+                    return_value=SimpleNamespace(app_state_root=app_state_root),
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.SystemProfiler.profile_system",
+                    return_value=SimpleNamespace(os_name="macos", architecture="arm64"),
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.PlatformCapabilityDetector.detect",
+                    return_value=PlatformTarget("darwin", "arm64", "cpu", "macos-arm64"),
+                ),
+                patch(
+                    "agent.inference.openvino_pypi_acquisition.OpenVinoPyPiReleaseResolver.resolve",
+                    new=AsyncMock(return_value=release_set),
+                ) as resolve,
+                patch(
+                    "agent.inference.openvino_runtime_candidate.OpenVinoDirectUpstreamCandidate.from_acquired_wheelhouse",
+                    return_value=candidate,
+                ) as verify,
+                patch(
+                    "agent.inference.runtime_consent_provider.ManagedRuntimeRegistry.list",
+                    return_value=[],
+                ),
+            ):
+                result = asyncio.run(provider._resolve_openvino_direct_review())
+
+        self.assertEqual(result, reviewed)
+        resolve.assert_awaited_once_with(
+            os_name="darwin",
+            architecture="arm64",
+            python_version=reviewed.identity.python_version,
+            python_implementation="cpython",
+        )
+        verify.assert_called_once()
+        self.assertEqual(verify.call_args.kwargs["wheelhouse_root"], wheelhouse_root)
 
     def test_empty_release_config_fails_closed_without_network_or_state_creation(self):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
