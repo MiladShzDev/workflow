@@ -1,3 +1,22 @@
+## 2026-11-28 — MLX-LM invalid PyPI release-version key regression (VALIDATION PENDING)
+
+**Implementation:** `backend/agent/inference/mlx_lm_pypi_acquisition.py`, commit `bcfc0189e83990677452e11585c483e5b3ab7a54`.
+**Regression fixture:** `backend/tests/test_mlx_lm_wheelhouse_contract.py`, commit `b379884dcf67787bdfb12d4ecfc7019b4b3d6f4e`.
+
+The resolver now validates PEP 440 dependency specifiers independently, then skips individual PyPI release keys that cannot be parsed as PEP 440 versions. The existing stable-version filter, combined constraints, descending candidate ordering, candidate/request bounds and fail-closed behavior for malformed constraints remain intact. The resolver test fixture includes an invalid legacy release key and a valid compatible release to ensure that one malformed key does not abort dependency resolution.
+
+**Required local validation (not executed in this environment):**
+- From `backend/`: `python -m unittest tests.test_mlx_lm_wheelhouse_contract -v`
+- From `backend/`: `ruff check agent/inference/mlx_lm_pypi_acquisition.py tests/test_mlx_lm_wheelhouse_contract.py`
+- From `backend/`: `python -m compileall -q agent/inference/mlx_lm_pypi_acquisition.py tests/test_mlx_lm_wheelhouse_contract.py`
+- Repository root: `git diff --check`
+
+**Result:** NOT RUN — this execution environment has GitHub repository access but no checked-out local macOS development workspace; no local command output is available. Do not treat this change as validation-PASS until the commands are run locally.
+
+**Status:** source and regression fixture committed to `main`; focused validation PENDING. Live PyPI acquisition, managed installation, Runtime activation/readiness and model-backed inference are not claimed.
+
+---
+
 ## 2026-11-28 — Bundled inference engine card-scoped install workflow (Batch UI-1)
 
 **Validated source HEAD:** `a724d3ed4282d63d0491c01903262b7197c91631` on `main`. Evidence supplied by the developer from the local macOS checkout.
