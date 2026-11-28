@@ -1,4 +1,4 @@
-"""Immutable, fail-closed contract for an offline OpenVINO Python wheelhouse.
+"""Immutable, fail-closed contract for an offline MLX-LM Python wheelhouse.
 
 This module validates a resolver-produced dependency graph. It does not fetch
 wheel bytes, establish publisher trust, create environments, or install packages.
