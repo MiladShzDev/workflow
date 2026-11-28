@@ -1,3 +1,15 @@
+## 2026-11-28 — ADR-123 Phase II Batch 4B5: OpenVINO Direct Upstream installation source integration
+
+- Extended the existing `RuntimeManifestV2Installer` with an OpenVINO-specific offline wheelhouse installation strategy.
+- Added fresh candidate/wheelhouse revalidation, managed CPython venv creation, exact offline wheel installation, dependency/version probes, bounded subprocess cancellation and atomic inactive Registry publication.
+- Routed Direct Upstream one-time consent through the existing durable install operation and Desktop progress/cancellation/inventory refresh workflow.
+- Preserved the Direct Upstream provenance model: no fabricated Manifest v2 sequence/digest or archive digest; publisher identity and signed-candidate binding remain false.
+- No Runtime activation, Adapter health/readiness or model inference is claimed.
+
+Focused local validation passed: 153 Backend tests, focused Ruff, compileall and root diff/show checks; 121 focused Flutter tests; targeted Flutter analyze with 86 info-only diagnostics and no warning/error diagnostics. Dart formatting was waived. Real package installation smoke and activation/inference validation remain pending. See `VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-28 — ADR-123 Phase II Batch 4B4: Direct Upstream consent and review integration
 
 - Added a typed Direct Upstream PyPI consent identity alongside the legacy signed-manifest identity; the new identity binds source kind, official upstream, wheelhouse fingerprint and Python version without inventing a signed manifest sequence or digest.
