@@ -10,9 +10,9 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
 from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.openvino_pypi_updates import (
+    OPENVINO_PYPI_PROJECTS,
     OpenVinoPyPiUpdateChecker,
     OpenVinoPyPiUpdateError,
-    OPENVINO_PYPI_PROJECTS,
 )
 from agent.inference.runtime_registry import ManagedRuntimeRegistry
 from agent.inference.openvino_pypi_acquisition import (
