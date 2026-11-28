@@ -1,3 +1,11 @@
+## 2026-11-28 — Bundled inference engine card-scoped install workflow (Batch UI-1 CLOSED)
+
+The standalone OpenVINO review action has been removed from the Native Inference screen. Candidate review and the existing consent/install-operation workflow are initiated and presented within the corresponding Bundled inference engine card. Operation progress, package progress, cancellation and errors are associated with the matching Runtime card. The Backend's existing single-active-operation constraint remains unchanged; this is not parallel installation support.
+
+Developer-reported local macOS validation on source HEAD `a724d3ed4282d63d0491c01903262b7197c91631`: 9 focused Flutter widget tests passed, targeted Flutter analyze reported no issues, and root `git diff --check` completed without diagnostics. Runtime activation, Adapter readiness and inference are not part of this batch. The seven additional Runtime provisioning paths remain separate work and are not made installable by this UI change. See [Desktop Local AI Setup](desktop/LOCAL_AI_SETUP_SCREEN.md) and [Validation Log](history/VALIDATION_LOG.md).
+
+---
+
 ## 2026-11-28 — OpenVINO wheelhouse acquisition deadline adjustment
 
 The complete OpenVINO wheelhouse download deadline is 300 seconds (formerly 120) after the measured large-wheel transfer exceeded the old global window. The existing 30-second per-request HTTP timeout, host/redirect/proxy restrictions, exact size/SHA-256 verification, resource bounds, private staging and atomic publication remain unchanged. Developer-reported focused validation on `ff448e17208141fd7f15047cc68163dd5295c746` passed: 36 tests, targeted Ruff, compileall and `git diff --check`. The real acquisition retry is still pending; Batch 4B remains OPEN and no successful installation, activation, readiness or inference is claimed. See [Validation Log](history/VALIDATION_LOG.md), [ADR-123](architecture/ADR-123-runtime-adapter-provisioning-phase-boundary.md) and [Runtime Discovery Contract](protocols/RUNTIME_DISCOVERY_CONTRACT.md).
