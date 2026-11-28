@@ -1,7 +1,9 @@
 import asyncio
+import tempfile
 import unittest
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, patch
+from pathlib import Path
 
 from agent.inference.mlx_lm_pypi_acquisition import (
     MlxLmPyPiReleaseSet,
@@ -13,6 +15,7 @@ from agent.inference.runtime_consent_provider import (
     RuntimeConsentCandidateProviderError,
 )
 from agent.inference.runtime_consent_workflow import (
+    RuntimeConsentDecisionStore,
     RuntimeConsentIdentity,
     RuntimeConsentReview,
     RuntimeConsentWorkflowError,
@@ -97,6 +100,27 @@ class MlxLmDirectUpstreamConsentTests(unittest.TestCase):
                 return await provider.list_reviews()
 
         self.assertEqual(asyncio.run(exercise()), (review,))
+
+    def test_mlx_lm_metal_identity_survives_durable_consent_round_trip(self):
+        review = RuntimeConsentReview.from_mlx_lm_direct_candidate(
+            self.candidate,
+            self.release_set,
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "state"
+            root.mkdir(mode=0o700)
+            store = RuntimeConsentDecisionStore(root)
+            decision = store.decide(
+                reviewed=review,
+                current=review,
+                submitted_identity=review.identity,
+                action="approve",
+            )
+            restored = store.get(decision.decision_id)
+
+        self.assertIsNotNone(restored)
+        self.assertEqual(restored.identity, review.identity)
+        self.assertEqual(restored.identity.target[2], "metal")
 
     def test_direct_identity_rejects_cpu_target(self):
         with self.assertRaises(RuntimeConsentWorkflowError):
