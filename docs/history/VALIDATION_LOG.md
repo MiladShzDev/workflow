@@ -1,3 +1,20 @@
+## 2026-11-28 — MLX-LM PyPI metadata size failure-stage diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Trigger:** the developer reran the MLX-LM release review after the PEP 691 project-index change; Desktop still returned the generic MLX_LM_PYPI_METADATA_SIZE_LIMIT. This establishes that at least one real response still crosses the configured cap, but does not identify which endpoint or dependency caused it.
+
+**Implementation:** preserve the existing 8 MiB metadata cap and streaming/Content-Length enforcement, but return distinct fail-closed error codes for the three bounded response stages:
+- MLX_LM_PYPI_ROOT_RELEASE_METADATA_SIZE_LIMIT — pinned mlx-lm version metadata.
+- MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT — dependency PEP 691 Simple API index.
+- MLX_LM_PYPI_DEPENDENCY_RELEASE_METADATA_SIZE_LIMIT — version-specific metadata for a dependency candidate.
+
+The API already exposes resolver error codes as detail.code, and the Desktop review failure surfaces that code. No endpoint URL, response body, credentials or other sensitive metadata is returned. The byte ceiling and all existing request, candidate, file-count, deadline and wheel bounds are unchanged.
+
+**Commits:** resolver 119af8f2ed99591c30a8c4c82e14b5610c18fd68; regression tests b4b651362f3549ed03a247528b14b280ed8510e9.
+
+**Validation:** PENDING developer-local macOS run. No unittest, Ruff, compileall, diff-check or live PyPI review PASS is claimed. After pulling main, run the focused commands listed in the handoff. The next live review should reveal which of the three metadata stages exceeds the cap. This diagnostic batch does not claim that the underlying oversized response has been made smaller or that release review now succeeds.
+
+---
+
 ## 2026-11-28 — MLX-LM oversized PyPI project metadata response (SOURCE FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 **Observed failure:** developer-reported Desktop release review returned `MLX_LM_PYPI_METADATA_SIZE_LIMIT`.
