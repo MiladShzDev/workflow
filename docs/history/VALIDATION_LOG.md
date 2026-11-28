@@ -1,3 +1,17 @@
+## 2026-11-28 — MLX-LM Simple Index oversize diagnostic context (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Trigger:** after the stage-specific codes were deployed, the developer reran the Desktop release review and received `MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT`. This confirms that a dependency PEP 691 Simple Index response exceeds the existing 8 MiB ceiling. The specific dependency was not present in the original UI error.
+
+**Implementation:** preserve the 8 MiB cap and all existing request, candidate, file-count, deadline and wheel bounds. The resolver exception now carries the canonical dependency project name, observed/declared response bytes and configured limit for this Simple Index failure only. The API returns those bounded fields alongside the stable error code; Desktop includes them in its failure message. No URL, response body, credentials or other remote metadata is exposed. Root-release and dependency-release size failures retain their existing code-only shape.
+
+**Regression coverage:** Backend resolver test asserts project/observed/limit fields; Runtime Discovery API test asserts the safe response detail; Desktop service test asserts the diagnostic context is surfaced.
+
+**Commits:** resolver 4c3511a09509632954c8bb3fba3cdbdcf6dd5288; resolver test 32831ffa5fca6c47326d32f7e3aa75a0fa237141; API ccd24a13e935eb65629ea548d5f60d9f2a9fb85f; API test da7b6019c1025dd506a1d2025ab94392b30c17b4; Desktop service 00b18183e430d6585e5b0ca262c813732fe871ad; Desktop test d3c578e1f93a694115dcd38ec7522ed2b6848f89.
+
+**Validation:** PENDING developer-local macOS run. No unittest, Ruff, compileall, Flutter test/analyze, diff-check or fresh live PyPI review PASS is claimed. Next review should identify the exact dependency project and response size. This diagnostic change does not itself make the oversized index smaller or relax resource limits.
+
+---
+
 ## 2026-11-28 — MLX-LM PyPI metadata size failure-stage diagnostics (FOCUSED LOCAL VALIDATION PASS; LIVE REVIEW PENDING)
 
 **Validated source HEAD:** `650d9b973fe1aefe0b3e122eceb08cb078c66ea` on `main`. Evidence was supplied by the developer from the local macOS checkout after a fast-forward pull.
