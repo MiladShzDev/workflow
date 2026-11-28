@@ -1,0 +1,119 @@
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from agent.inference.openvino_wheelhouse_acquisition import (
+    OpenVinoWheelhouseAcquirer,
+)
+from api.local_client_auth import require_local_desktop_client
+from api.runtime_discovery import router
+
+
+class OpenVinoWheelhouseApiTests(unittest.TestCase):
+    def setUp(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        self.client = TestClient(app)
+        self.storage = SimpleNamespace(app_state_root=Path("/tmp/myagent-openvino-test"))
+        self.profile = SimpleNamespace(os_name="darwin", architecture="arm64")
+        self.target = SimpleNamespace(
+            os_name="darwin", architecture="arm64", backend="cpu", abi="macos-arm64"
+        )
+        self.release_set = SimpleNamespace(
+            wheelhouse_fingerprint="a" * 64,
+            to_dict=lambda: {"wheelhouse_fingerprint": "a" * 64},
+        )
+
+    def _host_patches(self):
+        return (
+            patch(
+                "api.runtime_discovery.ManagedInferenceStorage.from_environment",
+                return_value=self.storage,
+            ),
+            patch(
+                "api.runtime_discovery.SystemProfiler.profile_system",
+                return_value=self.profile,
+            ),
+            patch(
+                "api.runtime_discovery.PlatformCapabilityDetector.detect",
+                return_value=self.target,
+            ),
+        )
+
+    def test_acquisition_requires_consent(self):
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-discovery/openvino/pypi/acquire",
+            json={"consent": False, "review_fingerprint": "a" * 64},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "OPENVINO_PYPI_EXPLICIT_CONSENT_REQUIRED",
+        )
+
+    def test_acquisition_rejects_stale_review_before_downloading(self):
+        with (
+            *self._host_patches(),
+            patch(
+                "api.runtime_discovery.OpenVinoPyPiReleaseResolver.resolve",
+                new=AsyncMock(return_value=self.release_set),
+            ),
+            patch(
+                "api.runtime_discovery.OpenVinoWheelhouseAcquirer.acquire",
+                new=AsyncMock(),
+            ) as acquire,
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/runtime-discovery/openvino/pypi/acquire",
+                json={"consent": True, "review_fingerprint": "b" * 64},
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"], "OPENVINO_PYPI_REVIEW_STALE"
+        )
+        acquire.assert_not_awaited()
+
+    def test_acquisition_passes_exact_reviewed_wheelhouse_and_consent(self):
+        acquired = {
+            "wheelhouse_id": "a" * 64,
+            "byte_verification_status": "verified_against_pypi_release_metadata",
+            "trust_status": "pypi_release_metadata_only",
+            "publisher_identity_verified": False,
+            "signed_candidate_bound": False,
+            "installable": False,
+            "installation_status": "not_installed",
+        }
+        with (
+            *self._host_patches(),
+            patch(
+                "api.runtime_discovery.OpenVinoPyPiReleaseResolver.resolve",
+                new=AsyncMock(return_value=self.release_set),
+            ),
+            patch(
+                "api.runtime_discovery.OpenVinoWheelhouseAcquirer.acquire",
+                new=AsyncMock(return_value=acquired),
+            ) as acquire,
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/runtime-discovery/openvino/pypi/acquire",
+                json={"consent": True, "review_fingerprint": "a" * 64},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "downloaded_and_verified")
+        self.assertEqual(response.json()["installation_status"], "not_installed")
+        self.assertFalse(response.json()["wheelhouse"]["installable"])
+        acquire.assert_awaited_once()
+        self.assertEqual(acquire.await_args.kwargs["destination_root"], self.storage.app_state_root / "openvino-wheelhouses")
+        self.assertIs(acquire.await_args.kwargs["release_set"], self.release_set)
+        self.assertIs(acquire.await_args.kwargs["consent"], True)
+
+
+if __name__ == "__main__":
+    unittest.main()
