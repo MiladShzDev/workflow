@@ -116,9 +116,13 @@ class MlxLmWheelhouseAcquisitionTests(unittest.TestCase):
                 acquisition_result=result,
             )
 
-            self.assertEqual(result["status"] if "status" in result else "downloaded_and_verified",
-                             "downloaded_and_verified")
-            self.assertEqual(result["wheelhouse_id"], release_set.wheelhouse_fingerprint)
+            self.assertEqual(result["installation_status"], "not_installed")
+            self.assertEqual(result["trust_status"], "pypi_release_metadata_only")
+            self.assertFalse(result["publisher_identity_verified"])
+            self.assertEqual(
+                result["wheelhouse_id"],
+                release_set.wheelhouse_fingerprint,
+            )
             self.assertEqual(result["package_count"], 2)
             self.assertFalse(candidate.installable)
             self.assertEqual(len(candidate.candidate_fingerprint), 64)
