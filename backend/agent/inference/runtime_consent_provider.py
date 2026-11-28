@@ -129,12 +129,25 @@ class RuntimeConsentCandidateProvider:
             direct_review = await self._resolve_openvino_direct_review()
         except RuntimeConsentCandidateProviderError:
             if not signed_reviews:
-                raise
-            direct_review = None
+                direct_review = None
+            else:
+                direct_review = None
 
-        if not signed_reviews and direct_review is None and signed_error is not None:
+        try:
+            mlx_lm_review = await self._resolve_mlx_lm_direct_review()
+        except RuntimeConsentCandidateProviderError:
+            mlx_lm_review = None
+
+        if (
+            not signed_reviews
+            and direct_review is None
+            and mlx_lm_review is None
+            and signed_error is not None
+        ):
             raise signed_error
-        return signed_reviews + ((direct_review,) if direct_review is not None else ())
+        return signed_reviews + tuple(
+            item for item in (direct_review, mlx_lm_review) if item is not None
+        )
 
     async def resolve_current(
         self, identity: RuntimeConsentIdentity
@@ -245,6 +258,111 @@ class RuntimeConsentCandidateProvider:
         ) as exc:
             raise RuntimeConsentCandidateProviderError(
                 "openvino_direct_upstream_review_unavailable"
+            ) from exc
+
+    async def _resolve_mlx_lm_direct_review(self) -> RuntimeConsentReview | None:
+        """Re-resolve PyPI metadata and bind an existing verified wheelhouse to consent."""
+        from agent.inference.mlx_lm_pypi_acquisition import (
+            MlxLmPyPiReleaseResolver,
+            MlxLmPyPiResolutionError,
+        )
+        from agent.inference.mlx_lm_runtime_candidate import (
+            MlxLmDirectUpstreamCandidate,
+            MlxLmRuntimeCandidateError,
+        )
+
+        try:
+            storage = ManagedInferenceStorage.from_environment()
+        except (ManagedInferenceStorageError, OSError, ValueError):
+            return None
+
+        wheelhouse_root = storage.app_state_root / "mlx-lm-wheelhouses"
+        if wheelhouse_root.is_symlink() or not wheelhouse_root.is_dir():
+            return None
+        try:
+            if os.name != "nt" and wheelhouse_root.stat().st_mode & 0o077:
+                raise RuntimeConsentCandidateProviderError(
+                    "mlx_lm_direct_upstream_storage_permissions_rejected"
+                )
+            profile = await asyncio.to_thread(
+                SystemProfiler().profile_system,
+                storage_path=storage.app_state_root.parent,
+            )
+            target = await asyncio.to_thread(
+                PlatformCapabilityDetector.detect_profile,
+                profile,
+                metal_supported=SystemProfiler._metal_support(),
+            )
+            if target.backend != "metal":
+                return None
+            python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+            release_set = await MlxLmPyPiReleaseResolver().resolve(
+                os_name=target.os_name,
+                architecture=target.architecture,
+                python_version=python_version,
+                python_implementation=sys.implementation.name,
+            )
+            wheelhouse = wheelhouse_root / release_set.wheelhouse_fingerprint
+            if wheelhouse.is_symlink() or not wheelhouse.is_dir():
+                return None
+            acquisition_result = {
+                "wheelhouse_id": release_set.wheelhouse_fingerprint,
+                "byte_verification_status": "verified_against_pypi_release_metadata",
+                "trust_status": "pypi_release_metadata_only",
+                "publisher_identity_verified": False,
+                "signed_candidate_bound": False,
+                "installable": False,
+                "installation_status": "not_installed",
+            }
+            candidate = await asyncio.to_thread(
+                MlxLmDirectUpstreamCandidate.from_acquired_wheelhouse,
+                release_set,
+                wheelhouse_root=wheelhouse_root,
+                acquisition_result=acquisition_result,
+            )
+            runtime_target = PlatformTarget(
+                "darwin", "arm64", "cpu", "macos-arm64"
+            )
+            installed_records = await asyncio.to_thread(
+                ManagedRuntimeRegistry(storage.app_state_root).list
+            )
+            installed = [
+                item for item in installed_records
+                if item.runtime_id == "mlx-lm" and item.target == runtime_target
+            ]
+            active = [item for item in installed if item.active]
+            selected = active[0] if len(active) == 1 else (
+                installed[0] if len(installed) == 1 else None
+            )
+            if installed and selected is None:
+                raise RuntimeConsentCandidateProviderError(
+                    "mlx_lm_direct_upstream_installed_baseline_ambiguous"
+                )
+            installed_version = None
+            if selected is not None:
+                package_versions = dict(getattr(selected, "installed_packages", ()))
+                installed_version = package_versions.get("mlx-lm")
+                if not isinstance(installed_version, str) or not installed_version.strip():
+                    raise RuntimeConsentCandidateProviderError(
+                        "mlx_lm_direct_upstream_installed_baseline_unknown"
+                    )
+            return RuntimeConsentReview.from_mlx_lm_direct_candidate(
+                candidate,
+                release_set,
+                installed_version=installed_version,
+            )
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except (
+            MlxLmPyPiResolutionError,
+            MlxLmRuntimeCandidateError,
+            ManagedInferenceStorageError,
+            OSError,
+            ValueError,
+            RuntimeError,
+        ) as exc:
+            raise RuntimeConsentCandidateProviderError(
+                "mlx_lm_direct_upstream_review_unavailable"
             ) from exc
 
     def resolve_trusted_candidate(self, runtime_id: str, version: str):
@@ -718,7 +836,16 @@ class RuntimeConsentCandidateProvider:
             ):
                 raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
             if decision.identity.source_kind == "direct_upstream_pypi":
-                return self._install_openvino_approved(
+                installer_method = (
+                    self._install_openvino_approved
+                    if decision.identity.runtime_id == "openvino"
+                    else self._install_mlx_lm_approved
+                    if decision.identity.runtime_id == "mlx-lm"
+                    else None
+                )
+                if installer_method is None:
+                    raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+                return installer_method(
                     decision_id,
                     decision_store=decision_store,
                     decision=decision,
@@ -960,6 +1087,162 @@ class RuntimeConsentCandidateProvider:
             )
             with _RUNTIME_INSTALL_LOCK:
                 return installer.install_openvino_wheelhouse(
+                    candidate=candidate,
+                    release_set=release_set,
+                    wheelhouse_root=wheelhouse_root,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+        except Exception as exc:
+            if callable(cancelled):
+                try:
+                    if cancelled():
+                        raise RuntimeConsentCandidateProviderError(
+                            "runtime_install_cancelled"
+                        ) from exc
+                except RuntimeConsentCandidateProviderError:
+                    raise
+                except Exception as cancellation_error:
+                    raise RuntimeConsentCandidateProviderError(
+                        "runtime_install_cancellation_check_failed"
+                    ) from cancellation_error
+            raise RuntimeConsentCandidateProviderError(
+                "runtime_install_failed_after_approval_consumed"
+            ) from exc
+
+    def _install_mlx_lm_approved(
+        self,
+        decision_id: str,
+        *,
+        decision_store,
+        decision,
+        storage: ManagedInferenceStorage,
+        checkpoint=None,
+        cancelled=None,
+    ):
+        """Re-resolve and install the exact approved PyPI wheelhouse offline."""
+        from agent.inference.mlx_lm_pypi_acquisition import (
+            MlxLmPyPiReleaseResolver,
+        )
+        from agent.inference.mlx_lm_runtime_candidate import (
+            MlxLmDirectUpstreamCandidate,
+        )
+        from agent.inference.runtime_consent_workflow import RuntimeConsentReview
+        from agent.inference.runtime_manifest_v2_installer import (
+            RuntimeManifestV2Installer,
+        )
+        from agent.inference.runtime_packages import PlatformTarget
+        from agent.inference.runtime_registry import ManagedRuntimeRegistry
+
+        identity = decision.identity
+        if (
+            not isinstance(self._app_version, str)
+            or not self._app_version.strip()
+            or identity.source_kind != "direct_upstream_pypi"
+        ):
+            raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+        try:
+            profile = SystemProfiler().profile_system(
+                storage_path=storage.app_state_root.parent
+            )
+            target_tuple = ("darwin", "arm64", "metal", "macos-arm64")
+            python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+            if (
+                not isinstance(profile.os_name, str)
+                or profile.os_name.strip().lower() not in {"darwin", "macos"}
+                or not isinstance(profile.architecture, str)
+                or profile.architecture.strip().lower() not in {"arm64", "aarch64"}
+                or target_tuple != identity.target
+                or sys.implementation.name != "cpython"
+                or python_version != identity.python_version
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "mlx_lm_direct_upstream_target_changed"
+                )
+            release_set = asyncio.run(
+                MlxLmPyPiReleaseResolver().resolve(
+                    os_name="darwin",
+                    architecture="arm64",
+                    python_version=python_version,
+                    python_implementation=sys.implementation.name,
+                )
+            )
+            wheelhouse_root = storage.app_state_root / "mlx-lm-wheelhouses"
+            acquisition_result = {
+                "wheelhouse_id": release_set.wheelhouse_fingerprint,
+                "byte_verification_status": "verified_against_pypi_release_metadata",
+                "trust_status": "pypi_release_metadata_only",
+                "publisher_identity_verified": False,
+                "signed_candidate_bound": False,
+                "installable": False,
+                "installation_status": "not_installed",
+            }
+            candidate = MlxLmDirectUpstreamCandidate.from_acquired_wheelhouse(
+                release_set,
+                wheelhouse_root=wheelhouse_root,
+                acquisition_result=acquisition_result,
+            )
+            records = ManagedRuntimeRegistry(storage.app_state_root).list()
+            runtime_target = PlatformTarget(*identity.target)
+            installed = [
+                item for item in records
+                if item.runtime_id == "mlx-lm" and item.target == runtime_target
+            ]
+            active = [item for item in installed if item.active]
+            selected = active[0] if len(active) == 1 else (
+                installed[0] if len(installed) == 1 else None
+            )
+            if installed and selected is None:
+                raise RuntimeConsentCandidateProviderError(
+                    "mlx_lm_direct_upstream_installed_baseline_ambiguous"
+                )
+            installed_version = None
+            if selected is not None:
+                installed_version = dict(selected.installed_packages).get("mlx-lm")
+                if not isinstance(installed_version, str) or not installed_version.strip():
+                    raise RuntimeConsentCandidateProviderError(
+                        "mlx_lm_direct_upstream_installed_baseline_unknown"
+                    )
+            current_review = RuntimeConsentReview.from_mlx_lm_direct_candidate(
+                candidate,
+                release_set,
+                installed_version=installed_version,
+            )
+            expected_baseline = (
+                current_review.installed_version if current_review.is_update else None
+            )
+            if (
+                current_review.identity != identity
+                or not current_review.approval_ready
+                or expected_baseline != decision.installed_version
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_candidate_changed_after_approval"
+                )
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except Exception as exc:
+            raise RuntimeConsentCandidateProviderError(
+                "mlx_lm_direct_upstream_revalidation_failed"
+            ) from exc
+
+        consumed = decision_store.consume_approval(
+            decision_id,
+            identity=identity,
+            installed_version=decision.installed_version,
+        )
+        if consumed is None:
+            raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+
+        try:
+            installer = RuntimeManifestV2Installer(
+                app_state_root=storage.app_state_root,
+                runtime_root=storage.runtime_root,
+                app_version=self._app_version,
+                capabilities=self._capabilities or ("mlx-lm-text-generation",),
+            )
+            with _RUNTIME_INSTALL_LOCK:
+                return installer.install_mlx_lm_wheelhouse(
                     candidate=candidate,
                     release_set=release_set,
                     wheelhouse_root=wheelhouse_root,
