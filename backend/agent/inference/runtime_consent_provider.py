@@ -155,6 +155,15 @@ class RuntimeConsentCandidateProvider:
     ) -> RuntimeConsentReview | None:
         if not isinstance(identity, RuntimeConsentIdentity):
             raise RuntimeConsentCandidateProviderError("runtime_consent_identity_required")
+        if identity.source_kind == "direct_upstream_pypi":
+            resolver = {
+                "openvino": self._resolve_openvino_direct_review,
+                "mlx-lm": self._resolve_mlx_lm_direct_review,
+            }.get(identity.runtime_id)
+            if resolver is None:
+                return None
+            review = await resolver()
+            return review if review is not None and review.identity == identity else None
         reviews = await self.list_reviews()
         return next((item for item in reviews if item.identity == identity), None)
 
