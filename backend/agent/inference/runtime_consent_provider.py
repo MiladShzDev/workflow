@@ -168,10 +168,12 @@ class RuntimeConsentCandidateProvider:
                 raise RuntimeConsentCandidateProviderError(
                     "openvino_direct_upstream_storage_permissions_rejected"
                 )
-            profile = SystemProfiler().profile_system(
-                storage_path=storage.app_state_root.parent
+            profile = await asyncio.to_thread(
+                SystemProfiler().profile_system,
+                storage_path=storage.app_state_root.parent,
             )
-            target = PlatformCapabilityDetector.detect(
+            target = await asyncio.to_thread(
+                PlatformCapabilityDetector.detect,
                 system=profile.os_name,
                 machine=profile.architecture,
             )
@@ -203,8 +205,11 @@ class RuntimeConsentCandidateProvider:
             runtime_target = PlatformTarget(
                 "darwin", "arm64", "cpu", "macos-arm64"
             )
+            installed_records = await asyncio.to_thread(
+                ManagedRuntimeRegistry(storage.app_state_root).list
+            )
             installed = [
-                item for item in ManagedRuntimeRegistry(storage.app_state_root).list()
+                item for item in installed_records
                 if item.runtime_id == "openvino" and item.target == runtime_target
             ]
             active = [item for item in installed if item.active]
