@@ -6,7 +6,7 @@
 
 **Regression coverage:** Backend resolver test asserts project/observed/limit fields; Runtime Discovery API test asserts the safe response detail; Desktop service test asserts the diagnostic context is surfaced.
 
-**Commits:** resolver 4c3511a09509632954c8bb3fba3cdbdcf6dd5288; resolver test 32831ffa5fca6c47326d32f7e3aa75a0fa237141; API ccd24a13e935eb65629ea548d5f60d9f2a9fb85f; API test da7b6019c1025dd506a1d2025ab94392b30c17b4; Desktop service 00b18183e430d6585e5b0ca262c813732fe871ad; Desktop test d3c578e1f93a694115dcd38ec7522ed2b6848f89.
+**Commits:** resolver 4c3511a09509632954c8bb3fba3cdbdcf6dd5288; resolver test 32831ffa5fca6c47326d32f7e3aa75a0fa237141; API ccd24a13e935eb65629ea548d5f60d9f2a9fb85f; API test da7b6019c1025dd506a1d2025ab94392b30c17b4; Desktop service 00b18183e430d6585e5b0ca262c813732fe871ad; Desktop test d3c578e1f93a694115dcd38ec7522ed2b6848f89 and formatting dbf1a4d35a0f1e423e6760e2f1e0239bf79573a8.
 
 **Validation:** PENDING developer-local macOS run. No unittest, Ruff, compileall, Flutter test/analyze, diff-check or fresh live PyPI review PASS is claimed. Next review should identify the exact dependency project and response size. This diagnostic change does not itself make the oversized index smaller or relax resource limits.
 
