@@ -5,7 +5,7 @@
 - Preserve fail-closed handling for malformed constraints and existing stable-release, compatibility, candidate-count and metadata bounds.
 - Added a regression fixture containing an invalid legacy release key plus a valid compatible release.
 - Implementation: `bcfc0189e83990677452e11585c483e5b3ab7a54`; regression fixture: `b379884dcf67787bdfb12d4ecfc7019b4b3d6f4e`.
-- Developer-reported macOS focused validation: 5/5 wheelhouse contract tests passed; targeted Ruff reported `All checks passed!`; targeted compileall and root `git diff --check` completed without diagnostics. This closes the focused source-validation gate only; live PyPI acquisition, managed installation, Runtime activation/readiness and model-backed inference remain unverified. Evidence: `VALIDATION_LOG.md`.
+- Developer-reported macOS focused validation: 5/5 wheelhouse contract tests passed; targeted Ruff reported `All checks passed!`; targeted compileall and `git diff --check` from `backend/` completed without diagnostics (Backend subtree only; a repository-root-wide check was not reported). This closes the focused source-validation gate only; live PyPI acquisition, managed installation, Runtime activation/readiness and model-backed inference remain unverified. Evidence: `VALIDATION_LOG.md`.
 
 ---
 
