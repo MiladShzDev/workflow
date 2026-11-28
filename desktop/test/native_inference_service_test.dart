@@ -337,6 +337,37 @@ void main() {
       );
     });
 
+    test('surfaces bounded MLX-LM Simple Index diagnostics', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/review',
+        );
+        return http.Response(
+          jsonEncode({
+            'detail': {
+              'code': 'MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT',
+              'project': 'transformers',
+              'observed_bytes': 9437184,
+              'limit_bytes': 8388608,
+            },
+          }),
+          502,
+        );
+      });
+
+      try {
+        await NativeInferenceService.prepareMlxLmRuntime(client: client);
+        fail('Expected the MLX-LM release review to fail.');
+      } on StateError catch (error) {
+        expect(error.message, contains('MLX_LM_PYPI_SIMPLE_INDEX_METADATA_SIZE_LIMIT'));
+        expect(error.message, contains('dependency=transformers'));
+        expect(error.message, contains('observed_bytes=9437184'));
+        expect(error.message, contains('limit_bytes=8388608'));
+      }
+    });
+
     test('scopes runtime review to the selected model and explicit task', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
