@@ -51,7 +51,7 @@ def direct_upstream_review(*, installed_version=None):
             project=project,
             version=version,
             filename=f"{project}-{version}-cp311-cp311-macosx_14_0_arm64.whl",
-            url=f"https://files.pythonhosted.org/packages/test/{project}-{version}.whl",
+            url=f"https://files.pythonhosted.org/packages/test/{project}-{version}-cp311-cp311-macosx_14_0_arm64.whl",
             size_bytes=100 + index,
             sha256=chr(ord("a") + index) * 64,
             requires_python=">=3.11",
@@ -115,27 +115,20 @@ class RuntimeConsentDecisionStoreTests(unittest.TestCase):
             for item in reviewed.package_artifacts
         ))
 
-    def test_direct_upstream_review_cannot_be_approved_before_installer_integration(self):
+    def test_direct_upstream_review_is_approvable_when_exact_wheelhouse_is_complete(self):
         reviewed = direct_upstream_review()
-        with self.assertRaisesRegex(
-            RuntimeConsentWorkflowError,
-            "runtime_candidate_review_metadata_incomplete",
-        ):
-            self.store.decide(
-                reviewed=reviewed,
-                current=reviewed,
-                submitted_identity=reviewed.identity,
-                action="approve",
-                now=self.now,
-            )
-        declined = self.store.decide(
+        self.assertTrue(reviewed.approval_ready)
+        decision = self.store.decide(
             reviewed=reviewed,
             current=reviewed,
             submitted_identity=reviewed.identity,
-            action="decline",
+            action="approve",
             now=self.now,
         )
-        self.assertEqual(declined.action, "decline")
+        self.assertEqual(decision.action, "approve")
+        self.assertEqual(decision.identity.source_kind, "direct_upstream_pypi")
+        self.assertIsNone(decision.identity.manifest_sequence)
+        self.assertIsNone(decision.identity.manifest_sha256)
 
     def test_construction_is_read_only_and_decision_creates_only_private_security_state(self):
         self.assertFalse(self.store.path.parent.exists())
