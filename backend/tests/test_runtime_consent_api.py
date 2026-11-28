@@ -425,7 +425,9 @@ class RuntimeConsentApiTests(unittest.TestCase):
     def test_direct_upstream_review_exposes_wheelhouse_and_starts_install_operation(self):
         reviewed = direct_upstream_review()
         self.provider.current = reviewed
-        review_response = self.client.post("/api/v1/native-inference/runtime-consent/review")
+        review_response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/review?runtime_id=openvino"
+        )
         self.assertEqual(review_response.status_code, 200)
         candidate = review_response.json()["candidates"][0]
         self.assertEqual(candidate["source_kind"], "direct_upstream_pypi")
@@ -473,7 +475,9 @@ class RuntimeConsentApiTests(unittest.TestCase):
     def test_direct_upstream_install_click_is_explicit_update_consent(self):
         reviewed = direct_upstream_review(installed_version="2026.3.0")
         self.provider.current = reviewed
-        review_response = self.client.post("/api/v1/native-inference/runtime-consent/review")
+        review_response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/review?runtime_id=openvino"
+        )
         self.assertEqual(review_response.status_code, 200)
         candidate = review_response.json()["candidates"][0]
         self.assertTrue(candidate["is_update"])
