@@ -9,6 +9,12 @@ from pathlib import Path
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
 from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.openvino_pypi_updates import (
+    OPENVINO_PYPI_PROJECTS,
+    OpenVinoPyPiUpdateChecker,
+    OpenVinoPyPiUpdateError,
+)
+from agent.inference.runtime_registry import ManagedRuntimeRegistry
 from agent.inference.openvino_pypi_acquisition import (
     OpenVinoPyPiReleaseResolver,
     OpenVinoPyPiResolutionError,
@@ -414,4 +420,76 @@ async def acquire_openvino_pypi_wheelhouse(
         raise HTTPException(
             status_code=503,
             detail={"code": "OPENVINO_PYPI_ACQUISITION_UNAVAILABLE"},
+        ) from exc
+
+
+@router.get("/openvino/pypi/updates")
+async def check_openvino_pypi_updates():
+    """Compare installed OpenVINO package versions with official stable PyPI releases."""
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        profile = SystemProfiler().profile_system(
+            storage_path=storage.app_state_root.parent
+        )
+        target = PlatformCapabilityDetector.detect(
+            system=profile.os_name, machine=profile.architecture
+        )
+        if (target.os_name, target.architecture) != ("darwin", "arm64"):
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "OPENVINO_PYPI_UPDATE_TARGET_UNSUPPORTED"},
+            )
+
+        records = ManagedRuntimeRegistry(storage.app_state_root).list()
+        installed_versions: dict[str, str | None] = {}
+        installed_resolution: dict[str, str] = {}
+        for project in OPENVINO_PYPI_PROJECTS:
+            matches = [
+                record for record in records
+                if record.runtime_id == project
+                and record.target.os_name == target.os_name
+                and record.target.architecture == target.architecture
+                and record.target.backend == "cpu"
+            ]
+            active = [record for record in matches if record.active]
+            selected = active[0] if len(active) == 1 else (
+                matches[0] if len(matches) == 1 else None
+            )
+            installed_versions[project] = selected.version if selected else None
+            installed_resolution[project] = (
+                "active_runtime_record" if selected and selected.active
+                else "single_installed_runtime_record" if selected
+                else "ambiguous_runtime_records" if matches
+                else "not_registered"
+            )
+
+        result = await OpenVinoPyPiUpdateChecker().check(
+            installed_versions=installed_versions
+        )
+        return {
+            **result,
+            "installed_version_source": "managed_runtime_registry",
+            "installed_version_resolution": installed_resolution,
+            "target": {
+                "os": target.os_name,
+                "architecture": target.architecture,
+                "backend": "cpu",
+            },
+        }
+    except HTTPException:
+        raise
+    except OpenVinoPyPiUpdateError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail={"code": str(exc).upper()},
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "OPENVINO_PYPI_UPDATE_TARGET_INVALID"},
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "OPENVINO_PYPI_UPDATE_CHECK_UNAVAILABLE"},
         ) from exc

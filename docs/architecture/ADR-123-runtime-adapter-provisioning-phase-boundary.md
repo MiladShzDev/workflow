@@ -1,3 +1,10 @@
+## 2026-11-27 — Phase II Batch 4B2: OpenVINO PyPI update check (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The authenticated Backend exposes a read-only OpenVINO update-check endpoint for macOS arm64 CPU. It queries the official PyPI JSON API for the latest stable versions and release upload dates of `openvino`, `openvino-genai` and `openvino-tokenizers`. Installed versions are resolved only from exact managed Runtime Registry records. A missing or ambiguous record yields an unknown comparison; the Backend interpreter version and downloaded wheelhouse metadata are not substituted for an installed package version.
+
+PEP 440 version ordering determines update availability. Release dates are informational only. The endpoint does not download, install, activate or mutate Runtime state, and it adds no signing, manifest or replay mechanism. Focused tests, Ruff, compileall and root diff-check are pending developer-local execution. The implementation is on `batch-4b2-openvino-update-check`; do not close Batch 4B2 before validation.
+
+---
 ## 2026-11-27 — Phase II Batch 4A: OpenVINO recursive wheelhouse resolution (FOCUSED LOCAL VALIDATION PASS; BATCH 4A CLOSED)
 
 The read-only PyPI resolver expands the three pinned OpenVINO roots into a bounded active dependency closure for CPython 3.11–3.14 on macOS arm64. It verifies the measured interpreter is CPython, evaluates target PEP 508 markers, combines dependency version constraints, enforces release-level and per-wheel `Requires-Python`, enumerates stable PyPI releases and selects compatible non-yanked binary wheels. It rejects source distributions, direct references, extras, ambiguous or missing wheels, malformed metadata and unsatisfied constraints. Resource bounds are explicit: 128 packages, 512 total metadata requests (including the three roots), 32 candidate versions per dependency, 2 MiB per metadata response, 256 MiB per wheel, a 120-second dependency-resolution deadline and 1 GiB aggregate. The resolver intentionally does not backtrack; later conflicts fail closed.

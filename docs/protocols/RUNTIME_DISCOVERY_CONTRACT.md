@@ -1,3 +1,19 @@
+## OpenVINO PyPI update check
+
+Authenticated endpoint:
+
+`GET /api/v1/native-inference/runtime-discovery/openvino/pypi/updates`
+
+The endpoint is supported on macOS arm64 CPU and queries the official PyPI JSON API for the latest stable versions of exactly:
+- `openvino`
+- `openvino-genai`
+- `openvino-tokenizers`
+
+For each package, the response includes the installed version (when uniquely resolved from the managed Runtime Registry), latest stable PyPI version, earliest valid upload timestamp among that release's files, and nullable `update_available`. Version ordering uses PEP 440; release dates are informational and never determine whether an update exists. If no unique installed Runtime record exists, the installed version and comparison remain unknown rather than being inferred from the Backend interpreter or an acquired wheelhouse.
+
+The response identifies `pypi.org` as its metadata source. Project identity, stable version syntax, response size and non-redirected HTTPS response are validated. This endpoint is read-only: it does not download, install, activate or mutate Runtime state. It introduces no signing, manifest, publisher authentication or replay mechanism.
+
+Source implementation is on `batch-4b2-openvino-update-check`; local validation is pending. See `docs/history/VALIDATION_LOG.md`.
 
 
 ## 17. OpenVINO wheelhouse acquisition — focused validation status (2026-11-27)
