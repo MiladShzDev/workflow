@@ -189,6 +189,70 @@ void main() {
       expect(result.single['package_artifacts'], hasLength(3));
     });
 
+    test('prepares the exact MLX-LM Metal wheelhouse before consent review', () async {
+      await _initializeLocalBackendAuthForTest();
+      final fingerprint = 'a' * 64;
+      var requestIndex = 0;
+      final client = MockClient((request) async {
+        expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
+        if (requestIndex++ == 0) {
+          expect(request.method, 'GET');
+          expect(
+            request.url.path,
+            '/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/review',
+          );
+          return http.Response(jsonEncode({
+            'status': 'review_required',
+            'release_set': {
+              'runtime_id': 'mlx-lm',
+              'target': {
+                'os': 'darwin',
+                'architecture': 'arm64',
+                'backend': 'metal',
+              },
+              'python_implementation': 'cpython',
+              'python_version': '3.14',
+              'wheelhouse_fingerprint': fingerprint,
+              'installable': false,
+              'dependency_closure_complete': true,
+            },
+          }), 200);
+        }
+        expect(request.method, 'POST');
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/acquire',
+        );
+        expect(jsonDecode(request.body), {
+          'consent': true,
+          'review_fingerprint': fingerprint,
+        });
+        return http.Response(jsonEncode({
+          'status': 'downloaded_and_verified',
+          'installation_status': 'not_installed',
+          'wheelhouse': {
+            'wheelhouse_id': fingerprint,
+            'byte_verification_status':
+                'verified_against_pypi_release_metadata',
+            'trust_status': 'pypi_release_metadata_only',
+            'publisher_identity_verified': false,
+            'signed_candidate_bound': false,
+            'installable': false,
+            'installation_status': 'not_installed',
+          },
+        }), 200);
+      });
+
+      final result = await NativeInferenceService.prepareMlxLmRuntime(
+        client: client,
+      );
+      expect(requestIndex, 2);
+      expect(
+        (result['wheelhouse'] as Map)['wheelhouse_id'],
+        fingerprint,
+      );
+    });
+
     test('scopes runtime review to the selected model and explicit task', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
