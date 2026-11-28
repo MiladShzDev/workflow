@@ -209,7 +209,7 @@ class _BundledInferenceEnginesSectionState
                 fontSize: 10,
               ),
             ),
-            const Spacer(),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
@@ -428,18 +428,23 @@ class _BundledInferenceEnginesSectionState
         if (_error != null)
           Text(_error!, style: const TextStyle(color: MyAgentTokens.danger)),
         if (engines.isNotEmpty)
-          GridView.builder(
-            key: const ValueKey('bundled-runtime-engine-grid'),
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 320,
-              mainAxisExtent: 360,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-            ),
-            itemCount: engines.length,
-            itemBuilder: (context, index) => _engineCard(engines[index]),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final cardWidth =
+                  constraints.maxWidth < 320 ? constraints.maxWidth : 320.0;
+              return Wrap(
+                key: const ValueKey('bundled-runtime-engine-grid'),
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final engine in engines)
+                    SizedBox(
+                      width: cardWidth,
+                      child: _engineCard(engine),
+                    ),
+                ],
+              );
+            },
           ),
       ],
     );
