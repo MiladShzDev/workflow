@@ -320,6 +320,16 @@ class _BundledInferenceEnginesSectionState
                         'Wheelhouse: ${candidate['wheelhouse_fingerprint']}',
                         style: const TextStyle(fontSize: 9),
                       ),
+                    if (candidate['package_artifacts'] is List)
+                      for (final artifact in (candidate['package_artifacts'] as List)
+                          .whereType<Map>())
+                        Text(
+                          '${artifact['project']} ${artifact['version']} · ${artifact['size_bytes']} bytes · SHA-256 ${artifact['sha256']}',
+                          style: const TextStyle(
+                            color: MyAgentTokens.textSecondary,
+                            fontSize: 9,
+                          ),
+                        ),
                     Wrap(
                       spacing: 6,
                       children: [
@@ -424,7 +434,7 @@ class _BundledInferenceEnginesSectionState
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 320,
-              mainAxisExtent: 300,
+              mainAxisExtent: 360,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
             ),
