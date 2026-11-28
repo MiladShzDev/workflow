@@ -387,6 +387,73 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             packages,
         )
 
+    def test_direct_upstream_openvino_record_persists_provenance_without_manifest_identity(self):
+        packages = (
+            ("openvino", "2026.4.1"),
+            ("openvino-genai", "2026.4.1.0"),
+            ("openvino-tokenizers", "2026.4.1.0"),
+        )
+        target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
+        record = self._record(
+            runtime_id="openvino",
+            version="2026.4.1",
+            target=target,
+            package_sha256=None,
+            manifest_sequence=None,
+            manifest_sha256=None,
+            package_directory="openvino/2026.4.1",
+            entrypoint="venv/bin/python",
+            installed_packages=packages,
+            source_kind="direct_upstream_pypi",
+            upstream_source="https://pypi.org",
+            wheelhouse_fingerprint="d" * 64,
+            python_version="3.11",
+        )
+
+        self.registry.register(record)
+        persisted = json.loads((self.root / self.registry.FILE_NAME).read_text())
+        document = persisted["runtimes"][0]
+        self.assertNotIn("package_sha256", document)
+        self.assertNotIn("manifest_sequence", document)
+        self.assertNotIn("manifest_sha256", document)
+        self.assertEqual(document["source_kind"], "direct_upstream_pypi")
+        self.assertEqual(document["upstream_source"], "https://pypi.org")
+        self.assertEqual(document["wheelhouse_fingerprint"], "d" * 64)
+        self.assertEqual(document["python_version"], "3.11")
+        self.assertEqual(RuntimeRecord.from_dict(document), record)
+        self.assertEqual(self.registry.list(), [record])
+
+    def test_direct_upstream_record_rejects_synthetic_manifest_or_incomplete_package_map(self):
+        packages = (
+            ("openvino", "2026.4.1"),
+            ("openvino-genai", "2026.4.1.0"),
+            ("openvino-tokenizers", "2026.4.1.0"),
+        )
+        target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
+        base = {
+            "runtime_id": "openvino",
+            "version": "2026.4.1",
+            "target": target,
+            "package_sha256": None,
+            "manifest_sequence": None,
+            "manifest_sha256": None,
+            "package_directory": "openvino/2026.4.1",
+            "entrypoint": "venv/bin/python",
+            "installed_packages": packages,
+            "source_kind": "direct_upstream_pypi",
+            "upstream_source": "https://pypi.org",
+            "wheelhouse_fingerprint": "d" * 64,
+            "python_version": "3.11",
+        }
+        with self.assertRaisesRegex(
+            ManagedRuntimeRegistryError, "invalid_runtime_direct_upstream_provenance"
+        ):
+            self._record(**{**base, "manifest_sequence": 1})
+        with self.assertRaisesRegex(
+            ManagedRuntimeRegistryError, "invalid_runtime_installed_packages"
+        ):
+            self._record(**{**base, "installed_packages": packages[:2]})
+
     def test_legacy_runtime_records_without_package_map_remain_readable(self):
         payload = self.record.to_dict()
         payload.pop("installed_packages")
