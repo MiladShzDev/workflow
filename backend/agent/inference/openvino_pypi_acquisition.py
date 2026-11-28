@@ -424,7 +424,7 @@ class OpenVinoPyPiReleaseResolver:
             or not isinstance(info.get("name"), str)
             or canonicalize_name(info["name"]) != project
             or info.get("version") != version
-            (
+            or (
                 info.get("requires_python") is not None
                 and (
                     not isinstance(info["requires_python"], str)
@@ -594,9 +594,14 @@ class OpenVinoPyPiReleaseResolver:
             not isinstance(info, dict)
             or info.get("name") != project
             or info.get("version") != version
-            or not isinstance(info.get("requires_python"), str)
-            or not info["requires_python"]
-            or len(info["requires_python"]) > 256
+            or (
+                info.get("requires_python") is not None
+                and (
+                    not isinstance(info["requires_python"], str)
+                    or not info["requires_python"]
+                    or len(info["requires_python"]) > 256
+                )
+            )
             or ("requires_dist" not in info or (info["requires_dist"] is not None and not isinstance(info["requires_dist"], list)))
             or (info["requires_dist"] is not None and len(info["requires_dist"]) > 256)
             or any(
@@ -621,7 +626,7 @@ class OpenVinoPyPiReleaseResolver:
             ),
         }
         wheel_pattern = wheel_patterns[project]
-        matches: list[tuple[dict[str, object], str]] = []
+        matches: list[tuple[dict[str, object], str | None]] = []
         for item in files:
             if not isinstance(item, dict):
                 continue
@@ -635,24 +640,25 @@ class OpenVinoPyPiReleaseResolver:
                 continue
             file_requires_python = item.get("requires_python")
             if file_requires_python is None:
-                file_requires_python = info["requires_python"]
-            if (
-                not isinstance(file_requires_python, str)
-                or not file_requires_python
-                or len(file_requires_python) > 256
-            ):
-                raise OpenVinoPyPiResolutionError(
-                    "openvino_pypi_wheel_python_metadata_invalid"
-                )
-            try:
-                if not SpecifierSet(file_requires_python).contains(
-                    Version(f"{python_version}.0"), prereleases=True
+                file_requires_python = info.get("requires_python")
+            if file_requires_python is not None:
+                if (
+                    not isinstance(file_requires_python, str)
+                    or not file_requires_python
+                    or len(file_requires_python) > 256
                 ):
-                    continue
-            except (InvalidSpecifier, InvalidVersion) as exc:
-                raise OpenVinoPyPiResolutionError(
-                    "openvino_pypi_wheel_python_metadata_invalid"
-                ) from exc
+                    raise OpenVinoPyPiResolutionError(
+                        "openvino_pypi_wheel_python_metadata_invalid"
+                    )
+                try:
+                    if not SpecifierSet(file_requires_python).contains(
+                        Version(f"{python_version}.0"), prereleases=True
+                    ):
+                        continue
+                except (InvalidSpecifier, InvalidVersion) as exc:
+                    raise OpenVinoPyPiResolutionError(
+                        "openvino_pypi_wheel_python_metadata_invalid"
+                    ) from exc
             matches.append((item, file_requires_python))
         if len(matches) != 1:
             raise OpenVinoPyPiResolutionError(
