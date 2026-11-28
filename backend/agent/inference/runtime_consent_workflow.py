@@ -180,7 +180,9 @@ class RuntimeConsentIdentity:
     @classmethod
     def from_mlx_lm_direct_candidate(cls, candidate) -> RuntimeConsentIdentity:
         """Bind MLX-LM consent to the exact acquired PyPI wheelhouse."""
-        from agent.inference.mlx_lm_runtime_candidate import MlxLmDirectUpstreamCandidate
+        from agent.inference.mlx_lm_runtime_candidate import (
+            MlxLmDirectUpstreamCandidate,
+        )
         from agent.inference.mlx_lm_wheelhouse_contract import (
             MAX_WHEEL_BYTES,
             MAX_WHEELHOUSE_BYTES,
