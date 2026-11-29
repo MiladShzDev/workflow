@@ -238,7 +238,11 @@ async def review_runtime_candidates(
     compatibility = None
     source_identity = None
     try:
-        reviews = await provider.list_reviews()
+        runtime_scoped_review = getattr(provider, "list_reviews_for_runtime", None)
+        if runtime_id == "llama.cpp-cli" and callable(runtime_scoped_review):
+            reviews = await runtime_scoped_review(runtime_id)
+        else:
+            reviews = await provider.list_reviews()
         if not isinstance(reviews, tuple):
             raise RuntimeConsentWorkflowError("trusted_runtime_review_list_required")
         if source_scoped:
