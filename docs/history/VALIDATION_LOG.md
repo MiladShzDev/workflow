@@ -1,3 +1,12 @@
+## 2026-11-29 — llama.cpp review diagnostics (SOURCE COMMITTED; POST-FIX LOCAL VALIDATION PENDING)
+
+- Developer-reported pre-fix focused backend validation: `pytest -q backend/tests/test_runtime_consent_provider.py backend/tests/test_runtime_consent_api.py backend/tests/test_runtime_upstream_acquisition.py` — **57 passed, 1 AnyIO PytestRemovedIn10Warning, 5 subtests passed** (0.74s).
+- Live upstream release listings show current official llama.cpp macOS Apple Silicon release assets, while the app still returned an empty-candidate message. The mock-backed tests do not establish live API discovery.
+- The Runtime-scoped provider previously returned `None` silently when managed storage could not be opened or the measured host target was not macOS arm64/Metal. The review API also collapsed provider failures into a generic 503, and the standalone Desktop catch path still discarded errors when no focused model runtime was set.
+- Source fixes now emit stable storage/target reason codes, preserve sanitized provider reason codes through the review API, and display standalone review errors independently of model focus.
+- Source commits: `18d3e35a7c268c16131ee36a9a65d6b374c201c2`, `86fe94d2b5ae526bfe87c569795c54d1baafd41c`, `5b2b032f17cb8014125b9be9d81c8b6dc99d07af`.
+- The 57-test run predates these fixes. Post-fix pytest, Flutter widget tests/analyzer and an actual live card review remain pending. No download or installation is claimed.
+
 ## 2026-11-29 — Standalone llama.cpp review result handling (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Fixed the standalone llama.cpp card-review path so it no longer discards a successful response or a surfaced error merely because the model-handoff focus ID is unset or points to another runtime.
