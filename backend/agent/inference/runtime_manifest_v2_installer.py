@@ -1195,7 +1195,9 @@ class RuntimeManifestV2Installer:
             except RuntimeV2InstallError:
                 raise
             except OSError as exc:
-                raise RuntimeV2InstallError("runtime_python_wheel_artifact_read_failed") from exc
+                raise RuntimeV2InstallError(
+                    "runtime_python_wheel_artifact_read_failed"
+                ) from exc
             if digest.hexdigest() != wheel.sha256:
                 raise RuntimeV2InstallError("runtime_python_wheel_artifact_digest_mismatch")
             wheel_paths.append(str(wheel_path))
@@ -1339,7 +1341,9 @@ class RuntimeManifestV2Installer:
                 if stat.S_ISREG(metadata.st_mode):
                     installed_bytes += metadata.st_size
                 elif not stat.S_ISDIR(metadata.st_mode):
-                    raise RuntimeV2InstallError("runtime_python_environment_special_file_rejected")
+                    raise RuntimeV2InstallError(
+                    "runtime_python_environment_special_file_rejected"
+                )
                 if installed_bytes > environment.max_installed_bytes:
                     raise RuntimeV2InstallError("runtime_python_environment_size_limit")
 
