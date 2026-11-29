@@ -1,3 +1,13 @@
+
+
+## 2026-11-29 — Downloaded Models engine handoff and focus (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Downloaded Models now resolves a managed Runtime from an exact model-declared `runtime_id` or a unique exact format mapping in the app-owned Runtime engine catalog. For example, `gguf` uniquely maps to `llama.cpp-cli`. Ambiguous formats such as `safetensors` do not select an arbitrary engine. When the exact Runtime is installed, the model card shows its engine name; otherwise **Install engine** navigates to System & Inference Engines, scrolls to the corresponding Bundled inference engine card and highlights it with an orange border and shadow. The old model-compatibility handoff panel is not used for this exact engine-selection path.
+
+The llama.cpp card now enters the existing runtime-ID-scoped signed Manifest v2 review API without requiring model task metadata. A candidate is still accepted only for the exact `llama.cpp-cli` Runtime and macOS arm64/Metal target; approval remains one-time and Backend-owned. This is not a trust bypass: without a valid signed release candidate, trust configuration and replay checkpoint, review/install remains unavailable. The existing native archive build record is not a signed release and its independent audit remains a separate release gate.
+
+The UI/flow source changes are on `feat/downloaded-model-engine-focus`. Developer-local Flutter tests, formatter, analyzer and diff-check are pending; no validation PASS or live llama.cpp installation is claimed.
+
 ## 2026-11-29 — Engine-card candidate action layout correction (LOCAL RERUN PENDING)
 
 The OpenVINO candidate decision widget test exposed a 4 px vertical overflow inside the fixed-height engine card. The existing Decline, Defer and Install verified candidate controls were compacted with a smaller minimum height, reduced padding and shrink-wrapped tap targets. Their approval/decline/defer callbacks and the non-MLX consent flow are unchanged. MLX-LM still uses its first Install click as the one explicit consent and does not render a second candidate approval action.

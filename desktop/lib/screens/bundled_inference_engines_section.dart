@@ -21,6 +21,7 @@ class BundledInferenceEnginesSection extends StatefulWidget {
     this.installMessage,
     this.onDecideRuntimeCandidate,
     this.onCancelInstall,
+    this.focusRuntimeId,
     this.catalogLoader = RuntimeEngineCatalog.load,
   });
 
@@ -38,6 +39,7 @@ class BundledInferenceEnginesSection extends StatefulWidget {
   final String? installMessage;
   final void Function(Map<String, dynamic>, String)? onDecideRuntimeCandidate;
   final VoidCallback? onCancelInstall;
+  final String? focusRuntimeId;
   final Future<List<Map<String, dynamic>>> Function() catalogLoader;
 
   @override
@@ -49,6 +51,7 @@ class _BundledInferenceEnginesSectionState
     extends State<BundledInferenceEnginesSection> {
   List<Map<String, dynamic>>? _engines;
   String? _error;
+  final Map<String, GlobalKey> _engineCardKeys = <String, GlobalKey>{};
 
   @override
   void initState() {
@@ -56,11 +59,48 @@ class _BundledInferenceEnginesSectionState
     _loadCatalog();
   }
 
+  @override
+  void didUpdateWidget(covariant BundledInferenceEnginesSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusRuntimeId != widget.focusRuntimeId &&
+        widget.focusRuntimeId != null) {
+      _scrollToFocusedEngine();
+    }
+  }
+
+  Future<void> _scrollToFocusedEngine() async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final key = _engineCardKeys[widget.focusRuntimeId];
+    final targetContext = key?.currentContext;
+    if (targetContext == null) return;
+    await Scrollable.ensureVisible(
+      targetContext,
+      alignment: 0.18,
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  GlobalKey _cardKeyForEngine(Map<String, dynamic> engine) {
+    final runtimeIds = (engine['managed_runtime_ids'] as List)
+        .whereType<String>()
+        .toList(growable: false);
+    final identity = runtimeIds.isEmpty
+        ? engine['repository'] as String
+        : runtimeIds.first;
+    return _engineCardKeys.putIfAbsent(
+      identity,
+      () => GlobalKey(debugLabel: 'runtime-engine-card-$identity'),
+    );
+  }
+
   Future<void> _loadCatalog() async {
     try {
       final sources = await widget.catalogLoader();
       if (!mounted) return;
       setState(() => _engines = sources);
+      if (widget.focusRuntimeId != null) _scrollToFocusedEngine();
     } catch (exception) {
       if (!mounted) return;
       setState(() => _error = exception.toString());
@@ -105,6 +145,10 @@ class _BundledInferenceEnginesSectionState
     final description = engine['description'] as String;
     final installed = _isInstalled(engine);
     final active = installed && _isActive(engine);
+    final focused = widget.focusRuntimeId != null &&
+        (engine['managed_runtime_ids'] as List)
+            .whereType<String>()
+            .contains(widget.focusRuntimeId);
     final managedIds = (engine['managed_runtime_ids'] as List)
         .whereType<String>()
         .toSet();
@@ -113,11 +157,13 @@ class _BundledInferenceEnginesSectionState
         .toList(growable: false);
     final installableRuntimeId =
         installableRuntimeIds.isEmpty ? null : installableRuntimeIds.first;
-    final directUpstreamRuntimeId = managedIds.contains('openvino')
-        ? 'openvino'
-        : managedIds.contains('mlx-lm')
-            ? 'mlx-lm'
-            : null;
+    final directUpstreamRuntimeId = managedIds.contains('llama.cpp-cli')
+        ? 'llama.cpp-cli'
+        : managedIds.contains('openvino')
+            ? 'openvino'
+            : managedIds.contains('mlx-lm')
+                ? 'mlx-lm'
+                : null;
     final directUpstreamReview = directUpstreamRuntimeId != null;
     final canInstall = !installed &&
         (installableRuntimeId != null || directUpstreamReview) &&
@@ -357,11 +403,17 @@ class _BundledInferenceEnginesSectionState
       child: Card(
         key: ValueKey('runtime-engine-card-$repository'),
         color: MyAgentTokens.surfaceRaised,
-        elevation: 0,
+        elevation: focused ? 14 : 0,
+        shadowColor: const Color(0xFFFF8A00).withValues(alpha: 0.82),
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
-          side: BorderSide(color: MyAgentTokens.glassBorder),
+          side: BorderSide(
+            color: focused
+                ? const Color(0xFFFF8A00)
+                : MyAgentTokens.glassBorder,
+            width: focused ? 2 : 1,
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -447,7 +499,9 @@ class _BundledInferenceEnginesSectionState
                   if (!installed)
                     Tooltip(
                       message: canInstall
-                          ? 'Install this engine and its reviewed dependencies.'
+                          ? directUpstreamRuntimeId == 'llama.cpp-cli'
+                              ? 'Review the signed llama.cpp release candidate for this Mac before installation.'
+                              : 'Install this engine and its reviewed dependencies.'
                           : 'No compatible, installable candidate is available for this engine and host.',
                       child: FilledButton(
                         key: ValueKey('runtime-engine-install-$repository'),
@@ -521,6 +575,7 @@ class _BundledInferenceEnginesSectionState
                 children: [
                   for (final engine in engines)
                     SizedBox(
+                      key: _cardKeyForEngine(engine),
                       width: cardWidth,
                       child: _engineCard(engine),
                     ),

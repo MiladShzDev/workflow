@@ -24,6 +24,23 @@ void main() {
     );
   });
 
+  test('resolves a unique model format to its exact managed engine', () async {
+    final engines = await RuntimeEngineCatalog.load();
+
+    expect(
+      RuntimeEngineCatalog.uniqueRuntimeIdForFormat(engines, 'GGUF'),
+      'llama.cpp-cli',
+    );
+    expect(
+      RuntimeEngineCatalog.uniqueRuntimeIdForFormat(engines, 'safetensors'),
+      isNull,
+    );
+    expect(
+      RuntimeEngineCatalog.uniqueRuntimeIdForFormat(engines, 'unknown-format'),
+      isNull,
+    );
+  });
+
   test('rejects malformed catalog documents', () {
     expect(
       () => RuntimeEngineCatalog.parse('{"schema_version": 1}'),

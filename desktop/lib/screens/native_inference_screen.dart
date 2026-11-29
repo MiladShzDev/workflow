@@ -10,6 +10,7 @@ import '../design_system/myagent_tokens.dart';
 import '../design_system/myagent_components.dart';
 import '../services/native_inference_service.dart';
 import '../services/native_inference_tuning_settings.dart';
+import '../services/runtime_engine_catalog.dart';
 import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
 import 'managed_runtime_inference_section.dart';
@@ -46,6 +47,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _runtimeHandoffArtifactId;
   String? _runtimeHandoffTask;
   Map<String, dynamic>? _runtimeCompatibility;
+  List<Map<String, dynamic>> _runtimeEngineCatalog = const [];
+  String? _focusedRuntimeId;
   bool _managedRuntimeInferenceBusy = false;
   String? _managedRuntimeInferenceError;
   String? _managedRuntimeInferenceResponse;
@@ -159,6 +162,52 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _refreshRuntimeActivationStatus();
     _restoreRuntimeInstallOperation();
     _refreshHuggingFaceCredentialStatus();
+    _loadRuntimeEngineCatalog();
+  }
+
+  Future<void> _loadRuntimeEngineCatalog() async {
+    try {
+      final engines = await RuntimeEngineCatalog.load();
+      if (!mounted) return;
+      setState(() => _runtimeEngineCatalog = engines);
+    } catch (_) {
+      if (mounted) setState(() => _runtimeEngineCatalog = const []);
+    }
+  }
+
+  String? _runtimeIdForDownloadedModel(Map<String, dynamic> model) {
+    final declaredRuntimeId = model['runtime_id'];
+    if (declaredRuntimeId is String && declaredRuntimeId.trim().isNotEmpty) {
+      return declaredRuntimeId.trim();
+    }
+    final metadata = model['model_metadata'];
+    final rawFormat = model['format'] ??
+        (metadata is Map ? metadata['format'] : null);
+    if (rawFormat is! String || rawFormat.trim().isEmpty) return null;
+    return RuntimeEngineCatalog.uniqueRuntimeIdForFormat(
+      _runtimeEngineCatalog,
+      rawFormat,
+    );
+  }
+
+  void _focusRuntimeEngine(String runtimeId) {
+    setState(() {
+      _focusedRuntimeId = runtimeId;
+      _runtimeHandoffModelId = null;
+      _runtimeHandoffSourceModelId = null;
+      _runtimeHandoffSourceKind = null;
+      _runtimeHandoffRevision = null;
+      _runtimeHandoffArtifactId = null;
+      _runtimeHandoffTask = null;
+      _runtimeCompatibility = null;
+      _runtimeConsentReviewModelId = null;
+      _runtimeConsentReviewTask = null;
+      _runtimeConsentRuntimeFilter = null;
+      _runtimeConsentCandidates = const [];
+      _runtimeConsentError = null;
+      _runtimeConsentMessage = null;
+      _selectedNavigationIndex = 0;
+    });
   }
 
   Future<void> _loadHardwareTuningSettings() async {
@@ -496,6 +545,60 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _reviewRuntimeCandidates({String? runtimeId}) async {
     if (_reviewingRuntimeCandidates) return;
+    if (runtimeId == 'llama.cpp-cli' && _runtimeHandoffModelId == null) {
+      final standaloneReviewScope = jsonEncode([
+        'legacy',
+        '',
+        '',
+        '',
+        '',
+      ]);
+      setState(() {
+        _reviewingRuntimeCandidates = true;
+        _runtimeConsentError = null;
+        _runtimeConsentMessage = null;
+        _runtimeConsentReviewModelId = null;
+        _runtimeConsentReviewTask = null;
+        _runtimeConsentRuntimeFilter = runtimeId;
+        _runtimeConsentCandidates = const [];
+      });
+      try {
+        final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
+          runtimeId: runtimeId,
+        );
+        final candidates = reviewed.where((candidate) {
+          final target = candidate['target'];
+          return candidate['runtime_id'] == runtimeId &&
+              candidate['source_kind'] == 'signed_manifest_v2' &&
+              candidate['installable'] == true &&
+              target is List &&
+              target.length == 4 &&
+              target[0] == 'darwin' &&
+              target[1] == 'arm64' &&
+              target[2] == 'metal' &&
+              target[3] == 'macos-arm64';
+        }).toList(growable: false);
+        if (!mounted || _focusedRuntimeId != runtimeId) return;
+        setState(() {
+          _runtimeConsentReviewModelId = standaloneReviewScope;
+          _runtimeConsentReviewTask = null;
+          _runtimeConsentCandidates = candidates.length == 1
+              ? candidates
+              : const [];
+          _runtimeConsentMessage = candidates.length == 1
+              ? 'A signed llama.cpp candidate for this Mac is ready for review. Approval starts the managed download and installation; activation remains separate.'
+              : candidates.isEmpty
+                  ? 'No trusted, installable llama.cpp release candidate is currently available for macOS arm64/Metal. No download can start until the signed release and trust configuration are provisioned.'
+                  : 'More than one installable llama.cpp candidate matched this host. The operation is withheld until the release selection is unambiguous.';
+        });
+      } catch (exception) {
+        if (!mounted || _focusedRuntimeId != runtimeId) return;
+        setState(() => _runtimeConsentError = exception.toString());
+      } finally {
+        if (mounted) setState(() => _reviewingRuntimeCandidates = false);
+      }
+      return;
+    }
     final modelId = _runtimeHandoffModelId;
     final task = _runtimeHandoffTask;
     final sourceKind = _runtimeHandoffSourceKind;
@@ -677,11 +780,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeHandoffTask ?? '',
     ]);
     final directUpstream = candidate['source_kind'] == 'direct_upstream_pypi';
+    final standaloneLlamaCandidate =
+        _runtimeHandoffModelId == null &&
+        _runtimeConsentRuntimeFilter == 'llama.cpp-cli' &&
+        candidate['runtime_id'] == 'llama.cpp-cli' &&
+        candidate['source_kind'] == 'signed_manifest_v2';
     if (action == 'approve' && candidate['installable'] != true) {
       return;
     }
     if (action == 'approve' &&
         !directUpstream &&
+        !standaloneLlamaCandidate &&
         (_runtimeConsentReviewModelId != currentReviewScope ||
             _runtimeConsentReviewTask != _runtimeHandoffTask ||
             !_hasInstallableRuntimeCandidate(
@@ -2422,10 +2531,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               );
             }
 
-            final declaredRuntimeId = model['runtime_id'];
+            final declaredRuntimeId = _runtimeIdForDownloadedModel(model);
             Map<String, dynamic>? installedRuntime;
-            if (declaredRuntimeId is String &&
-                declaredRuntimeId.trim().isNotEmpty) {
+            if (declaredRuntimeId != null) {
               for (final runtime in _installedRuntimeCandidates) {
                 if (runtime['runtime_id'] == declaredRuntimeId) {
                   installedRuntime = runtime;
@@ -2434,7 +2542,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               }
             }
 
-            if (sourceKind == 'Ollama installed') {
+            if (sourceKind == 'ollama' || sourceKind == 'Ollama installed') {
               return const Tooltip(
                 message: 'Ollama runtime detected for this model',
                 child: Chip(
@@ -2469,7 +2577,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               key: ValueKey<String>('install-inference-engine-$modelId'),
               onPressed: modelId.isEmpty
                   ? null
-                  : () => _openModelRuntimeDiscovery(model),
+                  : () async {
+                      var runtimeId = _runtimeIdForDownloadedModel(model);
+                      if (runtimeId == null && _runtimeEngineCatalog.isEmpty) {
+                        await _loadRuntimeEngineCatalog();
+                        runtimeId = _runtimeIdForDownloadedModel(model);
+                      }
+                      if (!mounted) return;
+                      if (runtimeId == null) {
+                        await _openModelRuntimeDiscovery(model);
+                      } else {
+                        _focusRuntimeEngine(runtimeId);
+                      }
+                    },
               style: TextButton.styleFrom(
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(
@@ -3769,6 +3889,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               )
             : null,
         installableRuntimeIds: _installableRuntimeIds(),
+        focusRuntimeId: _focusedRuntimeId,
         onInstallRuntime: (runtimeId) => runtimeId == 'openvino'
             ? _reviewOpenVinoRuntime()
             : runtimeId == 'mlx-lm'
@@ -3867,7 +3988,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     label: labels[index],
                     child: IconButton(
                       key: ValueKey<String>('local-ai-navigation-$index'),
-                      onPressed: () => setState(() => _selectedNavigationIndex = index),
+                      onPressed: () => setState(() {
+                        _selectedNavigationIndex = index;
+                        _focusedRuntimeId = null;
+                      }),
                       icon: index == 3
                           ? Stack(
                               clipBehavior: Clip.none,

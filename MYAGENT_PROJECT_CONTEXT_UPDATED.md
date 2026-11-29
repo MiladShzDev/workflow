@@ -1,3 +1,9 @@
+## 2026-11-29 — Downloaded Models engine handoff and llama.cpp review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop now resolves a unique model-format-to-engine mapping, shows the exact installed engine name, and routes **Install engine** to the matching Bundled inference engine card with scroll and orange border/shadow focus. The llama.cpp card enters the existing runtime-scoped signed Manifest v2 review path without requiring model task metadata. This does not bypass signed artifact verification, trust roots or replay protection. The release acquisition configuration and signed llama.cpp release candidate are not provisioned; managed download/install remains blocked until those release-owned inputs and the independent archive audit are complete. Source branch: `feat/downloaded-model-engine-focus`. Flutter formatter/tests/analyzer and diff-check are pending; no PASS is claimed. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-29 — Engine-card candidate action layout correction (SOURCE FIX COMMITTED; LOCAL RERUN PENDING)
 
 Developer-reported macOS widget validation reached 137 passing tests and 1 failure: the OpenVINO candidate-action Column overflowed vertically by 4 px inside its bounded engine card. The existing non-MLX Decline/Defer/Install verified candidate controls were compacted without changing their callbacks or approval flow. MLX-LM's first Install click remains its single explicit consent; its second approval button remains absent. Fix commit: `77bd64a8f3bf8738ccd752c94d45c101b45c7fea`. Targeted analyzer reported 86 info-level diagnostics and no warning/error diagnostics; it is not clean. Local rerun of focused tests, formatter and diff-check is pending. See `docs/history/VALIDATION_LOG.md`.

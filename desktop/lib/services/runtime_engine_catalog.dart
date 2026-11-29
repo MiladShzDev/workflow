@@ -11,6 +11,26 @@ class RuntimeEngineCatalog {
     return parse(raw);
   }
 
+  static String? uniqueRuntimeIdForFormat(
+    List<Map<String, dynamic>> sources,
+    String format,
+  ) {
+    final normalizedFormat = format.trim().toLowerCase();
+    if (normalizedFormat.isEmpty) return null;
+    final runtimeIds = sources
+        .where((source) {
+          final formats = source['formats'];
+          return formats is List &&
+              formats.whereType<String>().any(
+                    (item) => item.trim().toLowerCase() == normalizedFormat,
+                  );
+        })
+        .expand((source) => (source['managed_runtime_ids'] as List)
+            .whereType<String>())
+        .toSet();
+    return runtimeIds.length == 1 ? runtimeIds.single : null;
+  }
+
   static List<Map<String, dynamic>> parse(String raw) {
     final decoded = jsonDecode(raw);
     if (decoded is! Map<String, dynamic> ||

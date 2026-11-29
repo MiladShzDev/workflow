@@ -1,3 +1,33 @@
+
+
+## 2026-11-29 — Downloaded Models engine routing (LOCAL VALIDATION PENDING)
+
+**Scope:** exact model-format-to-engine mapping, installed engine badge, Downloaded Models → System & Inference Engines navigation, targeted scroll/orange card highlight, and Runtime-ID-only signed llama.cpp candidate review.
+
+**Source commits on `feat/downloaded-model-engine-focus`:**
+- `60cfde26728c49a462a834db31b2ed55f7163183` — engine-card focus/scroll/highlight and llama.cpp review affordance.
+- `82c5bda9dc298e7c16dddf5dc75c713673dd7640` — exact unique model-format resolver.
+- `a79a20d3502a7414fb670cf2cabdd66d5e9b19ac` — resolver tests.
+- `a2ba16cb221fa0da0d14a2810e69d1d690c587f4` — screen routing, installed-engine badge and standalone signed review.
+- `39265b7ff975618166bb2466347d85e77f2d02a8` — focused card and llama.cpp entry-point widget tests.
+- `d5eea9821a2eb72e662a8ac8d8fd7e6d857b2be6` — async catalog-load race handling and Ollama badge identity.
+- `56e2198e114e6bdaaf4ec761a9ff5c648e06284a` — clarify the llama.cpp review action.
+- `902bde41eca8334a537da5113b67ef9d8f8bdb09` — clarify signed release prerequisites in the UI.
+- `c5541e07994396a092d34e9be159703e2e4c7e4d` — prevent stale standalone reviews after navigation changes.
+
+**Developer-local validation required (not run in this environment):**
+
+```bash
+cd desktop
+flutter test test/bundled_inference_engines_section_test.dart test/services/runtime_engine_catalog_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart lib/services/runtime_engine_catalog.dart test/bundled_inference_engines_section_test.dart test/services/runtime_engine_catalog_test.dart
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart lib/services/runtime_engine_catalog.dart test/bundled_inference_engines_section_test.dart test/services/runtime_engine_catalog_test.dart
+cd ..
+git diff --check
+```
+
+**Status:** SOURCE COMMITTED ON FEATURE BRANCH; LOCAL VALIDATION PENDING. No PASS is claimed. No live llama.cpp candidate review, download, installation, activation or model inference is claimed. The release-owned signed artifact/trust/replay prerequisites remain unprovisioned.
+
 ## 2026-11-29 — MLX-LM engine-card UI batch: OpenVINO candidate layout overflow; fix committed, rerun pending
 
 **Source revision tested:** `7f84359bf` on `main` (after the MLX-LM fixture correction).

@@ -1,3 +1,11 @@
+
+
+## 2026-11-29 — Runtime-scoped llama.cpp card review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Desktop Bundled inference engines card may request a Runtime-scoped review with `POST /api/v1/native-inference/runtime-consent/review?runtime_id=llama.cpp-cli` and no model selector. This uses the existing server-owned `list_reviews()` candidate source and does not accept package metadata from Desktop. Desktop filters the response to exactly one installable `signed_manifest_v2` candidate for `darwin/arm64/metal/macos-arm64` before presenting its candidate consent controls. Approval continues through the existing one-time decision, fresh manifest/replay/candidate revalidation, durable install operation, generic signed archive downloader/installer and inactive Registry publication.
+
+This path removes the unnecessary requirement for a model task merely to install the engine. It does not infer a model task, claim model compatibility or imply activation/readiness. The checked-in release acquisition configuration remains fail-closed; absent release-owned trust/replay inputs or a signed llama.cpp artifact, the review returns unavailable/no candidate and no download starts.
+
 ## 2026-11-28 — MLX-LM Direct Upstream consent identity (FOCUSED LOCAL VALIDATION PASS; LIVE INSTALL PENDING)
 
 The existing `direct_upstream_pypi` consent path now admits the exact MLX-LM identity in addition to the previously documented OpenVINO strategy. MLX-LM review is restricted to Runtime ID `mlx-lm`, target `darwin/arm64/metal`, CPython and the exact reviewed wheelhouse fingerprint/Python version. The provider re-resolves current PyPI metadata and revalidates the wheelhouse before review/approval; stale candidate identity requires a new review. The user-facing Install action remains the explicit one-time consent and starts the existing durable Runtime install operation.
