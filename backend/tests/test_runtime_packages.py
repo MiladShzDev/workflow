@@ -273,6 +273,24 @@ class UnifiedRuntimeTargetProfileTests(unittest.TestCase):
         target = PlatformCapabilityDetector.detect_profile(profile)
         self.assertEqual(target, PlatformTarget("windows", "x86_64", "cpu", "generic"))
 
+    def test_linux_cuda_requires_explicit_nvidia_driver_and_vram_measurement(self):
+        profile = type("Profile", (), {
+            "os_name": "linux",
+            "architecture": "x86_64",
+            "accelerator": "NVIDIA GeForce RTX 4090 (driver 550.90.07)",
+            "accelerator_memory_bytes": 24 * 1024**3,
+        })()
+        self.assertEqual(
+            PlatformCapabilityDetector.detect_profile(profile),
+            PlatformTarget("linux", "x86_64", "cuda", "generic"),
+        )
+
+        profile.accelerator_memory_bytes = None
+        self.assertEqual(
+            PlatformCapabilityDetector.detect_profile(profile),
+            PlatformTarget("linux", "x86_64", "cpu", "generic"),
+        )
+
     def test_gpu_is_not_inferred_from_accelerator_name(self):
         profile = type("Profile", (), {
             "os_name": "darwin",
