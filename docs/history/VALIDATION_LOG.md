@@ -5901,3 +5901,12 @@ Record actual command output, analyzer severity counts and the tested source HEA
 - This source-only remediation batch corrected import ordering in runtime consent/provider/workflow/installer modules and the consent API, and added the missing `struct` import in the llama.cpp release installer test (reported F821).
 - Source commits: `da4e340ad2c5395856c37a4f961880c6ac563d7b`, `c66dcf5eee0c4f8529ed16548f9121a248ac1ad7`, `75c677442d6e6a2a9e3f461a281034923fbd34ce`, `942992a6fb70b8898625dd3a43a60bbc5afe7286`, `35d0796b948d44501b580846faffd77f2066f6e9`, `e30163def87d4668653fd77cf928109d084a19f7`.
 - **No Ruff rerun, unit-test run, compile check or diff-check has been executed in the maintainer environment.** The 698-diagnostic report is the developer's baseline, not a post-fix result. Full remediation remains open.
+
+
+## 2026-11-29 — Inference lint remediation batch 2 (SOURCE ONLY; VALIDATION PENDING)
+
+- Modernized typing imports to use `collections.abc` in API vision, local GGUF importer, Ollama inference, runtime manifest fetcher/loader/trust/signature/v2 loader, and runtime downloader modules.
+- Removed unused imports from runtime downloader and model artifact downloader; removed an unused exception binding in API vision.
+- Replaced `datetime.timezone.utc` with `datetime.UTC` in runtime manifest signature verification.
+- Source commits: `6a1280330993d15c8e74f57a16f3130c018c27fa`, `46f46402d937ff4a413a806e70475383789ffd10`, `dfad94327a965e7fb7f3197a52b7b0d5e23de1fa`, `9bf62a1373645a8f4651fe6f2968bf5deef073c5`, `9c725c3adbc5bbc40ef2440a2e7f1fa4ade26053`, `5c96c378c4ffb7e6e4b6e8131869608a829c720c`, `061e84e93d8fdfa8fa58f8a4e58bd9c2c33f210f`, `c2fd9515d543c2eead41e91608d5779a48ddab18`, `28bb2eae9aee3af9e79771e81394f3887292aaf4`, `e8d8e2bc2e7539e29c704aa580862c5b0b336a2e`, `0506f60d3f5de19ae8b2a5d620da2cfbb9417295`, `dff62f15c6c59e1b33cc3d9ec504476bcc5db483`.
+- This is a source review only. Ruff, tests, compileall and diff-check have not been executed after these changes. The supplied 698-diagnostic report is a baseline snapshot; current diagnostic counts require a fresh local Ruff run.
