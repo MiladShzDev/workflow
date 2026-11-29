@@ -94,6 +94,14 @@ def inspect_python_wheelhouse(
             or relative_name in seen_filenames
         ):
             raise ValueError("python_wheelhouse_member_invalid")
+        if (
+            isinstance(declared_size, bool)
+            or not isinstance(declared_size, int)
+            or not 1 <= declared_size <= MAX_PYTHON_WHEEL_BYTES
+        ):
+            raise ValueError("python_wheel_size_limit")
+        if total_bytes + declared_size > MAX_PYTHON_WHEELHOUSE_BYTES:
+            raise ValueError("python_wheelhouse_size_limit")
         try:
             parsed_project, parsed_version, _build, tags = parse_wheel_filename(
                 relative_name
