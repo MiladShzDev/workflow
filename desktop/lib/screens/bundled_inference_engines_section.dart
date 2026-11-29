@@ -502,7 +502,7 @@ class _BundledInferenceEnginesSectionState
                     Tooltip(
                       message: canInstall
                           ? directUpstreamRuntimeId == 'llama.cpp-cli'
-                              ? 'Review the signed llama.cpp release candidate for this Mac before installation.'
+                              ? 'Review the official llama.cpp GitHub Release for this Mac before installation.'
                               : 'Install this engine and its reviewed dependencies.'
                           : 'No compatible, installable candidate is available for this engine and host.',
                       child: FilledButton(
