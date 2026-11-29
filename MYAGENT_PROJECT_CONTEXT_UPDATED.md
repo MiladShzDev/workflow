@@ -3045,3 +3045,8 @@ A bounded source-only cleanup consolidated all test-local imports in `backend/te
 ## 2026-11-29 — Computer Use application-intent test cleanup validated
 
 The import-only cleanup in `backend/tests/test_computer_use_application_intent.py` is locally validated on exact `main` HEAD `b251f83ca6bf587a9fe2ecd86dc8ac916dc25cfd`: targeted Ruff passed and focused pytest passed (30 tests, 25 subtests). See `docs/history/VALIDATION_LOG.md`. This is file-scoped evidence, not a claim that the full Backend Ruff report is clean.
+
+
+## 2026-11-29 — macOS Computer Use verification test lint cleanup
+
+A bounded source-only cleanup in `backend/tests/test_macos_computer_use_verification.py` consolidated imports, replaced `timezone.utc` with `datetime.UTC`, and aliased the imported process manager to distinguish it from local test doubles. All 16 test methods remain. Source commit: `472f274daaa5539c91ac3dedf905c03379615f2a`. Developer-local Ruff and focused pytest validation are pending; no PASS is claimed.
