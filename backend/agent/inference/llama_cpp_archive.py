@@ -66,6 +66,7 @@ def _safe_symlink_target(member_path: PurePosixPath, raw_target: str) -> PurePos
         raise LlamaCppArchiveError("llama_cpp_archive_symlink_target_invalid")
     return PurePosixPath(*parts)
 
+
 def _prepare_destination(root: Path, relative: PurePosixPath) -> Path:
     destination = root.joinpath(*relative.parts)
     parent = destination.parent
@@ -167,9 +168,11 @@ def extract_llama_cpp_archive(
                     target.chmod(0o755 if mode & 0o111 else 0o644)
         else:
             with tarfile.open(archive, mode="r:gz") as source:
-                entries = source.getmembers()
-                if len(entries) > _MAX_MEMBERS:
-                    raise LlamaCppArchiveError("llama_cpp_archive_member_limit")
+                entries = []
+                for item in source:
+                    entries.append(item)
+                    if len(entries) > _MAX_MEMBERS:
+                        raise LlamaCppArchiveError("llama_cpp_archive_member_limit")
 
                 members: dict[str, tarfile.TarInfo] = {}
                 relative_paths: dict[str, PurePosixPath] = {}
@@ -209,24 +212,26 @@ def extract_llama_cpp_archive(
                                 "llama_cpp_archive_link_or_special_file_rejected"
                             )
 
-                def resolve_regular_target(key: str, trail: frozenset[str]) -> str:
-                    if key in trail:
-                        raise LlamaCppArchiveError(
-                            "llama_cpp_archive_symlink_cycle_rejected"
-                        )
-                    item = members[key]
-                    if item.isfile():
-                        return key
-                    if not item.issym():
-                        raise LlamaCppArchiveError(
-                            "llama_cpp_archive_symlink_target_invalid"
-                        )
-                    return resolve_regular_target(
-                        symlink_targets[key], trail | {key}
-                    )
+                def resolve_regular_target(key: str) -> str:
+                    current = key
+                    visited: set[str] = set()
+                    while True:
+                        if current in visited:
+                            raise LlamaCppArchiveError(
+                                "llama_cpp_archive_symlink_cycle_rejected"
+                            )
+                        visited.add(current)
+                        item = members[current]
+                        if item.isfile():
+                            return current
+                        if not item.issym():
+                            raise LlamaCppArchiveError(
+                                "llama_cpp_archive_symlink_target_invalid"
+                            )
+                        current = symlink_targets[current]
 
                 resolved_symlinks = {
-                    key: resolve_regular_target(target, frozenset({key}))
+                    key: resolve_regular_target(target)
                     for key, target in symlink_targets.items()
                 }
 
