@@ -1,3 +1,13 @@
+
+
+## 2026-11-29 — Downloaded Models engine routing and llama.cpp review entry
+
+- Downloaded model cards now resolve an engine from the exact declared Runtime ID or a unique exact model-format mapping in the app-owned catalog; GGUF maps to `llama.cpp-cli`, while ambiguous formats remain unresolved.
+- Installed engines are shown by name on the model card. **Install engine** navigates to System & Inference Engines, scrolls to the exact Bundled inference engine card and highlights it with an orange border/glow; the incomplete model-compatibility panel is not shown for this navigation.
+- The llama.cpp card now exposes the existing runtime-ID-scoped signed Manifest v2 candidate-review path without requiring model task metadata. Install remains fail-closed unless a single trusted, installable macOS arm64/Metal candidate is available and approved.
+- The source does not provision signing keys, trust roots, replay checkpoints or a signed release artifact. Native llama.cpp build audit/release and real managed installation remain pending.
+- Local Flutter validation is pending; this entry records source changes only.
+
 ## 2026-11-29 — Fix bounded engine-card candidate action overflow (LOCAL RERUN PENDING)
 
 - Developer-reported widget validation found a 4 px vertical RenderFlex overflow in the OpenVINO candidate decision area; the focused suite reached 137 passing tests and 1 failing test.
