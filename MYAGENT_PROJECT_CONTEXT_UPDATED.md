@@ -1,3 +1,9 @@
+## 2026-11-29 — VG-01 initial hardware-family-neutral host target implementation
+
+The Runtime target contract is explicitly an OS/CPU/backend/ABI family, not a device-model selector. Regression tests now cover M1/M2/M3/M4 Apple Silicon resolving to one shared target under a positive Metal probe and Intel macOS resolving separately. Source commit: `b8a67167`; test commits: `e923d9f8`, `6fda1ad0`, `30c22246`. Local validation is pending. This foundation does not install Diffusers/PyTorch or establish macOS video execution; generic signed Python dependency-closure provisioning remains the next implementation slice.
+
+---
+
 ## 2026-11-29 — VG-01 hardware-family-agnostic Runtime installation principle
 
 ADR-124 is clarified: engine installers must be reusable across all host generations/architectures actually supported by the exact upstream engine and dependency versions, not hard-coded to the developer's current device (for example M4-only). A versioned host compatibility matrix and generic resolver select the exact build/dependency closure at install time using OS/version, CPU architecture, ABI and accelerator/backend. On macOS this includes supported Apple Silicon generations such as M1/M2/M3/M4 where the same upstream target is valid, and Intel only where upstream still supports it. This is not universal compatibility; unsupported or unverified tuples fail closed. Hardware discovery informs compatibility only and does not replace trust, consent or installation gates. Normative details are in the Video Generation Runtime and Chat Contract section 3.2 and the VG-01 roadmap.
