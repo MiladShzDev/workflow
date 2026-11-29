@@ -1,3 +1,9 @@
+## llama.cpp Direct Upstream native install implementation — 2026-11-29 (LOCAL VALIDATION PENDING)
+
+The Backend now has a source-specific `direct_upstream_release` path for `llama.cpp-cli` on `darwin/arm64/metal/macos-arm64`: official GitHub Release review, exact asset-bound one-time consent, post-approval release/target/baseline revalidation, bounded download, safe TAR.GZ/ZIP extraction, and inactive managed Runtime Registry publication. This is a native archive strategy and does not reuse MLX-LM's PyPI wheelhouse installer. Publisher authenticity is claimed only when a GitHub publisher SHA-256 is present and matches; a locally computed digest alone is integrity evidence, not publisher authentication. No Manifest v2 identity is fabricated.
+
+Desktop candidate review now describes this trust boundary. The implementation and focused regression tests are committed directly to `main`; developer-local pytest, Ruff, compileall and diff-check remain pending. The Runtime is not activated and no readiness, model loading or inference is claimed. See [Runtime Install Consent Contract](protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md), [Runtime Package Installation Contract](protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md), [Changelog](history/CHANGELOG.md) and [Validation Log](history/VALIDATION_LOG.md).
+
 ## Validation update — 2026-11-29
 
 Repository-root validation now confirms both `backend/scripts` and `backend/tests` exist, Python compileall completes without errors, and `git diff --check` emits no diagnostics. The exact chained command reached `VALIDATION_OK`. See [Validation Log](history/VALIDATION_LOG.md). This does not imply completion of native macOS build, Mach-O audit, CLI smoke, signed release trust, managed installation, activation/readiness, or inference checks.
