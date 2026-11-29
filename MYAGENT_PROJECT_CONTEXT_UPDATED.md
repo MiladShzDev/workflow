@@ -1,3 +1,7 @@
+## 2026-11-29 — llama.cpp release metadata size limit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The GitHub release-list JSON response ceiling was raised from 2,000,000 bytes to 16 MiB after the 30-release lookup exceeded the former limit. The response remains streamed and strictly bounded; archive download and extraction protections are unchanged. Regression tests cover a 3 MiB valid response and rejection above 16 MiB. Local validation and live release review remain pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-29 — llama.cpp upstream review diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The generic `LLAMA_CPP_DIRECT_UPSTREAM_REVIEW_UNAVAILABLE` response was traced to an exception wrapper inside the llama.cpp provider that hid the upstream resolver's safe reason code. The provider now preserves safe upstream error categories, and the GitHub release resolver distinguishes rate limiting, access denial, missing endpoints, HTTP status failures, timeouts, network errors and invalid release payloads. Regression tests were added. Local validation of this batch and a live release review remain pending; no installation success is claimed. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
