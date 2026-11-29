@@ -359,6 +359,147 @@ void main() {
       );
     });
 
+    test('runs MLX-LM acquisition, candidate review and approval from one install action',
+        () async {
+      await _initializeLocalBackendAuthForTest();
+      final fingerprint = 'a' * 64;
+      final directCandidate = <String, dynamic>{
+        'review_id': 'f' * 32,
+        'source_kind': 'direct_upstream_pypi',
+        'upstream_source': 'https://pypi.org',
+        'wheelhouse_fingerprint': fingerprint,
+        'python_version': '3.14',
+        'manifest_sequence': null,
+        'manifest_sha256': null,
+        'candidate_fingerprint': 'e' * 64,
+        'runtime_id': 'mlx-lm',
+        'version': '0.32.2',
+        'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+        'package_size_bytes': 100,
+        'package_sha256': null,
+        'artifact_url': null,
+        'package_artifacts': [
+          {
+            'project': 'mlx-lm',
+            'version': '0.32.2',
+            'filename': 'mlx_lm-0.32.2-py3-none-any.whl',
+            'artifact_url':
+                'https://files.pythonhosted.org/packages/test/mlx_lm.whl',
+            'size_bytes': 100,
+            'sha256': 'b' * 64,
+            'digest_source': 'pypi_release_metadata_unverified',
+          },
+        ],
+        'license_id': 'MIT',
+        'source_url': 'https://pypi.org',
+        'source_revision': '',
+        'provenance_url': '',
+        'dependency_ids': <String>[],
+        'is_update': false,
+        'expires_at': '2026-11-29T12:15:00+00:00',
+        'review_metadata_complete': false,
+        'installable': true,
+        'trust_status': 'pypi_release_metadata_only',
+        'publisher_identity_verified': false,
+        'signed_candidate_bound': false,
+        'installation_status': 'not_installed',
+        'download_started': false,
+        'activation_started': false,
+      };
+      var requestIndex = 0;
+      final client = MockClient((request) async {
+        switch (requestIndex++) {
+          case 0:
+            expect(request.method, 'GET');
+            expect(
+              request.url.path,
+              '/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/review',
+            );
+            return http.Response(jsonEncode({
+              'status': 'review_required',
+              'release_set': {
+                'runtime_id': 'mlx-lm',
+                'target': {
+                  'os': 'darwin',
+                  'architecture': 'arm64',
+                  'backend': 'metal',
+                },
+                'python_implementation': 'cpython',
+                'python_version': '3.14',
+                'wheelhouse_fingerprint': fingerprint,
+                'installable': false,
+                'dependency_closure_complete': true,
+              },
+            }), 200);
+          case 1:
+            expect(request.method, 'POST');
+            expect(
+              request.url.path,
+              '/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/acquire',
+            );
+            expect(jsonDecode(request.body), {
+              'consent': true,
+              'review_fingerprint': fingerprint,
+            });
+            return http.Response(jsonEncode({
+              'status': 'downloaded_and_verified',
+              'installation_status': 'not_installed',
+              'wheelhouse': {
+                'wheelhouse_id': fingerprint,
+                'byte_verification_status':
+                    'verified_against_pypi_release_metadata',
+                'trust_status': 'pypi_release_metadata_only',
+                'publisher_identity_verified': false,
+                'signed_candidate_bound': false,
+                'installable': false,
+                'installation_status': 'not_installed',
+              },
+            }), 200);
+          case 2:
+            expect(request.method, 'POST');
+            expect(
+              request.url.path,
+              '/api/v1/native-inference/runtime-consent/review',
+            );
+            expect(request.url.queryParameters, {'runtime_id': 'mlx-lm'});
+            return http.Response(jsonEncode({
+              'consent_required': true,
+              'download_started': false,
+              'install_started': false,
+              'candidates': [directCandidate],
+            }), 200);
+          case 3:
+            expect(request.method, 'POST');
+            expect(
+              request.url.path,
+              '/api/v1/native-inference/runtime-consent/decisions',
+            );
+            expect(jsonDecode(request.body), {
+              'review_id': 'f' * 32,
+              'action': 'approve',
+              'explicit_update_approval': false,
+            });
+            return http.Response(jsonEncode({
+              'status': 'installing',
+              'operation_id': '12345678-1234-1234-1234-123456789abc',
+              'operation_started': true,
+              'download_started': false,
+              'install_started': false,
+              'activation_started': false,
+            }), 202);
+          default:
+            fail('Unexpected MLX-LM install request.');
+        }
+      });
+
+      final result = await NativeInferenceService.installMlxLmRuntime(
+        client: client,
+      );
+      expect(requestIndex, 4);
+      expect(result['status'], 'installing');
+      expect(result['operation_id'], '12345678-1234-1234-1234-123456789abc');
+    });
+
     test('surfaces bounded MLX-LM Simple Index diagnostics', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
