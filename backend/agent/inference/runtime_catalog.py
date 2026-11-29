@@ -114,6 +114,27 @@ def _package_identity(package: RuntimeContractPackage) -> dict[str, object]:
         "review_metadata_complete": package.review_metadata_complete,
         **(
             {
+                "python_environment": {
+                    "implementation": package.python_environment.implementation,
+                    "version": package.python_environment.version,
+                    "wheelhouse_path": package.python_environment.wheelhouse_path,
+                    "wheels": [
+                        {
+                            "project": wheel.project,
+                            "version": wheel.version,
+                            "filename": wheel.filename,
+                            "sha256": wheel.sha256,
+                            "size_bytes": wheel.size_bytes,
+                        }
+                        for wheel in package.python_environment.wheels
+                    ],
+                }
+            }
+            if package.python_environment is not None
+            else {}
+        ),
+        **(
+            {
                 "model_compatibility": {
                     "formats": list(package.model_compatibility.formats),
                     "architectures": list(package.model_compatibility.architectures),
