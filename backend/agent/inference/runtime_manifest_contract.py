@@ -28,8 +28,9 @@ MAX_RAM_REQUIREMENT_BYTES = 16 * 1024**4
 MAX_ROLLBACK_RESERVE_BYTES = 16 * 1024**3
 MAX_ARCHIVE_ENTRIES = 100_000
 MAX_PYTHON_WHEELS = 128
-MAX_PYTHON_WHEEL_BYTES = 1024**3
-MAX_PYTHON_ENVIRONMENT_BYTES = 4 * 1024**3
+MAX_PYTHON_WHEEL_BYTES = 2 * 1024**3
+MAX_PYTHON_WHEELHOUSE_BYTES = 6 * 1024**3
+MAX_PYTHON_ENVIRONMENT_BYTES = 8 * 1024**3
 MAX_PATH_LENGTH = 1024
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _SEMVER_RE = re.compile(
@@ -699,7 +700,7 @@ class RuntimeManifestContract:
                         maximum=MAX_PYTHON_WHEEL_BYTES,
                     )
                     total_wheel_bytes += wheel_size
-                    if total_wheel_bytes > MAX_PYTHON_WHEEL_BYTES:
+                    if total_wheel_bytes > MAX_PYTHON_WHEELHOUSE_BYTES:
                         raise RuntimeManifestContractError("python_wheelhouse_size_limit")
                     wheels.append(
                         RuntimePythonWheelContract(
