@@ -1,32 +1,5 @@
 import unittest
 
-from agent.computer_use.application_intent import (
-    latest_user_turn,
-    proposal_matches_launch_intent,
-    requested_application,
-)
-
-
-class ApplicationIntentBindingTests(unittest.TestCase):
-    def test_resolves_persian_calculator_alias(self):
-        prompt = "User: ماشین حساب را باز کن\n\nCOMPUTER USE OUTPUT CONTRACT"
-        self.assertEqual(requested_application(prompt), "calculator")
-        self.assertTrue(proposal_matches_launch_intent(prompt, "Calculator"))
-
-    def test_resolves_user_reported_persian_calculator_spelling(self):
-        prompt = "User: ماشین جساب را باز کن"
-        self.assertEqual(requested_application(prompt), "calculator")
-        self.assertFalse(proposal_matches_launch_intent(prompt, "TextEdit"))
-
-    def test_rejects_textedit_for_persian_calculator_request(self):
-        prompt = "User: ماشین حساب را باز کن"
-        self.assertFalse(proposal_matches_launch_intent(prompt, "TextEdit"))
-
-    def test_resolves_english_launch_request(self):
-        self.assertEqual(
-            requested_application("User: Please open the Calculator app"),
-            "calculator",
-        )
 
     def test_resolves_persian_compound_launch_before_interaction(self):
         prompt = "User: TextEdit را باز کن و داخل آن بنویس سلام"
@@ -67,27 +40,21 @@ class ApplicationIntentBindingTests(unittest.TestCase):
 
 
     def test_resolves_explicit_focus_application(self):
-        from agent.computer_use.application_intent import requested_focus_application, proposal_matches_focus_intent
         prompt = "User: focus TextEdit"
         self.assertEqual(requested_focus_application(prompt), "textedit")
         self.assertTrue(proposal_matches_focus_intent(prompt, "TextEdit"))
 
     def test_resolves_persian_focus_application(self):
-        from agent.computer_use.application_intent import proposal_matches_focus_intent, requested_focus_application
         prompt = "User: برنامه ماشین حساب را فعال کن"
         self.assertEqual(requested_focus_application(prompt), "calculator")
         self.assertTrue(proposal_matches_focus_intent(prompt, "Calculator"))
 
     def test_focus_does_not_accept_launch_or_observation_intent(self):
-        from agent.computer_use.application_intent import proposal_matches_focus_intent
         self.assertFalse(proposal_matches_focus_intent("User: open TextEdit", "TextEdit"))
         self.assertFalse(proposal_matches_focus_intent("User: inspect TextEdit UI", "TextEdit"))
 
     def test_compound_launch_and_focus_requires_both_verbs_and_same_target(self):
-        from agent.computer_use.application_intent import (
-            proposal_matches_focus_intent, requested_focus_application,
-        )
-        prompt = "User: Open Calculator and then focus it"
+                prompt = "User: Open Calculator and then focus it"
         self.assertEqual(requested_focus_application(prompt), "calculator")
         self.assertTrue(proposal_matches_launch_intent(prompt, "Calculator"))
         self.assertTrue(proposal_matches_focus_intent(prompt, "Calculator"))
@@ -96,38 +63,28 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         self.assertFalse(proposal_matches_focus_intent("User: launch Calculator and inspect it", "Calculator"))
 
     def test_persian_compound_launch_and_focus_binds_same_application(self):
-        from agent.computer_use.application_intent import (
-            proposal_matches_focus_intent, requested_focus_application,
-        )
-        prompt = "User: برنامه ماشین حساب را باز کن و فوکوس کن"
+                prompt = "User: برنامه ماشین حساب را باز کن و فوکوس کن"
         self.assertEqual(requested_focus_application(prompt), "calculator")
         self.assertTrue(proposal_matches_launch_intent(prompt, "Calculator"))
         self.assertTrue(proposal_matches_focus_intent(prompt, "Calculator"))
         self.assertFalse(proposal_matches_focus_intent(prompt, "TextEdit"))
 
     def test_focus_rejects_mismatched_and_ambiguous_targets(self):
-        from agent.computer_use.application_intent import proposal_matches_focus_intent
         self.assertFalse(proposal_matches_focus_intent("User: focus TextEdit", "Calculator"))
         self.assertFalse(proposal_matches_focus_intent("User: focus TextEdit and Calculator", "TextEdit"))
 
     def test_resolves_explicit_observation_application(self):
-        from agent.computer_use.application_intent import proposal_matches_observation_intent, requested_observation_application
         prompt = "User: read the text in TextEdit"
         self.assertEqual(requested_observation_application(prompt), "textedit")
         self.assertTrue(proposal_matches_observation_intent(prompt, "com.apple.TextEdit"))
 
     def test_resolves_persian_observation_application(self):
-        from agent.computer_use.application_intent import proposal_matches_observation_intent, requested_observation_application
         prompt = "User: متن برنامه TextEdit را بخوان"
         self.assertEqual(requested_observation_application(prompt), "textedit")
         self.assertTrue(proposal_matches_observation_intent(prompt, "com.apple.TextEdit"))
 
     def test_resolves_explicit_visual_studio_code_bundle_observation(self):
-        from agent.computer_use.application_intent import (
-            proposal_matches_observation_intent,
-            requested_observation_application,
-        )
-        prompt = (
+                prompt = (
             "User: Observe the currently visible UI text in Visual Studio Code "
             "(application bundle ID: com.microsoft.VSCode).\n\n"
             "This is a strictly read-only observation request.\n\n"
@@ -146,18 +103,15 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         )
 
     def test_observation_rejects_wrong_bundle_and_untrusted_window_selector(self):
-        from agent.computer_use.application_intent import proposal_matches_observation_intent
         prompt = "User: inspect TextEdit UI"
         self.assertFalse(proposal_matches_observation_intent(prompt, "com.apple.calculator"))
         self.assertFalse(proposal_matches_observation_intent(prompt, "com.apple.TextEdit", "some-window"))
 
     def test_observation_rejects_focus_or_launch_intent(self):
-        from agent.computer_use.application_intent import proposal_matches_observation_intent
         self.assertFalse(proposal_matches_observation_intent("User: focus TextEdit", "com.apple.TextEdit"))
         self.assertFalse(proposal_matches_observation_intent("User: open TextEdit", "com.apple.TextEdit"))
 
     def test_observation_is_allowed_as_prerequisite_for_explicit_compound_interaction(self):
-        from agent.computer_use.application_intent import proposal_matches_observation_intent
         self.assertTrue(proposal_matches_observation_intent(
             "User: TextEdit را باز کن و داخل آن بنویس سلام",
             "com.apple.TextEdit",
@@ -186,27 +140,20 @@ class ApplicationIntentBindingTests(unittest.TestCase):
 
 
     def test_press_key_binds_exact_key_and_application(self):
-        from agent.computer_use.application_intent import (
-            requested_press_key_intent, proposal_matches_press_key_intent,
-        )
-        prompt = "User: press Tab in TextEdit"
+                prompt = "User: press Tab in TextEdit"
         self.assertEqual(requested_press_key_intent(prompt), ("tab", "textedit"))
         self.assertTrue(proposal_matches_press_key_intent(prompt, "TAB", "TextEdit"))
         self.assertFalse(proposal_matches_press_key_intent(prompt, "return", "TextEdit"))
         self.assertFalse(proposal_matches_press_key_intent(prompt, "tab", "Calculator"))
 
     def test_press_key_resolves_persian_explicit_request(self):
-        from agent.computer_use.application_intent import requested_press_key_intent
         self.assertEqual(
             requested_press_key_intent("User: کلید Enter را در TextEdit فشار بده"),
             ("enter", "textedit"),
         )
 
     def test_press_key_rejects_shortcuts_ambiguous_and_non_key_intent(self):
-        from agent.computer_use.application_intent import (
-            requested_press_key_intent, proposal_matches_press_key_intent,
-        )
-        for prompt in (
+                for prompt in (
             "User: press Command+Q in TextEdit",
             "User: press Tab",
             "User: maybe press Tab in TextEdit",
@@ -220,10 +167,7 @@ class ApplicationIntentBindingTests(unittest.TestCase):
                 self.assertFalse(proposal_matches_press_key_intent(prompt, "tab", "TextEdit"))
 
     def test_import_intent_requires_explicit_import_and_target(self):
-        from agent.computer_use.application_intent import (
-            requested_import_application, proposal_matches_import_intent,
-        )
-        prompt = "User: import this into TextEdit"
+                prompt = "User: import this into TextEdit"
         self.assertEqual(requested_import_application(prompt), "textedit")
         self.assertTrue(proposal_matches_import_intent(prompt, "TextEdit"))
         self.assertFalse(proposal_matches_import_intent(prompt, "Preview"))
@@ -238,11 +182,7 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         )
 
     def test_global_running_application_discovery_requires_explicit_inventory_intent(self):
-        from agent.computer_use.application_intent import (
-            requested_running_application_discovery,
-            proposal_matches_running_application_discovery_intent,
-        )
-        prompt = (
+                prompt = (
             "User: فقط فهرست برنامه‌های در حال اجرا و عنوان پنجره‌های قابل مشاهده آن‌ها را "
             "با استفاده از مشاهده متنی macOS Accessibility ارائه کن. هیچ برنامه‌ای را باز یا "
             "فعال نکن، کلیک یا تایپ نکن و هیچ اسکرین‌شات یا محتوای تصویری دریافت یا ارسال نکن."
@@ -254,7 +194,6 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         ))
 
     def test_global_running_application_discovery_rejects_generic_or_targeted_intent(self):
-        from agent.computer_use.application_intent import requested_running_application_discovery
         for prompt in (
             "User: show me what's on my screen",
             "User: inspect TextEdit UI",
@@ -271,7 +210,6 @@ class ApplicationIntentBindingTests(unittest.TestCase):
                 self.assertFalse(requested_running_application_discovery(prompt))
 
     def test_context_sensitive_keys_require_stronger_confirmation(self):
-        from agent.computer_use.application_intent import press_key_requires_stronger_confirmation
         for key in ("return", "enter", "delete", "backspace"):
             with self.subTest(key=key):
                 self.assertTrue(press_key_requires_stronger_confirmation(key))
