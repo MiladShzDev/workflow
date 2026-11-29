@@ -1,3 +1,14 @@
+## 2026-11-29 — Prevent Wan GGUF routing to llama.cpp when task metadata conflicts
+
+- Traced a reported Wan 2.2 misclassification to the resolver returning on generic `text_generation` metadata before checking the GGUF architecture.
+- Recognized GGUF video architectures are now evaluated before task metadata. Wan-family architecture resolves only against the catalogued video-generation mapping; other recognized video families remain unresolved rather than falling back to llama.cpp.
+- Added regression cases for Wan + conflicting `text_generation` task metadata and an unadmitted CogVideoX + `text_generation` combination.
+- Ordinary GGUF models without video architecture retain the legacy llama.cpp route; generic format-only GGUF remains ambiguous.
+- Source commit: `377d9661`; tests: `7e03dc9e`; context update: `43cc49e6`.
+- Local focused Flutter tests, formatter, analyzer and root diff-check are pending. The catalog mapping is not proof of a working/installable Wan Runtime.
+
+---
+
 ## 2026-11-29 — Restore Downloaded Models GGUF engine recognition and focused install handoff
 
 - Kept the generic format-only GGUF resolver ambiguous, but restored the legacy llama.cpp route for GGUF inventory records with no task metadata.
