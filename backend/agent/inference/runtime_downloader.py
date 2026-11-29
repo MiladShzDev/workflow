@@ -5,10 +5,9 @@ selected from a trusted, signature-verified manifest and obtain consent before c
 """
 from __future__ import annotations
 
-from http.client import HTTPResponse
-from typing import Callable
+from collections.abc import Callable
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from agent.inference.runtime_packages import RuntimePackage
 
