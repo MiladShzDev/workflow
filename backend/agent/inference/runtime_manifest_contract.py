@@ -27,6 +27,8 @@ MAX_UNPACKED_BYTES = 16 * 1024**3
 MAX_RAM_REQUIREMENT_BYTES = 16 * 1024**4
 MAX_ROLLBACK_RESERVE_BYTES = 16 * 1024**3
 MAX_ARCHIVE_ENTRIES = 100_000
+MAX_PYTHON_WHEELS = 128
+MAX_PYTHON_WHEEL_BYTES = 1024**3
 MAX_PATH_LENGTH = 1024
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _SEMVER_RE = re.compile(
@@ -204,6 +206,27 @@ class RuntimeModelCompatibility:
 
 
 @dataclass(frozen=True, slots=True)
+class RuntimePythonWheelContract:
+    """One exact wheel artifact admitted by the signed Runtime manifest."""
+
+    project: str
+    version: str
+    filename: str
+    sha256: str
+    size_bytes: int
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimePythonEnvironmentContract:
+    """Pinned interpreter and complete offline wheel set for one Runtime package."""
+
+    implementation: str
+    version: str
+    wheelhouse_path: str
+    wheels: tuple[RuntimePythonWheelContract, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class RuntimeContractPackage:
     runtime_id: str
     version: str
@@ -225,6 +248,7 @@ class RuntimeContractPackage:
     provenance_url: str | None = None
     probe_policy: RuntimeProbePolicyContract | None = None
     model_compatibility: RuntimeModelCompatibility | None = None
+    python_environment: RuntimePythonEnvironmentContract | None = None
 
     @property
     def review_metadata_complete(self) -> bool:
@@ -310,7 +334,7 @@ class RuntimeManifestContract:
                 "runtime_id", "version", "release_id", "os", "architecture", "backend", "abi",
                 "minimum_app_version", "artifact_url", "archive", "entrypoint", "resources",
                 "dependencies", "required_capabilities", "license_id", "source_url",
-                "source_revision", "provenance_url", "probe_policy", "model_compatibility",
+                "source_revision", "provenance_url", "probe_policy", "model_compatibility", "python_environment",
             }, {
                 "runtime_id", "version", "release_id", "os", "architecture", "backend", "abi",
                 "minimum_app_version", "artifact_url", "archive", "entrypoint", "resources",
@@ -560,6 +584,93 @@ class RuntimeManifestContract:
                     capabilities=model_capabilities,
                 )
 
+            python_environment = None
+            if "python_environment" in item:
+                environment_raw = _object(
+                    item["python_environment"],
+                    "python_environment",
+                    {"implementation", "version", "wheelhouse_path", "wheels"},
+                    {"implementation", "version", "wheelhouse_path", "wheels"},
+                )
+                implementation = _string(
+                    environment_raw["implementation"], "python_implementation", max_length=32
+                )
+                if implementation != "cpython":
+                    raise RuntimeManifestContractError("unsupported_python_implementation")
+                python_version = _string(
+                    environment_raw["version"], "python_version", max_length=8
+                )
+                if not re.fullmatch(r"3\\.(?:[0-9]|[1-9][0-9])", python_version):
+                    raise RuntimeManifestContractError("invalid_python_version")
+                wheelhouse_path = _safe_relative_path(
+                    environment_raw["wheelhouse_path"], "python_wheelhouse_path"
+                )
+                raw_wheels = environment_raw["wheels"]
+                if (
+                    not isinstance(raw_wheels, list)
+                    or not 1 <= len(raw_wheels) <= MAX_PYTHON_WHEELS
+                ):
+                    raise RuntimeManifestContractError("invalid_python_wheels")
+                wheels: list[RuntimePythonWheelContract] = []
+                seen_projects: set[str] = set()
+                total_wheel_bytes = 0
+                for raw_wheel in raw_wheels:
+                    wheel = _object(
+                        raw_wheel,
+                        "python_wheel",
+                        {"project", "version", "filename", "sha256", "size_bytes"},
+                        {"project", "version", "filename", "sha256", "size_bytes"},
+                    )
+                    project = _string(wheel["project"], "python_wheel_project", max_length=128).lower().replace("_", "-").replace(".", "-")
+                    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", project) or project in seen_projects:
+                        raise RuntimeManifestContractError("invalid_or_duplicate_python_wheel_project")
+                    seen_projects.add(project)
+                    wheel_version = _string(
+                        wheel["version"], "python_wheel_version", max_length=128
+                    )
+                    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.!+_-]{0,127}", wheel_version):
+                        raise RuntimeManifestContractError("invalid_python_wheel_version")
+                    filename = _string(
+                        wheel["filename"], "python_wheel_filename", max_length=255
+                    )
+                    if (
+                        not filename.endswith(".whl")
+                        or "/" in filename
+                        or "\\\\" in filename
+                        or filename in {".whl", "..whl"}
+                        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,250}\\.whl", filename)
+                    ):
+                        raise RuntimeManifestContractError("invalid_python_wheel_filename")
+                    wheel_digest = _string(
+                        wheel["sha256"], "python_wheel_sha256", max_length=64
+                    )
+                    if not _SHA256_RE.fullmatch(wheel_digest):
+                        raise RuntimeManifestContractError("invalid_python_wheel_sha256")
+                    wheel_size = _integer(
+                        wheel["size_bytes"],
+                        "python_wheel_size_bytes",
+                        minimum=1,
+                        maximum=MAX_PYTHON_WHEEL_BYTES,
+                    )
+                    total_wheel_bytes += wheel_size
+                    if total_wheel_bytes > MAX_PYTHON_WHEEL_BYTES:
+                        raise RuntimeManifestContractError("python_wheelhouse_size_limit")
+                    wheels.append(
+                        RuntimePythonWheelContract(
+                            project=project,
+                            version=wheel_version,
+                            filename=filename,
+                            sha256=wheel_digest,
+                            size_bytes=wheel_size,
+                        )
+                    )
+                python_environment = RuntimePythonEnvironmentContract(
+                    implementation=implementation,
+                    version=python_version,
+                    wheelhouse_path=wheelhouse_path,
+                    wheels=tuple(sorted(wheels, key=lambda value: value.project)),
+                )
+
             package = RuntimeContractPackage(
                 runtime_id=runtime_id, version=version_text, release_id=release_id,
                 os_name=os_name, architecture=architecture, backend=backend, abi=abi,
@@ -571,6 +682,7 @@ class RuntimeManifestContract:
                 source_revision=source_revision, provenance_url=provenance_url,
                 probe_policy=probe_policy,
                 model_compatibility=model_compatibility,
+                python_environment=python_environment,
             )
             key = (runtime_id, version_text, package.target)
             if key in identity_to_package:
