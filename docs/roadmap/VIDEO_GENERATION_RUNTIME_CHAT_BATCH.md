@@ -10,6 +10,15 @@
 
 Deliver local video generation in ordinary MYAGENT Chat for every model whose exact architecture, artifacts, Runtime adapter, host target and generation mode are verified. Wan 2.2 is one model candidate, not the product boundary.
 
+
+## Cross-platform Runtime installation principle (VG-01 acceptance rule)
+
+Runtime installers must be hardware-family-agnostic rather than tailored to the developer's current device. For each engine, maintain an explicit, versioned compatibility matrix covering the exact upstream engine/dependency release, OS version, CPU architecture, ABI, accelerator/backend and required system dependencies. At installation time, discover the host and select the matching engine build and complete pinned dependency closure through the same generic resolver/installer path.
+
+For macOS, this means admitting every Mac generation and architecture that the exact upstream stack supports (for example Apple Silicon M1/M2/M3/M4 and later where the same supported package target applies; Intel only where still supported). It does not mean promising support for every Mac or every model. Unsupported/unknown tuples fail closed. A new hardware generation should normally be supported by compatibility data/catalog updates, not a device-specific installer implementation. Hardware discovery does not replace package provenance, review, consent, verification or managed activation gates.
+
+This rule applies to Diffusers/PyTorch, ComfyUI, stable-diffusion.cpp and any future Runtime candidate. In particular, Diffusers must not be implemented as an M4-only installer; its supported Mac matrix must be derived from the exact PyTorch, Diffusers and pipeline dependency versions admitted for that release.
+
 ## Current baseline and known gaps
 
 - The bundled inference catalog currently contains 31 unique engine identities.
