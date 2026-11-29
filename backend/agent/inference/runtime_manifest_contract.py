@@ -661,6 +661,7 @@ class RuntimeManifestContract:
                     project = re.sub(r"[-_.]+", "-", project_value)
                     if (
                         not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", project)
+                        or project == "pip"
                         or project in seen_projects
                     ):
                         raise RuntimeManifestContractError(
