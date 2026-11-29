@@ -266,9 +266,14 @@ class _BundledInferenceEnginesSectionState
                         : () => widget.onDecideRuntimeCandidate
                             ?.call(candidate, 'decline'),
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 30),
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      minimumSize: const Size(0, 24),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 0,
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
+                      textStyle: const TextStyle(fontSize: 10),
                     ),
                     child: const Text('Decline'),
                   ),
@@ -279,9 +284,14 @@ class _BundledInferenceEnginesSectionState
                         : () => widget.onDecideRuntimeCandidate
                             ?.call(candidate, 'defer'),
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 30),
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      minimumSize: const Size(0, 24),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 0,
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
+                      textStyle: const TextStyle(fontSize: 10),
                     ),
                     child: const Text('Defer'),
                   ),
@@ -296,9 +306,14 @@ class _BundledInferenceEnginesSectionState
                         : () => widget.onDecideRuntimeCandidate
                             ?.call(candidate, 'approve'),
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 30),
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      minimumSize: const Size(0, 24),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 0,
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
+                      textStyle: const TextStyle(fontSize: 10),
                     ),
                     child: const Text('Install verified candidate'),
                   ),
