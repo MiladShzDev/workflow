@@ -323,7 +323,7 @@ class _BundledInferenceEnginesSectionState
     }
 
     return SizedBox(
-      height: 280,
+      height: 300,
       child: Card(
         key: ValueKey('runtime-engine-card-$repository'),
         color: MyAgentTokens.surfaceRaised,
@@ -438,7 +438,7 @@ class _BundledInferenceEnginesSectionState
               ),
               const Spacer(),
               SizedBox(
-                height: 88,
+                height: 108,
                 width: double.infinity,
                 child: Align(
                   alignment: Alignment.topLeft,
