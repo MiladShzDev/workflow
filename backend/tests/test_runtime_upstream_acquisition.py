@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -59,6 +60,63 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(installed_bytes, payload)
         self.assertEqual(result["sha256"], digest)
         self.assertEqual(result["publisher_digest_status"], "verified")
+
+    async def test_accepts_bounded_release_metadata_larger_than_two_megabytes(self):
+        release = {
+            "tag_name": "b5001",
+            "html_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b5001",
+            "draft": False,
+            "prerelease": True,
+            "assets": [{
+                "name": "llama-b5001-bin-macos-arm64.tar.gz",
+                "browser_download_url": (
+                    "https://github.com/ggml-org/llama.cpp/releases/download/"
+                    "b5001/llama-b5001-bin-macos-arm64.tar.gz"
+                ),
+                "size": 1024,
+            }],
+            "release_notes_padding": "x" * (3 * 1024 * 1024),
+        }
+        body = json.dumps([release]).encode("utf-8")
+
+        def handler(_request: httpx.Request):
+            return httpx.Response(
+                200,
+                content=body,
+                headers={"Content-Type": "application/json"},
+            )
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        self.addAsyncCleanup(client.aclose)
+        asset = await OfficialGitHubRuntimeAcquirer(client=client).resolve_latest(
+            "ggml-org/llama.cpp",
+            os_name="darwin",
+            architecture="arm64",
+        )
+        self.assertEqual(asset.tag_name, "b5001")
+
+    async def test_rejects_release_metadata_above_sixteen_megabytes(self):
+        def handler(_request: httpx.Request):
+            return httpx.Response(
+                200,
+                content=b"[]",
+                headers={
+                    "Content-Type": "application/json",
+                    "Content-Length": str(16 * 1024 * 1024 + 1),
+                },
+            )
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        self.addAsyncCleanup(client.aclose)
+        with self.assertRaisesRegex(
+            RuntimeUpstreamAcquisitionError,
+            "runtime_upstream_release_size_limit",
+        ):
+            await OfficialGitHubRuntimeAcquirer(client=client).resolve_latest(
+                "ggml-org/llama.cpp",
+                os_name="darwin",
+                architecture="arm64",
+            )
 
     async def test_reports_github_api_rate_limit_without_hiding_http_status(self):
         def handler(_request: httpx.Request):
