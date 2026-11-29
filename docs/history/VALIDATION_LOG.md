@@ -1,3 +1,12 @@
+## 2026-11-29 — llama.cpp archive and v2 installer focused retest (PASS)
+
+- Developer-provided local command:
+  `pytest -q backend/tests/test_llama_cpp_archive.py backend/tests/test_runtime_manifest_v2_installer.py`
+- Result: **34 passed, 1 warning** in 0.43s.
+- This confirms the archive fixture/expectation alignment committed in `8dc100fa` and the v2 installer regression tests pass together.
+- The remaining warning is AnyIO's third-party `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias; it did not fail the run.
+- Evidence is the developer-provided local output; no local execution by the assistant is claimed. The broader Runtime suite and Ruff cleanup remain pending.
+
 ## 2026-11-29 — archive test fixture alignment (FIX COMMITTED; RETEST PENDING)
 
 - Developer-provided focused retest after the Mach-O byte-literal correction: **2 failed, 32 passed, 1 warning**.
