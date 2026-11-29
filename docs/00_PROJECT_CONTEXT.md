@@ -8151,3 +8151,8 @@ This checkpoint is not live operational acceptance. Batch 4B remains OPEN pendin
 The MLX-LM candidate-review service timeout was raised from 15 to 60 seconds, with a delayed-response regression test. Developer-reported macOS validation at 9e6f968de308a32dd0b47fd41f56c19617a9de47 passed 125/125 focused Flutter tests; formatting and root diff-check completed. Targeted analysis reported 86 info-level diagnostics (no warning/error diagnostics shown), so it is not a clean analyzer run.
 
 The local Backend review request took 22.588128 seconds and returned HTTP 200. The candidate still carries PyPI-metadata-only trust and lacks publisher identity verification and signed-candidate binding. Wheel installation, inactive Registry publication, activation/readiness and model-backed inference are not proven. Detailed evidence: docs/history/VALIDATION_LOG.md.
+
+
+## Latest Desktop UX implementation — MLX-LM installation (2026-11-28)
+
+A feature-branch source update now makes the first MLX-LM Install click carry the explicit one-time consent through exact PyPI wheelhouse acquisition/verification, fresh candidate review, approval and the existing durable installation operation. The redundant second candidate-install action is removed for MLX-LM. Bundled inference engine cards use a fixed 300 px height and compact candidate name/version presentation. Local Flutter formatting/tests/analyzer and root diff-check are pending; see `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`. This does not change the inactive-install boundary or imply activation/readiness/inference.
