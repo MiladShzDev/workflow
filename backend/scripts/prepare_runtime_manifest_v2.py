@@ -1,4 +1,8 @@
-"""Build an unsigned Runtime Manifest v2 draft from a locally inspected artifact.
+"""Build an unsigned Runtime Manifest v2 draft from a reviewed local artifact.
+
+Native packages must contain their declared entrypoint. Python packages instead
+carry a complete wheelhouse; their venv entrypoint is created by the managed
+installer and is therefore intentionally absent from the source archive.
 
 All provenance/release fields are explicit operator inputs. The resulting JSON is
 validated but unsigned and must never be treated as trusted by the application.
@@ -6,66 +10,265 @@ validated but unsigned and must never be treated as trusted by the application.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import platform
 import sys
+import tarfile
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
+from zipfile import ZipFile
 
-from agent.inference.runtime_manifest_contract import RuntimeManifestContract
+from packaging.tags import sys_tags
+from packaging.utils import canonicalize_name, parse_wheel_filename
+
+from agent.inference.runtime_manifest_contract import (
+    MAX_PYTHON_WHEELS,
+    MAX_PYTHON_WHEELHOUSE_BYTES,
+    MAX_PYTHON_WHEEL_BYTES,
+    RuntimeManifestContract,
+)
 from scripts.inspect_runtime_artifact import (
     ArtifactInspectionError,
     inspect_runtime_artifact,
 )
 
 
+def _safe_relative_path(value: str, field: str) -> str:
+    if (
+        not isinstance(value, str)
+        or not value
+        or "\\" in value
+        or value.startswith("/")
+        or any(part in {"", ".", ".."} for part in value.split("/"))
+    ):
+        raise ValueError(f"unsafe_{field}")
+    path = PurePosixPath(value)
+    if path.is_absolute() or not path.parts or ":" in path.parts[0]:
+        raise ValueError(f"unsafe_{field}")
+    return value
+
+
+def _validate_python_build_host(args: argparse.Namespace) -> None:
+    host_os = {"darwin": "darwin", "linux": "linux"}.get(sys.platform)
+    machine = platform.machine().lower()
+    host_arch = (
+        "arm64" if machine in {"arm64", "aarch64"}
+        else "x86_64" if machine in {"x86_64", "amd64"}
+        else None
+    )
+    if (
+        args.python_implementation != "cpython"
+        or host_os != args.os
+        or host_arch != args.architecture
+        or f"{sys.version_info.major}.{sys.version_info.minor}" != args.python_version
+    ):
+        raise ValueError("python_environment_builder_host_mismatch")
+
+
+def inspect_python_wheelhouse(
+    archive_path: Path,
+    *,
+    archive_format: str,
+    wheelhouse_path: str,
+) -> list[dict[str, object]]:
+    """Derive exact wheel identities and digests from the archive's target wheelhouse."""
+    wheelhouse_path = _safe_relative_path(wheelhouse_path, "python_wheelhouse_path")
+    prefix = wheelhouse_path + "/"
+    supported_tags = set(sys_tags())
+    wheels: list[dict[str, object]] = []
+    seen_projects: set[str] = set()
+    seen_filenames: set[str] = set()
+    total_bytes = 0
+
+    def add_wheel(name: str, declared_size: int, stream) -> None:
+        nonlocal total_bytes
+        relative_name = name[len(prefix):]
+        if (
+            not relative_name
+            or "/" in relative_name
+            or not relative_name.endswith(".whl")
+            or relative_name in seen_filenames
+        ):
+            raise ValueError("python_wheelhouse_member_invalid")
+        try:
+            parsed_project, parsed_version, _build, tags = parse_wheel_filename(
+                relative_name
+            )
+        except (TypeError, ValueError) as exc:
+            raise ValueError("python_wheel_filename_invalid") from exc
+        project = canonicalize_name(parsed_project)
+        version = str(parsed_version)
+        if (
+            project == "pip"
+            or project in seen_projects
+            or not tags.intersection(supported_tags)
+        ):
+            raise ValueError("python_wheel_target_or_identity_invalid")
+        digest = hashlib.sha256()
+        actual_size = 0
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            actual_size += len(chunk)
+            if actual_size > MAX_PYTHON_WHEEL_BYTES:
+                raise ValueError("python_wheel_size_limit")
+            digest.update(chunk)
+        if actual_size != declared_size or actual_size < 1:
+            raise ValueError("python_wheel_size_mismatch")
+        total_bytes += actual_size
+        if total_bytes > MAX_PYTHON_WHEELHOUSE_BYTES:
+            raise ValueError("python_wheelhouse_size_limit")
+        seen_projects.add(project)
+        seen_filenames.add(relative_name)
+        wheels.append({
+            "project": project,
+            "version": version,
+            "filename": relative_name,
+            "sha256": digest.hexdigest(),
+            "size_bytes": actual_size,
+        })
+
+    try:
+        if archive_format == "zip":
+            with ZipFile(archive_path) as archive:
+                for info in archive.infolist():
+                    name = info.filename.rstrip("/")
+                    if info.is_dir() or not name.startswith(prefix):
+                        continue
+                    with archive.open(info) as stream:
+                        add_wheel(name, info.file_size, stream)
+        elif archive_format == "tar.gz":
+            with tarfile.open(archive_path, mode="r:gz") as archive:
+                for info in archive:
+                    name = info.name.rstrip("/")
+                    if info.isdir() or not name.startswith(prefix):
+                        continue
+                    if not info.isfile():
+                        raise ValueError("python_wheelhouse_special_file_rejected")
+                    stream = archive.extractfile(info)
+                    if stream is None:
+                        raise ValueError("python_wheelhouse_member_unreadable")
+                    with stream:
+                        add_wheel(name, info.size, stream)
+        else:
+            raise ValueError("unsupported_archive_format")
+    except (OSError, EOFError, tarfile.TarError) as exc:
+        raise ValueError("python_wheelhouse_archive_unreadable") from exc
+
+    if not 1 <= len(wheels) <= MAX_PYTHON_WHEELS:
+        raise ValueError("invalid_python_wheel_count")
+    return sorted(wheels, key=lambda item: str(item["project"]))
+
+
+def _python_environment_from_args(
+    args: argparse.Namespace,
+) -> dict[str, object] | None:
+    fields = (
+        "python_implementation",
+        "python_version",
+        "wheelhouse_path",
+        "venv_path",
+    )
+    values = [getattr(args, field, None) for field in fields]
+    if not any(value is not None for value in values):
+        return None
+    if any(value is None for value in values):
+        raise ValueError("python_environment_arguments_incomplete")
+    _validate_python_build_host(args)
+    wheelhouse_path = _safe_relative_path(
+        args.wheelhouse_path, "python_wheelhouse_path"
+    )
+    venv_path = _safe_relative_path(args.venv_path, "python_venv_path")
+    if (
+        wheelhouse_path == venv_path
+        or wheelhouse_path.startswith(venv_path + "/")
+        or venv_path.startswith(wheelhouse_path + "/")
+    ):
+        raise ValueError("python_environment_paths_overlap")
+    expected_entrypoint = f"{venv_path}/bin/python"
+    if args.entrypoint != expected_entrypoint:
+        raise ValueError("python_environment_entrypoint_mismatch")
+    wheels = inspect_python_wheelhouse(
+        args.archive,
+        archive_format=args.format,
+        wheelhouse_path=wheelhouse_path,
+    )
+    max_installed_bytes = getattr(
+        args, "max_installed_bytes", 8 * 1024**3
+    )
+    if (
+        isinstance(max_installed_bytes, bool)
+        or not isinstance(max_installed_bytes, int)
+        or not 1 <= max_installed_bytes <= 8 * 1024**3
+    ):
+        raise ValueError("invalid_python_environment_size_limit")
+    return {
+        "implementation": args.python_implementation,
+        "version": args.python_version,
+        "wheelhouse_path": wheelhouse_path,
+        "venv_path": venv_path,
+        "max_installed_bytes": max_installed_bytes,
+        "wheels": wheels,
+    }
+
+
 def build_manifest_draft(args: argparse.Namespace) -> bytes:
     hosts = tuple(args.allowed_host)
+    python_environment = _python_environment_from_args(args)
     artifact = inspect_runtime_artifact(
         args.archive,
         archive_format=args.format,
         entrypoint=args.entrypoint,
         max_entries=args.max_entries,
         max_unpacked_bytes=args.max_unpacked_bytes,
+        require_entrypoint=python_environment is None,
     )
     now = datetime.now(UTC).replace(microsecond=0)
+    package = {
+        "runtime_id": args.runtime_id,
+        "version": args.version,
+        "release_id": args.release_id,
+        "os": args.os,
+        "architecture": args.architecture,
+        "backend": args.backend,
+        "abi": args.abi,
+        "minimum_app_version": args.minimum_app_version,
+        "artifact_url": args.artifact_url,
+        "archive": {
+            "format": artifact["archive_format"],
+            "size_bytes": artifact["size_bytes"],
+            "unpacked_size_bytes": artifact["unpacked_size_bytes"],
+            "sha256": artifact["sha256"],
+            "max_entries": args.max_entries,
+            "allow_symlinks": False,
+        },
+        "entrypoint": {
+            "path": artifact["entrypoint"],
+            "kind": "platform_launcher" if python_environment is not None
+            else "native_executable",
+        },
+        "resources": {
+            "minimum_ram_bytes": args.minimum_ram_bytes,
+            "download_bytes": artifact["size_bytes"],
+            "unpacked_bytes": artifact["unpacked_size_bytes"],
+            "rollback_reserve_bytes": args.rollback_reserve_bytes,
+        },
+        "dependencies": [],
+        "required_capabilities": args.required_capability,
+        "license_id": args.license_id,
+        "source_url": args.source_url,
+        "source_revision": args.source_revision,
+        "provenance_url": args.provenance_url,
+    }
+    if python_environment is not None:
+        package["python_environment"] = python_environment
+
     manifest = {
         "schema_version": 2,
         "manifest_sequence": args.sequence,
         "issued_at": now.isoformat().replace("+00:00", "Z"),
         "expires_at": (now + timedelta(days=args.expires_days)).isoformat().replace("+00:00", "Z"),
-        "packages": [{
-            "runtime_id": args.runtime_id,
-            "version": args.version,
-            "release_id": args.release_id,
-            "os": args.os,
-            "architecture": args.architecture,
-            "backend": args.backend,
-            "abi": args.abi,
-            "minimum_app_version": args.minimum_app_version,
-            "artifact_url": args.artifact_url,
-            "archive": {
-                "format": artifact["archive_format"],
-                "size_bytes": artifact["size_bytes"],
-                "unpacked_size_bytes": artifact["unpacked_size_bytes"],
-                "sha256": artifact["sha256"],
-                "max_entries": args.max_entries,
-                "allow_symlinks": False,
-            },
-            "entrypoint": {"path": artifact["entrypoint"], "kind": "native_executable"},
-            "resources": {
-                "minimum_ram_bytes": args.minimum_ram_bytes,
-                "download_bytes": artifact["size_bytes"],
-                "unpacked_bytes": artifact["unpacked_size_bytes"],
-                "rollback_reserve_bytes": args.rollback_reserve_bytes,
-            },
-            "dependencies": [],
-            "required_capabilities": args.required_capability,
-            "license_id": args.license_id,
-            "source_url": args.source_url,
-            "source_revision": args.source_revision,
-            "provenance_url": args.provenance_url,
-        }],
+        "packages": [package],
     }
     health_arguments = tuple(getattr(args, "health_argument", ()) or ())
     capability_arguments = tuple(getattr(args, "capability_argument", ()) or ())
@@ -80,7 +283,7 @@ def build_manifest_draft(args: argparse.Namespace) -> bytes:
             if not key or key in environment:
                 raise ValueError("invalid_probe_environment")
             environment[key] = value
-        manifest["packages"][0]["probe_policy"] = {
+        package["probe_policy"] = {
             "health_arguments": list(health_arguments),
             "capability_arguments": list(capability_arguments),
             "timeout_seconds": getattr(args, "probe_timeout_seconds", 10.0),
@@ -99,16 +302,18 @@ def build_manifest_draft(args: argparse.Namespace) -> bytes:
             *(f"model.format.{value}" for value in model_formats),
             *(f"model.task.{value}" for value in model_tasks),
         })
-        manifest["packages"][0]["model_compatibility"] = {
+        package["model_compatibility"] = {
             "formats": list(model_formats),
             "architectures": list(model_architectures),
             "tasks": list(model_tasks),
             "capabilities": model_capabilities,
         }
 
-    payload = json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    payload = json.dumps(
+        manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
     RuntimeManifestContract.from_json_bytes(payload, allowed_hosts=hosts)
-    if not manifest["packages"][0]["license_id"]:
+    if not package["license_id"]:
         raise ValueError("reviewed_license_id_required")
     return payload
 
@@ -123,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runtime-id", default="llama.cpp-cli")
     parser.add_argument("--version", required=True)
     parser.add_argument("--release-id", required=True)
-    parser.add_argument("--os", required=True, choices=("darwin", "windows"))
+    parser.add_argument("--os", required=True, choices=("darwin", "linux", "windows"))
     parser.add_argument("--architecture", required=True, choices=("arm64", "x86_64"))
     parser.add_argument("--backend", required=True, choices=("cpu", "metal", "cuda", "vulkan"))
     parser.add_argument("--abi", required=True)
@@ -135,14 +340,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--capability-argument", action="append", default=[])
     parser.add_argument("--probe-timeout-seconds", type=int, default=10)
     parser.add_argument("--probe-environment", action="append", default=[])
-    parser.add_argument("--model-format", action="append", choices=("gguf", "safetensors", "onnx"), default=[])
+    parser.add_argument("--model-format", action="append", choices=("gguf", "safetensors", "onnx", "diffusers"), default=[])
     parser.add_argument("--model-architecture", action="append", default=[])
     parser.add_argument(
         "--model-task",
         action="append",
-        choices=("text_generation", "image_generation", "speech_to_text", "embeddings", "vision"),
+        choices=("text_generation", "image_generation", "speech_to_text", "embeddings", "vision", "video_generation"),
         default=[],
     )
+    parser.add_argument("--python-implementation")
+    parser.add_argument("--python-version")
+    parser.add_argument("--wheelhouse-path")
+    parser.add_argument("--venv-path")
+    parser.add_argument("--max-installed-bytes", type=int, default=8 * 1024**3)
     parser.add_argument("--license-id", required=True)
     parser.add_argument("--source-url", required=True)
     parser.add_argument("--source-revision", required=True)
