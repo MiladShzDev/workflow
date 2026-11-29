@@ -1,3 +1,16 @@
+## 2026-11-29 — VG-01 signed Python wheelhouse provisioning local validation PASS
+
+**Developer-reported local macOS validation:** the developer supplied the complete command output from the Backend working directory.
+
+- `.venv/bin/python -m unittest tests.test_runtime_manifest_contract tests.test_runtime_catalog tests.test_runtime_python_wheelhouse_installer tests.test_runtime_manifest_v2_installer tests.test_runtime_consent_provider -v` — **PASS: 108 tests, 0 failures/errors** (0.330s).
+- `.venv/bin/ruff check agent/inference/runtime_manifest_contract.py agent/inference/runtime_catalog.py agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_contract.py tests/test_runtime_catalog.py tests/test_runtime_python_wheelhouse_installer.py` — **PASS: All checks passed!**
+- `.venv/bin/python -m compileall -q agent/inference/runtime_manifest_contract.py agent/inference/runtime_catalog.py agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_contract.py tests/test_runtime_catalog.py tests/test_runtime_python_wheelhouse_installer.py` — completed with no diagnostics.
+- Repository-root `git diff --check` — completed with no diagnostics.
+
+**Scope:** validates the signed Python environment contract/parser, candidate fingerprint and Windows fail-closed behavior, mocked offline wheel installation checks, Manifest v2 installer regressions, and consent-provider regressions. The wheelhouse installer tests mock subprocess execution; this evidence does not establish a real wheelhouse installation, engine-specific dependency closure, Runtime activation/readiness, macOS video inference, model-backed generation or Chat delivery.
+
+**Evidence limitation:** the supplied output did not include `git rev-parse HEAD`; the exact tested checkout SHA is therefore not asserted. The latest inspected `main` documentation commit before this validation record was `994dd7fe6a725e43279fb79bf71de2ca93ee52e3`.
+
 ## 2026-11-29 — Installed Runtime inventory restart recovery (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 Repository inspection identified the restart regression: Desktop's in-memory installed list was populated from the install response, but startup relied on `GET /runtime-activation/status` to repopulate it. That endpoint intentionally returns unavailable unless the release-owned activation controller and successful startup recovery are configured. The managed registry itself is persistent and independent of that optional activation composition.
