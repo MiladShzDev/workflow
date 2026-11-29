@@ -41,10 +41,16 @@ class RuntimeConsentIdentity:
     runtime_id: str
     version: str
     target: tuple[str, str, str, str]
-    source_kind: Literal["signed_manifest_v2", "direct_upstream_pypi"] = "signed_manifest_v2"
+    source_kind: Literal["signed_manifest_v2", "direct_upstream_pypi", "direct_upstream_release"] = "signed_manifest_v2"
     upstream_source: str | None = None
     wheelhouse_fingerprint: str | None = None
     python_version: str | None = None
+    release_repository: str | None = None
+    release_tag: str | None = None
+    asset_name: str | None = None
+    asset_url: str | None = None
+    asset_size_bytes: int | None = None
+    publisher_sha256: str | None = None
 
     def __post_init__(self) -> None:
         common_invalid = (
@@ -71,7 +77,9 @@ class RuntimeConsentIdentity:
                 or not isinstance(self.manifest_sha256, str)
                 or not _DIGEST.fullmatch(self.manifest_sha256)
                 or any(value is not None for value in (
-                    self.upstream_source, self.wheelhouse_fingerprint, self.python_version
+                    self.upstream_source, self.wheelhouse_fingerprint, self.python_version,
+                    self.release_repository, self.release_tag, self.asset_name,
+                    self.asset_url, self.asset_size_bytes, self.publisher_sha256,
                 ))
             ):
                 raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
@@ -90,6 +98,54 @@ class RuntimeConsentIdentity:
                 or not _DIGEST.fullmatch(self.wheelhouse_fingerprint)
                 or not isinstance(self.python_version, str)
                 or self.python_version not in {"3.11", "3.12", "3.13", "3.14"}
+            ):
+                raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
+            return
+
+        if self.source_kind == "direct_upstream_release":
+            from urllib.parse import urlsplit
+
+            try:
+                parsed = urlsplit(self.asset_url or "")
+                port = parsed.port
+            except ValueError:
+                raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity") from None
+            if (
+                (self.runtime_id, self.target) != (
+                    "llama.cpp-cli", ("darwin", "arm64", "metal", "macos-arm64")
+                )
+                or self.manifest_sequence is not None
+                or self.manifest_sha256 is not None
+                or self.upstream_source != "https://github.com/ggml-org/llama.cpp"
+                or any(value is not None for value in (
+                    self.wheelhouse_fingerprint, self.python_version
+                ))
+                or self.release_repository != "ggml-org/llama.cpp"
+                or not isinstance(self.release_tag, str)
+                or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", self.release_tag)
+                or not isinstance(self.asset_name, str)
+                or not re.fullmatch(r"[A-Za-z0-9._-]{1,256}", self.asset_name)
+                or not self.asset_name.lower().endswith((".tar.gz", ".zip"))
+                or isinstance(self.asset_size_bytes, bool)
+                or not isinstance(self.asset_size_bytes, int)
+                or not 1 <= self.asset_size_bytes <= 2 * 1024**3
+                or (
+                    self.publisher_sha256 is not None
+                    and (
+                        not isinstance(self.publisher_sha256, str)
+                        or not _DIGEST.fullmatch(self.publisher_sha256)
+                    )
+                )
+                or parsed.scheme != "https"
+                or parsed.hostname != "github.com"
+                or parsed.username is not None
+                or parsed.password is not None
+                or port not in (None, 443)
+                or parsed.query
+                or parsed.fragment
+                or parsed.path != (
+                    f"/ggml-org/llama.cpp/releases/download/{self.release_tag}/{self.asset_name}"
+                )
             ):
                 raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
             return
@@ -256,11 +312,26 @@ class RuntimeConsentIdentity:
                 "version": self.version,
                 "target": list(self.target),
             }
+        if self.source_kind == "direct_upstream_pypi":
+            return {
+                "source_kind": self.source_kind,
+                "upstream_source": self.upstream_source,
+                "wheelhouse_fingerprint": self.wheelhouse_fingerprint,
+                "python_version": self.python_version,
+                "candidate_fingerprint": self.candidate_fingerprint,
+                "runtime_id": self.runtime_id,
+                "version": self.version,
+                "target": list(self.target),
+            }
         return {
             "source_kind": self.source_kind,
             "upstream_source": self.upstream_source,
-            "wheelhouse_fingerprint": self.wheelhouse_fingerprint,
-            "python_version": self.python_version,
+            "release_repository": self.release_repository,
+            "release_tag": self.release_tag,
+            "asset_name": self.asset_name,
+            "asset_url": self.asset_url,
+            "asset_size_bytes": self.asset_size_bytes,
+            "publisher_sha256": self.publisher_sha256,
             "candidate_fingerprint": self.candidate_fingerprint,
             "runtime_id": self.runtime_id,
             "version": self.version,
@@ -315,6 +386,21 @@ class RuntimeConsentReview:
         """Whether the current source-specific review has all installer inputs."""
         if self.identity.source_kind == "signed_manifest_v2":
             return self.review_metadata_complete
+        if self.identity.source_kind == "direct_upstream_release":
+            return (
+                self.identity.runtime_id == "llama.cpp-cli"
+                and self.review_metadata_complete is False
+                and self.package_sha256 is None
+                and self.artifact_url == self.identity.asset_url
+                and self.package_size_bytes == self.identity.asset_size_bytes
+                and self.source_url == (
+                    f"https://github.com/{self.identity.release_repository}/releases/tag/"
+                    f"{self.identity.release_tag}"
+                )
+                and self.source_revision == self.identity.release_tag
+                and self.provenance_url == self.source_url
+                and not self.package_artifacts
+            )
         if (
             self.identity.source_kind != "direct_upstream_pypi"
             or self.review_metadata_complete
@@ -528,6 +614,54 @@ class RuntimeConsentReview:
             is_update=installed_version is not None and installed_version != identity.version,
             installed_version=installed_version,
             package_artifacts=tuple(artifacts),
+        )
+
+    @classmethod
+    def from_llama_cpp_release_review(
+        cls,
+        release_review,
+        *,
+        installed_version: str | None = None,
+    ) -> RuntimeConsentReview:
+        from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
+
+        if not isinstance(release_review, OfficialRuntimeReleaseReview):
+            raise RuntimeConsentWorkflowError("llama_cpp_release_review_invalid")
+        asset = release_review.asset
+        identity = RuntimeConsentIdentity(
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint=release_review.review_fingerprint,
+            runtime_id="llama.cpp-cli",
+            version=asset.tag_name,
+            target=("darwin", "arm64", "metal", "macos-arm64"),
+            source_kind="direct_upstream_release",
+            upstream_source="https://github.com/ggml-org/llama.cpp",
+            release_repository=asset.repository,
+            release_tag=asset.tag_name,
+            asset_name=asset.name,
+            asset_url=asset.download_url,
+            asset_size_bytes=asset.size_bytes,
+            publisher_sha256=asset.publisher_sha256,
+        )
+        if installed_version is not None and (
+            not isinstance(installed_version, str) or not installed_version.strip()
+        ):
+            raise RuntimeConsentWorkflowError("invalid_installed_runtime_version")
+        release_url = asset.release_url
+        return cls(
+            identity=identity,
+            package_size_bytes=asset.size_bytes,
+            package_sha256=None,
+            artifact_url=asset.download_url,
+            license_id="MIT",
+            source_url=release_url,
+            source_revision=asset.tag_name,
+            provenance_url=release_url,
+            dependency_ids=(),
+            review_metadata_complete=False,
+            is_update=installed_version is not None and installed_version != asset.tag_name,
+            installed_version=installed_version,
         )
 
     @classmethod
@@ -876,6 +1010,27 @@ class RuntimeConsentDecisionStore:
                 upstream_source=raw_identity["upstream_source"],
                 wheelhouse_fingerprint=raw_identity["wheelhouse_fingerprint"],
                 python_version=raw_identity["python_version"],
+            )
+        elif set(raw_identity) == {
+            "source_kind", "upstream_source", "release_repository", "release_tag",
+            "asset_name", "asset_url", "asset_size_bytes", "publisher_sha256",
+            "candidate_fingerprint", "runtime_id", "version", "target",
+        }:
+            identity = RuntimeConsentIdentity(
+                manifest_sequence=None,
+                manifest_sha256=None,
+                candidate_fingerprint=raw_identity["candidate_fingerprint"],
+                runtime_id=raw_identity["runtime_id"],
+                version=raw_identity["version"],
+                target=tuple(raw_identity["target"]) if isinstance(raw_identity["target"], list) else raw_identity["target"],
+                source_kind=raw_identity["source_kind"],
+                upstream_source=raw_identity["upstream_source"],
+                release_repository=raw_identity["release_repository"],
+                release_tag=raw_identity["release_tag"],
+                asset_name=raw_identity["asset_name"],
+                asset_url=raw_identity["asset_url"],
+                asset_size_bytes=raw_identity["asset_size_bytes"],
+                publisher_sha256=raw_identity["publisher_sha256"],
             )
         else:
             raise RuntimeConsentWorkflowError("runtime_consent_record_invalid")
