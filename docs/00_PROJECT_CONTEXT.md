@@ -1,3 +1,7 @@
+## llama.cpp compileall/diff-check command correction — 2026-11-29
+
+The latest attempt was run at repository root but used `scripts` and `tests` rather than `backend/scripts` and `backend/tests`; the subsequent `git -C .. diff --check` also ran outside the repository. Neither check is validated. From repository root, first assert both backend directories exist, then run compileall with backend-relative paths and plain `git diff --check`. Focused 21-test and Ruff results remain PASS. See [Validation Log](history/VALIDATION_LOG.md).
+
 ## llama.cpp compileall path correction — 2026-11-29
 
 A follow-up compileall command was run from inside `backend/` using root-relative `backend/scripts` and `backend/tests` paths, so Python reported both directories missing. The trailing `VALIDATION_OK` echo is not evidence of successful compilation. Rerun from `backend/` using `python -m compileall -q scripts tests`, followed by `git -C .. diff --check`. Focused 21-test and Ruff results remain PASS; compileall remains pending. See [Validation Log](history/VALIDATION_LOG.md).
