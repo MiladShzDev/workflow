@@ -7,10 +7,10 @@ void main() {
   test('loads the packaged 30-engine Runtime catalog', () async {
     final engines = await RuntimeEngineCatalog.load();
 
-    expect(engines, hasLength(30));
+    expect(engines, hasLength(31));
     expect(
       engines.map((engine) => engine['repository']).toSet(),
-      hasLength(30),
+      hasLength(31),
     );
     expect(
       engines
@@ -27,12 +27,41 @@ void main() {
   test('resolves a unique model format to its exact managed engine', () async {
     final engines = await RuntimeEngineCatalog.load();
 
+    // GGUF alone is ambiguous: LLM and diffusion models use different engines.
     expect(
       RuntimeEngineCatalog.uniqueRuntimeIdForFormat(engines, 'GGUF'),
+      isNull,
+    );
+    expect(
+      RuntimeEngineCatalog.uniqueRuntimeIdForFormat(
+        engines,
+        'GGUF',
+        task: 'text_generation',
+      ),
       'llama.cpp-cli',
     );
     expect(
-      RuntimeEngineCatalog.uniqueRuntimeIdForFormat(engines, 'safetensors'),
+      RuntimeEngineCatalog.uniqueRuntimeIdForFormat(
+        engines,
+        'GGUF',
+        task: 'Text-to-Video',
+      ),
+      'stable-diffusion.cpp',
+    );
+    expect(
+      RuntimeEngineCatalog.uniqueRuntimeIdForFormat(
+        engines,
+        'GGUF',
+        task: 'video_generation',
+      ),
+      'stable-diffusion.cpp',
+    );
+    expect(
+      RuntimeEngineCatalog.uniqueRuntimeIdForFormat(
+        engines,
+        'safetensors',
+        task: 'video_generation',
+      ),
       isNull,
     );
     expect(
