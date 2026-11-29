@@ -127,7 +127,7 @@ def _read_cmake_build_evidence(build_dir: Path, *, target_os: str, backend: str)
     for line in text.splitlines():
         if not line or line.startswith(("#", "//")):
             continue
-        match = re.fullmatch(r"([^:=]+):[^=]+=([^\\r\\n]*)", line)
+        match = re.fullmatch(r"([^:=]+):[^=]+=([^\r\n]*)", line)
         if match is None:
             continue
         key, value = match.groups()
