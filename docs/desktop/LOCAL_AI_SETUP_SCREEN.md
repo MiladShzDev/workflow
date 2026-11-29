@@ -1191,3 +1191,8 @@ Downloaded-model cards now render the installed inference engine beside the mode
 ## 2026-11-29 — Lapis-blue neon runtime badge palette
 
 Updated the downloaded-model installed-engine badge palette from mint/teal to lapis/azure blue while retaining its neon treatment, compact inline layout, icon, tooltip, border and glow. The accent is `#4F7DFF`, the dark gradient base is `#0A1D4A`, and the label foreground is `#DCE7FF`. No runtime or inventory behavior changed. Local formatting, tests, analyzer and diff-check are pending.
+
+
+## 2026-11-29 — Task-aware downloaded-model Runtime identification
+
+Downloaded-model Runtime identification now uses both artifact format and task metadata. This prevents a GGUF video-generation model from inheriting the llama.cpp Runtime merely because both LLM and diffusion weights use GGUF. The catalog now maps `gguf` + `text_generation` to `llama.cpp-cli` and `gguf` + `video_generation` to `stable-diffusion.cpp`; task aliases including `Text-to-Video` are normalized. Ambiguous or unsupported combinations return no Runtime rather than a format-only guess. The catalog contract contains 31 unique entries. The `stable-diffusion.cpp` catalog entry is a compatibility identification only (`install_supported: false`); no managed installer or activation support is implied. Local formatting, tests, analyzer and diff-check pending.
