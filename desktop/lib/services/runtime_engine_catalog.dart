@@ -55,18 +55,6 @@ class RuntimeEngineCatalog {
     if (normalizedFormat.isEmpty) return null;
 
     final normalizedTask = _normalizeTask(task);
-    if (normalizedTask != null) {
-      return uniqueRuntimeIdForFormat(
-        sources,
-        normalizedFormat,
-        task: normalizedTask,
-      );
-    }
-
-    if (normalizedFormat != 'gguf') {
-      return uniqueRuntimeIdForFormat(sources, normalizedFormat);
-    }
-
     final architectureNames = architecture is List
         ? architecture.whereType<String>().map((value) => value.toLowerCase())
         : architecture is String
@@ -81,10 +69,13 @@ class RuntimeEngineCatalog {
       'mochi',
       'skyreels',
     ];
-    if (videoArchitectureMarkers.any(architectureText.contains)) {
-      // The current GGUF video catalog admission is specifically Wan-family.
-      // Other recognized video architectures remain unresolved until their
-      // own exact Runtime mapping is admitted.
+
+    // A recognized video architecture is a hard veto against the legacy
+    // GGUF text-generation default. Some inventories expose a generic or
+    // stale text_generation task alongside the more specific architecture.
+    // Resolve only an exact video mapping for the artifact format.
+    if (normalizedFormat == 'gguf' &&
+        videoArchitectureMarkers.any(architectureText.contains)) {
       if (architectureText.contains('wan')) {
         return uniqueRuntimeIdForFormat(
           sources,
@@ -95,9 +86,21 @@ class RuntimeEngineCatalog {
       return null;
     }
 
+    if (normalizedTask != null) {
+      return uniqueRuntimeIdForFormat(
+        sources,
+        normalizedFormat,
+        task: normalizedTask,
+      );
+    }
+
+    if (normalizedFormat != 'gguf') {
+      return uniqueRuntimeIdForFormat(sources, normalizedFormat);
+    }
+
     // Existing managed GGUF files commonly have no task metadata. Preserve
-    // their established llama.cpp handoff; explicit video tasks/architectures
-    // above are excluded from this compatibility default.
+    // their established llama.cpp handoff only when no video architecture
+    // evidence is present.
     return uniqueRuntimeIdForFormat(
       sources,
       normalizedFormat,
