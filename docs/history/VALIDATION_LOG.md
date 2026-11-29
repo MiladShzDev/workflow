@@ -5579,3 +5579,27 @@ The first local rerun after the original implementation exposed a buffered MockT
 **Scope:** the client-side timeout regression is covered by focused Flutter unit tests. The live PyPI review endpoint responded in 22.588128 seconds with HTTP 200 in the developer environment. This does not prove that the Desktop UI successfully completed the full consent interaction, that wheel installation succeeded, or that the Runtime was published, activated, ready, or able to load a model and run Metal inference.
 
 The returned candidate reported installable=true and consent_required=true, but its trust status was pypi_release_metadata_only, publisher identity was not verified, signed-candidate binding was false, and review metadata was incomplete. No trust elevation is implied.
+
+
+## 2026-11-28 — MLX-LM one-click install and fixed-height engine cards
+
+**Status: PENDING — source committed to feature branch; developer-local validation not yet supplied.**
+
+Scope:
+- `desktop/lib/services/native_inference_service.dart`: one-click orchestration of wheelhouse preparation, exact Direct Upstream candidate review, one-time approval and durable operation start.
+- `desktop/lib/screens/native_inference_screen.dart`: first Install action follows the operation directly; no second candidate approval button is needed for MLX-LM.
+- `desktop/lib/screens/bundled_inference_engines_section.dart`: compact candidate identity and fixed 300 px card height with bounded activity area.
+- Desktop service/widget regression tests.
+
+Required local commands (from repository root):
+
+```bash
+cd desktop
+dart format lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart
+flutter test test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart
+flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart
+cd ..
+git diff --check
+```
+
+Record actual command output, analyzer severity counts and the tested source HEAD before changing this entry to PASS. GitHub Actions is not acceptance evidence. Live MLX-LM installation, activation/readiness and model-backed Metal inference remain separate operational gates.
