@@ -6,8 +6,8 @@ Backend commands (from `backend/`):
 
 ```bash
 .venv/bin/python -m unittest tests.test_runtime_manifest_contract tests.test_runtime_consent_provider tests.test_prepare_runtime_manifest_v2 tests.test_inspect_runtime_artifact tests.test_runtime_python_wheelhouse_installer -v
-.venv/bin/ruff check agent/inference/runtime_manifest_contract.py agent/inference/runtime_consent_provider.py agent/inference/runtime_manifest_v2_installer.py scripts/inspect_runtime_artifact.py scripts/prepare_runtime_manifest_v2.py tests/test_runtime_manifest_contract.py tests/test_runtime_consent_provider.py tests/test_prepare_runtime_manifest_v2.py tests/test_inspect_runtime_artifact.py tests/test_runtime_python_wheelhouse_installer.py agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_python_wheelhouse_installer.py
-.venv/bin/python -m compileall -q agent/inference/runtime_manifest_contract.py agent/inference/runtime_consent_provider.py scripts/inspect_runtime_artifact.py scripts/prepare_runtime_manifest_v2.py tests/test_runtime_manifest_contract.py tests/test_runtime_consent_provider.py tests/test_prepare_runtime_manifest_v2.py tests/test_inspect_runtime_artifact.py
+.venv/bin/ruff check agent/inference/runtime_manifest_contract.py agent/inference/runtime_consent_provider.py agent/inference/runtime_manifest_v2_installer.py scripts/inspect_runtime_artifact.py scripts/prepare_runtime_manifest_v2.py tests/test_runtime_manifest_contract.py tests/test_runtime_consent_provider.py tests/test_prepare_runtime_manifest_v2.py tests/test_inspect_runtime_artifact.py tests/test_runtime_python_wheelhouse_installer.py
+.venv/bin/python -m compileall -q agent/inference/runtime_manifest_contract.py agent/inference/runtime_consent_provider.py agent/inference/runtime_manifest_v2_installer.py scripts/inspect_runtime_artifact.py scripts/prepare_runtime_manifest_v2.py tests/test_runtime_manifest_contract.py tests/test_runtime_consent_provider.py tests/test_prepare_runtime_manifest_v2.py tests/test_inspect_runtime_artifact.py tests/test_runtime_python_wheelhouse_installer.py
 ```
 
 Desktop commands (from `desktop/`):
