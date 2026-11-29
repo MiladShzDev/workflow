@@ -262,7 +262,9 @@ class _BundledInferenceEnginesSectionState
           candidate['source_kind'] == 'direct_upstream_pypi';
       final trustSummary = candidate['source_kind'] == 'direct_upstream_pypi'
           ? 'PyPI release metadata only. Publisher identity is not independently verified; no signed-candidate binding exists.'
-          : 'Candidate identity and trust metadata are bound to the server-issued review.';
+          : candidate['source_kind'] == 'direct_upstream_release'
+              ? 'Official GitHub Release metadata only. A matching publisher SHA-256 is checked when supplied; otherwise the local digest is integrity evidence, not publisher authentication.'
+              : 'Candidate identity and trust metadata are bound to the server-issued review.';
       activity = Container(
         key: ValueKey(
           'runtime-engine-candidate-$repository-${candidate['review_id']}',
