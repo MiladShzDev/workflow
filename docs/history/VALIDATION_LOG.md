@@ -6142,3 +6142,9 @@ The downloader now emits bounded safe categories for HTTP timeout/connect/read/w
 ## 2026-11-29 — Desktop inventory-unavailable widget regression assertion corrected
 
 Developer-reported focused Flutter validation after correcting the widget assertion: **PASS — 144 tests, 0 failures**. Targeted `flutter analyze` completed with **83 info-level diagnostics** and no warning/error diagnostics. The earlier 143-pass/1-fail run was superseded by this passing run. Formatter and repository-root `git diff --check` have not yet been reported. Live application restart verification remains pending; no operational persistence acceptance is claimed.
+
+
+## 2026-11-29 — Downloaded-model installed-engine badge UI
+- Source change committed: `desktop/lib/screens/native_inference_screen.dart` (`ec171de3`).
+- Installed llama.cpp/other managed Runtime and Ollama indicators now use a compact neon badge in the specialty metadata `Wrap`, allowing the engine indicator to remain beside the specialty on normal card widths. Runtime ID/version remains available through the tooltip.
+- Validation status: pending developer-local `dart format`, focused Flutter tests, scoped `flutter analyze`, and `git diff --check`. No local validation PASS is claimed.
