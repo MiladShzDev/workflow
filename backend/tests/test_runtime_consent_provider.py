@@ -19,6 +19,7 @@ from agent.inference.runtime_consent_provider import (
 )
 from agent.inference.runtime_consent_workflow import RuntimeConsentIdentity
 from agent.inference.runtime_packages import PlatformTarget
+
 from tests.test_runtime_consent_workflow import direct_upstream_review
 
 
@@ -814,7 +815,9 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
     def test_llama_cpp_install_consumes_exact_approval_then_downloads_and_installs(self):
         from agent.inference.runtime_consent_workflow import RuntimeConsentReview
         from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
-        from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
+        from agent.inference.runtime_upstream_candidate import (
+            OfficialRuntimeReleaseReview,
+        )
 
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
