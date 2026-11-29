@@ -1,3 +1,11 @@
+## 2026-11-29 — VG-01 hardware-family-agnostic Runtime installation principle
+
+- Clarified ADR-124 and the normative VG-01 contract: Runtime installers must not be hard-coded to the developer's current device model/generation (for example M4-only).
+- Each engine must publish a versioned, evidence-based compatibility matrix for its exact upstream release and pinned dependency closure. A generic resolver selects compatible builds using OS/version, CPU architecture, ABI and accelerator/backend.
+- For macOS, the same generic path must cover every Mac generation/architecture actually supported by the exact upstream stack (including supported Apple Silicon generations such as M1/M2/M3/M4; Intel only where upstream still supports it). This is not a blanket compatibility promise; unsupported tuples fail closed.
+- Hardware discovery is not a trust signal and does not bypass candidate provenance, review, explicit consent, artifact verification or managed Runtime activation.
+- Documentation-only decision/contract clarification. No implementation or local validation is claimed.
+
 ## 2026-11-29 — Inspect architecture for root-level managed GGUF files
 
 Fixed the missing metadata path that caused root-level Wan GGUF artifacts to fall back to the legacy llama.cpp mapping. The managed-model inventory now runs the bounded GGUF parser for root-level files, exposes the parsed `general.architecture`, and retains uninspectable files without inventing metadata. Added an API regression fixture for `WanTransformer3DModel`. This is inspection/routing metadata only; it does not establish stable-diffusion.cpp installation or Wan inference support.
