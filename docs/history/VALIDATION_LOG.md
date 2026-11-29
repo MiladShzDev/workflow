@@ -1,3 +1,18 @@
+## 2026-11-29 — compileall and diff-check PASS
+
+Developer ran the following command from the repository root and received exactly `VALIDATION_OK` with no preceding diagnostics:
+
+```bash
+test -d backend/scripts && test -d backend/tests &&
+python -m compileall -q backend/scripts backend/tests &&
+git diff --check &&
+echo "VALIDATION_OK"
+```
+
+Results: both required directories existed; Python compileall completed without reported errors; `git diff --check` completed without reported whitespace/conflict-marker diagnostics. Both checks are recorded PASS. This evidence does not establish native macOS build, Mach-O audit, CLI smoke, signed release trust, managed installation, activation/readiness, or inference validation; those remain unverified unless separately evidenced.
+
+---
+
 ## 2026-11-29 — compileall/diff-check working-directory correction (PENDING)
 
 The developer's latest attempt was run from the repository root but used `scripts` and `tests`, which are under `backend/`. Python reported both paths missing. The command also used `git -C .. diff --check`, which changed directory outside the repository and failed with “Not a git repository”. Neither compileall nor diff-check is validated by this attempt. From the repository root, use:
