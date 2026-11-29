@@ -24,7 +24,7 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
         self._git("init", "-q")
         self._git("config", "user.email", "audit-test@example.invalid")
         self._git("config", "user.name", "Audit Test")
-        (self.source / "README.md").write_text("fixture\\n", encoding="utf-8")
+        (self.source / "README.md").write_text("fixture\n", encoding="utf-8")
         self._git("add", "README.md")
         self._git("commit", "-q", "-m", "fixture")
         self._git("remote", "add", "origin", "https://github.com/ggml-org/llama.cpp.git")
@@ -55,8 +55,8 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
     def _macho_archive(self):
         archive = self.root / "runtime-macho.tar.gz"
         members = {
-            "bin/llama-cli": b"\\xcf\\xfa\\xed\\xfe" + b"cli-binary",
-            "lib/libllama.dylib": b"\\xcf\\xfa\\xed\\xfe" + b"runtime-library",
+            "bin/llama-cli": b"\xcf\xfa\xed\xfe" + b"cli-binary",
+            "lib/libllama.dylib": b"\xcf\xfa\xed\xfe" + b"runtime-library",
             "share/LICENSE": b"license",
         }
         with tarfile.open(archive, "w:gz") as tar:
@@ -80,7 +80,7 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
             self._audit(expected_revision="0" * 40)
 
     def test_rejects_dirty_checkout(self):
-        (self.source / "untracked.txt").write_text("untrusted\\n", encoding="utf-8")
+        (self.source / "untracked.txt").write_text("untrusted\n", encoding="utf-8")
         with self.assertRaisesRegex(BuildAuditError, "source_checkout_not_clean"):
             self._audit()
 
@@ -92,10 +92,10 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
     @patch("scripts.audit_llama_cpp_build._run_otool")
     def test_macos_portability_audit_checks_every_macho_and_accepts_relocatable_paths(self, run_otool):
         run_otool.side_effect = lambda _path, option: (
-            "binary:\\n\\t@rpath/libllama.dylib (compatibility version 1.0.0)\\n"
-            "\\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\\n"
+            "binary:\n\t@rpath/libllama.dylib (compatibility version 1.0.0)\n"
+            "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\n"
             if option == "-L"
-            else "Load command 1\\n cmd LC_RPATH\\n path @loader_path/../lib (offset 12)\\n"
+            else "Load command 1\n cmd LC_RPATH\n path @loader_path/../lib (offset 12)\n"
         )
         report = audit_macos_macho_portability(
             self._macho_archive(), entrypoint="bin/llama-cli"
@@ -110,9 +110,9 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
     @patch("scripts.audit_llama_cpp_build._run_otool")
     def test_macos_portability_audit_rejects_homebrew_dependency(self, run_otool):
         run_otool.side_effect = lambda _path, option: (
-            "binary:\\n\\t/opt/homebrew/opt/openssl@4/lib/libssl.dylib (compatibility version 4.0.0)\\n"
+            "binary:\n\t/opt/homebrew/opt/openssl@4/lib/libssl.dylib (compatibility version 4.0.0)\n"
             if option == "-L"
-            else "Load command 1\\n cmd LC_RPATH\\n path @loader_path/../lib (offset 12)\\n"
+            else "Load command 1\n cmd LC_RPATH\n path @loader_path/../lib (offset 12)\n"
         )
         with self.assertRaisesRegex(BuildAuditError, "nonportable_macos_dependency"):
             audit_macos_macho_portability(
@@ -122,9 +122,9 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
     @patch("scripts.audit_llama_cpp_build._run_otool")
     def test_macos_portability_audit_rejects_machine_local_rpath(self, run_otool):
         run_otool.side_effect = lambda _path, option: (
-            "binary:\\n\\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\\n"
+            "binary:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\n"
             if option == "-L"
-            else "Load command 1\\n cmd LC_RPATH\\n path /usr/local/lib (offset 12)\\n"
+            else "Load command 1\n cmd LC_RPATH\n path /usr/local/lib (offset 12)\n"
         )
         with self.assertRaisesRegex(BuildAuditError, "nonportable_macos_dependency"):
             audit_macos_macho_portability(
