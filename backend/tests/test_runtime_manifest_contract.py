@@ -389,6 +389,7 @@ class RuntimeManifestContractTests(unittest.TestCase):
             "implementation": "cpython",
             "version": "3.14",
             "wheelhouse_path": "python/wheelhouse",
+            "venv_path": "python/venv",
             "wheels": [
                 {
                     "project": "numpy",
@@ -422,6 +423,7 @@ class RuntimeManifestContractTests(unittest.TestCase):
             "implementation": "cpython",
             "version": "3.14",
             "wheelhouse_path": "python/wheelhouse",
+            "venv_path": "python/venv",
             "wheels": [{
                 "project": "numpy",
                 "version": "2.3.1",
@@ -434,6 +436,7 @@ class RuntimeManifestContractTests(unittest.TestCase):
             {**valid, "implementation": "pypy"},
             {**valid, "version": "3.14.1"},
             {**valid, "wheelhouse_path": "../wheelhouse"},
+            {**valid, "venv_path": "../venv"},
             {**valid, "wheelhouse_path": "/tmp/wheelhouse"},
             {**valid, "wheels": []},
             {**valid, "wheels": [valid["wheels"][0], valid["wheels"][0]]},
@@ -451,6 +454,7 @@ class RuntimeManifestContractTests(unittest.TestCase):
             "implementation": "cpython",
             "version": "3.14",
             "wheelhouse_path": "wheelhouse",
+            "venv_path": "venv",
             "wheels": [
                 {
                     "project": f"package-{index}",
