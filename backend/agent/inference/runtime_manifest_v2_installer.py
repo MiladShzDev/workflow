@@ -1229,11 +1229,16 @@ class RuntimeManifestV2Installer:
             "LC_ALL": "C",
         }
 
-        def run(command: list[str], timeout_seconds: int) -> None:
+        def run(
+            command: list[str],
+            timeout_seconds: int,
+            *,
+            environment: dict[str, str] | None = None,
+        ) -> None:
             try:
                 self._run_openvino_command(
                     command,
-                    env=base_env,
+                    env=environment or base_env,
                     timeout_seconds=timeout_seconds,
                     cancelled=cancelled,
                 )
@@ -1278,57 +1283,32 @@ class RuntimeManifestV2Installer:
             "VIRTUAL_ENV": str(venv_root),
             "PATH": str(python_path.parent) + os.pathsep + os.defpath,
         }
-        try:
-            self._run_openvino_command(
-                [
-                    str(python_path),
-                    "-I",
-                    "-m",
-                    "pip",
-                    "install",
-                    "--no-index",
-                    "--no-deps",
-                    "--only-binary=:all:",
-                    "--no-cache-dir",
-                    "--disable-pip-version-check",
-                    "--no-input",
-                    *wheel_paths,
-                ],
-                env=install_env,
-                timeout_seconds=600,
-                cancelled=cancelled,
-            )
-        except RuntimeV2InstallError as exc:
-            if str(exc) in {
-                "runtime_install_cancelled",
-                "runtime_cancellation_check_failed",
-            }:
-                raise
-            code = (
-                "runtime_python_environment_command_timeout"
-                if str(exc) == "openvino_install_command_timeout"
-                else "runtime_python_environment_install_failed"
-            )
-            raise RuntimeV2InstallError(code) from exc
+        run(
+            [
+                str(python_path),
+                "-I",
+                "-m",
+                "pip",
+                "install",
+                "--no-index",
+                "--no-deps",
+                "--only-binary=:all:",
+                "--no-cache-dir",
+                "--disable-pip-version-check",
+                "--no-input",
+                *wheel_paths,
+            ],
+            600,
+            environment=install_env,
+        )
         if checkpoint is not None:
             checkpoint({"stage": "installing", "completed": 1, "total": 3})
 
-        try:
-            self._run_openvino_command(
-                [str(python_path), "-I", "-m", "pip", "check"],
-                env=install_env,
-                timeout_seconds=60,
-                cancelled=cancelled,
-            )
-        except RuntimeV2InstallError as exc:
-            if str(exc) in {
-                "runtime_install_cancelled",
-                "runtime_cancellation_check_failed",
-            }:
-                raise
-            raise RuntimeV2InstallError(
-                "runtime_python_environment_dependency_check_failed"
-            ) from exc
+        run(
+            [str(python_path), "-I", "-m", "pip", "check"],
+            60,
+            environment=install_env,
+        )
 
         probe = (
             "import importlib.metadata as metadata; "
@@ -1336,22 +1316,11 @@ class RuntimeManifestV2Installer:
             "actual = {name: metadata.version(name) for name in expected}; "
             "assert actual == expected, (actual, expected)"
         )
-        try:
-            self._run_openvino_command(
-                [str(python_path), "-I", "-c", probe],
-                env=install_env,
-                timeout_seconds=60,
-                cancelled=cancelled,
-            )
-        except RuntimeV2InstallError as exc:
-            if str(exc) in {
-                "runtime_install_cancelled",
-                "runtime_cancellation_check_failed",
-            }:
-                raise
-            raise RuntimeV2InstallError(
-                "runtime_python_environment_version_check_failed"
-            ) from exc
+        run(
+            [str(python_path), "-I", "-c", probe],
+            60,
+            environment=install_env,
+        )
 
         installed_bytes = 0
         entry_count = 0
