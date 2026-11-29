@@ -1,3 +1,13 @@
+## 2026-11-29 — Register VG-01 model-agnostic Video Generation Runtime and Chat contract
+
+- Added ADR-124, the normative video Runtime/Chat contract and the bounded VG-01 task register.
+- Scope includes official-source/host installability audit for Diffusers, ComfyUI and stable-diffusion.cpp; source-specific typed adapters; managed Runtime acquisition boundaries; exact multi-component model packages; model-to-Runtime resolution; typed Backend dispatch; video-specific Chat assets; and Desktop Chat integration.
+- Explicitly preserves ADR-123's adapter/provisioning phase boundary and existing Runtime consent, trust, Registry, activation and rollback contracts. No parallel installer or Runtime registry is permitted.
+- The batch is model-agnostic; Wan 2.2 is not a special-case architecture. Unsupported host/model/mode combinations remain fail-closed.
+- Status: documentation/contract registration only. Implementation and local validation have not started; no test PASS or runtime support is claimed.
+- References: `docs/architecture/ADR-124-video-generation-runtime-chat.md`, `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md`, `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
+
+---
 ## 2026-11-29 — Preserve installed Runtime cards across application restarts
 - Follow-up: developer-reported Backend regression suite passed (42 tests, 15 subtests) and compileall completed; Ruff exposed two import-order findings, now corrected in commits `3d86f0d0` and `349df369`. Post-fix Ruff rerun remains pending.
 
