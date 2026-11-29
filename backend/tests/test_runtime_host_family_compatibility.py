@@ -2,7 +2,7 @@ import unittest
 
 from agent.inference.runtime_packages import (
     PlatformCapabilityDetector,
-    PlatformPackageManifest,
+    RuntimePackageManifest,
     PlatformTarget,
 )
 
@@ -36,7 +36,7 @@ class HardwareFamilyAgnosticRuntimeTargetTests(unittest.TestCase):
         )
 
     def test_runtime_package_selection_is_based_on_host_family_not_chip_generation(self):
-        manifest = PlatformPackageManifest.from_dict(
+        manifest = RuntimePackageManifest.from_dict(
             {
                 "schema_version": 1,
                 "packages": [
