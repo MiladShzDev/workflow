@@ -1,3 +1,9 @@
+## 2026-11-29 — Independent source audit records recursive submodule evidence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The independent llama.cpp archive audit now emits schema version 2 and records the exact output of `git submodule status --recursive` in `source.submodule_status`. It continues to reject uninitialized, mismatched or conflicted submodule states before inspecting the archive. This makes the independent audit report directly comparable with the builder's captured source state; it does not assert source-to-binary linkage. Regression tests cover the recorded status and rejection of an uninitialized submodule. Local tests, Ruff, compileall and diff-check are pending.
+
+The native macOS runbook's malformed escaped code fences and shell line continuations were corrected and its duplicated macOS/Windows section numbering removed. See [Runtime Release Runbook](RUNTIME_RELEASE_RUNBOOK.md).
+
 ## 2026-11-29 — Automated macOS Mach-O dependency portability gate (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 `backend/scripts/audit_llama_cpp_build.py` now has an opt-in `--macos-portability-audit` gate for native macOS TAR.GZ release candidates. It safely streams the already structurally-validated archive into a private temporary directory without extracting archive-controlled paths, identifies all Mach-O members, and inspects every executable/dylib with `/usr/bin/otool -L` and `otool -l`. Any dependency or `LC_RPATH` that points to `/opt/homebrew` or `/usr/local` rejects the audit. The report records each Mach-O path, linked dependencies and RPATHs. The mode is Darwin-only, requires the declared entrypoint itself to be Mach-O, and remains separate from source/artifact linkage, provenance, code-signature, trust and real inference evidence.
