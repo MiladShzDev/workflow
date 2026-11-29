@@ -3345,3 +3345,8 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 - Normalizes `Text-to-Video` and equivalent task labels to `video_generation`; ambiguous combinations fail closed.
 - Catalog contract expanded from 30 to 31 entries. The new engine entry is identification-only and does not imply an available managed installer.
 - Local validation pending.
+
+
+### Follow-up — Wan 2.2 display label and honest engine status
+- Normalize the current catalog label `Text To Video` to `video_generation`.
+- For Wan-style GGUF video models, show **Requires stable-diffusion.cpp** instead of an Install engine action while no managed installer exists.
