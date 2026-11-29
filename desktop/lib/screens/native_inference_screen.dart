@@ -742,6 +742,55 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) setState(() => _reviewingRuntimeCandidates = false);
     }
   }
+  Future<void> _reviewDiffusersRuntime() async {
+    if (_reviewingRuntimeCandidates) return;
+    const runtimeId = 'diffusers';
+    final reviewScope = jsonEncode(['standalone-engine', runtimeId]);
+    setState(() {
+      _reviewingRuntimeCandidates = true;
+      _runtimeConsentError = null;
+      _runtimeConsentMessage = null;
+      _runtimeConsentReviewModelId = null;
+      _runtimeConsentReviewTask = null;
+      _runtimeConsentRuntimeFilter = runtimeId;
+      _runtimeConsentCandidates = const [];
+    });
+    try {
+      final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
+        runtimeId: runtimeId,
+      );
+      final candidates = reviewed.where((candidate) {
+        final target = candidate['target'];
+        return candidate['runtime_id'] == runtimeId &&
+            candidate['source_kind'] == 'signed_manifest_v2' &&
+            candidate['installable'] == true &&
+            target is List &&
+            target.length == 4 &&
+            target[0] == 'linux' &&
+            target[1] == 'x86_64' &&
+            target[2] == 'cuda' &&
+            target[3] == 'generic';
+      }).toList(growable: false);
+      if (!mounted) return;
+      setState(() {
+        _runtimeConsentReviewModelId = reviewScope;
+        _runtimeConsentReviewTask = null;
+        _runtimeConsentCandidates =
+            candidates.length == 1 ? candidates : const [];
+        _runtimeConsentMessage = candidates.length == 1
+            ? 'A signed Diffusers CPython wheelhouse for Linux x86_64/CUDA is ready. Install downloads and verifies the immutable package, creates a managed environment offline, and leaves the Runtime inactive.'
+            : candidates.isEmpty
+                ? 'No trusted, installable Diffusers package is available for Linux x86_64/CUDA. A signed wheelhouse and configured release trust are required; upstream package metadata alone cannot authorize installation.'
+                : 'More than one installable Diffusers package matched Linux x86_64/CUDA. Installation is withheld until the signed release selection is unambiguous.';
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _runtimeConsentError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _reviewingRuntimeCandidates = false);
+    }
+  }
+
   Future<void> _reviewOpenVinoRuntime() async {
     if (_reviewingRuntimeCandidates) return;
     const reviewScope = 'direct-upstream-openvino';
@@ -843,12 +892,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         candidate['runtime_id'] == 'llama.cpp-cli' &&
         (candidate['source_kind'] == 'signed_manifest_v2' ||
             candidate['source_kind'] == 'direct_upstream_release');
+    final standaloneSignedEngineCandidate =
+        candidate['source_kind'] == 'signed_manifest_v2' &&
+        _runtimeConsentRuntimeFilter == candidate['runtime_id'] &&
+        _runtimeConsentReviewModelId ==
+            jsonEncode(['standalone-engine', candidate['runtime_id']]) &&
+        _runtimeConsentReviewTask == null;
     if (action == 'approve' && candidate['installable'] != true) {
       return;
     }
     if (action == 'approve' &&
         !directUpstream &&
         !standaloneLlamaCandidate &&
+        !standaloneSignedEngineCandidate &&
         (_runtimeConsentReviewModelId != currentReviewScope ||
             _runtimeConsentReviewTask != _runtimeHandoffTask ||
             !_hasInstallableRuntimeCandidate(
@@ -4016,7 +4072,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ? _reviewOpenVinoRuntime()
             : runtimeId == 'mlx-lm'
                 ? _installMlxLmRuntime()
-                : _reviewRuntimeCandidates(runtimeId: runtimeId),
+                : runtimeId == 'diffusers'
+                    ? _reviewDiffusersRuntime()
+                    : _reviewRuntimeCandidates(runtimeId: runtimeId),
         runtimeConsentCandidates: _runtimeConsentCandidates,
         reviewRuntimeId: _runtimeConsentRuntimeFilter,
         reviewingRuntime: _reviewingRuntimeCandidates,
