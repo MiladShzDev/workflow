@@ -1,3 +1,9 @@
+## Latest llama.cpp release-evidence audit update — 2026-11-29
+
+The independent llama.cpp archive audit now emits schema v2 and records the exact recursive Git submodule status after rejecting uninitialized/mismatched/conflicted states. Regression tests cover both accepted evidence reporting and fail-closed rejection. The native macOS release runbook's escaped code fences and shell line continuations were corrected and target instructions consolidated.
+
+Source commits: `860631d5`, `611fd69c`, `9b5f0563`, `c1edf3a9`. Developer-local tests, Ruff, compileall and diff-check are **PENDING**. This remains local release evidence only; it does not establish source-to-binary linkage, upstream provenance, signed trust, managed install, activation/readiness or inference. See [Runtime Packaging Audit](protocols/RUNTIME_PACKAGING_AUDIT.md), [Runtime Release Runbook](protocols/RUNTIME_RELEASE_RUNBOOK.md) and [Validation Log](history/VALIDATION_LOG.md).
+
 ## Latest llama.cpp builder validation — 2026-11-29
 
 Developer-local post-fix validation passed: 19 focused Backend tests, Ruff (`All checks passed!`), compileall and root `git diff --check`. The tested source includes the builder/test lint corrections committed as `d6677b58`, `03abcd43` and `c9d0d75c`. This closes the focused unit/lint/static-compilation gate only. A native Apple Silicon build, report review, archive/Mach-O audit, CLI smoke test, signed Manifest/trust/replay readiness, managed installation, activation/readiness and inference remain unverified.
