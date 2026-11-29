@@ -159,6 +159,28 @@ class LlamaCppArchiveTests(unittest.TestCase):
             ):
                 extract_llama_cpp_archive(archive, destination)
 
+    def test_rejects_entries_nested_under_tar_symlink(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "runtime.tar.gz"
+            with tarfile.open(archive, "w:gz") as output:
+                link = tarfile.TarInfo("package/alias")
+                link.type = tarfile.SYMTYPE
+                link.linkname = "target"
+                output.addfile(link)
+                target = tarfile.TarInfo("package/target")
+                target.size = 1
+                output.addfile(target, io.BytesIO(b"x"))
+                nested = tarfile.TarInfo("package/alias/child")
+                nested.size = 1
+                output.addfile(nested, io.BytesIO(b"x"))
+            destination = root / "stage"
+            destination.mkdir(mode=0o700)
+            with self.assertRaisesRegex(
+                LlamaCppArchiveError, "link_or_special_file_rejected"
+            ):
+                extract_llama_cpp_archive(archive, destination)
+
     def test_rejects_tar_hardlink(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
