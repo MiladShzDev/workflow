@@ -11,7 +11,6 @@ import gzip
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
 import platform
 import re
 import subprocess
@@ -19,6 +18,7 @@ import sys
 import tarfile
 import tempfile
 from collections.abc import Sequence
+from pathlib import Path, PurePosixPath
 
 from scripts.inspect_runtime_artifact import ArtifactInspectionError, inspect_runtime_artifact
 
