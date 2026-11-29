@@ -3462,3 +3462,11 @@ Source commits include `d32c24b8`, `b0c6cab7`, `855048ce`, `27ce62ab`, `3edaed8c
 ## 2026-11-29 — Computer Use application-intent test import cleanup validated
 
 Developer-reported local validation on exact `main` HEAD `b251f83ca6bf587a9fe2ecd86dc8ac916dc25cfd`: targeted Ruff passed; focused pytest passed with 30 tests and 25 subtests. This closes the local validation gate for the import-only test cleanup; no suite-wide Ruff status is implied.
+
+
+## 2026-11-29 — macOS Computer Use verification test import cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Consolidated standard-library and project imports in `backend/tests/test_macos_computer_use_verification.py` at module scope.
+- Removed repeated function-local imports, migrated `datetime.now(timezone.utc)` to `datetime.now(UTC)`, and aliased the imported process manager to avoid collision with local test doubles.
+- The source diff changes test import organization and UTC spelling only; all 16 test methods and their assertions remain. Targeted Ruff and pytest validation are pending developer execution.
+- Source commit: `472f274daaa5539c91ac3dedf905c03379615f2a`.
