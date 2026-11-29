@@ -1,3 +1,12 @@
+## 2026-11-29 — llama.cpp upstream failure-code propagation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The previous `LLAMA_CPP_DIRECT_UPSTREAM_REVIEW_UNAVAILABLE` response was caused by a second generic exception wrapper inside `_resolve_llama_cpp_direct_review`; it hid the underlying GitHub acquisition/provenance reason even after the API had been changed to preserve safe reason codes.
+- The provider now preserves only upstream reason-code namespaces (`runtime_upstream_*` / `upstream_runtime_*`); arbitrary exception text remains hidden.
+- GitHub release lookup now distinguishes rate limiting, access denial, missing release endpoint, other HTTP statuses, timeout, network failure and invalid release payload without exposing response bodies.
+- Added regression coverage for provider propagation and GitHub API rate limiting.
+- Commits: `8a5e3de1`, `c82250f5`, `22c52a40`, `edfca7e5`, `e43c22b5`.
+- Developer-reported 57-test Backend and Flutter validation results predate this batch. The new/changed tests have **not** been run locally; rerun the focused Backend suite before treating this batch as validated. Live GitHub release review and actual installation remain unverified.
+
 ## 2026-11-29 — llama.cpp review diagnostics (SOURCE COMMITTED; POST-FIX LOCAL VALIDATION PENDING)
 
 - Developer-reported pre-fix focused backend validation: `pytest -q backend/tests/test_runtime_consent_provider.py backend/tests/test_runtime_consent_api.py backend/tests/test_runtime_upstream_acquisition.py` — **57 passed, 1 AnyIO PytestRemovedIn10Warning, 5 subtests passed** (0.74s).
