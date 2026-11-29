@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Audit a locally built llama.cpp archive before Runtime Manifest v2 preparation.
 
 This records facts measured from a clean, pinned upstream checkout and a local
@@ -11,16 +10,19 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path, PurePosixPath
 import platform
 import re
 import subprocess
 import sys
 import tarfile
 import tempfile
-from typing import Sequence
+from collections.abc import Sequence
+from pathlib import Path, PurePosixPath
 
-from scripts.inspect_runtime_artifact import ArtifactInspectionError, inspect_runtime_artifact
+from scripts.inspect_runtime_artifact import (
+    ArtifactInspectionError,
+    inspect_runtime_artifact,
+)
 
 _UPSTREAM_REMOTE = re.compile(r"^(?:https://github\.com/ggml-org/llama\.cpp(?:\.git)?|git@github\.com:ggml-org/llama\.cpp(?:\.git)?)$")
 _REVISION = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
