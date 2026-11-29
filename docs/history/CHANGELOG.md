@@ -2,7 +2,7 @@
 
 - Root cause: Desktop sourced the Installed label from the activation status endpoint, which is deliberately unavailable unless release-owned activation composition and startup recovery succeed. The install response temporarily populated in-memory UI state, masking the missing independent inventory read until the app restarted.
 - Added an authenticated read-only inventory endpoint backed directly by the durable ManagedRuntimeRegistry. It exposes only runtime IDs and versions and does not require activation trust/probes.
-- Desktop now reloads installed identities from that endpoint at screen initialization. Activation status remains a separate fail-closed lifecycle gate; no runtime is implicitly activated.
+- Desktop now reloads installed identities from that endpoint at screen initialization. If inventory retrieval fails, cards show **Inventory unavailable** and installation is disabled rather than incorrectly showing **Not installed**. Activation status remains a separate fail-closed lifecycle gate; no runtime is implicitly activated.
 - Backend API and Desktop service regression tests were added. Local pytest, Flutter tests, formatter, analyzer and diff-check are pending.
 
 ---
