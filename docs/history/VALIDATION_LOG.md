@@ -1,3 +1,15 @@
+## 2026-11-29 — llama.cpp audit test Ruff correction (FOCUSED TESTS + RUFF PASS; COMPILEALL PENDING)
+
+Developer-reported local macOS validation after fast-forwarding `main` to `a360e9d714335a08a3b6e4086892759aa18e7376`:
+- `pytest -q backend/tests/test_build_llama_cpp_runtime.py backend/tests/test_audit_llama_cpp_build.py backend/tests/test_inspect_runtime_artifact.py` — **PASS: 21 passed**, with one third-party `PytestRemovedIn10Warning` from AnyIO.
+- Targeted `ruff check` for the three test modules — **PASS: All checks passed!**
+- `python -m compileall -q backend scripts` — **NOT VALIDATED**: run from the repository root reported `Can't list 'scripts'`; the repository's scripts directory is under `backend/`. Rerun with repository-relative paths.
+- `git diff --check` was run and emitted no diagnostics; its exit status was not captured separately.
+
+The 21 tests and Ruff correction are validated locally. Compilation and an independently confirmed diff-check remain pending. The source fix is `dc4c5e7591b4b24ac4e6bc305a7e12a52b8a3040`; documentation/context synchronization is being recorded after the developer's validation report. Native macOS build, Mach-O portability audit, CLI smoke, signed release trust, managed installation, activation/readiness and inference remain separate unverified gates.
+
+---
+
 ## 2026-11-29 — llama.cpp audit Ruff correction (DEVELOPER LOCAL VALIDATION PENDING)
 
 - Corrected the nested context managers in `backend/tests/test_audit_llama_cpp_build.py` using one parenthesized `with` statement to address Ruff SIM117.
