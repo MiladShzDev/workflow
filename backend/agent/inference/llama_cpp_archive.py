@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import stat
+import struct
 import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -50,6 +51,34 @@ def _prepare_destination(root: Path, relative: PurePosixPath) -> Path:
     if destination.exists() or destination.is_symlink():
         raise LlamaCppArchiveError("llama_cpp_archive_duplicate_path")
     return destination
+
+
+def _macho_has_arm64(path: Path) -> bool:
+    """Validate arm64 CPU type for Mach-O and universal Mach-O files."""
+    with path.open("rb") as stream:
+        header = stream.read(8)
+        if len(header) < 8:
+            return False
+        magic = header[:4]
+        if magic == b"\\xcf\\xfa\\xed\\xfe":
+            return struct.unpack("<I", header[4:8])[0] == 0x0100000C
+        if magic == b"\\xfe\\xed\\xfa\\xcf":
+            return struct.unpack(">I", header[4:8])[0] == 0x0100000C
+        if magic not in (b"\\xca\\xfe\\xba\\xbe", b"\\xca\\xfe\\xba\\xbf"):
+            return False
+        is_64 = magic == b"\\xca\\xfe\\xba\\xbf"
+        count = struct.unpack(">I", header[4:8])[0]
+        if not 1 <= count <= 64:
+            return False
+        entry_size = 32 if is_64 else 20
+        table = stream.read(count * entry_size)
+        if len(table) != count * entry_size:
+            return False
+        for index in range(count):
+            offset = index * entry_size
+            if struct.unpack(">I", table[offset:offset + 4])[0] == 0x0100000C:
+                return True
+        return False
 
 
 def extract_llama_cpp_archive(
@@ -161,8 +190,20 @@ def extract_llama_cpp_archive(
             metadata = candidate.lstat()
             if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
                 raise LlamaCppArchiveError("llama_cpp_archive_link_or_special_file_rejected")
+            with candidate.open("rb") as stream:
+                magic = stream.read(4)
+            is_macho = magic in {
+                b"\\xcf\\xfa\\xed\\xfe",
+                b"\\xfe\\xed\\xfa\\xcf",
+                b"\\xca\\xfe\\xba\\xbe",
+                b"\\xca\\xfe\\xba\\xbf",
+            }
+            if is_macho and not _macho_has_arm64(candidate):
+                raise LlamaCppArchiveError("llama_cpp_archive_binary_architecture_invalid")
             if name == _EXECUTABLE and metadata.st_mode & 0o111:
                 executables.append(candidate)
     if len(executables) != 1:
         raise LlamaCppArchiveError("llama_cpp_archive_cli_entrypoint_ambiguous")
+    if not _macho_has_arm64(executables[0]):
+        raise LlamaCppArchiveError("llama_cpp_archive_cli_architecture_invalid")
     return executables[0].relative_to(root).as_posix()
