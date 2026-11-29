@@ -887,12 +887,12 @@ class RuntimeManifestV2Installer:
             LlamaCppArchiveError,
             extract_llama_cpp_archive,
         )
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
         from agent.inference.runtime_upstream_candidate import (
             OfficialRuntimeReleaseReview,
             UpstreamRuntimeProvenance,
             UpstreamRuntimeProvenanceError,
         )
-        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
         from agent.inference.system_profiler import SystemProfiler
 
         target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
