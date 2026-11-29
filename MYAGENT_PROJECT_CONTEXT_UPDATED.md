@@ -1,3 +1,7 @@
+## 2026-11-29 — llama.cpp card review failure visibility
+
+The runtime-scoped review now preserves safe prerequisite failure codes instead of silently returning no direct candidate when managed storage or the measured macOS arm64/Metal target is unavailable. The consent API carries those sanitized codes to Desktop, and the standalone card displays errors even when no model runtime is focused. The developer's 57 focused pytest passes were recorded before this diagnostic patch; post-patch validation and a live release review remain pending. No download/install success is claimed. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
 ## 2026-11-29 — llama.cpp Direct Upstream native installation source committed (LOCAL VALIDATION PENDING)
 
 A native archive installation path is now implemented on `main` for the official `ggml-org/llama.cpp` macOS arm64 Metal release. It follows the MLX-LM provisioning architecture at the lifecycle level—server-owned candidate review, exact one-time consent, revalidation, bounded upstream acquisition, source-specific installation, inactive Registry publication—while using llama.cpp's own GitHub release archive rather than Python wheels. TAR.GZ/ZIP extraction rejects traversal, duplicate paths, links/special files and resource-limit violations and requires exactly one executable `llama-cli`. Its Mach-O header must include arm64 and the Registry stores the exact upstream asset URL/size.
