@@ -6,6 +6,7 @@ Implementation commits on `main`:
 - `34a116be` adds regression coverage for effective configuration mismatch and private, no-overwrite JSON report output.
 - `34e558aa` updates the release runbook to persist a standalone JSON report and require the native macOS Mach-O portability audit.
 - `889bc6b4`, `57085654` are source/test hygiene follow-ups.
+- `13d5ae99`, `821e5d95`, `ff333558` and `6d673264` add CMake version and exact recursive submodule evidence, with corresponding regression assertions.
 
 The Builder now verifies that the generated CMake cache matches the requested Release/Ninja/backend/build-feature configuration before continuing, and can write the machine-readable report with `--report-output`. The report captures a digest of the complete cache, CMake version, selected compiler/generator/configuration values and exact recursive submodule status lines. It remains unsigned local evidence: it does not prove source-to-binary linkage, reproducible binaries, upstream provenance or runtime trust. Existing fail-closed Manifest v2/trust/replay behavior is unchanged.
 
