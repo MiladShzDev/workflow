@@ -25,7 +25,10 @@ from agent.inference.runtime_discovery import _OFFICIAL_BY_REPOSITORY
 _OLLAMA_REPOSITORY = "ollama/ollama"
 _OLLAMA_WINDOWS_X64_ASSET = "ollama-windows-amd64.zip"
 _GITHUB_RELEASE_ASSET_ADAPTERS = frozenset({"ggml-org/llama.cpp", _OLLAMA_REPOSITORY})
-_MAX_RELEASE_JSON_BYTES = 2_000_000
+# The GitHub releases-list endpoint embeds asset metadata for every release.
+# Keep the response bounded, but allow the 30-release window used to find the
+# newest platform-specific llama.cpp archive.
+_MAX_RELEASE_JSON_BYTES = 16 * 1024 * 1024
 _MAX_ASSET_BYTES = 2 * 1024**3
 _GITHUB_ASSET_HOSTS = frozenset({
     "github.com",
