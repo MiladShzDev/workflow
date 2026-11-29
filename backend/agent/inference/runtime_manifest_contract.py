@@ -647,8 +647,14 @@ class RuntimeManifestContract:
                         {"project", "version", "filename", "sha256", "size_bytes"},
                         {"project", "version", "filename", "sha256", "size_bytes"},
                     )
-                    project = _string(wheel["project"], "python_wheel_project", max_length=128).lower().replace("_", "-").replace(".", "-")
-                    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", project) or project in seen_projects:
+                    project_value = _string(
+                        wheel["project"], "python_wheel_project", max_length=128
+                    ).lower()
+                    project = re.sub(r"[-_.]+", "-", project_value)
+                    if (
+                        not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", project)
+                        or project in seen_projects
+                    ):
                         raise RuntimeManifestContractError("invalid_or_duplicate_python_wheel_project")
                     seen_projects.add(project)
                     wheel_version = _string(
