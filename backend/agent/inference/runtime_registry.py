@@ -72,6 +72,8 @@ class RuntimeRecord:
     release_repository: str | None = None
     release_tag: str | None = None
     asset_name: str | None = None
+    asset_url: str | None = None
+    asset_size_bytes: int | None = None
     asset_sha256: str | None = None
     publisher_sha256: str | None = None
     publisher_digest_status: str | None = None
@@ -103,7 +105,8 @@ class RuntimeRecord:
                 or any(value is not None for value in (
                     self.upstream_source, self.wheelhouse_fingerprint, self.python_version,
                     self.release_repository, self.release_tag, self.asset_name,
-                    self.asset_sha256, self.publisher_sha256, self.publisher_digest_status,
+                    self.asset_url, self.asset_size_bytes, self.asset_sha256,
+                    self.publisher_sha256, self.publisher_digest_status,
                 ))
             ):
                 raise ManagedRuntimeRegistryError("invalid_runtime_manifest_sequence")
@@ -145,6 +148,14 @@ class RuntimeRecord:
                 or not isinstance(self.asset_name, str)
                 or not re.fullmatch(r"[A-Za-z0-9._-]{1,256}", self.asset_name)
                 or not self.asset_name.lower().endswith((".tar.gz", ".zip"))
+                or not isinstance(self.asset_url, str)
+                or self.asset_url != (
+                    f"https://github.com/{self.release_repository}/releases/download/"
+                    f"{self.release_tag}/{self.asset_name}"
+                )
+                or isinstance(self.asset_size_bytes, bool)
+                or not isinstance(self.asset_size_bytes, int)
+                or not 1 <= self.asset_size_bytes <= 2 * 1024**3
                 or re.search(
                     r"(?:macos|darwin).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:macos|darwin)",
                     self.asset_name,
@@ -265,6 +276,8 @@ class RuntimeRecord:
                         "release_repository": self.release_repository,
                         "release_tag": self.release_tag,
                         "asset_name": self.asset_name,
+                        "asset_url": self.asset_url,
+                        "asset_size_bytes": self.asset_size_bytes,
                         "asset_sha256": self.asset_sha256,
                         "publisher_sha256": self.publisher_sha256,
                         "publisher_digest_status": self.publisher_digest_status,
@@ -289,7 +302,7 @@ class RuntimeRecord:
             "runtime_id", "version", "target", "candidate_fingerprint",
             "package_directory", "entrypoint", "installed_at", "active",
             "source_kind", "upstream_source", "release_repository", "release_tag",
-            "asset_name", "asset_sha256", "publisher_sha256", "publisher_digest_status",
+            "asset_name", "asset_url", "asset_size_bytes", "asset_sha256", "publisher_sha256", "publisher_digest_status",
         }
         if not isinstance(payload, dict):
             raise ManagedRuntimeRegistryError("invalid_runtime_record")
@@ -341,6 +354,8 @@ class RuntimeRecord:
             release_repository=payload.get("release_repository"),
             release_tag=payload.get("release_tag"),
             asset_name=payload.get("asset_name"),
+            asset_url=payload.get("asset_url"),
+            asset_size_bytes=payload.get("asset_size_bytes"),
             asset_sha256=payload.get("asset_sha256"),
             publisher_sha256=payload.get("publisher_sha256"),
             publisher_digest_status=payload.get("publisher_digest_status"),
