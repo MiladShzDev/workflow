@@ -786,6 +786,97 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.assertFalse(self.runtime_root.exists())
 
 
+    def _llama_cpp_release_fixture(self, *, publisher_digest=True):
+        import tarfile
+
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+        from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
+
+        archive_path = Path(self.temp.name) / "llama-release.tar.gz"
+        payload = b"#!/bin/sh\\nexit 0\\n"
+        with tarfile.open(archive_path, "w:gz") as output:
+            item = tarfile.TarInfo("llama-b5000/bin/llama-cli")
+            item.size = len(payload)
+            item.mode = 0o755
+            output.addfile(item, io.BytesIO(payload))
+        digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+        asset = OfficialReleaseAsset(
+            repository="ggml-org/llama.cpp",
+            tag_name="b5000",
+            release_url="https://github.com/ggml-org/llama.cpp/releases/tag/b5000",
+            name="llama-b5000-bin-macos-arm64.tar.gz",
+            download_url=(
+                "https://github.com/ggml-org/llama.cpp/releases/download/"
+                "b5000/llama-b5000-bin-macos-arm64.tar.gz"
+            ),
+            size_bytes=archive_path.stat().st_size,
+            publisher_sha256=digest if publisher_digest else None,
+            target_os="darwin",
+            target_architecture="arm64",
+        )
+        result = {
+            "repository": asset.repository,
+            "version": asset.tag_name,
+            "asset_name": asset.name,
+            "path": str(archive_path),
+            "size_bytes": asset.size_bytes,
+            "sha256": digest,
+            "publisher_digest_status": "verified" if publisher_digest else "not_provided",
+            "source_url": asset.release_url,
+            "download_url": asset.download_url,
+            "target": {"os": "darwin", "architecture": "arm64"},
+        }
+        return OfficialRuntimeReleaseReview(asset), asset, result
+
+    def test_llama_cpp_release_archive_installs_inactive_and_registers_provenance(self):
+        from agent.inference.system_profiler import SystemProfiler
+
+        review, asset, download_result = self._llama_cpp_release_fixture()
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+        ):
+            records = self.installer.install_llama_cpp_release(
+                review=review,
+                asset=asset,
+                download_result=download_result,
+            )
+
+        self.assertEqual(len(records), 1)
+        record = records[0]
+        self.assertEqual(record.runtime_id, "llama.cpp-cli")
+        self.assertEqual(record.source_kind, "direct_upstream_release")
+        self.assertEqual(record.release_repository, "ggml-org/llama.cpp")
+        self.assertEqual(record.release_tag, "b5000")
+        self.assertEqual(record.asset_sha256, download_result["sha256"])
+        self.assertEqual(record.publisher_digest_status, "verified")
+        self.assertEqual(record.entrypoint, "llama-b5000/bin/llama-cli")
+        self.assertFalse(record.active)
+        self.assertTrue(
+            (self.runtime_root / record.package_directory / record.entrypoint).is_file()
+        )
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [record])
+
+    def test_llama_cpp_release_installer_rejects_archive_digest_drift(self):
+        from agent.inference.system_profiler import SystemProfiler
+
+        review, asset, download_result = self._llama_cpp_release_fixture()
+        download_result["sha256"] = "0" * 64
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            self.assertRaisesRegex(RuntimeV2InstallError, "release_provenance_invalid"),
+        ):
+            self.installer.install_llama_cpp_release(
+                review=review,
+                asset=asset,
+                download_result=download_result,
+            )
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+        self.assertFalse(self.runtime_root.exists())
+
     @unittest.skipUnless(
         sys.platform == "darwin" and platform.machine().lower() in {"arm64", "aarch64"},
         "OpenVINO managed wheel installation is macOS arm64 only",
