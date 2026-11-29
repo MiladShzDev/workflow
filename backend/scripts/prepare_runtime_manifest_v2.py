@@ -85,6 +85,8 @@ def inspect_python_wheelhouse(
     def add_wheel(name: str, declared_size: int, stream) -> None:
         nonlocal total_bytes
         relative_name = name[len(prefix):]
+        if len(wheels) >= MAX_PYTHON_WHEELS:
+            raise ValueError("invalid_python_wheel_count")
         if (
             not relative_name
             or "/" in relative_name
@@ -115,8 +117,6 @@ def inspect_python_wheelhouse(
             digest.update(chunk)
         if actual_size != declared_size or actual_size < 1:
             raise ValueError("python_wheel_size_mismatch")
-        if len(wheels) >= MAX_PYTHON_WHEELS:
-            raise ValueError("invalid_python_wheel_count")
         total_bytes += actual_size
         if total_bytes > MAX_PYTHON_WHEELHOUSE_BYTES:
             raise ValueError("python_wheelhouse_size_limit")
