@@ -1,3 +1,14 @@
+## 2026-11-29 — llama.cpp Direct Upstream native installation implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a dedicated `direct_upstream_release` consent identity for `llama.cpp-cli`, bound to the official `ggml-org/llama.cpp` repository, release tag, exact macOS arm64 asset URL/name/size and publisher digest when supplied.
+- Added runtime-scoped review discovery, one-time approval, exact release/installed-baseline revalidation, bounded official GitHub download and dispatch to a native archive installer.
+- Added TAR.GZ/ZIP extraction with traversal, duplicate path, link/special-file and resource-limit rejection; exactly one executable `llama-cli` is required.
+- Added inactive Runtime Registry provenance for release/asset/local digest/publisher digest. No synthetic Manifest v2 identity is created. Desktop review copy now describes the upstream-release trust boundary.
+- Core commits: `df0d8550`, `27b1602d`, `f3deb3a1`, `ab0d14f2`, `824fe5d2`. Follow-up API/UI/tests and strictness commits: `0f5dfd3c`, `1f42067a`, `3a3795c7`, `df979862`, `59d40564`, `3cb53afa`, `b0dc049a`, `291c3848`, `1aec15fe`, `03a8b9f9`, `c64c4a37`.
+- Added archive, Registry, consent, provider and installer regression tests. Local pytest, Ruff, compileall and root diff-check have not yet been run; this entry does not claim validation PASS. Activation, readiness and inference remain out of scope.
+
+---
+
 ## 2026-11-29 — Validation: compileall and diff-check passed
 
 - Confirmed `backend/scripts` and `backend/tests` exist from repository root.
