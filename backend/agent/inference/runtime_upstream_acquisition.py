@@ -8,6 +8,7 @@ It does not claim that a locally computed digest is an upstream authenticity pro
 from __future__ import annotations
 
 import asyncio
+import errno
 import hashlib
 import json
 import os
@@ -58,6 +59,33 @@ def _matches_release_asset(repository: str, target: tuple[str, str], name: objec
 
 class RuntimeUpstreamAcquisitionError(RuntimeError):
     """An official upstream release asset could not be resolved or downloaded."""
+
+
+def _download_failure_code(error: BaseException) -> str:
+    """Classify transport and local I/O failures without exposing exception text."""
+    if isinstance(error, httpx.TimeoutException):
+        return "runtime_upstream_download_timeout"
+    if isinstance(error, httpx.ConnectError):
+        return "runtime_upstream_download_connect_failed"
+    if isinstance(error, httpx.ReadError):
+        return "runtime_upstream_download_read_failed"
+    if isinstance(error, httpx.WriteError):
+        return "runtime_upstream_download_write_failed"
+    if isinstance(error, httpx.RemoteProtocolError):
+        return "runtime_upstream_download_protocol_failed"
+    if isinstance(error, httpx.ProxyError):
+        return "runtime_upstream_download_proxy_failed"
+    if isinstance(error, httpx.HTTPError):
+        return "runtime_upstream_download_network_failed"
+    if isinstance(error, OSError):
+        if error.errno in {errno.EACCES, errno.EPERM}:
+            return "runtime_upstream_download_storage_permission_denied"
+        if error.errno == errno.ENOSPC:
+            return "runtime_upstream_download_storage_full"
+        if error.errno == errno.EIO:
+            return "runtime_upstream_download_storage_io_failed"
+        return "runtime_upstream_download_storage_failed"
+    return "runtime_upstream_download_io_failed"
 
 
 @dataclass(frozen=True, slots=True)
@@ -376,7 +404,9 @@ class OfficialGitHubRuntimeAcquirer:
         except RuntimeUpstreamAcquisitionError:
             raise
         except (httpx.HTTPError, OSError, ValueError) as exc:
-            raise RuntimeUpstreamAcquisitionError("runtime_upstream_download_failed") from exc
+            raise RuntimeUpstreamAcquisitionError(
+                _download_failure_code(exc)
+            ) from exc
         finally:
             with suppress(OSError):
                 temp_path.unlink(missing_ok=True)
