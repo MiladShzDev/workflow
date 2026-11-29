@@ -2,8 +2,8 @@ import unittest
 
 from agent.inference.runtime_packages import (
     PlatformCapabilityDetector,
-    RuntimePackageManifest,
     PlatformTarget,
+    RuntimePackageManifest,
 )
 
 
