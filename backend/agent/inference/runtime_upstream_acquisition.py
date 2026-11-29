@@ -126,7 +126,18 @@ class OfficialGitHubRuntimeAcquirer:
             )
             async with client.stream("GET", endpoint) as response:
                 if response.status_code != 200:
-                    raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_unavailable")
+                    remaining = response.headers.get("X-RateLimit-Remaining")
+                    if response.status_code == 429 or (
+                        response.status_code == 403 and remaining == "0"
+                    ):
+                        reason_code = "runtime_upstream_github_rate_limited"
+                    elif response.status_code == 403:
+                        reason_code = "runtime_upstream_github_access_denied"
+                    elif response.status_code == 404:
+                        reason_code = "runtime_upstream_release_endpoint_not_found"
+                    else:
+                        reason_code = f"runtime_upstream_github_http_{response.status_code}"
+                    raise RuntimeUpstreamAcquisitionError(reason_code)
                 content_length = response.headers.get("Content-Length")
                 if content_length is not None and (
                     not content_length.isdigit() or int(content_length) > _MAX_RELEASE_JSON_BYTES
@@ -211,8 +222,18 @@ class OfficialGitHubRuntimeAcquirer:
             raise RuntimeUpstreamAcquisitionError("runtime_upstream_asset_not_found")
         except RuntimeUpstreamAcquisitionError:
             raise
-        except (httpx.HTTPError, ValueError, TypeError) as exc:
-            raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_unavailable") from exc
+        except httpx.TimeoutException as exc:
+            raise RuntimeUpstreamAcquisitionError(
+                "runtime_upstream_github_timeout"
+            ) from exc
+        except httpx.HTTPError as exc:
+            raise RuntimeUpstreamAcquisitionError(
+                "runtime_upstream_github_network_error"
+            ) from exc
+        except (ValueError, TypeError) as exc:
+            raise RuntimeUpstreamAcquisitionError(
+                "runtime_upstream_release_invalid"
+            ) from exc
         finally:
             if owns_client:
                 await client.aclose()
