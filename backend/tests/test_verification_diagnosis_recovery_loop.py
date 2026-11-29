@@ -21,6 +21,7 @@ from agent.domain.verification_diagnosis_recovery_loop import (
     VerificationRecoveryLoopStatus,
 )
 
+
 class VerificationDiagnosisRecoveryLoopTests(unittest.TestCase):
     def setUp(self):
         self.task = Task(
