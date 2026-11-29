@@ -1,3 +1,9 @@
+## 2026-11-29 — Ignore stale terminal install operation on app startup
+
+- Desktop previously restored every latest operation, including a failed terminal operation from an earlier session, and displayed it on the llama.cpp engine card before the user initiated a new review. This made a historical failure look like a current install attempt.
+- Startup recovery now restores and polls only `queued`/`running` operations. A prior `completed` operation triggers a managed-runtime status refresh but is not shown as a new installation; prior `failed`/`cancelled` operations are not surfaced as current card activity. A failure occurring during the current session remains visible through the normal polling path.
+- The backend's durable operation history is unchanged; this is a Desktop presentation/recovery correction. Focused Flutter tests, formatting and analyzer validation are pending.
+
 ## 2026-11-29 — llama.cpp rolling release resolution correction (LOCAL VALIDATION PENDING)
 
 The official `ggml-org/llama.cpp` repository's `/releases/latest` endpoint currently resolves to stable tag `v0.8.0`, which contains only `nightly-tag.txt` and no native macOS package. The macOS arm64 binaries are published on the rolling `b*` prereleases. The direct-upstream resolver therefore now examines the newest 30 official releases and selects the newest non-draft release containing exactly one matching macOS arm64 archive. The selected candidate is explicitly marked **PRE-RELEASE** in the engine card and the review fingerprint binds that status. The exact GitHub repository, release tag, asset URL, size and digest checks remain enforced; no download begins before one-time consent.
