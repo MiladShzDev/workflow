@@ -24,7 +24,7 @@ class LlamaCppArchiveTests(unittest.TestCase):
             root = Path(temp)
             archive = root / "runtime.tar.gz"
             with tarfile.open(archive, "w:gz") as output:
-                payload = b"#!/bin/sh\nexit 0\n"
+                payload = macho_arm64()
                 item = tarfile.TarInfo("llama-b5000/bin/llama-cli")
                 item.size = len(payload)
                 item.mode = 0o755
@@ -100,7 +100,7 @@ class LlamaCppArchiveTests(unittest.TestCase):
             destination = root / "stage"
             destination.mkdir(mode=0o700)
             with self.assertRaisesRegex(
-                LlamaCppArchiveError, "cli_architecture_invalid"
+                LlamaCppArchiveError, "binary_architecture_invalid"
             ):
                 extract_llama_cpp_archive(archive, destination)
 
