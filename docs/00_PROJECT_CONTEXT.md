@@ -8220,3 +8220,8 @@ A feature-branch source update now makes the first MLX-LM Install click carry th
 
 ## 2026-11-29 — llama.cpp audit Ruff validation
 The developer reran targeted Ruff after pulling `main`; both `backend/scripts/audit_llama_cpp_build.py` and `backend/tests/test_audit_llama_cpp_build.py` passed with `All checks passed!`. The 17 focused Backend tests passed on the immediately preceding revision and were not rerun with this lint result. This closes the lint gate only. It does not establish a native macOS package build/audit, source-artifact linkage, signed release/trust/replay readiness, managed installation, activation, readiness or GGUF inference.
+
+
+## 2026-11-29 — Backend inference lint remediation checkpoint
+
+The Backend inference lint remediation continues in small source-reviewed batches on `main`. The latest batch modernizes `collections.abc` imports, removes selected unused imports/bindings, and uses `datetime.UTC` in runtime manifest signature verification. These changes are not yet locally validated; see `docs/history/VALIDATION_LOG.md`. The original developer Ruff report is a historical baseline, not evidence of the current diagnostic count.
