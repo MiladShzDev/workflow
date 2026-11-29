@@ -50,6 +50,25 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         candidate.target = ("darwin", "arm64", "metal", "macos-arm64")
         self.assertFalse(RuntimeConsentCandidateProvider._candidate_installable(candidate))
 
+    def test_python_environment_candidate_fails_closed_on_windows(self):
+        package = SimpleNamespace(
+            probe_policy=object(),
+            python_environment=SimpleNamespace(
+                implementation="cpython",
+                version=f"{sys.version_info.major}.{sys.version_info.minor}",
+                wheels=(SimpleNamespace(filename="sample_pkg-1.2.3-py3-none-any.whl"),),
+            ),
+        )
+        candidate = SimpleNamespace(
+            runtime_id="sample-python-runtime",
+            target=("windows", "x86_64", "cpu", "generic"),
+            package=package,
+            dependency_closure=(package,),
+            review_metadata_complete=True,
+        )
+        with patch("agent.inference.runtime_consent_provider.os.name", "nt"):
+            self.assertFalse(RuntimeConsentCandidateProvider._candidate_installable(candidate))
+
     def test_python_environment_candidate_rejects_incompatible_wheel_tags(self):
         package = SimpleNamespace(
             probe_policy=object(),
