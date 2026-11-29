@@ -11,6 +11,9 @@
 **Status:** Accepted; implementation not started. Normative contract: `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md`; tasks: `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`; full decision: `docs/architecture/ADR-124-video-generation-runtime-chat.md`.
 
 ---
+
+**VG-01 architecture clarification — hardware-family-agnostic installation (2026-11-29):** Runtime installers must not be bound to the developer's current device generation (for example M4-only). Each engine has a versioned, evidence-based host compatibility matrix; the generic resolver selects the exact supported engine build and pinned dependency closure from OS/version, CPU architecture, ABI and accelerator/backend. On macOS, all generations/architectures actually supported by the exact upstream dependency stack (such as supported M1/M2/M3/M4 Apple Silicon targets, and Intel only where still supported) use the same generic installation path. This is not a universal-support claim: unknown/unsupported tuples fail closed. Hardware discovery informs compatibility only and never bypasses provenance, review, consent, verification or managed Runtime lifecycle. See ADR-124 and the Video Generation Runtime and Chat Contract, section 3.2.
+
 ## ADR-123 — Two-Phase Runtime Adapter and Provisioning Boundary (2026-11-27)
 
 **Decision:** Split native inference-adapter implementation (Phase I) from Runtime acquisition and installation (Phase II). Phase I owns the shared registry/lifecycle, source-specific inference drivers, explicit task/format/host support, health/readiness, bounded deadlines, cancellation and fail-closed classification. Phase I must not download, extract, install, provision, activate or roll back Runtime artifacts. Phase II owns official-source candidate resolution, consent, provenance/artifact verification, dependency closure, managed installation, Registry publication, activation, rollback and recovery.
