@@ -1,3 +1,18 @@
+## 2026-11-29 — compileall/diff-check working-directory correction (PENDING)
+
+The developer's latest attempt was run from the repository root but used `scripts` and `tests`, which are under `backend/`. Python reported both paths missing. The command also used `git -C .. diff --check`, which changed directory outside the repository and failed with “Not a git repository”. Neither compileall nor diff-check is validated by this attempt. From the repository root, use:
+
+```bash
+test -d backend/scripts && test -d backend/tests && \
+python -m compileall -q backend/scripts backend/tests && \
+git diff --check && \
+echo "VALIDATION_OK"
+```
+
+The explicit directory checks prevent compileall's missing-path warning from being mistaken for successful compilation. Focused pytest (21 passed) and targeted Ruff remain developer-reported PASS.
+
+---
+
 ## 2026-11-29 — compileall rerun command correction (PENDING)
 
 The developer's second compileall attempt was launched with the shell working directory set to `backend/` but used paths `backend/scripts` and `backend/tests`. Python therefore reported `Can't list 'backend/scripts'` and `Can't list 'backend/tests'`. The subsequent `VALIDATION_OK` echo does **not** establish compileall success because the missing-directory invocation did not reliably fail the shell chain. Rerun from the current `backend/` directory with:
