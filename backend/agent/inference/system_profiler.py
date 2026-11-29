@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 import platform
 import re
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -44,6 +46,8 @@ class SystemProfiler:
     @staticmethod
     def _accelerator_info() -> tuple[str | None, int | None]:
         """Report GPU identity and explicitly reported total dedicated VRAM, never free VRAM."""
+        if sys.platform == "linux":
+            return SystemProfiler._linux_nvidia_accelerator_info()
         if sys.platform != "darwin":
             return None, None
         try:
@@ -77,6 +81,95 @@ class SystemProfiler:
         if not names:
             return None, None
         return ", ".join(names), max(memory_values) if memory_values else None
+
+    @staticmethod
+    def _linux_nvidia_smi_path() -> Path | None:
+        """Resolve only a root-owned nvidia-smi from fixed system locations."""
+        candidates = (
+            Path("/usr/bin/nvidia-smi"),
+            Path("/bin/nvidia-smi"),
+            Path("/usr/local/bin/nvidia-smi"),
+            Path("/usr/local/cuda/bin/nvidia-smi"),
+            Path("/usr/lib/wsl/lib/nvidia-smi"),
+        )
+        allowed_roots = (
+            Path("/usr/bin"),
+            Path("/usr/local/bin"),
+            Path("/usr/local/cuda/bin"),
+            Path("/usr/lib"),
+            Path("/usr/lib64"),
+        )
+        for candidate in candidates:
+            try:
+                resolved = candidate.resolve(strict=True)
+                metadata = resolved.stat()
+                if (
+                    not stat.S_ISREG(metadata.st_mode)
+                    or metadata.st_uid != 0
+                    or not os.access(resolved, os.X_OK)
+                    or not any(resolved.is_relative_to(root) for root in allowed_roots)
+                ):
+                    continue
+                return resolved
+            except (OSError, RuntimeError):
+                continue
+        return None
+
+    @staticmethod
+    def _linux_nvidia_accelerator_info() -> tuple[str | None, int | None]:
+        """Require a system-owned NVIDIA driver probe; never infer CUDA from Linux alone."""
+        executable = SystemProfiler._linux_nvidia_smi_path()
+        if executable is None:
+            return None, None
+        try:
+            result = subprocess.run(
+                [
+                    str(executable),
+                    "--query-gpu=name,memory.total,driver_version",
+                    "--format=csv,noheader,nounits",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=2.0,
+                env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"},
+            )
+        except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+            return None, None
+        if not isinstance(result.stdout, str) or len(result.stdout) > 64 * 1024:
+            return None, None
+        try:
+            rows = list(csv.reader(result.stdout.splitlines()))
+        except csv.Error:
+            return None, None
+        if not 1 <= len(rows) <= 16:
+            return None, None
+        names: list[str] = []
+        memory_values: list[int] = []
+        driver_versions: set[str] = set()
+        for row in rows:
+            if len(row) != 3:
+                return None, None
+            name, memory_text, driver_version = (value.strip() for value in row)
+            if (
+                not name
+                or not re.fullmatch(r"\d+", memory_text)
+                or not re.fullmatch(r"\d+(?:\.\d+){1,3}", driver_version)
+            ):
+                return None, None
+            memory_mib = int(memory_text)
+            if not 1 <= memory_mib <= 1_048_576:
+                return None, None
+            names.append(name[:120])
+            memory_values.append(memory_mib * 1024**2)
+            driver_versions.add(driver_version)
+        if len(driver_versions) != 1:
+            return None, None
+        device_names = ", ".join(dict.fromkeys(names))
+        return (
+            f"NVIDIA {device_names} (driver {next(iter(driver_versions))})",
+            max(memory_values),
+        )
 
     @staticmethod
     def _metal_support() -> bool | None:
