@@ -8,12 +8,12 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from agent.inference.runtime_manifest_loader import TrustedRuntimePackageManifest
-from agent.inference.runtime_packages import RuntimePackage
 from agent.inference.runtime_candidate_identity import (
     runtime_candidate_fingerprint,
     runtime_candidate_identity,
 )
+from agent.inference.runtime_manifest_loader import TrustedRuntimePackageManifest
+from agent.inference.runtime_packages import RuntimePackage
 
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 
