@@ -2020,6 +2020,63 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return 'Not compatible';
   }
 
+  Widget _installedRuntimeBadge({
+    required String label,
+    required String tooltip,
+  }) {
+    const accent = Color(0xFF55F5D2);
+    return Tooltip(
+      message: tooltip,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              accent.withValues(alpha: 0.22),
+              const Color(0xFF063C3A).withValues(alpha: 0.72),
+            ],
+          ),
+          border: Border.all(
+            color: accent.withValues(alpha: 0.78),
+            width: 0.9,
+          ),
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: [
+            BoxShadow(
+              color: accent.withValues(alpha: 0.22),
+              blurRadius: 13,
+              spreadRadius: 0.2,
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.memory_rounded,
+              size: 13,
+              color: accent,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFFB8FFF0),
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.18,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _modelCardsGrid({
     required List<Map<String, dynamic>> models,
     required int page,
@@ -2584,14 +2641,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             }
 
             if (sourceKind == 'ollama' || sourceKind == 'Ollama installed') {
-              return const Tooltip(
-                message: 'Ollama runtime detected for this model',
-                child: Chip(
-                  avatar: Icon(Icons.memory_rounded, size: 14),
-                  label: Text('Ollama'),
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+              return _installedRuntimeBadge(
+                label: 'Ollama',
+                tooltip: 'Ollama runtime detected for this model',
               );
             }
 
@@ -2601,16 +2653,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               final shortName = runtimeId == 'llama.cpp-cli'
                   ? 'llama.cpp'
                   : runtimeId;
-              return Tooltip(
-                message: version == null || version.isEmpty
+              return _installedRuntimeBadge(
+                label: shortName,
+                tooltip: version == null || version.isEmpty
                     ? runtimeId
                     : '$runtimeId · $version',
-                child: Chip(
-                  avatar: const Icon(Icons.memory_rounded, size: 14),
-                  label: Text(shortName),
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
               );
             }
 
