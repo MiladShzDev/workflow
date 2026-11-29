@@ -176,6 +176,7 @@ This matrix is a target policy, not a claim that the listed artifacts have been 
 - A failed update check or declined update must leave the existing known-good runtime usable.
 - Keep the current runtime active until the staged candidate passes its health check; do not delete the rollback target prematurely.
 - Do not infer GPU support from OS/CPU alone. Runtime backend selection needs a distinct, evidence-backed capability result.
+- Linux CUDA target evidence is accepted only from the SystemProfiler's fixed-path, root-owned `nvidia-smi` probe with a valid NVIDIA device name, total VRAM and driver version; the probe is bounded and uses no shell or PATH-based executable lookup.
 - Runtime package URLs, digests and sizes must come from release-reviewed metadata, not hand-authored placeholders.
 - No tests were run as part of this repository audit.
 
