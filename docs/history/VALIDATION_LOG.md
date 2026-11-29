@@ -1,3 +1,19 @@
+## 2026-11-29 — Standalone llama.cpp review result handling (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Fixed the standalone llama.cpp card-review path so it no longer discards a successful response or a surfaced error merely because the model-handoff focus ID is unset or points to another runtime.
+- The previous focus guard could clear the 60-second review spinner while leaving the card with no candidate, message, or error, making the Install action appear to reset silently.
+- Source commit: `d3560e300f31caa486484ae03f129718c74a71a6`.
+- Local Flutter test/analyzer rerun for this fix is pending. The earlier developer-reported focused validation (90 pytest passes, 5 subtests, Flutter widget tests passed, targeted analyzer clean) predates this change.
+- A real backend review response, release download, managed install, activation, readiness, or inference has not yet been verified.
+
+## 2026-11-29 — Focused llama.cpp review and consent validation (DEVELOPER-REPORTED PASS)
+
+- Backend command covering upstream acquisition/candidate, consent workflow/provider/API tests: **90 passed, 1 AnyIO `PytestRemovedIn10Warning`, 5 subtests passed** (0.83s).
+- Desktop `flutter test test/bundled_inference_engines_section_test.dart`: **all tests passed**.
+- Targeted `flutter analyze lib/screens/bundled_inference_engines_section.dart test/bundled_inference_engines_section_test.dart`: **No issues found**.
+- Flutter reported 22 package updates outside current dependency constraints; dependency resolution and the reported checks completed successfully.
+- Evidence was supplied by the developer from the local macOS checkout. This does not establish a live upstream review response or successful runtime installation.
+
 ## 2026-11-29 — Consent provider test isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - User-reported focused pytest run: 86 passed, 4 failed. Failures were caused by pre-existing local MLX wheelhouse state being discovered by tests that only stubbed the llama.cpp resolver. The test for OpenVINO also did not stub the MLX resolver, so an unrelated MLX review was appended.
