@@ -8307,3 +8307,8 @@ The unique-repository count guard now consistently expects 31 entries (`644a0a72
 ## 2026-11-29 — VG-01 host-target foundation validation
 
 Developer-reported local macOS validation passed for the hardware-family-neutral Runtime target foundation: 28 focused Backend unittests, targeted Ruff, targeted compileall and repository-root `git diff --check`. Apple Silicon M1/M2/M3/M4 with the same positive Metal probe share one host-family target; Intel macOS remains separate. This is not evidence of Diffusers/PyTorch installation, macOS video generation or Chat delivery. See `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-29 — VG-01 signed Python wheelhouse provisioning source checkpoint
+
+The signed Runtime Manifest v2 contract and candidate fingerprint now bind a CPython minor version plus a bounded, complete wheelhouse manifest. The existing managed installer verifies each wheel and installs the explicit wheel set offline into a new managed venv in private staging, then performs dependency and exact-version checks before inactive Registry publication. The active project `.venv` is not modified. Windows candidates fail closed until process-tree cancellation is supported there. Local validation is pending. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
