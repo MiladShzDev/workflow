@@ -14,6 +14,9 @@ import sys
 import threading
 from datetime import UTC, datetime
 
+from packaging.tags import sys_tags
+from packaging.utils import parse_wheel_filename
+
 from agent.inference.managed_storage import (
     ManagedInferenceStorage,
     ManagedInferenceStorageError,
@@ -110,6 +113,16 @@ class RuntimeConsentCandidateProvider:
                 or environment.version
                 != f"{sys.version_info.major}.{sys.version_info.minor}"
             ):
+                return False
+            supported_tags = set(sys_tags())
+            try:
+                for wheel in environment.wheels:
+                    _project, _version, _build, wheel_tags = parse_wheel_filename(
+                        wheel.filename
+                    )
+                    if not wheel_tags.intersection(supported_tags):
+                        return False
+            except (AttributeError, TypeError, ValueError):
                 return False
 
         if getattr(candidate, "runtime_id", None) == "diffusers":
