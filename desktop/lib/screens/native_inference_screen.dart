@@ -588,7 +588,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeConsentMessage = candidates.length == 1
               ? 'A signed llama.cpp candidate for this Mac is ready for review. Approval starts the managed download and installation; activation remains separate.'
               : candidates.isEmpty
-                  ? 'No trusted, installable llama.cpp release candidate is currently available for macOS arm64/Metal. Installation remains disabled until the signed release and trust configuration are provisioned.'
+                  ? 'No trusted, installable llama.cpp release candidate is currently available for macOS arm64/Metal. No download can start until the signed release and trust configuration are provisioned.'
                   : 'More than one installable llama.cpp candidate matched this host. The operation is withheld until the release selection is unambiguous.';
         });
       } catch (exception) {
