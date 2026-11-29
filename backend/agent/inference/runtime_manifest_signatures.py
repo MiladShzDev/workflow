@@ -238,9 +238,8 @@ class RuntimeManifestSignatureVerifier:
         digest = hashlib.sha256(payload).hexdigest()
         if sequence < replay_state.highest_sequence:
             raise RuntimeManifestVerificationError("manifest_replay_or_downgrade")
-        if sequence == replay_state.highest_sequence:
-            if digest != previous_digest:
-                raise RuntimeManifestVerificationError("manifest_sequence_payload_mismatch")
+        if sequence == replay_state.highest_sequence and digest != previous_digest:
+            raise RuntimeManifestVerificationError("manifest_sequence_payload_mismatch")
 
         return VerifiedRuntimeManifest(
             payload=payload,
