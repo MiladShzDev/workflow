@@ -25,6 +25,7 @@ void main() {
     String? installMessage,
     void Function(Map<String, dynamic>, String)? onDecideRuntimeCandidate,
     VoidCallback? onCancelInstall,
+    String? focusRuntimeId,
   }) {
     return MaterialApp(
       home: Scaffold(
@@ -44,6 +45,7 @@ void main() {
               installMessage: installMessage,
               onDecideRuntimeCandidate: onDecideRuntimeCandidate,
               onCancelInstall: onCancelInstall,
+              focusRuntimeId: focusRuntimeId,
               catalogLoader: () async => catalog,
             ),
           ),
@@ -96,6 +98,50 @@ void main() {
     expect(find.text('Installed'), findsOneWidget);
     expect(find.text('Not installed'), findsNWidgets(29));
     expect(find.text('Install'), findsNWidgets(29));
+  });
+
+  testWidgets('highlights the exact engine requested by a downloaded model',
+      (tester) async {
+    await pumpCatalog(
+      tester,
+      buildSubject(focusRuntimeId: 'llama.cpp-cli'),
+    );
+    await tester.pumpAndSettle();
+
+    final llamaCard = tester.widget<Card>(
+      find.byKey(const ValueKey('runtime-engine-card-ggml-org/llama.cpp')),
+    );
+    final llamaShape = llamaCard.shape as RoundedRectangleBorder;
+    expect(llamaShape.side.color, const Color(0xFFFF8A00));
+    expect(llamaShape.side.width, 2);
+    expect(llamaCard.elevation, 14);
+
+    final unrelatedCard = tester.widget<Card>(
+      find.byKey(const ValueKey('runtime-engine-card-ollama/ollama')),
+    );
+    final unrelatedShape = unrelatedCard.shape as RoundedRectangleBorder;
+    expect(unrelatedShape.side.color, isNot(const Color(0xFFFF8A00)));
+    expect(unrelatedCard.elevation, 0);
+  });
+
+  testWidgets('offers llama.cpp signed-candidate review from its engine card',
+      (tester) async {
+    String? selectedRuntimeId;
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
+      ),
+    );
+
+    final installFinder = find.byKey(const ValueKey(
+      'runtime-engine-install-ggml-org/llama.cpp',
+    ));
+    final install = tester.widget<FilledButton>(installFinder);
+    expect(install.onPressed, isNotNull);
+    await tester.ensureVisible(installFinder);
+    await tester.tap(installFinder);
+    expect(selectedRuntimeId, 'llama.cpp-cli');
   });
 
   testWidgets('keeps Install disabled when no managed installer exists',
