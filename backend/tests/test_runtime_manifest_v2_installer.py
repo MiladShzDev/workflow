@@ -793,7 +793,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
 
         archive_path = Path(self.temp.name) / "llama-release.tar.gz"
-        payload = b"#!/bin/sh\\nexit 0\\n"
+        payload = b"\\xcf\\xfa\\xed\\xfe" + struct.pack("<I", 0x0100000C) + b"\\x00" * 24
         with tarfile.open(archive_path, "w:gz") as output:
             item = tarfile.TarInfo("llama-b5000/bin/llama-cli")
             item.size = len(payload)
