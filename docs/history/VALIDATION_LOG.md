@@ -6165,3 +6165,8 @@ Developer-reported focused Flutter validation after correcting the widget assert
 ### Follow-up — Wan 2.2 task-label and install-boundary refinements
 - Commits: `51589423` (normalize space-separated Hugging Face task labels), `9bd880ca` (test exact `Text To Video` display label), `40896e13` (show explicit stable-diffusion.cpp requirement without implying managed installation).
 - Local formatter, focused Flutter tests, analyzer and diff-check remain pending.
+
+
+### Static review correction — Runtime catalog integrity guard
+- Final source review found the catalog's unique-repository count guard still expected 30 after the catalog was expanded. Corrected it to 31 in `644a0a72`; corrected the space-separator regex for task labels in `af474173`.
+- Local Dart/Flutter validation remains pending.
