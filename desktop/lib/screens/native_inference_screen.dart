@@ -2024,7 +2024,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     required String label,
     required String tooltip,
   }) {
-    const accent = Color(0xFF55F5D2);
+    const accent = Color(0xFF4F7DFF);
     return Tooltip(
       message: tooltip,
       child: Container(
@@ -2035,7 +2035,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             end: Alignment.bottomRight,
             colors: [
               accent.withValues(alpha: 0.22),
-              const Color(0xFF063C3A).withValues(alpha: 0.72),
+              const Color(0xFF0A1D4A).withValues(alpha: 0.82),
             ],
           ),
           border: Border.all(
@@ -2065,7 +2065,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                color: Color(0xFFB8FFF0),
+                color: Color(0xFFDCE7FF),
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.18,
