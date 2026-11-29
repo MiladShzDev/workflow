@@ -1,4 +1,7 @@
 ## Fixed
+- Aligned llama.cpp archive extraction tests with strict arm64 Mach-O validation, including the successful tar fixture and x86_64 rejection expectation. Retest pending.
+
+## Fixed
 - Corrected double-escaped Mach-O magic and arm64 fixture bytes used by llama.cpp archive validation and installer tests. Local retest is pending; see the validation log.
 
 ## 2026-11-29 — llama.cpp Direct Upstream native installation implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
