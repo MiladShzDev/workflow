@@ -1,3 +1,14 @@
+## 2026-11-29 — llama.cpp builder post-fix local validation PASS
+
+Developer-local validation after pulling `68505255`:
+- Focused Backend unit suite: **19 tests passed** across `test_build_llama_cpp_runtime`, `test_audit_llama_cpp_build` and `test_inspect_runtime_artifact` (`Ran 19 tests in 1.582s; OK`).
+- Ruff: **PASS** — `All checks passed!` for both builder/audit scripts and their tests.
+- `compileall -q`: completed without diagnostics; shell proceeded to the next command.
+- Root `git diff --check`: completed without diagnostics; shell returned to the prompt.
+- Tested source included fixes committed in `d6677b58`, `03abcd43` and `c9d0d75c`. This is developer-local evidence, not GitHub Actions evidence.
+
+Remaining gates: native macOS build on the target Apple Silicon host, standalone build-report review, archive/Mach-O portability audit, CLI smoke test, and separate signed Manifest/trust/replay/release-approval work. No managed install, activation, readiness or inference is claimed.
+
 ## 2026-11-29 — llama.cpp builder local validation and Ruff correction (REVALIDATION PENDING)
 
 Developer-local evidence on pre-fix commit `3257ebf0`:
