@@ -306,7 +306,8 @@ The Debug Runner already supported an external Development config path, but the 
 The llama.cpp Builder now reads the generated `CMakeCache.txt` after configuration and fails closed if the effective Release/Ninja/backend/build-feature values differ from the requested configuration. It records:
 - SHA-256 of the complete CMake cache;
 - selected effective CMake feature values;
-- C++ compiler path, compiler ID/version and CMake generator executable path;
+- CMake version, C++ compiler path/ID/version and CMake generator executable path;
+- exact recursive submodule status lines for the pinned source checkout;
 - an explicit limitation statement.
 
 Use `--report-output <new-path>` to persist a separate JSON build report. The output is created atomically with restrictive POSIX permissions and is never overwritten. Keep it alongside the console log, independent archive audit, measured archive digest and CLI smoke evidence.
