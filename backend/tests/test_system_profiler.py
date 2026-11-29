@@ -1,6 +1,8 @@
 import json
+import stat
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from agent.inference.system_profiler import SystemProfiler
@@ -31,6 +33,34 @@ class LinuxNvidiaAcceleratorProbeTests(unittest.TestCase):
         )
         self.assertEqual(run.call_args.kwargs["timeout"], 2.0)
         self.assertEqual(run.call_args.kwargs["env"]["PATH"], "/usr/bin:/bin")
+
+    @patch.object(
+        Path,
+        "resolve",
+        return_value=Path("/usr/bin/nvidia-smi"),
+    )
+    @patch.object(
+        Path,
+        "stat",
+        return_value=SimpleNamespace(st_mode=stat.S_IFREG | 0o755, st_uid=1000),
+    )
+    @patch("agent.inference.system_profiler.os.access", return_value=True)
+    def test_rejects_non_root_owned_nvidia_smi(self, _access, _stat, _resolve):
+        self.assertIsNone(SystemProfiler._linux_nvidia_smi_path())
+
+    @patch.object(
+        Path,
+        "resolve",
+        return_value=Path("/tmp/nvidia-smi"),
+    )
+    @patch.object(
+        Path,
+        "stat",
+        return_value=SimpleNamespace(st_mode=stat.S_IFREG | 0o755, st_uid=0),
+    )
+    @patch("agent.inference.system_profiler.os.access", return_value=True)
+    def test_rejects_nvidia_smi_outside_system_roots(self, _access, _stat, _resolve):
+        self.assertIsNone(SystemProfiler._linux_nvidia_smi_path())
 
     @patch("agent.inference.system_profiler.sys.platform", "linux")
     @patch.object(SystemProfiler, "_linux_nvidia_smi_path", return_value=None)
