@@ -43,7 +43,10 @@ class RuntimeEngineCatalog {
 
   static String? _normalizeTask(String? task) {
     if (task == null || task.trim().isEmpty) return null;
-    final normalized = task.trim().toLowerCase().replaceAll('-', '_');
+    final normalized = task
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[\\s-]+'), '_');
     return switch (normalized) {
       'text_to_video' || 'video_generation' => 'video_generation',
       'text_to_image' => 'text_to_image',
