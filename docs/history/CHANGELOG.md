@@ -3147,3 +3147,10 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 - Developer-local Ruff revalidation for `backend/scripts/audit_llama_cpp_build.py` and its tests passed: `All checks passed!`.
 - The previously reported 17 focused unit tests remain the latest test evidence; they were not rerun in this checkpoint.
 - No claim is made for native package portability, signed release trust, managed installation, activation/readiness or inference.
+
+
+## 2026-11-29 — Backend Ruff remediation (PARTIAL)
+
+- Corrected import ordering in the runtime consent workflow/provider, llama.cpp release installer and consent API; added the missing `struct` import in the llama.cpp release installer test.
+- The supplied baseline contains 698 diagnostics across 304 files. This is a focused initial batch, not a claim that the full report is clean. Remaining diagnostics require safe autofix review and manual semantic fixes.
+- Local Ruff/tests/format validation remains pending. See `docs/history/VALIDATION_LOG.md`.
