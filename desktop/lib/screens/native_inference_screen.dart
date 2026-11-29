@@ -34,6 +34,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _runtimeConsentError;
   String? _runtimeConsentMessage;
   final List<Map<String, dynamic>> _installedRuntimeCandidates = [];
+  bool _runtimeInventoryAvailable = false;
   Map<String, dynamic>? _runtimeActivationStatus;
   bool _runtimeActivationBusy = false;
   String? _runtimeActivationError;
@@ -297,12 +298,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _installedRuntimeCandidates
           ..clear()
           ..addAll(installed);
+        _runtimeInventoryAvailable = true;
         _runtimeActivationError = null;
       });
     } catch (_) {
       // Preserve the last known inventory; a read failure is not "not installed".
       if (mounted) {
         setState(() {
+          _runtimeInventoryAvailable = false;
           _runtimeActivationError = 'Managed runtime inventory is unavailable.';
         });
       }
@@ -3921,6 +3924,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         installedRuntimes: List<Map<String, dynamic>>.unmodifiable(
           _installedRuntimeCandidates,
         ),
+        installedInventoryAvailable: _runtimeInventoryAvailable,
         activeRuntime: _runtimeActivationStatus?['active_runtime'] is Map
             ? Map<String, dynamic>.from(
                 _runtimeActivationStatus!['active_runtime'] as Map,
