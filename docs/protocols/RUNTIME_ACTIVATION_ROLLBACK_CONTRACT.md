@@ -229,7 +229,12 @@ This is focused local automated validation only. Production probe composition, A
 
 ## Authenticated API and Desktop boundary
 
-All three endpoints require the existing local Desktop client authentication:
+The authenticated read-only inventory endpoint is independent of activation composition:
+
+- `GET /api/v1/native-inference/runtime-activation/inventory` reads the durable `ManagedRuntimeRegistry` under the configured Application State Root and returns only `runtime_id` / `version` identities. It does not require a release-owned trusted-candidate lookup, health/capability probes, activation controller or successful activation recovery. Missing storage is represented as an empty inventory; unsafe or unreadable registry state fails closed with HTTP 503.
+- Desktop uses this endpoint as the sole source for the **Installed** label, including after process restart. The activation `/status` endpoint remains a separate, stricter lifecycle snapshot and continues to fail closed when release activation composition/recovery is unavailable. An inventory read failure must never be interpreted as an empty inventory or as "not installed".
+
+The activation lifecycle endpoints require the existing local Desktop client authentication:
 
 - `GET /api/v1/native-inference/runtime-activation/status` returns `active_runtime` (nullable identity), a bounded `installed_runtimes` list (runtime ID/version only), `rollback_available`, and `recovery_status`.
 - `POST /api/v1/native-inference/runtime-activation/activate` accepts only `runtime_id` and `version`. The server-side controller resolves the installed dependency closure and owns all required capability/probe policy.
