@@ -622,7 +622,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _reviewMlxLmRuntime() async {
+  Future<void> _installMlxLmRuntime() async {
     if (_reviewingRuntimeCandidates) return;
     setState(() {
       _reviewingRuntimeCandidates = true;
@@ -3772,7 +3772,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         onInstallRuntime: (runtimeId) => runtimeId == 'openvino'
             ? _reviewOpenVinoRuntime()
             : runtimeId == 'mlx-lm'
-                ? _reviewMlxLmRuntime()
+                ? _installMlxLmRuntime()
                 : _reviewRuntimeCandidates(runtimeId: runtimeId),
         runtimeConsentCandidates: _runtimeConsentCandidates,
         reviewRuntimeId: _runtimeConsentRuntimeFilter,
