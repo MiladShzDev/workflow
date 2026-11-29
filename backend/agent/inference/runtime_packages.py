@@ -238,11 +238,11 @@ class PlatformCapabilityDetector:
         """Build a reusable host-family target from measured facts.
 
         Device model/generation is deliberately not part of target selection.
-        Metal is selected only when the platform-owned probe positively reports
-        Metal support on macOS arm64; GPU identity alone is not evidence. Thus
-        Apple Silicon generations share one target when OS, architecture,
-        backend and package ABI match. The ABI label is a MYAGENT package
-        contract, not a claim about arbitrary third-party binary compatibility.
+        Metal requires the explicit platform-owned macOS probe. CUDA requires
+        Linux x86_64 plus the SystemProfiler's root-owned nvidia-smi report of
+        NVIDIA device memory and driver version; OS or GPU name alone is not
+        evidence. The ABI label is a MYAGENT package contract, not a claim
+        about arbitrary third-party binary compatibility.
         """
         system = getattr(profile, "os_name", None)
         machine = getattr(profile, "architecture", None)
@@ -256,21 +256,26 @@ class PlatformCapabilityDetector:
             explicit_nvidia = (
                 isinstance(accelerator, str)
                 and accelerator.strip().casefold().startswith("nvidia ")
+                and "(driver " in accelerator.casefold()
+                and accelerator.strip().endswith(")")
                 and isinstance(accelerator_memory, int)
                 and not isinstance(accelerator_memory, bool)
                 and accelerator_memory > 0
             )
-            backend = (
-                "metal"
-                if normalized_os in {"darwin", "macos"}
+            if (
+                normalized_os in {"darwin", "macos"}
                 and normalized_machine in {"arm64", "aarch64"}
                 and metal_supported is True
-                else "cuda"
-                if normalized_os == "linux"
+            ):
+                backend = "metal"
+            elif (
+                normalized_os == "linux"
                 and normalized_machine in {"x86_64", "amd64"}
                 and explicit_nvidia
-                else "cpu"
-            )
+            ):
+                backend = "cuda"
+            else:
+                backend = "cpu"
         if abi is None:
             abi = "macos-arm64" if backend == "metal" else "generic"
         return PlatformCapabilityDetector.detect(
