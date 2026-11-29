@@ -1,0 +1,174 @@
+# VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration
+
+**Status:** CONTRACT REGISTERED / IMPLEMENTATION NOT STARTED  
+**Decision:** ADR-124  
+**Normative contract:** docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md  
+**Target branch:** main  
+**Validation owner:** developer-local macOS environment; maintainer supplies commands and fixes source from reported evidence
+
+## Goal
+
+Deliver local video generation in ordinary MYAGENT Chat for every model whose exact architecture, artifacts, Runtime adapter, host target and generation mode are verified. Wan 2.2 is one model candidate, not the product boundary.
+
+## Current baseline and known gaps
+
+- The bundled inference catalog currently contains 31 unique engine identities.
+- Diffusers has a narrow CogVideoX T2V driver for a pre-provisioned Linux x86_64 CUDA Runtime. It is not a macOS support claim and does not persist Chat video assets.
+- ComfyUI has a restricted T2I adapter, not a video-generation adapter.
+- stable-diffusion.cpp is catalogued for GGUF + video_generation but managed Runtime installation and an accepted video driver are not established.
+- Chat Model Selection includes a planned Video Generation specialty, but the contract keeps it unavailable until a complete typed end-to-end path exists.
+- ChatAssetManager is image-only; a video-specific asset lifecycle is missing.
+- Existing Runtime provisioning and activation are separate gates under ADR-123. Existing trust/replay requirements remain mandatory and cannot be bypassed by this batch.
+
+## Task register
+
+### VG-01.0 — Repository baseline and implementation map
+
+- [ ] Re-read current main, project context, ADR-121/123/124, Runtime install/consent/activation contracts, native inference contract, Chat model selection and Chat asset contracts before code changes.
+- [ ] Trace actual Backend adapter registry, runtime installer composition, Runtime inventory/activation, model artifact downloader/inventory, NativeInference API, Chat orchestration, Desktop service and Composer.
+- [ ] Record exact current host target(s), macOS hardware/OS/Python ABI and accelerator facts available from trusted host discovery; do not infer unsupported targets.
+- [ ] Map existing tests and identify the smallest cohesive source/test slices.
+- [ ] Identify current release-owned trust/replay/configuration blockers and distinguish code gaps from environment/release-provisioning blockers.
+
+**Exit:** reviewed file/API map and a bounded implementation plan with no assumed APIs.
+
+### VG-01.1 — Official Runtime installability and host-target audit
+
+- [ ] Audit Diffusers, ComfyUI and stable-diffusion.cpp against official upstream sources.
+- [ ] For each candidate, record supported OS/architecture/ABI/accelerator matrix, official release/package source, version pin strategy, dependency closure, native libraries, licenses and update/removal policy.
+- [ ] Determine whether the candidate can be installed and executed on the developer's macOS target. Explicitly mark unsupported targets.
+- [ ] Distinguish Runtime package dependencies from model weights and model-specific sidecars.
+- [ ] Specify exact artifact verification/provenance semantics; do not call a local digest publisher authentication.
+- [ ] Decide whether each engine uses existing signed Manifest v2 acquisition or a permitted source-specific Direct Upstream strategy, without weakening consent/replay/trust policy.
+- [ ] Produce source-specific candidate installer designs only for targets with adequate evidence.
+
+**Exit:** reviewed audit matrix and accepted source/target/dependency plan for each candidate; unsupported candidates remain fail-closed.
+
+### VG-01.2 — Video-specific source adapters
+
+- [ ] Audit and harden the existing Diffusers CogVideoX driver and its registry descriptor; preserve its narrow currently declared target until further host evidence exists.
+- [ ] Define source-specific Diffusers pipeline admission based on explicit architecture/pipeline allowlists; never accept arbitrary pipeline classes or remote model code.
+- [ ] Implement a restricted ComfyUI video adapter only through MYAGENT-owned fixed workflows/core nodes; do not accept arbitrary workflow JSON or custom nodes.
+- [ ] Implement a stable-diffusion.cpp video adapter only for exact upstream-supported formats, architectures and host targets; fixed argv, no shell.
+- [ ] Use typed video entrypoints and response validation; generic text generate() must fail closed for video-only adapters.
+- [ ] Register only verified format/task/host tuples in the existing ManagedRuntimeInferenceAdapterRegistry.
+- [ ] Add health/readiness, model-specific readiness, deadline, cancellation, concurrency, cleanup and stable failure taxonomy coverage.
+
+**Exit:** each admitted adapter has explicit source/model/mode/format/host constraints and focused regression tests; no catalog-only support claims.
+
+### VG-01.3 — Managed Runtime acquisition and installation
+
+- [ ] Reuse the existing Runtime candidate review and exact one-time consent lifecycle.
+- [ ] Add source-specific official candidate resolvers and immutable target-bound candidate identities for the engines admitted by VG-01.1.
+- [ ] Resolve and verify complete Runtime dependency closure using bounded acquisition and safe staging.
+- [ ] Implement engine-specific installers using existing installation operation, cancellation/progress, lock, staging, atomic publication and Registry transaction/recovery.
+- [ ] Publish installed Runtime records as inactive; do not activate during installation.
+- [ ] Integrate existing installed Runtime inventory and Bundled inference engine cards with precise candidate/provenance/status messaging.
+- [ ] Preserve production trust/replay fail-closed behavior; document any release configuration needed before live install can proceed.
+- [ ] Add tests for candidate drift, consent replay, dependency omission, digest mismatch, path traversal, archive abuse, disk/resource limits, cancellation, restart recovery and partial-publication cleanup.
+
+**Exit:** source-level provisioning tests pass locally; candidate review/install is usable only for proven targets with required trust inputs; installed state is independently verifiable.
+
+### VG-01.4 — Model component package lifecycle
+
+- [ ] Define a versioned component manifest for exact video model revision and architecture.
+- [ ] Support required multi-file model packages (for example transformer weights, text encoder/tokenizer, VAE and architecture-specific sidecars) without hard-coding Wan-only assumptions.
+- [ ] Review exact component list and aggregate size before download; acquire only reviewed official artifacts.
+- [ ] Verify publisher-provided digests/signatures when available and record local-integrity-only evidence distinctly.
+- [ ] Validate safe paths, file types, duplicates, sizes and component completeness; reject symlink/path traversal and incomplete packages.
+- [ ] Publish package atomically into the existing managed model storage/inventory lifecycle.
+- [ ] Add model-level readiness checks tied to exact revision and package fingerprint.
+
+**Exit:** incomplete, stale or mismatched model packages cannot enter the runnable inventory; exact complete package identity is queryable.
+
+### VG-01.5 — Model-to-Runtime compatibility resolver
+
+- [ ] Resolve exact model revision + architecture + requested mode + artifact manifest + Runtime adapter + host target.
+- [ ] Return all compatible candidates with evidence or one deterministic selected candidate under an explicit user choice; ambiguity must not be silently resolved.
+- [ ] Separate declared, adapter-implemented, host-compatible, installable, installed, active, healthy, model-ready and generation-verified states.
+- [ ] Expose safe stable incompatibility reasons to Desktop.
+- [ ] Add positive and negative tests for GGUF video versus GGUF text models, Diffusers pipeline families, ComfyUI workflow requirements, unsupported modes and host mismatches.
+
+**Exit:** no format-only, name-only or task-label-only routing; resolver is deterministic and fail-closed.
+
+### VG-01.6 — Typed Backend video generation API
+
+- [ ] Define authenticated local-only inventory and generation request/response schemas.
+- [ ] Support only exact model modes proven by the adapter: T2V, I2V and V2V are independent capabilities.
+- [ ] Bind each request to exact model/revision/package fingerprint, Runtime/version/fingerprint, host target and mode.
+- [ ] Use opaque request-bound asset IDs for media inputs; never accept caller filesystem paths.
+- [ ] Integrate the canonical request ID, execution lease, bounded concurrency, timeout and cancellation lifecycle.
+- [ ] Validate prompt/options/frame count/dimensions/FPS/steps/seed and per-model constraints before process start.
+- [ ] Return bounded progress and safe error categories; validate output container signature/size/metadata.
+- [ ] Add API/adapter integration tests for exact routing, no fallback, cancellation, timeout, resource limits and invalid payloads.
+
+**Exit:** typed endpoint generates validated media bytes through one exact selected local model/Runtime pair; unsupported requests fail closed.
+
+### VG-01.7 — Video asset manager and authenticated API
+
+- [ ] Define video-specific transient input/output and saved-output lifecycle; keep image behavior backward-compatible.
+- [ ] Add request/conversation ownership, opaque IDs, source lineage and no-path API responses.
+- [ ] Add bounded streaming container/codec validation and explicit byte/duration/resolution/frame-rate quotas.
+- [ ] Add TTL, aggregate quotas, concurrency limits, shutdown cleanup and orphan staging recovery.
+- [ ] Persist generated outputs only after explicit authenticated Save; use private storage, digest manifest and atomic publication.
+- [ ] Add authenticated no-store content retrieval, metadata, delete and quota APIs.
+- [ ] Add tests for ownership mismatch, malformed media, quota exhaustion, digest mismatch, traversal/symlink, save/reload/delete and cleanup.
+
+**Exit:** video inputs/outputs have a tested lifecycle independent of the image-only contract; generated video survives restart only after explicit save.
+
+### VG-01.8 — Desktop Native Inference and Chat integration
+
+- [ ] Extend video engine cards with source-specific candidate review/install/progress/cancel/error states using existing UI patterns.
+- [ ] Add Video Generation model inventory to Add Model, preserving existing Text/Vision/Image assignments.
+- [ ] Allow explicit per-conversation selection of one exact downloaded video model; no automatic first-model selection.
+- [ ] Display only verified modes and disable unsupported mode/input combinations.
+- [ ] Add prompt and media input controls with exact task-mode semantics.
+- [ ] Dispatch via typed NativeInferenceService methods and opaque asset IDs; do not call engine processes from Flutter.
+- [ ] Show progress, cancellation, safe errors and retry behavior.
+- [ ] Render generated video in ordinary Chat, and implement explicit Save/Download/Delete through the video asset API.
+- [ ] Keep video model selection isolated per conversation and snapshot the exact target for in-flight requests.
+- [ ] Add Flutter service/widget tests for selection, stale inventory, unsupported mode, no fallback, request snapshots, progress/cancel, preview and persistence.
+
+**Exit:** Chat exposes Video Generation only for end-to-end verified exact model/mode pairs; user can generate, preview and explicitly save/delete output.
+
+### VG-01.9 — Regression, operational smoke and acceptance
+
+- [ ] Run focused Backend unit/integration tests and existing Runtime/Chat regression suites.
+- [ ] Run targeted Ruff and compileall.
+- [ ] Run focused Flutter tests, dart format and scoped flutter analyze.
+- [ ] Run repository-root git diff --check.
+- [ ] On developer macOS, review exact candidate, install each claimed Runtime, verify Registry, activate, health-check and verify model readiness.
+- [ ] Run real model-backed T2V and I2V smoke for each claimed exact model/mode; run V2V only where supported.
+- [ ] Verify Chat preview, explicit save/reload/delete, cancellation, app/backend restart recovery and bounded failure behavior.
+- [ ] Repeat inference with network disabled and verify no cloud/remote fallback or model substitution.
+- [ ] Record exact tested main HEAD, hardware/OS, commands, full outputs, failures and scope in docs/history/VALIDATION_LOG.md.
+- [ ] Update CHANGELOG, roadmap, architecture/context indexes and root project context only after the corresponding stage is actually complete.
+
+**Exit:** all applicable local source and operational gates pass with evidence; unsupported host/model combinations remain explicitly unavailable.
+
+## Delivery order and implementation slices
+
+| Slice | Tasks | Primary outcome |
+|---|---|---|
+| A — Baseline and admission | VG-01.0, VG-01.1 | Verified engine/model/host matrix and implementation boundaries |
+| B — Runtime execution and provisioning | VG-01.2, VG-01.3 | Installable/activatable source-specific video Runtimes and typed adapters |
+| C — Model package and routing | VG-01.4, VG-01.5 | Complete model artifacts and deterministic compatibility/readiness |
+| D — Backend media execution | VG-01.6, VG-01.7 | Secure typed generation and video asset lifecycle |
+| E — Chat delivery | VG-01.8 | Explicit model selection and video generation in ordinary Chat |
+| F — Acceptance | VG-01.9 | Developer-local validation and operational evidence |
+
+## Ownership and communication
+
+- Maintainer: performs all Repository inspection, design, implementation, tests, code review, source corrections and commits directly to main.
+- Developer: runs the exact local commands supplied by the maintainer on macOS and returns the full unedited output plus tested HEAD and host details.
+- Maintainer: analyzes every reported failure, corrects source on main and provides exact rerun commands.
+- No test is marked PASS based on source presence, CI status, expected behavior or a command that was not actually run.
+- Each completed slice receives a focused commit and evidence entry. Do not mix unrelated changes.
+
+## Current state
+
+- Contract and task register: registered.
+- Source implementation: not started.
+- Local tests for this documentation-only registration: not run.
+- Runtime installability, managed installation, model-backed video generation and Chat video delivery: not accepted.
+
