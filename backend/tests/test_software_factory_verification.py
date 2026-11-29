@@ -36,6 +36,14 @@ from agent.domain.verification import (
     VerificationEvidence,
     VerificationStatus,
 )
+from agent.process_manager import ProcessManager
+from agent.project.project_lifecycle_composer import (
+    ProjectLifecycleComposer,
+    ProjectOperationResult,
+)
+from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
+from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
+from agent.project.project_verification_integrator import ProjectVerificationIntegrator
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.models import ProviderDefinition, ProviderType
@@ -46,14 +54,6 @@ from agent.providers.routing import TaskRoutingRequirements
 from agent.providers.software_factory_execution import (
     SoftwareFactoryProviderExecutionBoundary,
 )
-from agent.process_manager import ProcessManager
-from agent.project.project_lifecycle_composer import (
-    ProjectLifecycleComposer,
-    ProjectOperationResult,
-)
-from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
-from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
-from agent.project.project_verification_integrator import ProjectVerificationIntegrator
 
 
 class FakeBridge:
