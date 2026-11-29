@@ -1,8 +1,8 @@
-## 2026-11-29 — Downloaded Models engine handoff validation
+## 2026-11-29 — llama.cpp rolling release resolution correction (LOCAL VALIDATION PENDING)
 
-The Downloaded Models handoff and focused engine-card navigation are locally validated on macOS: the developer reports 17/17 focused Flutter tests passing across `bundled_inference_engines_section_test.dart` and `runtime_engine_catalog_test.dart`, and targeted `flutter analyze` reports no issues. The focused scroll checks that its target `BuildContext` remains mounted after the asynchronous frame boundary.
+The official `ggml-org/llama.cpp` repository's `/releases/latest` endpoint currently resolves to stable tag `v0.8.0`, which contains only `nightly-tag.txt` and no native macOS package. The macOS arm64 binaries are published on the rolling `b*` prereleases. The direct-upstream resolver therefore now examines the newest 30 official releases and selects the newest non-draft release containing exactly one matching macOS arm64 archive. The selected candidate is explicitly marked **PRE-RELEASE** in the engine card and the review fingerprint binds that status. The exact GitHub repository, release tag, asset URL, size and digest checks remain enforced; no download begins before one-time consent.
 
-This validates the UI mapping/navigation and llama.cpp review entry point only. It does not mean a trusted signed llama.cpp candidate is currently provisioned, nor does it establish archive acquisition, managed installation, activation/readiness or GGUF inference. The signed release/trust/replay prerequisites remain fail-closed and must be satisfied before the in-app install can proceed.
+This fixes the stable-endpoint/no-asset mismatch without treating the local SHA-256 as publisher authentication. Direct-release trust remains `upstream_release_metadata_only`. Backend acquisition/consent tests and focused Flutter tests/analyzer require a fresh local run. No live install is claimed.
 
 ---
 
