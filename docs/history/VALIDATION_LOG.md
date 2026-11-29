@@ -1,3 +1,33 @@
+## 2026-11-29 — Diffusers managed package path (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+No local test or validation command has been executed for this source batch. Per project policy, acceptance evidence must come from the developer's local environment; no PASS is inferred from the existing generic wheelhouse validation.
+
+Backend commands (from `backend/`):
+
+```bash
+.venv/bin/python -m unittest tests.test_runtime_manifest_contract tests.test_runtime_consent_provider tests.test_prepare_runtime_manifest_v2 tests.test_inspect_runtime_artifact -v
+.venv/bin/ruff check agent/inference/runtime_manifest_contract.py agent/inference/runtime_consent_provider.py scripts/inspect_runtime_artifact.py scripts/prepare_runtime_manifest_v2.py tests/test_runtime_manifest_contract.py tests/test_runtime_consent_provider.py tests/test_prepare_runtime_manifest_v2.py tests/test_inspect_runtime_artifact.py
+.venv/bin/python -m compileall -q agent/inference/runtime_manifest_contract.py agent/inference/runtime_consent_provider.py scripts/inspect_runtime_artifact.py scripts/prepare_runtime_manifest_v2.py tests/test_runtime_manifest_contract.py tests/test_runtime_consent_provider.py tests/test_prepare_runtime_manifest_v2.py tests/test_inspect_runtime_artifact.py
+```
+
+Desktop commands (from `desktop/`):
+
+```bash
+flutter test test/bundled_inference_engines_section_test.dart
+dart format --output=none --set-exit-if-changed lib/screens/bundled_inference_engines_section.dart lib/screens/native_inference_screen.dart test/bundled_inference_engines_section_test.dart
+flutter analyze lib/screens/bundled_inference_engines_section.dart lib/screens/native_inference_screen.dart test/bundled_inference_engines_section_test.dart
+```
+
+Repository-root command:
+
+```bash
+git diff --check
+```
+
+**Status:** SOURCE COMMITTED / LOCAL VALIDATION PENDING. A real signed Diffusers wheelhouse build/install, activation/readiness and model-backed CUDA smoke remain separate operational gates.
+
+---
+
 ## 2026-11-29 — VG-01 signed Python wheelhouse provisioning local validation PASS
 
 **Developer-reported local macOS validation:** the developer supplied the complete command output from the Backend working directory.
