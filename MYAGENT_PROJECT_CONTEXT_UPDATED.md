@@ -1,3 +1,7 @@
+## 2026-11-29 — llama.cpp installation diagnostic propagation
+
+A new failed operation returned `0/1` with generic `RUNTIME_INSTALL_FAILED`. Source inspection shows `total=1` is emitted at the beginning of either archive extraction or publication, but the terminal operation record overwrites the stage, so the exact checkpoint cannot be determined from that old record. The provider previously hid nested installer reason codes after consent; it now preserves allowlisted safe codes and the operation manager validates/persists them without exposing exception text or paths. Regression tests were added. Source commits: `e09949d6`, `f7065e01`; test commits: `311bcd81`, `f37e4a4c`. Local validation and a new live install are pending. A fresh review/approval is required because the prior approval was consumed.
+
 ## 2026-11-29 — Stale llama.cpp failure no longer restored as current card activity
 
 Desktop startup recovery now restores only non-terminal runtime install operations. A durable `failed`/`cancelled` result from a previous session is no longer displayed as current installation activity before a new Install action; completed results refresh installed-runtime state without stale progress UI. Current-session failures remain visible, and backend operation history is retained. Source commit: `b7896055`. Focused Flutter tests/format/analyzer are pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
