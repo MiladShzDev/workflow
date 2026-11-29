@@ -1442,7 +1442,17 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             root = Path(temp)
             models = root / 'models'
             models.mkdir()
-            (models / 'downloaded.gguf').write_bytes(b'gguf')
+            gguf_architecture = 'WanTransformer3DModel'.encode('utf-8')
+            gguf_key = b'general.architecture'
+            gguf_metadata = (
+                struct.pack('<Q', len(gguf_key)) + gguf_key
+                + struct.pack('<I', 8)
+                + struct.pack('<Q', len(gguf_architecture)) + gguf_architecture
+            )
+            downloaded_gguf = (
+                b'GGUF' + struct.pack('<IQQ', 3, 0, 1) + gguf_metadata
+            )
+            (models / 'downloaded.gguf').write_bytes(downloaded_gguf)
             (models / 'ignore.bin').write_bytes(b'other')
             (models / 'mmproj-sidecar.gguf').write_bytes(b'projector')
             (models / 'model.onnx').write_bytes(b'onnx-metadata-not-inspected')
@@ -1484,9 +1494,23 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
                 entries['model.onnx']['inspection']['reason_code'],
                 'FORMAT_INSPECTOR_NOT_REGISTERED',
             )
-            self.assertEqual(entries['downloaded.gguf']['size_bytes'], 4)
+            self.assertEqual(
+                entries['downloaded.gguf']['architecture'],
+                'WanTransformer3DModel',
+            )
+            self.assertEqual(
+                entries['downloaded.gguf']['metadata']['architecture'],
+                'WanTransformer3DModel',
+            )
+            self.assertEqual(
+                entries['downloaded.gguf']['inspection']['status'],
+                'inspected',
+            )
+            self.assertEqual(
+                entries['downloaded.gguf']['inspection']['reason_code'],
+                'GGUF_METADATA_INSPECTED',
+            )
             self.assertEqual(entries['downloaded.gguf']['discovery_status'], 'detected')
-            self.assertIn('inspection', entries['downloaded.gguf'])
             self.assertEqual([item['filename'] for item in payload['projectors']], ['mmproj-sidecar.gguf'])
             self.assertFalse(payload['generation_enabled'])
 
