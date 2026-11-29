@@ -165,7 +165,7 @@ def audit_macos_macho_portability(
         f"{item['path']}: {reference}"
         for item in inspected
         for reference in [*item["dependencies"], *item["rpaths"]]
-        if any(reference.startswith(prefix) for prefix in _NONPORTABLE_PREFIXES)
+        if any(reference == prefix.rstrip("/") or reference.startswith(prefix) for prefix in _NONPORTABLE_PREFIXES)
     ]
     if forbidden:
         raise BuildAuditError("nonportable_macos_dependency:" + ";".join(forbidden[:20]))
