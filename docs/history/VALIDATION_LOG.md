@@ -1,3 +1,12 @@
+## 2026-11-29 — llama.cpp builder local validation and Ruff correction (REVALIDATION PENDING)
+
+Developer-local evidence on pre-fix commit `3257ebf0`:
+- Focused Backend unit suite passed: 19 tests across `test_build_llama_cpp_runtime`, `test_audit_llama_cpp_build` and `test_inspect_runtime_artifact`.
+- Ruff reported 9 diagnostics across the builder and its tests: non-executable shebang, import formatting, nested context managers, redundant `return None`, and an unused unpacked variable.
+- Source corrections were committed directly to `main`: `d6677b58` removes the shebang and fixes import formatting; `03abcd43` corrects archive-loop indentation after consolidating context managers; `c9d0d75c` resolves the test-file diagnostics.
+- The 19 tests have not yet been rerun against the corrected commits. Ruff, compileall and `git diff --check` also require a fresh post-fix run. The user's previous command sequence showed no compileall or diff-check diagnostics, but explicit post-fix success is not established.
+- No native macOS build, Mach-O portability scan, CLI smoke test, signed release trust, managed install, activation/readiness or inference is established by this validation.
+
 ## 2026-11-29 — llama.cpp build evidence report (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Implementation commits on `main`:
