@@ -3040,3 +3040,8 @@ The signed Runtime Manifest v2 contract and candidate fingerprint now bind a CPy
 ## 2026-11-29 — Ruff remediation: application intent test imports
 
 A bounded source-only cleanup consolidated all test-local imports in `backend/tests/test_computer_use_application_intent.py` into its module-level import block. The change removes the 15 import-order findings associated with that file in the supplied historical Ruff report. No Ruff or pytest execution has been reported for this source revision; local validation remains pending. The 698-diagnostic JSON is a historical snapshot and must not be treated as the current count.
+
+
+## 2026-11-29 — Computer Use application-intent test cleanup validated
+
+The import-only cleanup in `backend/tests/test_computer_use_application_intent.py` is locally validated on exact `main` HEAD `b251f83ca6bf587a9fe2ecd86dc8ac916dc25cfd`: targeted Ruff passed and focused pytest passed (30 tests, 25 subtests). See `docs/history/VALIDATION_LOG.md`. This is file-scoped evidence, not a claim that the full Backend Ruff report is clean.
