@@ -152,6 +152,7 @@ class RuntimeConsentSessionManager:
                     "license_id": review.license_id,
                     "source_url": review.source_url,
                     "source_revision": review.source_revision,
+                    "is_prerelease": review.is_prerelease,
                     "provenance_url": review.provenance_url,
                     "dependency_ids": list(review.dependency_ids),
                     "review_metadata_complete": review.review_metadata_complete,
