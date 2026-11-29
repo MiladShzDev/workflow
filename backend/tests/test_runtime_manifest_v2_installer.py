@@ -787,6 +787,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
 
 
     def _llama_cpp_release_fixture(self, *, publisher_digest=True):
+        import struct
         import tarfile
 
         from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
