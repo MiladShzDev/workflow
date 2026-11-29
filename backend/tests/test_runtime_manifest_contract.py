@@ -452,6 +452,13 @@ class RuntimeManifestContractTests(unittest.TestCase):
             {**valid, "wheelhouse_path": "/tmp/wheelhouse"},
             {**valid, "wheels": []},
             {**valid, "wheels": [valid["wheels"][0], valid["wheels"][0]]},
+            {
+                **valid,
+                "wheels": [
+                    valid["wheels"][0],
+                    {**valid["wheels"][0], "project": "numpy-extra"},
+                ],
+            },
             {**valid, "wheels": [{**valid["wheels"][0], "filename": "../numpy.whl"}]},
             {**valid, "wheels": [{**valid["wheels"][0], "sha256": "g" * 64}]},
             {**valid, "wheels": [{**valid["wheels"][0], "size_bytes": True}]},
