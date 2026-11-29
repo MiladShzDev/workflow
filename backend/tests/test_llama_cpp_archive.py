@@ -87,6 +87,23 @@ class LlamaCppArchiveTests(unittest.TestCase):
             ):
                 extract_llama_cpp_archive(archive, destination)
 
+    def test_rejects_x86_64_cli_inside_arm64_release_archive(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "runtime.tar.gz"
+            payload = b"\\xcf\\xfa\\xed\\xfe" + struct.pack("<I", 0x01000007) + b"\\x00" * 24
+            with tarfile.open(archive, "w:gz") as output:
+                item = tarfile.TarInfo("bin/llama-cli")
+                item.size = len(payload)
+                item.mode = 0o755
+                output.addfile(item, io.BytesIO(payload))
+            destination = root / "stage"
+            destination.mkdir(mode=0o700)
+            with self.assertRaisesRegex(
+                LlamaCppArchiveError, "cli_architecture_invalid"
+            ):
+                extract_llama_cpp_archive(archive, destination)
+
     def test_rejects_archive_without_unique_executable_cli(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
