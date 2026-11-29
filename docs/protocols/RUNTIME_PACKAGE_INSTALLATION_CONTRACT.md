@@ -1,3 +1,19 @@
+## 2026-11-29 — llama.cpp native GitHub Release archive installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+`RuntimeManifestV2Installer.install_llama_cpp_release()` is a source-specific native archive strategy for the official `ggml-org/llama.cpp` repository and exact macOS arm64 Metal target. It does not install Python packages or create a virtual environment.
+
+- The reviewed release asset is re-resolved after consent and downloaded only after the one-time approval is consumed.
+- The downloader enforces the official repository/release URL, bounded HTTPS redirects, exact byte count, local SHA-256 and GitHub's publisher digest when present.
+- The archive extractor streams TAR.GZ/ZIP members into private staging. It rejects absolute/traversal paths, duplicate entries, symbolic/hard links, special files, oversized member counts and excessive expanded bytes. Exactly one executable `llama-cli` entrypoint is required.
+- The managed installer reuses the shared install lock, private staging ownership, publication marker, fsync, atomic directory rename, Registry transaction and crash recovery. The Registry stores `source_kind=direct_upstream_release`, release/asset provenance and digest semantics; no signed Manifest v2 fields are fabricated.
+- The installed Runtime remains inactive. Activation, adapter readiness, model loading and inference are separate lifecycle gates.
+
+Trust remains `upstream_release_metadata_only`. A publisher-provided SHA-256 is compared with the downloaded bytes. If absent, the local digest is not publisher authentication. No MYAGENT signature or publisher identity proof is inferred.
+
+Source commits: `f3deb3a1`, `df0d8550`, `27b1602d`. Focused local tests, Ruff, compileall and root diff-check are pending; no PASS is claimed.
+
+---
+
 ## MLX-LM wheelhouse acquisition timeout diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The consent-gated MLX-LM wheelhouse downloader retains its existing 300-second total acquisition deadline, 30-second per-request timeout, sequential download order, 128-package / 1 GiB aggregate bounds, per-wheel SHA-256 verification and atomic staging publication. On total-deadline expiry, the Backend now returns a bounded, URL-free diagnostic object: current canonical project, completed/package counts, current and total expected/received byte counts, elapsed seconds and configured deadline. The diagnostic excludes artifact URLs, response bodies, credentials and file contents. Partial staging is still removed and no incomplete wheelhouse is published. This is diagnostic instrumentation, not a timeout increase or a claim that the live PyPI transfer succeeds. Focused local validation is pending; see `docs/history/VALIDATION_LOG.md`.
