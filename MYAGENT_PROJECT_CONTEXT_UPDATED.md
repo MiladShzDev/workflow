@@ -2785,3 +2785,8 @@ Developer-local macOS validation for the Downloaded Models engine handoff/focuse
 
 This does not establish a provisioned signed llama.cpp release, managed installation, Runtime activation/readiness or GGUF inference. Release artifact, trust and replay prerequisites remain separate.
 
+
+
+## 2026-11-29 — llama.cpp release audit implementation
+
+The native macOS package audit now optionally inspects every Mach-O executable/dylib with `otool -L` and `otool -l`, rejecting machine-local Homebrew dependency and RPATH references. Focused regression tests are committed. Developer-local tests/Ruff/compileall/diff-check are pending. This does not produce a trusted signed candidate or provision release trust/replay state; the in-app managed installation path remains fail-closed until real release-owned artifact, key, host, app-bundled public trust config and replay inputs are reviewed and supplied. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
