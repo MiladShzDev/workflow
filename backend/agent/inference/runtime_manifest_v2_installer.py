@@ -1134,6 +1134,238 @@ class RuntimeManifestV2Installer:
                 "mlx_lm_install_command_failed"
             ) from exc
 
+    def _install_signed_python_environment(
+        self,
+        stage: Path,
+        package,
+        *,
+        cancelled: Callable[[], bool] | None,
+        checkpoint: Callable[[dict[str, object]], None] | None,
+    ) -> Path:
+        """Provision one signed, complete CPython wheel set into private staging."""
+        environment = package.python_environment
+        if environment is None:
+            raise RuntimeV2InstallError("runtime_python_environment_missing")
+        if (
+            sys.implementation.name != environment.implementation
+            or f"{sys.version_info.major}.{sys.version_info.minor}" != environment.version
+        ):
+            raise RuntimeV2InstallError("runtime_python_interpreter_incompatible")
+
+        stage_root = stage.resolve(strict=True)
+        wheelhouse = stage.joinpath(*environment.wheelhouse_path.split("/"))
+        if wheelhouse.is_symlink() or not wheelhouse.is_dir():
+            raise RuntimeV2InstallError("runtime_python_wheelhouse_unavailable")
+        try:
+            if not wheelhouse.resolve(strict=True).is_relative_to(stage_root):
+                raise RuntimeV2InstallError("runtime_python_wheelhouse_path_unsafe")
+        except (OSError, RuntimeError) as exc:
+            raise RuntimeV2InstallError("runtime_python_wheelhouse_path_unsafe") from exc
+
+        wheel_paths: list[str] = []
+        expected_versions: dict[str, str] = {}
+        for index, wheel in enumerate(environment.wheels, start=1):
+            wheel_path = wheelhouse / wheel.filename
+            try:
+                metadata = wheel_path.lstat()
+            except OSError as exc:
+                raise RuntimeV2InstallError("runtime_python_wheel_artifact_unavailable") from exc
+            if (
+                wheel_path.is_symlink()
+                or not stat.S_ISREG(metadata.st_mode)
+                or metadata.st_nlink != 1
+                or metadata.st_size != wheel.size_bytes
+            ):
+                raise RuntimeV2InstallError("runtime_python_wheel_artifact_size_or_type_invalid")
+            digest = hashlib.sha256()
+            try:
+                with wheel_path.open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(chunk)
+            except OSError as exc:
+                raise RuntimeV2InstallError("runtime_python_wheel_artifact_read_failed") from exc
+            if digest.hexdigest() != wheel.sha256:
+                raise RuntimeV2InstallError("runtime_python_wheel_artifact_digest_mismatch")
+            wheel_paths.append(str(wheel_path))
+            expected_versions[wheel.project] = wheel.version
+            if checkpoint is not None:
+                checkpoint(
+                    {"stage": "staging", "completed": index, "total": len(environment.wheels)}
+                )
+
+        venv_root = stage.joinpath(*environment.venv_path.split("/"))
+        if venv_root.exists() or venv_root.is_symlink():
+            raise RuntimeV2InstallError("runtime_python_venv_destination_conflict")
+        try:
+            venv_root.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            if venv_root.parent.is_symlink():
+                raise RuntimeV2InstallError("runtime_python_venv_parent_unsafe")
+            if not venv_root.parent.resolve(strict=True).is_relative_to(stage_root):
+                raise RuntimeV2InstallError("runtime_python_venv_path_unsafe")
+        except (OSError, RuntimeError) as exc:
+            raise RuntimeV2InstallError("runtime_python_venv_path_unsafe") from exc
+
+        base_env = {
+            "PATH": os.defpath,
+            "HOME": str(stage),
+            "TMPDIR": str(stage),
+            "PIP_CONFIG_FILE": os.devnull,
+            "PIP_NO_INDEX": "1",
+            "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+            "PYTHONNOUSERSITE": "1",
+            "PYTHONPATH": "",
+            "LC_ALL": "C",
+        }
+
+        def run(command: list[str], timeout_seconds: int) -> None:
+            try:
+                self._run_openvino_command(
+                    command,
+                    env=base_env,
+                    timeout_seconds=timeout_seconds,
+                    cancelled=cancelled,
+                )
+            except RuntimeV2InstallError as exc:
+                reason = str(exc)
+                if reason in {
+                    "runtime_install_cancelled",
+                    "runtime_cancellation_check_failed",
+                }:
+                    raise
+                if reason == "openvino_install_command_timeout":
+                    raise RuntimeV2InstallError(
+                        "runtime_python_environment_command_timeout"
+                    ) from exc
+                raise RuntimeV2InstallError(
+                    "runtime_python_environment_command_failed"
+                ) from exc
+
+        if checkpoint is not None:
+            checkpoint({"stage": "installing", "completed": 0, "total": 3})
+        run(
+            [
+                sys.executable,
+                "-I",
+                "-m",
+                "venv",
+                "--copies",
+                str(venv_root),
+            ],
+            180,
+        )
+        python_path = (
+            venv_root / "Scripts" / "python.exe"
+            if package.os_name == "windows"
+            else venv_root / "bin" / "python"
+        )
+        if python_path.is_symlink() or not python_path.is_file():
+            raise RuntimeV2InstallError("runtime_python_venv_interpreter_unavailable")
+
+        install_env = {
+            **base_env,
+            "VIRTUAL_ENV": str(venv_root),
+            "PATH": str(python_path.parent) + os.pathsep + os.defpath,
+        }
+        try:
+            self._run_openvino_command(
+                [
+                    str(python_path),
+                    "-I",
+                    "-m",
+                    "pip",
+                    "install",
+                    "--no-index",
+                    "--no-deps",
+                    "--only-binary=:all:",
+                    "--no-cache-dir",
+                    "--disable-pip-version-check",
+                    "--no-input",
+                    *wheel_paths,
+                ],
+                env=install_env,
+                timeout_seconds=600,
+                cancelled=cancelled,
+            )
+        except RuntimeV2InstallError as exc:
+            if str(exc) in {
+                "runtime_install_cancelled",
+                "runtime_cancellation_check_failed",
+            }:
+                raise
+            code = (
+                "runtime_python_environment_command_timeout"
+                if str(exc) == "openvino_install_command_timeout"
+                else "runtime_python_environment_install_failed"
+            )
+            raise RuntimeV2InstallError(code) from exc
+        if checkpoint is not None:
+            checkpoint({"stage": "installing", "completed": 1, "total": 3})
+
+        try:
+            self._run_openvino_command(
+                [str(python_path), "-I", "-m", "pip", "check"],
+                env=install_env,
+                timeout_seconds=60,
+                cancelled=cancelled,
+            )
+        except RuntimeV2InstallError as exc:
+            if str(exc) in {
+                "runtime_install_cancelled",
+                "runtime_cancellation_check_failed",
+            }:
+                raise
+            raise RuntimeV2InstallError(
+                "runtime_python_environment_dependency_check_failed"
+            ) from exc
+
+        probe = (
+            "import importlib.metadata as metadata; "
+            f"expected = {expected_versions!r}; "
+            "actual = {name: metadata.version(name) for name in expected}; "
+            "assert actual == expected, (actual, expected)"
+        )
+        try:
+            self._run_openvino_command(
+                [str(python_path), "-I", "-c", probe],
+                env=install_env,
+                timeout_seconds=60,
+                cancelled=cancelled,
+            )
+        except RuntimeV2InstallError as exc:
+            if str(exc) in {
+                "runtime_install_cancelled",
+                "runtime_cancellation_check_failed",
+            }:
+                raise
+            raise RuntimeV2InstallError(
+                "runtime_python_environment_version_check_failed"
+            ) from exc
+
+        installed_bytes = 0
+        entry_count = 0
+        for current, directories, files in os.walk(venv_root, followlinks=False):
+            current_path = Path(current)
+            if current_path.is_symlink():
+                raise RuntimeV2InstallError("runtime_python_environment_symlink_rejected")
+            for name in directories + files:
+                path = current_path / name
+                metadata = path.lstat()
+                entry_count += 1
+                if entry_count > 200_000:
+                    raise RuntimeV2InstallError("runtime_python_environment_entry_limit")
+                if stat.S_ISLNK(metadata.st_mode):
+                    raise RuntimeV2InstallError("runtime_python_environment_symlink_rejected")
+                if stat.S_ISREG(metadata.st_mode):
+                    installed_bytes += metadata.st_size
+                elif not stat.S_ISDIR(metadata.st_mode):
+                    raise RuntimeV2InstallError("runtime_python_environment_special_file_rejected")
+                if installed_bytes > environment.max_installed_bytes:
+                    raise RuntimeV2InstallError("runtime_python_environment_size_limit")
+
+        if checkpoint is not None:
+            checkpoint({"stage": "installing", "completed": 3, "total": 3})
+        return python_path
+
     @staticmethod
     def _kill_openvino_process(process: subprocess.Popen) -> None:
         """Terminate the owned command process group, including local child processes."""
@@ -1180,6 +1412,14 @@ class RuntimeManifestV2Installer:
         if current is None or current != candidate or not current.review_metadata_complete:
             raise RuntimeV2InstallError("runtime_candidate_changed_before_install")
         closure = current.dependency_closure
+        python_environment_packages = [
+            item for item in closure if item.python_environment is not None
+        ]
+        if python_environment_packages and (
+            len(python_environment_packages) != 1
+            or python_environment_packages[0] != current.package
+        ):
+            raise RuntimeV2InstallError("runtime_python_environment_must_be_root_package")
         download_total = sum(item.archive.size_bytes for item in closure)
         unpacked_total = sum(item.archive.unpacked_size_bytes for item in closure)
         if download_total > self.max_total_download_bytes:
@@ -1302,6 +1542,18 @@ class RuntimeManifestV2Installer:
                 staging_paths.append(stage)
                 try:
                     helper._extract(package, archive_path, stage)
+                    if package.python_environment is not None:
+                        self._install_signed_python_environment(
+                            stage,
+                            package,
+                            cancelled=cancelled,
+                            checkpoint=lambda event, current_package=package: emit(
+                                str(event["stage"]),
+                                int(event["completed"]),
+                                int(event["total"]),
+                                current_package,
+                            ),
+                        )
                     entrypoint = helper._validate_entrypoint(stage, package)
                     expected = RuntimeRecord(
                         runtime_id=package.runtime_id,
