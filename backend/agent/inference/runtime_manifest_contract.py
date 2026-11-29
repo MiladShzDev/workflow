@@ -638,6 +638,7 @@ class RuntimeManifestContract:
                     raise RuntimeManifestContractError("invalid_python_wheels")
                 wheels: list[RuntimePythonWheelContract] = []
                 seen_projects: set[str] = set()
+                seen_filenames: set[str] = set()
                 total_wheel_bytes = 0
                 for raw_wheel in raw_wheels:
                     wheel = _object(
@@ -666,6 +667,9 @@ class RuntimeManifestContract:
                         or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,250}\.whl", filename)
                     ):
                         raise RuntimeManifestContractError("invalid_python_wheel_filename")
+                    if filename in seen_filenames:
+                        raise RuntimeManifestContractError("duplicate_python_wheel_filename")
+                    seen_filenames.add(filename)
                     wheel_digest = _string(
                         wheel["sha256"], "python_wheel_sha256", max_length=64
                     )
