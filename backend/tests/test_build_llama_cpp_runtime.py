@@ -1,3 +1,5 @@
+import json
+import os
 import subprocess
 import tarfile
 import tempfile
@@ -41,6 +43,28 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
             if command[1] == "-S":
                 prefix = next(arg.split("=", 1)[1] for arg in command if arg.startswith("-DCMAKE_INSTALL_PREFIX="))
                 stage["root"] = Path(prefix)
+                build_dir = Path(command[command.index("-B") + 1])
+                build_dir.mkdir(parents=True, exist_ok=True)
+                options = {
+                    arg[2:].split("=", 1)[0]: arg.split("=", 1)[1]
+                    for arg in command if arg.startswith("-D") and "=" in arg
+                }
+                cache = [
+                    "CMAKE_BUILD_TYPE:STRING=Release",
+                    "CMAKE_GENERATOR:INTERNAL=Ninja",
+                    "CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/clang++",
+                    "CMAKE_CXX_COMPILER_ID:STRING=AppleClang",
+                    "CMAKE_CXX_COMPILER_VERSION:STRING=16.0.0",
+                    "CMAKE_MAKE_PROGRAM:FILEPATH=/usr/bin/ninja",
+                ]
+                cache.extend(
+                    f"{key}:BOOL={value}"
+                    for key, value in options.items()
+                    if key != "CMAKE_INSTALL_PREFIX"
+                )
+                (build_dir / "CMakeCache.txt").write_text(
+                    "\\n".join(cache) + "\\n", encoding="utf-8"
+                )
             elif command[1] == "--install":
                 install_root = stage["root"]
                 binary_name = "llama-cli.exe" if self.target_os == "windows" else "llama-cli"
@@ -84,6 +108,10 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         self.assertFalse(report["claims"]["binary_bit_for_bit_reproducible"])
         self.assertFalse(report["claims"]["source_artifact_linkage_verified"])
         self.assertFalse(report["claims"]["runtime_trust_established"])
+        self.assertEqual(report["schema_version"], 2)
+        self.assertEqual(report["build_evidence"]["selected_cache_values"]["CMAKE_CXX_COMPILER_ID"], "AppleClang")
+        self.assertEqual(report["build_evidence"]["selected_cache_values"]["GGML_METAL"], "OFF")
+        self.assertRegex(report["build_evidence"]["cache_sha256"], r"^[0-9a-f]{64}$")
         self.assertEqual(report["build"]["multimodal_entrypoint"], "bin/llama-server")
         self.assertEqual(report["build"]["build_scope"], "all_enabled_tools_required_by_cmake_install")
         self.assertEqual(report["build"]["llama_openssl_option"], "OFF")
@@ -104,6 +132,38 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         with tarfile.open(output, "r:gz") as archive:
             self.assertIn("bin/llama-server", archive.getnames())
         self.assertEqual(run.call_count, 3)
+
+
+    def test_rejects_effective_cmake_configuration_that_differs_from_requested_backend(self):
+        report, output, _ = self._build("cache-mismatch")
+        build_dir = self.root / "build-cache-mismatch"
+        cache_path = build_dir / "CMakeCache.txt"
+        cache_path.write_text(
+            cache_path.read_text(encoding="utf-8").replace(
+                "GGML_METAL:BOOL=OFF", "GGML_METAL:BOOL=ON"
+            ),
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(builder.RuntimeBuildError, "cmake_cache_configuration_mismatch:GGML_METAL"):
+            builder._read_cmake_build_evidence(
+                build_dir, target_os="darwin", backend="cpu"
+            )
+        self.assertTrue(output.is_file())
+
+    def test_writes_private_json_report_without_overwriting_existing_file(self):
+        path = self.root / "reports" / "build.json"
+        builder._write_json_report(path, {"schema_version": 2, "status": "created"})
+        self.assertEqual(
+            json.loads(path.read_text(encoding="utf-8")),
+            {"schema_version": 2, "status": "created"},
+        )
+        if os.name == "posix":
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        with self.assertRaisesRegex(builder.RuntimeBuildError, "report_output_must_not_already_exist"):
+            builder._write_json_report(path, {"status": "replacement"})
+        self.assertEqual(
+            json.loads(path.read_text(encoding="utf-8"))["status"], "created"
+        )
 
     def test_keeps_openssl_default_for_non_darwin_targets(self):
         self.target_os, self.architecture = "windows", "x86_64"
