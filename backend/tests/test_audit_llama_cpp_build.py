@@ -1,10 +1,17 @@
+import io
 import subprocess
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
-from scripts.audit_llama_cpp_build import BuildAuditError, audit_llama_cpp_build
+from scripts.audit_llama_cpp_build import (
+    BuildAuditError,
+    audit_llama_cpp_build,
+    audit_macos_macho_portability,
+)
 
 
 class LlamaCppBuildAuditTests(unittest.TestCase):
@@ -45,6 +52,21 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
         values.update(overrides)
         return audit_llama_cpp_build(**values)
 
+    def _macho_archive(self):
+        archive = self.root / "runtime-macho.tar.gz"
+        members = {
+            "bin/llama-cli": b"\\xcf\\xfa\\xed\\xfe" + b"cli-binary",
+            "lib/libllama.dylib": b"\\xcf\\xfa\\xed\\xfe" + b"runtime-library",
+            "share/LICENSE": b"license",
+        }
+        with tarfile.open(archive, "w:gz") as tar:
+            for name, data in members.items():
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                info.mode = 0o755 if name.startswith("bin/") else 0o644
+                tar.addfile(info, io.BytesIO(data))
+        return archive
+
     def test_reports_pinned_clean_source_and_measured_archive_without_claiming_trust(self):
         result = self._audit()
         self.assertEqual(result["source"]["revision"], self.revision)
@@ -66,6 +88,48 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
         self._git("remote", "set-url", "origin", "https://example.invalid/llama.cpp.git")
         with self.assertRaisesRegex(BuildAuditError, "source_origin_not_official_llama_cpp"):
             self._audit()
+
+    @patch("scripts.audit_llama_cpp_build._run_otool")
+    def test_macos_portability_audit_checks_every_macho_and_accepts_relocatable_paths(self, run_otool):
+        run_otool.side_effect = lambda _path, option: (
+            "binary:\\n\\t@rpath/libllama.dylib (compatibility version 1.0.0)\\n"
+            "\\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\\n"
+            if option == "-L"
+            else "Load command 1\\n cmd LC_RPATH\\n path @loader_path/../lib (offset 12)\\n"
+        )
+        report = audit_macos_macho_portability(
+            self._macho_archive(), entrypoint="bin/llama-cli"
+        )
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["macho_file_count"], 2)
+        self.assertEqual({item["path"] for item in report["macho_files"]}, {
+            "bin/llama-cli", "lib/libllama.dylib"
+        })
+        self.assertEqual(run_otool.call_count, 4)
+
+    @patch("scripts.audit_llama_cpp_build._run_otool")
+    def test_macos_portability_audit_rejects_homebrew_dependency(self, run_otool):
+        run_otool.side_effect = lambda _path, option: (
+            "binary:\\n\\t/opt/homebrew/opt/openssl@4/lib/libssl.dylib (compatibility version 4.0.0)\\n"
+            if option == "-L"
+            else "Load command 1\\n cmd LC_RPATH\\n path @loader_path/../lib (offset 12)\\n"
+        )
+        with self.assertRaisesRegex(BuildAuditError, "nonportable_macos_dependency"):
+            audit_macos_macho_portability(
+                self._macho_archive(), entrypoint="bin/llama-cli"
+            )
+
+    @patch("scripts.audit_llama_cpp_build._run_otool")
+    def test_macos_portability_audit_rejects_machine_local_rpath(self, run_otool):
+        run_otool.side_effect = lambda _path, option: (
+            "binary:\\n\\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\\n"
+            if option == "-L"
+            else "Load command 1\\n cmd LC_RPATH\\n path /usr/local/lib (offset 12)\\n"
+        )
+        with self.assertRaisesRegex(BuildAuditError, "nonportable_macos_dependency"):
+            audit_macos_macho_portability(
+                self._macho_archive(), entrypoint="bin/llama-cli"
+            )
 
 
 if __name__ == "__main__":
