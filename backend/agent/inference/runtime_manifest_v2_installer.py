@@ -1146,7 +1146,10 @@ class RuntimeManifestV2Installer:
         environment = package.python_environment
         if environment is None:
             raise RuntimeV2InstallError("runtime_python_environment_missing")
-        if os.name == "nt":
+        host_os = {"darwin": "darwin", "linux": "linux", "win32": "windows"}.get(
+            sys.platform
+        )
+        if os.name == "nt" or host_os != package.os_name:
             raise RuntimeV2InstallError("runtime_python_environment_host_unsupported")
         if (
             sys.implementation.name != environment.implementation
