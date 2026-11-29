@@ -157,6 +157,33 @@ class RuntimeConsentCandidateProvider:
             if item is not None
         )
 
+    async def list_reviews_for_runtime(
+        self, runtime_id: str
+    ) -> tuple[RuntimeConsentReview, ...]:
+        """Resolve only the requested engine family for a runtime-card review.
+
+        The standalone llama.cpp card does not need unrelated PyPI lookups. Keep
+        its signed-catalog fallback, but run it concurrently with the direct
+        GitHub release lookup and preserve direct-source failures for the caller.
+        """
+        if runtime_id != "llama.cpp-cli":
+            reviews = await self.list_reviews()
+            return tuple(
+                review for review in reviews
+                if review.identity.runtime_id == runtime_id
+            )
+
+        async def signed_reviews() -> tuple[RuntimeConsentReview, ...]:
+            try:
+                return await asyncio.to_thread(self._resolve_reviews)
+            except RuntimeConsentCandidateProviderError:
+                return ()
+
+        signed, direct = await asyncio.gather(
+            signed_reviews(), self._resolve_llama_cpp_direct_review()
+        )
+        return signed + ((direct,) if direct is not None else ())
+
     async def resolve_current(
         self, identity: RuntimeConsentIdentity
     ) -> RuntimeConsentReview | None:
