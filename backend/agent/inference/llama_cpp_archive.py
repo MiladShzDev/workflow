@@ -1,7 +1,8 @@
 """Safe extraction primitives for official llama.cpp native release archives.
 
-Only regular files and directories are admitted. Links, special files, path
-traversal, duplicate paths and oversized archives are rejected before publication.
+Regular files and directories are admitted. Safe in-root TAR symlink aliases are
+validated and materialized as independent regular files; hard links, special files,
+path traversal, duplicate paths and oversized archives are rejected.
 """
 from __future__ import annotations
 
@@ -38,6 +39,32 @@ def _safe_member_path(raw: str) -> PurePosixPath:
         raise LlamaCppArchiveError("llama_cpp_archive_member_path_invalid")
     return path
 
+
+
+def _safe_symlink_target(member_path: PurePosixPath, raw_target: str) -> PurePosixPath:
+    """Resolve a TAR symlink lexically and keep its target inside the archive root."""
+    if (
+        not isinstance(raw_target, str)
+        or not raw_target
+        or len(raw_target.encode("utf-8", errors="strict")) > _MAX_PATH_BYTES
+        or raw_target.startswith("/")
+        or "\x00" in raw_target
+        or "\\" in raw_target
+    ):
+        raise LlamaCppArchiveError("llama_cpp_archive_symlink_target_invalid")
+    parts = list(member_path.parent.parts)
+    for part in raw_target.split("/"):
+        if part in {"", "."}:
+            raise LlamaCppArchiveError("llama_cpp_archive_symlink_target_invalid")
+        if part == "..":
+            if not parts:
+                raise LlamaCppArchiveError("llama_cpp_archive_symlink_target_invalid")
+            parts.pop()
+        else:
+            parts.append(part)
+    if not parts:
+        raise LlamaCppArchiveError("llama_cpp_archive_symlink_target_invalid")
+    return PurePosixPath(*parts)
 
 def _prepare_destination(root: Path, relative: PurePosixPath) -> Path:
     destination = root.joinpath(*relative.parts)
@@ -140,38 +167,139 @@ def extract_llama_cpp_archive(
                     target.chmod(0o755 if mode & 0o111 else 0o644)
         else:
             with tarfile.open(archive, mode="r:gz") as source:
-                for item in source:
-                    count += 1
-                    if count > _MAX_MEMBERS:
-                        raise LlamaCppArchiveError("llama_cpp_archive_member_limit")
+                entries = source.getmembers()
+                if len(entries) > _MAX_MEMBERS:
+                    raise LlamaCppArchiveError("llama_cpp_archive_member_limit")
+
+                members: dict[str, tarfile.TarInfo] = {}
+                relative_paths: dict[str, PurePosixPath] = {}
+                symlink_targets: dict[str, str] = {}
+                for item in entries:
                     relative = _safe_member_path(item.name.rstrip("/"))
                     key = relative.as_posix()
                     if key in seen:
                         raise LlamaCppArchiveError("llama_cpp_archive_duplicate_path")
                     seen.add(key)
+                    members[key] = item
+                    relative_paths[key] = relative
+                    if not (item.isdir() or item.isfile() or item.issym()):
+                        raise LlamaCppArchiveError(
+                            "llama_cpp_archive_link_or_special_file_rejected"
+                        )
+
+                for key, item in members.items():
+                    if not item.issym():
+                        continue
+                    target = _safe_symlink_target(relative_paths[key], item.linkname)
+                    target_key = target.as_posix()
+                    target_item = members.get(target_key)
+                    if target_item is None or not (
+                        target_item.isfile() or target_item.issym()
+                    ):
+                        raise LlamaCppArchiveError(
+                            "llama_cpp_archive_symlink_target_invalid"
+                        )
+                    symlink_targets[key] = target_key
+
+                # A symlink may never become a parent directory for another entry.
+                for key in members:
+                    for parent in PurePosixPath(key).parents:
+                        if parent.as_posix() in symlink_targets:
+                            raise LlamaCppArchiveError(
+                                "llama_cpp_archive_link_or_special_file_rejected"
+                            )
+
+                def resolve_regular_target(key: str, trail: frozenset[str]) -> str:
+                    if key in trail:
+                        raise LlamaCppArchiveError(
+                            "llama_cpp_archive_symlink_cycle_rejected"
+                        )
+                    item = members[key]
+                    if item.isfile():
+                        return key
+                    if not item.issym():
+                        raise LlamaCppArchiveError(
+                            "llama_cpp_archive_symlink_target_invalid"
+                        )
+                    return resolve_regular_target(
+                        symlink_targets[key], trail | {key}
+                    )
+
+                resolved_symlinks = {
+                    key: resolve_regular_target(target, frozenset({key}))
+                    for key, target in symlink_targets.items()
+                }
+
+                # Extract only real directories and regular files first. Symlink
+                # aliases are materialized as independent regular files below.
+                for key, item in members.items():
+                    relative = relative_paths[key]
                     if item.isdir():
                         target = root.joinpath(*relative.parts)
                         target.mkdir(parents=True, exist_ok=True, mode=0o700)
                         continue
                     if not item.isfile():
-                        raise LlamaCppArchiveError("llama_cpp_archive_link_or_special_file_rejected")
+                        continue
                     total += item.size
                     if item.size < 0 or total > _MAX_UNPACKED_BYTES:
-                        raise LlamaCppArchiveError("llama_cpp_archive_unpacked_size_limit")
+                        raise LlamaCppArchiveError(
+                            "llama_cpp_archive_unpacked_size_limit"
+                        )
                     stream = source.extractfile(item)
                     if stream is None:
-                        raise LlamaCppArchiveError("llama_cpp_archive_member_unreadable")
+                        raise LlamaCppArchiveError(
+                            "llama_cpp_archive_member_unreadable"
+                        )
                     target = _prepare_destination(root, relative)
                     with stream, target.open("xb") as output:
                         remaining = item.size
                         while chunk := stream.read(1024 * 1024):
                             remaining -= len(chunk)
                             if remaining < 0:
-                                raise LlamaCppArchiveError("llama_cpp_archive_member_size_mismatch")
+                                raise LlamaCppArchiveError(
+                                    "llama_cpp_archive_member_size_mismatch"
+                                )
                             output.write(chunk)
                         if remaining != 0:
-                            raise LlamaCppArchiveError("llama_cpp_archive_member_size_mismatch")
+                            raise LlamaCppArchiveError(
+                                "llama_cpp_archive_member_size_mismatch"
+                            )
                     target.chmod(0o755 if item.mode & 0o111 else 0o644)
+
+                for key, resolved_key in resolved_symlinks.items():
+                    resolved_item = members[resolved_key]
+                    size = resolved_item.size
+                    total += size
+                    if size < 0 or total > _MAX_UNPACKED_BYTES:
+                        raise LlamaCppArchiveError(
+                            "llama_cpp_archive_unpacked_size_limit"
+                        )
+                    relative = relative_paths[key]
+                    source_path = root.joinpath(
+                        *relative_paths[resolved_key].parts
+                    )
+                    metadata = source_path.lstat()
+                    if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
+                        raise LlamaCppArchiveError(
+                            "llama_cpp_archive_symlink_target_invalid"
+                        )
+                    target = _prepare_destination(root, relative)
+                    with source_path.open("rb") as stream, target.open("xb") as output:
+                        remaining = size
+                        while chunk := stream.read(1024 * 1024):
+                            remaining -= len(chunk)
+                            if remaining < 0:
+                                raise LlamaCppArchiveError(
+                                    "llama_cpp_archive_member_size_mismatch"
+                                )
+                            output.write(chunk)
+                        if remaining != 0:
+                            raise LlamaCppArchiveError(
+                                "llama_cpp_archive_member_size_mismatch"
+                            )
+                    target.chmod(
+                        0o755 if resolved_item.mode & 0o111 else 0o644
+                    )
     except LlamaCppArchiveError:
         raise
     except (OSError, tarfile.TarError, zipfile.BadZipFile, UnicodeError, ValueError) as exc:
