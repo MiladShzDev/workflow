@@ -1,3 +1,7 @@
+## 2026-11-29 — llama.cpp upstream review diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The llama.cpp direct-review provider previously hid upstream acquisition errors behind `LLAMA_CPP_DIRECT_UPSTREAM_REVIEW_UNAVAILABLE`. It now preserves safe upstream reason codes, and the GitHub release resolver classifies HTTP rate limits/access denial, missing endpoints, timeouts, network errors and invalid release payloads. Regression tests were added. Local validation of this batch and a live release review remain pending; no installation success is claimed. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
 ## 2026-11-29 — llama.cpp card review failure visibility
 
 The runtime-scoped review now preserves safe prerequisite failure codes instead of silently returning no direct candidate when managed storage or the measured macOS arm64/Metal target is unavailable. The consent API carries those sanitized codes to Desktop, and the standalone card displays errors even when no model runtime is focused. The developer's 57 focused pytest passes were recorded before this diagnostic patch; post-patch validation and a live release review remain pending. No download/install success is claimed. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
