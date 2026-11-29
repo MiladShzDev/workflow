@@ -43,6 +43,42 @@ _RUNTIME_INSTALL_LOCK = threading.RLock()
 class RuntimeConsentCandidateProviderError(RuntimeError):
     """The release-owned catalog cannot safely provide a consent review."""
 
+    def __init__(self, reason_code: str) -> None:
+        safe_code = (
+            reason_code
+            if isinstance(reason_code, str)
+            and re.fullmatch(r"[a-z0-9_]{1,96}", reason_code)
+            else "runtime_consent_candidate_provider_failed"
+        )
+        super().__init__(safe_code)
+        self.operation_error_code = safe_code.upper()
+
+
+def _safe_runtime_install_failure_code(error: BaseException) -> str:
+    """Retain a stable internal reason code without exposing exception details."""
+    allowed_prefixes = (
+        "llama_cpp_",
+        "runtime_upstream_",
+        "runtime_install_",
+        "runtime_operation_",
+        "managed_runtime_",
+        "runtime_registry_",
+        "runtime_staging_",
+        "runtime_publication_",
+    )
+    current: BaseException | None = error
+    for _ in range(8):
+        if current is None:
+            break
+        candidate = str(current).strip().lower()
+        if (
+            re.fullmatch(r"[a-z0-9_]{1,96}", candidate)
+            and candidate.startswith(allowed_prefixes)
+        ):
+            return candidate
+        current = current.__cause__ or current.__context__
+    return "runtime_install_failed_after_approval_consumed"
+
 
 class RuntimeConsentCandidateProvider:
     """Resolve exact v2 candidate reviews using the current signed release catalog."""
@@ -1153,7 +1189,7 @@ class RuntimeConsentCandidateProvider:
                         "runtime_install_cancellation_check_failed"
                     ) from cancellation_error
             raise RuntimeConsentCandidateProviderError(
-                "runtime_install_failed_after_approval_consumed"
+                _safe_runtime_install_failure_code(exc)
             ) from exc
         finally:
             if isinstance(download_result, dict):
