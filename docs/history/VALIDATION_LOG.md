@@ -6197,3 +6197,15 @@ Developer-reported focused Flutter validation after correcting the widget assert
 - Repository-root `git diff --check` — completed with no reported errors.
 
 **Scope:** Confirms shared target/package selection for tested Apple Silicon M1/M2/M3/M4 profiles with a positive Metal probe and a separate Intel macOS x86_64 CPU target. This does not establish a Python wheelhouse installer, Diffusers/PyTorch or ComfyUI provisioning, macOS video execution, Runtime activation/readiness, model-backed generation or Chat delivery.
+
+
+## 2026-11-29 — Computer Use application-intent test import cleanup — PASS
+
+**Validated source:** `main` at `b251f83ca6bf587a9fe2ecd86dc8ac916dc25cfd` (developer-confirmed local `git rev-parse HEAD`).
+
+**Developer-reported local Backend validation:**
+
+- `.venv/bin/ruff check tests/test_computer_use_application_intent.py` — **PASS: All checks passed!**
+- `.venv/bin/python -m pytest tests/test_computer_use_application_intent.py -q` — **PASS: 30 passed, 25 subtests passed, 0 failures/errors (0.09s)**.
+
+**Scope:** Confirms import cleanup in `backend/tests/test_computer_use_application_intent.py` only. No application behavior or assertions changed. No broader Ruff baseline or suite-wide status is inferred.
