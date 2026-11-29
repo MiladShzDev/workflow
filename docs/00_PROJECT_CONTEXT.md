@@ -8272,3 +8272,8 @@ A fresh developer Ruff run reported 678 diagnostics (492 marked fixable, 53 unsa
 
 ## 2026-11-29 — llama.cpp direct-release review contract
 Desktop's runtime review parser now recognizes the `direct_upstream_release` candidate kind used by the official `ggml-org/llama.cpp` acquisition path. It validates release/tag/asset identity and size binding, the exact macOS arm64/Metal target, metadata-only trust fields, and the inactive install state. Source commit: `79139e1956d36f4361a1599df992dd9517e41056`. Desktop validation and live review remain pending; installation is not established.
+
+
+## 2026-11-29 — Downloaded model card installed-engine badge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The installed inference engine indicator now uses a compact cyan/mint neon badge in the same metadata row as the model specialty, replacing the default Material Chip that previously consumed enough width to wrap below the specialty. The badge uses a dark teal gradient, luminous outline, restrained glow and memory icon; the exact Runtime ID/version remains in its tooltip. Ollama uses the same visual treatment. Runtime resolution, inventory, install/activation behavior and model classification are unchanged. Source commit: `ec171de3`. Local Desktop formatting, focused Flutter tests, scoped analyzer and diff-check are pending.
