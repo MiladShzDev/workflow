@@ -1,3 +1,18 @@
+## 2026-11-29 — Downloaded Models engine handoff and focused navigation validation
+
+**Source:** PR #348 merged into `main` at `4b1a6bdbd41b5a60baa1d6cab89afe2c182f1b28`. The follow-up async BuildContext guard was committed directly to `main` in `848fd006e7ec349592b6bc47660fe46b4d73734e`.
+
+**Developer-reported local macOS validation (before the follow-up analyzer fix):**
+- From `desktop/`, `flutter test test/bundled_inference_engines_section_test.dart test/services/runtime_engine_catalog_test.dart` — **PASS: 17 tests passed**.
+- Targeted `flutter analyze` over the five implementation/test files — **one info diagnostic**, `use_build_context_synchronously`, at `bundled_inference_engines_section.dart:78`; no warning/error diagnostics were reported.
+- Dependency resolution completed. The 22 packages with newer versions incompatible with current constraints are informational.
+
+**Correction:** `_scrollToFocusedEngine()` now checks `targetContext.mounted` after the asynchronous frame boundary before passing the context to `Scrollable.ensureVisible`. Source commit: `848fd006e7ec349592b6bc47660fe46b4d73734e`.
+
+**Status:** focused widget/catalog tests are developer-reported PASS for the pre-guard source; analyzer rerun against `848fd006`, Dart formatting and repository-root `git diff --check` are **PENDING**. This does not establish a successful llama.cpp download/install; signed artifact, trust and replay prerequisites remain separate blockers.
+
+---
+
 
 
 ## 2026-11-29 — Downloaded Models engine routing (LOCAL VALIDATION PENDING)
