@@ -1,6 +1,6 @@
 # VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration
 
-**Status:** HOST-TARGET FOUNDATION AND GENERIC SIGNED PYTHON WHEELHOUSE PROVISIONING LOCALLY VALIDATED; ENGINE-SPECIFIC PROVISIONING AND VIDEO EXECUTION OPEN  
+**Status:** DIFFUSERS SIGNED-PACKAGE REVIEW AND PYTHON MANIFEST DRAFTING IMPLEMENTED (LOCAL VALIDATION PENDING); RELEASE ADMISSION AND VIDEO EXECUTION OPEN  
 **Decision:** ADR-124  
 **Normative contract:** docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md  
 **Target branch:** main  
@@ -96,7 +96,7 @@ The first host spike should compare fixed, reviewed ComfyUI core-node video work
 
 ### Runtime provisioning and dispatch boundary trace (2026-11-29)
 
-- The existing `RuntimeManifestV2Installer` supports the generic signed `archive-installer.v1` path and three source-specific strategies: OpenVINO wheelhouse, MLX-LM wheelhouse and llama.cpp native release. The consent provider has corresponding direct-review resolvers only for those existing direct-source candidates. There is no ComfyUI, Diffusers or stable-diffusion.cpp resolver/installer strategy today.
+- The existing `RuntimeManifestV2Installer` supports the generic signed `archive-installer.v1` and CPython wheelhouse paths plus source-specific OpenVINO, MLX-LM and llama.cpp strategies. Diffusers now uses the signed CPython wheelhouse path and a standalone Desktop review; it does not use an online Direct Upstream resolver. No Diffusers release artifact or trusted manifest candidate is currently admitted.
 - The generic archive path is not a Python dependency installer. The ComfyUI macOS upstream path currently calls for a recent PyTorch nightly; a safe MYAGENT deployment therefore needs an exact, target-specific Python/Torch/Core dependency closure and a reviewed install strategy. Merely downloading a ComfyUI source archive would not produce a runnable Runtime.
 - Managed installation and activation are intentionally separate. The installer publishes inactive registry records. Activation requires the same shared `ManagedRuntimeRegistry`, an exact trusted candidate/installed-closure match, host `PlatformTarget`, release-owned health/capability probes and existing trust/replay state. Ordinary Backend startup can remain activation-disabled when release inputs are absent; VG-01 must not create defaults or weaken this boundary.
 - The shared `ManagedRuntimeInferenceAdapter` protocol currently requires generic `generate(...)`; the registry validates that entrypoint. Video needs a separately typed protocol/dispatcher while preserving generic fail-closed behavior for video-only adapters.
@@ -302,7 +302,7 @@ This closes only the immutable upstream source-selection subtask for ComfyUI. It
 - Contract and task register: registered.
 - VG-01.0: source/document map reviewed; exact developer host facts and a few integration-boundary traces remain pending, so the task is not closed.
 - VG-01.1: preliminary official upstream evidence recorded above; pinned package/dependency/provenance and target-host audit remains open.
-- VG-01.2: host-family-neutral target foundation and generic signed Python wheelhouse provisioning are committed and locally validated; engine-specific signed release admission/provisioning remains open.
+- VG-01.2: host-family-neutral target foundation and generic signed Python wheelhouse provisioning are locally validated. Diffusers standalone review and Python manifest drafting are source-committed; local validation and engine-specific release admission remain open.
 - VG-01.3–VG-01.9: implementation not started.
 - Local source validation is complete for the host-target and generic wheelhouse-provisioning slices only. No actual engine wheelhouse installation, installer smoke against a real release, Runtime activation/readiness, model-backed generation or Chat video delivery is claimed.
 
@@ -325,3 +325,15 @@ This closes only the immutable upstream source-selection subtask for ComfyUI. It
 - The wheelhouse installer tests mock subprocess execution. This validates the generic provisioning contract and guarded install orchestration, not a real PyTorch/ComfyUI/Diffusers wheel installation or macOS video execution.
 - Validation evidence: `docs/history/VALIDATION_LOG.md`; validation-log commit `b80a1748842154a8d7571e0bc842e73569ae99c7`; changelog commit `7b8b5ec96983f00ae5c7bfecf0f4b60c52f65a06`.
 - Next bounded slice: audit and admit one source-specific, immutable, fully pinned release wheelhouse and manifest; do not add online pip resolution to the installer.
+
+
+
+## 2026-11-29 — Diffusers signed Python package review and manifest drafting (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a standalone Diffusers Install route on the engine card. It requests a runtime-scoped review without requiring a selected model and only accepts one installable signed Manifest v2 candidate for `linux/x86_64/cuda/generic`. The decision scope is bound to `diffusers`; explicit approval, fresh candidate validation and inactive publication remain unchanged.
+- Backend installability now requires a Diffusers root package with a signed CPython environment, the exact Linux x86_64 CUDA target and the current host CPython minor. Signed probe policy and complete provenance metadata remain mandatory.
+- Extended `prepare_runtime_manifest_v2.py` to draft Python-wheelhouse packages from an actual archive. It hashes and records the actual wheel files, validates wheel names and target tags, and declares the venv Python as a generated platform launcher. It performs no dependency resolution and downloads no packages.
+- Raised the signed Python-environment bounds to 2 GiB per wheel, 6 GiB aggregate and 8 GiB installed size to permit a reviewed CUDA stack while remaining inside the existing artifact/expanded-install limits. The separate Direct Upstream OpenVINO/MLX-LM 1 GiB acquisition bound is unchanged.
+- Official upstream evidence currently shows Diffusers 0.43.0 published on 2026-11-12 with Python >=3.11, Diffusers installation docs tested with PyTorch >=2.6, and the CogVideoX model instructions listing Transformers >=0.44.0, Accelerate >=0.33.0 and imageio-ffmpeg >=0.5.1. These are audit inputs, not an accepted lock. A published Linux x86_64 torch 2.9.1 wheel is approximately 900 MB, so the former 1 GiB aggregate cap could not safely accommodate the complete CUDA dependency closure.
+- Exact package pins, actual wheelhouse bytes, wheel digests, full dependency license/SBOM review, source revision, signed release archive, signed probe policy and configured trust/replay inputs are still missing. No production installable candidate or live installation is claimed. The current driver remains Linux x86_64 CUDA only.
+- Source commits: `aefe01e3`, `71492b74`, `eb43ce8c`, `346f4079`, `9d90d12b`, `55e112a2`, `11d5b791` and focused regression commits. Backend/Flutter local validation is pending developer execution.
