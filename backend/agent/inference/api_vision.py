@@ -171,7 +171,7 @@ class ApiVisionInferenceService:
                 response = await client.post(endpoint, headers=headers, json=payload)
                 response.raise_for_status()
                 result = response.json()
-        except (httpx.HTTPError, ValueError) as exc:
+        except (httpx.HTTPError, ValueError):
             raise ApiVisionInferenceError("api_vision_request_failed") from None
         text = _response_text(protocol, result)
         if not text:
