@@ -115,6 +115,8 @@ def inspect_python_wheelhouse(
             digest.update(chunk)
         if actual_size != declared_size or actual_size < 1:
             raise ValueError("python_wheel_size_mismatch")
+        if len(wheels) >= MAX_PYTHON_WHEELS:
+            raise ValueError("invalid_python_wheel_count")
         total_bytes += actual_size
         if total_bytes > MAX_PYTHON_WHEELHOUSE_BYTES:
             raise ValueError("python_wheelhouse_size_limit")
@@ -193,9 +195,7 @@ def _python_environment_from_args(
         archive_format=args.format,
         wheelhouse_path=wheelhouse_path,
     )
-    max_installed_bytes = getattr(
-        args, "max_installed_bytes", 8 * 1024**3
-    )
+    max_installed_bytes = getattr(args, "max_installed_bytes", None)
     if (
         isinstance(max_installed_bytes, bool)
         or not isinstance(max_installed_bytes, int)
@@ -214,15 +214,24 @@ def _python_environment_from_args(
 
 def build_manifest_draft(args: argparse.Namespace) -> bytes:
     hosts = tuple(args.allowed_host)
-    python_environment = _python_environment_from_args(args)
+    python_fields = (
+        "python_implementation",
+        "python_version",
+        "wheelhouse_path",
+        "venv_path",
+    )
+    python_environment_requested = any(
+        getattr(args, field, None) is not None for field in python_fields
+    )
     artifact = inspect_runtime_artifact(
         args.archive,
         archive_format=args.format,
         entrypoint=args.entrypoint,
         max_entries=args.max_entries,
         max_unpacked_bytes=args.max_unpacked_bytes,
-        require_entrypoint=python_environment is None,
+        require_entrypoint=not python_environment_requested,
     )
+    python_environment = _python_environment_from_args(args)
     now = datetime.now(UTC).replace(microsecond=0)
     package = {
         "runtime_id": args.runtime_id,
@@ -352,7 +361,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--python-version")
     parser.add_argument("--wheelhouse-path")
     parser.add_argument("--venv-path")
-    parser.add_argument("--max-installed-bytes", type=int, default=8 * 1024**3)
+    parser.add_argument("--max-installed-bytes", type=int)
     parser.add_argument("--license-id", required=True)
     parser.add_argument("--source-url", required=True)
     parser.add_argument("--source-revision", required=True)
