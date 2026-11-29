@@ -1108,3 +1108,14 @@ The Desktop service call NativeInferenceService.reviewRuntimeCandidates() uses a
 The timeout only bounds the client wait for candidate review. It does not change Backend acquisition deadlines, package download limits, consent requirements, publisher trust, signed-candidate verification, installation, Registry publication or activation semantics.
 
 Developer-reported focused validation on main at 9e6f968de308a32dd0b47fd41f56c19617a9de47: 125/125 service tests passed; dart format completed; git diff --check passed. Targeted analyzer output contained 86 info-level diagnostics and no warning/error diagnostics; analyzer is not clean. Live review returned HTTP 200 in 22.588128 seconds, but candidate trust remained pypi_release_metadata_only and publisher identity/signed-candidate binding were not verified. Installation and operational acceptance remain separate gates.
+
+
+## 2026-11-28 — MLX-LM one-click installation and fixed-height engine cards (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The MLX-LM card's first **Install** click is now the single explicit user consent for the exact reviewed PyPI wheelhouse and managed installation. Desktop resolves the host-specific dependency closure, acquires and byte-verifies the exact wheelhouse, requests a fresh server-owned candidate review, then submits the one-time approval for that exact review ID and starts the existing durable Runtime installation operation. The user no longer has to click a second **Install verified candidate** button. Candidate identity, wheelhouse fingerprint, backend revalidation, digest checks, installer policy and operation lifecycle remain enforced; this does not add a trust bypass.
+
+The card shows only the engine name and version for a candidate. PyPI provenance limitations remain available through the compact info tooltip: release metadata digest matching does not verify publisher identity or bind a signed candidate. The Runtime is still published inactive; activation, readiness and inference remain separate lifecycle steps. Existing update approval is not folded into the first-install flow.
+
+All 30 engine cards now use a fixed 300 px height, with a reserved 108 px activity area for candidate identity, progress, cancellation, status and errors. Candidate package inventories and long fingerprint/source details no longer expand the card.
+
+Focused local validation is pending. Run the Bundled engine widget and Native Inference service suites, targeted analyzer, formatter and repository-root diff check; see `docs/history/VALIDATION_LOG.md`.
