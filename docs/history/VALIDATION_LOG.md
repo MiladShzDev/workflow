@@ -15,7 +15,7 @@ git diff --check
 
 Status: **PENDING** — no local test, Ruff, compileall or diff-check result has been reported for this revision. Native macOS build/audit/CLI smoke, real GGUF inference, signed Manifest v2, release trust/replay provisioning, managed install/activation and readiness remain separate unaccepted gates.
 
-Relevant source commits: `bcf44614` (audit implementation), `7d453ba7` (tests), `70edb355` (escape correction), `88a2bf5d` (test fixture correction), `eb66d295` (Homebrew prefix edge-case fix).
+Relevant source commits: `bcf44614` (audit implementation), `7d453ba7` (tests), `70edb355` (escape correction), `88a2bf5d` (test fixture correction), `eb66d295` (Homebrew prefix edge-case fix), `952b3ec2` (scope binary size limit to Mach-O files), `ab7efdaf` (host-independent macOS audit tests).
 
 ---
 
