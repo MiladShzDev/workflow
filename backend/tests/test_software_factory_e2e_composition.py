@@ -1,6 +1,6 @@
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
@@ -198,7 +198,7 @@ class SoftwareFactoryE2ECompositionBoundaryTests(unittest.IsolatedAsyncioTestCas
             orchestration_policy=ProviderOrchestrationPolicy(
                 max_provider_attempts=1, max_failover_transitions=0
             ),
-            now=datetime(2026, 9, 20, tzinfo=timezone.utc),
+            now=datetime(2026, 9, 20, tzinfo=UTC),
         )
 
         self.assertEqual(
