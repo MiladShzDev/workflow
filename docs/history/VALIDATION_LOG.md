@@ -6059,3 +6059,11 @@ The earlier `FURB162` unsafe autofix suggestion is narrowly suppressed with an e
 - Added a provider regression test asserting unrelated upstream resolvers are not invoked for the llama.cpp card.
 - Source commits: `9b80d113863f89e1d428599ac39932b3642417cb`, `6d2233b2e8436d9e891debe5a6b31b6868ba7484`, `69d1474515c20fcf3e669363002c531ebeac7f4b`.
 - Backend pytest/Ruff validation is pending developer execution. No live install or operational acceptance is claimed.
+
+
+## 2026-11-29 — llama.cpp direct-release candidate contract (SOURCE COMMITTED; DESKTOP VALIDATION PENDING)
+
+- Fixed Desktop review parsing for `source_kind=direct_upstream_release`. The previous validator only recognized signed-manifest and PyPI direct-upstream candidates, so it rejected the valid llama.cpp GitHub release candidate before showing the review screen.
+- Added source-specific checks for the official `ggml-org/llama.cpp` repository, release tag/version, GitHub asset URL and size binding, target, publisher digest shape, metadata-only trust status, empty package-artifact list, and inactive/not-installed state. This does not relax the signed-manifest or PyPI candidate contracts.
+- Source commit: `79139e1956d36f4361a1599df992dd9517e41056`.
+- Flutter tests/analyzer and live candidate review remain pending developer validation. No download or installation is claimed.
