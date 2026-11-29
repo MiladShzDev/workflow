@@ -72,10 +72,12 @@ def inspect_python_wheelhouse(
     *,
     archive_format: str,
     wheelhouse_path: str,
+    venv_path: str,
 ) -> list[dict[str, object]]:
     """Derive exact wheel identities and digests from the archive's target wheelhouse."""
     wheelhouse_path = _safe_relative_path(wheelhouse_path, "python_wheelhouse_path")
     prefix = wheelhouse_path + "/"
+    venv_prefix = venv_path + "/"
     supported_tags = set(sys_tags())
     wheels: list[dict[str, object]] = []
     seen_projects: set[str] = set()
@@ -143,6 +145,8 @@ def inspect_python_wheelhouse(
             with ZipFile(archive_path) as archive:
                 for info in archive.infolist():
                     name = info.filename.rstrip("/")
+                    if name == venv_path or name.startswith(venv_prefix):
+                        raise ValueError("python_venv_destination_in_archive")
                     if info.is_dir() or not name.startswith(prefix):
                         continue
                     with archive.open(info) as stream:
@@ -151,6 +155,8 @@ def inspect_python_wheelhouse(
             with tarfile.open(archive_path, mode="r:gz") as archive:
                 for info in archive:
                     name = info.name.rstrip("/")
+                    if name == venv_path or name.startswith(venv_prefix):
+                        raise ValueError("python_venv_destination_in_archive")
                     if info.isdir() or not name.startswith(prefix):
                         continue
                     if not info.isfile():
@@ -202,6 +208,7 @@ def _python_environment_from_args(
         args.archive,
         archive_format=args.format,
         wheelhouse_path=wheelhouse_path,
+        venv_path=venv_path,
     )
     max_installed_bytes = getattr(args, "max_installed_bytes", None)
     if (
