@@ -1,3 +1,10 @@
+## 2026-11-29 — Preserve safe backend install failure codes on the engine card
+
+- The llama.cpp install provider no longer collapses every post-consent exception to one generic failure. It walks a bounded cause chain and retains only stable code-shaped reasons from allowlisted runtime namespaces.
+- The durable operation manager validates the provider's `operation_error_code` before storing it. Exception messages, local paths and arbitrary diagnostic text remain private.
+- A terminal `0/1` record from the previous implementation cannot identify whether extraction or publication failed because its stage was overwritten with `failed`. A new attempt after updating the backend will expose the safe reason code.
+- Regression tests were added; local validation and live installation are pending.
+
 ## 2026-11-29 — Ignore stale terminal install operation on app startup
 
 - Desktop previously restored every latest operation, including a failed terminal operation from an earlier session, and displayed it on the llama.cpp engine card before the user initiated a new review. This made a historical failure look like a current install attempt.
