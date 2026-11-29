@@ -212,6 +212,15 @@ class TrustedRuntimeCatalogResolver:
         candidates: list[RuntimeCatalogCandidate] = []
         rejections: list[RuntimeCatalogRejection] = []
         for package in packages:
+            if package.python_environment is not None and package.os_name == "windows":
+                rejections.append(
+                    RuntimeCatalogRejection(
+                        runtime_id=package.runtime_id,
+                        version=package.version,
+                        reason_code="runtime_python_environment_host_unsupported",
+                    )
+                )
+                continue
             try:
                 closure = resolve_required_dependency_closure(
                     manifest.contract,
