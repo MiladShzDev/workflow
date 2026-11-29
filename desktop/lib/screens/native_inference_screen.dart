@@ -624,7 +624,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _reviewMlxLmRuntime() async {
     if (_reviewingRuntimeCandidates) return;
-    const reviewScope = 'direct-upstream-mlx-lm';
     setState(() {
       _reviewingRuntimeCandidates = true;
       _runtimeConsentError = null;
@@ -634,37 +633,30 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeConsentCandidates = const [];
     });
     try {
-      await NativeInferenceService.prepareMlxLmRuntime(
+      final result = await NativeInferenceService.installMlxLmRuntime(
         onProgress: (message) {
           if (!mounted) return;
           setState(() => _runtimeConsentMessage = message);
         },
       );
-      final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
-        runtimeId: 'mlx-lm',
-      );
-      final candidates = reviewed
-          .where((candidate) =>
-              candidate['source_kind'] == 'direct_upstream_pypi' &&
-              candidate['runtime_id'] == 'mlx-lm' &&
-              candidate['installable'] == true)
-          .toList(growable: false);
       if (!mounted) return;
+      final operationId = result['operation_id'];
+      if (operationId is! String) {
+        throw const FormatException(
+          'MLX-LM installation response omitted its operation ID.',
+        );
+      }
       setState(() {
-        _runtimeConsentReviewModelId = reviewScope;
-        _runtimeConsentReviewTask = null;
-        _runtimeConsentCandidates = candidates;
-        _runtimeConsentMessage = candidates.isEmpty
-            ? 'No complete, byte-verified MLX-LM PyPI wheelhouse is available for this Apple Silicon Metal host and Python version.'
-            : 'Review each PyPI wheel and digest. Selecting Install is the explicit consent to install the exact wheelhouse offline.';
+        _runtimeConsentCandidates = const [];
+        _runtimeConsentMessage =
+            'Installation operation started. Progress and cancellation are available below.';
       });
+      await _followRuntimeInstallOperation(operationId);
     } catch (exception) {
       if (!mounted) return;
       setState(() => _runtimeConsentError = exception.toString());
     } finally {
-      if (mounted) {
-        setState(() => _reviewingRuntimeCandidates = false);
-      }
+      if (mounted) setState(() => _reviewingRuntimeCandidates = false);
     }
   }
 
