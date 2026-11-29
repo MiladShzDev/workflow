@@ -384,5 +384,86 @@ class RuntimeManifestContractTests(unittest.TestCase):
             self.parse(self.manifest(self.package(required_capabilities=["avx2", "avx2"])))
 
 
+    def test_signed_python_environment_contract_parses_complete_bounded_wheelhouse(self):
+        environment = {
+            "implementation": "cpython",
+            "version": "3.14",
+            "wheelhouse_path": "python/wheelhouse",
+            "wheels": [
+                {
+                    "project": "numpy",
+                    "version": "2.3.1",
+                    "filename": "numpy-2.3.1-cp314-cp314-macosx_14_0_arm64.whl",
+                    "sha256": "b" * 64,
+                    "size_bytes": 4096,
+                },
+                {
+                    "project": "packaging",
+                    "version": "25.0",
+                    "filename": "packaging-25.0-py3-none-any.whl",
+                    "sha256": "c" * 64,
+                    "size_bytes": 2048,
+                },
+            ],
+        }
+        package = self.parse(
+            self.manifest(self.package(python_environment=environment))
+        ).packages[0]
+        self.assertEqual(package.python_environment.implementation, "cpython")
+        self.assertEqual(package.python_environment.version, "3.14")
+        self.assertEqual(
+            [wheel.project for wheel in package.python_environment.wheels],
+            ["numpy", "packaging"],
+        )
+        self.assertEqual(package.python_environment.wheels[0].sha256, "b" * 64)
+
+    def test_signed_python_environment_rejects_unsafe_or_incomplete_wheelhouses(self):
+        valid = {
+            "implementation": "cpython",
+            "version": "3.14",
+            "wheelhouse_path": "python/wheelhouse",
+            "wheels": [{
+                "project": "numpy",
+                "version": "2.3.1",
+                "filename": "numpy-2.3.1-py3-none-any.whl",
+                "sha256": "b" * 64,
+                "size_bytes": 1024,
+            }],
+        }
+        invalid = (
+            {**valid, "implementation": "pypy"},
+            {**valid, "version": "3.14.1"},
+            {**valid, "wheelhouse_path": "../wheelhouse"},
+            {**valid, "wheelhouse_path": "/tmp/wheelhouse"},
+            {**valid, "wheels": []},
+            {**valid, "wheels": [valid["wheels"][0], valid["wheels"][0]]},
+            {**valid, "wheels": [{**valid["wheels"][0], "filename": "../numpy.whl"}]},
+            {**valid, "wheels": [{**valid["wheels"][0], "sha256": "g" * 64}]},
+            {**valid, "wheels": [{**valid["wheels"][0], "size_bytes": True}]},
+            {**valid, "unexpected": True},
+        )
+        for environment in invalid:
+            with self.subTest(environment=environment), self.assertRaises(RuntimeManifestContractError):
+                self.parse(self.manifest(self.package(python_environment=environment)))
+
+    def test_python_wheelhouse_aggregate_size_is_bounded(self):
+        environment = {
+            "implementation": "cpython",
+            "version": "3.14",
+            "wheelhouse_path": "wheelhouse",
+            "wheels": [
+                {
+                    "project": f"package-{index}",
+                    "version": "1.0",
+                    "filename": f"package_{index}-1.0-py3-none-any.whl",
+                    "sha256": "a" * 64,
+                    "size_bytes": 1024**3,
+                }
+                for index in range(2)
+            ],
+        }
+        with self.assertRaisesRegex(RuntimeManifestContractError, "python_wheelhouse_size_limit"):
+            self.parse(self.manifest(self.package(python_environment=environment)))
+
 if __name__ == "__main__":
     unittest.main()
