@@ -1,3 +1,15 @@
+## 2026-11-29 — Fix standalone llama.cpp review result handling
+
+- Removed the inappropriate model-handoff focus requirement from the standalone llama.cpp release-review callback. Direct card clicks now retain the candidate response or display the review error even when no model is focused.
+- Source commit: `d3560e300f31caa486484ae03f129718c74a71a6`.
+- Focused Flutter retest after this fix is pending.
+
+## 2026-11-29 — Record focused llama.cpp install-flow validation
+
+- Developer-reported backend consent/upstream suite: **90 passed, 5 subtests passed**, with one non-blocking AnyIO pytest deprecation warning.
+- Developer-reported llama.cpp engine-card Flutter tests passed and targeted Flutter analysis reported **No issues found**.
+- This validates the focused test suite and widget/analyzer checks only; it does not claim that live GitHub release review or actual installation has succeeded.
+
 ## 2026-11-29 — Isolate direct-upstream consent provider tests
 
 - Updated provider tests to stub unrelated OpenVINO/MLX/llama.cpp direct-review resolvers where the test is asserting one specific source or fail-closed configuration behavior.
