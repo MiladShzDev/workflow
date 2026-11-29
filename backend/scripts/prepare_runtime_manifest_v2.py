@@ -18,7 +18,7 @@ import tarfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
@@ -152,7 +152,7 @@ def inspect_python_wheelhouse(
                         add_wheel(name, info.size, stream)
         else:
             raise ValueError("unsupported_archive_format")
-    except (OSError, EOFError, tarfile.TarError) as exc:
+    except (BadZipFile, OSError, EOFError, tarfile.TarError) as exc:
         raise ValueError("python_wheelhouse_archive_unreadable") from exc
 
     if not 1 <= len(wheels) <= MAX_PYTHON_WHEELS:
