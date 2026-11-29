@@ -462,6 +462,7 @@ class RuntimeManifestContractTests(unittest.TestCase):
             {**valid, "wheels": [{**valid["wheels"][0], "filename": "../numpy.whl"}]},
             {**valid, "wheels": [{**valid["wheels"][0], "sha256": "g" * 64}]},
             {**valid, "wheels": [{**valid["wheels"][0], "size_bytes": True}]},
+            {**valid, "wheels": [{**valid["wheels"][0], "size_bytes": 2 * 1024**3 + 1}]},
             {**valid, "unexpected": True},
         )
         for environment in invalid:
@@ -494,14 +495,26 @@ class RuntimeManifestContractTests(unittest.TestCase):
                     "version": "1.0",
                     "filename": f"package_{index}-1.0-py3-none-any.whl",
                     "sha256": "a" * 64,
-                    "size_bytes": 1024**3,
+                    "size_bytes": 2 * 1024**3 if index == 0 else 1024**3,
                 }
                 for index in range(2)
             ],
         }
+        archive = {
+            **self.package()["archive"],
+            "size_bytes": 3 * 1024**3,
+            "unpacked_size_bytes": 3 * 1024**3,
+        }
+        resources = {
+            **self.package()["resources"],
+            "download_bytes": 3 * 1024**3,
+            "unpacked_bytes": 3 * 1024**3,
+        }
         package = self.parse(
             self.manifest(
                 self.package(
+                    archive=archive,
+                    resources=resources,
                     python_environment=environment,
                     entrypoint={
                         "path": "venv/bin/python",
@@ -512,9 +525,50 @@ class RuntimeManifestContractTests(unittest.TestCase):
         ).packages[0]
         self.assertEqual(
             sum(wheel.size_bytes for wheel in package.python_environment.wheels),
-            2 * 1024**3,
+            3 * 1024**3,
         )
         self.assertEqual(package.python_environment.max_installed_bytes, 8 * 1024**3)
+
+    def test_python_environment_rejects_expanded_archive_plus_venv_over_limit(self):
+        environment = {
+            "implementation": "cpython",
+            "version": "3.14",
+            "wheelhouse_path": "wheelhouse",
+            "venv_path": "venv",
+            "max_installed_bytes": 8 * 1024**3,
+            "wheels": [{
+                "project": "numpy",
+                "version": "2.3.1",
+                "filename": "numpy-2.3.1-py3-none-any.whl",
+                "sha256": "a" * 64,
+                "size_bytes": 1024,
+            }],
+        }
+        archive = {
+            **self.package()["archive"],
+            "unpacked_size_bytes": 9 * 1024**3,
+        }
+        resources = {
+            **self.package()["resources"],
+            "unpacked_bytes": 9 * 1024**3,
+        }
+        with self.assertRaisesRegex(
+            RuntimeManifestContractError,
+            "python_environment_total_unpacked_size_limit",
+        ):
+            self.parse(
+                self.manifest(
+                    self.package(
+                        archive=archive,
+                        resources=resources,
+                        python_environment=environment,
+                        entrypoint={
+                            "path": "venv/bin/python",
+                            "kind": "platform_launcher",
+                        },
+                    )
+                )
+            )
 
     def test_python_wheelhouse_rejects_total_above_six_gibibytes(self):
         environment = {
