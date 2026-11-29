@@ -1,3 +1,16 @@
+## 2026-11-29 — developer validation of llama.cpp audit implementation (TESTS PASS; RUFF FIX COMMITTED; RERUN PENDING)
+
+Developer-reported results after fast-forwarding `main` to `c79af57c`:
+- `python -m unittest tests.test_audit_llama_cpp_build tests.test_build_llama_cpp_runtime tests.test_inspect_runtime_artifact -v` — **PASS: 17 tests**.
+- `ruff check scripts/audit_llama_cpp_build.py tests/test_audit_llama_cpp_build.py` — **FAIL: 3 diagnostics** in `audit_llama_cpp_build.py`: EXE001 (shebang on a non-executable script), I001 (import ordering), and UP035 (`typing.Sequence` should come from `collections.abc`).
+- `compileall` and `git diff --check` emitted no diagnostics in the pasted terminal output; explicit exit codes were not supplied, so they are not recorded as PASS.
+
+Assistant follow-up on `main`, commit `141f2cb8`:
+- Removed the unnecessary shebang (the tool is invoked with `python`), sorted imports, and moved `Sequence` to `collections.abc`.
+- Restored the complete historical contents of `docs/00_PROJECT_CONTEXT.md`. The previous documentation update had accidentally truncated that file; the restoration is included in the same commit.
+
+Status: **17 unit tests PASS on the pre-fix Ruff revision. Ruff rerun is PENDING on `141f2cb8`**. Do not treat the Ruff result as clean until rerun. Runtime packaging, signed release, trust/replay configuration and managed installation remain unvalidated.
+
 ## 2026-11-29 — llama.cpp macOS Mach-O portability audit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Implementation:
