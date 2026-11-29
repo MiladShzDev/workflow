@@ -385,6 +385,7 @@ class RuntimeConsentReview:
     is_update: bool
     installed_version: str | None
     package_artifacts: tuple[RuntimeConsentPackageArtifact, ...] = ()
+    is_prerelease: bool = False
 
     @property
     def approval_ready(self) -> bool:
@@ -405,6 +406,7 @@ class RuntimeConsentReview:
                 and self.source_revision == self.identity.release_tag
                 and self.provenance_url == self.source_url
                 and not self.package_artifacts
+                and type(self.is_prerelease) is bool
             )
         if (
             self.identity.source_kind != "direct_upstream_pypi"
@@ -669,6 +671,7 @@ class RuntimeConsentReview:
             review_metadata_complete=False,
             is_update=installed_version is not None and installed_version != asset.tag_name,
             installed_version=installed_version,
+            is_prerelease=asset.is_prerelease,
         )
 
     @classmethod
