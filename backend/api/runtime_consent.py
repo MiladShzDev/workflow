@@ -397,7 +397,16 @@ async def review_runtime_candidates(
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CANDIDATE_REVIEW_UNAVAILABLE"}) from exc
+        # Provider errors are already sanitized stable reason codes. Preserve
+        # them for the Runtime-scoped Desktop review instead of hiding host or
+        # storage prerequisite failures behind an empty-candidate message.
+        reason_code = str(exc)
+        if not re.fullmatch(r"[a-z0-9_]{1,96}", reason_code):
+            reason_code = "runtime_candidate_review_unavailable"
+        raise HTTPException(
+            status_code=503,
+            detail={"code": reason_code.upper()},
+        ) from exc
     return {
         "candidates": candidates,
         "model_compatibility": compatibility,
