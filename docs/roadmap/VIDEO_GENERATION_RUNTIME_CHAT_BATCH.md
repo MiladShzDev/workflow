@@ -1,6 +1,6 @@
 # VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration
 
-**Status:** INITIAL HOST-TARGET FOUNDATION LOCALLY VALIDATED; ENGINE PROVISIONING IN PROGRESS  
+**Status:** HOST-TARGET FOUNDATION LOCALLY VALIDATED; SIGNED PYTHON WHEELHOUSE INSTALLER SOURCE COMMITTED / LOCAL VALIDATION PENDING; ENGINE PROVISIONING IN PROGRESS  
 **Decision:** ADR-124  
 **Normative contract:** docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md  
 **Target branch:** main  
@@ -268,3 +268,15 @@ These traces narrow the first implementation sequence: complete candidate admiss
 - VG-01.3–VG-01.9: implementation not started.
 - No VG-01 local tests, installer smoke, model-backed generation or Chat video delivery are claimed.
 
+
+
+## Initial implementation — signed Python wheelhouse provisioning (2026-11-29; LOCAL VALIDATION PENDING)
+
+- Extended the signed Runtime Manifest v2 package contract with an optional CPython environment description: exact Python minor version, wheelhouse/venv relative paths, installed-size ceiling and a bounded list of wheel distribution/version/filename/SHA-256/size records.
+- Candidate identity now fingerprints every interpreter and wheel field. A wheel change therefore changes the reviewed candidate fingerprint.
+- The existing Manifest v2 installer now provisions a declared root-package wheelhouse inside private staging, verifies every wheel again, creates a fresh managed venv, installs only explicit wheels offline (`--no-index --no-deps --only-binary=:all:`), runs `pip check` and exact installed-version checks, and enforces signed installed-size and filesystem-entry limits.
+- The new path reuses existing signed manifest review, one-time approval, install operation, staging/publication, Registry and inactive-install lifecycle. Python minor version remains independent from the OS/CPU/backend/ABI host target.
+- Windows Python-wheelhouse candidates currently fail closed because the shared subprocess process-tree cancellation guard is POSIX-only. No Windows installation support is claimed.
+- Source commits: `d32c24b8`, `b0c6cab7`, `855048ce`, `27ce62ab`, `3edaed8c`, `776c91e1`, `99164476`, `114983b0`, `54252a54`, `3f31ef39`, `a942c3a5`, `6e20fc26` (plus focused test/fixture commits).
+- Focused Backend tests, Ruff, compileall and repository-root diff-check remain pending developer-local execution. No engine release wheelhouse, managed Runtime install, activation/readiness, video generation or Chat delivery is established.
+- Normative package details: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`.
