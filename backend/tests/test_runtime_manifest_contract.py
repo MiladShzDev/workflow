@@ -444,6 +444,7 @@ class RuntimeManifestContractTests(unittest.TestCase):
         }
         invalid = (
             {**valid, "implementation": "pypy"},
+            {**valid, "wheels": [{**valid["wheels"][0], "project": "pip"}]},
             {**valid, "version": "3.14.1"},
             {**valid, "wheelhouse_path": "../wheelhouse"},
             {**valid, "venv_path": "../venv"},
