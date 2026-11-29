@@ -1082,11 +1082,13 @@ class RuntimeConsentCandidateProvider:
         if consumed is None:
             raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
 
+        download_result = None
+        download_root = storage.app_state_root / "upstream-downloads"
         try:
             download_result = asyncio.run(
                 acquirer.download(
                     asset,
-                    destination_root=storage.app_state_root / "upstream-downloads",
+                    destination_root=download_root,
                     consent=True,
                     progress=checkpoint,
                     cancelled=cancelled,
@@ -1122,6 +1124,23 @@ class RuntimeConsentCandidateProvider:
             raise RuntimeConsentCandidateProviderError(
                 "runtime_install_failed_after_approval_consumed"
             ) from exc
+        finally:
+            if isinstance(download_result, dict):
+                from pathlib import Path
+
+                artifact_value = download_result.get("path")
+                if isinstance(artifact_value, str):
+                    artifact = Path(artifact_value)
+                    try:
+                        if (
+                            artifact.parent == download_root
+                            and not artifact.is_symlink()
+                            and artifact.is_file()
+                            and artifact.stat().st_nlink == 1
+                        ):
+                            artifact.unlink()
+                    except OSError:
+                        pass
 
     def _install_openvino_approved(
         self,
