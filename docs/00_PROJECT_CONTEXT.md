@@ -1,3 +1,7 @@
+## Latest llama.cpp builder validation update — 2026-11-29
+
+The developer ran the focused Backend suite on `3257ebf0`: all 19 tests passed. Ruff then reported 9 diagnostics across the builder and its tests. Corrections were committed on `main` in `d6677b58`, `03abcd43` and `c9d0d75c`. The 19 tests and Ruff must be rerun against the corrected source; compileall and `git diff --check` have no confirmed post-fix result. This does not establish a native macOS build, Mach-O audit, CLI smoke test, signed manifest/trust/replay readiness, managed installation, activation/readiness or inference.
+
 ## Latest llama.cpp release engineering update — 2026-11-29
 
 The native llama.cpp Builder now verifies the effective CMakeCache against the requested Release/Ninja/backend/build-feature configuration and records a SHA-256 digest of the complete cache, CMake version, selected compiler/generator values and exact recursive submodule status. It supports a separate private-mode JSON report via `--report-output`, without overwriting an existing file. The macOS runbook now persists this report and explicitly runs the Mach-O portability audit.
