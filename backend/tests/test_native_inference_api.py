@@ -725,6 +725,36 @@ class NativeInferenceStatusTests(unittest.TestCase):
             "metal_supported": True,
         })
 
+    def test_status_selects_cuda_target_only_with_explicit_nvidia_profile(self):
+        app = FastAPI()
+        app.state.native_runtime_registry = RuntimeRegistry()
+        app.include_router(router)
+        profile = SimpleNamespace(
+            os_name="linux",
+            architecture="x86_64",
+            total_ram_bytes=64 * 1024**3,
+            available_ram_bytes=32 * 1024**3,
+            available_storage_bytes=500 * 1024**3,
+            accelerator="NVIDIA GeForce RTX 4090 (driver 550.90.07)",
+            available_device_memory_bytes=None,
+            accelerator_memory_bytes=24 * 1024**3,
+        )
+        with patch.object(SystemProfiler, "profile_system", return_value=profile), patch.object(
+            SystemProfiler, "_metal_support", return_value=None
+        ), patch("api.native_inference._managed_storage_status", return_value={"ready": True}):
+            response = TestClient(app).get("/api/v1/native-inference/status")
+
+        self.assertEqual(response.status_code, 200)
+        system = response.json()["system"]
+        self.assertEqual(system["accelerator_probe"], "linux_nvidia_smi")
+        self.assertEqual(system["runtime_target"], {
+            "os_name": "linux",
+            "architecture": "x86_64",
+            "backend": "cuda",
+            "abi": "generic",
+            "metal_supported": None,
+        })
+
     def test_status_fails_closed_when_registry_missing(self):
         app = FastAPI()
         app.include_router(router)
