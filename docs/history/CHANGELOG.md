@@ -3324,3 +3324,10 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 ## 2026-11-29 — Desktop inventory-unavailable widget regression assertion corrected
 
 - Corrected the inventory-unavailable widget regression to assert that all 30 visible Install buttons are disabled (null callbacks), rather than expecting the labels to disappear. Developer-reported focused Flutter validation passed: 144 tests. Analyzer completed with 83 info diagnostics and no warning/error diagnostics; formatter, diff-check and live restart verification remain pending.
+
+
+## 2026-11-29 — Neon installed-engine badge on downloaded model cards
+- Moved the installed inference engine indicator into the specialty metadata row by making it compact enough to sit inline.
+- Replaced the default Material chip with a dark teal gradient badge, cyan/mint neon outline and restrained glow; retained the memory icon and Runtime ID/version tooltip. Ollama uses the same badge style.
+- No changes to runtime detection, install/activation behavior, or model metadata.
+- Local Flutter tests, formatter, analyzer and diff-check are pending.
