@@ -1,5 +1,7 @@
 ## 2026-11-29 — llama.cpp Direct Upstream native installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
+- Follow-up regression fix from local test evidence: `runtime_manifest_signatures.py` referenced `timezone.utc` although the module imports `UTC` and not `timezone`. Both references now use `UTC` (commit `25f11657`). The reported run had 17 failures caused by this `NameError`, 43 passed, 30 subtests passed, and one warning; this is pre-fix evidence only. Re-run the focused manifest signature/trust/loader tests and the broader runtime suite after the fix. No post-fix validation has been claimed.
+
 Implementation source is committed on `main`; validation has not been executed in the developer's local checkout yet. Do not treat GitHub Actions or source inspection as a substitute for local evidence.
 
 Focused tests to run from the repository root:
