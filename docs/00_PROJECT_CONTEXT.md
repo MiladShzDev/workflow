@@ -8282,3 +8282,8 @@ The installed inference engine indicator now uses a compact cyan/mint neon badge
 ## 2026-11-29 — Lapis-blue downloaded-model runtime badge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The installed inference engine badge on downloaded-model cards now uses a lapis/azure blue neon palette instead of mint/teal: `#4F7DFF` accent, `#0A1D4A` dark gradient base and `#DCE7FF` label. Compact inline placement, memory icon, luminous border/glow, tooltip and runtime behavior are unchanged. Source commit: `5b686442`. Local formatting, focused Flutter tests, scoped analyzer and diff-check are pending.
+
+
+## 2026-11-29 — Wan 2.2 GGUF Runtime misclassification fix (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+Root cause: Desktop inferred a Runtime from artifact format alone. Since the catalog mapped GGUF to llama.cpp, the installed llama.cpp runtime was shown for Wan 2.2 video weights. Runtime resolution now combines format and task metadata, normalizes `Text-to-Video` to `video_generation`, and fails closed for ambiguous combinations. The catalog maps GGUF + `text_generation` to `llama.cpp-cli` and GGUF + `video_generation` to `stable-diffusion.cpp`; the catalog contract is now 31 unique engines. The stable-diffusion.cpp entry is compatibility metadata only (`install_supported: false`), not a claim of managed installation/activation support. Regression tests cover both task paths and format-only ambiguity. Source commits: `e9150f40`, `47842620`, `2678d506`, `45f2f955`, `9977278f`. For the exact artifact `off-grid-ai/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q4_K_S.gguf`, the upstream model card specifies stable-diffusion.cpp and companion UMT5 encoder + Wan2.2 VAE. Local formatting, tests, analyzer and diff-check pending.
