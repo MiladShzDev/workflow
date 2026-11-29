@@ -2855,3 +2855,9 @@ Developer reported 17/17 Python unit tests passing for the audit/build/artifact 
 - Continued the focused Ruff cleanup on `main`: modernized collections typing imports across inference/runtime-manifest modules, removed selected unused imports and an unused exception binding, and migrated UTC handling to `datetime.UTC`.
 - Changes are source-reviewed but not locally validated. Current Ruff/test status must be established by rerunning the developer's local validation commands; the original JSON report is only a baseline snapshot.
 - See `docs/history/VALIDATION_LOG.md` for the commit list and validation boundary.
+
+
+## 2026-11-29 — Ruff follow-up report
+- Developer-provided Ruff output: 678 diagnostics, 492 marked fixable, 53 unsafe fixes available. Applied targeted style/unused-variable changes to selected test modules on `main`.
+- The pytest path `backend/tests/test_api_vision.py` is not present in the repository; use `backend/tests/test_api_vision_inference.py`.
+- Validation remains pending; no fresh Ruff or pytest execution is claimed. See `docs/history/VALIDATION_LOG.md`.
