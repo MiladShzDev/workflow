@@ -883,6 +883,7 @@ class RuntimeManifestV2Installer:
     ) -> tuple[RuntimeRecord, ...]:
         import platform as host_platform
         import sys
+
         from agent.inference.llama_cpp_archive import (
             LlamaCppArchiveError,
             extract_llama_cpp_archive,
