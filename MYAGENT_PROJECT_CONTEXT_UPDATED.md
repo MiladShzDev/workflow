@@ -1,3 +1,11 @@
+## 2026-11-29 — Root-level managed GGUF architecture inspection (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The repeated Wan-to-llama.cpp misroute was caused upstream of Desktop's resolver. Root-level `.gguf` files in `GET /models` were listed by extension only and never passed through the bounded GGUF metadata parser; only nested package GGUF artifacts received `metadata.architecture`. Root-level inventory now parses GGUF metadata and exposes the exact `general.architecture` value in both `architecture` and `metadata.architecture`. Invalid/uninspectable files remain visible without inferred architecture or runnable status. A Backend API regression fixture uses `WanTransformer3DModel` and asserts the inventory returns that architecture.
+
+Source commit: `97e9dc49`; Backend regression test: `6bee5133`. Developer-local focused pytest/Ruff/compileall and root diff-check are pending. No local PASS, Wan engine installation, or Wan inference support is claimed.
+
+---
+
 ## 2026-11-29 — Prevent Wan GGUF misrouting when task metadata conflicts (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 A developer-reported runtime regression showed Wan 2.2 being presented with the legacy `llama.cpp-cli` engine despite the prior architecture-aware resolver. Source tracing identified the precedence defect: a generic/stale `text_generation` task returned before the resolver examined a recognized video architecture. The resolver now checks recognized GGUF video architectures first; Wan-family architecture can resolve only to the catalogued `video_generation` Runtime mapping, while other recognized video families remain unresolved. This video-architecture veto applies even when task metadata says `text_generation`. Ordinary GGUF text models retain the legacy llama.cpp route, and format-only GGUF remains ambiguous.
