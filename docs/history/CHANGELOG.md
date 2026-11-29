@@ -1,3 +1,7 @@
+## 2026-11-29 — llama.cpp audit validation follow-up
+
+Developer-local unittest reported 17/17 passing. Ruff identified three source hygiene diagnostics; the follow-up commit `141f2cb8` removed the non-executable shebang and corrected import ordering/Sequence import. Ruff rerun is pending. The historical project context document was restored in full after an accidental truncation in the preceding docs-only update.
+
 ## 2026-11-29 — llama.cpp macOS package portability audit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added an opt-in native macOS audit that inspects every packaged Mach-O executable and dylib with `otool -L` and `otool -l`.
