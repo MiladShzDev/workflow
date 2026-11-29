@@ -2,7 +2,7 @@
 
 The installed-engine card previously derived its Installed state from `GET /runtime-activation/status`. That endpoint intentionally requires an injected release-owned activation controller and successful startup recovery; ordinary Backend startup may leave that controller unconfigured when release trust/replay/probe inputs are absent. The screen then started with an empty in-memory list and displayed installed packages as not installed, even though the installer's durable `managed-runtimes.json` Registry remained intact. A successful install could appear Installed during the current session because the install response populated the local list.
 
-A separate authenticated, read-only `GET /runtime-activation/inventory` endpoint now reads the durable ManagedRuntimeRegistry without requiring activation composition. Desktop loads this inventory during screen initialization and uses it for Installed labels. Activation status remains separately gated; this change does not activate a Runtime or bypass release-owned trust/probe requirements. Local Backend/Flutter tests, formatter, analyzer and diff-check are pending.
+A separate authenticated, read-only `GET /runtime-activation/inventory` endpoint now reads the durable ManagedRuntimeRegistry without requiring activation composition. Desktop loads this inventory during screen initialization and uses it for Installed labels. Activation status remains separately gated; this change does not activate a Runtime or bypass release-owned trust/probe requirements. An inventory read failure is rendered as **Inventory unavailable**, not **Not installed**, and the Install action stays disabled until a successful inventory read. Local Backend/Flutter tests, formatter, analyzer and diff-check are pending.
 
 ---
 
