@@ -1,3 +1,17 @@
+## 2026-11-29 — compileall rerun command correction (PENDING)
+
+The developer's second compileall attempt was launched with the shell working directory set to `backend/` but used paths `backend/scripts` and `backend/tests`. Python therefore reported `Can't list 'backend/scripts'` and `Can't list 'backend/tests'`. The subsequent `VALIDATION_OK` echo does **not** establish compileall success because the missing-directory invocation did not reliably fail the shell chain. Rerun from the current `backend/` directory with:
+
+```bash
+python -m compileall -q scripts tests &&
+git -C .. diff --check &&
+echo "VALIDATION_OK"
+```
+
+Compileall remains **PENDING**. The previously reported 21 focused tests and Ruff checks remain PASS.
+
+---
+
 ## 2026-11-29 — llama.cpp audit test Ruff correction (FOCUSED TESTS + RUFF PASS; COMPILEALL PENDING)
 
 Developer-reported local macOS validation after fast-forwarding `main` to `a360e9d714335a08a3b6e4086892759aa18e7376`:
