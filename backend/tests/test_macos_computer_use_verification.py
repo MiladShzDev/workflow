@@ -1,10 +1,25 @@
+import hashlib
+import json
+import sys
+import threading
+import time
 import unittest
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+from agent.actions.computer_use import ComputerUseActionExecutor
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
+from agent.computer_use.models import ComputerUseAction, ComputerUseResult
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
-from agent.computer_use.models import ComputerUseAction
-from agent.process_manager import ProcessManager, ProcessResult
+from agent.computer_use.outcome_verification import (
+    ActionOutcomeVerificationRequest,
+    ActionOutcomeVerificationService,
+    ActionOutcomeVerificationStatus,
+    semantic_target_verification_id,
+)
+from agent.process_manager import ProcessManager as ManagedProcessManager, ProcessResult
 
 
 class MacOSPostActionVerificationTests(unittest.TestCase):
@@ -108,19 +123,9 @@ class MacOSPostActionVerificationTests(unittest.TestCase):
         manager.cancel.return_value = 0
         self.assertFalse(adapter.cancel("request-2"))
 
-
     def test_action_executor_carries_exact_request_id_into_managed_os_process(self):
-        import sys
-        import threading
-        import time
-        from pathlib import Path
-        from types import SimpleNamespace
 
-        from agent.actions.computer_use import ComputerUseActionExecutor
-        from agent.computer_use.models import ComputerUseResult
-        from agent.process_manager import ProcessManager
-
-        manager = ProcessManager(max_concurrent=1)
+        manager = ManagedProcessManager(max_concurrent=1)
         started = threading.Event()
         results = []
 
@@ -160,23 +165,15 @@ class MacOSPostActionVerificationTests(unittest.TestCase):
         self.assertFalse(results[0].success)
         manager.shutdown if hasattr(manager, "shutdown") else None
 
-
 class MacOSApplicationStateVerifierTests(unittest.TestCase):
     def test_type_text_verifier_reads_exact_fresh_ax_value_and_stores_hash_only_evidence(self):
-        import hashlib
-        import json
-        from datetime import datetime, timezone
-        from agent.computer_use.outcome_verification import (
-            ActionOutcomeVerificationRequest, ActionOutcomeVerificationService,
-            ActionOutcomeVerificationStatus, semantic_target_verification_id,
-        )
         registry = ObservationSnapshotRegistry(token_factory=lambda: "o" * 43)
         observation_ref = registry.register(
             request_id="request-1",
             observation={
                 "schema_version": 1, "status": "complete",
                 "application_id": "com.example.editor", "window_id": "Document",
-                "observed_at": datetime.now(timezone.utc).isoformat(),
+                "observed_at": datetime.now(UTC).isoformat(),
                 "process_id": 4321, "process_instance_id": "4321:1793872800000",
                 "elements": [{
                     "element_id": "notes-field", "ax_identifier": "notes-field",
@@ -207,7 +204,7 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
             "status": "complete", "application_id": locator["application_id"],
             "window_id": locator["window_id"], "process_id": locator["process_id"],
             "process_instance_id": locator["process_instance_id"],
-            "observed_at": datetime.now(timezone.utc).isoformat(),
+            "observed_at": datetime.now(UTC).isoformat(),
             "elements": [{
                 "element_id": "notes-field", "ax_identifier": "notes-field",
                 "identity_stable": True, "role": "AXTextField", "label": "Notes",
@@ -229,19 +226,13 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
         self.assertNotIn(expected.encode("utf-8"), evidence)
 
     def test_type_text_verifier_does_not_claim_success_when_value_preexisted(self):
-        import hashlib
-        from datetime import datetime, timezone
-        from agent.computer_use.outcome_verification import (
-            ActionOutcomeVerificationRequest, ActionOutcomeVerificationService,
-            ActionOutcomeVerificationStatus, semantic_target_verification_id,
-        )
         registry = ObservationSnapshotRegistry(token_factory=lambda: "o" * 43)
         observation_ref = registry.register(
             request_id="request-1",
             observation={
                 "schema_version": 1, "status": "complete",
                 "application_id": "com.example.editor", "window_id": "Document",
-                "observed_at": datetime.now(timezone.utc).isoformat(),
+                "observed_at": datetime.now(UTC).isoformat(),
                 "process_id": 4321, "process_instance_id": "4321:1793872800000",
                 "elements": [{
                     "element_id": "notes-field", "ax_identifier": "notes-field",
@@ -276,19 +267,13 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
         readback.assert_not_called()
 
     def test_type_text_verifier_fails_closed_for_changed_process_or_truncated_observation(self):
-        import hashlib
-        from datetime import datetime, timezone
-        from agent.computer_use.outcome_verification import (
-            ActionOutcomeVerificationRequest, ActionOutcomeVerificationService,
-            ActionOutcomeVerificationStatus, semantic_target_verification_id,
-        )
         registry = ObservationSnapshotRegistry(token_factory=lambda: "o" * 43)
         observation_ref = registry.register(
             request_id="request-1",
             observation={
                 "schema_version": 1, "status": "complete",
                 "application_id": "com.example.editor", "window_id": "Document",
-                "observed_at": datetime.now(timezone.utc).isoformat(),
+                "observed_at": datetime.now(UTC).isoformat(),
                 "process_id": 4321, "process_instance_id": "4321:1793872800000",
                 "elements": [{
                     "element_id": "notes-field", "ax_identifier": "notes-field",
@@ -330,15 +315,6 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
             self.assertEqual(result.status, ActionOutcomeVerificationStatus.UNVERIFIED)
 
     def test_operation_action_verifier_captures_registered_fresh_evidence(self):
-        from datetime import datetime, timedelta, timezone
-        from unittest.mock import patch
-        from types import SimpleNamespace
-        from agent.computer_use.macos_adapter import MacOSComputerAdapter
-        from agent.computer_use.outcome_verification import (
-            ActionOutcomeVerificationRequest,
-            ActionOutcomeVerificationService,
-            ActionOutcomeVerificationStatus,
-        )
 
         class ProcessManager:
             def run(self, executable, arguments, cwd, timeout):
@@ -347,7 +323,7 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
                 )
 
         adapter = MacOSComputerAdapter(process_manager=ProcessManager())
-        dispatched_at = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
+        dispatched_at = (datetime.now(UTC) - timedelta(seconds=1)).isoformat()
         request = ActionOutcomeVerificationRequest(
             request_id="request-1",
             execution_id="a" * 32,
@@ -362,7 +338,7 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
             service = ActionOutcomeVerificationService(
                 adapter,
                 adapter.capability_registry,
-                clock=lambda: datetime.now(timezone.utc),
+                clock=lambda: datetime.now(UTC),
             )
             result = service.verify(request)
 
@@ -379,15 +355,6 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
         )
 
     def test_operation_action_verifier_returns_failed_for_confirmed_postcondition_miss(self):
-        from datetime import datetime, timedelta, timezone
-        from unittest.mock import patch
-        from types import SimpleNamespace
-        from agent.computer_use.macos_adapter import MacOSComputerAdapter
-        from agent.computer_use.outcome_verification import (
-            ActionOutcomeVerificationRequest,
-            ActionOutcomeVerificationService,
-            ActionOutcomeVerificationStatus,
-        )
 
         class ProcessManager:
             def run(self, executable, arguments, cwd, timeout):
@@ -403,28 +370,22 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
             target_kind="application",
             target_id="Visual Studio Code",
             postcondition_id="application_focused",
-            dispatched_at=(datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat(),
+            dispatched_at=(datetime.now(UTC) - timedelta(seconds=1)).isoformat(),
             parameters_sha256="d" * 64,
         )
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
             result = ActionOutcomeVerificationService(
                 adapter,
                 adapter.capability_registry,
-                clock=lambda: datetime.now(timezone.utc),
+                clock=lambda: datetime.now(UTC),
             ).verify(request)
 
         self.assertEqual(result.status, ActionOutcomeVerificationStatus.FAILED)
         self.assertEqual(result.result_code, "action_postcondition_not_met")
 
-
-
     def _semantic_action_fixture(self, *, action, postcondition, role, value, focused):
-        from datetime import datetime, timedelta, timezone
-        from agent.computer_use.outcome_verification import (
-            ActionOutcomeVerificationRequest, semantic_target_verification_id,
-        )
         registry = ObservationSnapshotRegistry(token_factory=lambda: "o" * 43)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         observation_ref = registry.register(
             request_id="request-1",
             observation={
@@ -457,10 +418,6 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
         return registry, locator, request, now
 
     def test_click_verifier_requires_checkbox_state_to_change(self):
-        import json
-        from agent.computer_use.outcome_verification import (
-            ActionOutcomeVerificationService, ActionOutcomeVerificationStatus,
-        )
         registry, locator, request, now = self._semantic_action_fixture(
             action="click", postcondition="checkbox_state_toggled",
             role="AXCheckBox", value="false", focused=False,
@@ -492,9 +449,6 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
         self.assertNotIn(locator["label"].encode("utf-8"), evidence)
 
     def test_click_verifier_reports_failed_when_checkbox_state_did_not_change(self):
-        from agent.computer_use.outcome_verification import (
-            ActionOutcomeVerificationService, ActionOutcomeVerificationStatus,
-        )
         registry, locator, request, now = self._semantic_action_fixture(
             action="click", postcondition="checkbox_state_toggled",
             role="AXCheckBox", value="false", focused=False,
@@ -518,10 +472,6 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
         self.assertEqual(result.status, ActionOutcomeVerificationStatus.FAILED)
 
     def test_tab_verifier_requires_focus_to_move_to_a_different_stable_control(self):
-        import json
-        from agent.computer_use.outcome_verification import (
-            ActionOutcomeVerificationService, ActionOutcomeVerificationStatus,
-        )
         registry, locator, request, now = self._semantic_action_fixture(
             action="press_key", postcondition="focus_moved_to_other_control",
             role="AXButton", value="", focused=True,
@@ -560,9 +510,6 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
         )
 
     def test_tab_verifier_is_unverified_when_focus_is_ambiguous(self):
-        from agent.computer_use.outcome_verification import (
-            ActionOutcomeVerificationService, ActionOutcomeVerificationStatus,
-        )
         registry, locator, request, now = self._semantic_action_fixture(
             action="press_key", postcondition="focus_moved_to_other_control",
             role="AXButton", value="", focused=True,
@@ -585,7 +532,6 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
         ):
             result = ActionOutcomeVerificationService(adapter, adapter.capability_registry).verify(request)
         self.assertEqual(result.status, ActionOutcomeVerificationStatus.UNVERIFIED)
-
 
 if __name__ == "__main__":
     unittest.main()
