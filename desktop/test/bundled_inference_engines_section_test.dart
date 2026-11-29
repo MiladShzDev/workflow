@@ -297,6 +297,52 @@ void main() {
   });
 
 
+  testWidgets('shows one-time consent controls for llama.cpp direct release',
+      (tester) async {
+    Map<String, dynamic>? decidedCandidate;
+    String? decision;
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        onInstallRuntime: (_) {},
+        reviewRuntimeId: 'llama.cpp-cli',
+        runtimeConsentCandidates: const [
+          {
+            'review_id': 'review-llama-release-1',
+            'runtime_id': 'llama.cpp-cli',
+            'version': 'b5000',
+            'source_kind': 'direct_upstream_release',
+            'trust_status': 'upstream_release_metadata_only',
+            'release_repository': 'ggml-org/llama.cpp',
+            'release_tag': 'b5000',
+            'asset_name': 'llama-b5000-bin-macos-arm64.tar.gz',
+            'publisher_digest_status': 'not_provided',
+            'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+            'installable': true,
+          },
+        ],
+        onDecideRuntimeCandidate: (candidate, action) {
+          decidedCandidate = candidate;
+          decision = action;
+        },
+      ),
+    );
+
+    final card = find.byKey(const ValueKey(
+      'runtime-engine-card-ggml-org/llama.cpp',
+    ));
+    expect(card, findsOneWidget);
+    expect(find.text('llama.cpp · b5000'), findsOneWidget);
+    final install = find.byKey(const ValueKey(
+      'runtime-engine-approve-review-llama-release-1',
+    ));
+    expect(install, findsOneWidget);
+    await tester.ensureVisible(install);
+    await tester.tap(install);
+    expect(decision, 'approve');
+    expect(decidedCandidate?['source_kind'], 'direct_upstream_release');
+  });
+
   testWidgets('keeps OpenVINO candidate decision in its engine card',
       (tester) async {
     Map<String, dynamic>? decidedCandidate;
