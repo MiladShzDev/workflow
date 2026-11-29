@@ -1,3 +1,17 @@
+## 2026-11-29 — MLX-LM engine-card UI batch: initial local validation FAIL; fixture corrected, rerun pending
+
+**Source revision tested:** c28fbcc00530344c88ba8caf91e733c8e96f589a (main).
+
+**Developer-reported commands from desktop/:**
+- flutter test test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart — **FAIL**. Output reached +126 -2; bundled_inference_engines_section_test.dart failed to compile at line 225 because 'a' * 64 was used in a constant expression inside runtimeConsentCandidates: const [...]. The native service test process also reported an unexpected compiler exit during this failed combined run; this is not evidence that the service tests themselves failed.
+- flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart — **FAIL** due to the same const_eval_type_num error. It also reported 86 info-level lint diagnostics; no separate warning diagnostics were shown.
+
+**Correction:** removed const from the MLX-LM fixture candidate list so the 64-character digest fixture is evaluated at runtime. Commit: 577ad75abe5231d44f758a78a515dc4fd216687d. Production source and runtime consent/install behavior were not modified by this test-only correction.
+
+**Status:** source correction committed on main; rerunning both focused Flutter test files, analyzer and git diff --check is **PENDING**. Do not treat the previous run as PASS. Live PyPI acquisition, managed installation, Runtime activation/readiness and model inference remain separate, unverified gates.
+
+---
+
 ## 2026-11-28 — MLX-LM wheelhouse timeout diagnostics (FOCUSED LOCAL VALIDATION PASS; LIVE ACQUISITION PENDING)
 
 Developer-supplied local macOS validation after fast-forwarding `main` to source HEAD `de73d91c16e9bac45cd28e89d82eb7c0b79a591b5`:
