@@ -2790,3 +2790,8 @@ This does not establish a provisioned signed llama.cpp release, managed installa
 ## 2026-11-29 — llama.cpp release audit implementation
 
 The native macOS package audit now optionally inspects every Mach-O executable/dylib with `otool -L` and `otool -l`, rejecting machine-local Homebrew dependency and RPATH references. Focused regression tests are committed. Developer-local tests/Ruff/compileall/diff-check are pending. This does not produce a trusted signed candidate or provision release trust/replay state; the in-app managed installation path remains fail-closed until real release-owned artifact, key, host, app-bundled public trust config and replay inputs are reviewed and supplied. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-29 — llama.cpp audit validation follow-up
+
+Developer reported 17/17 Python unit tests passing for the audit/build/artifact inspection suites. Ruff reported three diagnostics (EXE001, I001, UP035); assistant fixed all three in commit `141f2cb8`. Ruff rerun remains pending. The same commit restored the complete `docs/00_PROJECT_CONTEXT.md` historical contents after an accidental truncation. No signed release or managed llama.cpp installation is yet established.
