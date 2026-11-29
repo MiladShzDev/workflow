@@ -1170,6 +1170,7 @@ class RuntimeManifestV2Installer:
             raise RuntimeV2InstallError("runtime_python_wheelhouse_path_unsafe") from exc
 
         try:
+            from packaging.tags import sys_tags
             from packaging.utils import canonicalize_name, parse_wheel_filename
         except ImportError as exc:
             raise RuntimeV2InstallError(
@@ -1178,9 +1179,10 @@ class RuntimeManifestV2Installer:
 
         wheel_paths: list[str] = []
         expected_versions: dict[str, str] = {}
+        supported_tags = set(sys_tags())
         for index, wheel in enumerate(environment.wheels, start=1):
             try:
-                parsed_project, parsed_version, _build, _tags = parse_wheel_filename(
+                parsed_project, parsed_version, _build, wheel_tags = parse_wheel_filename(
                     wheel.filename
                 )
             except (TypeError, ValueError) as exc:
@@ -1193,6 +1195,8 @@ class RuntimeManifestV2Installer:
                 or wheel.project == "pip"
             ):
                 raise RuntimeV2InstallError("runtime_python_wheel_identity_mismatch")
+            if not wheel_tags.intersection(supported_tags):
+                raise RuntimeV2InstallError("runtime_python_wheel_target_incompatible")
             wheel_path = wheelhouse / wheel.filename
             digest = hashlib.sha256()
             try:
