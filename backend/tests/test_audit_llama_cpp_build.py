@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
+import scripts.audit_llama_cpp_build as audit_module
 from scripts.audit_llama_cpp_build import (
     BuildAuditError,
     audit_llama_cpp_build,
@@ -93,8 +94,6 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
             self._audit()
 
     def test_rejects_uninitialized_recursive_submodule(self):
-        from scripts import audit_llama_cpp_build as audit_module
-
         original_git = audit_module._git
 
         def git_with_uninitialized_submodule(source, *args):
@@ -107,8 +106,6 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
                 self._audit()
 
     def test_reports_recursive_submodule_status_verbatim(self):
-        from scripts import audit_llama_cpp_build as audit_module
-
         original_git = audit_module._git
         expected = " " + "2" * 40 + " vendor/dependency (heads/main)"
 
