@@ -1,3 +1,9 @@
+## 2026-11-29 — Ruff cleanup batch (retest pending)
+
+- Developer-provided Ruff output reported 19 diagnostics across the focused Runtime file set: 17 safe autofix candidates, one SIM102 simplification, and one explicitly unsafe FURB162 timestamp-parsing suggestion.
+- Applied targeted import-order/formatting fixes, removed one unused test import, migrated test fixtures from timezone.utc to datetime.UTC, and simplified the nested manifest replay condition. The timestamp parser's explicit trailing-Z normalization was intentionally preserved because Ruff marks its proposed change unsafe and it may alter accepted input behavior.
+- Changes were committed individually to main. A fresh local Ruff run and the focused Runtime regression suite are required before these cleanup changes can be marked validated.
+
 ## 2026-11-29 — llama.cpp Runtime regression suite (LOCAL VALIDATION PASS)
 
 - Developer-provided local command ran the complete focused Runtime regression suite covering llama.cpp archive extraction, upstream acquisition/candidate handling, Runtime Registry, consent workflow/provider/API, Manifest v2 installer, signatures, trust, and both manifest loaders.
