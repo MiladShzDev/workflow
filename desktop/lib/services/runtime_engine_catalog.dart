@@ -13,22 +13,44 @@ class RuntimeEngineCatalog {
 
   static String? uniqueRuntimeIdForFormat(
     List<Map<String, dynamic>> sources,
-    String format,
-  ) {
+    String format, {
+    String? task,
+  }) {
     final normalizedFormat = format.trim().toLowerCase();
     if (normalizedFormat.isEmpty) return null;
-    final runtimeIds = sources
-        .where((source) {
-          final formats = source['formats'];
-          return formats is List &&
-              formats.whereType<String>().any(
-                    (item) => item.trim().toLowerCase() == normalizedFormat,
-                  );
-        })
+    final normalizedTask = _normalizeTask(task);
+    final matchingSources = sources.where((source) {
+      final formats = source['formats'];
+      if (formats is! List ||
+          !formats.whereType<String>().any(
+            (item) => item.trim().toLowerCase() == normalizedFormat,
+          )) {
+        return false;
+      }
+      if (normalizedTask == null) return true;
+      final tasks = source['tasks'];
+      return tasks is List &&
+          tasks.whereType<String>().any(
+            (item) => _normalizeTask(item) == normalizedTask,
+          );
+    });
+    final runtimeIds = matchingSources
         .expand((source) => (source['managed_runtime_ids'] as List)
             .whereType<String>())
         .toSet();
     return runtimeIds.length == 1 ? runtimeIds.single : null;
+  }
+
+  static String? _normalizeTask(String? task) {
+    if (task == null || task.trim().isEmpty) return null;
+    final normalized = task.trim().toLowerCase().replaceAll('-', '_');
+    return switch (normalized) {
+      'text_to_video' || 'video_generation' => 'video_generation',
+      'text_to_image' => 'text_to_image',
+      'image_to_image' => 'image_to_image',
+      'text_generation' => 'text_generation',
+      _ => normalized,
+    };
   }
 
   static List<Map<String, dynamic>> parse(String raw) {
