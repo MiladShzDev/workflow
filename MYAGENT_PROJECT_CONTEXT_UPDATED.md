@@ -2755,3 +2755,8 @@ This remains source-level validation. Real PyPI review/acquisition and managed i
 The Desktop candidate-review request now has a 60-second timeout instead of 15 seconds. The change follows a measured 22.588128-second local Backend response and includes a 16-second delayed-response regression test. Developer-reported focused Flutter validation passed 125/125 tests; formatting and git diff --check completed. Targeted analyzer output contained 86 info-level diagnostics and no warning/error diagnostics; it is not clean.
 
 The live review returned a Direct Upstream PyPI candidate, but it remains pypi_release_metadata_only trust: publisher identity is unverified, signed-candidate binding is absent, and review metadata is incomplete. This does not establish package installation, Registry publication, Runtime activation/readiness or Metal inference. See docs/history/VALIDATION_LOG.md and docs/desktop/LOCAL_AI_SETUP_SCREEN.md.
+
+
+## 2026-11-28 — Latest Desktop UX slice (implementation pending local validation)
+
+See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`: MLX-LM first-click Install now chains explicit consent, exact wheelhouse acquisition/verification, fresh candidate review, one-time approval and the existing durable install operation. The redundant second candidate button is removed from this path. All Bundled inference engine cards have fixed 300 px height and compact candidate identity display. Local formatter, Flutter suites, analyzer and root diff-check remain pending in `docs/history/VALIDATION_LOG.md`; no PASS is claimed. Runtime installation still publishes an inactive record.
