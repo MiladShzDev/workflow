@@ -1,3 +1,13 @@
+## 2026-11-29 — archive test fixture alignment (FIX COMMITTED; RETEST PENDING)
+
+- Developer-provided focused retest after the Mach-O byte-literal correction: **2 failed, 32 passed, 1 warning**.
+- The remaining failures were test-fixture/expectation mismatches, not installer failures:
+  - The tar extraction success fixture still supplied a shell script, while the production extractor intentionally requires the `llama-cli` payload to be a valid arm64 Mach-O binary.
+  - The x86_64 rejection test expected the later CLI-specific error, but the extractor correctly rejects a recognized non-arm64 Mach-O earlier with `llama_cpp_archive_binary_architecture_invalid`.
+- Updated `backend/tests/test_llama_cpp_archive.py`: the success fixture now uses the existing synthetic arm64 Mach-O helper, and the x86_64 assertion expects the earlier binary-architecture rejection.
+- Test update commit: `8dc100fa`. **Retest is pending**; no local test execution by the assistant is claimed.
+- The separate llama.cpp installer test passed in the supplied run; AnyIO's third-party deprecation warning remains non-blocking.
+
 ## 2026-11-29 — llama.cpp archive Mach-O fixture regression (FIX COMMITTED; RETEST PENDING)
 
 - Developer-provided local backend run: **3 failed, 189 passed, 1 warning, 25 subtests passed**.
