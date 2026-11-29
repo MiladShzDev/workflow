@@ -2887,7 +2887,7 @@ Fresh local AX evidence:
             }),
             body: jsonEncode({}),
           )
-          .timeout(const Duration(seconds: 15));
+          .timeout(const Duration(seconds: 60));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
