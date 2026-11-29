@@ -68,6 +68,7 @@ class OfficialReleaseAsset:
     publisher_sha256: str | None
     target_os: str
     target_architecture: str
+    is_prerelease: bool = False
 
 
 class OfficialGitHubRuntimeAcquirer:
@@ -118,9 +119,12 @@ class OfficialGitHubRuntimeAcquirer:
             },
         )
         try:
-            async with client.stream(
-                "GET", f"https://api.github.com/repos/{repository}/releases/latest"
-            ) as response:
+            endpoint = (
+                f"https://api.github.com/repos/{repository}/releases?per_page=30"
+                if repository == "ggml-org/llama.cpp"
+                else f"https://api.github.com/repos/{repository}/releases/latest"
+            )
+            async with client.stream("GET", endpoint) as response:
                 if response.status_code != 200:
                     raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_unavailable")
                 content_length = response.headers.get("Content-Length")
@@ -136,61 +140,75 @@ class OfficialGitHubRuntimeAcquirer:
                         raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_size_limit")
                     chunks.append(chunk)
             payload = json.loads(b"".join(chunks).decode("utf-8", errors="strict"))
-            if not isinstance(payload, dict) or payload.get("draft") is True or payload.get("prerelease") is True:
-                raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_invalid")
-            tag = payload.get("tag_name")
-            release_url = payload.get("html_url")
-            if (
-                not isinstance(tag, str) or not tag or len(tag) > 128
-                or release_url != f"https://github.com/{repository}/releases/tag/{tag}"
-            ):
-                raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_identity_invalid")
+            if repository == "ggml-org/llama.cpp":
+                if not isinstance(payload, list) or not payload:
+                    raise RuntimeUpstreamAcquisitionError("runtime_upstream_release_invalid")
+                releases = payload[:30]
+            else:
+                releases = [payload]
+            for release in releases:
+                if (
+                    not isinstance(release, dict)
+                    or release.get("draft") is True
+                    or type(release.get("prerelease")) is not bool
+                ):
+                    continue
+                tag = release.get("tag_name")
+                release_url = release.get("html_url")
+                if (
+                    not isinstance(tag, str) or not tag or len(tag) > 128
+                    or release_url != f"https://github.com/{repository}/releases/tag/{tag}"
+                ):
+                    continue
 
-            matches: list[OfficialReleaseAsset] = []
-            assets = payload.get("assets")
-            if not isinstance(assets, list):
-                raise RuntimeUpstreamAcquisitionError("runtime_upstream_assets_missing")
-            for item in assets[:100]:
-                if not isinstance(item, dict):
+                matches: list[OfficialReleaseAsset] = []
+                assets = release.get("assets")
+                if not isinstance(assets, list):
                     continue
-                name = item.get("name")
-                url = item.get("browser_download_url")
-                size = item.get("size")
-                if (
-                    not isinstance(name, str) or not name or len(name) > 256
-                    or not isinstance(url, str)
-                    or isinstance(size, bool) or not isinstance(size, int)
-                    or not 1 <= size <= self._max_asset_bytes
-                    or not _matches_release_asset(repository, target, name)
-                ):
-                    continue
-                parsed = urlsplit(url)
-                if (
-                    parsed.scheme != "https" or parsed.hostname != "github.com"
-                    or parsed.username or parsed.password or parsed.port not in (None, 443)
-                    or parsed.query or parsed.fragment
-                    or not parsed.path.startswith(f"/{repository}/releases/download/{tag}/")
-                ):
-                    continue
-                raw_digest = item.get("digest")
-                publisher_digest = None
-                if isinstance(raw_digest, str) and re.fullmatch(r"sha256:[0-9a-fA-F]{64}", raw_digest):
-                    publisher_digest = raw_digest.split(":", 1)[1].lower()
-                matches.append(OfficialReleaseAsset(
-                    repository=repository,
-                    tag_name=tag,
-                    release_url=release_url,
-                    name=name,
-                    download_url=url,
-                    size_bytes=size,
-                    publisher_sha256=publisher_digest,
-                    target_os=target[0],
-                    target_architecture=target[1],
-                ))
-            if len(matches) != 1:
-                reason = "runtime_upstream_asset_not_found" if not matches else "runtime_upstream_asset_ambiguous"
-                raise RuntimeUpstreamAcquisitionError(reason)
-            return matches[0]
+                for item in assets[:100]:
+                    if not isinstance(item, dict):
+                        continue
+                    name = item.get("name")
+                    url = item.get("browser_download_url")
+                    size = item.get("size")
+                    if (
+                        not isinstance(name, str) or not name or len(name) > 256
+                        or not isinstance(url, str)
+                        or isinstance(size, bool) or not isinstance(size, int)
+                        or not 1 <= size <= self._max_asset_bytes
+                        or not _matches_release_asset(repository, target, name)
+                    ):
+                        continue
+                    parsed = urlsplit(url)
+                    if (
+                        parsed.scheme != "https" or parsed.hostname != "github.com"
+                        or parsed.username or parsed.password or parsed.port not in (None, 443)
+                        or parsed.query or parsed.fragment
+                        or not parsed.path.startswith(f"/{repository}/releases/download/{tag}/")
+                        or parsed.path.rsplit("/", 1)[-1] != name
+                    ):
+                        continue
+                    raw_digest = item.get("digest")
+                    publisher_digest = None
+                    if isinstance(raw_digest, str) and re.fullmatch(r"sha256:[0-9a-fA-F]{64}", raw_digest):
+                        publisher_digest = raw_digest.split(":", 1)[1].lower()
+                    matches.append(OfficialReleaseAsset(
+                        repository=repository,
+                        tag_name=tag,
+                        release_url=release_url,
+                        name=name,
+                        download_url=url,
+                        size_bytes=size,
+                        publisher_sha256=publisher_digest,
+                        target_os=target[0],
+                        target_architecture=target[1],
+                        is_prerelease=release["prerelease"],
+                    ))
+                if len(matches) > 1:
+                    raise RuntimeUpstreamAcquisitionError("runtime_upstream_asset_ambiguous")
+                if len(matches) == 1:
+                    return matches[0]
+            raise RuntimeUpstreamAcquisitionError("runtime_upstream_asset_not_found")
         except RuntimeUpstreamAcquisitionError:
             raise
         except (httpx.HTTPError, ValueError, TypeError) as exc:
@@ -218,6 +236,7 @@ class OfficialGitHubRuntimeAcquirer:
             or asset.repository not in _OFFICIAL_BY_REPOSITORY
             or asset.repository != _OFFICIAL_BY_REPOSITORY[asset.repository]["repository"]
             or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", asset.tag_name)
+            or type(asset.is_prerelease) is not bool
             or asset.target_os not in {"darwin", "windows"}
             or asset.target_architecture not in {"arm64", "x86_64"}
             or isinstance(asset.size_bytes, bool) or not isinstance(asset.size_bytes, int)
