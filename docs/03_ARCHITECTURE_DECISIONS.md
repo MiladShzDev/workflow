@@ -1,3 +1,16 @@
+## ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration (2026-11-29)
+
+**Decision:** Define video generation as a model-agnostic local capability. Resolve exact model/revision, architecture, operation mode, artifact manifest, source-specific Runtime adapter and host target; never infer execution from catalog metadata or filenames. Reuse the existing managed Runtime registry, consent, provisioning, activation and rollback lifecycles. Keep adapter implementation and provisioning separated under ADR-123. Use typed video dispatch, explicit per-conversation model selection, and a video-specific Chat asset lifecycle. Initial Runtime audit candidates are Diffusers, ComfyUI and stable-diffusion.cpp; no common installability or macOS support is assumed. Video Generation remains unavailable in Chat until exact model/runtime/mode readiness and end-to-end dispatch are verified.
+
+**Context:** Existing source has a narrow CogVideoX T2V adapter on pre-provisioned Linux x86_64 CUDA, a ComfyUI T2I adapter, and a stable-diffusion.cpp GGUF/video catalog declaration without managed installation/accepted video driver. The Chat asset contract is image-only.
+
+**Rationale:** Separate model capability, model package completeness, Runtime installation, activation, model readiness, generation and Chat asset persistence. This prevents Wan-only coupling, unsafe implicit routing and catalog-based execution claims.
+
+**Consequences:** The initial engines are subject to an official-source/dependency/host audit. Each exact model/mode is independently gated; unsupported modes and platforms fail closed. Local developer validation is the acceptance evidence.
+
+**Status:** Accepted; implementation not started. Normative contract: `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md`; tasks: `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`; full decision: `docs/architecture/ADR-124-video-generation-runtime-chat.md`.
+
+---
 ## ADR-123 — Two-Phase Runtime Adapter and Provisioning Boundary (2026-11-27)
 
 **Decision:** Split native inference-adapter implementation (Phase I) from Runtime acquisition and installation (Phase II). Phase I owns the shared registry/lifecycle, source-specific inference drivers, explicit task/format/host support, health/readiness, bounded deadlines, cancellation and fail-closed classification. Phase I must not download, extract, install, provision, activate or roll back Runtime artifacts. Phase II owns official-source candidate resolution, consent, provenance/artifact verification, dependency closure, managed installation, Registry publication, activation, rollback and recovery.
