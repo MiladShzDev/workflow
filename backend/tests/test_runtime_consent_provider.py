@@ -917,7 +917,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                     return_value=target,
                 ),
                 patch(
-                    "agent.inference.runtime_consent_provider.OfficialGitHubRuntimeAcquirer",
+                    "agent.inference.runtime_upstream_acquisition.OfficialGitHubRuntimeAcquirer",
                     return_value=acquirer,
                 ),
             ):
