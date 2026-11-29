@@ -6026,3 +6026,11 @@ Record actual command output, analyzer severity counts and the tested source HEA
 The earlier `FURB162` unsafe autofix suggestion is narrowly suppressed with an explanatory comment; explicit terminal-`Z` normalization is preserved to avoid changing timestamp parsing behavior.
 
 **Scope:** This closes the focused source lint and Runtime regression-validation gate for the listed files. It does not establish live upstream release acquisition, production trust/replay provisioning, managed installation, Runtime activation/readiness, native model loading or inference. No compileall or diff-check result is claimed in this validation entry.
+
+## 2026-11-29 — llama.cpp card review isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a runtime-scoped review path for the standalone `llama.cpp-cli` card. It skips unrelated OpenVINO/MLX-LM PyPI resolution and resolves the official GitHub release concurrently with the signed-catalog fallback.
+- The scoped API now propagates a direct llama.cpp review failure instead of silently returning an empty candidate list when unrelated signed candidates exist. This makes backend failure visible to Desktop while preserving fail-closed behavior.
+- Added a provider regression test asserting unrelated upstream resolvers are not invoked for the llama.cpp card.
+- Source commits: `9b80d113863f89e1d428599ac39932b3642417cb`, `6d2233b2e8436d9e891debe5a6b31b6868ba7484`, `69d1474515c20fcf3e669363002c531ebeac7f4b`.
+- Backend pytest/Ruff validation is pending developer execution. No live install or operational acceptance is claimed.
