@@ -218,9 +218,10 @@ class PlatformCapabilityDetector:
     def detect_host() -> PlatformTarget:
         """Detect the current host OS and CPU architecture; default to CPU/generic.
 
-        Accelerator backends and ABI labels are intentionally not inferred from
-        OS/CPU alone. Callers need separate, evidence-backed capability probes
-        before selecting a non-CPU package.
+        Accelerator backends and ABI labels are never inferred from OS/CPU alone.
+        Metal requires the explicit macOS probe. CUDA requires a Linux x86_64
+        profile containing NVIDIA device memory and driver facts from the
+        SystemProfiler's fixed-path, root-owned nvidia-smi probe.
         """
         return PlatformCapabilityDetector.detect(
             system=host_platform.system(), machine=host_platform.machine()
@@ -250,11 +251,24 @@ class PlatformCapabilityDetector:
         normalized_os = system.strip().lower()
         normalized_machine = machine.strip().lower()
         if backend is None:
+            accelerator = getattr(profile, "accelerator", None)
+            accelerator_memory = getattr(profile, "accelerator_memory_bytes", None)
+            explicit_nvidia = (
+                isinstance(accelerator, str)
+                and accelerator.strip().casefold().startswith("nvidia ")
+                and isinstance(accelerator_memory, int)
+                and not isinstance(accelerator_memory, bool)
+                and accelerator_memory > 0
+            )
             backend = (
                 "metal"
                 if normalized_os in {"darwin", "macos"}
                 and normalized_machine in {"arm64", "aarch64"}
                 and metal_supported is True
+                else "cuda"
+                if normalized_os == "linux"
+                and normalized_machine in {"x86_64", "amd64"}
+                and explicit_nvidia
                 else "cpu"
             )
         if abi is None:
