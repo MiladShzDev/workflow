@@ -112,7 +112,7 @@ def failed_result(bootstrap, task):
 
 class SoftwareFactoryTaskGraphE2ECompositionBoundaryTests(unittest.IsolatedAsyncioTestCase):
     async def test_dependency_chain_is_deterministic_and_reuses_one_bootstrap(self):
-        mission, project, plan, task_a, task_b = make_inputs()
+        mission, project, plan, _task_a, _task_b = make_inputs()
         bootstrap = Mock()
         real_bootstrap = SoftwareFactoryBootstrapBoundary()
         bootstrap.bootstrap = real_bootstrap.bootstrap
