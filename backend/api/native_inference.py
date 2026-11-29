@@ -287,6 +287,9 @@ async def list_managed_gguf_models():
             return {"source_kind": "managed_model_store", "models": [], "projectors": [], "generation_enabled": False}
         models = []
         package_projector_associations = {}
+        from agent.inference.gguf_parser import GGUFMetadataParser, GGUFParseError
+
+        gguf_parser = GGUFMetadataParser()
         for path in sorted(root.iterdir(), key=lambda item: item.name.lower()):
             try:
                 if path.suffix.lower() != ".gguf" or is_auxiliary_gguf_artifact(path.name) or path.is_symlink() or not path.is_file():
@@ -294,11 +297,43 @@ async def list_managed_gguf_models():
                 resolved = path.resolve(strict=True)
                 if resolved.parent != root or not resolved.is_file():
                     continue
-                models.append({
-                    "model_id": path.name, "path": str(resolved),
+                model_entry = {
+                    "model_id": path.name,
+                    "path": str(resolved),
                     "size_bytes": resolved.stat().st_size,
-                    "source_kind": "managed_model_store", "format": "gguf",
-                })
+                    "source_kind": "managed_model_store",
+                    "format": "gguf",
+                    "ready": False,
+                    "model_loaded": False,
+                    "generation_enabled": False,
+                }
+                # Root-level managed GGUFs must receive the same bounded
+                # architecture inspection as GGUFs inside verified packages.
+                # Keep an uninspectable artifact visible, but never invent an
+                # architecture or promote it to a runnable model.
+                try:
+                    metadata = gguf_parser.parse(resolved)
+                except (GGUFParseError, OSError, RuntimeError, ValueError):
+                    pass
+                else:
+                    model_entry["metadata"] = {
+                        "version": metadata.version,
+                        "tensor_count": metadata.tensor_count,
+                        "metadata_kv_count": metadata.metadata_kv_count,
+                        "architecture": metadata.architecture,
+                        "model_name": metadata.model_name,
+                        "context_length": metadata.context_length,
+                        "block_count": metadata.block_count,
+                        "embedding_length": metadata.embedding_length,
+                    }
+                    model_entry["architecture"] = metadata.architecture
+                    model_entry["inspection"] = {
+                        "status": "inspected",
+                        "reason_code": "GGUF_METADATA_INSPECTED",
+                        "architecture": metadata.architecture,
+                        "task": None,
+                    }
+                models.append(model_entry)
             except (OSError, RuntimeError, ValueError):
                 continue
         # Generic local packages remain non-runnable by default. A nested GGUF
