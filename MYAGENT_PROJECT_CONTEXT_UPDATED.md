@@ -2778,3 +2778,10 @@ The live review returned a Direct Upstream PyPI candidate, but it remains pypi_r
 ## 2026-11-28 — Latest Desktop UX slice (implementation pending local validation)
 
 See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`: MLX-LM first-click Install now chains explicit consent, exact wheelhouse acquisition/verification, fresh candidate review, one-time approval and the existing durable install operation. The redundant second candidate button is removed from this path. All Bundled inference engine cards have fixed 300 px height and compact candidate identity display. Local formatter, Flutter suites, analyzer and root diff-check remain pending in `docs/history/VALIDATION_LOG.md`; no PASS is claimed. Runtime installation still publishes an inactive record.
+
+## Latest validation — 2026-11-29
+
+Developer-local macOS validation for the Downloaded Models engine handoff/focused navigation UI passed on synchronized `main` revision `dd7faf660`: 17 focused Flutter tests passed and targeted `flutter analyze` reported no issues. See `docs/history/VALIDATION_LOG.md` and `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`.
+
+This does not establish a provisioned signed llama.cpp release, managed installation, Runtime activation/readiness or GGUF inference. Release artifact, trust and replay prerequisites remain separate.
+
