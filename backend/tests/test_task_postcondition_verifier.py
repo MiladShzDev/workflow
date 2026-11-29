@@ -3,7 +3,7 @@ import hashlib
 import json
 import tempfile
 import unittest
-from datetime import datetime, tzinfo, UTC
+from datetime import UTC, datetime, tzinfo
 from pathlib import Path
 
 from agent.computer_use.session_domain import build_task_postcondition_manifest
