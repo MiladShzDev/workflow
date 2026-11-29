@@ -454,6 +454,68 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
         ):
             self._record(**{**base, "installed_packages": packages[:2]})
 
+
+    def test_direct_upstream_llama_cpp_record_persists_release_provenance(self):
+        record = self._record(
+            runtime_id="llama.cpp-cli",
+            version="b5000",
+            package_sha256=None,
+            manifest_sequence=None,
+            manifest_sha256=None,
+            package_directory="llama.cpp-cli/b5000",
+            entrypoint="bin/llama-cli",
+            source_kind="direct_upstream_release",
+            upstream_source="https://github.com/ggml-org/llama.cpp",
+            release_repository="ggml-org/llama.cpp",
+            release_tag="b5000",
+            asset_name="llama-b5000-bin-macos-arm64.tar.gz",
+            asset_sha256="d" * 64,
+            publisher_sha256=None,
+            publisher_digest_status="not_provided",
+        )
+        self.registry.register(record)
+        document = json.loads((self.root / self.registry.FILE_NAME).read_text())["runtimes"][0]
+        self.assertNotIn("package_sha256", document)
+        self.assertNotIn("manifest_sequence", document)
+        self.assertEqual(document["source_kind"], "direct_upstream_release")
+        self.assertEqual(document["release_repository"], "ggml-org/llama.cpp")
+        self.assertEqual(document["asset_sha256"], "d" * 64)
+        self.assertEqual(document["publisher_digest_status"], "not_provided")
+        self.assertEqual(RuntimeRecord.from_dict(document), record)
+        self.assertEqual(self.registry.list(), [record])
+
+    def test_direct_upstream_llama_cpp_record_rejects_digest_and_target_drift(self):
+        base = {
+            "runtime_id": "llama.cpp-cli",
+            "version": "b5000",
+            "target": self.target,
+            "package_sha256": None,
+            "manifest_sequence": None,
+            "manifest_sha256": None,
+            "package_directory": "llama.cpp-cli/b5000",
+            "entrypoint": "bin/llama-cli",
+            "source_kind": "direct_upstream_release",
+            "upstream_source": "https://github.com/ggml-org/llama.cpp",
+            "release_repository": "ggml-org/llama.cpp",
+            "release_tag": "b5000",
+            "asset_name": "llama-b5000-bin-macos-arm64.tar.gz",
+            "asset_sha256": "d" * 64,
+            "publisher_sha256": None,
+            "publisher_digest_status": "not_provided",
+        }
+        with self.assertRaisesRegex(
+            ManagedRuntimeRegistryError, "invalid_runtime_direct_upstream_release_provenance"
+        ):
+            self._record(**{**base, "publisher_digest_status": "verified"})
+        with self.assertRaisesRegex(
+            ManagedRuntimeRegistryError, "invalid_runtime_direct_upstream_release_provenance"
+        ):
+            self._record(**{**base, "asset_sha256": "D" * 64})
+        with self.assertRaisesRegex(
+            ManagedRuntimeRegistryError, "invalid_runtime_direct_upstream_release_provenance"
+        ):
+            self._record(**{**base, "target": PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")})
+
     def test_legacy_runtime_records_without_package_map_remain_readable(self):
         payload = self.record.to_dict()
         payload.pop("installed_packages")
