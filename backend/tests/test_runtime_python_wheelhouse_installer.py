@@ -114,7 +114,7 @@ class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
 
     def test_rejects_wheel_digest_mismatch_before_starting_subprocess(self):
         wheel = self.wheelhouse / "sample_pkg-1.2.3-py3-none-any.whl"
-        wheel.write_bytes(b"tampered")
+        wheel.write_bytes(b"x" * len(self.wheel_bytes))
         with (
             patch.object(self.installer, "_run_openvino_command") as run_command,
             self.assertRaisesRegex(
