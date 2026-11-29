@@ -1,3 +1,7 @@
+## 2026-11-29 — Installed Runtime inventory restart recovery (BACKEND TESTS PASS; RUFF FOLLOW-UP PENDING)
+
+Developer-reported Backend pytest: 42 passed and 15 subtests passed; compileall completed without diagnostics. Ruff identified two I001 import-order findings, now corrected in commits `3d86f0d0` and `349df369`; post-fix Ruff rerun is pending. Desktop Flutter tests, formatter/analyzer, diff-check and live restart verification remain pending.
+
 ## 2026-11-29 — Installed Runtime inventory restart recovery (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 A restart-state defect was traced to Desktop using the optional fail-closed Runtime Activation status endpoint as the source of Installed labels. The durable ManagedRuntimeRegistry is independent of activation trust/probe composition. A read-only authenticated inventory endpoint now exposes runtime IDs/versions directly from that registry, and Desktop reloads it on screen startup. Activation remains separate and fail-closed. Backend/Flutter regression tests are committed. Inventory failures now render as unavailable rather than not-installed and suppress Install until a successful read. Local validation and a live restart check are pending. See `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
