@@ -1,3 +1,11 @@
+## 2026-11-29 — Downloaded Models engine handoff validation
+
+The Downloaded Models handoff and focused engine-card navigation are locally validated on macOS: the developer reports 17/17 focused Flutter tests passing across `bundled_inference_engines_section_test.dart` and `runtime_engine_catalog_test.dart`, and targeted `flutter analyze` reports no issues. The focused scroll checks that its target `BuildContext` remains mounted after the asynchronous frame boundary.
+
+This validates the UI mapping/navigation and llama.cpp review entry point only. It does not mean a trusted signed llama.cpp candidate is currently provisioned, nor does it establish archive acquisition, managed installation, activation/readiness or GGUF inference. The signed release/trust/replay prerequisites remain fail-closed and must be satisfied before the in-app install can proceed.
+
+---
+
 
 
 ## 2026-11-29 — Downloaded Models engine handoff and focus (MERGED TO MAIN; FOCUSED TESTS PASS; ANALYZER RERUN PENDING)
