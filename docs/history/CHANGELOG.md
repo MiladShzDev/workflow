@@ -1,3 +1,10 @@
+## 2026-11-29 — llama.cpp upstream review diagnostics
+
+- Removed the second generic error wrapper that hid the actual upstream release-review failure code.
+- GitHub release lookup now reports safe categories for API rate limits, access denial, missing release endpoint, other HTTP responses, timeouts, network errors and invalid release payloads.
+- Added provider and acquisition regression tests. Local validation is pending; no live review or installation success is claimed.
+- Commits: `8a5e3de1`, `c82250f5`, `22c52a40`, `edfca7e5`, `e43c22b5`.
+
 ## 2026-11-29 — llama.cpp card review diagnostics
 
 - The Runtime-scoped llama.cpp review now reports sanitized storage/host-target prerequisite codes instead of silently omitting the direct release candidate.
