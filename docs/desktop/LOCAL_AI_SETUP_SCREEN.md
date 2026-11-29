@@ -1,3 +1,11 @@
+## 2026-11-29 — Restore installed Runtime inventory after Desktop restart (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The installed-engine card previously derived its Installed state from `GET /runtime-activation/status`. That endpoint intentionally requires an injected release-owned activation controller and successful startup recovery; ordinary Backend startup may leave that controller unconfigured when release trust/replay/probe inputs are absent. The screen then started with an empty in-memory list and displayed installed packages as not installed, even though the installer's durable `managed-runtimes.json` Registry remained intact. A successful install could appear Installed during the current session because the install response populated the local list.
+
+A separate authenticated, read-only `GET /runtime-activation/inventory` endpoint now reads the durable ManagedRuntimeRegistry without requiring activation composition. Desktop loads this inventory during screen initialization and uses it for Installed labels. Activation status remains separately gated; this change does not activate a Runtime or bypass release-owned trust/probe requirements. Local Backend/Flutter tests, formatter, analyzer and diff-check are pending.
+
+---
+
 ## 2026-11-29 — llama.cpp diagnostic test isolation correction
 
 The first local validation of safe install-error propagation found one failing regression test because it reused a single approval fixture for a success invocation and then a second failure invocation. The second invocation correctly stopped at candidate revalidation (`RUNTIME_CANDIDATE_CHANGED_AFTER_APPROVAL`) before reaching the mocked installer failure. The test was split into independent success and failure fixtures, and the reported Ruff import-order/nested-context findings were addressed. Test commits: `747fea93`, `1e6b1a8a`. Rerun focused pytest and Ruff locally; validation is still pending.
