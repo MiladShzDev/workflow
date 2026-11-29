@@ -3579,6 +3579,50 @@ Fresh local AX evidence:
     }
   }
 
+  static Future<Map<String, dynamic>> getManagedRuntimeInventory({
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .get(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-activation/inventory',
+            ),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      final installed = decoded is Map<String, dynamic>
+          ? decoded['installed_runtimes']
+          : null;
+      final installedValid = installed is List &&
+          installed.length <= 256 &&
+          installed.every(
+            (item) =>
+                item is Map &&
+                item['runtime_id'] is String &&
+                (item['runtime_id'] as String).trim().isNotEmpty &&
+                item['version'] is String &&
+                (item['version'] as String).trim().isNotEmpty,
+          );
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded.keys.toSet().difference({'installed_runtimes'}).isNotEmpty ||
+          !installedValid) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException(
+          'Managed runtime inventory unavailable: ${code ?? 'HTTP_${response.statusCode}'}.',
+        );
+      }
+      return Map<String, dynamic>.from(decoded);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> getManagedRuntimeActivationStatus({
     http.Client? client,
   }) async {
