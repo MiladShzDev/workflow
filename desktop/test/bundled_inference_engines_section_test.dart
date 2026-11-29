@@ -124,7 +124,7 @@ void main() {
     expect(unrelatedCard.elevation, 0);
   });
 
-  testWidgets('offers llama.cpp signed-candidate review from its engine card',
+  testWidgets('offers llama.cpp official-release review from its engine card',
       (tester) async {
     String? selectedRuntimeId;
     await pumpCatalog(
