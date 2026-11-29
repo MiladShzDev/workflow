@@ -4,7 +4,7 @@ The developer inspected the exact `b12846` official macOS arm64 release archive.
 
 The archive extractor now prevalidates TAR symlink targets, requires each target chain to terminate at an archive-contained regular file, rejects cycles/escapes/missing targets/symlink parent paths, and materializes accepted aliases as independent regular files. Hard links and special files remain rejected; expanded-size limits include copied aliases. ZIP symlink policy is unchanged.
 
-- Added focused tests for chained alias materialization, unsafe/missing/cyclic targets and hard-link rejection.
+- Added focused tests for chained alias materialization, unsafe/missing/cyclic targets, symlink-parent traversal and hard-link rejection. Source commit: `a048dae5`; test commits: `f13fe2d2`, `8f24ff84`, `0ce7db4a`; contract update: `57ee1c91`.
 - Local focused pytest, targeted Ruff, compileall and repository-root diff-check: **PENDING**.
 - Live managed installation, Registry publication, activation/readiness and inference: **NOT ESTABLISHED**.
 
