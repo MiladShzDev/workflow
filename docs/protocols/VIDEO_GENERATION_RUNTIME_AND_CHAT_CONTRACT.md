@@ -1,0 +1,178 @@
+# Video Generation Runtime and Chat Contract
+
+**Batch:** VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration  
+**Status:** CONTRACT REGISTERED — implementation not started  
+**Architecture decision:** ADR-124  
+**Normative dependencies:** ADR-123, Native Inference Engine Contract, Runtime Package Installation Contract, Runtime Install Consent API Contract, Runtime Activation/Rollback Contract, Chat Model Selection Contract, Chat Asset Management Contract
+
+## 1. Purpose and scope
+
+This contract defines a local, model-agnostic video-generation capability spanning bundled Runtime discovery, managed Runtime acquisition/installation, model artifact completeness, source-specific inference, typed Backend dispatch, ordinary Chat model selection, and video asset delivery.
+
+The contract is not specific to Wan 2.2. Wan 2.2 is one candidate model family among all models whose verified metadata and artifact package satisfy the supported execution contract.
+
+Initial Runtime audit candidates:
+- Diffusers
+- ComfyUI
+- stable-diffusion.cpp
+
+This list defines investigation scope only. It does not assert that every candidate is installable, executable, or supported on macOS. Further engines may be added only through the same evidence-based admission process.
+
+Out of scope: video understanding, hosted/cloud generation, arbitrary third-party endpoints, training, arbitrary user-supplied ComfyUI workflows/custom nodes, model conversion/export unless a separately approved model-package contract is added, and automatic model/runtime fallback.
+
+## 2. Canonical capability and execution model
+
+### 2.1 Capability modes
+
+The canonical user-facing capability is Video Generation. The exact executable mode is model-specific and must be represented separately:
+
+| Mode | Canonical operation | Required input |
+|---|---|---|
+| Text-to-Video | text_to_video | Prompt and bounded generation options |
+| Image-to-Video | image_to_video | Prompt/options and one request-bound image asset |
+| Video-to-Video | video_to_video | Prompt/options and one request-bound video asset |
+
+A model may implement one or more modes. Declaring video_generation at catalog level does not imply all three modes. Mode aliases may be normalized only through a documented deterministic mapping; unknown modes fail closed.
+
+### 2.2 Compatibility key
+
+Runtime resolution must consider the complete tuple:
+
+- Exact model identity, repository/source and immutable revision
+- Canonical model architecture/pipeline family
+- Exact requested operation mode
+- Model artifact format and complete component manifest
+- Source-specific Runtime adapter and its supported formats/tasks
+- Exact host target: OS, architecture, ABI, accelerator/backend and required driver/runtime constraints
+- Installed Runtime version/fingerprint and activation/readiness evidence
+
+Missing, ambiguous, stale or contradictory fields produce a non-executable result with a stable reason. Display labels, model names, file extensions, arbitrary metadata claims and catalog task declarations are not sufficient evidence.
+
+### 2.3 Typed adapter contract
+
+Video inference is not dispatched through the generic text generate(prompt) interface. Each source-specific adapter must expose a typed video operation equivalent to:
+
+- generate_video(executable, model_package, request, timeout_seconds)
+- A validated response containing media_type=video/mp4 (or another explicitly supported container), bounded bytes/stream metadata, duration/frame metadata where known, and exact model/runtime identity.
+
+The request must carry structured mode, prompt, explicit input asset references, and validated generation parameters. It must not accept arbitrary executable paths, shell fragments, workflow source, Python code, remote model IDs or unbounded options.
+
+Adapter registration declares only source-verified task/mode, format and host support. Generic generate() must fail closed for video-only adapters. Health, Runtime readiness, model readiness and successful generation are separate states.
+
+## 3. Runtime catalog and managed installation
+
+1. Add or refine catalog entries for the initial candidate engines without changing the meaning of existing engine IDs or the 31-entry catalog identity contract unless a separately reviewed catalog migration is required.
+2. Runtime source metadata is descriptive only. It cannot supply executable paths, commands, environment variables, package URLs or trusted install instructions.
+3. For each engine/host target, perform an installability audit before enabling Install: official upstream source, release/package channel, exact supported OS/architecture/backend, package format, dependency closure, Python ABI where applicable, licenses, publisher-provided integrity evidence, resource bounds and upgrade/removal strategy.
+4. Reuse the existing server-owned review, exact candidate identity, explicit one-time user consent, revalidation, durable operation/progress/cancellation, staging, verified acquisition, source-specific installer, atomic Registry publication and recovery mechanisms.
+5. Do not create a parallel Runtime installer, registry, trust root, active pointer, consent store or download task system.
+6. The installer publishes a verified Runtime as installed but inactive. Activation, health/capability probing, rollback and readiness follow their existing contracts and remain separate.
+7. Missing production trust/replay inputs or an unsupported host must fail closed. This batch must not weaken signed Manifest verification, Direct Upstream provenance semantics, digest claims, consent binding or replay protection.
+8. Runtime package acquisition must not implicitly download model weights. Runtime and model package inventories remain separate.
+
+### 3.1 Initial engine-specific admission
+
+| Runtime | Current repository evidence | Required work before video admission |
+|---|---|---|
+| Diffusers | Narrow CogVideoX T2V adapter exists for pre-provisioned Linux x86_64 CUDA; no Chat video asset persistence | Audit managed dependency installation and host targets; extend the adapter only for verified model pipelines/modes; retain offline/local loading |
+| ComfyUI | Restricted core-node T2I adapter exists; no video adapter | Audit safe Core-only installation and dependency closure; define fixed MYAGENT-owned video workflows/adapters; reject arbitrary workflows/custom nodes |
+| stable-diffusion.cpp | Catalog declaration maps GGUF + video_generation; managed installation and video adapter are not established | Audit official build/release artifacts and exact host/accelerator support; implement fixed-argument, model-specific driver only where upstream support is verified |
+
+No row may be marked supported until source, host, adapter, provisioning and local validation evidence exist. If a candidate cannot meet the target host/security contract, report it as unsupported rather than silently substituting another Runtime.
+
+## 4. Model artifact package contract
+
+Model artifacts are not Runtime packages. The model inventory/download lifecycle must support a versioned, exact-revision component manifest. Depending on the model, required components may include transformer/denoiser weights, text encoders, tokenizer/configuration, VAE, image encoder, motion modules, scheduler/configuration and other documented sidecars.
+
+Requirements:
+- Resolve and pin the exact upstream repository and immutable revision before acquisition.
+- Review the exact artifact set and total size before download; do not infer a complete package from one selected weight file.
+- Validate every required file against publisher-provided digest/signature evidence when available; record the provenance distinction between publisher-authenticated digest and locally computed integrity digest.
+- Reject path traversal, symlinks/hardlinks/special files where not explicitly and safely supported, duplicate paths, malformed manifests and resource-limit violations.
+- Publish complete packages atomically; partial downloads never enter the runnable inventory.
+- Bind the package fingerprint to model identity, revision, component manifest and exact file digests.
+- Do not auto-pair sidecars across revisions or substitute a similarly named component.
+- Model readiness requires the source-specific adapter's model-level validation; installed Runtime health alone is insufficient.
+
+## 5. Backend video generation API and lifecycle
+
+The Backend owns typed request validation, exact model/runtime resolution, request lifecycle, execution lease, cancellation, deadlines, output validation and asset ownership. Desktop must not invoke engine processes directly.
+
+Required API behavior (exact route names are implementation details to be fixed during API design):
+- Authenticated local-only inventory for downloaded video-capable model packages and their verified modes/readiness.
+- Typed generation request for one exact selected model/revision and one supported mode.
+- Input references use request/conversation-bound opaque asset IDs, never arbitrary local paths.
+- A request snapshots exact model, package fingerprint, Runtime ID/version/fingerprint, host target and mode before dispatch.
+- Reject stale or mismatched inventory, unsupported modes, inactive/unhealthy Runtime, incomplete model package, incompatible inputs and resource-limit violations.
+- Use the existing canonical request ID, execution lease, bounded concurrency, deadline and cancellation lifecycle. Cancellation must stop/reap owned work and release temporary resources.
+- Return bounded progress/stage events and safe stable error codes. Never expose private paths, raw subprocess output, tokens, environment secrets or arbitrary upstream response bodies.
+- Validate generated container signature, size and declared media metadata before making the output available to Chat.
+- No cloud fallback, implicit Runtime switch, model substitution or duplicate execution.
+
+## 6. Video asset lifecycle
+
+The current ChatAssetManager is image-only. Implement a video-specific contract/manager or a deliberately generalized asset abstraction with explicit regression protection for the existing image contract; do not silently reinterpret image limits or image decoding rules as video rules.
+
+Required behavior:
+- Opaque asset IDs; exact request_id and conversation_id ownership; no raw filesystem paths in API responses.
+- Separate transient user input video/image and generated output purposes.
+- Allowlisted containers/codecs and bounded streaming validation; reject malformed signatures, unsupported codecs, excessive duration/resolution/frame rate/encoded bytes and decompression/resource bombs.
+- Explicit per-asset and aggregate transient/saved quotas, TTL, concurrent decode/encode limits and process-shutdown cleanup. Numeric limits must be justified and tested before implementation.
+- Generated outputs remain transient until an explicit authenticated Desktop save action. User inputs cannot be saved as generated outputs through this route.
+- Private app-state storage, restrictive permissions, digest manifest, atomic publication, integrity verification, explicit deletion and crash recovery.
+- Source lineage for image/video-to-video operations; source and output ownership must remain bound to the same request/conversation.
+- Authenticated no-store content retrieval and safe Desktop preview/playback. No automatic cloud sync or transcript embedding of raw media bytes.
+
+## 7. Desktop and Chat model selection
+
+- Add Video Generation to the existing Add Model specialty picker; preserve the existing independent Text and Vision Provider assignments and Image Generation model selection.
+- Populate the video specialty only from the authenticated downloaded-model inventory with exact model ID, repository, revision, supported modes, package completeness, Runtime compatibility and readiness state.
+- User explicitly selects one exact model for the active conversation. Do not auto-select the first model or persist global Provider changes as a side effect.
+- Keep selected video model state isolated per conversation and snapshot it for each in-flight request.
+- Enable Composer controls only for verified supported modes and matching input assets. Unsupported modes remain disabled with a precise explanation.
+- T2V requires a prompt; I2V requires a compatible image asset; V2V requires a compatible video asset. Never infer the mode from an attachment alone when it would change request intent.
+- Show bounded progress, cancellation, safe errors and retry guidance. Retry must be a new explicit request and must not duplicate an already-running generation.
+- Display generated video in the ordinary Chat transcript using the video asset API; explicit Save/Download and Delete actions follow the asset lifecycle.
+- The UI must not label a model executable until the exact end-to-end Chat dispatch path is available and verified.
+
+## 8. Security, privacy and reliability
+
+- Local-only execution and loopback/API authentication remain mandatory.
+- Runtime acquisition is the only path allowed to contact reviewed official upstream sources; inference is offline and local.
+- No arbitrary shell, arbitrary Python, arbitrary workflow JSON, arbitrary custom nodes, remote code loading or untrusted dynamic imports.
+- All subprocesses use fixed adapter-owned argument arrays, shell disabled, filtered environment, bounded stdout/stderr, deadlines and owned process-group cleanup.
+- Validate all paths beneath app-managed roots and reject traversal/symlink escape.
+- Enforce resource limits before allocation where possible; serialize memory-heavy model loads and cap concurrent generation.
+- Handle timeout, user cancellation, app shutdown, backend restart, disk-full, corrupted package, failed publication and interrupted cleanup deterministically.
+- Logs and user-facing errors contain stable safe reason codes, not secrets, absolute paths, prompts or raw untrusted process output beyond the project's existing privacy policy.
+
+## 9. Task breakdown and exit criteria
+
+Task ownership and sequence are tracked in docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md. The major gates are: repository baseline; official installability/host audit; source-specific adapter contracts; managed Runtime provisioning; exact model component acquisition; model/runtime resolver and readiness; typed Backend generation/cancellation; video asset lifecycle; Desktop Add Model/Composer/transcript integration; local regression and operational acceptance.
+
+Batch acceptance requires all applicable gates to pass on the developer's macOS environment for every claimed macOS target. Linux CUDA-only support may be accepted as a separately labelled target but cannot satisfy macOS acceptance.
+
+## 10. Local validation ownership and evidence
+
+The maintainer implements, reviews and corrects all project code and documentation directly on main. The developer executes local commands on the target macOS system and returns the unedited command output, tested HEAD SHA, OS/hardware/accelerator details and any runtime/model smoke evidence. The maintainer then diagnoses and corrects source on main and issues exact rerun commands.
+
+Required validation categories:
+- Backend focused unittest/pytest suites for catalog, resolver, candidate review, installer, registry, activation, adapter, typed API, cancellation and video assets.
+- Targeted Ruff and Python compileall.
+- Desktop dart format, focused Flutter service/widget tests and scoped flutter analyze.
+- Repository-root git diff --check.
+- Runtime acquisition/install/activation/readiness smoke on the declared host target.
+- Real model-backed T2V and I2V smoke for each model/mode actually claimed; V2V only when supported.
+- Chat preview/playback, explicit save/reload/delete, cancellation and network-disabled inference checks.
+
+No command is recorded as PASS until its actual local output is supplied. GitHub Actions is informational and is not acceptance evidence.
+
+## 11. Non-goals and compatibility
+
+- No Wan 2.2-only architecture or hard-coded Wan 2.2 execution path.
+- No claim that every model supports every video mode.
+- No changes to Computer Use, Workspace, ActionProtocol or Provider execution boundaries.
+- No replacement of the existing Runtime registry/installer/consent/activation systems.
+- No silent changes to existing LLM, image-generation, audio or vision behavior.
+- No enabling of the Chat Video Generation specialty before complete end-to-end evidence.
+
