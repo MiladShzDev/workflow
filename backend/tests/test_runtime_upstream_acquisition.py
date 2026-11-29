@@ -6,7 +6,6 @@ import unittest
 from pathlib import Path
 
 import httpx
-
 from agent.inference.runtime_upstream_acquisition import (
     OfficialGitHubRuntimeAcquirer,
     RuntimeUpstreamAcquisitionError,
