@@ -7,7 +7,7 @@ Implementation commits on `main`:
 - `34e558aa` updates the release runbook to persist a standalone JSON report and require the native macOS Mach-O portability audit.
 - `889bc6b4`, `57085654` are source/test hygiene follow-ups.
 
-The Builder now verifies that the generated CMake cache matches the requested Release/Ninja/backend/build-feature configuration before continuing, and can write the machine-readable report with `--report-output`. The report captures a digest of the complete cache plus selected compiler/generator/configuration values. It remains unsigned local evidence: it does not prove source-to-binary linkage, reproducible binaries, upstream provenance or runtime trust. Existing fail-closed Manifest v2/trust/replay behavior is unchanged.
+The Builder now verifies that the generated CMake cache matches the requested Release/Ninja/backend/build-feature configuration before continuing, and can write the machine-readable report with `--report-output`. The report captures a digest of the complete cache, CMake version, selected compiler/generator/configuration values and exact recursive submodule status lines. It remains unsigned local evidence: it does not prove source-to-binary linkage, reproducible binaries, upstream provenance or runtime trust. Existing fail-closed Manifest v2/trust/replay behavior is unchanged.
 
 **Developer-local validation: PENDING.** Run from `backend/` after pulling `main`:
 ```bash
