@@ -578,7 +578,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               target[2] == 'metal' &&
               target[3] == 'macos-arm64';
         }).toList(growable: false);
-        if (!mounted) return;
+        if (!mounted || _focusedRuntimeId != runtimeId) return;
         setState(() {
           _runtimeConsentReviewModelId = standaloneReviewScope;
           _runtimeConsentReviewTask = null;
@@ -592,7 +592,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   : 'More than one installable llama.cpp candidate matched this host. The operation is withheld until the release selection is unambiguous.';
         });
       } catch (exception) {
-        if (!mounted) return;
+        if (!mounted || _focusedRuntimeId != runtimeId) return;
         setState(() => _runtimeConsentError = exception.toString());
       } finally {
         if (mounted) setState(() => _reviewingRuntimeCandidates = false);
