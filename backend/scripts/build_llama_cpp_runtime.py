@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -17,7 +18,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from typing import Sequence
+from collections.abc import Sequence
 
 from scripts.inspect_runtime_artifact import ArtifactInspectionError, inspect_runtime_artifact
 
@@ -109,6 +110,103 @@ def _run_build_command(command: list[str], timeout: int) -> None:
         raise RuntimeBuildError("build_command_timed_out") from exc
     except OSError as exc:
         raise RuntimeBuildError("build_tool_unavailable") from exc
+
+
+def _read_cmake_build_evidence(build_dir: Path, *, target_os: str, backend: str) -> dict[str, object]:
+    """Capture and verify the effective CMake configuration from the completed configure step."""
+    cache_path = build_dir / "CMakeCache.txt"
+    if cache_path.is_symlink() or not cache_path.is_file():
+        raise RuntimeBuildError("cmake_cache_missing_or_unsafe")
+    raw = cache_path.read_bytes()
+    try:
+        text = raw.decode("utf-8", errors="strict")
+    except UnicodeDecodeError as exc:
+        raise RuntimeBuildError("cmake_cache_encoding_invalid") from exc
+
+    values: dict[str, str] = {}
+    for line in text.splitlines():
+        if not line or line.startswith(("#", "//")):
+            continue
+        match = re.fullmatch(r"([^:=]+):[^=]+=([^\\r\\n]*)", line)
+        if match is None:
+            continue
+        key, value = match.groups()
+        previous = values.get(key)
+        if previous is not None and previous != value:
+            raise RuntimeBuildError("cmake_cache_duplicate_key_conflict")
+        values[key] = value
+
+    expected = {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_GENERATOR": "Ninja",
+        "LLAMA_BUILD_TESTS": "OFF",
+        "LLAMA_BUILD_EXAMPLES": "OFF",
+        "LLAMA_BUILD_TOOLS": "ON",
+        "LLAMA_BUILD_SERVER": "ON",
+        "LLAMA_BUILD_APP": "OFF",
+        "GGML_NATIVE": "OFF",
+        "GGML_OPENMP": "OFF",
+        "GGML_METAL": "ON" if backend == "metal" else "OFF",
+        "GGML_CUDA": "ON" if backend == "cuda" else "OFF",
+        "GGML_VULKAN": "ON" if backend == "vulkan" else "OFF",
+    }
+    if target_os == "darwin":
+        expected["LLAMA_OPENSSL"] = "OFF"
+    for key, expected_value in expected.items():
+        if values.get(key, "").upper() != expected_value:
+            raise RuntimeBuildError(f"cmake_cache_configuration_mismatch:{key}")
+
+    required = (
+        "CMAKE_CXX_COMPILER",
+        "CMAKE_CXX_COMPILER_ID",
+        "CMAKE_CXX_COMPILER_VERSION",
+        "CMAKE_MAKE_PROGRAM",
+    )
+    if any(not values.get(key) for key in required):
+        raise RuntimeBuildError("cmake_cache_toolchain_identity_missing")
+
+    evidence_keys = (
+        *expected.keys(),
+        *required,
+        "CMAKE_C_COMPILER",
+        "CMAKE_C_COMPILER_ID",
+        "CMAKE_C_COMPILER_VERSION",
+    )
+    return {
+        "cache_sha256": hashlib.sha256(raw).hexdigest(),
+        "selected_cache_values": {
+            key: values[key] for key in evidence_keys if key in values
+        },
+        "limitations": [
+            "The CMake cache is local build evidence, not a signed attestation.",
+            "It does not prove that the packaged binaries were produced from the reported source revision.",
+        ],
+    }
+
+
+def _write_json_report(path: Path, report: dict[str, object]) -> None:
+    """Atomically create a private JSON report without replacing an existing path."""
+    if path.is_symlink() or path.exists():
+        raise RuntimeBuildError("report_output_must_not_already_exist")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary_name = tempfile.mkstemp(prefix=".llama-build-report-", dir=path.parent)
+    temporary = Path(temporary_name)
+    try:
+        if os.name == "posix":
+            os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(report, handle, indent=2, sort_keys=True)
+            handle.write("\\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            os.link(temporary, path)
+        except FileExistsError as exc:
+            raise RuntimeBuildError("report_output_must_not_already_exist") from exc
+    except Exception:
+        temporary.unlink(missing_ok=True)
+        raise
+    temporary.unlink(missing_ok=True)
 
 
 def _inside(path: Path, parent: Path) -> bool:
@@ -243,6 +341,9 @@ def build_runtime_archive(
             *[f"-D{key}={'ON' if value else 'OFF'}" for key, value in flags.items()],
         ]
         _run_build_command(configure, timeout)
+        cmake_evidence = _read_cmake_build_evidence(
+            build_dir, target_os=target_os, backend=backend
+        )
         _run_build_command(["cmake", "--build", str(build_dir), "--config", "Release", "--parallel", str(jobs)], timeout)
         _run_build_command(["cmake", "--install", str(build_dir), "--config", "Release"], timeout)
 
@@ -265,6 +366,7 @@ def build_runtime_archive(
             temporary_archive.unlink(missing_ok=True)
 
     return {
+        "schema_version": 2,
         "status": "local_runtime_archive_created",
         "source": source_info,
         "target": {"os": target_os, "architecture": architecture, "backend": backend},
@@ -283,8 +385,9 @@ def build_runtime_archive(
             "multimodal_entrypoint": "bin/llama-server",
             "ggml_native": False,
             "ggml_openmp": False,
-            "toolchain_versions": "not_pinned; record local CMake/Ninja/compiler versions separately",
+            "toolchain_versions": "CMake/Ninja/compiler versions are not pinned by this builder.",
         },
+        "build_evidence": cmake_evidence,
         "artifact": {**artifact, "path": str(output)},
         "claims": {
             "archive_metadata_normalized": True,
@@ -307,14 +410,34 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--backend", choices=("cpu", "metal", "cuda", "vulkan"), required=True)
     parser.add_argument("--jobs", type=int, default=max(1, os.cpu_count() or 1))
     parser.add_argument("--timeout", type=int, default=3600)
+    parser.add_argument(
+        "--report-output", type=Path,
+        help="Write the machine-readable build report to a new file (never overwrite)",
+    )
     args = parser.parse_args(argv)
     try:
+        if args.report_output is not None:
+            report_path = args.report_output
+            if report_path.is_symlink() or report_path.exists():
+                raise RuntimeBuildError("report_output_must_not_already_exist")
+            resolved_report = report_path.parent.resolve() / report_path.name
+            resolved_source = args.source.resolve()
+            resolved_build = args.build_dir.parent.resolve() / args.build_dir.name
+            resolved_output = args.output.parent.resolve() / args.output.name
+            if (
+                resolved_report in {resolved_source, resolved_build, resolved_output}
+                or _inside(resolved_report, resolved_source)
+                or _inside(resolved_report, resolved_build)
+            ):
+                raise RuntimeBuildError("report_output_must_be_outside_source_and_build")
         report = build_runtime_archive(
             args.source, args.build_dir, args.output,
             expected_revision=args.revision, target_os=args.os,
             architecture=args.architecture, backend=args.backend,
             jobs=args.jobs, timeout=args.timeout,
         )
+        if args.report_output is not None:
+            _write_json_report(args.report_output, report)
     except (ArtifactInspectionError, RuntimeBuildError, OSError) as exc:
         print(f"llama.cpp runtime build rejected: {exc}", file=sys.stderr)
         return 2
