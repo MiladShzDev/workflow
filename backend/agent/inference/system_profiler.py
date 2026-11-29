@@ -165,9 +165,12 @@ class SystemProfiler:
             driver_versions.add(driver_version)
         if len(driver_versions) != 1:
             return None, None
-        device_names = ", ".join(dict.fromkeys(names))
+        device_names = ", ".join(
+            name if name.casefold().startswith("nvidia ") else f"NVIDIA {name}"
+            for name in dict.fromkeys(names)
+        )
         return (
-            f"NVIDIA {device_names} (driver {next(iter(driver_versions))})",
+            f"{device_names} (driver {next(iter(driver_versions))})",
             max(memory_values),
         )
 
