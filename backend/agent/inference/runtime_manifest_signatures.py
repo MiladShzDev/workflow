@@ -85,7 +85,7 @@ def _parse_utc_timestamp(value: Any, field: str) -> datetime:
     if not isinstance(value, str) or not _UTC_TIMESTAMP_PATTERN.fullmatch(value):
         raise RuntimeManifestVerificationError(f"invalid_{field}")
     try:
-        parsed = datetime.fromisoformat(value[:-1] + "+00:00")
+        parsed = datetime.fromisoformat(value[:-1] + "+00:00")  # noqa: FURB162 - preserve explicit Z normalization across supported Python versions
     except ValueError as exc:
         raise RuntimeManifestVerificationError(f"invalid_{field}") from exc
     if parsed.tzinfo is None or parsed.utcoffset() != UTC.utcoffset(parsed):
