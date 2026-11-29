@@ -1,3 +1,9 @@
+## 2026-11-29 — Fix llama.cpp install failure after completed download
+
+- Accepted the native installer progress stages `extracting` and `publishing` in the durable runtime-operation manager. Previously, these stages were rejected as invalid progress events, causing llama.cpp installation to fail immediately after download completion.
+- Added a regression test for extraction/publication progress and successful terminal operation state.
+- Commits: `a772ba26`, `54ba7874`. Local validation and a fresh live install are pending.
+
 ## 2026-11-29 — llama.cpp release metadata size limit
 
 - Increased the bounded GitHub release-list JSON ceiling to 16 MiB so the 30-release llama.cpp lookup can process releases with larger asset metadata. Streaming and a strict upper bound remain; archive download and extraction protections are unchanged.
