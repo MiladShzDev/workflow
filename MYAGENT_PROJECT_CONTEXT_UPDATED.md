@@ -2935,3 +2935,8 @@ The installed inference engine badge on downloaded-model cards now uses a lapis/
 ## 2026-11-29 — Wan 2.2 GGUF Runtime misclassification fix (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 Root cause: Desktop inferred a Runtime from artifact format alone. Since the catalog mapped GGUF to llama.cpp, the installed llama.cpp runtime was shown for Wan 2.2 video weights. Runtime resolution now combines format and task metadata, normalizes `Text-to-Video` to `video_generation`, and fails closed for ambiguous combinations. The catalog maps GGUF + `text_generation` to `llama.cpp-cli` and GGUF + `video_generation` to `stable-diffusion.cpp`; the catalog contract is now 31 unique engines. The stable-diffusion.cpp entry is compatibility metadata only (`install_supported: false`), not a claim of managed installation/activation support. Regression tests cover both task paths and format-only ambiguity. Source commits: `e9150f40`, `47842620`, `2678d506`, `45f2f955`, `9977278f`. For the exact artifact `off-grid-ai/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q4_K_S.gguf`, the upstream model card specifies stable-diffusion.cpp and companion UMT5 encoder + Wan2.2 VAE. Local formatting, tests, analyzer and diff-check pending.
+
+
+### Follow-up — Wan 2.2 task-label and install-boundary refinements
+
+The actual model catalog display label is `Text To Video` (space-separated); task normalization handles it as `video_generation`. For GGUF video models requiring stable-diffusion.cpp, Desktop shows **Requires stable-diffusion.cpp** and explains that MYAGENT does not currently manage installation, rather than offering a nonfunctional Install engine action. Commits: `51589423`, `9bd880ca`, `40896e13`. Local validation pending.
