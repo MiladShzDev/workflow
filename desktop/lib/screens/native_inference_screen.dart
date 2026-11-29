@@ -587,7 +587,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 .where((candidate) =>
                     candidate['source_kind'] == 'signed_manifest_v2')
                 .toList(growable: false);
-        if (!mounted || _focusedRuntimeId != runtimeId) return;
+        if (!mounted) return;
         setState(() {
           _runtimeConsentReviewModelId = standaloneReviewScope;
           _runtimeConsentReviewTask = null;
