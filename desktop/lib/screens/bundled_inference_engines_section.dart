@@ -8,6 +8,7 @@ class BundledInferenceEnginesSection extends StatefulWidget {
   const BundledInferenceEnginesSection({
     super.key,
     this.installedRuntimes = const [],
+    this.installedInventoryAvailable = true,
     this.activeRuntime,
     this.installableRuntimeIds = const {},
     this.onInstallRuntime,
@@ -26,6 +27,7 @@ class BundledInferenceEnginesSection extends StatefulWidget {
   });
 
   final List<Map<String, dynamic>> installedRuntimes;
+  final bool installedInventoryAvailable;
   final Map<String, dynamic>? activeRuntime;
   final Set<String> installableRuntimeIds;
   final ValueChanged<String>? onInstallRuntime;
@@ -165,7 +167,8 @@ class _BundledInferenceEnginesSectionState
                 ? 'mlx-lm'
                 : null;
     final directUpstreamReview = directUpstreamRuntimeId != null;
-    final canInstall = !installed &&
+    final canInstall = widget.installedInventoryAvailable &&
+        !installed &&
         (installableRuntimeId != null || directUpstreamReview) &&
         widget.onInstallRuntime != null;
     final runtimeId = directUpstreamReview && installableRuntimeId == null
@@ -181,11 +184,13 @@ class _BundledInferenceEnginesSectionState
             managedIds.contains(widget.installOperation!['runtime_id'])
         ? widget.installOperation
         : null;
-    final status = active
-        ? 'Installed · Active'
-        : installed
-            ? 'Installed'
-            : 'Not installed';
+    final status = !widget.installedInventoryAvailable
+        ? 'Inventory unavailable'
+        : active
+            ? 'Installed · Active'
+            : installed
+                ? 'Installed'
+                : 'Not installed';
 
     Widget activity;
     if (operation != null) {
