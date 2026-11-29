@@ -2542,7 +2542,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               }
             }
 
-            if (sourceKind == 'Ollama installed') {
+            if (sourceKind == 'ollama' || sourceKind == 'Ollama installed') {
               return const Tooltip(
                 message: 'Ollama runtime detected for this model',
                 child: Chip(
@@ -2577,10 +2577,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               key: ValueKey<String>('install-inference-engine-$modelId'),
               onPressed: modelId.isEmpty
                   ? null
-                  : () {
-                      final runtimeId = _runtimeIdForDownloadedModel(model);
+                  : () async {
+                      var runtimeId = _runtimeIdForDownloadedModel(model);
+                      if (runtimeId == null && _runtimeEngineCatalog.isEmpty) {
+                        await _loadRuntimeEngineCatalog();
+                        runtimeId = _runtimeIdForDownloadedModel(model);
+                      }
+                      if (!mounted) return;
                       if (runtimeId == null) {
-                        _openModelRuntimeDiscovery(model);
+                        await _openModelRuntimeDiscovery(model);
                       } else {
                         _focusRuntimeEngine(runtimeId);
                       }
