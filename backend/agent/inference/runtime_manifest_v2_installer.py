@@ -1171,22 +1171,29 @@ class RuntimeManifestV2Installer:
         expected_versions: dict[str, str] = {}
         for index, wheel in enumerate(environment.wheels, start=1):
             wheel_path = wheelhouse / wheel.filename
-            try:
-                metadata = wheel_path.lstat()
-            except OSError as exc:
-                raise RuntimeV2InstallError("runtime_python_wheel_artifact_unavailable") from exc
-            if (
-                wheel_path.is_symlink()
-                or not stat.S_ISREG(metadata.st_mode)
-                or metadata.st_nlink != 1
-                or metadata.st_size != wheel.size_bytes
-            ):
-                raise RuntimeV2InstallError("runtime_python_wheel_artifact_size_or_type_invalid")
             digest = hashlib.sha256()
             try:
-                with wheel_path.open("rb") as stream:
+                descriptor = os.open(
+                    wheel_path,
+                    os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0),
+                )
+            except OSError as exc:
+                raise RuntimeV2InstallError("runtime_python_wheel_artifact_unavailable") from exc
+            try:
+                with os.fdopen(descriptor, "rb") as stream:
+                    metadata = os.fstat(stream.fileno())
+                    if (
+                        not stat.S_ISREG(metadata.st_mode)
+                        or metadata.st_nlink != 1
+                        or metadata.st_size != wheel.size_bytes
+                    ):
+                        raise RuntimeV2InstallError(
+                            "runtime_python_wheel_artifact_size_or_type_invalid"
+                        )
                     for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                         digest.update(chunk)
+            except RuntimeV2InstallError:
+                raise
             except OSError as exc:
                 raise RuntimeV2InstallError("runtime_python_wheel_artifact_read_failed") from exc
             if digest.hexdigest() != wheel.sha256:
