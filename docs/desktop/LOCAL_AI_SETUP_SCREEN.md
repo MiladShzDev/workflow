@@ -1099,3 +1099,12 @@ Selecting Install opens the existing authenticated signed-candidate review for t
 No new installer, endpoint, trust root, package URL, runtime version or artifact metadata was added. No model context, compatible signed candidate, installability, or registered adapter means the card remains disabled. Installed, Active and Ready remain separate lifecycle facts.
 
 **Validation pending:** from `desktop/`, run `dart format` on `lib/screens/bundled_inference_engines_section.dart`, `lib/screens/native_inference_screen.dart` and `test/bundled_inference_engines_section_test.dart`; run `flutter test test/bundled_inference_engines_section_test.dart test/native_inference_service_test.dart`; then run targeted `flutter analyze` on the two changed screen files and inspect the model handoff → engine card → consent → operation progress/cancel → installed-inactive flow. Backend operation and consent suites should also be rerun because the existing backend lifecycle is reused. No local PASS or production acquisition is claimed.
+
+
+## MLX-LM candidate-review request latency (2026-11-28)
+
+The Desktop service call NativeInferenceService.reviewRuntimeCandidates() uses a 60-second request timeout. This accommodates the observed local Backend review latency of approximately 22.6 seconds; the former 15-second timeout caused the Desktop request to time out before the Backend response completed. A regression test deliberately delays the mocked response by 16 seconds.
+
+The timeout only bounds the client wait for candidate review. It does not change Backend acquisition deadlines, package download limits, consent requirements, publisher trust, signed-candidate verification, installation, Registry publication or activation semantics.
+
+Developer-reported focused validation on main at 9e6f968de308a32dd0b47fd41f56c19617a9de47: 125/125 service tests passed; dart format completed; git diff --check passed. Targeted analyzer output contained 86 info-level diagnostics and no warning/error diagnostics; analyzer is not clean. Live review returned HTTP 200 in 22.588128 seconds, but candidate trust remained pypi_release_metadata_only and publisher identity/signed-candidate binding were not verified. Installation and operational acceptance remain separate gates.
