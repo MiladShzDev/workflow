@@ -1,14 +1,10 @@
 import base64
 import hashlib
 import json
-import os
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from agent.inference.runtime_manifest_signatures import RuntimeManifestVerificationError
 from agent.inference.runtime_manifest_trust import (
@@ -18,6 +14,8 @@ from agent.inference.runtime_manifest_trust import (
     RuntimeManifestTrustStore,
     RuntimeManifestTrustStoreError,
 )
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 
 class RuntimeManifestTrustAndReplayTests(unittest.TestCase):
@@ -46,7 +44,7 @@ class RuntimeManifestTrustAndReplayTests(unittest.TestCase):
         self.store = DurableManifestReplayStore(
             self.state_path, trust_domain="native-runtime-production"
         )
-        self.now = datetime(2026, 10, 23, 12, 0, tzinfo=timezone.utc)
+        self.now = datetime(2026, 10, 23, 12, 0, tzinfo=UTC)
 
     def _payload(self, sequence=1, **overrides):
         document = {
