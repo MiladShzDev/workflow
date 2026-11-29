@@ -3421,3 +3421,7 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 - Prioritized ComfyUI for a disposable macOS feasibility spike based on official M1-M4 and Python 3.14 upstream installation guidance, without claiming MYAGENT adapter or video-model support.
 - Kept Diffusers and stable-diffusion.cpp conditional; no source implementation, environment modification, tests, installation or model-backed generation is claimed.
 - Details: `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
+
+## 2026-11-29 — VG-01 host-target foundation locally validated
+
+Developer-reported local Backend validation passed: 28 focused unittest cases, targeted Ruff, targeted compileall and repository-root `git diff --check`. The tested Apple Silicon M1-M4 profiles share the same positively probed Metal host-family target; Intel macOS remains a separate x86_64 CPU target. This closes validation for the initial host-target foundation only; engine provisioning and video execution remain in progress.
