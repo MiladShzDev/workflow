@@ -6,6 +6,7 @@
 - Added inactive Runtime Registry provenance for release/asset/local digest/publisher digest. No synthetic Manifest v2 identity is created. Desktop review copy now describes the upstream-release trust boundary.
 - Core commits: `df0d8550`, `27b1602d`, `f3deb3a1`, `ab0d14f2`, `824fe5d2`. Follow-up API/UI/tests and strictness commits: `0f5dfd3c`, `1f42067a`, `3a3795c7`, `df979862`, `59d40564`, `3cb53afa`, `b0dc049a`, `291c3848`, `1aec15fe`, `03a8b9f9`, `c64c4a37`.
 - Added archive, Registry, consent, provider and installer regression tests. Local pytest, Ruff, compileall and root diff-check have not yet been run; this entry does not claim validation PASS. Activation, readiness and inference remain out of scope.
+- The standalone Desktop llama.cpp review now prefers the direct official GitHub Release candidate (falling back to the existing signed candidate), applies the one-time direct-release consent path, and shows the release trust boundary. Added a Runtime-card widget test for the direct-release Install action. Desktop commits: `892e935f20aa2249b4f7997180bb91acb5fa9013`, `c7550b0cca957f45d8cc2b322afeb1585d109553`.
 
 ---
 
