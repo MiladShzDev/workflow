@@ -2940,3 +2940,8 @@ Root cause: Desktop inferred a Runtime from artifact format alone. Since the cat
 ### Follow-up — Wan 2.2 task-label and install-boundary refinements
 
 The actual model catalog display label is `Text To Video` (space-separated); task normalization handles it as `video_generation`. For GGUF video models requiring stable-diffusion.cpp, Desktop shows **Requires stable-diffusion.cpp** and explains that MYAGENT does not currently manage installation, rather than offering a nonfunctional Install engine action. Commits: `51589423`, `9bd880ca`, `40896e13`. Local validation pending.
+
+
+### Static review correction — Runtime catalog integrity guard
+
+The unique-repository count guard now consistently expects 31 entries (`644a0a72`). Task normalization's whitespace/hyphen regular expression was corrected to match space-separated Hugging Face display labels (`af474173`). Local validation remains pending.
