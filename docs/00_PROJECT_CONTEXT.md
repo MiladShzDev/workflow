@@ -8144,3 +8144,10 @@ Approval reuses the existing durable RuntimeInstallOperation API and installer p
 The optional PyPI release metadata compatibility regression is locally validated on macOS at source HEAD `00cbe96db5f43472b65a40cc89e0b1a563e13935`: 34/34 focused tests across resolver, wheelhouse contract, acquisition and Runtime candidate; targeted Ruff; targeted compileall; and `git diff --check` all passed (developer-reported output). The initial fixture mismatch was corrected to use Python 3.14-compatible wheel filenames.
 
 This checkpoint is not live operational acceptance. Batch 4B remains OPEN pending real PyPI review/acquisition and managed installation evidence. Runtime activation/Registry consistency and Adapter health/readiness belong to Batch 5; model-backed inference belongs to Batch 6. No success is claimed for those gates. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-28 — Latest Desktop MLX-LM review validation
+
+The MLX-LM candidate-review service timeout was raised from 15 to 60 seconds, with a delayed-response regression test. Developer-reported macOS validation at 9e6f968de308a32dd0b47fd41f56c19617a9de47 passed 125/125 focused Flutter tests; formatting and root diff-check completed. Targeted analysis reported 86 info-level diagnostics (no warning/error diagnostics shown), so it is not a clean analyzer run.
+
+The local Backend review request took 22.588128 seconds and returned HTTP 200. The candidate still carries PyPI-metadata-only trust and lacks publisher identity verification and signed-candidate binding. Wheel installation, inactive Registry publication, activation/readiness and model-backed inference are not proven. Detailed evidence: docs/history/VALIDATION_LOG.md.
