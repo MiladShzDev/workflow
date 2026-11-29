@@ -73,7 +73,7 @@ class _BundledInferenceEnginesSectionState
     if (!mounted) return;
     final key = _engineCardKeys[widget.focusRuntimeId];
     final targetContext = key?.currentContext;
-    if (targetContext == null) return;
+    if (targetContext == null || !targetContext.mounted) return;
     await Scrollable.ensureVisible(
       targetContext,
       alignment: 0.18,
