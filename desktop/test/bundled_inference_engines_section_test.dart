@@ -200,8 +200,7 @@ void main() {
     expect(selectedRuntimeId, 'mlx-lm');
   });
 
-  testWidgets('renders MLX-LM review and progress inside its engine card',
-      (tester) async {
+  testWidgets('renders only the compact MLX-LM candidate identity', (tester) async {
     await pumpCatalog(
       tester,
       buildSubject(
@@ -218,16 +217,16 @@ void main() {
             'wheelhouse_fingerprint': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
             'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
             'installable': true,
+            'package_artifacts': [
+              {
+                'project': 'mlx-lm',
+                'version': '0.32.2',
+                'size_bytes': 123,
+                'sha256': 'a' * 64,
+              },
+            ],
           },
         ],
-        installOperation: const {
-          'runtime_id': 'mlx-lm',
-          'version': '0.32.2',
-          'status': 'running',
-          'stage': 'install',
-          'completed': 2,
-          'total': 5,
-        },
       ),
     );
 
@@ -235,6 +234,11 @@ void main() {
       'runtime-engine-card-ml-explore/mlx-lm',
     ));
     expect(card, findsOneWidget);
+    expect(find.text('MLX-LM · 0.32.2'), findsOneWidget);
+    expect(find.text('Install verified candidate'), findsNothing);
+    expect(find.text('Decline'), findsNothing);
+    expect(find.text('Defer'), findsNothing);
+    expect(find.textContaining('SHA-256'), findsNothing);
     expect(
       find.descendant(
         of: card,
@@ -244,18 +248,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(
-      find.descendant(
-        of: card,
-        matching: find.byKey(const ValueKey(
-          'runtime-engine-operation-ml-explore/mlx-lm',
-        )),
-      ),
-      findsOneWidget,
-    );
   });
 
-  testWidgets('renders OpenVINO review and install progress inside its engine card',
+
+  testWidgets('keeps OpenVINO candidate decision in its engine card',
       (tester) async {
     Map<String, dynamic>? decidedCandidate;
     String? decision;
@@ -276,14 +272,6 @@ void main() {
             'installable': true,
           },
         ],
-        installOperation: const {
-          'runtime_id': 'openvino',
-          'version': '2026.4.1',
-          'status': 'running',
-          'stage': 'download',
-          'completed': 1,
-          'total': 5,
-        },
         onDecideRuntimeCandidate: (candidate, action) {
           decidedCandidate = candidate;
           decision = action;
@@ -304,15 +292,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(
-      find.descendant(
-        of: card,
-        matching: find.byKey(const ValueKey(
-          'runtime-engine-operation-openvinotoolkit/openvino',
-        )),
-      ),
-      findsOneWidget,
-    );
 
     final approveFinder = find.byKey(const ValueKey(
       'runtime-engine-approve-review-openvino-1',
@@ -322,6 +301,7 @@ void main() {
     expect(decidedCandidate?['runtime_id'], 'openvino');
     expect(decision, 'approve');
   });
+
 
   testWidgets('keeps install progress scoped to the matching engine card',
       (tester) async {
@@ -352,6 +332,40 @@ void main() {
       )),
       findsNothing,
     );
+  });
+
+  testWidgets('keeps every engine card the same height across runtime states',
+      (tester) async {
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        installedRuntimes: const [
+          {'runtime_id': 'llama.cpp-cli', 'version': '1.0.0'},
+        ],
+        activeRuntime: const {
+          'runtime_id': 'llama.cpp-cli',
+          'version': '1.0.0',
+        },
+        onInstallRuntime: (_) {},
+        reviewRuntimeId: 'mlx-lm',
+        reviewingRuntime: true,
+        installOperation: const {
+          'runtime_id': 'mlx-lm',
+          'version': '0.32.2',
+          'status': 'running',
+          'stage': 'install',
+          'completed': 2,
+          'total': 5,
+        },
+      ),
+    );
+
+    final heights = catalog
+        .map((engine) => tester.getSize(find.byKey(ValueKey(
+              'runtime-engine-card-${engine['repository']}',
+            ))).height)
+        .toSet();
+    expect(heights, {300.0});
   });
 
   testWidgets('marks the exact installed Runtime active without changing status',
