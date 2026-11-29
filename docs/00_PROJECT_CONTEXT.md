@@ -1,3 +1,9 @@
+## 2026-11-29 — Installed Runtime inventory restart recovery (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+A restart-state defect was traced to Desktop using the optional fail-closed Runtime Activation status endpoint as the source of Installed labels. The durable ManagedRuntimeRegistry is independent of activation trust/probe composition. A read-only authenticated inventory endpoint now exposes runtime IDs/versions directly from that registry, and Desktop reloads it on screen startup. Activation remains separate and fail-closed. Backend/Flutter regression tests are committed; local validation and a live restart check are pending. See `docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-29 — llama.cpp official archive symlink compatibility (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The developer verified the exact `b12846` macOS arm64 archive against the GitHub-published SHA-256. Its 18 symlink entries are relative dylib version aliases, not hard links or special files. The TAR extractor now permits only safe in-root relative symlink chains that resolve to an archive-contained regular file and materializes each alias as an independent regular file in private staging. Escaping/missing/cyclic targets, symlink-parent traversal, hard links, special files and ZIP symlinks remain rejected; expanded-size accounting includes materialized copies. Source commit: `a048dae5`; tests: `8f24ff84` plus symlink-parent regression. Local focused pytest/Ruff/compileall/diff-check and a fresh managed installation remain pending; no Runtime installation, activation or inference success is claimed.
