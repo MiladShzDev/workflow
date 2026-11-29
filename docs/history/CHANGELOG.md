@@ -1,3 +1,10 @@
+## 2026-11-29 — VG-01 signed Python wheelhouse provisioning locally validated
+
+- Developer-reported local Backend validation passed: **108 unittest cases**, targeted Ruff (`All checks passed!`), targeted compileall and repository-root `git diff --check`.
+- This closes local source-validation for the generic signed CPython wheelhouse provisioning slice only. Installer subprocess behavior is mocked in the focused wheelhouse tests; no actual engine wheelhouse installation, activation, video inference or Chat delivery is established.
+- Detailed commands, output scope and the missing tested-HEAD SHA limitation are recorded in `docs/history/VALIDATION_LOG.md`.
+- Validation-log commit: `b80a1748842154a8d7571e0bc842e73569ae99c7`.
+
 ## 2026-11-29 — VG-01 hardware-family-neutral host target foundation (LOCAL VALIDATION PENDING)
 
 - Made the platform target contract explicit: OS, CPU architecture, backend and ABI define the reusable host family; Apple Silicon device-generation names are not installer selectors.
