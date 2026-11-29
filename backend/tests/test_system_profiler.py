@@ -16,7 +16,7 @@ class LinuxNvidiaAcceleratorProbeTests(unittest.TestCase):
     @patch("agent.inference.system_profiler.subprocess.run")
     def test_reports_nvidia_device_memory_and_driver_from_fixed_probe(self, run, _path):
         run.return_value = Mock(
-            stdout="NVIDIA GeForce RTX 4090, 24564, 550.90.07\\n"
+            stdout="NVIDIA GeForce RTX 4090, 24564, 550.90.07\n"
         )
         name, memory = SystemProfiler._accelerator_info()
         self.assertEqual(name, "NVIDIA GeForce RTX 4090 (driver 550.90.07)")
@@ -47,7 +47,7 @@ class LinuxNvidiaAcceleratorProbeTests(unittest.TestCase):
     )
     @patch("agent.inference.system_profiler.subprocess.run")
     def test_malformed_nvidia_smi_output_is_unknown(self, run, _path):
-        run.return_value = Mock(stdout="NVIDIA GPU, N/A, driver\\n")
+        run.return_value = Mock(stdout="NVIDIA GPU, N/A, driver\n")
         self.assertEqual(SystemProfiler._accelerator_info(), (None, None))
 
 
