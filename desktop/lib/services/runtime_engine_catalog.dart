@@ -79,10 +79,10 @@ class RuntimeEngineCatalog {
       return Map<String, dynamic>.from(rawSource);
     }).toList(growable: false);
 
-    if (sources.length != 30 ||
+    if (sources.length != 31 ||
         sources.map((source) => source['repository']).toSet().length != 30) {
       throw const FormatException(
-        'Bundled Runtime catalog must contain 30 unique engines.',
+        'Bundled Runtime catalog must contain 31 unique engines.',
       );
     }
     return List.unmodifiable(sources);
