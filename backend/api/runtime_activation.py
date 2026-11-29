@@ -12,8 +12,8 @@ from collections.abc import Mapping
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 
-from agent.inference.runtime_activation import RuntimeActivationError
 from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.runtime_activation import RuntimeActivationError
 from agent.inference.runtime_registry import ManagedRuntimeRegistry
 from api.local_client_auth import require_local_desktop_client
 
