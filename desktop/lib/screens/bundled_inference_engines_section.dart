@@ -265,6 +265,11 @@ class _BundledInferenceEnginesSectionState
                         ? null
                         : () => widget.onDecideRuntimeCandidate
                             ?.call(candidate, 'decline'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 30),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      visualDensity: VisualDensity.compact,
+                    ),
                     child: const Text('Decline'),
                   ),
                   OutlinedButton(
@@ -273,6 +278,11 @@ class _BundledInferenceEnginesSectionState
                         ? null
                         : () => widget.onDecideRuntimeCandidate
                             ?.call(candidate, 'defer'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 30),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      visualDensity: VisualDensity.compact,
+                    ),
                     child: const Text('Defer'),
                   ),
                   FilledButton(
@@ -285,6 +295,11 @@ class _BundledInferenceEnginesSectionState
                         ? null
                         : () => widget.onDecideRuntimeCandidate
                             ?.call(candidate, 'approve'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 30),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      visualDensity: VisualDensity.compact,
+                    ),
                     child: const Text('Install verified candidate'),
                   ),
                 ],
