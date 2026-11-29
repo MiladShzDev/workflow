@@ -209,8 +209,8 @@ def audit_llama_cpp_build(
         raise BuildAuditError("source_origin_urls_disagree")
     if _git(source, "status", "--porcelain", "--untracked-files=all"):
         raise BuildAuditError("source_checkout_not_clean")
-    submodule_status = _git(source, "submodule", "status", "--recursive")
-    if any(line and line[0] in "-+U" for line in submodule_status.splitlines()):
+    submodule_status = _git(source, "submodule", "status", "--recursive").splitlines()
+    if any(line and line[0] in "-+U" for line in submodule_status):
         raise BuildAuditError("source_submodule_state_invalid")
 
     artifact = inspect_runtime_artifact(
@@ -221,13 +221,14 @@ def audit_llama_cpp_build(
         max_unpacked_bytes=max_unpacked_bytes,
     )
     report: dict[str, object] = {
-        "schema_version": 1,
+        "schema_version": 2,
         "source": {
             "repository": "https://github.com/ggml-org/llama.cpp",
             "origin_url": origin_urls[0],
             "revision": revision,
             "checkout_clean": True,
             "submodules_initialized": True,
+            "submodule_status": submodule_status,
         },
         "artifact": artifact,
         "audit": {
