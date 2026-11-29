@@ -1,3 +1,7 @@
+## Validation update — 2026-11-29
+
+Repository-root validation now confirms both `backend/scripts` and `backend/tests` exist, Python compileall completes without errors, and `git diff --check` emits no diagnostics. The exact chained command reached `VALIDATION_OK`. See [Validation Log](history/VALIDATION_LOG.md). This does not imply completion of native macOS build, Mach-O audit, CLI smoke, signed release trust, managed installation, activation/readiness, or inference checks.
+
 ## llama.cpp compileall/diff-check command correction — 2026-11-29
 
 The latest attempt was run at repository root but used `scripts` and `tests` rather than `backend/scripts` and `backend/tests`; the subsequent `git -C .. diff --check` also ran outside the repository. Neither check is validated. From repository root, first assert both backend directories exist, then run compileall with backend-relative paths and plain `git diff --check`. Focused 21-test and Ruff results remain PASS. See [Validation Log](history/VALIDATION_LOG.md).
