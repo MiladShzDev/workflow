@@ -6170,3 +6170,17 @@ Developer-reported focused Flutter validation after correcting the widget assert
 ### Static review correction — Runtime catalog integrity guard
 - Final source review found the catalog's unique-repository count guard still expected 30 after the catalog was expanded. Corrected it to 31 in `644a0a72`; corrected the space-separator regex for task labels in `af474173`.
 - Local Dart/Flutter validation remains pending.
+
+
+## 2026-11-29 — VG-01 hardware-family-neutral host-target foundation validation PASS
+
+**Validated source:** `main` at the host-target foundation source/test commits (`b8a67167`, `e923d9f8`, `6fda1ad0`, `30c22246)); validation documentation is recorded after the developer-reported local run.
+
+**Developer-reported local macOS validation (Backend working directory):**
+
+- `.venv/bin/python -m unittest tests.test_runtime_host_family_compatibility tests.test_runtime_packages -v` — **PASS: 28 tests, 0 failures**.
+- `.venv/bin/ruff check agent/inference/runtime_packages.py tests/test_runtime_host_family_compatibility.py` — **PASS: All checks passed!**
+- `.venv/bin/python -m compileall -q agent/inference/runtime_packages.py tests/test_runtime_host_family_compatibility.py` — completed with no reported errors.
+- Repository-root `git diff --check` — completed with no reported errors.
+
+**Scope:** Confirms shared target/package selection for tested Apple Silicon M1/M2/M3/M4 profiles with a positive Metal probe and a separate Intel macOS x86_64 CPU target. This does not establish a Python wheelhouse installer, Diffusers/PyTorch or ComfyUI provisioning, macOS video execution, Runtime activation/readiness, model-backed generation or Chat delivery.
