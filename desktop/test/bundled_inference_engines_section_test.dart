@@ -92,7 +92,20 @@ void main() {
 
     expect(find.text('Inventory unavailable'), findsNWidgets(30));
     expect(find.text('Not installed'), findsNothing);
-    expect(find.text('Install'), findsNothing);
+    // Disabled Install controls remain visible as a consistent card affordance.
+    // The important safety property is that none can start a review/install.
+    expect(find.text('Install'), findsNWidgets(30));
+    for (final engine in catalog) {
+      final repository = engine['repository'] as String;
+      final install = tester.widget<FilledButton>(
+        find.byKey(ValueKey('runtime-engine-install-$repository')),
+      );
+      expect(
+        install.onPressed,
+        isNull,
+        reason: 'Install must stay disabled for $repository',
+      );
+    }
   });
 
   testWidgets('marks only an exact managed Registry identity as installed',
