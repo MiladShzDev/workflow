@@ -1,3 +1,11 @@
+## 2026-11-29 — Fix llama.cpp archive progress-stage rejection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- A developer-reported live install downloaded the complete 16,960,956-byte asset but ended with `RUNTIME_INSTALL_FAILED`.
+- Inspection found the native llama.cpp installer reports `extracting` and `publishing` progress stages, while the durable operation manager rejected both because they were absent from its public-stage allowlist. The first extraction checkpoint therefore raised `invalid_runtime_progress_event`, aborting an otherwise completed download before archive extraction.
+- Added both stages to the operation manager allowlist and added a regression test covering extraction and publication progress through a successful terminal install result.
+- Commits: `a772ba26` (stage allowlist), `54ba7874` (regression test).
+- Developer must pull and rerun the focused operation/provider/installer tests, then retry the llama.cpp install. No successful installation is claimed.
+
 ## 2026-11-29 — llama.cpp release metadata size limit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - The `RUNTIME_UPSTREAM_RELEASE_SIZE_LIMIT` occurred while reading the GitHub Releases JSON listing, before selecting or downloading the archive. It was not the 2 GiB archive-download limit.
