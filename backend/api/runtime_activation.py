@@ -13,6 +13,14 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 
 from agent.inference.runtime_activation import RuntimeActivationError
+from agent.inference.managed_storage import (
+    ManagedInferenceStorage,
+    ManagedInferenceStorageError,
+)
+from agent.inference.runtime_registry import (
+    ManagedRuntimeRegistry,
+    ManagedRuntimeRegistryError,
+)
 from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
@@ -97,6 +105,42 @@ def _active_runtime(value):
             detail={"code": "RUNTIME_ACTIVATION_RESPONSE_INVALID"},
         )
     return {"runtime_id": value["runtime_id"], "version": value["version"]}
+
+
+@router.get("/inventory")
+async def get_managed_runtime_inventory():
+    """Return the durable installed inventory without requiring activation trust/probes."""
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        if not storage.app_state_root.exists():
+            records = []
+        else:
+            records = await asyncio.to_thread(
+                ManagedRuntimeRegistry(storage.app_state_root).list
+            )
+    except (
+        ManagedInferenceStorageError,
+        ManagedRuntimeRegistryError,
+        OSError,
+        RuntimeError,
+        ValueError,
+    ) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "MANAGED_RUNTIME_INVENTORY_UNAVAILABLE"},
+        ) from exc
+
+    if len(records) > 256:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "MANAGED_RUNTIME_INVENTORY_INVALID"},
+        )
+    return {
+        "installed_runtimes": [
+            {"runtime_id": item.runtime_id, "version": item.version}
+            for item in records
+        ]
+    }
 
 
 @router.get("/status")
