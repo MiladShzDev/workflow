@@ -1292,6 +1292,7 @@ class RuntimeManifestV2Installer:
                 "-m",
                 "pip",
                 "install",
+                "--force-reinstall",
                 "--no-index",
                 "--no-deps",
                 "--only-binary=:all:",
