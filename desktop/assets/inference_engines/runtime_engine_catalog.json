@@ -205,6 +205,22 @@
       "install_supported": false
     },
     {
+      "repository": "leejet/stable-diffusion.cpp",
+      "name": "stable-diffusion.cpp",
+      "vendor": "leejet",
+      "description": "Local diffusion and video-generation inference engine; supports Wan 2.2 TI2V GGUF",
+      "formats": [
+        "gguf"
+      ],
+      "tasks": [
+        "video_generation"
+      ],
+      "managed_runtime_ids": [
+        "stable-diffusion.cpp"
+      ],
+      "install_supported": false
+    },
+    {
       "repository": "Comfy-Org/ComfyUI",
       "name": "ComfyUI",
       "vendor": "Comfy-Org",
