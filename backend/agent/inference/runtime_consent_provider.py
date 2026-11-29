@@ -999,11 +999,15 @@ class RuntimeConsentCandidateProvider:
     ):
         """Re-resolve the exact approved GitHub asset, then install its native archive."""
         from agent.inference.runtime_consent_workflow import RuntimeConsentReview
-        from agent.inference.runtime_manifest_v2_installer import RuntimeManifestV2Installer
+        from agent.inference.runtime_manifest_v2_installer import (
+            RuntimeManifestV2Installer,
+        )
         from agent.inference.runtime_upstream_acquisition import (
             OfficialGitHubRuntimeAcquirer,
         )
-        from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
+        from agent.inference.runtime_upstream_candidate import (
+            OfficialRuntimeReleaseReview,
+        )
 
         identity = decision.identity
         if (
