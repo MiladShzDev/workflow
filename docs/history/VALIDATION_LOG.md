@@ -1,3 +1,10 @@
+## 2026-11-29 — llama.cpp release metadata size limit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The `RUNTIME_UPSTREAM_RELEASE_SIZE_LIMIT` occurred while reading the GitHub Releases JSON listing, before selecting or downloading the archive. It was not the 2 GiB archive-download limit.
+- Raised the bounded release-metadata response ceiling from 2,000,000 bytes to 16 MiB. The response remains streamed and hard-capped; archive download size, checksum verification and safe extraction limits are unchanged.
+- Added regression tests accepting a 3 MiB release-metadata response and rejecting a response above 16 MiB.
+- Commits: `fc504408`, `a9b07c48`. Local tests and a live release review remain pending.
+
 ## 2026-11-29 — llama.cpp upstream failure-code propagation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - The previous `LLAMA_CPP_DIRECT_UPSTREAM_REVIEW_UNAVAILABLE` response was caused by a second generic exception wrapper inside `_resolve_llama_cpp_direct_review`; it hid the underlying GitHub acquisition/provenance reason even after the API had been changed to preserve safe reason codes.
