@@ -861,6 +861,39 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         )
         self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [record])
 
+    def test_llama_cpp_release_installer_preserves_safe_archive_rejection_code(self):
+        from agent.inference.llama_cpp_archive import LlamaCppArchiveError
+        from agent.inference.system_profiler import SystemProfiler
+
+        review, asset, download_result = self._llama_cpp_release_fixture()
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch(
+                "agent.inference.llama_cpp_archive.extract_llama_cpp_archive",
+                side_effect=LlamaCppArchiveError(
+                    "llama_cpp_archive_link_or_special_file_rejected"
+                ),
+            ),
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "llama_cpp_archive_link_or_special_file_rejected",
+            ),
+        ):
+            self.installer.install_llama_cpp_release(
+                review=review,
+                asset=asset,
+                download_result=download_result,
+            )
+
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+        self.assertFalse(
+            any(self.runtime_root.glob("llama.cpp-cli-*"))
+            if self.runtime_root.exists()
+            else False
+        )
+
     def test_llama_cpp_release_installer_rejects_archive_digest_drift(self):
         from agent.inference.system_profiler import SystemProfiler
 
