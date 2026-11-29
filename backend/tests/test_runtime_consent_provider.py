@@ -1016,6 +1016,20 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             installer_type.return_value.install_llama_cpp_release.assert_called_once()
             self.assertFalse(artifact.exists())
 
+            installer_type.return_value.install_llama_cpp_release.side_effect = RuntimeError(
+                "llama_cpp_archive_validation_failed"
+            )
+            with self.assertRaises(RuntimeConsentCandidateProviderError) as raised:
+                provider._install_llama_cpp_approved(
+                    "a" * 32,
+                    decision_store=decision_store,
+                    decision=decision,
+                    storage=storage,
+                )
+            self.assertEqual(
+                raised.exception.operation_error_code,
+                "LLAMA_CPP_ARCHIVE_VALIDATION_FAILED",
+            )
 
 
 if __name__ == "__main__":
