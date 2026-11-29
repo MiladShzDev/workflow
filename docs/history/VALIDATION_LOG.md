@@ -1,3 +1,14 @@
+## 2026-11-29 — Installed Runtime inventory restart recovery (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+Repository inspection identified the restart regression: Desktop's in-memory installed list was populated from the install response, but startup relied on `GET /runtime-activation/status` to repopulate it. That endpoint intentionally returns unavailable unless the release-owned activation controller and successful startup recovery are configured. The managed registry itself is persistent and independent of that optional activation composition.
+
+Implemented an authenticated read-only `GET /api/v1/native-inference/runtime-activation/inventory` endpoint that reads `ManagedRuntimeRegistry` directly from the configured Application State Root and returns only runtime IDs/versions. Desktop now loads it independently at screen startup; activation status remains fail-closed and separate. Backend API and Desktop service regression tests cover persistence retrieval and the unavailable-controller boundary.
+
+- Source commits: API `1485df73`, Desktop service `c40657c9`, screen `5b614e4e`, API error-boundary cleanup `bd098a61`.
+- Test commits: Backend `7a315606`, Desktop `128e41c5`.
+- Local Backend pytest, Ruff, compileall, Desktop Flutter tests, formatter, analyzer and repository-root diff-check: **PENDING**.
+- Live restart reproduction/verification: **PENDING**. No local validation or packaged acceptance is claimed.
+
 ## 2026-11-29 — llama.cpp official TAR symlink compatibility (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The developer inspected the exact `b12846` official macOS arm64 release archive. Its SHA-256 matched the GitHub release digest (`ae98673dc94f936bf1453ac1b747a5b198546696647d5c6de0465f494ef1e3df`), and the archive contained 62 entries including 18 relative symbolic links used for dylib version aliases. No hard-link or special-file entry was reported.
