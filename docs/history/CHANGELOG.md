@@ -1,3 +1,9 @@
+## 2026-11-29 — llama.cpp card review diagnostics
+
+- The Runtime-scoped llama.cpp review now reports sanitized storage/host-target prerequisite codes instead of silently omitting the direct release candidate.
+- The consent review API preserves those safe reason codes, and the standalone engine card no longer discards review errors when model focus is unset.
+- Validation: the developer reported 57 focused backend tests passing before these diagnostic changes; post-fix local validation is pending. No live review/download/install success is claimed.
+
 ## 2026-11-29 — Fix standalone llama.cpp review result handling
 
 - Removed the inappropriate model-handoff focus requirement from the standalone llama.cpp release-review callback. Direct card clicks now retain the candidate response or display the review error even when no model is focused.
