@@ -3055,3 +3055,9 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 - All Bundled inference engine cards have a fixed 300 px height and a reserved activity area for bounded progress/status/error presentation.
 - Added service orchestration and widget regression coverage. Local formatter, Flutter tests, analyzer and root diff-check are pending developer execution; no validation PASS is claimed.
 - Successful install remains an inactive Runtime record and does not imply activation, readiness or inference.
+
+
+### Validation — 2026-11-29
+- Developer-local Ruff revalidation for `backend/scripts/audit_llama_cpp_build.py` and its tests passed: `All checks passed!`.
+- The previously reported 17 focused unit tests remain the latest test evidence; they were not rerun in this checkpoint.
+- No claim is made for native package portability, signed release trust, managed installation, activation/readiness or inference.
