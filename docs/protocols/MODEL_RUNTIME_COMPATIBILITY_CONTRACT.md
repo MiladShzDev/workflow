@@ -34,7 +34,7 @@ This layer does not select an installed runtime, choose a package, establish tru
 ## 3. Inspection rules
 
 1. Model paths must pass the existing approved-root and symlink checks before a parser receives the resolved path.
-2. GGUF metadata and Safetensors header/config architecture are inspected through bounded parsers; neither parser loads weights or imports a runtime.
+2. GGUF metadata and Safetensors header/config architecture are inspected through bounded parsers; neither parser loads weights or imports a runtime. The managed inventory applies the bounded GGUF parser to both root-level managed `.gguf` files and GGUF artifacts inside verified packages; an uninspectable file remains visible without an invented architecture.
 3. GGUF architecture is taken only from `general.architecture`. Missing architecture yields `ARCHITECTURE_UNDECLARED`.
 4. Task is an explicit caller-supplied `ModelTask`; it is never guessed from filename, model name, or architecture. A missing task produces `REQUIREMENTS_INCOMPLETE`, not an unsupported-model verdict.
 5. Safetensors header/config metadata is inspected by the registered bounded format inspector, but its task must still be explicit. ONNX is recognized as a known inventory format but has no registered graph inspector and remains unsupported.
