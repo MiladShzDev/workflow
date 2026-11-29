@@ -3294,3 +3294,11 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 - Added source-specific checks for the official `ggml-org/llama.cpp` repository, release tag/version, GitHub asset URL and size binding, target, publisher digest shape, metadata-only trust status, empty package-artifact list, and inactive/not-installed state. This does not relax the signed-manifest or PyPI candidate contracts.
 - Source commit: `79139e1956d36f4361a1599df992dd9517e41056`.
 - Flutter tests/analyzer and live candidate review remain pending developer validation. No download or installation is claimed.
+
+
+## 2026-11-29 — llama.cpp upstream download failure diagnostics
+
+- The latest live install operation failed at the upstream download boundary with the generic `RUNTIME_UPSTREAM_DOWNLOAD_FAILED` code (release `b12846`); the operation record did not retain the underlying transport exception, so its exact cause cannot be reconstructed retroactively.
+- The downloader now maps transport failures to bounded safe categories (timeout, connect, read/write, protocol, proxy, generic network) and local filesystem failures to permission, capacity, I/O or generic storage categories. Exception messages, URLs, paths and response bodies remain suppressed.
+- A regression test covers connection-failure classification, absence of exception text in the public reason, and temporary-file cleanup.
+- Source commit: `d69f9bba`; regression-test commit: `6d38c0f2`. Local pytest/Ruff validation is pending. No live download or installation is claimed.
