@@ -929,6 +929,43 @@ void main() {
   });
 
   group('Managed runtime activation API', () {
+    test('reads durable installed runtime inventory independently', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/runtime-activation/inventory',
+        );
+        expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
+        return http.Response(jsonEncode({
+          'installed_runtimes': [
+            {'runtime_id': 'llama.cpp-cli', 'version': 'b12846'},
+          ],
+        }), 200);
+      });
+
+      final result =
+          await NativeInferenceService.getManagedRuntimeInventory(client: client);
+      expect(result['installed_runtimes'], [
+        {'runtime_id': 'llama.cpp-cli', 'version': 'b12846'},
+      ]);
+    });
+
+    test('rejects malformed managed runtime inventory', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((_) async => http.Response(jsonEncode({
+        'installed_runtimes': [
+          {'runtime_id': 'llama.cpp-cli'},
+        ],
+      }), 200));
+
+      await expectLater(
+        NativeInferenceService.getManagedRuntimeInventory(client: client),
+        throwsFormatException,
+      );
+    });
+
     test('reads the exact active runtime status with local authentication', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
