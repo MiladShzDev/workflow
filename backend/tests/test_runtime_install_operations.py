@@ -54,6 +54,28 @@ class RuntimeInstallOperationManagerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(final["stage"], "complete")
         self.assertNotIn("entrypoint", final)
 
+    async def test_native_archive_extraction_and_publication_progress_are_accepted(self):
+        async def runner(_operation_id, _cancel_event, report_progress):
+            report_progress({"stage": "extracting", "completed": 0, "total": 1})
+            report_progress({"stage": "extracting", "completed": 1, "total": 1})
+            report_progress({"stage": "publishing", "completed": 0, "total": 1})
+            report_progress({"stage": "publishing", "completed": 1, "total": 1})
+            return {
+                "status": "installed",
+                **self.identity,
+                "installed_packages": [{"runtime_id": self.identity["runtime_id"], "version": self.identity["version"]}],
+                "download_started": True,
+                "installation_enabled": True,
+                "generation_enabled": False,
+            }
+
+        created = self.manager.start(**self.identity, runner=runner)
+        await self._task(created["operation_id"])
+        final = self.manager.get(created["operation_id"])
+        self.assertEqual(final["status"], "completed")
+        self.assertEqual(final["stage"], "complete")
+        self.assertEqual(final["result"]["status"], "installed")
+
     async def test_cancel_is_independent_of_original_request_and_terminal_state(self):
         started = asyncio.Event()
         release = asyncio.Event()
