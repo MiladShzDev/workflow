@@ -312,6 +312,7 @@ void main() {
             'runtime_id': 'llama.cpp-cli',
             'version': 'b5000',
             'source_kind': 'direct_upstream_release',
+            'is_prerelease': true,
             'trust_status': 'upstream_release_metadata_only',
             'release_repository': 'ggml-org/llama.cpp',
             'release_tag': 'b5000',
@@ -333,6 +334,7 @@ void main() {
     ));
     expect(card, findsOneWidget);
     expect(find.text('llama.cpp · b5000'), findsOneWidget);
+    expect(find.text('PRE-RELEASE'), findsOneWidget);
     final install = find.byKey(const ValueKey(
       'runtime-engine-approve-review-llama-release-1',
     ));
