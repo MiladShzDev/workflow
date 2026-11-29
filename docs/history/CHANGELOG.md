@@ -1,3 +1,10 @@
+## 2026-11-29 — Safely materialize official llama.cpp dylib symlink aliases
+
+- The verified `b12846` macOS arm64 release contains 18 relative symlinks used as versioned/unversioned `.dylib` aliases. The previous extractor rejected all of them, which made an authentic publisher-digested archive un-installable.
+- TAR symlink targets are now lexically constrained to the archive root, checked for existence and regular-file resolution, and checked for cycles and symlink-parent traversal. Accepted aliases are copied into staging as independent regular files; hard links, special files, escaping links and ZIP symlinks remain rejected.
+- Expanded-size accounting includes materialized copies. The existing post-extraction single-link regular-file and package-tree durability checks therefore remain enforced.
+- Added regressions for valid chained aliases, escape/missing/cyclic targets and hard-link rejection. Local focused tests/Ruff/compileall/diff-check are pending; no live install success is claimed.
+
 ## 2026-11-29 — Preserve precise llama.cpp archive rejection diagnostics
 
 - Fixed the installer boundary that collapsed every `LlamaCppArchiveError` into `LLAMA_CPP_ARCHIVE_VALIDATION_FAILED`. Only safe `llama_cpp_archive_*` reason codes are propagated; arbitrary exception text remains suppressed.
