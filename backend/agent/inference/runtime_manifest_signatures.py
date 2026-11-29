@@ -220,14 +220,14 @@ class RuntimeManifestSignatureVerifier:
 
         issued_at = _parse_utc_timestamp(document["issued_at"], "issued_at")
         expires_at = _parse_utc_timestamp(document["expires_at"], "expires_at")
-        current_time = datetime.now(timezone.utc) if now is None else now
+        current_time = datetime.now(UTC) if now is None else now
         if (
             not isinstance(current_time, datetime)
             or current_time.tzinfo is None
             or current_time.utcoffset() is None
         ):
             raise RuntimeManifestVerificationError("invalid_verification_clock")
-        current_time = current_time.astimezone(timezone.utc)
+        current_time = current_time.astimezone(UTC)
         if expires_at <= issued_at:
             raise RuntimeManifestVerificationError("invalid_manifest_validity_window")
         if issued_at > current_time:
