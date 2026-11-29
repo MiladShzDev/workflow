@@ -79,8 +79,6 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
                 server.chmod(0o755)
                 (install_root / "lib").mkdir()
                 (install_root / "lib" / "libllama.test").write_bytes(b"library fixture")
-            return None
-
         return run
 
     def _build(self, suffix):
@@ -140,7 +138,7 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
 
 
     def test_rejects_effective_cmake_configuration_that_differs_from_requested_backend(self):
-        report, output, _ = self._build("cache-mismatch")
+        _report, output, _ = self._build("cache-mismatch")
         build_dir = self.root / "build-cache-mismatch"
         cache_path = build_dir / "CMakeCache.txt"
         cache_path.write_text(
@@ -186,9 +184,11 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         self.assertEqual(first.read_bytes(), second.read_bytes())
 
     def test_rejects_wrong_revision_before_invoking_build_tools(self):
-        with patch.object(builder, "_run_build_command") as run:
-            with self.assertRaisesRegex(builder.RuntimeBuildError, "source_revision_mismatch"):
-                builder.build_runtime_archive(
+        with (
+            patch.object(builder, "_run_build_command") as run,
+            self.assertRaisesRegex(builder.RuntimeBuildError, "source_revision_mismatch"),
+        ):
+            builder.build_runtime_archive(
                     self.source, self.root / "build", self.root / "output" / "runtime.tar.gz",
                     expected_revision="0" * 40,
                     target_os=self.target_os,
@@ -201,9 +201,11 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
 
     def test_rejects_dirty_source_before_invoking_build_tools(self):
         (self.source / "untracked.txt").write_text("unexpected\n", encoding="utf-8")
-        with patch.object(builder, "_run_build_command") as run:
-            with self.assertRaisesRegex(builder.RuntimeBuildError, "source_checkout_not_clean"):
-                builder.build_runtime_archive(
+        with (
+            patch.object(builder, "_run_build_command") as run,
+            self.assertRaisesRegex(builder.RuntimeBuildError, "source_checkout_not_clean"),
+        ):
+            builder.build_runtime_archive(
                     self.source, self.root / "build", self.root / "output" / "runtime.tar.gz",
                     expected_revision=self.revision,
                     target_os=self.target_os,
@@ -219,9 +221,12 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         output_dir.mkdir()
         output = output_dir / "runtime.tar.gz"
         output.write_bytes(b"preserve me")
-        with patch.object(builder, "_host_target", return_value=(self.target_os, self.architecture)), patch.object(builder, "_run_build_command") as run:
-            with self.assertRaisesRegex(builder.RuntimeBuildError, "output_must_not_already_exist"):
-                builder.build_runtime_archive(
+        with (
+            patch.object(builder, "_host_target", return_value=(self.target_os, self.architecture)),
+            patch.object(builder, "_run_build_command") as run,
+            self.assertRaisesRegex(builder.RuntimeBuildError, "output_must_not_already_exist"),
+        ):
+            builder.build_runtime_archive(
                     self.source, self.root / "build", output,
                     expected_revision=self.revision,
                     target_os=self.target_os,
