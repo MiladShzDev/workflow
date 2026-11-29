@@ -15,14 +15,14 @@ from agent.domain.software_factory_routing import SoftwareFactoryRoutingBoundary
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
 from agent.providers.models import ProviderDefinition, ProviderType
+from agent.providers.orchestration import ProviderOrchestrationPolicy
 from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import TaskRoutingRequirements
+from agent.providers.runtime import ProviderOrchestrationStatus
 from agent.providers.software_factory_execution import (
     SoftwareFactoryProviderExecutionBoundary,
 )
-from agent.providers.runtime import ProviderOrchestrationStatus
-from agent.providers.orchestration import ProviderOrchestrationPolicy
 
 
 class FakeBridge:
