@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('loads the packaged 30-engine Runtime catalog', () async {
+  test('loads the packaged 31-engine Runtime catalog', () async {
     final engines = await RuntimeEngineCatalog.load();
 
     expect(engines, hasLength(31));
@@ -44,7 +44,7 @@ void main() {
       RuntimeEngineCatalog.uniqueRuntimeIdForFormat(
         engines,
         'GGUF',
-        task: 'Text-to-Video',
+        task: 'Text To Video',
       ),
       'stable-diffusion.cpp',
     );
