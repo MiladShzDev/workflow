@@ -153,7 +153,7 @@ def _read_cmake_build_evidence(build_dir: Path, *, target_os: str, backend: str)
     if target_os == "darwin":
         expected["LLAMA_OPENSSL"] = "OFF"
     for key, expected_value in expected.items():
-        if values.get(key, "").upper() != expected_value:
+        if values.get(key, "").upper() != expected_value.upper():
             raise RuntimeBuildError(f"cmake_cache_configuration_mismatch:{key}")
 
     required = (
