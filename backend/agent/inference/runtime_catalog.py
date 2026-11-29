@@ -119,6 +119,7 @@ def _package_identity(package: RuntimeContractPackage) -> dict[str, object]:
                     "version": package.python_environment.version,
                     "wheelhouse_path": package.python_environment.wheelhouse_path,
                     "venv_path": package.python_environment.venv_path,
+                    "max_installed_bytes": package.python_environment.max_installed_bytes,
                     "wheels": [
                         {
                             "project": wheel.project,
