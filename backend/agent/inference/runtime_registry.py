@@ -69,6 +69,12 @@ class RuntimeRecord:
     upstream_source: str | None = None
     wheelhouse_fingerprint: str | None = None
     python_version: str | None = None
+    release_repository: str | None = None
+    release_tag: str | None = None
+    asset_name: str | None = None
+    asset_sha256: str | None = None
+    publisher_sha256: str | None = None
+    publisher_digest_status: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.runtime_id, str) or not _RUNTIME_ID.fullmatch(self.runtime_id):
@@ -116,6 +122,37 @@ class RuntimeRecord:
                 or self.python_version not in {"3.11", "3.12", "3.13", "3.14"}
             ):
                 raise ManagedRuntimeRegistryError("invalid_runtime_direct_upstream_provenance")
+        elif self.source_kind == "direct_upstream_release":
+            if (
+                self.runtime_id != "llama.cpp-cli"
+                or self.target != PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+                or self.package_sha256 is not None
+                or self.manifest_sequence is not None
+                or self.manifest_sha256 is not None
+                or self.upstream_source != "https://github.com/ggml-org/llama.cpp"
+                or self.wheelhouse_fingerprint is not None
+                or self.python_version is not None
+                or self.release_repository != "ggml-org/llama.cpp"
+                or not isinstance(self.release_tag, str)
+                or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", self.release_tag)
+                or not isinstance(self.asset_name, str)
+                or not re.fullmatch(r"[A-Za-z0-9._-]{1,256}", self.asset_name)
+                or not self.asset_name.lower().endswith((".tar.gz", ".zip"))
+                or not isinstance(self.asset_sha256, str)
+                or not _SHA256.fullmatch(self.asset_sha256)
+                or (
+                    self.publisher_sha256 is not None
+                    and (
+                        not isinstance(self.publisher_sha256, str)
+                        or not _SHA256.fullmatch(self.publisher_sha256)
+                        or self.publisher_sha256 != self.asset_sha256
+                    )
+                )
+                or self.publisher_digest_status != (
+                    "verified" if self.publisher_sha256 is not None else "not_provided"
+                )
+            ):
+                raise ManagedRuntimeRegistryError("invalid_runtime_direct_upstream_release_provenance")
         else:
             raise ManagedRuntimeRegistryError("invalid_runtime_source_kind")
         _validate_relative_path(self.package_directory, "package_directory")
@@ -202,12 +239,25 @@ class RuntimeRecord:
                     "manifest_sha256": self.manifest_sha256,
                 }
                 if self.source_kind == "signed_manifest_v2"
-                else {
-                    "source_kind": self.source_kind,
-                    "upstream_source": self.upstream_source,
-                    "wheelhouse_fingerprint": self.wheelhouse_fingerprint,
-                    "python_version": self.python_version,
-                }
+                else (
+                    {
+                        "source_kind": self.source_kind,
+                        "upstream_source": self.upstream_source,
+                        "wheelhouse_fingerprint": self.wheelhouse_fingerprint,
+                        "python_version": self.python_version,
+                    }
+                    if self.source_kind == "direct_upstream_pypi"
+                    else {
+                        "source_kind": self.source_kind,
+                        "upstream_source": self.upstream_source,
+                        "release_repository": self.release_repository,
+                        "release_tag": self.release_tag,
+                        "asset_name": self.asset_name,
+                        "asset_sha256": self.asset_sha256,
+                        "publisher_sha256": self.publisher_sha256,
+                        "publisher_digest_status": self.publisher_digest_status,
+                    }
+                )
             ),
         }
 
@@ -223,10 +273,20 @@ class RuntimeRecord:
             "package_directory", "entrypoint", "installed_at", "active",
             "source_kind", "upstream_source", "wheelhouse_fingerprint", "python_version",
         }
+        release_fields = {
+            "runtime_id", "version", "target", "candidate_fingerprint",
+            "package_directory", "entrypoint", "installed_at", "active",
+            "source_kind", "upstream_source", "release_repository", "release_tag",
+            "asset_name", "asset_sha256", "publisher_sha256", "publisher_digest_status",
+        }
         if not isinstance(payload, dict):
             raise ManagedRuntimeRegistryError("invalid_runtime_record")
-        is_direct = payload.get("source_kind") == "direct_upstream_pypi"
-        allowed_fields = direct_fields if is_direct else signed_fields
+        source_kind = payload.get("source_kind")
+        allowed_fields = (
+            direct_fields if source_kind == "direct_upstream_pypi"
+            else release_fields if source_kind == "direct_upstream_release"
+            else signed_fields
+        )
         if set(payload) not in (allowed_fields, allowed_fields | {"installed_packages"}):
             raise ManagedRuntimeRegistryError("invalid_runtime_record")
         raw_installed_packages = payload.get("installed_packages", {})
@@ -266,6 +326,12 @@ class RuntimeRecord:
             upstream_source=payload.get("upstream_source"),
             wheelhouse_fingerprint=payload.get("wheelhouse_fingerprint"),
             python_version=payload.get("python_version"),
+            release_repository=payload.get("release_repository"),
+            release_tag=payload.get("release_tag"),
+            asset_name=payload.get("asset_name"),
+            asset_sha256=payload.get("asset_sha256"),
+            publisher_sha256=payload.get("publisher_sha256"),
+            publisher_digest_status=payload.get("publisher_digest_status"),
         )
 
 
