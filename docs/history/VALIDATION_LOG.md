@@ -1,3 +1,10 @@
+## 2026-11-29 — llama.cpp Runtime regression suite (LOCAL VALIDATION PASS)
+
+- Developer-provided local command ran the complete focused Runtime regression suite covering llama.cpp archive extraction, upstream acquisition/candidate handling, Runtime Registry, consent workflow/provider/API, Manifest v2 installer, signatures, trust, and both manifest loaders.
+- Result: **192 passed, 1 warning, 25 subtests passed** in 1.31s; no test failures.
+- The sole warning is AnyIO's third-party PytestRemovedIn10Warning for the deprecated pytest _pytest.python.CallSpec2 alias. It did not affect the test result.
+- Evidence is the developer-provided local terminal output. The assistant did not execute these tests. This closes the listed focused Runtime regression suite only; Ruff remediation, broader Backend validation, native macOS installation, activation/readiness and model-backed inference remain separate gates.
+
 ## 2026-11-29 — llama.cpp archive and v2 installer focused retest (PASS)
 
 - Developer-provided local command:
