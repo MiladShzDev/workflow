@@ -589,11 +589,19 @@ class RuntimeManifestContract:
 
             python_environment = None
             if "python_environment" in item:
+                environment_fields = {
+                    "implementation",
+                    "version",
+                    "wheelhouse_path",
+                    "venv_path",
+                    "max_installed_bytes",
+                    "wheels",
+                }
                 environment_raw = _object(
                     item["python_environment"],
                     "python_environment",
-                    {"implementation", "version", "wheelhouse_path", "venv_path", "max_installed_bytes", "wheels"},
-                    {"implementation", "version", "wheelhouse_path", "venv_path", "max_installed_bytes", "wheels"},
+                    environment_fields,
+                    environment_fields,
                 )
                 implementation = _string(
                     environment_raw["implementation"], "python_implementation", max_length=32
@@ -655,7 +663,9 @@ class RuntimeManifestContract:
                         not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", project)
                         or project in seen_projects
                     ):
-                        raise RuntimeManifestContractError("invalid_or_duplicate_python_wheel_project")
+                        raise RuntimeManifestContractError(
+                            "invalid_or_duplicate_python_wheel_project"
+                        )
                     seen_projects.add(project)
                     wheel_version = _string(
                         wheel["version"], "python_wheel_version", max_length=128
