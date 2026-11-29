@@ -8225,3 +8225,8 @@ The developer reran targeted Ruff after pulling `main`; both `backend/scripts/au
 ## 2026-11-29 — Backend inference lint remediation checkpoint
 
 The Backend inference lint remediation continues in small source-reviewed batches on `main`. The latest batch modernizes `collections.abc` imports, removes selected unused imports/bindings, and uses `datetime.UTC` in runtime manifest signature verification. These changes are not yet locally validated; see `docs/history/VALIDATION_LOG.md`. The original developer Ruff report is a historical baseline, not evidence of the current diagnostic count.
+
+
+## 2026-11-29 — Ruff follow-up report and test-path correction
+
+A fresh developer Ruff run reported 678 diagnostics (492 marked fixable, 53 unsafe). Targeted follow-up edits were committed to `main` for selected Software Factory and task-related tests. The attempted pytest path `backend/tests/test_api_vision.py` is absent; the existing test module is `backend/tests/test_api_vision_inference.py`. No local validation was performed by the assistant; current lint/test status remains pending until rerun. Details and commits are recorded in `docs/history/VALIDATION_LOG.md`.
