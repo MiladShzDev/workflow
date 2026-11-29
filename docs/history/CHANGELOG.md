@@ -1,3 +1,17 @@
+## 2026-11-29 — Diffusers managed package path (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Diffusers engine card now exposes a standalone signed-package review without requiring a selected model. Backend admits only a signed CPython wheelhouse candidate for `linux/x86_64/cuda/generic`, with exact host Python minor, complete provenance and signed probes. Approval reuses the existing consent/install-operation/managed-installer/Registry lifecycle; the Runtime remains inactive after installation.
+
+The Runtime Manifest draft builder now derives wheel project/version/filename, target tags, sizes and SHA-256 from an actual wheelhouse archive and declares the venv executable as a generated platform launcher. The installer remains offline-only. Signed Python environment ceilings are 2 GiB per wheel, 6 GiB aggregate and 8 GiB installed size; Direct Upstream OpenVINO/MLX-LM bounds are unchanged.
+
+No exact Diffusers/PyTorch CUDA dependency lock, complete wheelhouse, license/SBOM, signed release artifact, trust/replay configuration or release-owned probes are admitted yet. The packaged runtime acquisition configuration is still empty, so no production installable Diffusers candidate or live installation is claimed. CogVideoX execution remains Linux x86_64 CUDA only; macOS/MPS/CPU and video Chat delivery are not enabled.
+
+Source commits: `aefe01e3`, `71492b74`, `eb43ce8c`, `346f4079`, `9d90d12b`, `55e112a2`, `11d5b791`, `737e80b3`, `e8a6b3b4`, `9769d3af`, `52d5889b`, `1806f964`, `7e8716ee`, `b2b0b8f7`.
+
+Normative details: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`, `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md`, `docs/architecture/ADR-124-video-generation-runtime-chat.md` and `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
+
+---
+
 ## 2026-11-29 — VG-01.1 ComfyUI immutable source audit (PARTIAL; NO RUNTIME ADMISSION)
 
 Pinned the first ComfyUI source candidate to official release `v0.46.4`, immutable upstream commit `4fcb66254e833ef1f22a81f8bcdd033b57579618`. Reviewed its release requirements, Python metadata, Apple Silicon install guidance, GPL-3.0 license and the published `comfy-aimdo==0.6.0` / `comfy-kitchen==0.2.41` wheel inventories. The current MYAGENT ComfyUI adapter remains Linux x86_64 CUDA + safetensors + T2I only.
