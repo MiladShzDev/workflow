@@ -21,7 +21,6 @@ from agent.domain.software_factory_mission_e2e_composition import (
     SoftwareFactoryMissionE2ECompositionBoundary,
 )
 from agent.domain.software_factory_taskgraph_e2e_composition import (
-    SoftwareFactoryTaskGraphE2ECompositionBoundary,
     SoftwareFactoryTaskGraphE2ECompositionResult,
 )
 
@@ -83,7 +82,7 @@ def make_inputs(status=MissionStatus.ACTIVE):
 
 class SoftwareFactoryMissionE2ECompositionBoundaryTests(unittest.IsolatedAsyncioTestCase):
     async def test_composes_task_graph_admission_and_finalization(self):
-        mission, project, plan, graph_result = make_inputs()
+        mission, _project, plan, graph_result = make_inputs()
         task_graph = Mock()
         task_graph.run_tasks = AsyncMock(return_value=graph_result)
         boundary = SoftwareFactoryMissionE2ECompositionBoundary(task_graph_execution=task_graph)
