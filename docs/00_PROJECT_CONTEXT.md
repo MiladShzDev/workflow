@@ -1,3 +1,9 @@
+## 2026-11-29 — Engine-card candidate action layout correction (SOURCE FIX COMMITTED; LOCAL RERUN PENDING)
+
+A developer-local focused Flutter run passed 137 tests but exposed a 4 px vertical RenderFlex overflow in the OpenVINO candidate decision area. The existing non-MLX Decline/Defer/Install verified candidate actions were made more compact without changing their callbacks or consent semantics. MLX-LM's one-click consent/install path remains unchanged. Source commit: `77bd64a8f3bf8738ccd752c94d45c101b45c7fea`. Targeted analyzer output contained 86 info-level diagnostics and no warning/error diagnostics; analyzer is not clean. Both focused Flutter suites, formatting and root diff-check must be rerun before accepting this UI batch. See [Validation Log](history/VALIDATION_LOG.md).
+
+---
+
 ## 2026-11-29 — MLX-LM engine-card widget-test fixture correction (LOCAL RERUN PENDING)
 
 A developer-reported focused Flutter run exposed a compile-time issue in the new MLX-LM candidate fixture ('a' * 64 inside a const list). The fixture was corrected in 577ad75abe5231d44f758a78a515dc4fd216687d; no production behavior changed. The focused Flutter tests and analyzer must be rerun before this UI batch can be marked validated. See docs/history/VALIDATION_LOG.md.
