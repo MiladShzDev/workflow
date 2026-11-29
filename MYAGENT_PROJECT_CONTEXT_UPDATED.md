@@ -1,3 +1,9 @@
+## 2026-11-29 — llama.cpp Direct Upstream native installation source committed (LOCAL VALIDATION PENDING)
+
+A native archive installation path is now implemented on `main` for the official `ggml-org/llama.cpp` macOS arm64 Metal release. It follows the MLX-LM provisioning architecture at the lifecycle level—server-owned candidate review, exact one-time consent, revalidation, bounded upstream acquisition, source-specific installation, inactive Registry publication—while using llama.cpp's own GitHub release archive rather than Python wheels. TAR.GZ/ZIP extraction rejects traversal, duplicate paths, links/special files and resource-limit violations and requires exactly one executable `llama-cli`.
+
+Provenance is `direct_upstream_release`; Manifest v2 fields are not synthesized. GitHub publisher SHA-256 is checked when supplied; without it, the local digest is not publisher authentication. Desktop trust messaging is updated. Source commits: `df0d8550`, `27b1602d`, `f3deb3a1`, `824fe5d2`, `ab0d14f2`, `1f42067a`, `1aec15fe`. Regression tests are committed; local pytest/Ruff/compileall/diff-check are pending. The Runtime remains inactive; activation/readiness/inference are separate gates. See `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`, `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-29 — compileall and diff-check PASS
 
 From the repository root, the developer ran `test -d backend/scripts && test -d backend/tests && python -m compileall -q backend/scripts backend/tests && git diff --check && echo "VALIDATION_OK"`. The command reached `VALIDATION_OK` without diagnostics. Record compileall and diff-check as PASS. Native macOS build, Mach-O audit, CLI smoke, signed release trust, managed installation, activation/readiness, and inference remain separately unverified.
