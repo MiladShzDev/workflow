@@ -332,6 +332,45 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
                 "openvinotoolkit/openvino", os_name="windows", architecture="x86_64"
             )
 
+
+    async def test_download_preserves_safe_connect_failure_category_and_cleans_partial_file(self):
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+
+        def handler(request: httpx.Request):
+            raise httpx.ConnectError("sensitive transport detail", request=request)
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        self.addAsyncCleanup(client.aclose)
+        acquirer = OfficialGitHubRuntimeAcquirer(client=client)
+        asset = OfficialReleaseAsset(
+            repository="ggml-org/llama.cpp",
+            tag_name="b5000",
+            release_url="https://github.com/ggml-org/llama.cpp/releases/tag/b5000",
+            name="llama-b5000-bin-macos-arm64.tar.gz",
+            download_url=(
+                "https://github.com/ggml-org/llama.cpp/releases/download/"
+                "b5000/llama-b5000-bin-macos-arm64.tar.gz"
+            ),
+            size_bytes=128,
+            publisher_sha256=None,
+            target_os="darwin",
+            target_architecture="arm64",
+        )
+
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(
+                RuntimeUpstreamAcquisitionError,
+                "runtime_upstream_download_connect_failed",
+            ) as raised:
+                await acquirer.download(
+                    asset,
+                    destination_root=temp,
+                    consent=True,
+                )
+
+            self.assertNotIn("sensitive transport detail", str(raised.exception))
+            self.assertEqual(list(Path(temp).iterdir()), [])
+
     async def test_download_requires_explicit_consent(self):
         from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
 
