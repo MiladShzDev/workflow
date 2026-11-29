@@ -1,3 +1,9 @@
+## 2026-11-29 — llama.cpp independent release audit evidence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The independent archive audit now records the exact recursive Git submodule status in schema v2 and rejects uninitialized/mismatched/conflicted submodule states. Tests cover both evidence capture and fail-closed rejection. The native macOS release runbook's malformed escaped code fences and line continuations were repaired and its target instructions consolidated.
+
+Implementation commits: `860631d5`, `611fd69c`, `9b5f0563`; runbook correction: `c1edf3a9`. Local focused tests, Ruff, compileall and diff-check remain pending. The audit does not prove source-to-binary linkage, provenance, signature or Runtime trust. The native build, signed Manifest/trust/replay configuration, managed installation, activation/readiness and GGUF inference remain unverified. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`, `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-29 — llama.cpp builder local validation PASS
 
 Developer-local validation after pulling `68505255` passed: 19 focused Backend tests, Ruff (`All checks passed!`), `compileall -q`, and root `git diff --check`. The corrected builder and tests are covered. Next engineering gate is the actual native macOS build, standalone report review, archive/Mach-O audit and CLI smoke test. This does not establish signed release trust, managed in-app installation, activation/readiness or inference.
