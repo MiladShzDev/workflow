@@ -811,5 +811,93 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
 
 
 
+    def test_llama_cpp_install_consumes_exact_approval_then_downloads_and_installs(self):
+        from agent.inference.runtime_consent_workflow import RuntimeConsentReview
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+        from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            download_root = root / "upstream-downloads"
+            download_root.mkdir(mode=0o700)
+            artifact = download_root / "archive.tar.gz"
+            artifact.write_bytes(b"downloaded archive")
+            profile = object()
+            target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+            storage = SimpleNamespace(app_state_root=root, runtime_root=root / "runtimes")
+            asset = OfficialReleaseAsset(
+                repository="ggml-org/llama.cpp",
+                tag_name="b5000",
+                release_url="https://github.com/ggml-org/llama.cpp/releases/tag/b5000",
+                name="llama-b5000-bin-macos-arm64.tar.gz",
+                download_url=(
+                    "https://github.com/ggml-org/llama.cpp/releases/download/"
+                    "b5000/llama-b5000-bin-macos-arm64.tar.gz"
+                ),
+                size_bytes=4096,
+                publisher_sha256=None,
+                target_os="darwin",
+                target_architecture="arm64",
+            )
+            review = RuntimeConsentReview.from_llama_cpp_release_review(
+                OfficialRuntimeReleaseReview(asset)
+            )
+            decision = SimpleNamespace(
+                identity=review.identity,
+                installed_version=None,
+            )
+            decision_store = SimpleNamespace(
+                consume_approval=lambda *args, **kwargs: SimpleNamespace(consumed=True)
+            )
+            download_result = {"path": str(artifact)}
+            acquirer = SimpleNamespace(
+                resolve_latest=AsyncMock(return_value=asset),
+                download=AsyncMock(return_value=download_result),
+            )
+            installed = (SimpleNamespace(runtime_id="llama.cpp-cli", version="b5000"),)
+            provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+
+            with (
+                patch(
+                    "agent.inference.runtime_consent_provider.SystemProfiler.profile_system",
+                    return_value=profile,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.SystemProfiler._metal_support",
+                    return_value=True,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.PlatformCapabilityDetector.detect_profile",
+                    return_value=target,
+                ),
+                patch(
+                    "agent.inference.runtime_registry.ManagedRuntimeRegistry.list",
+                    return_value=[],
+                ),
+                patch(
+                    "agent.inference.runtime_upstream_acquisition.OfficialGitHubRuntimeAcquirer",
+                    return_value=acquirer,
+                ),
+                patch(
+                    "agent.inference.runtime_manifest_v2_installer.RuntimeManifestV2Installer"
+                ) as installer_type,
+            ):
+                installer_type.return_value.install_llama_cpp_release.return_value = installed
+                result = provider._install_llama_cpp_approved(
+                    "a" * 32,
+                    decision_store=decision_store,
+                    decision=decision,
+                    storage=storage,
+                )
+
+            self.assertEqual(result, installed)
+            acquirer.resolve_latest.assert_awaited_once()
+            acquirer.download.assert_awaited_once()
+            self.assertTrue(acquirer.download.call_args.kwargs["consent"])
+            installer_type.return_value.install_llama_cpp_release.assert_called_once()
+            self.assertFalse(artifact.exists())
+
+
+
 if __name__ == "__main__":
     unittest.main()
