@@ -711,6 +711,14 @@ class RuntimeManifestContract:
                             size_bytes=wheel_size,
                         )
                     )
+                if total_wheel_bytes > unpacked_size:
+                    raise RuntimeManifestContractError(
+                        "python_wheelhouse_exceeds_archive_unpacked_size"
+                    )
+                if unpacked_size + max_installed_bytes > MAX_UNPACKED_BYTES:
+                    raise RuntimeManifestContractError(
+                        "python_environment_total_unpacked_size_limit"
+                    )
                 python_environment = RuntimePythonEnvironmentContract(
                     implementation=implementation,
                     version=python_version,
