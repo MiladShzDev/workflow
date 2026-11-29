@@ -238,6 +238,7 @@ class TrustedRuntimeCatalogResolverTests(unittest.TestCase):
             version="3.14",
             wheelhouse_path="python/wheelhouse",
             venv_path="python/venv",
+            max_installed_bytes=1024**3,
             wheels=(
                 RuntimePythonWheelContract(
                     project="numpy",
