@@ -15,6 +15,7 @@ from agent.domain.software_factory import SoftwareFactoryStage
 from agent.domain.software_factory_diagnosis import SoftwareFactoryDiagnosisBoundary
 from agent.domain.software_factory_recovery import SoftwareFactoryRecoveryBoundary
 from agent.domain.verification import VerificationEngine, VerificationEvidence
+
 from tests.test_software_factory_verification import (
     SoftwareFactoryVerificationBoundaryTests,
 )
