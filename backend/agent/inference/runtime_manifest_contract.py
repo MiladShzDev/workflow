@@ -29,6 +29,7 @@ MAX_ROLLBACK_RESERVE_BYTES = 16 * 1024**3
 MAX_ARCHIVE_ENTRIES = 100_000
 MAX_PYTHON_WHEELS = 128
 MAX_PYTHON_WHEEL_BYTES = 1024**3
+MAX_PYTHON_ENVIRONMENT_BYTES = 4 * 1024**3
 MAX_PATH_LENGTH = 1024
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _SEMVER_RE = re.compile(
@@ -224,6 +225,7 @@ class RuntimePythonEnvironmentContract:
     version: str
     wheelhouse_path: str
     venv_path: str
+    max_installed_bytes: int
     wheels: tuple[RuntimePythonWheelContract, ...]
 
 
@@ -590,8 +592,8 @@ class RuntimeManifestContract:
                 environment_raw = _object(
                     item["python_environment"],
                     "python_environment",
-                    {"implementation", "version", "wheelhouse_path", "venv_path", "wheels"},
-                    {"implementation", "version", "wheelhouse_path", "venv_path", "wheels"},
+                    {"implementation", "version", "wheelhouse_path", "venv_path", "max_installed_bytes", "wheels"},
+                    {"implementation", "version", "wheelhouse_path", "venv_path", "max_installed_bytes", "wheels"},
                 )
                 implementation = _string(
                     environment_raw["implementation"], "python_implementation", max_length=32
@@ -608,6 +610,12 @@ class RuntimeManifestContract:
                 )
                 venv_path = _safe_relative_path(
                     environment_raw["venv_path"], "python_venv_path"
+                )
+                max_installed_bytes = _integer(
+                    environment_raw["max_installed_bytes"],
+                    "python_environment_max_installed_bytes",
+                    minimum=1,
+                    maximum=MAX_PYTHON_ENVIRONMENT_BYTES,
                 )
                 expected_python = (
                     f"{venv_path}/Scripts/python.exe"
@@ -686,6 +694,7 @@ class RuntimeManifestContract:
                     version=python_version,
                     wheelhouse_path=wheelhouse_path,
                     venv_path=venv_path,
+                    max_installed_bytes=max_installed_bytes,
                     wheels=tuple(sorted(wheels, key=lambda value: value.project)),
                 )
 
