@@ -1,3 +1,12 @@
+## 2026-11-29 — Runtime manifest verifier regression retest
+
+- Developer-provided local command:
+  `pytest -q backend/tests/test_runtime_manifest_signatures.py backend/tests/test_runtime_manifest_trust.py backend/tests/test_runtime_manifest_loader.py backend/tests/test_runtime_manifest_v2_loader.py`
+- Result after commit `25f11657`: **40 passed, 1 warning, 9 subtests passed** in 0.14s.
+- The previous `NameError: timezone is not defined` regression is no longer reproduced by these four focused test modules.
+- One third-party warning remains from AnyIO's pytest plugin: use of the deprecated `_pytest.python.CallSpec2` alias (PytestRemovedIn10Warning). It did not fail the test run.
+- Evidence is the developer-provided local test output; no local execution is claimed by the assistant. Broader runtime tests, Ruff, compileall, and diff-check remain unverified.
+
 ## 2026-11-29 — llama.cpp Direct Upstream native installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Follow-up regression fix from local test evidence: `runtime_manifest_signatures.py` referenced `timezone.utc` although the module imports `UTC` and not `timezone`. Both references now use `UTC` (commit `25f11657`). The reported run had 17 failures caused by this `NameError`, 43 passed, 30 subtests passed, and one warning; this is pre-fix evidence only. Re-run the focused manifest signature/trust/loader tests and the broader runtime suite after the fix. No post-fix validation has been claimed.
