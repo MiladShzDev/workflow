@@ -1,3 +1,15 @@
+## 2026-11-29 — llama.cpp independent audit submodule evidence (LOCAL VALIDATION PENDING)
+
+Source commits:
+- `860631d5`: independent archive audit report schema version 2 records exact recursive `git submodule status --recursive` lines.
+- `611fd69c`: regression assertion for schema version and captured source status.
+- `9b5f0563`: regression tests for uninitialized-submodule rejection and verbatim recursive status reporting.
+- `c1edf3a9`: repairs the native macOS release runbook's escaped code fences/line continuations and consolidates the target-specific build instructions.
+
+The audit still rejects any recursive submodule status beginning with `-`, `+` or `U`. The report remains unsigned local evidence and does not establish source/artifact linkage, provenance or runtime trust.
+
+**Developer-local validation: PENDING.** After pulling `main`, run the focused audit/builder suite, Ruff, compileall and root diff-check. No PASS is claimed for this source update. Native macOS build, Mach-O scan, CLI smoke, signing, trust/replay configuration and managed installation remain separate gates.
+
 ## 2026-11-29 — llama.cpp builder post-fix local validation PASS
 
 Developer-local validation after pulling `68505255`:
