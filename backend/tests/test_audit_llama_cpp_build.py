@@ -101,9 +101,11 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
                 return "-" + "1" * 40 + " vendor/dependency"
             return original_git(source, *args)
 
-        with patch("scripts.audit_llama_cpp_build._git", side_effect=git_with_uninitialized_submodule):
-            with self.assertRaisesRegex(BuildAuditError, "source_submodule_state_invalid"):
-                self._audit()
+        with (
+            patch("scripts.audit_llama_cpp_build._git", side_effect=git_with_uninitialized_submodule),
+            self.assertRaisesRegex(BuildAuditError, "source_submodule_state_invalid"),
+        ):
+            self._audit()
 
     def test_reports_recursive_submodule_status_verbatim(self):
         original_git = audit_module._git
