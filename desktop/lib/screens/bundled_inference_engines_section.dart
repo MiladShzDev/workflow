@@ -11,6 +11,7 @@ class BundledInferenceEnginesSection extends StatefulWidget {
     this.installedInventoryAvailable = true,
     this.activeRuntime,
     this.installableRuntimeIds = const {},
+    this.standaloneReviewRuntimeIds = const {},
     this.onInstallRuntime,
     this.runtimeConsentCandidates = const [],
     this.reviewRuntimeId,
@@ -30,6 +31,7 @@ class BundledInferenceEnginesSection extends StatefulWidget {
   final bool installedInventoryAvailable;
   final Map<String, dynamic>? activeRuntime;
   final Set<String> installableRuntimeIds;
+  final Set<String> standaloneReviewRuntimeIds;
   final ValueChanged<String>? onInstallRuntime;
   final List<Map<String, dynamic>> runtimeConsentCandidates;
   final String? reviewRuntimeId;
@@ -165,7 +167,8 @@ class _BundledInferenceEnginesSectionState
             ? 'openvino'
             : managedIds.contains('mlx-lm')
                 ? 'mlx-lm'
-                : managedIds.contains('diffusers')
+                : managedIds.contains('diffusers') &&
+                        widget.standaloneReviewRuntimeIds.contains('diffusers')
                     ? 'diffusers'
                     : null;
     final directUpstreamReview = directUpstreamRuntimeId != null;
