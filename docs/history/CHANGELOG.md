@@ -1,3 +1,12 @@
+## 2026-11-29 — Preserve installed Runtime cards across application restarts
+
+- Root cause: Desktop sourced the Installed label from the activation status endpoint, which is deliberately unavailable unless release-owned activation composition and startup recovery succeed. The install response temporarily populated in-memory UI state, masking the missing independent inventory read until the app restarted.
+- Added an authenticated read-only inventory endpoint backed directly by the durable ManagedRuntimeRegistry. It exposes only runtime IDs and versions and does not require activation trust/probes.
+- Desktop now reloads installed identities from that endpoint at screen initialization. Activation status remains a separate fail-closed lifecycle gate; no runtime is implicitly activated.
+- Backend API and Desktop service regression tests were added. Local pytest, Flutter tests, formatter, analyzer and diff-check are pending.
+
+---
+
 ## 2026-11-29 — Safely materialize official llama.cpp dylib symlink aliases
 
 - The verified `b12846` macOS arm64 release contains 18 relative symlinks used as versioned/unversioned `.dylib` aliases. The previous extractor rejected all of them, which made an authentic publisher-digested archive un-installable.
