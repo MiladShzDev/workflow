@@ -336,16 +336,45 @@ void main() {
 
   testWidgets('keeps every engine card the same height across runtime states',
       (tester) async {
-    await pumpCatalog(
-      tester,
+    Future<void> expectUniformHeight(Widget subject) async {
+      await pumpCatalog(tester, subject);
+      final heights = catalog
+          .map((engine) => tester.getSize(find.byKey(ValueKey(
+                'runtime-engine-card-${engine['repository']}',
+              ))).height)
+          .toSet();
+      expect(heights, {300.0});
+    }
+
+    const installedRuntimes = [
+      {'runtime_id': 'llama.cpp-cli', 'version': '1.0.0'},
+    ];
+    const activeRuntime = {
+      'runtime_id': 'llama.cpp-cli',
+      'version': '1.0.0',
+    };
+
+    await expectUniformHeight(
       buildSubject(
-        installedRuntimes: const [
-          {'runtime_id': 'llama.cpp-cli', 'version': '1.0.0'},
+        installedRuntimes: installedRuntimes,
+        activeRuntime: activeRuntime,
+        onInstallRuntime: (_) {},
+        reviewRuntimeId: 'mlx-lm',
+        runtimeConsentCandidates: const [
+          {
+            'review_id': 'review-mlx-lm-height',
+            'runtime_id': 'mlx-lm',
+            'version': '0.32.2',
+            'source_kind': 'direct_upstream_pypi',
+            'installable': true,
+          },
         ],
-        activeRuntime: const {
-          'runtime_id': 'llama.cpp-cli',
-          'version': '1.0.0',
-        },
+      ),
+    );
+    await expectUniformHeight(
+      buildSubject(
+        installedRuntimes: installedRuntimes,
+        activeRuntime: activeRuntime,
         onInstallRuntime: (_) {},
         reviewRuntimeId: 'mlx-lm',
         reviewingRuntime: true,
@@ -359,14 +388,8 @@ void main() {
         },
       ),
     );
-
-    final heights = catalog
-        .map((engine) => tester.getSize(find.byKey(ValueKey(
-              'runtime-engine-card-${engine['repository']}',
-            ))).height)
-        .toSet();
-    expect(heights, {300.0});
   });
+
 
   testWidgets('marks the exact installed Runtime active without changing status',
       (tester) async {
