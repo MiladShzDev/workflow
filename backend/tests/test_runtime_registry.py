@@ -499,6 +499,8 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             "release_repository": "ggml-org/llama.cpp",
             "release_tag": "b5000",
             "asset_name": "llama-b5000-bin-macos-arm64.tar.gz",
+            "asset_url": "https://github.com/ggml-org/llama.cpp/releases/download/b5000/llama-b5000-bin-macos-arm64.tar.gz",
+            "asset_size_bytes": 4096,
             "asset_sha256": "d" * 64,
             "publisher_sha256": None,
             "publisher_digest_status": "not_provided",
