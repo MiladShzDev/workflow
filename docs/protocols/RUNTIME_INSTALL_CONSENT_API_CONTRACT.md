@@ -1,3 +1,17 @@
+## 2026-11-29 — llama.cpp Direct Upstream Release consent and install (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Runtime-scoped review endpoint now returns a `direct_upstream_release` candidate for `llama.cpp-cli` on the exact `darwin/arm64/metal/macos-arm64` target. Backend resolves one unambiguous archive from the official `ggml-org/llama.cpp` GitHub Release and binds consent to repository, release tag, asset name/URL/size, publisher-declared SHA-256 when present, and a deterministic review fingerprint. Desktop submits only the server-issued review ID and decision; no package metadata is accepted from the client.
+
+Approval re-resolves the latest official release and exact asset before consuming the one-time approval. A changed tag, asset, target or installed-version baseline requires a fresh review. After approval, the Backend downloads the archive from GitHub using the existing bounded HTTPS/redirect policy, checks exact size and local SHA-256, and compares GitHub's publisher-declared SHA-256 when one is provided.
+
+The native archive installer is a separate source-specific strategy, not the PyPI wheelhouse installer. It safely extracts only regular files/directories, rejects traversal, duplicate paths, links and special files, enforces member/unpacked-byte limits, requires one executable `llama-cli`, and publishes an inactive `direct_upstream_release` Registry record through the managed install lock, private staging, publication marker, atomic rename and Registry transaction/recovery path. It does not activate the Runtime, execute the CLI, run readiness or perform inference.
+
+Trust is reported as `upstream_release_metadata_only`. If GitHub supplies no publisher digest, the computed local SHA-256 is integrity evidence only; publisher identity and signed-candidate binding are not claimed. No synthetic Manifest v2 sequence/digest is created.
+
+Implementation commits: `f3deb3a1`, `824fe5d2`, `27b1602d`, `ab0d14f2`, `1aec15fe`. Focused local validation is pending; see [Validation Log](../history/VALIDATION_LOG.md).
+
+---
+
 
 
 ## 2026-11-29 — Runtime-scoped llama.cpp card review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
