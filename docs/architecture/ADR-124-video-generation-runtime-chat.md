@@ -1,7 +1,7 @@
 # ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 
 **Date:** 2026-11-29  
-**Status:** ACCEPTED — contract registered; implementation not started  
+**Status:** ACCEPTED — partial implementation; Diffusers release admission and end-to-end video Chat remain open  
 **Scope:** Local video-generation engines, model/runtime compatibility, managed Runtime provisioning, and ordinary Chat delivery  
 **Governing boundaries:** ADR-121, ADR-123, the Runtime installation/consent contracts, and the Chat Model Selection Contract
 
@@ -54,3 +54,16 @@ Current source evidence includes:
 - docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md
 - docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md
 - docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md
+
+
+## VG-01 implementation decision — Diffusers signed Python package (2026-11-29)
+
+**Decision:** The initial managed Diffusers Runtime package must be admitted through the existing signed Runtime Manifest v2 CPython wheelhouse contract. The app must not resolve or install Diffusers/PyTorch online through an unrestricted pip invocation or create a parallel consent/installer/Registry path.
+
+**Initial target:** `linux/x86_64/cuda/generic`, matching the currently implemented CogVideoX T2V adapter. No macOS, Metal/MPS, CPU, Windows or ARM target is inferred from Diffusers' general framework support.
+
+**Provisioning flow:** A release owner freezes the exact Diffusers, PyTorch CUDA, Transformers, Accelerate and pipeline dependency closure into one immutable archive. The manifest-draft tool derives each wheel's canonical project/version, filename, target-compatible wheel tags, byte size and SHA-256 from the archive. The release owner reviews source revision, provenance, license/SBOM and signed health/capability probes, then signs the manifest using the existing release signing process. Desktop reviews exactly one host-compatible signed candidate; explicit one-time consent starts the existing managed install operation. The installer creates a private CPython venv, installs only the signed wheels offline, checks dependency closure and publishes an inactive Runtime record. Activation remains a separate operation.
+
+**Resource policy:** Signed Python environments are bounded to 128 wheels, 2 GiB per wheel, 6 GiB aggregate wheelhouse and 8 GiB installed size, within the existing 8 GiB artifact and 16 GiB expanded-install limits. These are ceilings, not evidence that a particular release fits. Direct Upstream OpenVINO/MLX-LM acquisition keeps its separate 1 GiB wheelhouse policy.
+
+**Consequences:** Diffusers is not installable merely because the engine card exists or upstream PyPI metadata is available. The exact signed package, trusted manifest endpoint, replay state, provenance, probes and dependency/license audit must exist. The current source tree has the review and manifest-drafting path, but no admitted Diffusers release artifact. The Runtime remains Linux x86_64 CUDA only until a separate adapter/host audit proves otherwise.
