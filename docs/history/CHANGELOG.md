@@ -2981,3 +2981,12 @@ Added a source-specific MLX-LM PyPI dependency resolver, wheelhouse contract and
 Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0`: 116 focused Backend tests passed; targeted Ruff, compileall and root `git diff --check` passed. Earlier focused Desktop tests passed 134 cases; analyzer reported 86 info-only diagnostics. The first failing digest-mismatch test was traced to a buffered mock response and corrected to use an async byte stream; the final full Backend rerun passed. Live acquisition/installation, activation/readiness and model-backed inference remain pending. See `docs/history/VALIDATION_LOG.md`.
 
 ---
+
+
+## 2026-11-28 — MLX-LM Desktop candidate-review timeout
+
+- Increased the authenticated Desktop candidate-review request timeout from 15 to 60 seconds after a live local review call took 22.588128 seconds and returned HTTP 200.
+- Added a delayed-response regression test that waits 16 seconds, exercising the former timeout boundary.
+- Developer-reported local validation: flutter test test/native_inference_service_test.dart passed 125/125 tests; dart format completed; root git diff --check passed.
+- Targeted flutter analyze reported 86 info-level diagnostics and no warning/error diagnostics in the output; analyzer is not clean.
+- This is focused Desktop client validation, not managed Runtime installation or activation. The live candidate remained PyPI-metadata-only, without publisher identity verification or signed-candidate binding. See docs/history/VALIDATION_LOG.md for evidence and limitations.
