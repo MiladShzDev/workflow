@@ -448,7 +448,7 @@ class RuntimeManifestContractTests(unittest.TestCase):
             {**valid, "version": "3.14.1"},
             {**valid, "wheelhouse_path": "../wheelhouse"},
             {**valid, "venv_path": "../venv"},
-            {**valid, "max_installed_bytes": 4 * 1024**3 + 1},
+            {**valid, "max_installed_bytes": 8 * 1024**3 + 1},
             {**valid, "wheelhouse_path": "/tmp/wheelhouse"},
             {**valid, "wheels": []},
             {**valid, "wheels": [valid["wheels"][0], valid["wheels"][0]]},
@@ -481,13 +481,13 @@ class RuntimeManifestContractTests(unittest.TestCase):
                     )
                 )
 
-    def test_python_wheelhouse_aggregate_size_is_bounded(self):
+    def test_python_wheelhouse_accepts_cuda_sized_dependency_closure(self):
         environment = {
             "implementation": "cpython",
             "version": "3.14",
             "wheelhouse_path": "wheelhouse",
             "venv_path": "venv",
-            "max_installed_bytes": 1024**3,
+            "max_installed_bytes": 8 * 1024**3,
             "wheels": [
                 {
                     "project": f"package-{index}",
@@ -497,6 +497,41 @@ class RuntimeManifestContractTests(unittest.TestCase):
                     "size_bytes": 1024**3,
                 }
                 for index in range(2)
+            ],
+        }
+        package = self.parse(
+            self.manifest(
+                self.package(
+                    python_environment=environment,
+                    entrypoint={
+                        "path": "venv/bin/python",
+                        "kind": "platform_launcher",
+                    },
+                )
+            )
+        ).packages[0]
+        self.assertEqual(
+            sum(wheel.size_bytes for wheel in package.python_environment.wheels),
+            2 * 1024**3,
+        )
+        self.assertEqual(package.python_environment.max_installed_bytes, 8 * 1024**3)
+
+    def test_python_wheelhouse_rejects_total_above_six_gibibytes(self):
+        environment = {
+            "implementation": "cpython",
+            "version": "3.14",
+            "wheelhouse_path": "wheelhouse",
+            "venv_path": "venv",
+            "max_installed_bytes": 8 * 1024**3,
+            "wheels": [
+                {
+                    "project": f"package-{index}",
+                    "version": "1.0",
+                    "filename": f"package_{index}-1.0-py3-none-any.whl",
+                    "sha256": "a" * 64,
+                    "size_bytes": 2 * 1024**3,
+                }
+                for index in range(4)
             ],
         }
         with self.assertRaisesRegex(
