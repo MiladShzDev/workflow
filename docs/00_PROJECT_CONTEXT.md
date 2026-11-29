@@ -8242,3 +8242,7 @@ The Backend inference lint remediation continues in small source-reviewed batche
 ## 2026-11-29 — Ruff follow-up report and test-path correction
 
 A fresh developer Ruff run reported 678 diagnostics (492 marked fixable, 53 unsafe). Targeted follow-up edits were committed to `main` for selected Software Factory and task-related tests. The attempted pytest path `backend/tests/test_api_vision.py` is absent; the existing test module is `backend/tests/test_api_vision_inference.py`. No local validation was performed by the assistant; current lint/test status remains pending until rerun. Details and commits are recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-29 — llama.cpp direct-release review contract
+Desktop's runtime review parser now recognizes the `direct_upstream_release` candidate kind used by the official `ggml-org/llama.cpp` acquisition path. It validates release/tag/asset identity and size binding, the exact macOS arm64/Metal target, metadata-only trust fields, and the inactive install state. Source commit: `79139e1956d36f4361a1599df992dd9517e41056`. Desktop validation and live review remain pending; installation is not established.
