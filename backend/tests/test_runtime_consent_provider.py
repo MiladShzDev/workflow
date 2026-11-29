@@ -879,6 +879,55 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
 
 
 
+    def test_llama_cpp_direct_review_preserves_safe_upstream_failure_code(self):
+        from agent.inference.runtime_upstream_acquisition import (
+            RuntimeUpstreamAcquisitionError,
+        )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            storage = SimpleNamespace(
+                app_state_root=root,
+                runtime_root=root / "runtimes",
+            )
+            target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+            acquirer = SimpleNamespace(
+                resolve_latest=AsyncMock(
+                    side_effect=RuntimeUpstreamAcquisitionError(
+                        "runtime_upstream_github_rate_limited"
+                    )
+                )
+            )
+            provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+            with (
+                patch(
+                    "agent.inference.runtime_consent_provider.ManagedInferenceStorage.from_environment",
+                    return_value=storage,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.SystemProfiler.profile_system",
+                    return_value=object(),
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.SystemProfiler._metal_support",
+                    return_value=True,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.PlatformCapabilityDetector.detect_profile",
+                    return_value=target,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.OfficialGitHubRuntimeAcquirer",
+                    return_value=acquirer,
+                ),
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeConsentCandidateProviderError,
+                    "runtime_upstream_github_rate_limited",
+                ):
+                    asyncio.run(provider._resolve_llama_cpp_direct_review())
+
+
     def test_llama_cpp_install_consumes_exact_approval_then_downloads_and_installs(self):
         from agent.inference.runtime_consent_workflow import RuntimeConsentReview
         from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
