@@ -60,13 +60,13 @@ def _macho_has_arm64(path: Path) -> bool:
         if len(header) < 8:
             return False
         magic = header[:4]
-        if magic == b"\\xcf\\xfa\\xed\\xfe":
+        if magic == b"\xcf\xfa\xed\xfe":
             return struct.unpack("<I", header[4:8])[0] == 0x0100000C
-        if magic == b"\\xfe\\xed\\xfa\\xcf":
+        if magic == b"\xfe\xed\xfa\xcf":
             return struct.unpack(">I", header[4:8])[0] == 0x0100000C
-        if magic not in (b"\\xca\\xfe\\xba\\xbe", b"\\xca\\xfe\\xba\\xbf"):
+        if magic not in (b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf"):
             return False
-        is_64 = magic == b"\\xca\\xfe\\xba\\xbf"
+        is_64 = magic == b"\xca\xfe\xba\xbf"
         count = struct.unpack(">I", header[4:8])[0]
         if not 1 <= count <= 64:
             return False
@@ -193,10 +193,10 @@ def extract_llama_cpp_archive(
             with candidate.open("rb") as stream:
                 magic = stream.read(4)
             is_macho = magic in {
-                b"\\xcf\\xfa\\xed\\xfe",
-                b"\\xfe\\xed\\xfa\\xcf",
-                b"\\xca\\xfe\\xba\\xbe",
-                b"\\xca\\xfe\\xba\\xbf",
+                b"\xcf\xfa\xed\xfe",
+                b"\xfe\xed\xfa\xcf",
+                b"\xca\xfe\xba\xbe",
+                b"\xca\xfe\xba\xbf",
             }
             if is_macho and not _macho_has_arm64(candidate):
                 raise LlamaCppArchiveError("llama_cpp_archive_binary_architecture_invalid")
