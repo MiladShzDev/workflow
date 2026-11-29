@@ -105,10 +105,48 @@ The first host spike should compare fixed, reviewed ComfyUI core-node video work
 
 These traces narrow the first implementation sequence: complete candidate admission and exact source/host package design first; then add a source-specific ComfyUI macOS provisioning strategy and a fixed core-node video adapter only if the pinned dependency closure and exact 16 GB host smoke prove viable. Do not begin by broadening the existing Linux/CUDA adapter's declared host tuple.
 
+### ComfyUI immutable release and macOS dependency audit (2026-11-29; SOURCE AUDIT ONLY)
+
+**Pinned upstream source:** `Comfy-Org/ComfyUI`, release tag `v0.46.4`, immutable release commit `4fcb66254e833ef1f22a81f8bcdd033b57579618` (released 2026-11-28). The tag is used as the candidate baseline, not as an admitted or installable MYAGENT Runtime.
+
+**Repository/source facts**
+- The release declares `requires-python = ">=3.10"`; its `pyproject.toml` does not cap Python at 3.14.
+- The release's `requirements.txt` pins `comfyui-frontend-package==1.59.6`, `comfyui-workflow-templates==0.11.121`, `comfyui-embedded-docs==0.5.17`, `comfy-aimdo==0.6.0` and `comfy-kitchen==0.2.41`. Core numerical/runtime dependencies including `torch`, `torchsde`, `torchvision`, `numpy`, `transformers`, `tokenizers`, `sentencepiece`, `safetensors`, `aiohttp`, `yarl`, `Pillow`, `scipy`, `SQLAlchemy`, `av`, `requests` and `blake3` are not all pinned to exact versions. Optional dependencies are separately marked non-essential in that file.
+- Upstream installation documentation explicitly lists Apple Silicon M1/M2/M3/M4 and directs Apple Silicon users to install the latest PyTorch nightly before the manual ComfyUI install. The README says Python 3.13 is very well supported and Python 3.14 works, with possible compatibility issues in some custom nodes. This is upstream guidance, not MYAGENT host acceptance.
+- Upstream `comfyui` source is GPL-3.0. A distributable MYAGENT package therefore requires a license/compliance review of the source bundle and a separate license inventory for every selected dependency; the upstream ComfyUI license alone is not the complete closure license record.
+
+**Host/dependency assessment**
+- Candidate host tuple for the first feasibility experiment is `darwin/arm64/metal/macos-arm64` with the exact CPython 3.14 minor ABI already reported by the developer. This is a test target only; no host support is admitted yet.
+- Apple's PyTorch/MPS guidance documents Apple Silicon, macOS 14.0+, Python 3.10+ and the MPS backend. ComfyUI's own Apple Silicon instructions currently prefer a recent PyTorch nightly, while the generic requirements file leaves torch/torchvision versions open. A mutable `latest nightly` instruction cannot be copied into the signed wheel manifest: the exact torch/torchvision builds, source index, wheel tags, SHA-256 values and provenance must first be frozen. A stable PyTorch build is a possible controlled comparison, not an upstream-approved replacement for the ComfyUI nightly instruction.
+- PyPI release metadata for `comfy-aimdo==0.6.0` shows a universal `py3-none-any` wheel and Windows/Linux native wheels, but no macOS arm64 native wheel. `comfy-kitchen==0.2.41` likewise exposes a universal wheel and Windows/Linux native wheels, but no macOS arm64 native wheel. This is a material platform-specific gap: the universal wheels may permit a reduced/fallback path, but their presence does not prove that ComfyUI's required MPS/core-node execution path works without native extensions. That must be established by an isolated runtime probe.
+- The PyPI release pages expose SHA-256 values for individual wheels; `comfy-aimdo==0.6.0` additionally publishes PyPI Trusted Publishing provenance for its listed wheels. `comfy-kitchen==0.2.41` is shown without PyPI provenance. These package-level facts do not authenticate the complete ComfyUI source archive or the assembled MYAGENT Runtime closure.
+- No complete CPython 3.14 macOS arm64 wheel closure, total download size, installed size, native-library closure or complete license/SBOM inventory has yet been resolved. The existing Manifest v2 ceiling (128 wheels, 1 GiB wheelhouse, 4 GiB installed environment) is therefore not yet proven to fit. Do not build a candidate manifest from unresolved requirement ranges or an online pip resolution.
+
+**Admission decision**
+- `v0.46.4` is the selected immutable source baseline for the next controlled feasibility spike. It is not yet an accepted Runtime release.
+- The current MYAGENT ComfyUI adapter remains Linux x86_64 CUDA + safetensors + T2I only. Do not broaden its host tuple, task declaration, registry capabilities or Install UI from upstream documentation alone.
+- The source audit favors the existing signed Runtime Manifest v2 lifecycle for a MYAGENT-built source-plus-wheelhouse package. No ComfyUI-specific Direct Upstream resolver/installer exists, and the source archive alone is not a runnable Python Runtime. The signed trust/replay inputs must be provisioned through the existing release process; no new trust root or consent path is allowed.
+- Before VG-01.1 can close for ComfyUI/macOS: freeze the exact torch/torchvision/nightly (or explicitly tested stable) artifacts and all transitive wheels; verify wheel tags and digests; establish package provenance and full license inventory; measure archive/wheelhouse/installed sizes; inspect native dylib linkage; and run the isolated CPython/MPS/core-node smoke. The smoke must not modify the active project `.venv`.
+- Runtime source/package dependencies remain separate from model weights and model-specific video sidecars. No model artifact is included in this audit.
+
+**Official sources reviewed**
+- ComfyUI release: https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.46.4
+- Immutable source commit: https://github.com/Comfy-Org/ComfyUI/commit/4fcb66254e833ef1f22a81f8bcdd033b57579618
+- Pinned release requirements: https://github.com/Comfy-Org/ComfyUI/blob/v0.46.4/requirements.txt
+- Pinned release project metadata: https://github.com/Comfy-Org/ComfyUI/blob/v0.46.4/pyproject.toml
+- ComfyUI installation / Apple Silicon guidance: https://github.com/Comfy-Org/ComfyUI/blob/v0.46.4/docs/installation.md
+- ComfyUI security policy: https://github.com/Comfy-Org/ComfyUI/blob/v0.46.4/SECURITY.md
+- Apple PyTorch/MPS requirements: https://developer.apple.com/metal/pytorch/
+- PyTorch macOS installation: https://pytorch.org/get-started/locally/
+- PyPI comfy-aimdo 0.6.0 artifacts/provenance: https://pypi.org/project/comfy-aimdo/0.6.0/
+- PyPI comfy-kitchen 0.2.41 artifacts: https://pypi.org/project/comfy-kitchen/0.2.41/
+
+This closes only the immutable upstream source-selection subtask for ComfyUI. It does not close VG-01.1, admit a macOS Runtime, prove dependency closure, or establish installation, activation, readiness, video generation or Chat delivery.
+
 ### VG-01.0/VG-01.1 outstanding evidence
 
 - Developer-local host facts received 2026-11-29: MacBook Air Mac16,12, Apple M4 (10-core), 16 GB unified memory, macOS 27.2.1, arm64, Metal 4, Python 3.14.6; PyTorch is not installed in the active project .venv, so MPS/CUDA availability has not been measured.
-- Candidate-specific pinned release/commit, dependency closure, licenses, artifact provenance and update/removal strategy remain to be completed.
+- ComfyUI source baseline is now pinned to v0.46.4 / `4fcb66254e833ef1f22a81f8bcdd033b57579618`; its complete macOS arm64/CPython 3.14 wheel closure, exact PyTorch build, native-extension behavior, license/SBOM, resource fit and publisher-provenance review remain open. Diffusers and stable-diffusion.cpp candidate-specific audits also remain open.
 - Production trust/replay/release configuration must be checked against each proposed candidate source before any install flow is enabled.
 - No VG-01 implementation tests or runtime smoke are claimed by this source-review note.
 
