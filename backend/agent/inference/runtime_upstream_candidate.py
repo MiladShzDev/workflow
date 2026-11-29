@@ -279,6 +279,7 @@ class OfficialRuntimeReleaseReview:
             "target_architecture": asset.target_architecture,
             "size_bytes": asset.size_bytes,
             "publisher_sha256": asset.publisher_sha256,
+            "is_prerelease": asset.is_prerelease,
         }
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
         return hashlib.sha256(canonical).hexdigest()
@@ -295,6 +296,7 @@ class OfficialRuntimeReleaseReview:
             "target": {"os": asset.target_os, "architecture": asset.target_architecture},
             "size_bytes": asset.size_bytes,
             "publisher_sha256": asset.publisher_sha256,
+            "is_prerelease": asset.is_prerelease,
             "publisher_digest_status": "publisher_declared_unverified" if asset.publisher_sha256 is not None else "not_provided",
             "review_fingerprint": self.review_fingerprint,
             "trust_status": "upstream_release_metadata_only",
