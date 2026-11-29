@@ -14,6 +14,7 @@ void main() {
 
   Widget buildSubject({
     List<Map<String, dynamic>> installedRuntimes = const [],
+    bool installedInventoryAvailable = true,
     Map<String, dynamic>? activeRuntime,
     Set<String> installableRuntimeIds = const {},
     ValueChanged<String>? onInstallRuntime,
@@ -34,6 +35,7 @@ void main() {
             width: 1000,
             child: BundledInferenceEnginesSection(
               installedRuntimes: installedRuntimes,
+              installedInventoryAvailable: installedInventoryAvailable,
               activeRuntime: activeRuntime,
               installableRuntimeIds: installableRuntimeIds,
               onInstallRuntime: onInstallRuntime,
@@ -76,6 +78,21 @@ void main() {
     expect(find.byType(Card), findsNWidgets(30));
     expect(find.text('Not installed'), findsNWidgets(30));
     expect(find.text('Install'), findsNWidgets(30));
+  });
+
+  testWidgets('does not claim not-installed when inventory is unavailable',
+      (tester) async {
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        installedInventoryAvailable: false,
+        onInstallRuntime: (_) {},
+      ),
+    );
+
+    expect(find.text('Inventory unavailable'), findsNWidgets(30));
+    expect(find.text('Not installed'), findsNothing);
+    expect(find.text('Install'), findsNothing);
   });
 
   testWidgets('marks only an exact managed Registry identity as installed',
