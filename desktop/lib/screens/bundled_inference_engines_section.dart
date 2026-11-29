@@ -165,7 +165,9 @@ class _BundledInferenceEnginesSectionState
             ? 'openvino'
             : managedIds.contains('mlx-lm')
                 ? 'mlx-lm'
-                : null;
+                : managedIds.contains('diffusers')
+                    ? 'diffusers'
+                    : null;
     final directUpstreamReview = directUpstreamRuntimeId != null;
     final canInstall = widget.installedInventoryAvailable &&
         !installed &&
