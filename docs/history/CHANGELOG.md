@@ -2990,3 +2990,12 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 - Developer-reported local validation: flutter test test/native_inference_service_test.dart passed 125/125 tests; dart format completed; root git diff --check passed.
 - Targeted flutter analyze reported 86 info-level diagnostics and no warning/error diagnostics in the output; analyzer is not clean.
 - This is focused Desktop client validation, not managed Runtime installation or activation. The live candidate remained PyPI-metadata-only, without publisher identity verification or signed-candidate binding. See docs/history/VALIDATION_LOG.md for evidence and limitations.
+
+
+## 2026-11-28 — MLX-LM one-click install and fixed-height engine cards (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- The first MLX-LM **Install** click now carries the explicit consent through exact PyPI review, wheelhouse acquisition/byte verification, fresh server-owned candidate review, one-time approval and the existing durable installation operation. The redundant second **Install verified candidate** action is removed from the MLX-LM path.
+- Candidate display is reduced to engine name and version; trust caveats remain available through an info tooltip. No candidate fingerprint, package URL, size or digest is accepted from the UI as authority.
+- All Bundled inference engine cards have a fixed 300 px height and a reserved activity area for bounded progress/status/error presentation.
+- Added service orchestration and widget regression coverage. Local formatter, Flutter tests, analyzer and root diff-check are pending developer execution; no validation PASS is claimed.
+- Successful install remains an inactive Runtime record and does not imply activation, readiness or inference.
