@@ -3337,3 +3337,11 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 - Changed the downloaded-model installed-engine badge from mint/teal to lapis/azure blue neon (`#4F7DFF` accent, `#0A1D4A` dark base, `#DCE7FF` label).
 - Preserved the compact inline layout, memory icon, luminous border/glow and Runtime ID/version tooltip. No runtime behavior changed.
 - Local validation pending.
+
+
+## 2026-11-29 — Task-aware GGUF Runtime identification
+- Runtime resolution now considers both artifact format and model task; GGUF alone no longer implies llama.cpp.
+- Added `stable-diffusion.cpp` as the compatibility Runtime for GGUF video-generation models such as Wan 2.2 TI2V 5B; retained llama.cpp for GGUF text-generation models.
+- Normalizes `Text-to-Video` and equivalent task labels to `video_generation`; ambiguous combinations fail closed.
+- Catalog contract expanded from 30 to 31 entries. The new engine entry is identification-only and does not imply an available managed installer.
+- Local validation pending.
