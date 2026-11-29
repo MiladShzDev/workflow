@@ -63,7 +63,7 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
                     if key != "CMAKE_INSTALL_PREFIX"
                 )
                 (build_dir / "CMakeCache.txt").write_text(
-                    "\\n".join(cache) + "\\n", encoding="utf-8"
+                    "\n".join(cache) + "\n", encoding="utf-8"
                 )
             elif command[1] == "--install":
                 install_root = stage["root"]
