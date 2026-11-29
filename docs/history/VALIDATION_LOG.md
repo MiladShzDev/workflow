@@ -6148,3 +6148,9 @@ Developer-reported focused Flutter validation after correcting the widget assert
 - Source change committed: `desktop/lib/screens/native_inference_screen.dart` (`ec171de3`).
 - Installed llama.cpp/other managed Runtime and Ollama indicators now use a compact neon badge in the specialty metadata `Wrap`, allowing the engine indicator to remain beside the specialty on normal card widths. Runtime ID/version remains available through the tooltip.
 - Validation status: pending developer-local `dart format`, focused Flutter tests, scoped `flutter analyze`, and `git diff --check`. No local validation PASS is claimed.
+
+
+## 2026-11-29 — Lapis-blue downloaded-model runtime badge
+- Source change committed: `desktop/lib/screens/native_inference_screen.dart` (`5b686442`).
+- Updated only the installed-engine badge palette to lapis/azure blue while retaining the neon treatment and inline placement.
+- Validation status: pending developer-local `dart format`, focused Flutter tests, scoped `flutter analyze`, and `git diff --check`. No local validation PASS is claimed.
