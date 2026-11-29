@@ -1518,8 +1518,10 @@ class RuntimeConsentCandidateProvider:
 
         try:
             storage = ManagedInferenceStorage.from_environment()
-        except (ManagedInferenceStorageError, OSError, ValueError):
-            return None
+        except (ManagedInferenceStorageError, OSError, ValueError) as exc:
+            raise RuntimeConsentCandidateProviderError(
+                "llama_cpp_direct_upstream_storage_unavailable"
+            ) from exc
         try:
             profile = await asyncio.to_thread(
                 SystemProfiler().profile_system,
@@ -1536,7 +1538,9 @@ class RuntimeConsentCandidateProvider:
                 or target.backend != "metal"
                 or target.abi != "macos-arm64"
             ):
-                return None
+                raise RuntimeConsentCandidateProviderError(
+                    "llama_cpp_direct_upstream_target_unsupported"
+                )
             asset = await OfficialGitHubRuntimeAcquirer().resolve_latest(
                 "ggml-org/llama.cpp",
                 os_name="darwin",
