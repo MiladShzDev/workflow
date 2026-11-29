@@ -1,0 +1,169 @@
+"""Safe extraction primitives for official llama.cpp native release archives.
+
+Only regular files and directories are admitted. Links, special files, path
+traversal, duplicate paths and oversized archives are rejected before publication.
+"""
+from __future__ import annotations
+
+import os
+import re
+import stat
+import tarfile
+import zipfile
+from pathlib import Path, PurePosixPath
+
+_MAX_MEMBERS = 50_000
+_MAX_UNPACKED_BYTES = 8 * 1024**3
+_MAX_PATH_BYTES = 1024
+_EXECUTABLE = "llama-cli"
+
+
+class LlamaCppArchiveError(ValueError):
+    """An upstream llama.cpp archive is unsafe or lacks its CLI entrypoint."""
+
+
+def _safe_member_path(raw: str) -> PurePosixPath:
+    if (
+        not isinstance(raw, str)
+        or not raw
+        or len(raw.encode("utf-8", errors="strict")) > _MAX_PATH_BYTES
+        or "\x00" in raw
+        or "\\" in raw
+    ):
+        raise LlamaCppArchiveError("llama_cpp_archive_member_path_invalid")
+    path = PurePosixPath(raw)
+    if path.is_absolute() or any(part in {"", ".", ".."} for part in raw.split("/")):
+        raise LlamaCppArchiveError("llama_cpp_archive_path_traversal_rejected")
+    if not path.parts:
+        raise LlamaCppArchiveError("llama_cpp_archive_member_path_invalid")
+    return path
+
+
+def _prepare_destination(root: Path, relative: PurePosixPath) -> Path:
+    destination = root.joinpath(*relative.parts)
+    parent = destination.parent
+    parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    current = root
+    for part in relative.parts[:-1]:
+        current = current / part
+        if current.is_symlink() or not current.is_dir():
+            raise LlamaCppArchiveError("llama_cpp_archive_parent_unsafe")
+    if destination.exists() or destination.is_symlink():
+        raise LlamaCppArchiveError("llama_cpp_archive_duplicate_path")
+    return destination
+
+
+def extract_llama_cpp_archive(
+    archive_path: str | os.PathLike[str],
+    destination: str | os.PathLike[str],
+) -> str:
+    """Extract a tar.gz/zip archive and return the unique relative llama-cli path."""
+    archive = Path(archive_path)
+    root = Path(destination)
+    if (
+        not archive.is_absolute()
+        or archive.is_symlink()
+        or not archive.is_file()
+        or not root.is_absolute()
+        or root.is_symlink()
+        or not root.is_dir()
+        or any(root.iterdir())
+    ):
+        raise LlamaCppArchiveError("llama_cpp_archive_storage_unsafe")
+
+    seen: set[str] = set()
+    total = 0
+    count = 0
+    try:
+        if zipfile.is_zipfile(archive):
+            with zipfile.ZipFile(archive) as source:
+                entries = source.infolist()
+                if len(entries) > _MAX_MEMBERS:
+                    raise LlamaCppArchiveError("llama_cpp_archive_member_limit")
+                for item in entries:
+                    count += 1
+                    relative = _safe_member_path(item.filename.rstrip("/"))
+                    key = relative.as_posix()
+                    if key in seen:
+                        raise LlamaCppArchiveError("llama_cpp_archive_duplicate_path")
+                    seen.add(key)
+                    mode = (item.external_attr >> 16) & 0xFFFF
+                    kind = stat.S_IFMT(mode)
+                    is_dir = item.is_dir()
+                    if kind not in (0, stat.S_IFDIR, stat.S_IFREG) or (is_dir and kind == stat.S_IFREG):
+                        raise LlamaCppArchiveError("llama_cpp_archive_link_or_special_file_rejected")
+                    if is_dir:
+                        target = root.joinpath(*relative.parts)
+                        target.mkdir(parents=True, exist_ok=True, mode=0o700)
+                        continue
+                    total += item.file_size
+                    if item.file_size < 0 or total > _MAX_UNPACKED_BYTES:
+                        raise LlamaCppArchiveError("llama_cpp_archive_unpacked_size_limit")
+                    target = _prepare_destination(root, relative)
+                    with source.open(item, "r") as stream, target.open("xb") as output:
+                        remaining = item.file_size
+                        while chunk := stream.read(1024 * 1024):
+                            remaining -= len(chunk)
+                            if remaining < 0:
+                                raise LlamaCppArchiveError("llama_cpp_archive_member_size_mismatch")
+                            output.write(chunk)
+                        if remaining != 0:
+                            raise LlamaCppArchiveError("llama_cpp_archive_member_size_mismatch")
+                    target.chmod(0o755 if mode & 0o111 else 0o644)
+        else:
+            with tarfile.open(archive, mode="r:gz") as source:
+                for item in source:
+                    count += 1
+                    if count > _MAX_MEMBERS:
+                        raise LlamaCppArchiveError("llama_cpp_archive_member_limit")
+                    relative = _safe_member_path(item.name.rstrip("/"))
+                    key = relative.as_posix()
+                    if key in seen:
+                        raise LlamaCppArchiveError("llama_cpp_archive_duplicate_path")
+                    seen.add(key)
+                    if item.isdir():
+                        target = root.joinpath(*relative.parts)
+                        target.mkdir(parents=True, exist_ok=True, mode=0o700)
+                        continue
+                    if not item.isfile():
+                        raise LlamaCppArchiveError("llama_cpp_archive_link_or_special_file_rejected")
+                    total += item.size
+                    if item.size < 0 or total > _MAX_UNPACKED_BYTES:
+                        raise LlamaCppArchiveError("llama_cpp_archive_unpacked_size_limit")
+                    stream = source.extractfile(item)
+                    if stream is None:
+                        raise LlamaCppArchiveError("llama_cpp_archive_member_unreadable")
+                    target = _prepare_destination(root, relative)
+                    with stream, target.open("xb") as output:
+                        remaining = item.size
+                        while chunk := stream.read(1024 * 1024):
+                            remaining -= len(chunk)
+                            if remaining < 0:
+                                raise LlamaCppArchiveError("llama_cpp_archive_member_size_mismatch")
+                            output.write(chunk)
+                        if remaining != 0:
+                            raise LlamaCppArchiveError("llama_cpp_archive_member_size_mismatch")
+                    target.chmod(0o755 if item.mode & 0o111 else 0o644)
+    except LlamaCppArchiveError:
+        raise
+    except (OSError, tarfile.TarError, zipfile.BadZipFile, UnicodeError, ValueError) as exc:
+        raise LlamaCppArchiveError("llama_cpp_archive_extract_failed") from exc
+
+    executables = []
+    for current, directories, files in os.walk(root, followlinks=False):
+        current_path = Path(current)
+        if current_path.is_symlink():
+            raise LlamaCppArchiveError("llama_cpp_archive_link_or_special_file_rejected")
+        for name in directories:
+            if (current_path / name).is_symlink():
+                raise LlamaCppArchiveError("llama_cpp_archive_link_or_special_file_rejected")
+        for name in files:
+            candidate = current_path / name
+            metadata = candidate.lstat()
+            if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
+                raise LlamaCppArchiveError("llama_cpp_archive_link_or_special_file_rejected")
+            if name == _EXECUTABLE and metadata.st_mode & 0o111:
+                executables.append(candidate)
+    if len(executables) != 1:
+        raise LlamaCppArchiveError("llama_cpp_archive_cli_entrypoint_ambiguous")
+    return executables[0].relative_to(root).as_posix()
