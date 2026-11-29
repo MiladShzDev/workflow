@@ -1,5 +1,7 @@
 ## 2026-11-29 — llama.cpp Direct Upstream native installation implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
+- Fixed a UTC clock reference regression in `runtime_manifest_signatures.py`: use the already imported `datetime.UTC` for both the default verification clock and normalization of caller-supplied aware datetimes. Commit: `25f11657`.
+
 - Added a dedicated `direct_upstream_release` consent identity for `llama.cpp-cli`, bound to the official `ggml-org/llama.cpp` repository, release tag, exact macOS arm64 asset URL/name/size and publisher digest when supplied.
 - Added runtime-scoped review discovery, one-time approval, exact release/installed-baseline revalidation, bounded official GitHub download and dispatch to a native archive installer.
 - Added TAR.GZ/ZIP extraction with traversal, duplicate path, link/special-file and resource-limit rejection; exactly one executable `llama-cli` is required.
