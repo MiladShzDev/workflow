@@ -1,3 +1,10 @@
+## 2026-11-29 — VG-01 hardware-family-neutral host target foundation (LOCAL VALIDATION PENDING)
+
+- Made the platform target contract explicit: OS, CPU architecture, backend and ABI define the reusable host family; Apple Silicon device-generation names are not installer selectors.
+- Added regression coverage for M1/M2/M3/M4 resolving to the same `darwin/arm64/metal/macos-arm64` target when Metal is positively detected, with Intel macOS remaining a separate CPU/x86_64 target.
+- Source commit: `b8a67167`; test commits: `e923d9f8`, `6fda1ad0`, `30c22246`.
+- No local tests were run by the maintainer. No Diffusers/PyTorch installation, macOS video execution or broader engine support is claimed.
+
 ## 2026-11-29 — VG-01 hardware-family-agnostic Runtime installation principle
 
 - Clarified ADR-124 and the normative VG-01 contract: Runtime installers must not be hard-coded to the developer's current device model/generation (for example M4-only).
