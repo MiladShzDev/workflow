@@ -628,7 +628,9 @@ class RuntimeConsentReview:
         *,
         installed_version: str | None = None,
     ) -> RuntimeConsentReview:
-        from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
+        from agent.inference.runtime_upstream_candidate import (
+            OfficialRuntimeReleaseReview,
+        )
 
         if not isinstance(release_review, OfficialRuntimeReleaseReview):
             raise RuntimeConsentWorkflowError("llama_cpp_release_review_invalid")
