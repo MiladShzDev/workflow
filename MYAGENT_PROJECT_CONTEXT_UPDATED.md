@@ -1,3 +1,15 @@
+## 2026-11-29 — VG-01.1 ComfyUI immutable source audit (PARTIAL; NO RUNTIME ADMISSION)
+
+Pinned the first ComfyUI source candidate to official release `v0.46.4`, immutable upstream commit `4fcb66254e833ef1f22a81f8bcdd033b57579618`. Reviewed its release requirements, Python metadata, Apple Silicon install guidance, GPL-3.0 license and the published `comfy-aimdo==0.6.0` / `comfy-kitchen==0.2.41` wheel inventories. The current MYAGENT ComfyUI adapter remains Linux x86_64 CUDA + safetensors + T2I only.
+
+The source audit found that the ComfyUI release leaves torch/torchvision and multiple dependencies unpinned, directs Apple Silicon users to a recent PyTorch nightly, and that the two ComfyUI native-acceleration packages publish no macOS arm64 native wheels for the selected versions. A pure-Python wheel exists for each, but fallback execution has not been proven. Exact CPython 3.14 macOS arm64 dependency closure, PyTorch artifact identity/digests, total wheelhouse/installed size, native dylib closure, complete dependency licenses/SBOM and MPS/core-node smoke remain open. Therefore this is source selection only, not Runtime installability or video support.
+
+Next: freeze and verify the complete immutable wheelhouse under the existing signed Manifest v2 lifecycle, then run an isolated CPython/MPS/core-node feasibility smoke without modifying the active project `.venv`. Diffusers and stable-diffusion.cpp audits also remain open. No validation-log PASS, Runtime installation, activation, readiness, video generation or Chat delivery is claimed.
+
+Details: `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md` and `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md`.
+
+---
+
 ## 2026-11-29 — VG-01 generic signed Python wheelhouse provisioning locally validated
 
 The generic signed CPython wheelhouse provisioning slice passed developer-local validation: 108 focused Backend unittests, targeted Ruff, targeted compileall and repository-root `git diff --check`. Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`; roadmap status is updated in `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`. This does not establish an actual ComfyUI/Diffusers/PyTorch wheelhouse installation, Runtime activation/readiness, macOS video generation or Chat delivery. The focused installer tests mock subprocess execution. Next: source-specific release audit and a complete immutable signed wheelhouse, without online pip resolution.
