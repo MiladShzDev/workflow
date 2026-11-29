@@ -1,3 +1,7 @@
+## 2026-11-29 — llama.cpp diagnostic test isolation correction
+
+The first local validation of safe install-error propagation found one failing regression test because it reused a single approval fixture for a success invocation and then a second failure invocation. The second invocation correctly stopped at candidate revalidation (`RUNTIME_CANDIDATE_CHANGED_AFTER_APPROVAL`) before reaching the mocked installer failure. The test was split into independent success and failure fixtures, and the reported Ruff import-order/nested-context findings were addressed. Test commits: `747fea93`, `1e6b1a8a`. Rerun focused pytest and Ruff locally; validation is still pending.
+
 ## 2026-11-29 — llama.cpp installation diagnostic propagation
 
 A new failed operation returned `0/1` with generic `RUNTIME_INSTALL_FAILED`. Source inspection shows `total=1` is emitted at the beginning of either archive extraction or publication, but the terminal operation record overwrites the stage, so the exact checkpoint cannot be determined from that old record. The provider previously hid nested installer reason codes after consent; it now preserves allowlisted safe codes and the operation manager validates/persists them without exposing exception text or paths. Regression tests were added. Source commits: `e09949d6`, `f7065e01`; test commits: `311bcd81`, `f37e4a4c`. Local validation and a new live install are pending. A fresh review/approval is required because the prior approval was consumed.
