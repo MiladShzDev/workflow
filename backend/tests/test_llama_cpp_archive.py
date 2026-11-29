@@ -8,14 +8,14 @@ import unittest
 import zipfile
 from pathlib import Path
 
-def macho_arm64() -> bytes:
-    return b"\\xcf\\xfa\\xed\\xfe" + struct.pack("<I", 0x0100000C) + b"\\x00" * 24
-
-
 from agent.inference.llama_cpp_archive import (
     LlamaCppArchiveError,
     extract_llama_cpp_archive,
 )
+
+
+def macho_arm64() -> bytes:
+    return b"\\xcf\\xfa\\xed\\xfe" + struct.pack("<I", 0x0100000C) + b"\\x00" * 24
 
 
 class LlamaCppArchiveTests(unittest.TestCase):
