@@ -286,22 +286,38 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _refreshRuntimeActivationStatus() async {
     try {
-      final next =
-          await NativeInferenceService.getManagedRuntimeActivationStatus();
+      final inventory =
+          await NativeInferenceService.getManagedRuntimeInventory();
       if (!mounted) return;
-      final installed = (next['installed_runtimes'] as List)
+      final installed = (inventory['installed_runtimes'] as List)
           .whereType<Map>()
           .map((item) => Map<String, dynamic>.from(item))
           .toList(growable: false);
       setState(() {
-        _runtimeActivationStatus = next;
         _installedRuntimeCandidates
           ..clear()
           ..addAll(installed);
         _runtimeActivationError = null;
       });
     } catch (_) {
-      // Activation is hidden until a release-owned controller and probes exist.
+      // Preserve the last known inventory; a read failure is not "not installed".
+      if (mounted) {
+        setState(() {
+          _runtimeActivationError = 'Managed runtime inventory is unavailable.';
+        });
+      }
+    }
+
+    try {
+      final next =
+          await NativeInferenceService.getManagedRuntimeActivationStatus();
+      if (!mounted) return;
+      setState(() {
+        _runtimeActivationStatus = next;
+        _runtimeActivationError = null;
+      });
+    } catch (_) {
+      // Inventory remains authoritative for Installed; activation is separately gated.
       if (mounted) setState(() => _runtimeActivationStatus = null);
     }
   }
