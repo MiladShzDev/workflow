@@ -1,3 +1,10 @@
+## 2026-11-29 — llama.cpp card direct-upstream install UX alignment (VALIDATION PENDING)
+
+- Updated the Bundled inference engine card copy to identify the official `ggml-org/llama.cpp` GitHub Release as the source, renamed the corresponding widget-test description, and synchronized `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` with the implemented review/consent/download/install lifecycle.
+- Source commits: `a99c88423dafa3a7853be8334b01cede95444a10`, `aa2454ef2f0c7c786cd29ed661333210d049b95f`, `96b636a1d7262b74856c9d7cea86b89148b2df19`.
+- Validation command: not run in this environment. Required local checks: focused `flutter test test/bundled_inference_engines_section_test.dart` and targeted `flutter analyze` for the changed widget and test.
+- Status: SOURCE COMMITTED / LOCAL VALIDATION PENDING. No runtime download/install smoke is claimed by this UI wording change.
+
 ## 2026-11-29 — Ruff cleanup batch (retest pending)
 
 - Developer-provided Ruff output reported 19 diagnostics across the focused Runtime file set: 17 safe autofix candidates, one SIM102 simplification, and one explicitly unsafe FURB162 timestamp-parsing suggestion.
