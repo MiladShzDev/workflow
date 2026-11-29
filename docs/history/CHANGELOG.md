@@ -1,3 +1,10 @@
+## 2026-11-29 — llama.cpp independent audit evidence and runbook correction
+
+- Independent archive audit report schema v2 now records the exact recursive Git submodule status alongside the pinned clean source revision.
+- Added regression coverage for verbatim submodule evidence and rejection of an uninitialized recursive submodule.
+- Repaired escaped Markdown code fences and shell continuations in the native macOS runbook; consolidated the macOS target section and removed the duplicate section numbering.
+- Local validation is pending. No native artifact, signed release trust or in-app llama.cpp installation is claimed.
+
 ## 2026-11-29 — llama.cpp builder validation
 
 - Developer-local focused Backend suite passed: 19/19 tests.
