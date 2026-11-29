@@ -68,16 +68,16 @@ void main() {
     fail('Bundled Runtime catalog did not finish loading.');
   }
 
-  testWidgets('renders all 30 official engines as a fixed catalog',
+  testWidgets('renders all 31 official engines as a fixed catalog',
       (tester) async {
     await pumpCatalog(tester, buildSubject());
 
     expect(find.text('Bundled inference engines'), findsOneWidget);
     expect(find.byKey(const ValueKey('bundled-runtime-engine-grid')),
         findsOneWidget);
-    expect(find.byType(Card), findsNWidgets(30));
-    expect(find.text('Not installed'), findsNWidgets(30));
-    expect(find.text('Install'), findsNWidgets(30));
+    expect(find.byType(Card), findsNWidgets(31));
+    expect(find.text('Not installed'), findsNWidgets(31));
+    expect(find.text('Install'), findsNWidgets(31));
   });
 
   testWidgets('does not claim not-installed when inventory is unavailable',
@@ -90,11 +90,11 @@ void main() {
       ),
     );
 
-    expect(find.text('Inventory unavailable'), findsNWidgets(30));
+    expect(find.text('Inventory unavailable'), findsNWidgets(31));
     expect(find.text('Not installed'), findsNothing);
     // Disabled Install controls remain visible as a consistent card affordance.
     // The important safety property is that none can start a review/install.
-    expect(find.text('Install'), findsNWidgets(30));
+    expect(find.text('Install'), findsNWidgets(31));
     for (final engine in catalog) {
       final repository = engine['repository'] as String;
       final install = tester.widget<FilledButton>(
@@ -126,8 +126,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Installed'), findsOneWidget);
-    expect(find.text('Not installed'), findsNWidgets(29));
-    expect(find.text('Install'), findsNWidgets(29));
+    expect(find.text('Not installed'), findsNWidgets(30));
+    expect(find.text('Install'), findsNWidgets(30));
   });
 
   testWidgets('highlights the exact engine requested by a downloaded model',
@@ -152,6 +152,27 @@ void main() {
     final unrelatedShape = unrelatedCard.shape as RoundedRectangleBorder;
     expect(unrelatedShape.side.color, isNot(const Color(0xFFFF8A00)));
     expect(unrelatedCard.elevation, 0);
+  });
+
+  testWidgets('scrolls the focused engine card into the visible viewport',
+      (tester) async {
+    await pumpCatalog(
+      tester,
+      buildSubject(focusRuntimeId: 'ray'),
+    );
+    await tester.pumpAndSettle();
+
+    final card = find.byKey(
+      const ValueKey('runtime-engine-card-ray-project/ray'),
+    );
+    expect(card, findsOneWidget);
+    final rect = tester.getRect(card);
+    expect(rect.top, greaterThanOrEqualTo(0));
+    expect(rect.top, lessThan(tester.view.physicalSize.height /
+        tester.view.devicePixelRatio));
+    final shape = tester.widget<Card>(card).shape as RoundedRectangleBorder;
+    expect(shape.side.color, const Color(0xFFFF8A00));
+    expect(shape.side.width, 2);
   });
 
   testWidgets('offers llama.cpp official-release review from its engine card',
@@ -531,6 +552,6 @@ void main() {
     );
 
     expect(find.text('Installed · Active'), findsOneWidget);
-    expect(find.text('Not installed'), findsNWidgets(29));
+    expect(find.text('Not installed'), findsNWidgets(30));
   });
 }
