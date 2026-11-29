@@ -1,4 +1,7 @@
 ## Fixed
+- Recorded the developer's passing local retest for llama.cpp archive extraction and the Manifest v2 installer: 34 passed, with one non-blocking AnyIO deprecation warning. See `docs/history/VALIDATION_LOG.md`.
+
+## Fixed
 - Aligned llama.cpp archive extraction tests with strict arm64 Mach-O validation, including the successful tar fixture and x86_64 rejection expectation. Retest pending.
 
 ## Fixed
