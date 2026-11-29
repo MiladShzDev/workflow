@@ -185,9 +185,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final rawFormat = model['format'] ??
         (metadata is Map ? metadata['format'] : null);
     if (rawFormat is! String || rawFormat.trim().isEmpty) return null;
+    final rawTask = model['task'] ??
+        model['pipeline_tag'] ??
+        model['task_label'] ??
+        (metadata is Map
+            ? metadata['task'] ??
+                metadata['pipeline_tag'] ??
+                metadata['task_label']
+            : null);
     return RuntimeEngineCatalog.uniqueRuntimeIdForFormat(
       _runtimeEngineCatalog,
       rawFormat,
+      task: rawTask is String ? rawTask : null,
     );
   }
 
