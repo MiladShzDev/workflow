@@ -1,3 +1,18 @@
+## 2026-11-29 — Downloaded Models engine handoff and llama.cpp entry-point UI (LOCAL FOCUSED VALIDATION PASS)
+
+**Validated revision:** developer fast-forwarded local macOS checkout from `4b1a6bdbd` to `dd7faf660` (`main`), including source fix `848fd006e7ec349592b6bc47660fe46b4d73734e`.
+
+**Developer-reported commands from `desktop/`:**
+- `flutter test test/bundled_inference_engines_section_test.dart test/services/runtime_engine_catalog_test.dart` — **PASS: 17 tests**, `00:02 +17: All tests passed!`.
+- `flutter analyze lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart lib/services/runtime_engine_catalog.dart test/bundled_inference_engines_section_test.dart test/services/runtime_engine_catalog_test.dart` — **PASS: No issues found!** (1.7s).
+- Dependency resolution completed. The 22 packages with newer versions incompatible with current constraints are informational; no dependency upgrade was part of this batch.
+
+**Result:** the focused UI/navigation/catalog test and targeted static-analysis gates are closed for the synchronized source, including the async `BuildContext.mounted` guard.
+
+**Status:** focused local validation **PASS**, based on terminal output supplied by the developer; the assistant did not execute the commands on the developer's Mac. This does **not** establish a signed llama.cpp candidate, successful download/installation, activation/readiness or GGUF inference. Signed artifact, trust configuration and replay prerequisites remain separate release/operational blockers.
+
+---
+
 ## 2026-11-29 — Downloaded Models engine handoff and focused navigation validation
 
 **Source:** PR #348 merged into `main` at `4b1a6bdbd41b5a60baa1d6cab89afe2c182f1b28`. The follow-up async BuildContext guard was committed directly to `main` in `848fd006e7ec349592b6bc47660fe46b4d73734e`.
