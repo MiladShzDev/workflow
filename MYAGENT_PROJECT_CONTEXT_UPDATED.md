@@ -1,3 +1,9 @@
+## 2026-11-29 — MLX-LM card workflow test-fixture compile correction (SOURCE FIX COMMITTED; LOCAL RERUN PENDING)
+
+Developer-reported macOS validation on the preceding UI batch found a Dart compile-time error in the MLX-LM compact-candidate widget-test fixture: a const list contained the non-constant expression 'a' * 64. The fixture list is now runtime-evaluated; production code and installation/consent behavior are unchanged. Fix commit: 577ad75abe5231d44f758a78a515dc4fd216687d. The rerun of both focused Flutter test files and analyzer is pending; the prior run is recorded as FAIL, not PASS. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-28 — MLX-LM wheelhouse timeout diagnostics (FOCUSED LOCAL VALIDATION PASS; LIVE ACQUISITION PENDING)
 
 Developer-reported macOS validation on source HEAD `de73d91c16e9bac45cd28e89d82eb7c0b79a591b5` passed all 10 focused acquisition/API tests, including timeout progress reporting and staging cleanup; targeted Ruff; targeted compileall; and repository-root `git diff --check`. The duplicate regression-test definition was removed in commit `cbc2531ee37916365cf983016e19071da5b27f83`. The 300-second global deadline remains unchanged. This establishes mocked/source-level timeout diagnostics only; live PyPI acquisition and its actual progress payload, managed installation, activation/readiness and inference remain unverified. See `docs/history/VALIDATION_LOG.md`.
