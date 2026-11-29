@@ -1,3 +1,7 @@
+## 2026-11-29 — llama.cpp post-download failure root cause
+
+A developer live run downloaded the full 16,960,956-byte llama.cpp release asset, then failed with generic `RUNTIME_INSTALL_FAILED`. Source inspection identified a progress-contract mismatch: the native archive installer reports `extracting` and `publishing`, but the durable runtime operation manager's allowlist omitted both. This caused `invalid_runtime_progress_event` at the first extraction checkpoint, before archive extraction. The allowlist now includes both stages and a regression test covers them. Commits: `a772ba26`, `54ba7874`. Await developer test results and a fresh install attempt; do not claim installed status until the operation completes and registry verification succeeds.
+
 ## 2026-11-29 — llama.cpp release metadata size limit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The GitHub release-list JSON response ceiling was raised from 2,000,000 bytes to 16 MiB after the 30-release lookup exceeded the former limit. The response remains streamed and strictly bounded; archive download and extraction protections are unchanged. Regression tests cover a 3 MiB valid response and rejection above 16 MiB. Local validation and live release review remain pending. See `docs/history/VALIDATION_LOG.md`.
