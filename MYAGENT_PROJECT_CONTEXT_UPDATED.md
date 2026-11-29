@@ -1,3 +1,7 @@
+## 2026-11-29 — llama.cpp builder local validation PASS
+
+Developer-local validation after pulling `68505255` passed: 19 focused Backend tests, Ruff (`All checks passed!`), `compileall -q`, and root `git diff --check`. The corrected builder and tests are covered. Next engineering gate is the actual native macOS build, standalone report review, archive/Mach-O audit and CLI smoke test. This does not establish signed release trust, managed in-app installation, activation/readiness or inference.
+
 ## 2026-11-29 — llama.cpp builder Ruff correction (LOCAL REVALIDATION PENDING)
 
 Developer-local focused Backend tests passed 19/19 on `3257ebf0`. Ruff then reported 9 findings in the builder and its tests. Fixes were committed to `main` in `d6677b58`, `03abcd43` and `c9d0d75c`. The suite and Ruff have not yet been rerun after these changes. compileall and `git diff --check` produced no reported diagnostics in the earlier command sequence, but no post-fix result is available. Native macOS build, portability audit, signed release trust and managed installation remain unverified.
