@@ -302,9 +302,9 @@ This closes only the immutable upstream source-selection subtask for ComfyUI. It
 - Contract and task register: registered.
 - VG-01.0: source/document map reviewed; exact developer host facts and a few integration-boundary traces remain pending, so the task is not closed.
 - VG-01.1: preliminary official upstream evidence recorded above; pinned package/dependency/provenance and target-host audit remains open.
-- VG-01.2: host-family-neutral target foundation and generic signed Python wheelhouse provisioning are locally validated. Diffusers standalone review and Python manifest drafting are source-committed; local validation and engine-specific release admission remain open.
+- VG-01.2: the initial OS/CPU/Metal host-target foundation and generic signed Python wheelhouse provisioning are locally validated. Linux NVIDIA/CUDA detection, Diffusers standalone review and Python manifest drafting are source-committed; local validation and engine-specific release admission remain open.
 - VG-01.3–VG-01.9: implementation not started.
-- Earlier local source validation covers the host-target foundation and the initial generic wheelhouse-provisioning slice only. The current Diffusers review, manifest-builder, wheel-tag and expanded resource-bound changes remain local-validation pending. No actual engine wheelhouse installation, installer smoke against a real release, Runtime activation/readiness, model-backed generation or Chat video delivery is claimed.
+- Earlier local source validation covers the prior OS/CPU/Metal host-target foundation and initial generic wheelhouse-provisioning slice only. The new Linux NVIDIA/CUDA probe, Diffusers review, manifest-builder, wheel-tag and expanded resource-bound changes remain local-validation pending. No actual engine wheelhouse installation, installer smoke against a real release, Runtime activation/readiness, model-backed generation or Chat video delivery is claimed.
 
 
 
