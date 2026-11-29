@@ -1,3 +1,9 @@
+## 2026-11-29 — MLX-LM engine-card widget-test fixture correction (LOCAL RERUN PENDING)
+
+A developer-reported focused Flutter run exposed a compile-time issue in the new MLX-LM candidate fixture ('a' * 64 inside a const list). The fixture was corrected in 577ad75abe5231d44f758a78a515dc4fd216687d; no production behavior changed. The focused Flutter tests and analyzer must be rerun before this UI batch can be marked validated. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-28 — MLX-LM wheelhouse acquisition timeout diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing MLX-LM acquisition deadline remains 300 seconds. Timeout errors now include bounded package/byte/elapsed progress diagnostics in the API, without exposing URLs or response bodies. A regression covers timeout diagnostics and private staging cleanup. Local validation is pending; live acquisition and later installation/activation/inference gates remain unverified. Details: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
