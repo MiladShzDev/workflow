@@ -112,6 +112,7 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         self.assertFalse(report["claims"]["source_artifact_linkage_verified"])
         self.assertFalse(report["claims"]["runtime_trust_established"])
         self.assertEqual(report["schema_version"], 2)
+        self.assertEqual(report["source"]["submodule_status"], [])
         self.assertEqual(report["build_evidence"]["selected_cache_values"]["CMAKE_CXX_COMPILER_ID"], "AppleClang")
         self.assertEqual(report["build_evidence"]["selected_cache_values"]["GGML_METAL"], "OFF")
         self.assertRegex(report["build_evidence"]["cache_sha256"], r"^[0-9a-f]{64}$")
