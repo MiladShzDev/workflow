@@ -1,3 +1,8 @@
+## 2026-11-29 — VG-01 model-agnostic video Runtime and Chat contract registered
+
+Registered ADR-124 and the normative Video Generation Runtime and Chat Contract. The batch covers official installability/host audit for Diffusers, ComfyUI and stable-diffusion.cpp; source-specific typed video adapters; existing managed Runtime provisioning/consent/activation boundaries; complete model component packages; exact model-to-Runtime resolution; typed Backend video dispatch and cancellation; a video-specific Chat asset lifecycle; and Desktop Add Model/Composer/transcript integration. This is model-agnostic, not Wan 2.2-only. Current implementation gaps remain: CogVideoX T2V is limited to pre-provisioned Linux x86_64 CUDA and is not Chat-asset integrated; ComfyUI currently has a T2I adapter only; stable-diffusion.cpp has a GGUF/video catalog mapping but no accepted managed video Runtime path. Implementation has not started and no tests were run for this documentation registration. See `docs/architecture/ADR-124-video-generation-runtime-chat.md`, `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md` and `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
+
+---
 ## 2026-11-29 — Installed Runtime inventory restart recovery (BACKEND TESTS PASS; RUFF FOLLOW-UP PENDING)
 
 Developer-reported Backend pytest: 42 passed and 15 subtests passed; compileall completed without diagnostics. Ruff identified two I001 import-order findings, now corrected in commits `3d86f0d0` and `349df369`; post-fix Ruff rerun is pending. Desktop Flutter tests, formatter/analyzer, diff-check and live restart verification remain pending.
