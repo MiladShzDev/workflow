@@ -1,3 +1,7 @@
+## 2026-11-29 — llama.cpp builder Ruff correction (LOCAL REVALIDATION PENDING)
+
+Developer-local focused Backend tests passed 19/19 on `3257ebf0`. Ruff then reported 9 findings in the builder and its tests. Fixes were committed to `main` in `d6677b58`, `03abcd43` and `c9d0d75c`. The suite and Ruff have not yet been rerun after these changes. compileall and `git diff --check` produced no reported diagnostics in the earlier command sequence, but no post-fix result is available. Native macOS build, portability audit, signed release trust and managed installation remain unverified.
+
 ## 2026-11-29 — llama.cpp structured native build evidence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The release Builder now verifies the effective CMakeCache against the requested Release/Ninja/backend/build-feature configuration before continuing. Its versioned report captures the SHA-256 of the complete cache, CMake version, selected effective configuration/compiler identity and exact recursive submodule status. The optional `--report-output` writes a separate JSON file atomically with restrictive POSIX permissions and refuses to overwrite an existing path. The native macOS runbook now saves this report and requires `--macos-portability-audit` for the archive audit.
