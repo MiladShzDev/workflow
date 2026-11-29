@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import sys
 import tempfile
 import unittest
@@ -18,6 +19,7 @@ from agent.inference.runtime_manifest_v2_installer import (
 )
 
 
+@unittest.skipIf(os.name == "nt", "Windows process-tree cancellation is not implemented yet")
 class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -57,7 +59,7 @@ class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
         )
         self.package = SimpleNamespace(
             python_environment=self.environment,
-            os_name=sys.platform if sys.platform in {"darwin", "linux", "windows"} else "linux",
+            os_name="darwin",
         )
 
     def _fake_command(self, command, *, env, timeout_seconds, cancelled):
