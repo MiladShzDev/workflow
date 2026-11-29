@@ -2795,3 +2795,9 @@ The native macOS package audit now optionally inspects every Mach-O executable/d
 ## 2026-11-29 — llama.cpp audit validation follow-up
 
 Developer reported 17/17 Python unit tests passing for the audit/build/artifact inspection suites. Ruff reported three diagnostics (EXE001, I001, UP035); assistant fixed all three in commit `141f2cb8`. Ruff rerun remains pending. The same commit restored the complete `docs/00_PROJECT_CONTEXT.md` historical contents after an accidental truncation. No signed release or managed llama.cpp installation is yet established.
+
+
+## 2026-11-29 — llama.cpp portability audit validation update
+- Developer-local Ruff rerun passed for `backend/scripts/audit_llama_cpp_build.py` and `backend/tests/test_audit_llama_cpp_build.py` (`All checks passed!`) after the lint corrections committed in `141f2cb8`.
+- The focused 17-test suite passed on the preceding revision; no rerun was reported with this Ruff result.
+- Native macOS build/archive scan, CLI smoke, source-to-artifact linkage, signed Manifest/trust/replay provisioning, managed installation/activation/readiness and model inference remain unverified.
