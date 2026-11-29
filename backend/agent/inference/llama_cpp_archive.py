@@ -6,7 +6,6 @@ traversal, duplicate paths and oversized archives are rejected before publicatio
 from __future__ import annotations
 
 import os
-import re
 import stat
 import tarfile
 import zipfile
