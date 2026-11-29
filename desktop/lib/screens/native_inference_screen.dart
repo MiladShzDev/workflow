@@ -566,10 +566,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
           runtimeId: runtimeId,
         );
-        final candidates = reviewed.where((candidate) {
+        final matchingTarget = reviewed.where((candidate) {
           final target = candidate['target'];
           return candidate['runtime_id'] == runtimeId &&
-              candidate['source_kind'] == 'signed_manifest_v2' &&
               candidate['installable'] == true &&
               target is List &&
               target.length == 4 &&
@@ -578,6 +577,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               target[2] == 'metal' &&
               target[3] == 'macos-arm64';
         }).toList(growable: false);
+        final directReleaseCandidates = matchingTarget
+            .where((candidate) =>
+                candidate['source_kind'] == 'direct_upstream_release')
+            .toList(growable: false);
+        final candidates = directReleaseCandidates.isNotEmpty
+            ? directReleaseCandidates
+            : matchingTarget
+                .where((candidate) =>
+                    candidate['source_kind'] == 'signed_manifest_v2')
+                .toList(growable: false);
         if (!mounted || _focusedRuntimeId != runtimeId) return;
         setState(() {
           _runtimeConsentReviewModelId = standaloneReviewScope;
@@ -586,9 +595,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               ? candidates
               : const [];
           _runtimeConsentMessage = candidates.length == 1
-              ? 'A signed llama.cpp candidate for this Mac is ready for review. Approval starts the managed download and installation; activation remains separate.'
+              ? candidates.single['source_kind'] == 'direct_upstream_release'
+                  ? 'The official llama.cpp GitHub Release archive for this Mac is ready for review. Selecting Install is the one-time consent; the Runtime remains inactive after installation.'
+                  : 'A signed llama.cpp candidate for this Mac is ready for review. Approval starts the managed download and installation; activation remains separate.'
               : candidates.isEmpty
-                  ? 'No trusted, installable llama.cpp release candidate is currently available for macOS arm64/Metal. No download can start until the signed release and trust configuration are provisioned.'
+                  ? 'No trusted, installable llama.cpp release candidate is currently available for macOS arm64/Metal. No download can start without an exact official release candidate.'
                   : 'More than one installable llama.cpp candidate matched this host. The operation is withheld until the release selection is unambiguous.';
         });
       } catch (exception) {
@@ -781,12 +792,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeHandoffArtifactId ?? '',
       _runtimeHandoffTask ?? '',
     ]);
-    final directUpstream = candidate['source_kind'] == 'direct_upstream_pypi';
+    final directUpstream = candidate['source_kind'] == 'direct_upstream_pypi' ||
+        candidate['source_kind'] == 'direct_upstream_release';
     final standaloneLlamaCandidate =
         _runtimeHandoffModelId == null &&
         _runtimeConsentRuntimeFilter == 'llama.cpp-cli' &&
         candidate['runtime_id'] == 'llama.cpp-cli' &&
-        candidate['source_kind'] == 'signed_manifest_v2';
+        (candidate['source_kind'] == 'signed_manifest_v2' ||
+            candidate['source_kind'] == 'direct_upstream_release');
     if (action == 'approve' && candidate['installable'] != true) {
       return;
     }
