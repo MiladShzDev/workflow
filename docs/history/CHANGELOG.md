@@ -1,3 +1,10 @@
+## 2026-11-29 — llama.cpp builder validation
+
+- Developer-local focused Backend suite passed: 19/19 tests.
+- Ruff passed for the builder, portability audit and both corresponding test modules.
+- compileall and root `git diff --check` completed without diagnostics.
+- Native macOS artifact validation, signed release trust and in-app llama.cpp installation remain separate, unverified gates.
+
 ## 2026-11-29 — llama.cpp builder lint corrections
 
 - Corrected the builder's shebang/import formatting and consolidated nested archive-writing context managers.
