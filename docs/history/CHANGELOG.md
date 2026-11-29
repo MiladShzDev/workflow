@@ -1,3 +1,13 @@
+## 2026-11-29 — Downloaded Models handoff merged and async context guard fixed
+
+- PR #348 was merged into `main` at `4b1a6bdbd41b5a60baa1d6cab89afe2c182f1b28`; engine routing, installed-engine badge, exact card focus/scroll and the llama.cpp signed-review entry are now on `main`.
+- Developer-reported focused Flutter tests passed: 17 tests across the Bundled inference engine widget and Runtime engine catalog suites.
+- The reported analyzer info diagnostic at the post-frame `BuildContext` use was corrected by checking `targetContext.mounted` before `Scrollable.ensureVisible`.
+- Follow-up source commit: `848fd006e7ec349592b6bc47660fe46b4d73734e`. Analyzer/format/diff-check rerun remains pending; see `VALIDATION_LOG.md`.
+- llama.cpp managed installation is not claimed: release-owned signed artifact, trust roots and replay checkpoint are still not provisioned.
+
+---
+
 
 
 ## 2026-11-29 — Downloaded Models engine routing and llama.cpp review entry
