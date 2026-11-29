@@ -1181,3 +1181,8 @@ Focused local validation is pending. Run the Bundled engine widget and Native In
 ## 2026-11-29 — Desktop inventory-unavailable widget regression assertion corrected
 
 The corrected regression keeps the Install affordance visible but disabled when inventory is unavailable. The test asserts all 30 keyed Install buttons have null callbacks while the cards show Inventory unavailable and never Not installed. Developer-reported focused Flutter validation: 144 tests passed. Targeted analyzer reported 83 info-level diagnostics and no warning/error diagnostics. Formatter, diff-check and live restart verification remain pending.
+
+
+## 2026-11-29 — Align installed Runtime badge with model specialty
+
+Downloaded-model cards now render the installed inference engine beside the model specialty in the same metadata row. The former default Material `Chip` is replaced with a compact cyan/mint neon badge: dark teal gradient, luminous outline, restrained glow, and memory icon. The badge retains the exact Runtime ID/version in its tooltip; Ollama receives the same visual treatment. Runtime detection, install actions, model classification and inventory semantics are unchanged. Desktop formatting, widget tests and analyzer validation are pending.
