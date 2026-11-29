@@ -1,3 +1,11 @@
+## 2026-11-29 — Engine-card candidate action layout correction (LOCAL RERUN PENDING)
+
+The OpenVINO candidate decision widget test exposed a 4 px vertical overflow inside the fixed-height engine card. The existing Decline, Defer and Install verified candidate controls were compacted with a smaller minimum height, reduced padding and shrink-wrapped tap targets. Their approval/decline/defer callbacks and the non-MLX consent flow are unchanged. MLX-LM still uses its first Install click as the one explicit consent and does not render a second candidate approval action.
+
+Source commit: `77bd64a8f3bf8738ccd752c94d45c101b45c7fea`. Developer-local rerun of both focused Flutter suites, targeted analyzer, formatter and repository diff-check is pending. No UI validation PASS is claimed until that rerun completes.
+
+---
+
 ## 2026-11-29 — MLX-LM card UI validation correction (RERUN PENDING)
 
 The first developer-reported local run of the focused MLX-LM/card widget-test batch failed to compile because its fixture used a non-constant string multiplication inside a const list. The fixture was corrected in commit 577ad75abe5231d44f758a78a515dc4fd216687d. The production UI and one-click consent/install orchestration were not changed by this correction. Both focused Flutter test files and the analyzer require a fresh local run; no PASS is claimed for this batch yet.
