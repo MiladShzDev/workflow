@@ -1,3 +1,11 @@
+## 2026-11-29 — llama.cpp macOS package portability audit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added an opt-in native macOS audit that inspects every packaged Mach-O executable and dylib with `otool -L` and `otool -l`.
+- The audit rejects absolute Homebrew dependency and RPATH references under `/opt/homebrew` and `/usr/local`, including binaries beyond the primary `llama-cli` entrypoint.
+- The archive is inspected through bounded temporary files; archive paths are not extracted using archive-controlled extraction APIs.
+- Added regression coverage for relocatable RPATHs, Homebrew OpenSSL dependencies and machine-local RPATHs.
+- This is a package-portability check only. It does not create a signed candidate or provision release trust/replay inputs. Local validation is pending.
+
 ## 2026-11-29 — Downloaded Models engine handoff
 
 - Recorded developer-local macOS validation for exact model-format engine resolution, installed-engine identity, focused navigation/highlight, and the llama.cpp signed-candidate review entry point: 17 focused Flutter tests passed and targeted analyzer reported no issues.
