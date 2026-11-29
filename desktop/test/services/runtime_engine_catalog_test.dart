@@ -70,6 +70,65 @@ void main() {
     );
   });
 
+  test('preserves legacy GGUF recognition without misrouting video models', () async {
+    final engines = await RuntimeEngineCatalog.load();
+
+    expect(
+      RuntimeEngineCatalog.runtimeIdForModel(
+        engines,
+        format: 'GGUF',
+      ),
+      'llama.cpp-cli',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForModel(
+        engines,
+        format: 'GGUF',
+        architecture: 'WanModel',
+      ),
+      'stable-diffusion.cpp',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForModel(
+        engines,
+        format: 'GGUF',
+        architecture: ['WanTransformer3DModel'],
+      ),
+      'stable-diffusion.cpp',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForModel(
+        engines,
+        format: 'GGUF',
+        architecture: 'CogVideoXTransformer3DModel',
+      ),
+      isNull,
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForModel(
+        engines,
+        format: 'GGUF',
+        task: 'Text To Video',
+      ),
+      'stable-diffusion.cpp',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForModel(
+        engines,
+        format: 'GGUF',
+        task: 'text_generation',
+      ),
+      'llama.cpp-cli',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForModel(
+        engines,
+        format: 'safetensors',
+      ),
+      isNull,
+    );
+  });
+
   test('rejects malformed catalog documents', () {
     expect(
       () => RuntimeEngineCatalog.parse('{"schema_version": 1}'),
