@@ -139,15 +139,22 @@ class RuntimeConsentCandidateProvider:
             mlx_lm_review = None
             mlx_lm_error = exc
 
-        if not signed_reviews and direct_review is None and mlx_lm_review is None:
-            if signed_error is not None:
-                raise signed_error
-            if direct_error is not None:
-                raise direct_error
-            if mlx_lm_error is not None:
-                raise mlx_lm_error
+        llama_cpp_error = None
+        try:
+            llama_cpp_review = await self._resolve_llama_cpp_direct_review()
+        except RuntimeConsentCandidateProviderError as exc:
+            llama_cpp_review = None
+            llama_cpp_error = exc
+
+        if not signed_reviews and all(
+            item is None for item in (direct_review, mlx_lm_review, llama_cpp_review)
+        ):
+            for error in (signed_error, direct_error, mlx_lm_error, llama_cpp_error):
+                if error is not None:
+                    raise error
         return signed_reviews + tuple(
-            item for item in (direct_review, mlx_lm_review) if item is not None
+            item for item in (direct_review, mlx_lm_review, llama_cpp_review)
+            if item is not None
         )
 
     async def resolve_current(
@@ -163,6 +170,11 @@ class RuntimeConsentCandidateProvider:
             if resolver is None:
                 return None
             review = await resolver()
+            return review if review is not None and review.identity == identity else None
+        if identity.source_kind == "direct_upstream_release":
+            if identity.runtime_id != "llama.cpp-cli":
+                return None
+            review = await self._resolve_llama_cpp_direct_review()
             return review if review is not None and review.identity == identity else None
         reviews = await self.list_reviews()
         return next((item for item in reviews if item.identity == identity), None)
@@ -845,6 +857,17 @@ class RuntimeConsentCandidateProvider:
                 or not decision.usable_approval
             ):
                 raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+            if decision.identity.source_kind == "direct_upstream_release":
+                if decision.identity.runtime_id != "llama.cpp-cli":
+                    raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+                return self._install_llama_cpp_approved(
+                    decision_id,
+                    decision_store=decision_store,
+                    decision=decision,
+                    storage=storage,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
             if decision.identity.source_kind == "direct_upstream_pypi":
                 installer_method = (
                     self._install_openvino_approved
@@ -960,6 +983,125 @@ class RuntimeConsentCandidateProvider:
                     raise
                 except Exception:  # noqa: BLE001, S110 - preserve the original install failure if cancellation inspection itself fails.
                     pass
+            raise RuntimeConsentCandidateProviderError(
+                "runtime_install_failed_after_approval_consumed"
+            ) from exc
+
+    def _install_llama_cpp_approved(
+        self,
+        decision_id: str,
+        *,
+        decision_store,
+        decision,
+        storage: ManagedInferenceStorage,
+        checkpoint=None,
+        cancelled=None,
+    ):
+        """Re-resolve the exact approved GitHub asset, then install its native archive."""
+        from agent.inference.runtime_consent_workflow import RuntimeConsentReview
+        from agent.inference.runtime_manifest_v2_installer import RuntimeManifestV2Installer
+        from agent.inference.runtime_upstream_acquisition import (
+            OfficialGitHubRuntimeAcquirer,
+        )
+        from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
+
+        identity = decision.identity
+        if (
+            identity.source_kind != "direct_upstream_release"
+            or identity.runtime_id != "llama.cpp-cli"
+            or not isinstance(self._app_version, str)
+            or not self._app_version.strip()
+        ):
+            raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+        try:
+            profile = SystemProfiler().profile_system(
+                storage_path=storage.app_state_root.parent
+            )
+            detected = PlatformCapabilityDetector.detect_profile(
+                profile,
+                metal_supported=SystemProfiler._metal_support(),
+            )
+            if (
+                (detected.os_name, detected.architecture, detected.backend, detected.abi)
+                != identity.target
+                or not SystemProfiler._metal_support()
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "llama_cpp_direct_upstream_target_changed"
+                )
+            acquirer = OfficialGitHubRuntimeAcquirer()
+            asset = asyncio.run(
+                acquirer.resolve_latest(
+                    "ggml-org/llama.cpp",
+                    os_name="darwin",
+                    architecture="arm64",
+                )
+            )
+            current_review = RuntimeConsentReview.from_llama_cpp_release_review(
+                OfficialRuntimeReleaseReview(asset),
+                installed_version=decision.installed_version
+                if decision.installed_version is not None else None,
+            )
+            if (
+                current_review.identity != identity
+                or not current_review.approval_ready
+                or current_review.installed_version != decision.installed_version
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_candidate_changed_after_approval"
+                )
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except Exception as exc:
+            raise RuntimeConsentCandidateProviderError(
+                "llama_cpp_direct_upstream_revalidation_failed"
+            ) from exc
+
+        consumed = decision_store.consume_approval(
+            decision_id,
+            identity=identity,
+            installed_version=decision.installed_version,
+        )
+        if consumed is None:
+            raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+
+        try:
+            download_result = asyncio.run(
+                acquirer.download(
+                    asset,
+                    destination_root=storage.app_state_root / "upstream-downloads",
+                    consent=True,
+                    progress=checkpoint,
+                    cancelled=cancelled,
+                )
+            )
+            installer = RuntimeManifestV2Installer(
+                app_state_root=storage.app_state_root,
+                runtime_root=storage.runtime_root,
+                app_version=self._app_version,
+                capabilities=self._capabilities or ("llama.cpp-inference",),
+            )
+            with _RUNTIME_INSTALL_LOCK:
+                return installer.install_llama_cpp_release(
+                    review=OfficialRuntimeReleaseReview(asset),
+                    asset=asset,
+                    download_result=download_result,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+        except Exception as exc:
+            if callable(cancelled):
+                try:
+                    if cancelled():
+                        raise RuntimeConsentCandidateProviderError(
+                            "runtime_install_cancelled"
+                        ) from exc
+                except RuntimeConsentCandidateProviderError:
+                    raise
+                except Exception as cancellation_error:
+                    raise RuntimeConsentCandidateProviderError(
+                        "runtime_install_cancellation_check_failed"
+                    ) from cancellation_error
             raise RuntimeConsentCandidateProviderError(
                 "runtime_install_failed_after_approval_consumed"
             ) from exc
@@ -1295,6 +1437,73 @@ class RuntimeConsentCandidateProvider:
                 raise RuntimeConsentCandidateProviderError("runtime_acquisition_config_invalid")
             result[key] = value
         return result
+
+    async def _resolve_llama_cpp_direct_review(self) -> RuntimeConsentReview | None:
+        """Resolve the official llama.cpp macOS arm64 release as a consent candidate."""
+        from agent.inference.runtime_upstream_acquisition import (
+            OfficialGitHubRuntimeAcquirer,
+            RuntimeUpstreamAcquisitionError,
+        )
+        from agent.inference.runtime_upstream_candidate import (
+            OfficialRuntimeReleaseReview,
+            UpstreamRuntimeProvenanceError,
+        )
+
+        try:
+            storage = ManagedInferenceStorage.from_environment()
+        except (ManagedInferenceStorageError, OSError, ValueError):
+            return None
+        try:
+            profile = await asyncio.to_thread(
+                SystemProfiler().profile_system,
+                storage_path=storage.app_state_root.parent,
+            )
+            target = await asyncio.to_thread(
+                PlatformCapabilityDetector.detect_profile,
+                profile,
+                metal_supported=SystemProfiler._metal_support(),
+            )
+            if (
+                target.os_name != "darwin"
+                or target.architecture != "arm64"
+                or target.backend != "metal"
+                or target.abi != "macos-arm64"
+            ):
+                return None
+            asset = await OfficialGitHubRuntimeAcquirer().resolve_latest(
+                "ggml-org/llama.cpp",
+                os_name="darwin",
+                architecture="arm64",
+            )
+            release_review = OfficialRuntimeReleaseReview(asset)
+            records = await asyncio.to_thread(
+                ManagedRuntimeRegistry(storage.app_state_root).list
+            )
+            runtime_target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+            installed = [
+                item for item in records
+                if item.runtime_id == "llama.cpp-cli" and item.target == runtime_target
+            ]
+            active = [item for item in installed if item.active]
+            selected = active[0] if len(active) == 1 else (
+                installed[0] if len(installed) == 1 else None
+            )
+            if installed and selected is None:
+                raise RuntimeConsentCandidateProviderError(
+                    "llama_cpp_direct_upstream_installed_baseline_ambiguous"
+                )
+            installed_version = selected.version if selected is not None else None
+            return RuntimeConsentReview.from_llama_cpp_release_review(
+                release_review,
+                installed_version=installed_version,
+            )
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except (RuntimeUpstreamAcquisitionError, UpstreamRuntimeProvenanceError,
+                ManagedInferenceStorageError, OSError, ValueError, RuntimeError) as exc:
+            raise RuntimeConsentCandidateProviderError(
+                "llama_cpp_direct_upstream_review_unavailable"
+            ) from exc
 
     def _resolve_reviews(self) -> tuple[RuntimeConsentReview, ...]:
         # One provider owns one replay-store coordinator for the entire Backend
