@@ -1,3 +1,11 @@
+## Latest llama.cpp release engineering update — 2026-11-29
+
+The native llama.cpp Builder now verifies the effective CMakeCache against the requested Release/Ninja/backend/build-feature configuration and records a SHA-256 digest of the complete cache plus selected compiler/generator values. It supports a separate private-mode JSON report via `--report-output`, without overwriting an existing file. The macOS runbook now persists this report and explicitly runs the Mach-O portability audit.
+
+Source and regression tests are committed on `main`; developer-local validation is **PENDING**. The report is unsigned local evidence and does not prove source-to-binary linkage, reproducibility, upstream provenance or Runtime trust. The signed Manifest v2, trust/replay configuration, managed installation, activation/readiness and GGUF inference gates remain open. See [Runtime Release Runbook](protocols/RUNTIME_RELEASE_RUNBOOK.md), [Runtime Packaging Audit](protocols/RUNTIME_PACKAGING_AUDIT.md) and [Validation Log](history/VALIDATION_LOG.md).
+
+---
+
 ## Latest llama.cpp audit update — 2026-11-29
 
 The automated macOS Mach-O dependency/RPATH audit and regression tests are now committed on `main`. Developer-local validation of the audit implementation is pending. This change does not provision a signed release, trust root or replay checkpoint and does not enable managed llama.cpp installation. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`, `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` and `docs/history/VALIDATION_LOG.md`.
