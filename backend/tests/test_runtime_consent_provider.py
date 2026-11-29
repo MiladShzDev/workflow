@@ -41,6 +41,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                     "_resolve_openvino_direct_review",
                     new=AsyncMock(return_value=reviewed),
                 ),
+                patch.object(
+                    provider,
+                    "_resolve_llama_cpp_direct_review",
+                    new=AsyncMock(return_value=None),
+                ),
             ):
                 reviews = await provider.list_reviews()
                 current = await provider.resolve_current(reviewed.identity)
@@ -194,6 +199,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
         with (
             patch.dict("os.environ", {"MYAGENT_RUNTIME_ACQUISITION_CONFIG": "{}"}, clear=False),
+            patch.object(
+                provider,
+                "_resolve_llama_cpp_direct_review",
+                new=AsyncMock(return_value=None),
+            ),
             self.assertRaises(RuntimeConsentCandidateProviderError),
         ):
             asyncio.run(provider.list_reviews())
@@ -202,6 +212,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
         with (
             patch.dict("os.environ", {}, clear=True),
+            patch.object(
+                provider,
+                "_resolve_llama_cpp_direct_review",
+                new=AsyncMock(return_value=None),
+            ),
             self.assertRaises(RuntimeConsentCandidateProviderError),
         ):
             asyncio.run(provider.list_reviews())
@@ -242,6 +257,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         raw = '{"schema_version":1,"schema_version":1}'
         with (
             patch.dict("os.environ", {"MYAGENT_RUNTIME_ACQUISITION_CONFIG": raw}, clear=False),
+            patch.object(
+                provider,
+                "_resolve_llama_cpp_direct_review",
+                new=AsyncMock(return_value=None),
+            ),
             self.assertRaises(RuntimeConsentCandidateProviderError),
         ):
             asyncio.run(provider.list_reviews())
@@ -250,6 +270,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         provider = RuntimeConsentCandidateProvider(app_version=None)
         with (
             patch.dict("os.environ", {"MYAGENT_RUNTIME_ACQUISITION_CONFIG": "{}"}, clear=False),
+            patch.object(
+                provider,
+                "_resolve_llama_cpp_direct_review",
+                new=AsyncMock(return_value=None),
+            ),
             self.assertRaises(RuntimeConsentCandidateProviderError),
         ):
             asyncio.run(provider.list_reviews())
