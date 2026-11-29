@@ -32,7 +32,7 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
 
         def handler(request: httpx.Request):
             if request.url.host == "api.github.com":
-                return httpx.Response(200, json=release)
+                return httpx.Response(200, json=[release])
             if request.url.host == "github.com":
                 return httpx.Response(
                     302,
@@ -73,12 +73,56 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
                 for index in (1, 2)
             ],
         }
-        client = httpx.AsyncClient(transport=httpx.MockTransport(lambda _request: httpx.Response(200, json=release)))
+        client = httpx.AsyncClient(transport=httpx.MockTransport(lambda _request: httpx.Response(200, json=[release])))
         self.addAsyncCleanup(client.aclose)
         with self.assertRaisesRegex(RuntimeUpstreamAcquisitionError, "asset_ambiguous"):
             await OfficialGitHubRuntimeAcquirer(client=client).resolve_latest(
                 "ggml-org/llama.cpp", os_name="darwin", architecture="arm64"
             )
+
+    async def test_llama_cpp_selects_latest_official_prerelease_with_matching_macos_asset(self):
+        stable = {
+            "tag_name": "v0.8.0",
+            "html_url": "https://github.com/ggml-org/llama.cpp/releases/tag/v0.8.0",
+            "draft": False,
+            "prerelease": False,
+            "assets": [{
+                "name": "nightly-tag.txt",
+                "browser_download_url": "https://github.com/ggml-org/llama.cpp/releases/download/v0.8.0/nightly-tag.txt",
+                "size": 7,
+            }],
+        }
+        prerelease = {
+            "tag_name": "b12791",
+            "html_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b12791",
+            "draft": False,
+            "prerelease": True,
+            "assets": [{
+                "name": "llama-b12791-bin-macos-arm64.tar.gz",
+                "browser_download_url": (
+                    "https://github.com/ggml-org/llama.cpp/releases/download/"
+                    "b12791/llama-b12791-bin-macos-arm64.tar.gz"
+                ),
+                "size": 1024,
+                "digest": "sha256:" + "a" * 64,
+            }],
+        }
+
+        def handler(request: httpx.Request):
+            if request.url.host == "api.github.com":
+                self.assertEqual(request.url.path, "/repos/ggml-org/llama.cpp/releases")
+                self.assertEqual(request.url.params.get("per_page"), "30")
+                return httpx.Response(200, json=[prerelease, stable])
+            raise AssertionError(f"Unexpected request: {request.url}")
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        self.addAsyncCleanup(client.aclose)
+        asset = await OfficialGitHubRuntimeAcquirer(client=client).resolve_latest(
+            "ggml-org/llama.cpp", os_name="darwin", architecture="arm64"
+        )
+        self.assertEqual(asset.tag_name, "b12791")
+        self.assertTrue(asset.is_prerelease)
+        self.assertEqual(asset.name, "llama-b12791-bin-macos-arm64.tar.gz")
 
     async def test_ollama_resolves_only_windows_x64_standalone_archive_and_downloads(self):
         payload = b"ollama standalone windows runtime archive"
