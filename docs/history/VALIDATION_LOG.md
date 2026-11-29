@@ -1,3 +1,10 @@
+## 2026-11-29 — Preserve precise safe llama.cpp archive rejection codes (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The new live operation exposed `LLAMA_CPP_ARCHIVE_VALIDATION_FAILED`, but source inspection found a second diagnostic collapse: `install_llama_cpp_release()` converted every `LlamaCppArchiveError` into that generic code before the provider's allowlisted cause-chain propagation could inspect the archive validator's stable reason.
+- The installer now preserves only bounded, ASCII, code-shaped `llama_cpp_archive_*` reasons. Other exceptions continue to map to the generic validation failure; exception messages, paths and archive contents are never returned.
+- Added a regression test asserting a link/special-file rejection code survives the installer boundary and that no Runtime is registered or published.
+- Source/test commits are recorded in the corresponding changelog entries. Local focused pytest and Ruff validation are pending. The exact rejection in the b12845 archive remains unknown until a fresh operation reports its specific code; no security check has been relaxed and no successful install is claimed.
+
 ## 2026-11-29 — Correct llama.cpp failure-propagation regression test (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Developer validation of the diagnostic-propagation patch reported 37 passing tests and one failure. The failing test reused the same approval fixture after a successful install invocation; the second invocation correctly failed candidate revalidation with `RUNTIME_CANDIDATE_CHANGED_AFTER_APPROVAL` before reaching the simulated installer exception. This was a test-isolation defect, not evidence of a production install regression.
