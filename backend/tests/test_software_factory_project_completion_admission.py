@@ -8,7 +8,9 @@ from agent.domain.software_factory import (
     SoftwareFactoryStageResult,
 )
 from agent.domain.software_factory_bootstrap import SoftwareFactoryBootstrapBoundary
-from agent.domain.software_factory_e2e_composition import SoftwareFactoryE2ECompositionResult
+from agent.domain.software_factory_e2e_composition import (
+    SoftwareFactoryE2ECompositionResult,
+)
 from agent.domain.software_factory_mission_completion import (
     SoftwareFactoryMissionCompletionAdmissionBoundary,
 )
