@@ -3160,3 +3160,9 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 
 - Updated standard-library collection typing imports to `collections.abc` across inference adapters and runtime manifest trust/loader modules; modernized UTC usage in signature verification and removed unused imports/bindings.
 - Changes are committed to `main`. Local lint and regression validation remain pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-29 — Targeted Ruff follow-up
+
+- Applied focused style and unused-variable fixes across selected Software Factory, task completion, task output, and verification tests using the developer's 678-diagnostic Ruff report.
+- Corrected the documented API vision test path: `backend/tests/test_api_vision_inference.py` exists; `backend/tests/test_api_vision.py` does not. Validation remains pending.
