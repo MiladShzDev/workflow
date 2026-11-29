@@ -2748,3 +2748,10 @@ See [ADR-123](docs/architecture/ADR-123-runtime-adapter-provisioning-phase-bound
 Developer-reported macOS validation on `main` at `00cbe96db5f43472b65a40cc89e0b1a563e13935` passed: 34 focused tests across PyPI resolution, wheelhouse contract/acquisition and Runtime candidate; targeted Ruff; targeted compileall; and `git diff --check`. The test fixture was corrected to produce Python 3.14-compatible wheel tags, after which the complete focused suite passed.
 
 This remains source-level validation. Real PyPI review/acquisition and managed installation are not yet operationally accepted; Batch 4B remains open. Batch 5 activation/readiness and Batch 6 model-backed inference remain outstanding. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-28 — MLX-LM Desktop candidate-review latency fix
+
+The Desktop candidate-review request now has a 60-second timeout instead of 15 seconds. The change follows a measured 22.588128-second local Backend response and includes a 16-second delayed-response regression test. Developer-reported focused Flutter validation passed 125/125 tests; formatting and git diff --check completed. Targeted analyzer output contained 86 info-level diagnostics and no warning/error diagnostics; it is not clean.
+
+The live review returned a Direct Upstream PyPI candidate, but it remains pypi_release_metadata_only trust: publisher identity is unverified, signed-candidate binding is absent, and review metadata is incomplete. This does not establish package installation, Registry publication, Runtime activation/readiness or Metal inference. See docs/history/VALIDATION_LOG.md and docs/desktop/LOCAL_AI_SETUP_SCREEN.md.
