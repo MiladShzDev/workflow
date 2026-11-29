@@ -1,6 +1,6 @@
 # VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration
 
-**Status:** CONTRACT REGISTERED / IMPLEMENTATION NOT STARTED  
+**Status:** INITIAL HOST-TARGET FOUNDATION COMMITTED / LOCAL VALIDATION PENDING; ENGINE PROVISIONING IN PROGRESS  
 **Decision:** ADR-124  
 **Normative contract:** docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md  
 **Target branch:** main  
@@ -18,6 +18,14 @@ Runtime installers must be hardware-family-agnostic rather than tailored to the 
 For macOS, this means admitting every Mac generation and architecture that the exact upstream stack supports (for example Apple Silicon M1/M2/M3/M4 and later where the same supported package target applies; Intel only where still supported). It does not mean promising support for every Mac or every model. Unsupported/unknown tuples fail closed. A new hardware generation should normally be supported by compatibility data/catalog updates, not a device-specific installer implementation. Hardware discovery does not replace package provenance, review, consent, verification or managed activation gates.
 
 This rule applies to Diffusers/PyTorch, ComfyUI, stable-diffusion.cpp and any future Runtime candidate. In particular, Diffusers must not be implemented as an M4-only installer; its supported Mac matrix must be derived from the exact PyTorch, Diffusers and pipeline dependency versions admitted for that release.
+
+## Initial implementation — hardware-family-neutral host target (2026-11-29)
+
+- Clarified `PlatformTarget` as an OS/CPU/backend/ABI family identity; hardware product names and generation numbers are not target dimensions.
+- Added regression coverage proving M1/M2/M3/M4 Apple Silicon profiles with the same explicit Metal probe resolve to one shared target and select the same target-matched Runtime package. Intel macOS remains a separate CPU/x86_64 target.
+- Source commit: `b8a67167`; regression test commits: `e923d9f8`, `6fda1ad0`, `30c22246`.
+- Local unittest, Ruff, compileall and root diff-check have not been run by the maintainer; validation is pending.
+- This does not provision Diffusers/PyTorch, ComfyUI or stable-diffusion.cpp, and does not broaden the existing Linux/CUDA-only CogVideoX adapter. The next provisioning slice must add a signed, pinned, complete Python dependency-closure strategy without bypassing the current consent and managed-install lifecycle.
 
 ## Current baseline and known gaps
 
@@ -256,6 +264,7 @@ These traces narrow the first implementation sequence: complete candidate admiss
 - Contract and task register: registered.
 - VG-01.0: source/document map reviewed; exact developer host facts and a few integration-boundary traces remain pending, so the task is not closed.
 - VG-01.1: preliminary official upstream evidence recorded above; pinned package/dependency/provenance and target-host audit remains open.
-- VG-01.2–VG-01.9: implementation not started.
+- VG-01.2: host-family-neutral target foundation committed; generic Python dependency provisioning and engine-specific admission remain open.
+- VG-01.3–VG-01.9: implementation not started.
 - No VG-01 local tests, installer smoke, model-backed generation or Chat video delivery are claimed.
 
