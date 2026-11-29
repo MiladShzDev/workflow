@@ -1,5 +1,7 @@
 ## 2026-11-29 — llama.cpp Direct Upstream native installation implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
+- Focused post-fix verification: developer-reported run of the runtime manifest signature, trust, loader, and v2 loader tests completed with 40 passed, 9 subtests passed, and one non-failing AnyIO `CallSpec2` deprecation warning. Broader validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
 - Fixed a UTC clock reference regression in `runtime_manifest_signatures.py`: use the already imported `datetime.UTC` for both the default verification clock and normalization of caller-supplied aware datetimes. Commit: `25f11657`.
 
 - Added a dedicated `direct_upstream_release` consent identity for `llama.cpp-cli`, bound to the official `ggml-org/llama.cpp` repository, release tag, exact macOS arm64 asset URL/name/size and publisher digest when supplied.
