@@ -1,7 +1,7 @@
 # Video Generation Runtime and Chat Contract
 
 **Batch:** VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration  
-**Status:** CONTRACT REGISTERED — initial host-target foundation locally validated; engine provisioning and video execution remain in progress  
+**Status:** CONTRACT REGISTERED — host-target foundation locally validated; signed Python wheelhouse installer source committed / local validation pending; engine provisioning and video execution remain in progress  
 **Architecture decision:** ADR-124  
 **Normative dependencies:** ADR-123, Native Inference Engine Contract, Runtime Package Installation Contract, Runtime Install Consent API Contract, Runtime Activation/Rollback Contract, Chat Model Selection Contract, Chat Asset Management Contract
 
