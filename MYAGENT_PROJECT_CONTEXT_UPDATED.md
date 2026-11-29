@@ -1,3 +1,7 @@
+## 2026-11-29 — llama.cpp audit test Ruff correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The recursive-submodule rejection test now uses a single parenthesized `with` statement, resolving the reported Ruff SIM117 pattern. Source commit: `dc4c5e7591b4b24ac4e6bc305a7e12a52b8a3040`. The developer's 21 focused tests passed before this lint-only change; post-fix tests, Ruff, compileall and root diff-check remain pending. No validation PASS is claimed for this correction. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
 ## 2026-11-29 — llama.cpp independent release audit evidence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The independent archive audit now records the exact recursive Git submodule status in schema v2 and rejects uninitialized/mismatched/conflicted submodule states. Tests cover both evidence capture and fail-closed rejection. The native macOS release runbook's malformed escaped code fences and line continuations were repaired and its target instructions consolidated.
