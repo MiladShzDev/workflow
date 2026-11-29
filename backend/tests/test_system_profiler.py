@@ -19,7 +19,7 @@ class LinuxNvidiaAcceleratorProbeTests(unittest.TestCase):
             stdout="NVIDIA GeForce RTX 4090, 24564, 550.90.07\\n"
         )
         name, memory = SystemProfiler._accelerator_info()
-        self.assertEqual(name, "NVIDIA NVIDIA GeForce RTX 4090 (driver 550.90.07)")
+        self.assertEqual(name, "NVIDIA GeForce RTX 4090 (driver 550.90.07)")
         self.assertEqual(memory, 24564 * 1024**2)
         self.assertEqual(
             run.call_args.args[0],
