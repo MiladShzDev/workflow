@@ -1,3 +1,9 @@
+## 2026-11-29 — Focused Runtime Ruff cleanup
+
+- Cleaned up reported Runtime import-order and formatting diagnostics, removed an unused test import, standardized UTC test fixtures, and simplified the manifest replay sequence condition.
+- Preserved explicit UTC timestamp normalization pending semantic review because Ruff classifies its suggested replacement as unsafe. Local Ruff and regression retests are pending.
+- Details: docs/history/VALIDATION_LOG.md.
+
 ## 2026-11-29 — llama.cpp Runtime regression suite validated
 
 - Recorded developer-local validation of the focused Runtime regression suite: **192 passed, 25 subtests passed, 1 non-blocking AnyIO pytest deprecation warning**.
