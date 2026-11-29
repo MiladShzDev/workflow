@@ -1,3 +1,9 @@
+## 2026-11-29 — llama.cpp audit test Ruff correction
+
+- Consolidated the nested patch/assertRaises context managers in the recursive-submodule rejection test to resolve Ruff SIM117.
+- Implementation commit: `dc4c5e7591b4b24ac4e6bc305a7e12a52b8a3040`.
+- Developer-local post-fix validation is pending; the previously reported 21 passing tests predate this correction.
+
 ## 2026-11-29 — llama.cpp independent audit evidence and runbook correction
 
 - Independent archive audit report schema v2 now records the exact recursive Git submodule status alongside the pinned clean source revision.
