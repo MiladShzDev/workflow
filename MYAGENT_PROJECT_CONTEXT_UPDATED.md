@@ -2,11 +2,11 @@
 
 The Diffusers engine card now exposes a standalone signed-package review without requiring a selected model. Backend admits only a signed CPython wheelhouse candidate for `linux/x86_64/cuda/generic`, with exact host Python minor, complete provenance and signed probes. Approval reuses the existing consent/install-operation/managed-installer/Registry lifecycle; the Runtime remains inactive after installation.
 
-The Runtime Manifest draft builder now derives wheel project/version/filename, target tags, sizes and SHA-256 from an actual wheelhouse archive and declares the venv executable as a generated platform launcher. The installer remains offline-only. Signed Python environment ceilings are 2 GiB per wheel, 6 GiB aggregate and 8 GiB installed size; Direct Upstream OpenVINO/MLX-LM bounds are unchanged.
+The Runtime Manifest draft builder now derives wheel project/version/filename, target tags, sizes and SHA-256 from an actual wheelhouse archive and declares the venv executable as a generated platform launcher. The installer rechecks wheel tags on the host and remains offline-only. The manifest contract also binds aggregate wheel bytes to the archive and archive-plus-venv size to the 16 GiB total limit. Signed Python environment ceilings are 2 GiB per wheel, 6 GiB aggregate and 8 GiB installed size; Direct Upstream OpenVINO/MLX-LM bounds are unchanged.
 
 No exact Diffusers/PyTorch CUDA dependency lock, complete wheelhouse, license/SBOM, signed release artifact, trust/replay configuration or release-owned probes are admitted yet. The packaged runtime acquisition configuration is still empty, so no production installable Diffusers candidate or live installation is claimed. CogVideoX execution remains Linux x86_64 CUDA only; macOS/MPS/CPU and video Chat delivery are not enabled.
 
-Source commits: `aefe01e3`, `71492b74`, `eb43ce8c`, `346f4079`, `9d90d12b`, `fc504929`, `6a035e6a`, `8350df98`, `9a3c3651`, `55e112a2`, `11d5b791`; regression-test and documentation commits are recorded in Git history.
+Source commits: `aefe01e3`, `71492b74`, `eb43ce8c`, `346f4079`, `9d90d12b`, `fc504929`, `c5ae2445`, `6a035e6a`, `8350df98`, `382f855d`, `e4be7348`, `febe7f80`, `9a3c3651`, `55e112a2`, `11d5b791`, `dde05634`; regression-test and documentation commits are recorded in Git history.
 
 Normative details: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`, `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md`, `docs/architecture/ADR-124-video-generation-runtime-chat.md` and `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
 
