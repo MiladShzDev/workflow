@@ -20,6 +20,56 @@ Deliver local video generation in ordinary MYAGENT Chat for every model whose ex
 - ChatAssetManager is image-only; a video-specific asset lifecycle is missing.
 - Existing Runtime provisioning and activation are separate gates under ADR-123. Existing trust/replay requirements remain mandatory and cannot be bypassed by this batch.
 
+## VG-01 baseline implementation map (2026-11-29; SOURCE REVIEW IN PROGRESS)
+
+This section records repository evidence, not runtime acceptance.
+
+### Backend and Runtime composition
+
+- Adapter contract/registry: `backend/agent/inference/runtime_inference_adapters.py` (`ManagedRuntimeInferenceAdapterRegistry`). The shared protocol currently requires generic `generate(...)`; the video adapter's `generate_video(...)` is not yet represented by a typed shared video protocol.
+- Bundled composition: `backend/agent/inference/bundled_runtime_inference_adapters.py`; app registration: `backend/main.py`.
+- Existing Diffusers video implementation: `backend/agent/inference/diffusers_video_runtime_adapter.py`. It is registered and implements only local CogVideoX T2V, using a fixed `CogVideoXPipeline`, offline loading and MP4 validation. Its only host tuple is `linux/x86_64/generic/cuda`; it is not a macOS adapter and has no Chat asset integration.
+- Existing ComfyUI implementation: `backend/agent/inference/comfyui_runtime_adapter.py`. Although the catalog/declaration mentions `video_generation`, executable support is only `safetensors + text_to_image` on `linux/x86_64/generic/cuda`; its entrypoint is `generate_image`. It does not execute video workflows.
+- stable-diffusion.cpp: catalog identity exists, but no source-specific adapter or managed installation strategy for this Runtime was found in the reviewed composition.
+- Runtime acquisition/installation remains owned by `RuntimeManifestV2Installer`, the existing consent/review provider, durable install operation and ManagedRuntimeRegistry. VG-01 must extend those paths rather than add parallel lifecycle state.
+
+### Model, API, asset and Desktop boundaries
+
+- Hugging Face package acquisition: `backend/agent/inference/model_package_downloader.py`; current downloader is revision-pinned and accepts reviewed file manifests, but VG-01 still needs an explicit video component-manifest/readiness contract.
+- Native inference API and existing managed model inventory: `backend/api/native_inference.py`; a typed video generation request/response and video-mode inventory path are not yet established in the reviewed API.
+- Existing Chat assets: `backend/agent/inference/chat_asset_manager.py` and `backend/api/chat_assets.py` are image-specific (Pillow raster validation, image media types and image bytes). They are not a video asset lifecycle.
+- Desktop Runtime service: `desktop/lib/services/native_inference_service.dart`. Chat specialty taxonomy: `desktop/lib/widgets/chat_model_selection.dart`. The Chat Model Selection contract explicitly keeps video generation unavailable until typed dispatch, lifecycle and tests exist.
+- Focused existing regression locations include `backend/tests/test_bundled_runtime_inference_adapters.py`, `backend/tests/test_chat_asset_manager.py`, `backend/tests/test_chat_asset_api.py`, and the Native Inference API/runtime lifecycle suites. Exact new test slices will be fixed with each implementation task.
+
+### Official upstream audit — preliminary evidence
+
+| Candidate | Official upstream evidence | Current MYAGENT admission state |
+|---|---|---|
+| Diffusers | Official docs describe Python 3.10+, PyTorch 2.6+ testing, Apple Silicon MPS support and CogVideoX pipelines. CogVideoX documentation includes an MPS device example, but its quantized 5B example reports roughly 16 GB VRAM. | Existing MYAGENT driver is CogVideoX T2V only on Linux x86_64 CUDA. MPS support, dependency closure, macOS memory feasibility and a managed installer are not proven. |
+| ComfyUI | Official README lists macOS Desktop/manual installation, Apple Silicon among supported GPU families, and native video families including Wan 2.1/2.2, LTX-Video, HunyuanVideo and CogVideoX. Official core-node documentation includes Wan video conditioning nodes. | MYAGENT driver remains T2I-only on Linux x86_64 CUDA. A restricted MYAGENT-owned core-node video workflow, dependency pinning, local macOS model execution and managed installation are not implemented/proven. |
+| stable-diffusion.cpp | Official upstream lists Wan 2.1/2.2, GGUF and Safetensors, macOS and Metal. Its build guide explicitly warns of current Metal inefficiency on very large matrices. Wan model guidance requires task/variant-matched sidecars (including text encoder and VAE; some variants need separate high/low-noise transformer files). | MYAGENT currently has catalog identification only. No adapter, managed candidate/installer, host-specific smoke or model package manifest is accepted. |
+
+Official references reviewed:
+- Diffusers installation: https://huggingface.co/docs/diffusers/installation
+- Diffusers MPS: https://huggingface.co/docs/diffusers/main/optimization/mps
+- Diffusers CogVideoX: https://huggingface.co/docs/diffusers/api/pipelines/cogvideox
+- ComfyUI upstream: https://github.com/Comfy-Org/ComfyUI
+- ComfyUI Wan core node: https://github.com/Comfy-Org/ComfyUI/blob/master/comfy_extras/nodes_wan.py
+- stable-diffusion.cpp upstream: https://github.com/leejet/stable-diffusion.cpp
+- stable-diffusion.cpp build/Metal: https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/build.md
+- stable-diffusion.cpp Wan components: https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/wan.md
+
+This is a preliminary source audit only. Upstream feature/platform statements do not establish a MYAGENT adapter, installer, trusted package, model readiness or successful local inference.
+
+### VG-01.0/VG-01.1 outstanding evidence
+
+- Exact developer host facts are not yet available in this session: Mac model/chip, physical memory, macOS version, active Python ABI and accelerator capability must come from developer-local commands.
+- Candidate-specific pinned release/commit, dependency closure, licenses, artifact provenance and update/removal strategy remain to be completed.
+- Production trust/replay/release configuration must be checked against each proposed candidate source before any install flow is enabled.
+- No VG-01 implementation tests or runtime smoke are claimed by this source-review note.
+
+---
+
 ## Task register
 
 ### VG-01.0 — Repository baseline and implementation map
@@ -168,7 +218,8 @@ Deliver local video generation in ordinary MYAGENT Chat for every model whose ex
 ## Current state
 
 - Contract and task register: registered.
-- Source implementation: not started.
-- Local tests for this documentation-only registration: not run.
-- Runtime installability, managed installation, model-backed video generation and Chat video delivery: not accepted.
+- VG-01.0: source/document map reviewed; exact developer host facts and a few integration-boundary traces remain pending, so the task is not closed.
+- VG-01.1: preliminary official upstream evidence recorded above; pinned package/dependency/provenance and target-host audit remains open.
+- VG-01.2–VG-01.9: implementation not started.
+- No VG-01 local tests, installer smoke, model-backed generation or Chat video delivery are claimed.
 
