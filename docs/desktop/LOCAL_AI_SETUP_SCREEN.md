@@ -1,3 +1,13 @@
+## 2026-11-29 — Diffusers standalone signed Runtime review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Diffusers engine card now exposes Install without requiring a selected model. The action requests a runtime-scoped Backend review and accepts only one installable `signed_manifest_v2` candidate for the exact `linux/x86_64/cuda/generic` target. The standalone approval scope is bound to the Diffusers runtime ID; it does not bypass explicit one-time consent, fresh signed-manifest/replay/candidate revalidation, the durable install operation, or inactive Registry publication.
+
+Backend installability requires the Diffusers root package to carry a signed CPython `python_environment`, the current host's exact CPython minor and the supported Linux/CUDA target. Signed probe policy and complete review provenance remain mandatory. The generic manifest-draft tool derives wheel inventory and SHA-256 values from the actual archive; the managed installer creates a new venv and installs only those exact wheels offline.
+
+The static engine discovery catalog remains non-authoritative and continues to declare `install_supported=false`. The Install affordance is a request to review the trusted runtime catalog, not a claim that a release is configured. No installable Diffusers candidate is available until a complete pinned CUDA wheelhouse, signed package manifest, trusted manifest endpoint/replay state, license/SBOM review and release-owned probes are published. Current CogVideoX execution remains Linux x86_64 CUDA only. Desktop formatting, widget tests, analyzer and repository-root diff-check are pending developer-local validation.
+
+---
+
 ## 2026-11-29 — Restore Downloaded Models GGUF engine routing and card focus (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 The task-aware GGUF mapping initially made format-only GGUF resolution ambiguous after `stable-diffusion.cpp` was added for video generation. Local managed GGUF inventory entries and other legacy GGUF records often have no pipeline task, so the resolver returned no Runtime ID and the Install engine action fell through to generic Model Runtime Discovery. That bypassed the exact engine focus path, which is why the Bundled inference engine card did not receive its focus ID, orange border/shadow or targeted scroll.
