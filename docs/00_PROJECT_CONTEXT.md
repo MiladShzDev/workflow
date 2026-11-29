@@ -1,3 +1,9 @@
+## Latest validation update — 2026-11-29
+
+The Downloaded Models → System & Inference Engines handoff and focused engine-card UI slice is locally validated on the developer's macOS checkout at `dd7faf660`: 17 focused Flutter tests passed and targeted `flutter analyze` reported no issues. Evidence and exact commands are recorded in `docs/history/VALIDATION_LOG.md`.
+
+This is not operational acceptance of llama.cpp. A trusted signed candidate and release trust/replay configuration are still required; installation, activation/readiness and GGUF inference are not established.
+
 ## 2026-11-29 — Downloaded Models engine handoff (MERGED TO MAIN; FOCUSED TESTS PASS; ANALYZER RERUN PENDING)
 
 The Desktop source now resolves a unique engine from an exact model format, displays the installed engine identity, and routes **Install engine** to the corresponding Bundled inference engine card with automatic scroll and orange focus styling. The llama.cpp card uses the existing Runtime-ID-only signed Manifest v2 review route; it still requires a genuine signed macOS arm64/Metal candidate and configured trust/replay state. Those release inputs are not provisioned, so no successful llama.cpp download/install is claimed. Merged through PR #348 at `4b1a6bdbd41b5a60baa1d6cab89afe2c182f1b28`. Developer-reported focused widget/catalog tests passed 17/17. The reported analyzer info diagnostic was fixed on `main` in `848fd006e7ec349592b6bc47660fe46b4d73734e`; analyzer rerun, formatting and diff-check remain pending. See `docs/history/VALIDATION_LOG.md`.
