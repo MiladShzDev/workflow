@@ -3389,3 +3389,12 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 ### Follow-up — Wan 2.2 display label and honest engine status
 - Normalize the current catalog label `Text To Video` to `video_generation`.
 - For Wan-style GGUF video models, show **Requires stable-diffusion.cpp** instead of an Install engine action while no managed installer exists.
+
+
+## 2026-11-29 — VG-01 baseline and upstream audit recorded
+
+- Added a source-backed implementation map for the Backend Runtime registry/composition, current Diffusers and ComfyUI adapters, managed model downloader, Native Inference API, image-only Chat asset manager/API and Desktop Chat specialty boundary.
+- Recorded preliminary official upstream evidence for Diffusers/MPS/CogVideoX, ComfyUI native video/core nodes and Apple Silicon availability, and stable-diffusion.cpp Wan/GGUF/Metal support with the upstream Metal performance caveat.
+- Clarified the implementation gap: ComfyUI's MYAGENT adapter is currently T2I-only despite catalog-level video declarations; stable-diffusion.cpp has no MYAGENT video adapter or managed installer; Diffusers is limited to CogVideoX T2V on Linux x86_64 CUDA.
+- VG-01.0 and VG-01.1 remain open pending exact developer host facts and pinned candidate/dependency/provenance audit. No code tests, installation, model-backed video generation or Chat delivery are claimed.
+- Details: `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`; project context updated.
