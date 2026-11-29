@@ -1,0 +1,159 @@
+from __future__ import annotations
+
+import hashlib
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from agent.inference.runtime_manifest_contract import (
+    RuntimePythonEnvironmentContract,
+    RuntimePythonWheelContract,
+)
+from agent.inference.runtime_manifest_v2_installer import (
+    RuntimeManifestV2Installer,
+    RuntimeV2InstallError,
+)
+
+
+class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        root = Path(self.temporary.name)
+        state_root = root / "state"
+        state_root.mkdir(mode=0o700)
+        self.installer = RuntimeManifestV2Installer(
+            app_state_root=state_root,
+            runtime_root=root / "runtimes",
+            app_version="1.0.0",
+            capabilities=("python-runtime",),
+        )
+        self.stage = root / "stage"
+        self.stage.mkdir()
+        self.wheelhouse = self.stage / "wheelhouse"
+        self.wheelhouse.mkdir()
+        self.wheel_bytes = b"reviewed-wheel-fixture"
+        (self.wheelhouse / "sample_pkg-1.2.3-py3-none-any.whl").write_bytes(
+            self.wheel_bytes
+        )
+        self.environment = RuntimePythonEnvironmentContract(
+            implementation="cpython",
+            version=f"{sys.version_info.major}.{sys.version_info.minor}",
+            wheelhouse_path="wheelhouse",
+            venv_path="venv",
+            max_installed_bytes=1024 * 1024,
+            wheels=(
+                RuntimePythonWheelContract(
+                    project="sample-pkg",
+                    version="1.2.3",
+                    filename="sample_pkg-1.2.3-py3-none-any.whl",
+                    sha256=hashlib.sha256(self.wheel_bytes).hexdigest(),
+                    size_bytes=len(self.wheel_bytes),
+                ),
+            ),
+        )
+        self.package = SimpleNamespace(
+            python_environment=self.environment,
+            os_name=sys.platform if sys.platform in {"darwin", "linux", "windows"} else "linux",
+        )
+
+    def _fake_command(self, command, *, env, timeout_seconds, cancelled):
+        if "-m" in command and "venv" in command:
+            venv_root = Path(command[-1])
+            python_dir = (
+                venv_root / "Scripts"
+                if self.package.os_name == "windows"
+                else venv_root / "bin"
+            )
+            python_dir.mkdir(parents=True)
+            python_path = python_dir / (
+                "python.exe" if self.package.os_name == "windows" else "python"
+            )
+            python_path.write_bytes(b"managed-python-fixture")
+            python_path.chmod(0o700)
+
+    def test_installs_only_exact_verified_wheels_offline_and_checks_closure(self):
+        calls = []
+        def capture(command, *, env, timeout_seconds, cancelled):
+            calls.append((command, env, timeout_seconds))
+            self._fake_command(
+                command,
+                env=env,
+                timeout_seconds=timeout_seconds,
+                cancelled=cancelled,
+            )
+
+        with patch.object(
+            self.installer, "_run_openvino_command", side_effect=capture
+        ):
+            result = self.installer._install_signed_python_environment(
+                self.stage,
+                self.package,
+                cancelled=None,
+                checkpoint=None,
+            )
+
+        self.assertTrue(result.is_file())
+        install_call = next(
+            command for command, _env, _timeout in calls
+            if "install" in command
+        )
+        self.assertIn("--no-index", install_call)
+        self.assertIn("--no-deps", install_call)
+        self.assertIn("--only-binary=:all:", install_call)
+        self.assertEqual(
+            install_call[-1],
+            str(self.wheelhouse / "sample_pkg-1.2.3-py3-none-any.whl"),
+        )
+        self.assertTrue(any("check" in command for command, _env, _timeout in calls))
+        self.assertTrue(any("-c" in command for command, _env, _timeout in calls))
+        self.assertEqual(calls[1][1]["PIP_NO_INDEX"], "1")
+
+    def test_rejects_wheel_digest_mismatch_before_starting_subprocess(self):
+        wheel = self.wheelhouse / "sample_pkg-1.2.3-py3-none-any.whl"
+        wheel.write_bytes(b"tampered")
+        with (
+            patch.object(self.installer, "_run_openvino_command") as run_command,
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "runtime_python_wheel_artifact_size_or_type_invalid",
+            ),
+        ):
+            self.installer._install_signed_python_environment(
+                self.stage,
+                self.package,
+                cancelled=None,
+                checkpoint=None,
+            )
+        run_command.assert_not_called()
+
+    def test_rejects_python_minor_mismatch_before_creating_environment(self):
+        self.package.python_environment = RuntimePythonEnvironmentContract(
+            implementation="cpython",
+            version="3.99",
+            wheelhouse_path="wheelhouse",
+            venv_path="venv",
+            max_installed_bytes=1024 * 1024,
+            wheels=self.environment.wheels,
+        )
+        with (
+            patch.object(self.installer, "_run_openvino_command") as run_command,
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "runtime_python_interpreter_incompatible",
+            ),
+        ):
+            self.installer._install_signed_python_environment(
+                self.stage,
+                self.package,
+                cancelled=None,
+                checkpoint=None,
+            )
+        run_command.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()
