@@ -41,6 +41,13 @@ def _optional_https_metadata_url(value: Any, field: str) -> str | None:
 
 @dataclass(frozen=True, slots=True)
 class PlatformTarget:
+    """Exact install target for an OS/CPU/backend/ABI family.
+
+    Hardware product names and generation numbers are intentionally excluded:
+    compatible devices such as Apple Silicon M1 through M4 share the same
+    target when their upstream package and dependency ABI is identical.
+    """
+
     os_name: str
     architecture: str
     backend: str = "cpu"
@@ -227,12 +234,14 @@ class PlatformCapabilityDetector:
         abi: str | None = None,
         metal_supported: bool | None = None,
     ) -> PlatformTarget:
-        """Build an exact runtime target from host facts and an explicit Metal probe.
+        """Build a reusable host-family target from measured facts.
 
+        Device model/generation is deliberately not part of target selection.
         Metal is selected only when the platform-owned probe positively reports
-        Metal support on macOS arm64. GPU identity alone is not evidence. The
-        ABI label is a MYAGENT package contract, not a claim about arbitrary
-        third-party binary compatibility.
+        Metal support on macOS arm64; GPU identity alone is not evidence. Thus
+        Apple Silicon generations share one target when OS, architecture,
+        backend and package ABI match. The ABI label is a MYAGENT package
+        contract, not a claim about arbitrary third-party binary compatibility.
         """
         system = getattr(profile, "os_name", None)
         machine = getattr(profile, "architecture", None)
