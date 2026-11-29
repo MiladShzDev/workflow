@@ -1,3 +1,12 @@
+## 2026-11-29 — Validation: compileall and diff-check passed
+
+- Confirmed `backend/scripts` and `backend/tests` exist from repository root.
+- `python -m compileall -q backend/scripts backend/tests` completed without errors.
+- `git diff --check` completed without diagnostics.
+- The chained command reached `VALIDATION_OK`; both checks are PASS.
+
+---
+
 ## 2026-11-29 — compileall/diff-check working-directory correction
 
 - Latest attempt ran from repository root with backend-relative paths omitted, so compileall could not find `scripts` or `tests`.
