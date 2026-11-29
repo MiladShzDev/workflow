@@ -1001,6 +1001,8 @@ class RuntimeManifestV2Installer:
                 release_repository=asset.repository,
                 release_tag=asset.tag_name,
                 asset_name=asset.name,
+                asset_url=asset.download_url,
+                asset_size_bytes=asset.size_bytes,
                 asset_sha256=provenance.artifact_sha256,
                 publisher_sha256=provenance.publisher_sha256,
                 publisher_digest_status=provenance.publisher_digest_status,
