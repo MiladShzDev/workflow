@@ -1,3 +1,12 @@
+## 2026-11-29 — Fix MLX-LM engine-card widget-test fixture compilation
+
+- Removed the const modifier from the MLX-LM candidate fixture list because its SHA-256 placeholder uses runtime string multiplication ('a' * 64).
+- Test-only correction; no production installation, consent, validation or UI behavior changed.
+- Commit: 577ad75abe5231d44f758a78a515dc4fd216687d.
+- The developer's previous focused Flutter test/analyzer run failed at compile time. Rerun is pending; see VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-28 — MLX-LM wheelhouse timeout diagnostics (FOCUSED LOCAL VALIDATION PASS; LIVE ACQUISITION PENDING)
 
 - Removed the duplicate timeout/staging-cleanup regression test definition in commit `cbc2531ee37916365cf983016e19071da5b27f83`.
