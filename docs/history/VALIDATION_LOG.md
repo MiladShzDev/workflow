@@ -1,3 +1,18 @@
+## 2026-11-29 — MLX-LM engine-card UI batch: OpenVINO candidate layout overflow; fix committed, rerun pending
+
+**Source revision tested:** `7f84359bf` on `main` (after the MLX-LM fixture correction).
+
+**Developer-reported local macOS validation from `desktop/`:**
+- `flutter test test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart` — **FAIL: 137 tests passed, 1 failed**. The failing widget test was `keeps OpenVINO candidate decision in its engine card`. Flutter reported a `RenderFlex overflowed by 4.0 pixels on the bottom` in the candidate-action Column at `bundled_inference_engines_section.dart:230`; the OpenVINO action controls exceeded the bounded card activity area.
+- `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart` — **86 info-level lint diagnostics, no error or warning diagnostics shown**. Analyzer is not clean; the reported infos are not evidence of a source compile failure.
+- The earlier const-fixture compilation error is resolved by commit `577ad75abe5231d44f758a78a515dc4fd216687d`.
+
+**Correction:** compacted the existing OpenVINO/other non-MLX candidate decision buttons (smaller minimum height, horizontal/vertical padding, shrink-wrapped tap target and 10 px button text) while preserving the Decline, Defer and Install verified candidate actions and their callbacks. MLX-LM's no-second-approval flow is unchanged. Source commit: `77bd64a8f3bf8738ccd752c94d45c101b45c7fea`.
+
+**Status:** source fix committed on `main`; rerun of both focused Flutter test files, targeted analyzer, formatter and repository-root `git diff --check` is **PENDING**. Do not mark the UI batch PASS until local evidence is supplied. Live PyPI acquisition, managed installation, Runtime activation/readiness and inference remain separate, unverified gates.
+
+---
+
 ## 2026-11-29 — MLX-LM engine-card UI batch: initial local validation FAIL; fixture corrected, rerun pending
 
 **Source revision tested:** c28fbcc00530344c88ba8caf91e733c8e96f589a (main).
