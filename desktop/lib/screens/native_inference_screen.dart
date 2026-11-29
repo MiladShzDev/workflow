@@ -586,6 +586,20 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         .toSet();
   }
 
+  Set<String> _standaloneReviewRuntimeIds() {
+    final system = status?['system'];
+    if (system is! Map) return const {};
+    final target = system['runtime_target'];
+    if (target is! Map ||
+        target['os_name'] != 'linux' ||
+        target['architecture'] != 'x86_64' ||
+        target['backend'] != 'cuda' ||
+        target['abi'] != 'generic') {
+      return const {};
+    }
+    return const {'diffusers'};
+  }
+
   Future<void> _reviewRuntimeCandidates({String? runtimeId}) async {
     if (_reviewingRuntimeCandidates) return;
     if (runtimeId == 'llama.cpp-cli' && _runtimeHandoffModelId == null) {
@@ -4067,6 +4081,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               )
             : null,
         installableRuntimeIds: _installableRuntimeIds(),
+        standaloneReviewRuntimeIds: _standaloneReviewRuntimeIds(),
         focusRuntimeId: _focusedRuntimeId,
         onInstallRuntime: (runtimeId) => runtimeId == 'openvino'
             ? _reviewOpenVinoRuntime()
