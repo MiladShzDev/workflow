@@ -1,3 +1,10 @@
+## 2026-11-29 — Stale terminal operation startup display correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Source inspection confirmed `_restoreRuntimeInstallOperation()` assigned the latest backend operation to the card regardless of whether it was terminal. Because the backend durably retains the latest operation, the prior `failed` llama.cpp operation reappeared after app restart without a new Install action.
+- Desktop now restores/polls only `queued` and `running` operations. A prior `completed` result refreshes the installed-runtime registry state without showing stale progress; prior `failed`/`cancelled` results are not rendered as current card activity. Failures from a newly approved operation remain visible during the current session.
+- Changed file: `desktop/lib/screens/native_inference_screen.dart`. Commit: `b789605513fb62a29b276bf3c0ccfb6f5a6f0b78`.
+- Local Flutter widget tests, `dart format --set-exit-if-changed`, and targeted `flutter analyze` have not been run in this environment. No validation PASS is claimed.
+
 ## 2026-11-29 — Fix llama.cpp archive progress-stage rejection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - A developer-reported live install downloaded the complete 16,960,956-byte asset but ended with `RUNTIME_INSTALL_FAILED`.
