@@ -105,7 +105,11 @@ class RuntimeConsentCandidateProvider:
             if getattr(package, "python_environment", None) is not None
         ]
         if python_packages:
-            if len(python_packages) != 1 or python_packages[0] != candidate.package:
+            if (
+                os.name == "nt"
+                or len(python_packages) != 1
+                or python_packages[0] != candidate.package
+            ):
                 return False
             environment = python_packages[0].python_environment
             if (
