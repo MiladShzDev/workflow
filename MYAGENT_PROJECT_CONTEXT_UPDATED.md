@@ -2873,3 +2873,7 @@ Developer reported 17/17 Python unit tests passing for the audit/build/artifact 
 - Developer-provided Ruff output: 678 diagnostics, 492 marked fixable, 53 unsafe fixes available. Applied targeted style/unused-variable changes to selected test modules on `main`.
 - The pytest path `backend/tests/test_api_vision.py` is not present in the repository; use `backend/tests/test_api_vision_inference.py`.
 - Validation remains pending; no fresh Ruff or pytest execution is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-29 — llama.cpp direct-release review contract
+Desktop's runtime review parser now recognizes the `direct_upstream_release` candidate kind used by the official `ggml-org/llama.cpp` acquisition path. It validates release/tag/asset identity and size binding, the exact macOS arm64/Metal target, metadata-only trust fields, and the inactive install state. Source commit: `79139e1956d36f4361a1599df992dd9517e41056`. Desktop validation and live review remain pending; installation is not established.
