@@ -1,3 +1,10 @@
+## 2026-11-29 — llama.cpp rolling release asset resolution
+
+- Corrected direct-upstream discovery for the upstream release layout: the stable `/releases/latest` endpoint currently points to `v0.8.0`, which has no native macOS archive; macOS arm64 binaries are published in rolling `b*` prereleases.
+- The acquirer now examines the newest 30 official releases and selects the newest non-draft release with exactly one matching macOS arm64 archive. It still rejects ambiguous assets and validates exact GitHub release URLs, asset size and publisher digest when supplied.
+- Carries the prerelease bit into the review fingerprint and consent API; the llama.cpp engine card displays a **PRE-RELEASE** label before the user approves download.
+- Added acquisition and card-widget regression coverage. Local pytest/Flutter/analyzer validation is pending; no installation smoke is claimed.
+
 ## 2026-11-29 — llama.cpp card direct-upstream install UX alignment
 
 - Clarified that the engine card reviews the official `ggml-org/llama.cpp` GitHub Release rather than describing the direct-upstream candidate as a signed Manifest candidate.
