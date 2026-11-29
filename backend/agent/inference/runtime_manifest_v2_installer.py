@@ -983,6 +983,15 @@ class RuntimeManifestV2Installer:
             try:
                 entrypoint = extract_llama_cpp_archive(download_result["path"], stage)
             except (LlamaCppArchiveError, KeyError, TypeError, ValueError, OSError) as exc:
+                if isinstance(exc, LlamaCppArchiveError):
+                    reason_code = str(exc).strip().lower()
+                    if (
+                        reason_code.startswith("llama_cpp_archive_")
+                        and len(reason_code) <= 96
+                        and reason_code.isascii()
+                        and reason_code.replace("_", "").isalnum()
+                    ):
+                        raise RuntimeV2InstallError(reason_code) from exc
                 raise RuntimeV2InstallError("llama_cpp_archive_validation_failed") from exc
             emit("extracting", 1, 1)
             record = RuntimeRecord(
