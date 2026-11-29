@@ -3331,3 +3331,9 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 - Replaced the default Material chip with a dark teal gradient badge, cyan/mint neon outline and restrained glow; retained the memory icon and Runtime ID/version tooltip. Ollama uses the same badge style.
 - No changes to runtime detection, install/activation behavior, or model metadata.
 - Local Flutter tests, formatter, analyzer and diff-check are pending.
+
+
+## 2026-11-29 — Lapis-blue runtime badge palette
+- Changed the downloaded-model installed-engine badge from mint/teal to lapis/azure blue neon (`#4F7DFF` accent, `#0A1D4A` dark base, `#DCE7FF` label).
+- Preserved the compact inline layout, memory icon, luminous border/glow and Runtime ID/version tooltip. No runtime behavior changed.
+- Local validation pending.
