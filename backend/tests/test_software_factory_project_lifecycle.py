@@ -9,10 +9,24 @@ from agent.actions.models import Action, ActionRequest, ActionResult
 from agent.actions.registry import ActionRegistry
 from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
-from agent.domain.project_lifecycle import ProjectLifecycleIdentity, ProjectLifecycleOperation, ProjectLifecycleStage, ProjectLifecycleState
-from agent.domain.software_factory import SoftwareFactoryRun, SoftwareFactoryStage, SoftwareFactoryStageResult, SoftwareFactoryTerminalStatus
-from agent.domain.software_factory_action_execution import SoftwareFactoryActionExecutionBoundary
-from agent.domain.software_factory_project_lifecycle import SoftwareFactoryProjectLifecycleBoundary
+from agent.domain.project_lifecycle import (
+    ProjectLifecycleIdentity,
+    ProjectLifecycleOperation,
+    ProjectLifecycleStage,
+    ProjectLifecycleState,
+)
+from agent.domain.software_factory import (
+    SoftwareFactoryRun,
+    SoftwareFactoryStage,
+    SoftwareFactoryStageResult,
+    SoftwareFactoryTerminalStatus,
+)
+from agent.domain.software_factory_action_execution import (
+    SoftwareFactoryActionExecutionBoundary,
+)
+from agent.domain.software_factory_project_lifecycle import (
+    SoftwareFactoryProjectLifecycleBoundary,
+)
 from agent.domain.software_factory_routing import SoftwareFactoryRoutingBoundary
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
@@ -21,12 +35,17 @@ from agent.providers.orchestration import ProviderOrchestrationPolicy
 from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import TaskRoutingRequirements
-from agent.providers.software_factory_execution import SoftwareFactoryProviderExecutionBoundary
-from agent.project.project_lifecycle_composer import ProjectLifecycleComposer, ProjectOperationResult
+from agent.providers.software_factory_execution import (
+    SoftwareFactoryProviderExecutionBoundary,
+)
+from agent.process_manager import ProcessManager
+from agent.project.project_lifecycle_composer import (
+    ProjectLifecycleComposer,
+    ProjectOperationResult,
+)
 from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
 from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
 from agent.project.project_verification_integrator import ProjectVerificationIntegrator
-from agent.process_manager import ProcessManager
 
 
 class FakeBridge:
