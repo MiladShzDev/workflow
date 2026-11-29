@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 from argparse import Namespace
-from datetime import datetime, timedelta, UTC
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
