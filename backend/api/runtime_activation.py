@@ -9,12 +9,12 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Mapping
 
-from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
-
 from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.runtime_activation import RuntimeActivationError
 from agent.inference.runtime_registry import ManagedRuntimeRegistry
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
+
 from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
