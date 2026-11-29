@@ -1,8 +1,54 @@
 import json
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 from agent.inference.system_profiler import SystemProfiler
+
+
+class LinuxNvidiaAcceleratorProbeTests(unittest.TestCase):
+    @patch("agent.inference.system_profiler.sys.platform", "linux")
+    @patch.object(
+        SystemProfiler,
+        "_linux_nvidia_smi_path",
+        return_value=Path("/usr/bin/nvidia-smi"),
+    )
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_reports_nvidia_device_memory_and_driver_from_fixed_probe(self, run, _path):
+        run.return_value = Mock(
+            stdout="NVIDIA GeForce RTX 4090, 24564, 550.90.07\\n"
+        )
+        name, memory = SystemProfiler._accelerator_info()
+        self.assertEqual(name, "NVIDIA NVIDIA GeForce RTX 4090 (driver 550.90.07)")
+        self.assertEqual(memory, 24564 * 1024**2)
+        self.assertEqual(
+            run.call_args.args[0],
+            [
+                "/usr/bin/nvidia-smi",
+                "--query-gpu=name,memory.total,driver_version",
+                "--format=csv,noheader,nounits",
+            ],
+        )
+        self.assertEqual(run.call_args.kwargs["timeout"], 2.0)
+        self.assertEqual(run.call_args.kwargs["env"]["PATH"], "/usr/bin:/bin")
+
+    @patch("agent.inference.system_profiler.sys.platform", "linux")
+    @patch.object(SystemProfiler, "_linux_nvidia_smi_path", return_value=None)
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_missing_nvidia_smi_is_unknown_not_cuda(self, run, _path):
+        self.assertEqual(SystemProfiler._accelerator_info(), (None, None))
+        run.assert_not_called()
+
+    @patch("agent.inference.system_profiler.sys.platform", "linux")
+    @patch.object(
+        SystemProfiler,
+        "_linux_nvidia_smi_path",
+        return_value=Path("/usr/bin/nvidia-smi"),
+    )
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_malformed_nvidia_smi_output_is_unknown(self, run, _path):
+        run.return_value = Mock(stdout="NVIDIA GPU, N/A, driver\\n")
+        self.assertEqual(SystemProfiler._accelerator_info(), (None, None))
 
 
 class MacAcceleratorProbeTests(unittest.TestCase):
@@ -65,9 +111,9 @@ class MacAcceleratorProbeTests(unittest.TestCase):
     def test_metal_probe_timeout_is_unknown(self, _run):
         self.assertIsNone(SystemProfiler._metal_support())
 
-    @patch("agent.inference.system_profiler.sys.platform", "linux")
+    @patch("agent.inference.system_profiler.sys.platform", "win32")
     @patch("agent.inference.system_profiler.subprocess.run")
-    def test_non_macos_probe_is_not_attempted(self, run):
+    def test_unsupported_non_macos_non_linux_probe_is_not_attempted(self, run):
         self.assertEqual(SystemProfiler._accelerator_info(), (None, None))
         run.assert_not_called()
 
