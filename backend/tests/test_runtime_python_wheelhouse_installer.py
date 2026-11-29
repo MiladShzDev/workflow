@@ -123,7 +123,7 @@ class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
             patch.object(self.installer, "_run_openvino_command") as run_command,
             self.assertRaisesRegex(
                 RuntimeV2InstallError,
-                "runtime_python_wheel_artifact_size_or_type_invalid",
+                "runtime_python_wheel_artifact_digest_mismatch",
             ),
         ):
             self.installer._install_signed_python_environment(
