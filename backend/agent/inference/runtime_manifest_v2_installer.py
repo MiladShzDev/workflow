@@ -1421,7 +1421,15 @@ class RuntimeManifestV2Installer:
         ):
             raise RuntimeV2InstallError("runtime_python_environment_must_be_root_package")
         download_total = sum(item.archive.size_bytes for item in closure)
-        unpacked_total = sum(item.archive.unpacked_size_bytes for item in closure)
+        unpacked_total = sum(
+            item.archive.unpacked_size_bytes
+            + (
+                item.python_environment.max_installed_bytes
+                if item.python_environment is not None
+                else 0
+            )
+            for item in closure
+        )
         if download_total > self.max_total_download_bytes:
             raise RuntimeV2InstallError("runtime_download_resource_limit")
         if unpacked_total > self.max_total_unpacked_bytes:
