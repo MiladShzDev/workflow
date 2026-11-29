@@ -1,3 +1,24 @@
+## 2026-11-29 — llama.cpp macOS Mach-O portability audit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Implementation:
+- `backend/scripts/audit_llama_cpp_build.py` adds `--macos-portability-audit`. On macOS, it inspects all Mach-O files in the already structurally-validated TAR.GZ using `/usr/bin/otool -L` and `otool -l`; it rejects machine-local `/opt/homebrew` and `/usr/local` dependency/RPATH references.
+- `backend/tests/test_audit_llama_cpp_build.py` adds regression cases for relocatable RPATHs, a Homebrew OpenSSL dylib, and a machine-local RPATH.
+- The regular source/archive audit still reports source/artifact linkage, upstream provenance and runtime trust as unverified. No production trust input or installable candidate was created.
+
+Developer-local validation commands (run from `backend/` after pulling `main`):
+```bash
+python -m unittest tests.test_audit_llama_cpp_build tests.test_build_llama_cpp_runtime tests.test_inspect_runtime_artifact -v
+ruff check scripts/audit_llama_cpp_build.py tests/test_audit_llama_cpp_build.py
+python -m compileall -q scripts/audit_llama_cpp_build.py tests/test_audit_llama_cpp_build.py
+git diff --check
+```
+
+Status: **PENDING** — no local test, Ruff, compileall or diff-check result has been reported for this revision. Native macOS build/audit/CLI smoke, real GGUF inference, signed Manifest v2, release trust/replay provisioning, managed install/activation and readiness remain separate unaccepted gates.
+
+Relevant source commits: `bcf44614` (audit implementation), `7d453ba7` (tests), `70edb355` (escape correction), `88a2bf5d` (test fixture correction), `eb66d295` (Homebrew prefix edge-case fix).
+
+---
+
 ## 2026-11-29 — Downloaded Models engine handoff and llama.cpp entry-point UI (LOCAL FOCUSED VALIDATION PASS)
 
 **Validated revision:** developer fast-forwarded local macOS checkout from `4b1a6bdbd` to `dd7faf660` (`main`), including source fix `848fd006e7ec349592b6bc47660fe46b4d73734e`.
