@@ -1,3 +1,22 @@
+## 2026-11-29 — llama.cpp Direct Upstream native installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Implementation source is committed on `main`; validation has not been executed in the developer's local checkout yet. Do not treat GitHub Actions or source inspection as a substitute for local evidence.
+
+Focused tests to run from the repository root:
+
+```bash
+pytest -q backend/tests/test_llama_cpp_archive.py backend/tests/test_runtime_upstream_acquisition.py backend/tests/test_runtime_upstream_candidate.py backend/tests/test_runtime_registry.py backend/tests/test_runtime_consent_workflow.py backend/tests/test_runtime_consent_provider.py backend/tests/test_runtime_manifest_v2_installer.py backend/tests/test_runtime_consent_api.py
+ruff check backend/agent/inference/llama_cpp_archive.py backend/agent/inference/runtime_registry.py backend/agent/inference/runtime_consent_workflow.py backend/agent/inference/runtime_consent_provider.py backend/agent/inference/runtime_manifest_v2_installer.py backend/api/runtime_consent.py backend/tests/test_llama_cpp_archive.py backend/tests/test_runtime_registry.py backend/tests/test_runtime_consent_workflow.py backend/tests/test_runtime_consent_provider.py backend/tests/test_runtime_manifest_v2_installer.py
+python -m compileall -q backend/agent/inference backend/api backend/tests
+git diff --check
+```
+
+Expected evidence to report: exact pytest pass/fail count, Ruff output, compileall exit status, and diff-check exit status. Current status: **PENDING — no local validation claim**. The installer tests mock the host as macOS arm64 Metal for deterministic archive publication; a real target-Mac install smoke is still a separate operational gate. Activation, readiness, model loading and inference are not implemented or validated by this batch.
+
+Source commits include `df0d8550`, `27b1602d`, `f3deb3a1`, `824fe5d2`, `ab0d14f2`, `1f42067a`, `3a3795c7`, `1aec15fe`, and test commits `255be9c6`, `0f5dfd3c`, `df979862`, `03a8b9f9`, `c64c4a37`.
+
+---
+
 ## Documentation commits for 2026-11-29 validation update
 
 - Validation log update: `ab59d009730b926b73c965bed0fa50fc1b5ebab8` (superseded by this commit)
