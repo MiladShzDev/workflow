@@ -6160,3 +6160,8 @@ Developer-reported focused Flutter validation after correcting the widget assert
 - Source commits: `e9150f40` (task-aware resolver), `47842620` and `2678d506` (stable-diffusion.cpp catalog entry and 31-entry contract), `45f2f955` (Desktop task metadata wiring), `9977278f` (regression tests).
 - Regression coverage distinguishes GGUF text generation (`llama.cpp-cli`) from GGUF text-to-video/video generation (`stable-diffusion.cpp`) and verifies format-only GGUF is ambiguous.
 - Local validation status: pending developer-local `dart format`, focused Flutter tests, scoped `flutter analyze`, and `git diff --check`. No local validation PASS is claimed.
+
+
+### Follow-up — Wan 2.2 task-label and install-boundary refinements
+- Commits: `51589423` (normalize space-separated Hugging Face task labels), `9bd880ca` (test exact `Text To Video` display label), `40896e13` (show explicit stable-diffusion.cpp requirement without implying managed installation).
+- Local formatter, focused Flutter tests, analyzer and diff-check remain pending.
