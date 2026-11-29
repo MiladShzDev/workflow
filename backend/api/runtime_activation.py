@@ -13,14 +13,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 
 from agent.inference.runtime_activation import RuntimeActivationError
-from agent.inference.managed_storage import (
-    ManagedInferenceStorage,
-    ManagedInferenceStorageError,
-)
-from agent.inference.runtime_registry import (
-    ManagedRuntimeRegistry,
-    ManagedRuntimeRegistryError,
-)
+from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.runtime_registry import ManagedRuntimeRegistry
 from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
@@ -118,13 +112,7 @@ async def get_managed_runtime_inventory():
             records = await asyncio.to_thread(
                 ManagedRuntimeRegistry(storage.app_state_root).list
             )
-    except (
-        ManagedInferenceStorageError,
-        ManagedRuntimeRegistryError,
-        OSError,
-        RuntimeError,
-        ValueError,
-    ) as exc:
+    except (OSError, RuntimeError, ValueError) as exc:
         raise HTTPException(
             status_code=503,
             detail={"code": "MANAGED_RUNTIME_INVENTORY_UNAVAILABLE"},
