@@ -3140,6 +3140,77 @@ Fresh local AX evidence:
     }
   }
 
+  /// Uses the Install button as the single explicit consent for the exact
+  /// MLX-LM wheelhouse, then reviews and approves that one server-issued
+  /// candidate before starting the existing durable install operation.
+  static Future<Map<String, dynamic>> installMlxLmRuntime({
+    http.Client? client,
+    void Function(String message)? onProgress,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      await prepareMlxLmRuntime(
+        client: requestClient,
+        onProgress: onProgress,
+      );
+      onProgress?.call(
+        'Revalidating the exact MLX-LM candidate before installation.',
+      );
+      final candidates = await reviewRuntimeCandidates(
+        runtimeId: 'mlx-lm',
+        client: requestClient,
+      );
+      final exactCandidates = candidates.where((candidate) {
+        final target = candidate['target'];
+        return candidate['source_kind'] == 'direct_upstream_pypi' &&
+            candidate['runtime_id'] == 'mlx-lm' &&
+            candidate['installable'] == true &&
+            target is List &&
+            target.length == 4 &&
+            target[0] == 'darwin' &&
+            target[1] == 'arm64' &&
+            target[2] == 'metal' &&
+            target[3] == 'macos-arm64';
+      }).toList(growable: false);
+      if (exactCandidates.length != 1) {
+        throw StateError(
+          'MLX-LM review must resolve to exactly one installable Apple Silicon Metal candidate.',
+        );
+      }
+      final candidate = exactCandidates.single;
+      if (candidate['is_update'] == true) {
+        throw StateError(
+          'An existing MLX-LM installation requires the separate update-approval flow.',
+        );
+      }
+      final reviewId = candidate['review_id'];
+      if (reviewId is! String) {
+        throw const FormatException(
+          'MLX-LM candidate review omitted its server-issued review ID.',
+        );
+      }
+      onProgress?.call(
+        'Starting the managed MLX-LM installation operation.',
+      );
+      final result = await decideRuntimeCandidate(
+        reviewId: reviewId,
+        action: 'approve',
+        client: requestClient,
+      );
+      if (result['status'] != 'installing' ||
+          result['operation_started'] != true ||
+          result['operation_id'] is! String) {
+        throw StateError(
+          'The MLX-LM candidate changed or expired before installation could start. Review it again.',
+        );
+      }
+      return result;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> generateManagedModel({
     required String modelId,
     required String prompt,
