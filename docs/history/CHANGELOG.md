@@ -1,4 +1,5 @@
 ## 2026-11-29 — Preserve installed Runtime cards across application restarts
+- Follow-up: developer-reported Backend regression suite passed (42 tests, 15 subtests) and compileall completed; Ruff exposed two import-order findings, now corrected in commits `3d86f0d0` and `349df369`. Post-fix Ruff rerun remains pending.
 
 - Root cause: Desktop sourced the Installed label from the activation status endpoint, which is deliberately unavailable unless release-owned activation composition and startup recovery succeed. The install response temporarily populated in-memory UI state, masking the missing independent inventory read until the app restarted.
 - Added an authenticated read-only inventory endpoint backed directly by the durable ManagedRuntimeRegistry. It exposes only runtime IDs and versions and does not require activation trust/probes.
