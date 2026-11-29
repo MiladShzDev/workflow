@@ -168,6 +168,39 @@ class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
             )
         run_command.assert_not_called()
 
+    def test_rejects_incompatible_wheel_tags_before_subprocess(self):
+        wheel = self.environment.wheels[0]
+        self.package.python_environment = RuntimePythonEnvironmentContract(
+            implementation=self.environment.implementation,
+            version=self.environment.version,
+            wheelhouse_path=self.environment.wheelhouse_path,
+            venv_path=self.environment.venv_path,
+            max_installed_bytes=self.environment.max_installed_bytes,
+            wheels=(
+                RuntimePythonWheelContract(
+                    project=wheel.project,
+                    version=wheel.version,
+                    filename="sample_pkg-1.2.3-py2-none-any.whl",
+                    sha256=wheel.sha256,
+                    size_bytes=wheel.size_bytes,
+                ),
+            ),
+        )
+        with (
+            patch.object(self.installer, "_run_openvino_command") as run_command,
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "runtime_python_wheel_target_incompatible",
+            ),
+        ):
+            self.installer._install_signed_python_environment(
+                self.stage,
+                self.package,
+                cancelled=None,
+                checkpoint=None,
+            )
+        run_command.assert_not_called()
+
     def test_rejects_python_minor_mismatch_before_creating_environment(self):
         self.package.python_environment = RuntimePythonEnvironmentContract(
             implementation="cpython",
