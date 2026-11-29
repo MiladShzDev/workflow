@@ -1,11 +1,16 @@
 from __future__ import annotations
 
 import io
+import struct
 import tarfile
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+
+def macho_arm64() -> bytes:
+    return b"\\xcf\\xfa\\xed\\xfe" + struct.pack("<I", 0x0100000C) + b"\\x00" * 24
+
 
 from agent.inference.llama_cpp_archive import (
     LlamaCppArchiveError,
@@ -42,7 +47,7 @@ class LlamaCppArchiveTests(unittest.TestCase):
             info = zipfile.ZipInfo("bin/llama-cli")
             info.external_attr = (0o100755 << 16)
             with zipfile.ZipFile(archive, "w") as output:
-                output.writestr(info, b"binary")
+                output.writestr(info, macho_arm64())
             destination = root / "stage"
             destination.mkdir(mode=0o700)
             self.assertEqual(
