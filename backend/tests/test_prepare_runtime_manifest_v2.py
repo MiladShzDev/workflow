@@ -1,3 +1,4 @@
+import hashlib
 import json
 import platform
 import sys
@@ -91,8 +92,8 @@ class PrepareRuntimeManifestV2Tests(unittest.TestCase):
             wheelhouse_path="python/wheelhouse",
             venv_path="python/venv",
             max_installed_bytes=8 * 1024**3,
-            health_argument=["-I", "-c", "import sample_pkg"],
-            capability_argument=["-I", "-c", "import sample_pkg"],
+            health_argument=["--version"],
+            capability_argument=["--version"],
             model_format=["diffusers"],
             model_architecture=["CogVideoXTransformer3DModel"],
             model_task=["video_generation"],
@@ -110,7 +111,7 @@ class PrepareRuntimeManifestV2Tests(unittest.TestCase):
         self.assertEqual(package.model_compatibility.tasks, ("video_generation",))
         self.assertEqual(
             manifest["packages"][0]["python_environment"]["wheels"][0]["sha256"],
-            __import__("hashlib").sha256(wheel_bytes).hexdigest(),
+            hashlib.sha256(wheel_bytes).hexdigest(),
         )
 
     def test_builds_optional_signed_model_compatibility_profile(self):
