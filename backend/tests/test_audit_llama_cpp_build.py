@@ -89,8 +89,9 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(BuildAuditError, "source_origin_not_official_llama_cpp"):
             self._audit()
 
+    @patch("scripts.audit_llama_cpp_build.platform.system", return_value="Darwin")
     @patch("scripts.audit_llama_cpp_build._run_otool")
-    def test_macos_portability_audit_checks_every_macho_and_accepts_relocatable_paths(self, run_otool):
+    def test_macos_portability_audit_checks_every_macho_and_accepts_relocatable_paths(self, run_otool, _system):
         run_otool.side_effect = lambda _path, option: (
             "binary:\n\t@rpath/libllama.dylib (compatibility version 1.0.0)\n"
             "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\n"
@@ -107,8 +108,9 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
         })
         self.assertEqual(run_otool.call_count, 4)
 
+    @patch("scripts.audit_llama_cpp_build.platform.system", return_value="Darwin")
     @patch("scripts.audit_llama_cpp_build._run_otool")
-    def test_macos_portability_audit_rejects_homebrew_dependency(self, run_otool):
+    def test_macos_portability_audit_rejects_homebrew_dependency(self, run_otool, _system):
         run_otool.side_effect = lambda _path, option: (
             "binary:\n\t/opt/homebrew/opt/openssl@4/lib/libssl.dylib (compatibility version 4.0.0)\n"
             if option == "-L"
@@ -119,8 +121,9 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
                 self._macho_archive(), entrypoint="bin/llama-cli"
             )
 
+    @patch("scripts.audit_llama_cpp_build.platform.system", return_value="Darwin")
     @patch("scripts.audit_llama_cpp_build._run_otool")
-    def test_macos_portability_audit_rejects_machine_local_rpath(self, run_otool):
+    def test_macos_portability_audit_rejects_machine_local_rpath(self, run_otool, _system):
         run_otool.side_effect = lambda _path, option: (
             "binary:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\n"
             if option == "-L"
