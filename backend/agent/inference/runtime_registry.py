@@ -101,7 +101,9 @@ class RuntimeRecord:
                 or not isinstance(self.manifest_sequence, int)
                 or self.manifest_sequence < 1
                 or any(value is not None for value in (
-                    self.upstream_source, self.wheelhouse_fingerprint, self.python_version
+                    self.upstream_source, self.wheelhouse_fingerprint, self.python_version,
+                    self.release_repository, self.release_tag, self.asset_name,
+                    self.asset_sha256, self.publisher_sha256, self.publisher_digest_status,
                 ))
             ):
                 raise ManagedRuntimeRegistryError("invalid_runtime_manifest_sequence")
@@ -120,6 +122,10 @@ class RuntimeRecord:
                 or not isinstance(self.wheelhouse_fingerprint, str)
                 or not _SHA256.fullmatch(self.wheelhouse_fingerprint)
                 or self.python_version not in {"3.11", "3.12", "3.13", "3.14"}
+                or any(value is not None for value in (
+                    self.release_repository, self.release_tag, self.asset_name,
+                    self.asset_sha256, self.publisher_sha256, self.publisher_digest_status,
+                ))
             ):
                 raise ManagedRuntimeRegistryError("invalid_runtime_direct_upstream_provenance")
         elif self.source_kind == "direct_upstream_release":
@@ -135,9 +141,15 @@ class RuntimeRecord:
                 or self.release_repository != "ggml-org/llama.cpp"
                 or not isinstance(self.release_tag, str)
                 or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", self.release_tag)
+                or self.release_tag != self.version
                 or not isinstance(self.asset_name, str)
                 or not re.fullmatch(r"[A-Za-z0-9._-]{1,256}", self.asset_name)
                 or not self.asset_name.lower().endswith((".tar.gz", ".zip"))
+                or re.search(
+                    r"(?:macos|darwin).*(?:arm64|aarch64)|(?:arm64|aarch64).*(?:macos|darwin)",
+                    self.asset_name,
+                    re.IGNORECASE,
+                ) is None
                 or not isinstance(self.asset_sha256, str)
                 or not _SHA256.fullmatch(self.asset_sha256)
                 or (
