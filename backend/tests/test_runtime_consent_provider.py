@@ -76,6 +76,38 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         self.assertEqual(current, reviewed)
         self.assertIsNone(changed)
 
+    def test_llama_cpp_card_review_skips_unrelated_upstream_resolvers(self):
+        provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
+        signed = object()
+        direct = object()
+
+        async def exercise():
+            with (
+                patch.object(provider, "_resolve_reviews", return_value=(signed,)),
+                patch.object(
+                    provider,
+                    "_resolve_llama_cpp_direct_review",
+                    new=AsyncMock(return_value=direct),
+                ) as llama_resolver,
+                patch.object(
+                    provider,
+                    "_resolve_openvino_direct_review",
+                    new=AsyncMock(return_value=None),
+                ) as openvino_resolver,
+                patch.object(
+                    provider,
+                    "_resolve_mlx_lm_direct_review",
+                    new=AsyncMock(return_value=None),
+                ) as mlx_resolver,
+            ):
+                reviews = await provider.list_reviews_for_runtime("llama.cpp-cli")
+            llama_resolver.assert_awaited_once_with()
+            openvino_resolver.assert_not_awaited()
+            mlx_resolver.assert_not_awaited()
+            return reviews
+
+        self.assertEqual(asyncio.run(exercise()), (signed, direct))
+
     def test_direct_review_re_resolves_pypi_and_revalidates_existing_wheelhouse(self):
         reviewed = direct_upstream_review()
         wheels = tuple(
