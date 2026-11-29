@@ -127,8 +127,6 @@ def audit_macos_macho_portability(
                         part in {"", ".", ".."} for part in relative.parts
                     ):
                         raise BuildAuditError("unsafe_archive_member_path")
-                    if member.size > max_macho_bytes:
-                        raise BuildAuditError("macho_file_size_limit_exceeded")
                     source_stream = tar.extractfile(member)
                     if source_stream is None:
                         raise BuildAuditError("archive_member_unreadable")
@@ -136,6 +134,8 @@ def audit_macos_macho_portability(
                         magic = source_stream.read(4)
                         if magic not in _MACHO_MAGICS:
                             continue
+                        if member.size > max_macho_bytes:
+                            raise BuildAuditError("macho_file_size_limit_exceeded")
                         total_macho_bytes += member.size
                         if total_macho_bytes > 4 * 1024**3:
                             raise BuildAuditError("total_macho_size_limit_exceeded")
