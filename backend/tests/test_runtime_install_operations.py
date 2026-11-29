@@ -225,6 +225,19 @@ class RuntimeInstallOperationManagerTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(final["stage"], "cancelled")
             self.assertEqual(final["error_code"], "RUNTIME_INSTALL_CANCELLED")
 
+    async def test_operation_preserves_validated_installer_error_code(self):
+        async def runner(_operation_id, _cancel_event, _report_progress):
+            error = RuntimeError("private diagnostic detail")
+            error.operation_error_code = "LLAMA_CPP_ARCHIVE_VALIDATION_FAILED"
+            raise error
+
+        created = self.manager.start(**self.identity, runner=runner)
+        await self._task(created["operation_id"])
+        final = self.manager.get(created["operation_id"])
+        self.assertEqual(final["status"], "failed")
+        self.assertEqual(final["error_code"], "LLAMA_CPP_ARCHIVE_VALIDATION_FAILED")
+        self.assertNotIn("private diagnostic detail", str(final))
+
     async def test_durable_manager_fails_closed_when_state_directory_is_missing(self):
         with tempfile.TemporaryDirectory() as directory:
             missing_path = Path(directory) / "not-created" / "operations.sqlite3"
