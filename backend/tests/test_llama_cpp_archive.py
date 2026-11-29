@@ -15,7 +15,7 @@ from agent.inference.llama_cpp_archive import (
 
 
 def macho_arm64() -> bytes:
-    return b"\\xcf\\xfa\\xed\\xfe" + struct.pack("<I", 0x0100000C) + b"\\x00" * 24
+    return b"\xcf\xfa\xed\xfe" + struct.pack("<I", 0x0100000C) + b"\x00" * 24
 
 
 class LlamaCppArchiveTests(unittest.TestCase):
@@ -91,7 +91,7 @@ class LlamaCppArchiveTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             archive = root / "runtime.tar.gz"
-            payload = b"\\xcf\\xfa\\xed\\xfe" + struct.pack("<I", 0x01000007) + b"\\x00" * 24
+            payload = b"\xcf\xfa\xed\xfe" + struct.pack("<I", 0x01000007) + b"\x00" * 24
             with tarfile.open(archive, "w:gz") as output:
                 item = tarfile.TarInfo("bin/llama-cli")
                 item.size = len(payload)
