@@ -1572,9 +1572,16 @@ class RuntimeConsentCandidateProvider:
             raise
         except (RuntimeUpstreamAcquisitionError, UpstreamRuntimeProvenanceError,
                 ManagedInferenceStorageError, OSError, ValueError, RuntimeError) as exc:
-            raise RuntimeConsentCandidateProviderError(
-                "llama_cpp_direct_upstream_review_unavailable"
-            ) from exc
+            # Preserve only stable, non-sensitive reason codes from the upstream
+            # adapters. Never expose exception messages containing URLs, paths,
+            # response bodies, credentials or other diagnostic payloads.
+            reason_code = str(exc).strip().lower()
+            if not (
+                re.fullmatch(r"[a-z0-9_]{1,96}", reason_code)
+                and reason_code.startswith(("runtime_upstream_", "upstream_runtime_"))
+            ):
+                reason_code = "llama_cpp_direct_upstream_review_unavailable"
+            raise RuntimeConsentCandidateProviderError(reason_code) from exc
 
     def _resolve_reviews(self) -> tuple[RuntimeConsentReview, ...]:
         # One provider owns one replay-store coordinator for the entire Backend
