@@ -3398,3 +3398,11 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 - Clarified the implementation gap: ComfyUI's MYAGENT adapter is currently T2I-only despite catalog-level video declarations; stable-diffusion.cpp has no MYAGENT video adapter or managed installer; Diffusers is limited to CogVideoX T2V on Linux x86_64 CUDA.
 - VG-01.0 and VG-01.1 remain open pending exact developer host facts and pinned candidate/dependency/provenance audit. No code tests, installation, model-backed video generation or Chat delivery are claimed.
 - Details: `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`; project context updated.
+
+
+## 2026-11-29 — VG-01 developer host facts recorded
+
+- Recorded the developer MacBook Air M4 / 16 GB unified-memory / macOS 27.2.1 / arm64 / Python 3.14.6 target and confirmed PyTorch is absent from the active project virtual environment.
+- Prioritized ComfyUI for a disposable macOS feasibility spike based on official M1-M4 and Python 3.14 upstream installation guidance, without claiming MYAGENT adapter or video-model support.
+- Kept Diffusers and stable-diffusion.cpp conditional; no source implementation, environment modification, tests, installation or model-backed generation is claimed.
+- Details: `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
