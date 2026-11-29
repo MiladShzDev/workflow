@@ -127,7 +127,8 @@ class RuntimeRecord:
                 or self.python_version not in {"3.11", "3.12", "3.13", "3.14"}
                 or any(value is not None for value in (
                     self.release_repository, self.release_tag, self.asset_name,
-                    self.asset_sha256, self.publisher_sha256, self.publisher_digest_status,
+                    self.asset_url, self.asset_size_bytes, self.asset_sha256,
+                    self.publisher_sha256, self.publisher_digest_status,
                 ))
             ):
                 raise ManagedRuntimeRegistryError("invalid_runtime_direct_upstream_provenance")
