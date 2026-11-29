@@ -1019,7 +1019,6 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             installer_type.return_value.install_llama_cpp_release.assert_called_once()
             self.assertFalse(artifact.exists())
 
- 
     def test_llama_cpp_install_preserves_safe_installer_failure_code(self):
         from agent.inference.runtime_consent_workflow import RuntimeConsentReview
         from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
@@ -1089,17 +1088,17 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 patch(
                     "agent.inference.runtime_manifest_v2_installer.RuntimeManifestV2Installer"
                 ) as installer_type,
+                self.assertRaises(RuntimeConsentCandidateProviderError) as raised,
             ):
                 installer_type.return_value.install_llama_cpp_release.side_effect = (
                     RuntimeError("llama_cpp_archive_validation_failed")
                 )
-                with self.assertRaises(RuntimeConsentCandidateProviderError) as raised:
-                    provider._install_llama_cpp_approved(
-                        "a" * 32,
-                        decision_store=decision_store,
-                        decision=decision,
-                        storage=storage,
-                    )
+                provider._install_llama_cpp_approved(
+                    "a" * 32,
+                    decision_store=decision_store,
+                    decision=decision,
+                    storage=storage,
+                )
 
             self.assertEqual(
                 raised.exception.operation_error_code,
