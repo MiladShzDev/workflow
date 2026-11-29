@@ -6102,3 +6102,15 @@ The earlier `FURB162` unsafe autofix suggestion is narrowly suppressed with an e
 - Added source-specific checks for the official `ggml-org/llama.cpp` repository, release tag/version, GitHub asset URL and size binding, target, publisher digest shape, metadata-only trust status, empty package-artifact list, and inactive/not-installed state. This does not relax the signed-manifest or PyPI candidate contracts.
 - Source commit: `79139e1956d36f4361a1599df992dd9517e41056`.
 - Flutter tests/analyzer and live candidate review remain pending developer validation. No download or installation is claimed.
+
+
+## 2026-11-29 — llama.cpp upstream download diagnostics (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The live operation `50754e7b-bdd0-4e16-b9cd-495e5e0a1846` for `llama.cpp-cli` `b12846` terminated with `RUNTIME_UPSTREAM_DOWNLOAD_FAILED`. The previous downloader collapsed all `httpx.HTTPError`, `OSError` and `ValueError` exceptions into that code, so the original transport/storage cause is not recoverable from the persisted operation.
+
+The downloader now emits bounded safe categories for HTTP timeout/connect/read/write/protocol/proxy/network failures and local storage permission/capacity/I/O failures. Raw exception text remains suppressed, and temporary-file cleanup is unchanged. A regression test verifies connect-error classification and cleanup of the partial download file.
+
+- Source commit: `d69f9bbabfb56e0fcac444e0264468a510b378da`.
+- Test commit: `6d38c0f218f73f2fb16ce00701538c70b5dfdaf4`.
+- Local focused pytest, targeted Ruff, compileall and diff-check: **PENDING**.
+- Live acquisition, managed installation, Registry publication, activation/readiness and inference: **NOT ESTABLISHED**.
