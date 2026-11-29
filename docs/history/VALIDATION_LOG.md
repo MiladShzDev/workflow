@@ -1,3 +1,11 @@
+## 2026-11-29 — llama.cpp audit Ruff correction (DEVELOPER LOCAL VALIDATION PENDING)
+
+- Corrected the nested context managers in `backend/tests/test_audit_llama_cpp_build.py` using one parenthesized `with` statement to address Ruff SIM117.
+- Source commit: `dc4c5e7591b4b24ac4e6bc305a7e12a52b8a3040`.
+- The developer reported that all 21 focused unit tests passed before this lint-only correction. Those tests have not yet been rerun against this commit.
+- Ruff, compileall and root `git diff --check` have not yet been rerun after the correction. No post-fix local validation PASS is claimed.
+- Native macOS build, Mach-O portability audit, CLI smoke, signed release trust, managed installation, activation/readiness and inference remain separate unverified gates.
+
 ## 2026-11-29 — llama.cpp independent audit submodule evidence (LOCAL VALIDATION PENDING)
 
 Source commits:
