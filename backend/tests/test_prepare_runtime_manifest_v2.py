@@ -114,6 +114,36 @@ class PrepareRuntimeManifestV2Tests(unittest.TestCase):
             hashlib.sha256(wheel_bytes).hexdigest(),
         )
 
+    @unittest.skipIf(sys.platform == "win32", "Python wheelhouse installer is POSIX-only")
+    def test_rejects_archive_that_prepopulates_managed_venv_path(self):
+        wheelhouse_archive = self.root / "python-runtime-with-venv.zip"
+        with ZipFile(wheelhouse_archive, "w") as archive:
+            archive.writestr(
+                "python/wheelhouse/sample_pkg-1.2.3-py3-none-any.whl",
+                b"wheel-fixture",
+            )
+            archive.writestr("python/venv/marker", b"must-not-be-published")
+        machine = platform.machine().lower()
+        architecture = "arm64" if machine in {"arm64", "aarch64"} else "x86_64"
+        os_name = "darwin" if sys.platform == "darwin" else "linux"
+        abi = f"{'macos' if os_name == 'darwin' else 'linux'}-{architecture}"
+        args = self._args(
+            archive=wheelhouse_archive,
+            entrypoint="python/venv/bin/python",
+            runtime_id="python-test-runtime",
+            os=os_name,
+            architecture=architecture,
+            backend="cpu",
+            abi=abi,
+            python_implementation="cpython",
+            python_version=f"{sys.version_info.major}.{sys.version_info.minor}",
+            wheelhouse_path="python/wheelhouse",
+            venv_path="python/venv",
+            max_installed_bytes=8 * 1024**3,
+        )
+        with self.assertRaisesRegex(ValueError, "python_venv_destination_in_archive"):
+            build_manifest_draft(args)
+
     def test_builds_optional_signed_model_compatibility_profile(self):
         payload = build_manifest_draft(self._args(
             model_format=["gguf"],
