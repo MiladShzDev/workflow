@@ -1,7 +1,7 @@
 # Video Generation Runtime and Chat Contract
 
 **Batch:** VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration  
-**Status:** CONTRACT REGISTERED — host-target foundation and generic signed Python wheelhouse provisioning locally validated; ComfyUI v0.46.4 source baseline audited; engine-specific dependency closure/provisioning and video execution remain open  
+**Status:** CONTRACT REGISTERED — generic signed Python wheelhouse provisioning locally validated; Diffusers signed-package review/manifest drafting source-committed (local validation pending); engine release admission and video execution remain open  
 **Architecture decision:** ADR-124  
 **Normative dependencies:** ADR-123, Native Inference Engine Contract, Runtime Package Installation Contract, Runtime Install Consent API Contract, Runtime Activation/Rollback Contract, Chat Model Selection Contract, Chat Asset Management Contract
 
@@ -85,7 +85,7 @@ No row may be marked supported until source, host, adapter, provisioning and loc
 
 The existing `PlatformTarget`/`PlatformCapabilityDetector` contract is now explicitly documented and regression-covered as an OS/CPU/backend/ABI family identity, not a device-model identity. Apple Silicon M1/M2/M3/M4 profiles with the same positively probed Metal capability resolve to the same `darwin/arm64/metal/macos-arm64` target and therefore select the same target-matched package. Intel macOS remains a distinct `darwin/x86_64/cpu/generic` target in this baseline test.
 
-This is only the host-family selection foundation. It does not add a Diffusers/PyTorch/ComfyUI installer, claim macOS video execution, prove that a given PyTorch/Diffusers release supports every listed Mac generation, or change the signed candidate/consent/activation lifecycle. Focused local validation passed: 28 related unittests, targeted Ruff, compileall and repository-root diff-check; see `docs/history/VALIDATION_LOG.md`.
+The Diffusers package path now reuses the signed Manifest v2 CPython wheelhouse installer and existing consent/Registry lifecycle for Linux x86_64 CUDA. This does not claim macOS video execution, prove that a given PyTorch/Diffusers release supports every Mac generation, or admit an actual release artifact. Focused local validation passed: 28 related unittests, targeted Ruff, compileall and repository-root diff-check; see `docs/history/VALIDATION_LOG.md`.
 
 
 Runtime installation is defined per engine and supported host compatibility tuple, never per developer device model. An installer must not encode assumptions such as “M4 only” or select artifacts solely because they match the machine used during development.
@@ -108,7 +108,7 @@ The first ComfyUI candidate source baseline is the immutable upstream release ta
 - Apple's PyTorch/MPS guidance lists Apple Silicon, macOS 14.0+ and Python 3.10+ for the current stable PyTorch documentation. The exact PyTorch wheel set still must be frozen against ComfyUI's Apple Silicon guidance; a moving nightly alias is not an acceptable signed dependency pin.
 - The published `comfy-aimdo==0.6.0` and `comfy-kitchen==0.2.41` wheel inventories contain universal Python wheels and Windows/Linux native wheels, but no macOS arm64 native wheel. A reduced/fallback path may exist, but MPS/core-node operation without those native extensions has not been proven.
 - ComfyUI source is GPL-3.0. The full Runtime package requires a separate license/SBOM review for every transitive dependency. PyPI SHA-256 values and per-project attestations are recorded as package-level evidence only; they do not authenticate the complete source-plus-wheelhouse Runtime archive.
-- No complete macOS arm64/CPython 3.14 dependency closure, exact PyTorch build, wheel count/size, installed-size measurement, native dylib closure or full license inventory is accepted yet. The Manifest v2 limits (128 wheels, 1 GiB wheelhouse, 4 GiB installed environment) remain hard admission constraints.
+- No complete macOS arm64/CPython 3.14 dependency closure, exact PyTorch build, wheel count/size, installed-size measurement, native dylib closure or full license inventory is accepted yet. The signed Python-environment limits are 128 wheels, 2 GiB per wheel, 6 GiB aggregate wheelhouse and 8 GiB installed environment. The exact package must also remain within the 8 GiB artifact and 16 GiB expanded-install ceilings.
 
 **Admission policy:** retain `darwin/arm64/metal/macos-arm64` as an experiment target only. Keep the current MYAGENT ComfyUI adapter's declared execution tuple unchanged (Linux x86_64 CUDA, safetensors, T2I). Do not enable macOS Install, MPS execution or video tasks from upstream documentation alone. The next step is to freeze and verify the exact dependency artifacts and then run an isolated CPython/MPS/core-node smoke without modifying the developer's active project `.venv`.
 
@@ -223,3 +223,13 @@ No command is recorded as PASS until its actual local output is supplied. GitHub
 - No silent changes to existing LLM, image-generation, audio or vision behavior.
 - No enabling of the Chat Video Generation specialty before complete end-to-end evidence.
 
+
+
+
+## Diffusers initial managed package boundary
+
+The first admitted Diffusers package target is `linux/x86_64/cuda/generic`, matching the current CogVideoX T2V adapter. Desktop may review this engine without a selected model, but Backend marks it installable only when the exact signed Manifest v2 root package contains a CPython wheelhouse, matches the current interpreter minor and target, and includes release-owned health/capability probes and complete provenance. The review is bound to the Diffusers runtime ID and remains subject to one-time explicit approval.
+
+The release artifact must contain the complete pinned wheel closure, including the selected CUDA-enabled PyTorch build and all pipeline dependencies. `prepare_runtime_manifest_v2.py` records actual wheel identities, tags, sizes and SHA-256 values from the archive; it does not resolve or download dependencies. The existing installer creates the venv in private staging and installs only the signed wheels offline. The resulting Registry record remains inactive until the separate activation flow succeeds.
+
+Signed Python wheelhouse limits are 2 GiB per wheel, 6 GiB aggregate and 8 GiB installed size. These are upper bounds, not proof that a chosen release fits. The current package release, dependency pins, wheel inventory, complete license/SBOM, signed manifest and trust/replay configuration have not yet been admitted. No macOS/MPS/CPU Diffusers support is implied.
