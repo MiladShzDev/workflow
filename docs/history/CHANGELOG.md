@@ -1,3 +1,12 @@
+## 2026-11-29 — Fix bounded engine-card candidate action overflow (LOCAL RERUN PENDING)
+
+- Developer-reported widget validation found a 4 px vertical RenderFlex overflow in the OpenVINO candidate decision area; the focused suite reached 137 passing tests and 1 failing test.
+- Reduced the minimum height, padding and text size of the existing Decline, Defer and Install verified candidate controls and enabled shrink-wrapped tap targets. Their actions/callbacks remain unchanged; MLX-LM continues to omit the second approval control.
+- Source commit: `77bd64a8f3bf8738ccd752c94d45c101b45c7fea`.
+- Targeted analyzer reported 86 info-level diagnostics and no warning/error diagnostics shown. Focused test rerun, formatting and diff-check remain pending; see VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-29 — Fix MLX-LM engine-card widget-test fixture compilation
 
 - Removed the const modifier from the MLX-LM candidate fixture list because its SHA-256 placeholder uses runtime string multiplication ('a' * 64).
