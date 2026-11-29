@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import pytest
-
 from agent.actions.executor import ActionExecutor
 from agent.actions.registry import ActionRegistry
 from agent.domain.task_output_contract import TaskOutputContract, TaskOutputMode
