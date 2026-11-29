@@ -77,6 +77,17 @@ Host-specific implications (not runtime acceptance):
 
 The first host spike should compare fixed, reviewed ComfyUI core-node video workflows against one exact model package and bounded generation profile. It must capture install provenance, Python/Torch versions, MPS detection, peak unified-memory pressure, completion time, output validation and offline behavior. If the exact 16 GB target cannot complete reliably, that model/host tuple remains unsupported; no fallback or silent substitution is allowed.
 
+### Runtime provisioning and dispatch boundary trace (2026-11-29)
+
+- The existing `RuntimeManifestV2Installer` supports the generic signed `archive-installer.v1` path and three source-specific strategies: OpenVINO wheelhouse, MLX-LM wheelhouse and llama.cpp native release. The consent provider has corresponding direct-review resolvers only for those existing direct-source candidates. There is no ComfyUI, Diffusers or stable-diffusion.cpp resolver/installer strategy today.
+- The generic archive path is not a Python dependency installer. The ComfyUI macOS upstream path currently calls for a recent PyTorch nightly; a safe MYAGENT deployment therefore needs an exact, target-specific Python/Torch/Core dependency closure and a reviewed install strategy. Merely downloading a ComfyUI source archive would not produce a runnable Runtime.
+- Managed installation and activation are intentionally separate. The installer publishes inactive registry records. Activation requires the same shared `ManagedRuntimeRegistry`, an exact trusted candidate/installed-closure match, host `PlatformTarget`, release-owned health/capability probes and existing trust/replay state. Ordinary Backend startup can remain activation-disabled when release inputs are absent; VG-01 must not create defaults or weaken this boundary.
+- The shared `ManagedRuntimeInferenceAdapter` protocol currently requires generic `generate(...)`; the registry validates that entrypoint. Video needs a separately typed protocol/dispatcher while preserving generic fail-closed behavior for video-only adapters.
+- The current model package downloader supports revision-pinned reviewed files and bounded atomic acquisition, but the API package-type allowlist and metadata schema do not yet define a video-specific component manifest or readiness proof. Existing model metadata is descriptive and cannot alone authorize a pipeline.
+- The native inference API currently owns status, inventory and image/text/GGUF/Ollama flows; no typed video inventory/generation route exists. Chat specialty metadata alone is not a dispatch route. The video asset lifecycle remains separate from the image-only ChatAssetManager.
+
+These traces narrow the first implementation sequence: complete candidate admission and exact source/host package design first; then add a source-specific ComfyUI macOS provisioning strategy and a fixed core-node video adapter only if the pinned dependency closure and exact 16 GB host smoke prove viable. Do not begin by broadening the existing Linux/CUDA adapter's declared host tuple.
+
 ### VG-01.0/VG-01.1 outstanding evidence
 
 - Developer-local host facts received 2026-11-29: MacBook Air Mac16,12, Apple M4 (10-core), 16 GB unified memory, macOS 27.2.1, arm64, Metal 4, Python 3.14.6; PyTorch is not installed in the active project .venv, so MPS/CUDA availability has not been measured.
@@ -92,7 +103,7 @@ The first host spike should compare fixed, reviewed ComfyUI core-node video work
 
 - [ ] Re-read current main, project context, ADR-121/123/124, Runtime install/consent/activation contracts, native inference contract, Chat model selection and Chat asset contracts before code changes.
 - [ ] Trace actual Backend adapter registry, runtime installer composition, Runtime inventory/activation, model artifact downloader/inventory, NativeInference API, Chat orchestration, Desktop service and Composer.
-- [ ] Record exact current host target(s), macOS hardware/OS/Python ABI and accelerator facts available from trusted host discovery; do not infer unsupported targets.
+- [x] Record exact current host target(s), macOS hardware/OS/Python ABI and accelerator facts available from developer-provided host output; do not infer unsupported targets.
 - [ ] Map existing tests and identify the smallest cohesive source/test slices.
 - [ ] Identify current release-owned trust/replay/configuration blockers and distinguish code gaps from environment/release-provisioning blockers.
 
