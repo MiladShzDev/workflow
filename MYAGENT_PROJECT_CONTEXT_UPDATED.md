@@ -2920,3 +2920,8 @@ Desktop's runtime review parser now recognizes the `direct_upstream_release` can
 ## 2026-11-29 — Desktop inventory-unavailable widget regression assertion corrected
 
 Developer-reported focused Flutter validation after the test correction: 144 tests passed. Targeted analyzer completed with 83 info-level diagnostics and no warning/error diagnostics. Formatter, diff-check and live application restart verification remain pending. The pull also exposed accidental truncation of the four documentation files in commit `0f7847b2`; full contents are being restored from parent `f898fc38` before adding this note. No restart persistence acceptance is claimed.
+
+
+## 2026-11-29 — Downloaded model card installed-engine badge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The installed inference engine indicator now uses a compact cyan/mint neon badge in the same metadata row as the model specialty, replacing the default Material Chip that previously consumed enough width to wrap below the specialty. The badge uses a dark teal gradient, luminous outline, restrained glow and memory icon; the exact Runtime ID/version remains in its tooltip. Ollama uses the same visual treatment. Runtime resolution, inventory, install/activation behavior and model classification are unchanged. Source commit: `ec171de3`. Local Desktop formatting, focused Flutter tests, scoped analyzer and diff-check are pending.
