@@ -17,6 +17,7 @@ void main() {
     bool installedInventoryAvailable = true,
     Map<String, dynamic>? activeRuntime,
     Set<String> installableRuntimeIds = const {},
+    Set<String> standaloneReviewRuntimeIds = const {},
     ValueChanged<String>? onInstallRuntime,
     List<Map<String, dynamic>> runtimeConsentCandidates = const [],
     String? reviewRuntimeId,
@@ -38,6 +39,7 @@ void main() {
               installedInventoryAvailable: installedInventoryAvailable,
               activeRuntime: activeRuntime,
               installableRuntimeIds: installableRuntimeIds,
+              standaloneReviewRuntimeIds: standaloneReviewRuntimeIds,
               onInstallRuntime: onInstallRuntime,
               runtimeConsentCandidates: runtimeConsentCandidates,
               reviewRuntimeId: reviewRuntimeId,
@@ -181,6 +183,7 @@ void main() {
     await pumpCatalog(
       tester,
       buildSubject(
+        standaloneReviewRuntimeIds: const {'diffusers'},
         onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
       ),
     );
