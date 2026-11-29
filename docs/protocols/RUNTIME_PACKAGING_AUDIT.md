@@ -299,3 +299,16 @@ The macOS AppDelegate now passes the signed bundle's `CFBundleShortVersionString
 ## 2026-11-25 — Local Debug Backend config handoff correction
 
 The Debug Runner already supported an external Development config path, but the documented source-checkout workflow starts Backend directly through `backend/scripts/run_local_backend.sh`; that script did not pass the config and also omitted `MYAGENT_APP_VERSION`. The launcher now derives the version from the selected app bundle and optionally loads the explicit external config via the Batch 06 strict bounded loader. It rejects config inside the app bundle, and with no path clears inherited trust/debug variables. This is Debug-only; Release still accepts only its bundled resource and does not inherit caller config. Replay provisioning remains a separate explicit one-time operation. Source commits: `ff789263129ef6ad3ee0989eff0ed61feaa30403`, `c99af93cd0b1b6ade8177a728746889866cd7d42`, `34369773dfe869ceb4326f650fe927963d402a0b`, `572a39093ec1520b40d8cf932ffa412dfdbe8535`, `71c8261fb4be5f4962796cba091d50040d44280b`. Developer-local macOS validation is pending; no trust config or replay state is fabricated.
+
+
+## 2026-11-29 — Structured native build evidence
+
+The llama.cpp Builder now reads the generated `CMakeCache.txt` after configuration and fails closed if the effective Release/Ninja/backend/build-feature values differ from the requested configuration. It records:
+- SHA-256 of the complete CMake cache;
+- selected effective CMake feature values;
+- C++ compiler path, compiler ID/version and CMake generator executable path;
+- an explicit limitation statement.
+
+Use `--report-output <new-path>` to persist a separate JSON build report. The output is created atomically with restrictive POSIX permissions and is never overwritten. Keep it alongside the console log, independent archive audit, measured archive digest and CLI smoke evidence.
+
+This is diagnostic/review evidence only. The report is not signed or independently attested; its cache digest does not prove that the packaged executable was built from the stated source revision. Source-to-artifact linkage, reproducibility, upstream provenance, publisher identity and Runtime trust remain separate review gates. No trust root, manifest, endpoint, digest or installability state is created by this feature.
