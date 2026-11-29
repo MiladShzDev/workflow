@@ -1,3 +1,13 @@
+## 2026-11-29 — llama.cpp rolling prerelease resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Root cause: `OfficialGitHubRuntimeAcquirer.resolve_latest` queried GitHub's `/releases/latest` endpoint, which returns only the latest stable release. The current stable release `v0.8.0` contains only `nightly-tag.txt`; the official macOS arm64 runtime archive is published on rolling `b*` prereleases.
+- Changed llama.cpp acquisition to inspect the newest 30 official GitHub releases, skip drafts, and choose the newest release containing exactly one valid target archive. Other allowlisted sources retain their stable-release lookup behavior.
+- Bound `is_prerelease` into the release review fingerprint and API response; the engine card displays a visible PRE-RELEASE label for such candidates.
+- Added a regression test for selecting the rolling prerelease when the newest stable release has no native archive, plus a card-widget assertion for the prerelease label.
+- Source commits: `4e2eec10`, `fe033194`, `0ab9a355`, `1e70adf2`, `cab87768`, `45276e3a`, `6ecb3a85`.
+- Validation commands have not been run in this environment. Required local checks: focused acquisition/provider/API pytest tests, Ruff on changed Python files, focused `flutter test test/bundled_inference_engines_section_test.dart`, `dart format --set-exit-if-changed` for the changed Dart files, and targeted `flutter analyze`.
+- Status: SOURCE COMMITTED / LOCAL VALIDATION PENDING. No real download, managed install, activation, readiness or inference is claimed.
+
 ## 2026-11-29 — llama.cpp card direct-upstream install UX alignment (VALIDATION PENDING)
 
 - Updated the Bundled inference engine card copy to identify the official `ggml-org/llama.cpp` GitHub Release as the source, renamed the corresponding widget-test description, and synchronized `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` with the implemented review/consent/download/install lifecycle.
