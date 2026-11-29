@@ -380,7 +380,9 @@ class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
 
     def test_llama_cpp_release_identity_is_asset_bound_and_approval_ready(self):
         from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
-        from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
+        from agent.inference.runtime_upstream_candidate import (
+            OfficialRuntimeReleaseReview,
+        )
 
         asset = OfficialReleaseAsset(
             repository="ggml-org/llama.cpp",
