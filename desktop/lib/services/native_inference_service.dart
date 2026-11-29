@@ -2941,8 +2941,9 @@ Fresh local AX evidence:
           );
         }
         final directUpstream = raw['source_kind'] == 'direct_upstream_pypi';
+        final directRelease = raw['source_kind'] == 'direct_upstream_release';
         final directTarget = raw['target'];
-        final directTargetValid = !directUpstream ||
+        final directTargetValid = !(directUpstream || directRelease) ||
             (directTarget is List &&
                 directTarget.length == 4 &&
                 ((raw['runtime_id'] == 'openvino' &&
@@ -2951,6 +2952,11 @@ Fresh local AX evidence:
                         directTarget[2] == 'cpu' &&
                         directTarget[3] == 'macos-arm64') ||
                     (raw['runtime_id'] == 'mlx-lm' &&
+                        directTarget[0] == 'darwin' &&
+                        directTarget[1] == 'arm64' &&
+                        directTarget[2] == 'metal' &&
+                        directTarget[3] == 'macos-arm64') ||
+                    (raw['runtime_id'] == 'llama.cpp-cli' &&
                         directTarget[0] == 'darwin' &&
                         directTarget[1] == 'arm64' &&
                         directTarget[2] == 'metal' &&
@@ -2964,10 +2970,31 @@ Fresh local AX evidence:
                 raw['python_version'] is String &&
                 const {'3.11', '3.12', '3.13', '3.14'}
                     .contains(raw['python_version'])
-            : raw['source_kind'] == null &&
-                raw['manifest_sequence'] is int &&
-                raw['manifest_sha256'] is String &&
-                _sha256Pattern.hasMatch(raw['manifest_sha256'] as String);
+            : directRelease
+                ? raw['manifest_sequence'] == null &&
+                    raw['manifest_sha256'] == null &&
+                    raw['upstream_source'] ==
+                        'https://github.com/ggml-org/llama.cpp' &&
+                    raw['release_repository'] == 'ggml-org/llama.cpp' &&
+                    raw['release_tag'] is String &&
+                    raw['release_tag'] == raw['version'] &&
+                    raw['asset_name'] is String &&
+                    (raw['asset_name'] as String).isNotEmpty &&
+                    raw['asset_url'] is String &&
+                    (raw['asset_url'] as String).startsWith(
+                      'https://github.com/ggml-org/llama.cpp/releases/download/${raw['release_tag']}/',
+                    ) &&
+                    raw['asset_size_bytes'] is int &&
+                    (raw['asset_size_bytes'] as int) > 0 &&
+                    (raw['publisher_sha256'] == null ||
+                        (raw['publisher_sha256'] is String &&
+                            _sha256Pattern.hasMatch(
+                              raw['publisher_sha256'] as String,
+                            )))
+                : raw['source_kind'] == null &&
+                    raw['manifest_sequence'] is int &&
+                    raw['manifest_sha256'] is String &&
+                    _sha256Pattern.hasMatch(raw['manifest_sha256'] as String);
         final packageIdentityValid = directUpstream
             ? raw['package_sha256'] == null &&
                 raw['artifact_url'] == null &&
@@ -2976,12 +3003,22 @@ Fresh local AX evidence:
                 raw['publisher_identity_verified'] == false &&
                 raw['signed_candidate_bound'] == false &&
                 raw['installation_status'] == 'not_installed'
-            : raw['package_sha256'] is String &&
-                _sha256Pattern.hasMatch(raw['package_sha256'] as String) &&
-                raw['artifact_url'] is String &&
-                raw['package_artifacts'] is List &&
-                (raw['package_artifacts'] as List).isEmpty;
-        final reviewStateValid = directUpstream
+            : directRelease
+                ? raw['package_sha256'] == null &&
+                    raw['artifact_url'] == raw['asset_url'] &&
+                    raw['package_size_bytes'] == raw['asset_size_bytes'] &&
+                    raw['package_artifacts'] is List &&
+                    (raw['package_artifacts'] as List).isEmpty &&
+                    raw['trust_status'] == 'upstream_release_metadata_only' &&
+                    raw['publisher_identity_verified'] == false &&
+                    raw['signed_candidate_bound'] == false &&
+                    raw['installation_status'] == 'not_installed'
+                : raw['package_sha256'] is String &&
+                    _sha256Pattern.hasMatch(raw['package_sha256'] as String) &&
+                    raw['artifact_url'] is String &&
+                    raw['package_artifacts'] is List &&
+                    (raw['package_artifacts'] as List).isEmpty;
+        final reviewStateValid = (directUpstream || directRelease)
             ? raw['review_metadata_complete'] == false &&
                 raw['installable'] == true
             : raw['review_metadata_complete'] == true &&
