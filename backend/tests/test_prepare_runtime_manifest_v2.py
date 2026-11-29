@@ -1,4 +1,6 @@
 import json
+import platform
+import sys
 import tempfile
 import unittest
 from argparse import Namespace
@@ -61,6 +63,55 @@ class PrepareRuntimeManifestV2Tests(unittest.TestCase):
         self.assertEqual(package["archive"]["unpacked_size_bytes"], len(b"test-binary") + len(b"MIT"))
         self.assertEqual(package["entrypoint"]["path"], "bin/llama-cli")
         self.assertFalse("signature" in manifest)
+
+    @unittest.skipIf(sys.platform == "win32", "Python wheelhouse installer is POSIX-only")
+    def test_builds_signed_python_wheelhouse_manifest_for_video_runtime(self):
+        wheelhouse_archive = self.root / "python-runtime.zip"
+        wheel_bytes = b"wheel-fixture"
+        with ZipFile(wheelhouse_archive, "w") as archive:
+            archive.writestr(
+                "python/wheelhouse/sample_pkg-1.2.3-py3-none-any.whl",
+                wheel_bytes,
+            )
+            archive.writestr("LICENSE", b"Apache-2.0")
+        machine = platform.machine().lower()
+        architecture = "arm64" if machine in {"arm64", "aarch64"} else "x86_64"
+        os_name = "darwin" if sys.platform == "darwin" else "linux"
+        abi = "macos-arm64" if os_name == "darwin" else "linux-x86_64"
+        args = self._args(
+            archive=wheelhouse_archive,
+            entrypoint="python/venv/bin/python",
+            runtime_id="python-test-runtime",
+            os=os_name,
+            architecture=architecture,
+            backend="cpu",
+            abi=abi,
+            python_implementation="cpython",
+            python_version=f"{sys.version_info.major}.{sys.version_info.minor}",
+            wheelhouse_path="python/wheelhouse",
+            venv_path="python/venv",
+            max_installed_bytes=8 * 1024**3,
+            health_argument=["-I", "-c", "import sample_pkg"],
+            capability_argument=["-I", "-c", "import sample_pkg"],
+            model_format=["diffusers"],
+            model_architecture=["CogVideoXTransformer3DModel"],
+            model_task=["video_generation"],
+        )
+        payload = build_manifest_draft(args)
+        manifest = json.loads(payload)
+        package = RuntimeManifestContract.from_json_bytes(
+            payload, allowed_hosts=("downloads.example.test",)
+        ).packages[0]
+        self.assertEqual(package.entrypoint.kind, "platform_launcher")
+        self.assertEqual(package.entrypoint.path, "python/venv/bin/python")
+        self.assertEqual(package.python_environment.version, args.python_version)
+        self.assertEqual(package.python_environment.wheels[0].project, "sample-pkg")
+        self.assertEqual(package.model_compatibility.formats, ("diffusers",))
+        self.assertEqual(package.model_compatibility.tasks, ("video_generation",))
+        self.assertEqual(
+            manifest["packages"][0]["python_environment"]["wheels"][0]["sha256"],
+            __import__("hashlib").sha256(wheel_bytes).hexdigest(),
+        )
 
     def test_builds_optional_signed_model_compatibility_profile(self):
         payload = build_manifest_draft(self._args(
