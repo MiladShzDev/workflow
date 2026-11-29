@@ -263,6 +263,37 @@ class TrustedRuntimeCatalogResolverTests(unittest.TestCase):
         ).candidates[0]
         self.assertNotEqual(first.candidate_fingerprint, second.candidate_fingerprint)
 
+    def test_python_environment_candidate_fails_closed_on_windows_target(self):
+        environment = RuntimePythonEnvironmentContract(
+            implementation="cpython",
+            version="3.14",
+            wheelhouse_path="python/wheelhouse",
+            venv_path="python/venv",
+            max_installed_bytes=1024**3,
+            wheels=(
+                RuntimePythonWheelContract(
+                    project="numpy",
+                    version="2.3.1",
+                    filename="numpy-2.3.1-py3-none-any.whl",
+                    sha256="b" * 64,
+                    size_bytes=1024,
+                ),
+            ),
+        )
+        windows_package = replace(
+            package("windows-engine", target=("windows", "x86_64", "cpu", "windows-amd64")),
+            python_environment=environment,
+        )
+        result = self.resolve(
+            trusted_manifest(windows_package),
+            target=("windows", "x86_64", "cpu", "windows-amd64"),
+        )
+        self.assertEqual(result.candidates, ())
+        self.assertEqual(
+            result.rejections[0].reason_code,
+            "runtime_python_environment_host_unsupported",
+        )
+
     def test_candidate_fingerprint_is_deterministic(self):
         manifest = trusted_manifest(package("engine"))
         first = self.resolve(manifest).candidates[0].candidate_fingerprint
