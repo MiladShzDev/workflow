@@ -1,6 +1,6 @@
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -75,7 +75,7 @@ class SoftwareFactoryProjectLifecycleBoundaryTests(unittest.IsolatedAsyncioTestC
         routing = SoftwareFactoryRoutingBoundary().route_task(
             run=run, task=task, request_id="request-1", requirements=requirements,
             registry=registry, profiles=profiles, health=ProviderHealthTracker(),
-            quota=ProviderQuotaTracker(), now=datetime(2026, 9, 20, tzinfo=timezone.utc),
+            quota=ProviderQuotaTracker(), now=datetime(2026, 9, 20, tzinfo=UTC),
         )
         provider_execution = await SoftwareFactoryProviderExecutionBoundary().execute_task(
             routing=routing, task=task, requirements=requirements, registry=registry,
