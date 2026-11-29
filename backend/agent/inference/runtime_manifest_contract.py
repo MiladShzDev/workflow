@@ -600,7 +600,7 @@ class RuntimeManifestContract:
                 python_version = _string(
                     environment_raw["version"], "python_version", max_length=8
                 )
-                if not re.fullmatch(r"3\\.(?:[0-9]|[1-9][0-9])", python_version):
+                if not re.fullmatch(r"3\.(?:[0-9]|[1-9][0-9])", python_version):
                     raise RuntimeManifestContractError("invalid_python_version")
                 wheelhouse_path = _safe_relative_path(
                     environment_raw["wheelhouse_path"], "python_wheelhouse_path"
@@ -636,9 +636,9 @@ class RuntimeManifestContract:
                     if (
                         not filename.endswith(".whl")
                         or "/" in filename
-                        or "\\\\" in filename
+                        or "\\" in filename
                         or filename in {".whl", "..whl"}
-                        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,250}\\.whl", filename)
+                        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,250}\.whl", filename)
                     ):
                         raise RuntimeManifestContractError("invalid_python_wheel_filename")
                     wheel_digest = _string(
