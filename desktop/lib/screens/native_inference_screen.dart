@@ -2670,6 +2670,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               );
             }
 
+            if (declaredRuntimeId == 'stable-diffusion.cpp') {
+              return _installedRuntimeBadge(
+                label: 'Requires stable-diffusion.cpp',
+                tooltip:
+                    'This GGUF video-generation model requires stable-diffusion.cpp. '
+                    'MYAGENT does not currently manage its installation.',
+              );
+            }
+
             return TextButton.icon(
               key: ValueKey<String>('install-inference-engine-$modelId'),
               onPressed: modelId.isEmpty
