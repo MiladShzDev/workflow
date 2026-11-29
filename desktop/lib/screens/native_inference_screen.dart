@@ -677,7 +677,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ? 'No exact installable Runtime candidate is available for this model source.'
             : candidates.every((item) => item['source_kind'] == 'direct_upstream_pypi')
                 ? 'The exact PyPI wheelhouse and every wheel digest are bound to this review. Selecting Install is the explicit consent to install it offline.'
-                : 'The exact signed candidate, immutable artifact and dependency closure are bound. Explicit approval is still required before installation.';
+                : candidates.every((item) => item['source_kind'] == 'direct_upstream_release')
+                    ? 'The exact official llama.cpp GitHub Release and macOS arm64 archive are bound to this review. Publisher authenticity is not claimed unless GitHub supplies a matching SHA-256 digest.'
+                    : 'The exact signed candidate, immutable artifact and dependency closure are bound. Explicit approval is still required before installation.';
       });
     } catch (exception) {
       if (!mounted) return;
