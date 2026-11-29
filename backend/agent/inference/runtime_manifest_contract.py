@@ -223,6 +223,7 @@ class RuntimePythonEnvironmentContract:
     implementation: str
     version: str
     wheelhouse_path: str
+    venv_path: str
     wheels: tuple[RuntimePythonWheelContract, ...]
 
 
@@ -589,8 +590,8 @@ class RuntimeManifestContract:
                 environment_raw = _object(
                     item["python_environment"],
                     "python_environment",
-                    {"implementation", "version", "wheelhouse_path", "wheels"},
-                    {"implementation", "version", "wheelhouse_path", "wheels"},
+                    {"implementation", "version", "wheelhouse_path", "venv_path", "wheels"},
+                    {"implementation", "version", "wheelhouse_path", "venv_path", "wheels"},
                 )
                 implementation = _string(
                     environment_raw["implementation"], "python_implementation", max_length=32
@@ -605,6 +606,22 @@ class RuntimeManifestContract:
                 wheelhouse_path = _safe_relative_path(
                     environment_raw["wheelhouse_path"], "python_wheelhouse_path"
                 )
+                venv_path = _safe_relative_path(
+                    environment_raw["venv_path"], "python_venv_path"
+                )
+                expected_python = (
+                    f"{venv_path}/Scripts/python.exe"
+                    if os_name == "windows"
+                    else f"{venv_path}/bin/python"
+                )
+                if (
+                    entry_kind != "platform_launcher"
+                    or entry_path != expected_python
+                    or wheelhouse_path == venv_path
+                    or wheelhouse_path.startswith(f"{venv_path}/")
+                    or venv_path.startswith(f"{wheelhouse_path}/")
+                ):
+                    raise RuntimeManifestContractError("python_environment_entrypoint_mismatch")
                 raw_wheels = environment_raw["wheels"]
                 if (
                     not isinstance(raw_wheels, list)
@@ -668,6 +685,7 @@ class RuntimeManifestContract:
                     implementation=implementation,
                     version=python_version,
                     wheelhouse_path=wheelhouse_path,
+                    venv_path=venv_path,
                     wheels=tuple(sorted(wheels, key=lambda value: value.project)),
                 )
 
