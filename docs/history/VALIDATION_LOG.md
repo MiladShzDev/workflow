@@ -5892,3 +5892,12 @@ git diff --check
 ```
 
 Record actual command output, analyzer severity counts and the tested source HEAD before changing this entry to PASS. GitHub Actions is not acceptance evidence. Live MLX-LM installation, activation/readiness and model-backed Metal inference remain separate operational gates.
+
+
+## 2026-11-29 — Ruff diagnostics remediation (PARTIAL; LOCAL VALIDATION PENDING)
+
+- Developer-provided Ruff JSON report contains 698 diagnostics across 304 Backend files for the command scope `backend/agent/inference backend/api/runtime_consent.py backend/tests`.
+- The report includes 513 safe autofixes, 53 unsafe autofixes and 132 diagnostics without an automatic fix. Unsafe edits and semantic diagnostics require individual review; no blanket unsafe autofix is authorized.
+- This source-only remediation batch corrected import ordering in runtime consent/provider/workflow/installer modules and the consent API, and added the missing `struct` import in the llama.cpp release installer test (reported F821).
+- Source commits: `da4e340ad2c5395856c37a4f961880c6ac563d7b`, `c66dcf5eee0c4f8529ed16548f9121a248ac1ad7`, `75c677442d6e6a2a9e3f461a281034923fbd34ce`, `942992a6fb70b8898625dd3a43a60bbc5afe7286`, `35d0796b948d44501b580846faffd77f2066f6e9`, `e30163def87d4668653fd77cf928109d084a19f7`.
+- **No Ruff rerun, unit-test run, compile check or diff-check has been executed in the maintainer environment.** The 698-diagnostic report is the developer's baseline, not a post-fix result. Full remediation remains open.
