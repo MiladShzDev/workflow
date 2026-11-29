@@ -1,3 +1,7 @@
+## llama.cpp compileall path correction — 2026-11-29
+
+A follow-up compileall command was run from inside `backend/` using root-relative `backend/scripts` and `backend/tests` paths, so Python reported both directories missing. The trailing `VALIDATION_OK` echo is not evidence of successful compilation. Rerun from `backend/` using `python -m compileall -q scripts tests`, followed by `git -C .. diff --check`. Focused 21-test and Ruff results remain PASS; compileall remains pending. See [Validation Log](history/VALIDATION_LOG.md).
+
 ## Latest llama.cpp audit test validation — 2026-11-29
 
 Developer-reported local validation after syncing `main` to `a360e9d714335a08a3b6e4086892759aa18e7376`: 21 focused pytest tests passed and targeted Ruff reported `All checks passed!`. Pytest emitted one AnyIO deprecation warning. The compileall command used a nonexistent root-level `scripts` path and must be rerun using `backend/scripts` and `backend/tests`; `git diff --check` emitted no diagnostics, but its exit status was not captured independently. Focused test and lint gates are PASS; compileall remains pending. Native build, package portability, signed release trust, managed installation, activation/readiness and inference remain unverified. See [Validation Log](history/VALIDATION_LOG.md).
