@@ -126,9 +126,11 @@ class _BundledInferenceEnginesSectionState
         ? directUpstreamRuntimeId
         : installableRuntimeId;
     final cardCandidates = widget.runtimeConsentCandidates
-        .where((candidate) => candidate['runtime_id'] != null &&
+        .where((candidate) =>
+            candidate['runtime_id'] != null &&
             managedIds.contains(candidate['runtime_id']))
         .toList(growable: false);
+    final candidate = cardCandidates.isEmpty ? null : cardCandidates.first;
     final operation = widget.installOperation != null &&
             managedIds.contains(widget.installOperation!['runtime_id'])
         ? widget.installOperation
@@ -139,318 +141,312 @@ class _BundledInferenceEnginesSectionState
             ? 'Installed'
             : 'Not installed';
 
-    return Card(
-      key: ValueKey('runtime-engine-card-$repository'),
-      color: MyAgentTokens.surfaceRaised,
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
-        side: BorderSide(color: MyAgentTokens.glassBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
+    Widget activity;
+    if (operation != null) {
+      final total = operation['total'];
+      final hasPackageTotal = total is int && total > 0;
+      final operationRunning =
+          const {'queued', 'running'}.contains(operation['status']);
+      activity = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Installation · ${operation['version']}',
+            key: ValueKey('runtime-engine-operation-$repository'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: MyAgentTokens.textPrimary,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            'Status: ${operation['status']} · Stage: ${operation['stage']}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: MyAgentTokens.textSecondary,
+              fontSize: 10,
+            ),
+          ),
+          if (hasPackageTotal)
+            LinearProgressIndicator(
+              minHeight: 4,
+              value: ((operation['completed'] as int? ?? 0) / total)
+                  .clamp(0.0, 1.0)
+                  .toDouble(),
+            )
+          else if (operationRunning)
+            const LinearProgressIndicator(minHeight: 4),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  hasPackageTotal
+                      ? '${operation['completed'] ?? 0} / $total packages'
+                      : operation['error_code'] is String
+                          ? 'Error: ${operation['error_code']}'
+                          : ' ',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: operation['error_code'] is String
+                        ? MyAgentTokens.danger
+                        : MyAgentTokens.textSecondary,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+              if (operationRunning)
+                TextButton(
+                  onPressed: widget.installCancelling ? null : widget.onCancelInstall,
+                  child: Text(
+                    widget.installCancelling ? 'Cancelling…' : 'Cancel',
+                  ),
+                ),
+            ],
+          ),
+        ],
+      );
+    } else if (candidate != null) {
+      final isMlxLmDirectUpstream =
+          candidate['runtime_id'] == 'mlx-lm' &&
+          candidate['source_kind'] == 'direct_upstream_pypi';
+      final trustSummary = candidate['source_kind'] == 'direct_upstream_pypi'
+          ? 'PyPI release metadata only. Publisher identity is not independently verified; no signed-candidate binding exists.'
+          : 'Candidate identity and trust metadata are bound to the server-issued review.';
+      activity = Container(
+        key: ValueKey(
+          'runtime-engine-candidate-$repository-${candidate['review_id']}',
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+        decoration: BoxDecoration(
+          color: MyAgentTokens.surface,
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusMedium),
+          border: Border.all(color: MyAgentTokens.glassBorder),
+        ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    name,
+                    '$name · ${candidate['version']}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: MyAgentTokens.textPrimary,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                Container(
-                  key: ValueKey('runtime-engine-status-$repository'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: (installed
-                            ? MyAgentTokens.success
-                            : MyAgentTokens.warning)
-                        .withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    status,
-                    style: TextStyle(
-                      color: installed
-                          ? MyAgentTokens.success
-                          : MyAgentTokens.warning,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w900,
-                    ),
+                Tooltip(
+                  message: trustSummary,
+                  child: const Icon(
+                    Icons.info_outline,
+                    size: 15,
+                    color: MyAgentTokens.textMuted,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 7),
-            Text(
-              description,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: MyAgentTokens.textSecondary,
-                fontSize: 12,
-                height: 1.3,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              vendor,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: MyAgentTokens.textMuted,
-                fontSize: 10,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    repository,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: MyAgentTokens.textMuted,
-                      fontSize: 10,
-                    ),
+            if (!isMlxLmDirectUpstream)
+              Wrap(
+                spacing: 6,
+                children: [
+                  OutlinedButton(
+                    onPressed: widget.pendingReviewIds
+                            .contains(candidate['review_id'])
+                        ? null
+                        : () => widget.onDecideRuntimeCandidate
+                            ?.call(candidate, 'decline'),
+                    child: const Text('Decline'),
                   ),
-                ),
-                if (!installed)
-                  Tooltip(
-                    message: canInstall
-                        ? 'Review the exact verified candidate for this engine.'
-                        : 'No compatible, installable candidate is available for this engine and host.',
-                    child: FilledButton(
-                      key: ValueKey('runtime-engine-install-$repository'),
-                      onPressed: canInstall
-                          ? () => widget.onInstallRuntime!(runtimeId!)
-                          : null,
-                      child: widget.reviewingRuntime &&
-                              widget.reviewRuntimeId == runtimeId
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Install'),
-                    ),
+                  OutlinedButton(
+                    onPressed: widget.pendingReviewIds
+                            .contains(candidate['review_id'])
+                        ? null
+                        : () => widget.onDecideRuntimeCandidate
+                            ?.call(candidate, 'defer'),
+                    child: const Text('Defer'),
                   ),
-              ],
-            ),
-            if (widget.reviewRuntimeId != null &&
-                managedIds.contains(widget.reviewRuntimeId) &&
-                widget.installMessage != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                widget.installMessage!,
-                key: ValueKey('runtime-engine-message-$repository'),
-                style: const TextStyle(
-                  color: MyAgentTokens.textSecondary,
-                  fontSize: 11,
-                ),
+                  FilledButton(
+                    key: ValueKey(
+                      'runtime-engine-approve-${candidate['review_id']}',
+                    ),
+                    onPressed: widget.pendingReviewIds
+                                .contains(candidate['review_id']) ||
+                            candidate['installable'] != true
+                        ? null
+                        : () => widget.onDecideRuntimeCandidate
+                            ?.call(candidate, 'approve'),
+                    child: const Text('Install verified candidate'),
+                  ),
+                ],
               ),
-            ],
-            if (widget.reviewRuntimeId != null &&
-                managedIds.contains(widget.reviewRuntimeId) &&
-                widget.installError != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                widget.installError!,
-                key: ValueKey('runtime-engine-error-$repository'),
-                style: const TextStyle(
-                  color: MyAgentTokens.danger,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-            for (final candidate in cardCandidates) ...[
-              const SizedBox(height: 8),
-              Container(
-                key: ValueKey('runtime-engine-candidate-$repository-${candidate['review_id']}'),
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: MyAgentTokens.surface,
-                  borderRadius: BorderRadius.circular(MyAgentTokens.radiusMedium),
-                  border: Border.all(color: MyAgentTokens.glassBorder),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${candidate['runtime_id']} · ${candidate['version']}',
+          ],
+        ),
+      );
+    } else if (widget.reviewRuntimeId != null &&
+        managedIds.contains(widget.reviewRuntimeId) &&
+        widget.installError != null) {
+      activity = Text(
+        widget.installError!,
+        key: ValueKey('runtime-engine-error-$repository'),
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: MyAgentTokens.danger,
+          fontSize: 10,
+        ),
+      );
+    } else if (widget.reviewRuntimeId != null &&
+        managedIds.contains(widget.reviewRuntimeId) &&
+        widget.installMessage != null) {
+      activity = Text(
+        widget.installMessage!,
+        key: ValueKey('runtime-engine-message-$repository'),
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: MyAgentTokens.textSecondary,
+          fontSize: 10,
+        ),
+      );
+    } else {
+      activity = const SizedBox.shrink();
+    }
+
+    return SizedBox(
+      height: 280,
+      child: Card(
+        key: ValueKey('runtime-engine-card-$repository'),
+        color: MyAgentTokens.surfaceRaised,
+        elevation: 0,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
+          side: BorderSide(color: MyAgentTokens.glassBorder),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: MyAgentTokens.textPrimary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      candidate['source_kind'] == 'direct_upstream_pypi'
-                          ? 'PyPI · ${candidate['trust_status']} · ${candidate['python_version']}'
-                          : 'Signed candidate · sequence ${candidate['manifest_sequence']}',
+                  ),
+                  Container(
+                    key: ValueKey('runtime-engine-status-$repository'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: (installed
+                              ? MyAgentTokens.success
+                              : MyAgentTokens.warning)
+                          .withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      status,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: installed
+                            ? MyAgentTokens.success
+                            : MyAgentTokens.warning,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 7),
+              Text(
+                description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 12,
+                  height: 1.3,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                vendor,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: MyAgentTokens.textMuted,
+                  fontSize: 10,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      repository,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: MyAgentTokens.textSecondary,
+                        color: MyAgentTokens.textMuted,
                         fontSize: 10,
                       ),
                     ),
-                    if (candidate['source_kind'] == 'direct_upstream_pypi')
-                      const Text(
-                        'Publisher identity is not independently verified; signed-candidate binding is absent.',
-                        style: TextStyle(
-                          color: MyAgentTokens.warning,
-                          fontSize: 10,
-                        ),
+                  ),
+                  if (!installed)
+                    Tooltip(
+                      message: canInstall
+                          ? 'Install this engine and its reviewed dependencies.'
+                          : 'No compatible, installable candidate is available for this engine and host.',
+                      child: FilledButton(
+                        key: ValueKey('runtime-engine-install-$repository'),
+                        onPressed: canInstall
+                            ? () => widget.onInstallRuntime!(runtimeId!)
+                            : null,
+                        child: widget.reviewingRuntime &&
+                                widget.reviewRuntimeId == runtimeId
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text('Install'),
                       ),
-                    if (candidate['candidate_fingerprint'] is String)
-                      SelectableText(
-                        'Fingerprint: ${candidate['candidate_fingerprint']}',
-                        style: const TextStyle(fontSize: 9),
-                      ),
-                    if (candidate['target'] is List)
-                      Text(
-                        'Target: ${(candidate['target'] as List).join(' / ')}',
-                        style: const TextStyle(
-                          color: MyAgentTokens.textSecondary,
-                          fontSize: 9,
-                        ),
-                      ),
-                    if (candidate['license_id'] is String)
-                      Text(
-                        'License: ${candidate['license_id']}',
-                        style: const TextStyle(fontSize: 9),
-                      ),
-                    if (candidate['manifest_sha256'] is String)
-                      SelectableText(
-                        'Manifest SHA-256: ${candidate['manifest_sha256']}',
-                        style: const TextStyle(fontSize: 9),
-                      ),
-                    if (candidate['package_sha256'] is String)
-                      SelectableText(
-                        'Package SHA-256: ${candidate['package_sha256']}',
-                        style: const TextStyle(fontSize: 9),
-                      ),
-                    if (candidate['dependency_ids'] is List &&
-                        (candidate['dependency_ids'] as List).isNotEmpty)
-                      Text(
-                        'Dependencies: ${(candidate['dependency_ids'] as List).join(', ')}',
-                        style: const TextStyle(
-                          color: MyAgentTokens.textSecondary,
-                          fontSize: 9,
-                        ),
-                      ),
-                    if (candidate['source_url'] is String)
-                      SelectableText(
-                        'Source: ${candidate['source_url']}',
-                        style: const TextStyle(fontSize: 9),
-                      ),
-                    if (candidate['wheelhouse_fingerprint'] is String)
-                      SelectableText(
-                        'Wheelhouse: ${candidate['wheelhouse_fingerprint']}',
-                        style: const TextStyle(fontSize: 9),
-                      ),
-                    if (candidate['package_artifacts'] is List)
-                      for (final artifact in (candidate['package_artifacts'] as List)
-                          .whereType<Map>())
-                        Text(
-                          '${artifact['project']} ${artifact['version']} · ${artifact['size_bytes']} bytes · SHA-256 ${artifact['sha256']}',
-                          style: const TextStyle(
-                            color: MyAgentTokens.textSecondary,
-                            fontSize: 9,
-                          ),
-                        ),
-                    Wrap(
-                      spacing: 6,
-                      children: [
-                        OutlinedButton(
-                          onPressed: widget.pendingReviewIds.contains(candidate['review_id'])
-                              ? null
-                              : () => widget.onDecideRuntimeCandidate?.call(candidate, 'decline'),
-                          child: const Text('Decline'),
-                        ),
-                        OutlinedButton(
-                          onPressed: widget.pendingReviewIds.contains(candidate['review_id'])
-                              ? null
-                              : () => widget.onDecideRuntimeCandidate?.call(candidate, 'defer'),
-                          child: const Text('Defer'),
-                        ),
-                        FilledButton(
-                          key: ValueKey('runtime-engine-approve-${candidate['review_id']}'),
-                          onPressed: widget.pendingReviewIds.contains(candidate['review_id']) ||
-                                  candidate['installable'] != true
-                              ? null
-                              : () => widget.onDecideRuntimeCandidate?.call(candidate, 'approve'),
-                          child: const Text('Install verified candidate'),
-                        ),
-                      ],
                     ),
-                  ],
+                ],
+              ),
+              const Spacer(),
+              SizedBox(
+                height: 88,
+                width: double.infinity,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: activity,
                 ),
               ),
             ],
-            if (operation != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Installation · ${operation['version']}',
-                key: ValueKey('runtime-engine-operation-$repository'),
-                style: const TextStyle(
-                  color: MyAgentTokens.textPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                'Status: ${operation['status']} · Stage: ${operation['stage']}',
-                style: const TextStyle(
-                  color: MyAgentTokens.textSecondary,
-                  fontSize: 11,
-                ),
-              ),
-              if (operation['total'] is int && (operation['total'] as int) > 0)
-                LinearProgressIndicator(
-                  value: ((operation['completed'] as int? ?? 0) /
-                          (operation['total'] as int))
-                      .clamp(0.0, 1.0)
-                      .toDouble(),
-                ),
-              if (operation['total'] is int && (operation['total'] as int) > 0)
-                Text(
-                  '${operation['completed'] ?? 0} / ${operation['total']} packages',
-                  style: const TextStyle(
-                    color: MyAgentTokens.textSecondary,
-                    fontSize: 10,
-                  ),
-                )
-              else if (const {'queued', 'running'}.contains(operation['status']))
-                const LinearProgressIndicator(),
-              if (const {'queued', 'running'}.contains(operation['status']))
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: widget.installCancelling ? null : widget.onCancelInstall,
-                    child: Text(widget.installCancelling ? 'Cancelling…' : 'Cancel'),
-                  ),
-                ),
-              if (operation['error_code'] is String)
-                Text(
-                  'Error: ${operation['error_code']}',
-                  style: const TextStyle(color: MyAgentTokens.danger, fontSize: 11),
-                ),
-            ],
-          ],
+          ),
         ),
       ),
     );
