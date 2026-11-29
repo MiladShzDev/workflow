@@ -112,7 +112,7 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
             if request.url.host == "api.github.com":
                 self.assertEqual(request.url.path, "/repos/ggml-org/llama.cpp/releases")
                 self.assertEqual(request.url.params.get("per_page"), "30")
-                return httpx.Response(200, json=[prerelease, stable])
+                return httpx.Response(200, json=[stable, prerelease])
             raise AssertionError(f"Unexpected request: {request.url}")
 
         client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
