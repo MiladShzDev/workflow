@@ -50,6 +50,9 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
                     for arg in command if arg.startswith("-D") and "=" in arg
                 }
                 cache = [
+                    "CMAKE_CACHE_MAJOR_VERSION:INTERNAL=3",
+                    "CMAKE_CACHE_MINOR_VERSION:INTERNAL=30",
+                    "CMAKE_CACHE_PATCH_VERSION:INTERNAL=1",
                     "CMAKE_BUILD_TYPE:STRING=Release",
                     "CMAKE_GENERATOR:INTERNAL=Ninja",
                     "CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/clang++",
@@ -112,6 +115,7 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         self.assertEqual(report["build_evidence"]["selected_cache_values"]["CMAKE_CXX_COMPILER_ID"], "AppleClang")
         self.assertEqual(report["build_evidence"]["selected_cache_values"]["GGML_METAL"], "OFF")
         self.assertRegex(report["build_evidence"]["cache_sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(report["build_evidence"]["cmake_version"], "3.30.1")
         self.assertEqual(report["build"]["multimodal_entrypoint"], "bin/llama-server")
         self.assertEqual(report["build"]["build_scope"], "all_enabled_tools_required_by_cmake_install")
         self.assertEqual(report["build"]["llama_openssl_option"], "OFF")
