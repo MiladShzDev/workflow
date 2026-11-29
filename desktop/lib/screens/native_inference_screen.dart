@@ -181,22 +181,37 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (declaredRuntimeId is String && declaredRuntimeId.trim().isNotEmpty) {
       return declaredRuntimeId.trim();
     }
-    final metadata = model['model_metadata'];
+    final modelMetadata = model['model_metadata'];
+    final artifactMetadata = model['metadata'];
     final rawFormat = model['format'] ??
-        (metadata is Map ? metadata['format'] : null);
+        (modelMetadata is Map ? modelMetadata['format'] : null) ??
+        (artifactMetadata is Map ? artifactMetadata['format'] : null);
     if (rawFormat is! String || rawFormat.trim().isEmpty) return null;
     final rawTask = model['task'] ??
         model['pipeline_tag'] ??
         model['task_label'] ??
-        (metadata is Map
-            ? metadata['task'] ??
-                metadata['pipeline_tag'] ??
-                metadata['task_label']
+        (modelMetadata is Map
+            ? modelMetadata['task'] ??
+                modelMetadata['pipeline_tag'] ??
+                modelMetadata['task_label']
+            : null) ??
+        (artifactMetadata is Map
+            ? artifactMetadata['task'] ??
+                artifactMetadata['pipeline_tag'] ??
+                artifactMetadata['task_label']
             : null);
-    return RuntimeEngineCatalog.uniqueRuntimeIdForFormat(
+    final rawArchitecture = model['architecture'] ??
+        (artifactMetadata is Map ? artifactMetadata['architecture'] : null) ??
+        (modelMetadata is Map
+            ? modelMetadata['architectures'] ??
+                modelMetadata['architecture'] ??
+                modelMetadata['model_type']
+            : null);
+    return RuntimeEngineCatalog.runtimeIdForModel(
       _runtimeEngineCatalog,
-      rawFormat,
+      format: rawFormat,
       task: rawTask is String ? rawTask : null,
+      architecture: rawArchitecture,
     );
   }
 
