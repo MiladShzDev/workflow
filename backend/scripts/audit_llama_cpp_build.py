@@ -22,13 +22,13 @@ from typing import Sequence
 
 from scripts.inspect_runtime_artifact import ArtifactInspectionError, inspect_runtime_artifact
 
-_UPSTREAM_REMOTE = re.compile(r"^(?:https://github\\.com/ggml-org/llama\\.cpp(?:\\.git)?|git@github\\.com:ggml-org/llama\\.cpp(?:\\.git)?)$")
+_UPSTREAM_REMOTE = re.compile(r"^(?:https://github\.com/ggml-org/llama\.cpp(?:\.git)?|git@github\.com:ggml-org/llama\.cpp(?:\.git)?)$")
 _REVISION = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
 _MACHO_MAGICS = {
-    b"\\xfe\\xed\\xfa\\xce", b"\\xce\\xfa\\xed\\xfe",
-    b"\\xfe\\xed\\xfa\\xcf", b"\\xcf\\xfa\\xed\\xfe",
-    b"\\xca\\xfe\\xba\\xbe", b"\\xbe\\xba\\xfe\\xca",
-    b"\\xca\\xfe\\xba\\xbf", b"\\xbf\\xba\\xfe\\xca",
+    b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe",
+    b"\xfe\xed\xfa\xcf", b"\xcf\xfa\xed\xfe",
+    b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca",
+    b"\xca\xfe\xba\xbf", b"\xbf\xba\xfe\xca",
 }
 _NONPORTABLE_PREFIXES = ("/opt/homebrew/", "/usr/local/")
 
