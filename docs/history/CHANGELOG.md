@@ -1,3 +1,9 @@
+## 2026-11-29 — Preserve precise llama.cpp archive rejection diagnostics
+
+- Fixed the installer boundary that collapsed every `LlamaCppArchiveError` into `LLAMA_CPP_ARCHIVE_VALIDATION_FAILED`. Only safe `llama_cpp_archive_*` reason codes are propagated; arbitrary exception text remains suppressed.
+- Added installer regression coverage for precise rejection propagation and fail-closed publication behavior.
+- Local focused pytest/Ruff validation and a fresh live install are pending. No archive rule has been weakened.
+
 ## 2026-11-29 — Correct llama.cpp failure-propagation regression test (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Developer validation of the diagnostic-propagation patch reported 37 passing tests and one failure. The failing test reused the same approval fixture after a successful install invocation; the second invocation correctly failed candidate revalidation with `RUNTIME_CANDIDATE_CHANGED_AFTER_APPROVAL` before reaching the simulated installer exception. This was a test-isolation defect, not evidence of a production install regression.
