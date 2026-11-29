@@ -12,19 +12,6 @@ import tempfile
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import (
-    APIRouter,
-    Depends,
-    File,
-    Form,
-    HTTPException,
-    Query,
-    Request,
-    UploadFile,
-)
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, StrictStr
-
 from agent.inference.gguf_artifacts import is_auxiliary_gguf_artifact
 from agent.inference.model_inventory import (
     ModelInventoryContractError,
@@ -43,6 +30,19 @@ from agent.inference.runtime_inference_adapters import (
     run_with_deadline,
 )
 from agent.inference.system_profiler import SystemProfiler
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+)
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, StrictStr
+
 from api.local_client_auth import require_local_desktop_client
 from api.native_inference_dependencies import get_native_runtime_registry
 
@@ -1566,8 +1566,9 @@ def _register_local_inference_request(
     """Persist a Local request as queued before exposing it to Desktop cancellation."""
     if metadata is None:
         return None
-    from api.conversations import store as conversation_store
     from core.agent_container import container
+
+    from api.conversations import store as conversation_store
 
     request_id = metadata["request_id"]
     conversation_id = conversation_store.find_request_conversation(request_id)
@@ -1698,13 +1699,14 @@ def _validate_local_operation_visual_scope(
         or any(c not in "0123456789abcdef" for c in identities["operation_digest"])
     ):
         raise HTTPException(status_code=422, detail={"code": "INVALID_VISUAL_INFERENCE_IDENTITY"})
+    from core.agent_container import container
+
     from api.computer_use_approvals import (
         _operation_deadline_status,
         approval_store,
         visual_evidence_store,
     )
     from api.conversations import store as conversation_store
-    from core.agent_container import container
 
     operation = approval_store.get_operation(identities["operation_id"])
     if (
