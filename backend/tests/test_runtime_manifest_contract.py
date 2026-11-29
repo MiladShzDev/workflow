@@ -408,9 +408,21 @@ class RuntimeManifestContractTests(unittest.TestCase):
                 },
             ],
         }
+        archive = {
+            **self.package()["archive"],
+            "size_bytes": 6144,
+            "unpacked_size_bytes": 6144,
+        }
+        resources = {
+            **self.package()["resources"],
+            "download_bytes": 6144,
+            "unpacked_bytes": 6144,
+        }
         package = self.parse(
             self.manifest(
                 self.package(
+                    archive=archive,
+                    resources=resources,
                     python_environment=environment,
                     entrypoint={
                         "path": "python/venv/bin/python",
