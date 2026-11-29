@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from agent.domain.models import Mission, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
@@ -126,7 +126,7 @@ class SoftwareFactoryProviderExecutionBoundaryTests(unittest.IsolatedAsyncioTest
             profiles=profiles,
             health=ProviderHealthTracker(),
             quota=ProviderQuotaTracker(),
-            now=datetime(2026, 9, 20, tzinfo=timezone.utc),
+            now=datetime(2026, 9, 20, tzinfo=UTC),
         )
         return routing, task, requirements, registry, profiles, provider_response or {"success": True}
 
