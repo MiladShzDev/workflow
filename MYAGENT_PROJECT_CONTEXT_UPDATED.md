@@ -1,3 +1,9 @@
+## 2026-11-29 — Root-level managed GGUF inspection: local validation follow-up
+
+Developer-local focused Backend pytest passed: `93 passed, 1 warning, 20 subtests passed`. The scoped Ruff command initially reported one remaining I001 import-order finding in `_register_local_computer_use_request`; the import block has been corrected in source commit `d27252e6`. Post-fix Ruff and pytest reruns are pending. `git diff --check` was clean. Existing local modifications under `backend/data/requests/` and untracked `data/` were reported and must remain untouched. No Wan Runtime installation or inference support is claimed.
+
+---
+
 ## 2026-11-29 — Root-level managed GGUF architecture inspection (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The repeated Wan-to-llama.cpp misroute was caused upstream of Desktop's resolver. Root-level `.gguf` files in `GET /models` were listed by extension only and never passed through the bounded GGUF metadata parser; only nested package GGUF artifacts received `metadata.architecture`. Root-level inventory now parses GGUF metadata and exposes the exact `general.architecture` value in both `architecture` and `metadata.architecture`. Invalid/uninspectable files remain visible without inferred architecture or runnable status. A Backend API regression fixture uses `WanTransformer3DModel` and asserts the inventory returns that architecture.
