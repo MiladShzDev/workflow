@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build and package a pinned local llama.cpp checkout into a normalized TAR.GZ.
 
 Archive metadata is normalized for deterministic packaging. This does not promise
@@ -20,7 +19,10 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path, PurePosixPath
 
-from scripts.inspect_runtime_artifact import ArtifactInspectionError, inspect_runtime_artifact
+from scripts.inspect_runtime_artifact import (
+    ArtifactInspectionError,
+    inspect_runtime_artifact,
+)
 
 _UPSTREAM_REMOTE = re.compile(
     r"^(?:https://github\.com/ggml-org/llama\.cpp(?:\.git)?|git@github\.com:ggml-org/llama\.cpp(?:\.git)?)$"
@@ -265,10 +267,12 @@ def _archive_install_tree(install_root: Path, output_temp: Path, entrypoint: str
         raise RuntimeBuildError("runtime_entrypoint_missing_from_install_tree")
 
     output_temp.parent.mkdir(parents=True, exist_ok=True)
-    with output_temp.open("xb") as raw:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=9) as compressed:
-            with tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT) as archive:
-                for name, source_file in files:
+    with (
+        output_temp.open("xb") as raw,
+        gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=9) as compressed,
+        tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT) as archive,
+    ):
+        for name, source_file in files:
                     resolved = source_file.resolve(strict=True)
                     try:
                         resolved.relative_to(install_root.resolve())
