@@ -1,3 +1,11 @@
+## 2026-11-29 — compileall/diff-check working-directory correction
+
+- Latest attempt ran from repository root with backend-relative paths omitted, so compileall could not find `scripts` or `tests`.
+- `git -C .. diff --check` ran outside the repository and failed. Neither check is validated.
+- Correct root-level command includes `test -d backend/scripts && test -d backend/tests`, then `python -m compileall -q backend/scripts backend/tests && git diff --check`.
+
+---
+
 ## 2026-11-29 — compileall command path follow-up
 
 - A second compileall attempt was run from `backend/` while still passing `backend/scripts` and `backend/tests`; both paths were consequently not found.
