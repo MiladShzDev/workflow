@@ -720,5 +720,71 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
 
 
 
+    def test_llama_cpp_direct_release_review_uses_official_repository_and_exact_target(self):
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            profile = object()
+            target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+            storage = SimpleNamespace(app_state_root=root, runtime_root=root / "runtimes")
+            asset = OfficialReleaseAsset(
+                repository="ggml-org/llama.cpp",
+                tag_name="b5000",
+                release_url="https://github.com/ggml-org/llama.cpp/releases/tag/b5000",
+                name="llama-b5000-bin-macos-arm64.tar.gz",
+                download_url=(
+                    "https://github.com/ggml-org/llama.cpp/releases/download/"
+                    "b5000/llama-b5000-bin-macos-arm64.tar.gz"
+                ),
+                size_bytes=4096,
+                publisher_sha256=None,
+                target_os="darwin",
+                target_architecture="arm64",
+            )
+            acquirer = SimpleNamespace(
+                resolve_latest=AsyncMock(return_value=asset)
+            )
+            provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+            with (
+                patch(
+                    "agent.inference.runtime_consent_provider.ManagedInferenceStorage.from_environment",
+                    return_value=storage,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.SystemProfiler.profile_system",
+                    return_value=profile,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.SystemProfiler._metal_support",
+                    return_value=True,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.PlatformCapabilityDetector.detect_profile",
+                    return_value=target,
+                ),
+                patch(
+                    "agent.inference.runtime_upstream_acquisition.OfficialGitHubRuntimeAcquirer",
+                    return_value=acquirer,
+                ),
+                patch(
+                    "agent.inference.runtime_registry.ManagedRuntimeRegistry.list",
+                    return_value=[],
+                ),
+            ):
+                review = asyncio.run(provider._resolve_llama_cpp_direct_review())
+
+            self.assertTrue(review.approval_ready)
+            self.assertEqual(review.identity.runtime_id, "llama.cpp-cli")
+            self.assertEqual(review.identity.source_kind, "direct_upstream_release")
+            self.assertEqual(review.identity.release_repository, "ggml-org/llama.cpp")
+            acquirer.resolve_latest.assert_awaited_once_with(
+                "ggml-org/llama.cpp",
+                os_name="darwin",
+                architecture="arm64",
+            )
+
+
+
 if __name__ == "__main__":
     unittest.main()
