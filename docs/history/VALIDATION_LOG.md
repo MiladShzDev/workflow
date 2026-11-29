@@ -5560,3 +5560,22 @@ The first local rerun after the original implementation exposed a buffered MockT
 **Scope and limits:** This closes the Runtime-1 focused source-validation gate only. It does not prove a live PyPI metadata review/acquisition, wheelhouse download, managed venv installation, Registry publication on the target Mac, activation, Adapter readiness, model load or Metal inference. PyPI metadata digest verification is not publisher identity or signed-candidate verification. Batch 5 activation/readiness, Batch 6 inference and Batch 7 lifecycle remain separate.
 
 ---
+
+
+## 2026-11-28 — MLX-LM Desktop candidate-review timeout regression validation PASS
+
+**Validated checkout:** developer-reported local macOS checkout at 9e6f968de308a32dd0b47fd41f56c19617a9de47 on main.
+
+**Source change:** NativeInferenceService.reviewRuntimeCandidates() now allows up to 60 seconds for the authenticated Runtime candidate-review POST, replacing the former 15-second client timeout. The review endpoint was measured locally at 22.588128 seconds while returning HTTP 200 and one Direct Upstream PyPI MLX-LM candidate. A 16-second delayed-response regression test covers the former timeout boundary.
+
+**Commands and developer-provided results (from desktop/ unless noted):**
+
+- dart format lib/services/native_inference_service.dart test/native_inference_service_test.dart — completed; formatter reported 2 files changed.
+- flutter test test/native_inference_service_test.dart — **PASS: 125 tests**, 0 failures.
+- flutter analyze lib/services/native_inference_service.dart test/native_inference_service_test.dart — completed with **86 info-level diagnostics**; no warning/error diagnostics were shown. Analyzer is not clean; the reported info findings are not recorded as zero-diagnostic success.
+- From repository root, git diff --check — **PASS**, no diagnostics.
+- git rev-parse HEAD — 9e6f968de308a32dd0b47fd41f56c19617a9de47.
+
+**Scope:** the client-side timeout regression is covered by focused Flutter unit tests. The live PyPI review endpoint responded in 22.588128 seconds with HTTP 200 in the developer environment. This does not prove that the Desktop UI successfully completed the full consent interaction, that wheel installation succeeded, or that the Runtime was published, activated, ready, or able to load a model and run Metal inference.
+
+The returned candidate reported installable=true and consent_required=true, but its trust status was pypi_release_metadata_only, publisher identity was not verified, signed-candidate binding was false, and review metadata was incomplete. No trust elevation is implied.
