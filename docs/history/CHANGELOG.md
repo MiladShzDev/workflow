@@ -1,3 +1,11 @@
+## 2026-11-29 — compileall command path follow-up
+
+- A second compileall attempt was run from `backend/` while still passing `backend/scripts` and `backend/tests`; both paths were consequently not found.
+- The printed `VALIDATION_OK` is not accepted as compileall evidence. Compileall remains pending.
+- Correct command from the current `backend/` directory: `python -m compileall -q scripts tests && git -C .. diff --check && echo "VALIDATION_OK"`.
+
+---
+
 ## 2026-11-29 — llama.cpp audit test lint correction locally validated
 
 - Developer-local focused pytest suite passed: **21/21 tests** across the Builder, archive audit and runtime artifact inspection modules.
