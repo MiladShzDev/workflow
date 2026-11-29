@@ -61,9 +61,25 @@ Official references reviewed:
 
 This is a preliminary source audit only. Upstream feature/platform statements do not establish a MYAGENT adapter, installer, trusted package, model readiness or successful local inference.
 
+### Developer host assessment (2026-11-29)
+
+Observed facts from the developer-provided command output:
+- Target: macOS 27.2.1, Apple Silicon arm64, MacBook Air Mac16,12, Apple M4 (10 CPU cores), 16 GB unified memory, Metal 4.
+- The active project interpreter is .venv/bin/python version 3.14.6.
+- Importing torch fails with ModuleNotFoundError; therefore this environment has no verified PyTorch/MPS capability at present. No CUDA capability is available or implied on this Apple host.
+- The 16 GB figure is unified system memory, not dedicated VRAM. It must not be compared directly to an upstream dedicated-VRAM requirement as if equivalent.
+
+Host-specific implications (not runtime acceptance):
+- ComfyUI is the strongest first candidate for a controlled macOS host feasibility spike, because its official installation documentation explicitly names Apple M1-M4 and says Python 3.14 works, while recommending a recent PyTorch nightly for Apple Silicon. This does not establish that MYAGENT can safely provision it, that the current MYAGENT adapter works on macOS, or that a selected video model fits in 16 GB unified memory.
+- Diffusers remains a conditional candidate. Its current install docs state Python 3.10+ and PyTorch 2.6+ testing; PyTorch's current macOS installation page recommends Python 3.10-3.14. However, the existing MYAGENT CogVideoX adapter hardcodes CUDA and Linux, and upstream MPS guidance does not establish successful video generation for this exact M4/16 GB host.
+- stable-diffusion.cpp remains a separate native-Metal feasibility candidate, but the upstream large-matrix performance warning and model-specific component requirements prevent a support claim. No MYAGENT driver or installer exists.
+- Do not modify the project's active .venv as part of this audit. Any framework compatibility experiment must use a separately managed, disposable environment and pinned dependencies after the candidate audit.
+
+The first host spike should compare fixed, reviewed ComfyUI core-node video workflows against one exact model package and bounded generation profile. It must capture install provenance, Python/Torch versions, MPS detection, peak unified-memory pressure, completion time, output validation and offline behavior. If the exact 16 GB target cannot complete reliably, that model/host tuple remains unsupported; no fallback or silent substitution is allowed.
+
 ### VG-01.0/VG-01.1 outstanding evidence
 
-- Exact developer host facts are not yet available in this session: Mac model/chip, physical memory, macOS version, active Python ABI and accelerator capability must come from developer-local commands.
+- Developer-local host facts received 2026-11-29: MacBook Air Mac16,12, Apple M4 (10-core), 16 GB unified memory, macOS 27.2.1, arm64, Metal 4, Python 3.14.6; PyTorch is not installed in the active project .venv, so MPS/CUDA availability has not been measured.
 - Candidate-specific pinned release/commit, dependency closure, licenses, artifact provenance and update/removal strategy remain to be completed.
 - Production trust/replay/release configuration must be checked against each proposed candidate source before any install flow is enabled.
 - No VG-01 implementation tests or runtime smoke are claimed by this source-review note.
