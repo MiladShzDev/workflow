@@ -1,8 +1,16 @@
+## 2026-11-29 — Prevent Wan GGUF misrouting when task metadata conflicts (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+A developer-reported runtime regression showed Wan 2.2 being presented with the legacy `llama.cpp-cli` engine despite the prior architecture-aware resolver. Source tracing identified the precedence defect: a generic/stale `text_generation` task returned before the resolver examined a recognized video architecture. The resolver now checks recognized GGUF video architectures first; Wan-family architecture can resolve only to the catalogued `video_generation` Runtime mapping, while other recognized video families remain unresolved. This video-architecture veto applies even when task metadata says `text_generation`. Ordinary GGUF text models retain the legacy llama.cpp route, and format-only GGUF remains ambiguous.
+
+Source commit: `377d9661`; conflicting-task regression tests: `7e03dc9e`. Developer-local Flutter tests, formatter, analyzer and root diff-check are pending. No local PASS or executable Wan Runtime support is claimed.
+
+---
+
 ## 2026-11-29 — Restore Downloaded Models GGUF engine routing and focus handoff (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
-The Downloaded Models resolver now preserves the legacy `GGUF` → `llama.cpp-cli` handoff when task metadata is absent, while explicit task metadata continues to take precedence. Recognized Wan-family GGUF architecture metadata resolves to `stable-diffusion.cpp`; other recognized video architectures remain unresolved until an exact engine mapping is admitted. The base format-only resolver remains ambiguous for GGUF, so this does not reintroduce a format-only compatibility claim. Desktop now reads architecture from both GGUF parser metadata and Hugging Face model metadata. The previous focus/scroll/orange-card path is restored whenever a unique Runtime ID is resolved; unresolved models continue through the existing Runtime Discovery path.
+The Downloaded Models resolver preserves the legacy `GGUF` → `llama.cpp-cli` handoff when task metadata is absent, while explicit task metadata continues to take precedence except where a recognized GGUF video architecture vetoes the generic text route. Recognized Wan-family GGUF architecture metadata resolves to the catalogued `stable-diffusion.cpp` video mapping; other recognized video architectures remain unresolved until an exact engine mapping is admitted. The base format-only resolver remains ambiguous for GGUF. Desktop reads architecture from both GGUF parser metadata and Hugging Face model metadata. The previous focus/scroll/orange-card path is restored whenever a unique Runtime ID is resolved; unresolved models continue through the existing Runtime Discovery path.
 
-Source commits: `d4a681d4`, `57c7dd4c`; resolver regression tests: `c89bf652`; focus/scroll regression test and catalog-count correction: `1ac05eb0`. Developer-local Flutter tests, formatter, analyzer and root diff-check are pending. No local PASS is claimed.
+Source commits: `d4a681d4`, `57c7dd4c`; resolver regression tests: `c89bf652`; focus/scroll regression test and catalog-count correction: `1ac05eb0`. The original local focused Flutter tests (21/21) and scoped analyzer passed before this follow-up. The new conflict regression still requires local validation. No new local PASS is claimed.
 
 ---
 
