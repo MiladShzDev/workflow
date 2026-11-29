@@ -1,3 +1,12 @@
+## 2026-11-29 — llama.cpp archive Mach-O fixture regression (FIX COMMITTED; RETEST PENDING)
+
+- Developer-provided local backend run: **3 failed, 189 passed, 1 warning, 25 subtests passed**.
+- All three failures shared one root cause: Mach-O magic constants and synthetic Mach-O fixtures used double-escaped hexadecimal sequences (for example, the source literal represented the characters `\\xcf` rather than the byte `0xcf`). Consequently, the CLI fixture was not recognized as a Mach-O arm64 binary and archive extraction rejected it.
+- Corrected the byte literals in `backend/agent/inference/llama_cpp_archive.py`, `backend/tests/test_llama_cpp_archive.py`, and `backend/tests/test_runtime_manifest_v2_installer.py`. Source/test commits: `b16f5c3d`, `71be9453`, `c9b6bfcc`.
+- **Retest is pending**; these changes have not been locally executed by the assistant. Re-run the failing archive and installer tests, then the full focused Runtime suite.
+- Ruff reported 17 diagnostics in the supplied run (15 marked fixable, including import ordering, UP017, F401, SIM102, and one unsafe FURB162 suggestion). Ruff is not yet clean. The developer's `compileall` and `git diff --check` commands printed no diagnostics, but explicit exit statuses were not captured; do not record them as PASS based on this output alone.
+- The AnyIO `PytestRemovedIn10Warning` remains a third-party warning and was not the cause of the failures.
+
 ## 2026-11-29 — Runtime manifest verifier regression retest
 
 - Developer-provided local command:
