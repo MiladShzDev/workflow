@@ -41,6 +41,70 @@ class RuntimeEngineCatalog {
     return runtimeIds.length == 1 ? runtimeIds.single : null;
   }
 
+  /// Resolves a downloaded model without treating its file format as its
+  /// inference task. Explicit task metadata always wins. Legacy GGUF inventory
+  /// entries without task metadata retain the historical text-model route,
+  /// while recognized video architectures never fall through to llama.cpp.
+  static String? runtimeIdForModel(
+    List<Map<String, dynamic>> sources, {
+    required String format,
+    String? task,
+    Object? architecture,
+  }) {
+    final normalizedFormat = format.trim().toLowerCase();
+    if (normalizedFormat.isEmpty) return null;
+
+    final normalizedTask = _normalizeTask(task);
+    if (normalizedTask != null) {
+      return uniqueRuntimeIdForFormat(
+        sources,
+        normalizedFormat,
+        task: normalizedTask,
+      );
+    }
+
+    if (normalizedFormat != 'gguf') {
+      return uniqueRuntimeIdForFormat(sources, normalizedFormat);
+    }
+
+    final architectureNames = architecture is List
+        ? architecture.whereType<String>().map((value) => value.toLowerCase())
+        : architecture is String
+            ? <String>[architecture.toLowerCase()]
+            : const <String>[];
+    final architectureText = architectureNames.join(' ');
+    const videoArchitectureMarkers = <String>[
+      'wan',
+      'hunyuanvideo',
+      'cogvideo',
+      'ltxvideo',
+      'mochi',
+      'skyreels',
+    ];
+    if (videoArchitectureMarkers.any(architectureText.contains)) {
+      // The current GGUF video catalog admission is specifically Wan-family.
+      // Other recognized video architectures remain unresolved until their
+      // own exact Runtime mapping is admitted.
+      if (architectureText.contains('wan')) {
+        return uniqueRuntimeIdForFormat(
+          sources,
+          normalizedFormat,
+          task: 'video_generation',
+        );
+      }
+      return null;
+    }
+
+    // Existing managed GGUF files commonly have no task metadata. Preserve
+    // their established llama.cpp handoff; explicit video tasks/architectures
+    // above are excluded from this compatibility default.
+    return uniqueRuntimeIdForFormat(
+      sources,
+      normalizedFormat,
+      task: 'text_generation',
+    );
+  }
+
   static String? _normalizeTask(String? task) {
     if (task == null || task.trim().isEmpty) return null;
     final normalized = task
