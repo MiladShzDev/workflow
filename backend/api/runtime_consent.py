@@ -642,7 +642,7 @@ async def decide_runtime_candidate(
                 payload.explicit_update_approval
                 or (
                     payload.action == "approve"
-                    and session.review.identity.source_kind == "direct_upstream_pypi"
+                    and session.review.identity.source_kind in {"direct_upstream_pypi", "direct_upstream_release"}
                     and session.review.is_update
                 )
             ),
