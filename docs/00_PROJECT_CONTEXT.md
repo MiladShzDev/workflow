@@ -1,3 +1,7 @@
+## Latest llama.cpp builder validation — 2026-11-29
+
+Developer-local post-fix validation passed: 19 focused Backend tests, Ruff (`All checks passed!`), compileall and root `git diff --check`. The tested source includes the builder/test lint corrections committed as `d6677b58`, `03abcd43` and `c9d0d75c`. This closes the focused unit/lint/static-compilation gate only. A native Apple Silicon build, report review, archive/Mach-O audit, CLI smoke test, signed Manifest/trust/replay readiness, managed installation, activation/readiness and inference remain unverified.
+
 ## Latest llama.cpp builder validation update — 2026-11-29
 
 The developer ran the focused Backend suite on `3257ebf0`: all 19 tests passed. Ruff then reported 9 diagnostics across the builder and its tests. Corrections were committed on `main` in `d6677b58`, `03abcd43` and `c9d0d75c`. The 19 tests and Ruff must be rerun against the corrected source; compileall and `git diff --check` have no confirmed post-fix result. This does not establish a native macOS build, Mach-O audit, CLI smoke test, signed manifest/trust/replay readiness, managed installation, activation/readiness or inference.
