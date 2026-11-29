@@ -409,10 +409,15 @@ class RuntimeManifestContractTests(unittest.TestCase):
             ],
         }
         package = self.parse(
-            self.manifest(self.package(
-                python_environment=environment,
-                entrypoint={"path": "python/venv/bin/python", "kind": "platform_launcher"},
-            ))
+            self.manifest(
+                self.package(
+                    python_environment=environment,
+                    entrypoint={
+                        "path": "python/venv/bin/python",
+                        "kind": "platform_launcher",
+                    },
+                )
+            )
         ).packages[0]
         self.assertEqual(package.python_environment.implementation, "cpython")
         self.assertEqual(package.python_environment.version, "3.14")
@@ -428,6 +433,7 @@ class RuntimeManifestContractTests(unittest.TestCase):
             "version": "3.14",
             "wheelhouse_path": "python/wheelhouse",
             "venv_path": "python/venv",
+            "max_installed_bytes": 1024**3,
             "wheels": [{
                 "project": "numpy",
                 "version": "2.3.1",
@@ -475,11 +481,14 @@ class RuntimeManifestContractTests(unittest.TestCase):
                 for index in range(2)
             ],
         }
-        with self.assertRaisesRegex(RuntimeManifestContractError, "python_wheelhouse_size_limit"):
+        with self.assertRaisesRegex(
+            RuntimeManifestContractError, "python_wheelhouse_size_limit"
+        ):
             self.parse(self.manifest(self.package(
                 python_environment=environment,
-                entrypoint={"path": "venv/bin/python", "kind": "platform_launcher"},
-            )))
+                    entrypoint={"path": "venv/bin/python", "kind": "platform_launcher"},
+                )
+            ))
 
 if __name__ == "__main__":
     unittest.main()
