@@ -100,6 +100,35 @@ void main() {
       RuntimeEngineCatalog.runtimeIdForModel(
         engines,
         format: 'GGUF',
+        task: 'text_generation',
+        architecture: 'WanModel',
+      ),
+      'stable-diffusion.cpp',
+      reason: 'Wan architecture must override a generic/stale text task label.',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForModel(
+        engines,
+        format: 'GGUF',
+        task: 'text_generation',
+        architecture: ['WanTransformer3DModel'],
+      ),
+      'stable-diffusion.cpp',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForModel(
+        engines,
+        format: 'GGUF',
+        task: 'text_generation',
+        architecture: 'CogVideoXTransformer3DModel',
+      ),
+      isNull,
+      reason: 'Unadmitted video architectures must not fall back to llama.cpp.',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForModel(
+        engines,
+        format: 'GGUF',
         architecture: 'CogVideoXTransformer3DModel',
       ),
       isNull,
