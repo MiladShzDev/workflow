@@ -36,6 +36,17 @@ class InspectRuntimeArtifactTests(unittest.TestCase):
         self.assertFalse(result["trust_established"])
         self.assertFalse(result["provenance_verified"])
 
+    def test_allows_managed_python_entrypoint_to_be_created_during_install(self):
+        self._zip([("python/wheelhouse/sample_pkg-1.2.3-py3-none-any.whl", b"wheel")])
+        result = inspect_runtime_artifact(
+            self.archive,
+            archive_format="zip",
+            entrypoint="python/venv/bin/python",
+            require_entrypoint=False,
+        )
+        self.assertFalse(result["entrypoint_present"])
+        self.assertEqual(result["unpacked_size_bytes"], len(b"wheel"))
+
     def test_rejects_missing_entrypoint(self):
         self._zip([("bin/not-llama", b"binary")])
         with self.assertRaisesRegex(ArtifactInspectionError, "runtime_entrypoint_missing"):
