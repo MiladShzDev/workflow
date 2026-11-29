@@ -1,3 +1,9 @@
+## 2026-11-29 — Downloaded Models engine handoff
+
+- Recorded developer-local macOS validation for exact model-format engine resolution, installed-engine identity, focused navigation/highlight, and the llama.cpp signed-candidate review entry point: 17 focused Flutter tests passed and targeted analyzer reported no issues.
+- The async focused-card scroll now checks `BuildContext.mounted` before using the context after the frame boundary.
+- This is a focused UI/source validation result only; it does not claim that a signed llama.cpp release is available or that installation, activation, readiness, or inference has succeeded.
+
 ## 2026-11-29 — Downloaded Models handoff merged and async context guard fixed
 
 - PR #348 was merged into `main` at `4b1a6bdbd41b5a60baa1d6cab89afe2c182f1b28`; engine routing, installed-engine badge, exact card focus/scroll and the llama.cpp signed-review entry are now on `main`.
