@@ -1,3 +1,9 @@
+## 2026-11-29 — MLX-LM card UI validation correction (RERUN PENDING)
+
+The first developer-reported local run of the focused MLX-LM/card widget-test batch failed to compile because its fixture used a non-constant string multiplication inside a const list. The fixture was corrected in commit 577ad75abe5231d44f758a78a515dc4fd216687d. The production UI and one-click consent/install orchestration were not changed by this correction. Both focused Flutter test files and the analyzer require a fresh local run; no PASS is claimed for this batch yet.
+
+---
+
 ## 2026-11-28 — MLX-LM card-scoped managed installation path (SOURCE VALIDATED; LIVE SMOKE PENDING)
 
 The MLX-LM engine card now uses the existing Direct Upstream PyPI review/consent and durable installation-operation flow. The card presents its exact candidate review and installation state in context; the Backend operation manager remains authoritative for progress, cancellation and terminal status. This does not add parallel installation or a second consent prompt.
