@@ -1,3 +1,9 @@
+## 2026-11-29 — VG-01 generic signed Python wheelhouse provisioning locally validated
+
+The generic signed CPython wheelhouse provisioning slice passed developer-local validation: 108 focused Backend unittests, targeted Ruff, targeted compileall and repository-root `git diff --check`. Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`; roadmap status is updated in `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`. This does not establish an actual ComfyUI/Diffusers/PyTorch wheelhouse installation, Runtime activation/readiness, macOS video generation or Chat delivery. The focused installer tests mock subprocess execution. Next: source-specific release audit and a complete immutable signed wheelhouse, without online pip resolution.
+
+---
+
 ## 2026-11-29 — VG-01 initial hardware-family-neutral host target implementation
 
 The Runtime target contract is explicitly an OS/CPU/backend/ABI family, not a device-model selector. Regression tests now cover M1/M2/M3/M4 Apple Silicon resolving to one shared target under a positive Metal probe and Intel macOS resolving separately. Source commit: `b8a67167`; test commits: `e923d9f8`, `6fda1ad0`, `30c22246`. Local validation is pending. This foundation does not install Diffusers/PyTorch or establish macOS video execution; generic signed Python dependency-closure provisioning remains the next implementation slice.
@@ -3016,4 +3022,4 @@ Developer-reported local macOS validation passed for the hardware-family-neutral
 
 ## 2026-11-29 — VG-01 signed Python wheelhouse provisioning source checkpoint
 
-The signed Runtime Manifest v2 contract and candidate fingerprint now bind a CPython minor version plus a bounded, complete wheelhouse manifest. The existing managed installer verifies each wheel and installs the explicit wheel set offline into a new managed venv in private staging, then performs dependency and exact-version checks before inactive Registry publication. The active project `.venv` is not modified. Windows candidates fail closed until process-tree cancellation is supported there. Local validation is pending. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
+The signed Runtime Manifest v2 contract and candidate fingerprint now bind a CPython minor version plus a bounded, complete wheelhouse manifest. The existing managed installer verifies each wheel and installs the explicit wheel set offline into a new managed venv in private staging, then performs dependency and exact-version checks before inactive Registry publication. The active project `.venv` is not modified. Windows candidates fail closed until process-tree cancellation is supported there. Generic provisioning source-validation passed locally (108 focused unittests, Ruff, compileall and diff-check); actual engine wheelhouse installation and video execution remain unverified. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
