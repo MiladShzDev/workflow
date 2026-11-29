@@ -1,3 +1,9 @@
+## 2026-11-29 — Correct llama.cpp failure-propagation regression test (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Developer validation of the diagnostic-propagation patch reported 37 passing tests and one failure. The failing test reused the same approval fixture after a successful install invocation; the second invocation correctly failed candidate revalidation with `RUNTIME_CANDIDATE_CHANGED_AFTER_APPROVAL` before reaching the simulated installer exception. This was a test-isolation defect, not evidence of a production install regression.
+- Split safe installer-error propagation into its own test with an independent candidate/approval fixture. The success-path test now exercises one approval once. Also addressed Ruff's `I001` import ordering and `SIM117` nested context-manager findings.
+- Test source commits: `747fea93`, `1e6b1a8a`. Developer must rerun the focused pytest and Ruff commands; no validation PASS is claimed yet.
+
 ## 2026-11-29 — Preserve safe llama.cpp installation failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - A new live operation returned `completed=0`, `total=1`, and generic `RUNTIME_INSTALL_FAILED`. In the native installer, one-unit progress checkpoints are emitted at the start of archive extraction and at the start of publication; the operation manager then overwrote the current stage with `failed`. This response therefore confirms the install reached the extraction/publication portion, but the persisted record cannot distinguish which checkpoint failed.
