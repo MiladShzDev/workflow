@@ -60,6 +60,26 @@ class OfficialGitHubRuntimeAcquirerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["sha256"], digest)
         self.assertEqual(result["publisher_digest_status"], "verified")
 
+    async def test_reports_github_api_rate_limit_without_hiding_http_status(self):
+        def handler(_request: httpx.Request):
+            return httpx.Response(
+                403,
+                headers={"X-RateLimit-Remaining": "0"},
+                json={"message": "API rate limit exceeded"},
+            )
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        self.addAsyncCleanup(client.aclose)
+        with self.assertRaisesRegex(
+            RuntimeUpstreamAcquisitionError,
+            "runtime_upstream_github_rate_limited",
+        ):
+            await OfficialGitHubRuntimeAcquirer(client=client).resolve_latest(
+                "ggml-org/llama.cpp",
+                os_name="darwin",
+                architecture="arm64",
+            )
+
     async def test_refuses_ambiguous_host_assets(self):
         release = {
             "tag_name": "b5000",
