@@ -216,12 +216,11 @@ class PlatformCapabilityDetector:
 
     @staticmethod
     def detect_host() -> PlatformTarget:
-        """Detect the current host OS and CPU architecture; default to CPU/generic.
+        """Detect only the current OS/CPU target; never infer an accelerator.
 
-        Accelerator backends and ABI labels are never inferred from OS/CPU alone.
-        Metal requires the explicit macOS probe. CUDA requires a Linux x86_64
-        profile containing NVIDIA device memory and driver facts from the
-        SystemProfiler's fixed-path, root-owned nvidia-smi probe.
+        This host-only helper intentionally returns CPU/generic. Call
+        detect_profile() with a SystemProfiler profile to select Metal or
+        CUDA from explicit platform-owned accelerator evidence.
         """
         return PlatformCapabilityDetector.detect(
             system=host_platform.system(), machine=host_platform.machine()
