@@ -1,16 +1,15 @@
 import base64
 import json
 import unittest
-from datetime import datetime, timezone
-
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from datetime import UTC, datetime
 
 from agent.inference.runtime_manifest_signatures import (
     ManifestReplayState,
     RuntimeManifestSignatureVerifier,
     RuntimeManifestVerificationError,
 )
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 
 class RuntimeManifestSignatureVerifierTests(unittest.TestCase):
@@ -23,7 +22,7 @@ class RuntimeManifestSignatureVerifierTests(unittest.TestCase):
         self.verifier = RuntimeManifestSignatureVerifier(
             trusted_public_keys={"release-2026": self.public_key}
         )
-        self.now = datetime(2026, 10, 23, 12, 0, tzinfo=timezone.utc)
+        self.now = datetime(2026, 10, 23, 12, 0, tzinfo=UTC)
         self.replay_state = ManifestReplayState(
             initialized=True, highest_sequence=0, last_payload_sha256=None
         )
