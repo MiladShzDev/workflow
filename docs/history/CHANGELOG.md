@@ -1,3 +1,10 @@
+## 2026-11-29 — llama.cpp card direct-upstream install UX alignment
+
+- Clarified that the engine card reviews the official `ggml-org/llama.cpp` GitHub Release rather than describing the direct-upstream candidate as a signed Manifest candidate.
+- Documented the two-step safety flow: card Install discovers and displays the exact release candidate; **Install verified candidate** is the explicit one-time consent that starts the managed download and installation operation.
+- The Backend re-resolves the release and installed baseline, verifies the downloaded archive, securely extracts it and publishes an inactive Runtime record. Activation/readiness/inference remain separate.
+- Source commits: `a99c8842`, `aa2454ef`. Local Flutter test/analyzer validation for this wording/documentation batch is pending.
+
 ## 2026-11-29 — Focused Runtime Ruff cleanup
 
 - Cleaned up reported Runtime import-order and formatting diagnostics, removed an unused test import, standardized UTC test fixtures, and simplified the manifest replay sequence condition.
