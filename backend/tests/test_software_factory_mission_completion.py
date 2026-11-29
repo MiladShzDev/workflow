@@ -8,13 +8,13 @@ from agent.domain.software_factory import (
     SoftwareFactoryStageResult,
     SoftwareFactoryTerminalStatus,
 )
+from agent.domain.software_factory_bootstrap import SoftwareFactoryBootstrapBoundary
 from agent.domain.software_factory_e2e_composition import (
     SoftwareFactoryE2ECompositionResult,
 )
 from agent.domain.software_factory_mission_completion import (
     SoftwareFactoryMissionCompletionAdmissionBoundary,
 )
-from agent.domain.software_factory_bootstrap import SoftwareFactoryBootstrapBoundary
 from agent.domain.software_factory_taskgraph_e2e_composition import (
     SoftwareFactoryTaskGraphE2ECompositionResult,
 )
