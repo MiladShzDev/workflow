@@ -207,6 +207,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             patch.dict("os.environ", {"MYAGENT_RUNTIME_ACQUISITION_CONFIG": "{}"}, clear=False),
             patch.object(
                 provider,
+                "_resolve_openvino_direct_review",
+                new=AsyncMock(return_value=None),
+            ),
+            patch.object(
+                provider,
                 "_resolve_llama_cpp_direct_review",
                 new=AsyncMock(return_value=None),
             ),
@@ -270,6 +275,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             patch.dict("os.environ", {"MYAGENT_RUNTIME_ACQUISITION_CONFIG": raw}, clear=False),
             patch.object(
                 provider,
+                "_resolve_openvino_direct_review",
+                new=AsyncMock(return_value=None),
+            ),
+            patch.object(
+                provider,
                 "_resolve_llama_cpp_direct_review",
                 new=AsyncMock(return_value=None),
             ),
@@ -286,6 +296,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         provider = RuntimeConsentCandidateProvider(app_version=None)
         with (
             patch.dict("os.environ", {"MYAGENT_RUNTIME_ACQUISITION_CONFIG": "{}"}, clear=False),
+            patch.object(
+                provider,
+                "_resolve_openvino_direct_review",
+                new=AsyncMock(return_value=None),
+            ),
             patch.object(
                 provider,
                 "_resolve_llama_cpp_direct_review",
