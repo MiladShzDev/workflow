@@ -1,3 +1,9 @@
+## 2026-11-29 — Isolate direct-upstream consent provider tests
+
+- Updated provider tests to stub unrelated OpenVINO/MLX/llama.cpp direct-review resolvers where the test is asserting one specific source or fail-closed configuration behavior.
+- Prevents developer-machine wheelhouses from changing test outcomes; no production resolver behavior or consent policy was relaxed.
+- Local pytest rerun pending.
+
 ## 2026-11-29 — llama.cpp rolling release asset resolution
 
 - Corrected direct-upstream discovery for the upstream release layout: the stable `/releases/latest` endpoint currently points to `v0.8.0`, which has no native macOS archive; macOS arm64 binaries are published in rolling `b*` prereleases.
