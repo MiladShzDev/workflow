@@ -3230,3 +3230,9 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 - Developer-local focused Runtime suite passed: 192 tests and 25 subtests, with one non-blocking AnyIO `CallSpec2` deprecation warning.
 - Preserved explicit UTC `Z` timestamp normalization and documented the narrow Ruff `FURB162` suppression rather than applying its unsafe behavior-changing autofix.
 - Validation evidence and remaining operational boundaries: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-29 — llama.cpp card review no longer waits on unrelated engines
+
+- The standalone llama.cpp review now bypasses unrelated OpenVINO and MLX-LM metadata resolution, while preserving the signed-catalog fallback and the exact official GitHub release candidate.
+- Direct release-review failures are returned to Desktop as explicit API errors rather than being hidden as an empty candidate list.
+- Added focused provider regression coverage. Local validation remains pending; installation, activation and inference are not claimed.
