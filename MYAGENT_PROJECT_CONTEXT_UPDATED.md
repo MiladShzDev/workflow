@@ -2925,3 +2925,8 @@ Developer-reported focused Flutter validation after the test correction: 144 tes
 ## 2026-11-29 — Downloaded model card installed-engine badge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The installed inference engine indicator now uses a compact cyan/mint neon badge in the same metadata row as the model specialty, replacing the default Material Chip that previously consumed enough width to wrap below the specialty. The badge uses a dark teal gradient, luminous outline, restrained glow and memory icon; the exact Runtime ID/version remains in its tooltip. Ollama uses the same visual treatment. Runtime resolution, inventory, install/activation behavior and model classification are unchanged. Source commit: `ec171de3`. Local Desktop formatting, focused Flutter tests, scoped analyzer and diff-check are pending.
+
+
+## 2026-11-29 — Lapis-blue downloaded-model runtime badge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The installed inference engine badge on downloaded-model cards now uses a lapis/azure blue neon palette instead of mint/teal: `#4F7DFF` accent, `#0A1D4A` dark gradient base and `#DCE7FF` label. Compact inline placement, memory icon, luminous border/glow, tooltip and runtime behavior are unchanged. Source commit: `5b686442`. Local formatting, focused Flutter tests, scoped analyzer and diff-check are pending.
