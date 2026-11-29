@@ -457,11 +457,21 @@ class RuntimeManifestContractTests(unittest.TestCase):
             {**valid, "unexpected": True},
         )
         for environment in invalid:
-            with self.subTest(environment=environment), self.assertRaises(RuntimeManifestContractError):
-                self.parse(self.manifest(self.package(
-                    python_environment=environment,
-                    entrypoint={"path": "python/venv/bin/python", "kind": "platform_launcher"},
-                )))
+            with (
+                self.subTest(environment=environment),
+                self.assertRaises(RuntimeManifestContractError),
+            ):
+                self.parse(
+                    self.manifest(
+                        self.package(
+                            python_environment=environment,
+                            entrypoint={
+                                "path": "python/venv/bin/python",
+                                "kind": "platform_launcher",
+                            },
+                        )
+                    )
+                )
 
     def test_python_wheelhouse_aggregate_size_is_bounded(self):
         environment = {
@@ -484,11 +494,17 @@ class RuntimeManifestContractTests(unittest.TestCase):
         with self.assertRaisesRegex(
             RuntimeManifestContractError, "python_wheelhouse_size_limit"
         ):
-            self.parse(self.manifest(self.package(
-                python_environment=environment,
-                    entrypoint={"path": "venv/bin/python", "kind": "platform_launcher"},
+            self.parse(
+                self.manifest(
+                    self.package(
+                        python_environment=environment,
+                        entrypoint={
+                            "path": "venv/bin/python",
+                            "kind": "platform_launcher",
+                        },
+                    )
                 )
-            ))
+            )
 
 if __name__ == "__main__":
     unittest.main()
