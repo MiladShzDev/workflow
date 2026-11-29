@@ -377,5 +377,98 @@ class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
                 python_version="3.11",
             )
 
+
+    def test_llama_cpp_release_identity_is_asset_bound_and_approval_ready(self):
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+        from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
+
+        asset = OfficialReleaseAsset(
+            repository="ggml-org/llama.cpp",
+            tag_name="b5000",
+            release_url="https://github.com/ggml-org/llama.cpp/releases/tag/b5000",
+            name="llama-b5000-bin-macos-arm64.tar.gz",
+            download_url=(
+                "https://github.com/ggml-org/llama.cpp/releases/download/"
+                "b5000/llama-b5000-bin-macos-arm64.tar.gz"
+            ),
+            size_bytes=4096,
+            publisher_sha256=None,
+            target_os="darwin",
+            target_architecture="arm64",
+        )
+        reviewed = RuntimeConsentReview.from_llama_cpp_release_review(
+            OfficialRuntimeReleaseReview(asset)
+        )
+        self.assertTrue(reviewed.approval_ready)
+        self.assertEqual(reviewed.identity.source_kind, "direct_upstream_release")
+        self.assertEqual(reviewed.identity.runtime_id, "llama.cpp-cli")
+        self.assertIsNone(reviewed.identity.manifest_sequence)
+        self.assertIsNone(reviewed.identity.manifest_sha256)
+        self.assertEqual(
+            reviewed.identity.to_document()["release_repository"],
+            "ggml-org/llama.cpp",
+        )
+        self.assertFalse(reviewed.identity.to_document().get("publisher_identity_verified", False))
+
+    def test_llama_cpp_release_approval_round_trips_exact_asset_identity(self):
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+        from agent.inference.runtime_upstream_candidate import OfficialRuntimeReleaseReview
+
+        asset = OfficialReleaseAsset(
+            repository="ggml-org/llama.cpp",
+            tag_name="b5000",
+            release_url="https://github.com/ggml-org/llama.cpp/releases/tag/b5000",
+            name="llama-b5000-bin-macos-arm64.tar.gz",
+            download_url=(
+                "https://github.com/ggml-org/llama.cpp/releases/download/"
+                "b5000/llama-b5000-bin-macos-arm64.tar.gz"
+            ),
+            size_bytes=4096,
+            publisher_sha256="a" * 64,
+            target_os="darwin",
+            target_architecture="arm64",
+        )
+        reviewed = RuntimeConsentReview.from_llama_cpp_release_review(
+            OfficialRuntimeReleaseReview(asset)
+        )
+        store = RuntimeConsentDecisionStore(self.root)
+        decision = store.decide(
+            reviewed=reviewed,
+            current=reviewed,
+            submitted_identity=reviewed.identity,
+            action="approve",
+            now=self.now,
+        )
+        restored = RuntimeConsentDecisionStore(self.root).get(
+            decision.decision_id,
+            now=self.now + timedelta(seconds=1),
+        )
+        self.assertEqual(restored.identity, reviewed.identity)
+        self.assertEqual(restored.identity.asset_name, asset.name)
+        self.assertEqual(restored.identity.publisher_sha256, "a" * 64)
+
+    def test_llama_cpp_release_identity_rejects_non_official_repository_and_target(self):
+        with self.assertRaisesRegex(
+            RuntimeConsentWorkflowError, "invalid_runtime_consent_identity"
+        ):
+            RuntimeConsentIdentity(
+                manifest_sequence=None,
+                manifest_sha256=None,
+                candidate_fingerprint="e" * 64,
+                runtime_id="llama.cpp-cli",
+                version="b5000",
+                target=("darwin", "arm64", "metal", "macos-arm64"),
+                source_kind="direct_upstream_release",
+                upstream_source="https://github.com/attacker/llama.cpp",
+                release_repository="attacker/llama.cpp",
+                release_tag="b5000",
+                asset_name="llama-macos-arm64.tar.gz",
+                asset_url=(
+                    "https://github.com/attacker/llama.cpp/releases/download/"
+                    "b5000/llama-macos-arm64.tar.gz"
+                ),
+                asset_size_bytes=4096,
+            )
+
 if __name__ == "__main__":
     unittest.main()
