@@ -1,3 +1,15 @@
+## 2026-11-29 — Restore Downloaded Models GGUF engine routing and card focus (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+The task-aware GGUF mapping initially made format-only GGUF resolution ambiguous after `stable-diffusion.cpp` was added for video generation. Local managed GGUF inventory entries and other legacy GGUF records often have no pipeline task, so the resolver returned no Runtime ID and the Install engine action fell through to generic Model Runtime Discovery. That bypassed the exact engine focus path, which is why the Bundled inference engine card did not receive its focus ID, orange border/shadow or targeted scroll.
+
+The resolver now preserves the old text-model handoff for GGUF entries without task metadata, but explicit task metadata always wins. GGUF architecture metadata is also inspected: Wan-family architecture maps to the catalog's current `stable-diffusion.cpp` video entry; other recognized video architecture families remain unresolved rather than being routed to llama.cpp. Architecture is read from both the GGUF parser's `metadata` object and Hugging Face `model_metadata`. The generic format-only resolver still returns null for GGUF, preserving its ambiguity contract. A resolved Runtime ID continues through the existing `_focusRuntimeEngine` → `focusRuntimeId` path, restoring the exact card highlight and scroll.
+
+Regression coverage adds taskless GGUF → llama.cpp, Wan architecture → stable-diffusion.cpp, unsupported video architecture → unresolved, explicit text/video task mapping, and a widget check that the focused card is scrolled into view and highlighted. The engine catalog widget expectations now reflect all 31 catalog entries.
+
+Source commits: `d4a681d4`, `57c7dd4c`; tests: `c89bf652`, `1ac05eb0`. Local Flutter tests, formatter, analyzer and root diff-check remain pending; no validation PASS is claimed.
+
+---
+
 ## 2026-11-29 — Restore installed Runtime inventory after Desktop restart (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The installed-engine card previously derived its Installed state from `GET /runtime-activation/status`. That endpoint intentionally requires an injected release-owned activation controller and successful startup recovery; ordinary Backend startup may leave that controller unconfigured when release trust/replay/probe inputs are absent. The screen then started with an empty in-memory list and displayed installed packages as not installed, even though the installer's durable `managed-runtimes.json` Registry remained intact. A successful install could appear Installed during the current session because the install response populated the local list.
