@@ -883,14 +883,21 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     try {
       final operation = await NativeInferenceService.getLatestRuntimeInstallOperation();
       if (!mounted || operation == null) return;
-      setState(() => _runtimeInstallOperation = operation);
-      if (const {'queued', 'running'}.contains(operation['status'])) {
-        final operationId = operation['operation_id'];
-        if (operationId is String) {
-          await _followRuntimeInstallOperation(operationId);
+
+      // A terminal result belongs to a previous user-initiated attempt. Do not
+      // present it as a new/current installation when the app is reopened.
+      // Active operations are still recovered and followed across restarts.
+      if (!const {'queued', 'running'}.contains(operation['status'])) {
+        if (operation['status'] == 'completed') {
+          await _refreshRuntimeActivationStatus();
         }
-      } else if (operation['status'] == 'completed') {
-        await _refreshRuntimeActivationStatus();
+        return;
+      }
+
+      setState(() => _runtimeInstallOperation = operation);
+      final operationId = operation['operation_id'];
+      if (operationId is String) {
+        await _followRuntimeInstallOperation(operationId);
       }
     } catch (exception) {
       if (mounted) {
