@@ -843,6 +843,202 @@ class RuntimeManifestV2Installer:
                 with suppress(Exception):
                     shutil.rmtree(stage)
 
+    def install_llama_cpp_release(
+        self,
+        *,
+        review,
+        asset,
+        download_result: dict[str, object],
+        checkpoint: Callable[[dict[str, object]], None] | None = None,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> tuple[RuntimeRecord, ...]:
+        """Install one consent-reviewed llama.cpp archive as an inactive Runtime.
+
+        This native-archive strategy shares the managed install lock, private
+        staging, publication marker, atomic rename, Registry transaction and
+        recovery lifecycle; it does not reuse the Python wheelhouse installer.
+        """
+        try:
+            with managed_runtime_install_lock(self.app_state_root):
+                return self._install_llama_cpp_release_locked(
+                    review=review,
+                    asset=asset,
+                    download_result=download_result,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+        except RuntimeV2InstallError:
+            raise
+        except Exception as exc:
+            raise RuntimeV2InstallError("llama_cpp_runtime_install_lock_unavailable") from exc
+
+    def _install_llama_cpp_release_locked(
+        self,
+        *,
+        review,
+        asset,
+        download_result: dict[str, object],
+        checkpoint: Callable[[dict[str, object]], None] | None,
+        cancelled: Callable[[], bool] | None,
+    ) -> tuple[RuntimeRecord, ...]:
+        import platform as host_platform
+        import sys
+        from agent.inference.llama_cpp_archive import (
+            LlamaCppArchiveError,
+            extract_llama_cpp_archive,
+        )
+        from agent.inference.runtime_upstream_candidate import (
+            OfficialRuntimeReleaseReview,
+            UpstreamRuntimeProvenance,
+            UpstreamRuntimeProvenanceError,
+        )
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+        from agent.inference.system_profiler import SystemProfiler
+
+        target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        if (
+            not isinstance(review, OfficialRuntimeReleaseReview)
+            or not isinstance(asset, OfficialReleaseAsset)
+            or review.asset != asset
+            or asset.repository != "ggml-org/llama.cpp"
+            or (asset.target_os, asset.target_architecture) != ("darwin", "arm64")
+            or sys.platform != "darwin"
+            or host_platform.machine().lower() not in {"arm64", "aarch64"}
+            or not SystemProfiler._metal_support()
+        ):
+            raise RuntimeV2InstallError("llama_cpp_runtime_target_or_review_invalid")
+        try:
+            provenance = UpstreamRuntimeProvenance.from_download(asset, download_result)
+        except (UpstreamRuntimeProvenanceError, OSError, ValueError) as exc:
+            raise RuntimeV2InstallError("llama_cpp_release_provenance_invalid") from exc
+
+        def emit(stage_name: str, completed: int, total: int) -> None:
+            if callable(cancelled):
+                try:
+                    if cancelled() is True:
+                        raise RuntimeV2InstallError("runtime_install_cancelled")
+                except RuntimeV2InstallError:
+                    raise
+                except Exception as exc:
+                    raise RuntimeV2InstallError("runtime_cancellation_check_failed") from exc
+            if callable(checkpoint):
+                checkpoint({"stage": stage_name, "completed": completed, "total": total})
+
+        if self.runtime_root.is_symlink() or (
+            self.runtime_root.exists() and not self.runtime_root.is_dir()
+        ):
+            raise RuntimeV2InstallError("runtime_install_root_unsafe")
+        if not self.runtime_root.exists():
+            self.runtime_root.mkdir(mode=0o700, parents=False)
+        elif os.name != "nt" and self.runtime_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_install_root_permissions_rejected")
+
+        staging_root = self.runtime_root / ".staging"
+        if staging_root.is_symlink() or (
+            staging_root.exists() and not staging_root.is_dir()
+        ):
+            raise RuntimeV2InstallError("runtime_staging_root_symlink_rejected")
+        if not staging_root.exists():
+            staging_root.mkdir(mode=0o700)
+        elif os.name != "nt" and staging_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_staging_root_permissions_rejected")
+
+        registry = ManagedRuntimeRegistry(self.app_state_root)
+        with managed_runtime_file_lock(self.app_state_root):
+            self._recover_abandoned_publications(self.runtime_root, registry)
+        self._recover_abandoned_staging(staging_root)
+
+        fingerprint = review.review_fingerprint
+        existing = next(
+            (
+                item for item in registry.list()
+                if item.runtime_id == "llama.cpp-cli"
+                and item.version == asset.tag_name
+                and item.target == target
+            ),
+            None,
+        )
+        if existing is not None:
+            if existing.candidate_fingerprint != fingerprint:
+                raise RuntimeV2InstallError("llama_cpp_runtime_registry_identity_conflict")
+            installed_path = self.runtime_root / existing.package_directory
+            if installed_path.is_dir() and not installed_path.is_symlink():
+                return (existing,)
+
+        def safe_component(value: str) -> str:
+            return "".join(char if char.isalnum() or char in "._-" else "_" for char in value)
+
+        package_directory = (
+            f"llama.cpp-cli-{safe_component(asset.tag_name)}-{fingerprint[:16]}"
+        )
+        final_dir = self.runtime_root / package_directory
+        if final_dir.exists() or final_dir.is_symlink():
+            raise RuntimeV2InstallError("llama_cpp_install_destination_conflict")
+
+        stage = self._create_owned_staging(staging_root)
+        committed = False
+        try:
+            emit("extracting", 0, 1)
+            try:
+                entrypoint = extract_llama_cpp_archive(download_result["path"], stage)
+            except (LlamaCppArchiveError, KeyError, TypeError, ValueError, OSError) as exc:
+                raise RuntimeV2InstallError("llama_cpp_archive_validation_failed") from exc
+            emit("extracting", 1, 1)
+            record = RuntimeRecord(
+                runtime_id="llama.cpp-cli",
+                version=asset.tag_name,
+                target=target,
+                package_sha256=None,
+                manifest_sequence=None,
+                manifest_sha256=None,
+                candidate_fingerprint=fingerprint,
+                package_directory=package_directory,
+                entrypoint=entrypoint,
+                installed_at=datetime.now(UTC).isoformat(),
+                active=False,
+                source_kind="direct_upstream_release",
+                upstream_source="https://github.com/ggml-org/llama.cpp",
+                release_repository=asset.repository,
+                release_tag=asset.tag_name,
+                asset_name=asset.name,
+                asset_sha256=provenance.artifact_sha256,
+                publisher_sha256=provenance.publisher_sha256,
+                publisher_digest_status=provenance.publisher_digest_status,
+            )
+            self._mark_publication_owned(stage, record)
+            self._fsync_package_tree(stage)
+            emit("publishing", 0, 1)
+            os.replace(stage, final_dir)
+            committed = True
+            try:
+                self._fsync_directory(self.runtime_root)
+            except OSError as exc:
+                raise RuntimeV2InstallError("llama_cpp_package_publication_sync_failed") from exc
+            with managed_runtime_file_lock(self.app_state_root):
+                registry.register_many([record])
+                self._remove_publication_marker(final_dir)
+            with suppress(Exception):
+                emit("complete", 1, 1)
+            return (record,)
+        except RuntimeV2InstallError:
+            if committed and final_dir is not None and not (
+                final_dir / _PUBLICATION_OWNER_NAME
+            ).is_file():
+                with suppress(Exception):
+                    shutil.rmtree(final_dir)
+            raise
+        except Exception as exc:
+            if committed and final_dir is not None and not (
+                final_dir / _PUBLICATION_OWNER_NAME
+            ).is_file():
+                with suppress(Exception):
+                    shutil.rmtree(final_dir)
+            raise RuntimeV2InstallError("llama_cpp_runtime_install_failed") from exc
+        finally:
+            if stage.exists() and not stage.is_symlink():
+                with suppress(Exception):
+                    shutil.rmtree(stage)
+
     @staticmethod
     def _run_openvino_command(
         command: list[str],
