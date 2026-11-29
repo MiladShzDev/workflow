@@ -103,6 +103,25 @@ void main() {
       expect(result.single['candidate_fingerprint'], 'c' * 64);
     });
 
+    test('allows runtime candidate review to exceed the former 15-second timeout', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((_) async {
+        await Future<void>.delayed(const Duration(seconds: 16));
+        return http.Response(jsonEncode({
+          'consent_required': true,
+          'download_started': false,
+          'install_started': false,
+          'candidates': [candidate],
+        }), 200);
+      });
+
+      final result = await NativeInferenceService.reviewRuntimeCandidates(
+        client: client,
+      );
+      expect(result, hasLength(1));
+      expect(result.single['candidate_fingerprint'], 'c' * 64);
+    });
+
     test('accepts direct PyPI wheelhouse review without fabricating manifest identity', () async {
       await _initializeLocalBackendAuthForTest();
       final directCandidate = <String, dynamic>{
