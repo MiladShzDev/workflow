@@ -80,6 +80,19 @@ Adapter registration declares only source-verified task/mode, format and host su
 
 No row may be marked supported until source, host, adapter, provisioning and local validation evidence exist. If a candidate cannot meet the target host/security contract, report it as unsupported rather than silently substituting another Runtime.
 
+### 3.2 Hardware-family-agnostic Runtime installation
+
+Runtime installation is defined per engine and supported host compatibility tuple, never per developer device model. An installer must not encode assumptions such as “M4 only” or select artifacts solely because they match the machine used during development.
+
+- Maintain an explicit compatibility matrix for each engine release and dependency closure. Relevant dimensions include OS family/version, CPU architecture, Python/runtime ABI where applicable, accelerator/backend and required system libraries/drivers.
+- At install/review time, discover the host and resolve the exact compatible engine build plus its complete pinned dependency closure. For example, a macOS Diffusers installation must cover each Mac generation/architecture for which the selected PyTorch, Diffusers and model-pipeline dependencies are actually supported; Apple Silicon generations (M1/M2/M3/M4 and later) are not separate hard-coded installers when they share a compatible package target.
+- Intel macOS, Apple Silicon, CPU, Metal/MPS, CUDA and other backends are admitted independently. Do not infer support for one from support for another, and do not claim every Mac is supported when upstream dependencies have dropped a host/OS/Python combination.
+- A newly released hardware generation should be handled by the same generic discovery/resolution/installer path when it matches an admitted compatibility rule. If upstream changes require a new dependency build or target rule, update the catalog/matrix rather than adding a device-specific code path.
+- Hardware discovery is advisory input to compatibility resolution only. It does not authorize package provenance, bypass exact candidate review, user consent, artifact verification, or the existing managed installation/activation lifecycle.
+- Missing, ambiguous or unsupported compatibility evidence fails closed with a stable reason; never silently substitute an incompatible build or backend.
+
+The compatibility matrix is versioned against the exact engine and dependency versions. “Hardware-agnostic” means no single-device hard-coding, not unlimited or unverified hardware support.
+
 ## 4. Model artifact package contract
 
 Model artifacts are not Runtime packages. The model inventory/download lifecycle must support a versioned, exact-revision component manifest. Depending on the model, required components may include transformer/denoiser weights, text encoders, tokenizer/configuration, VAE, image encoder, motion modules, scheduler/configuration and other documented sidecars.
