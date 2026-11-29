@@ -1,12 +1,12 @@
 
 
-## 2026-11-29 — Downloaded Models engine handoff and focus (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-29 — Downloaded Models engine handoff and focus (MERGED TO MAIN; FOCUSED TESTS PASS; ANALYZER RERUN PENDING)
 
 Downloaded Models now resolves a managed Runtime from an exact model-declared `runtime_id` or a unique exact format mapping in the app-owned Runtime engine catalog. For example, `gguf` uniquely maps to `llama.cpp-cli`. Ambiguous formats such as `safetensors` do not select an arbitrary engine. When the exact Runtime is installed, the model card shows its engine name; otherwise **Install engine** navigates to System & Inference Engines, scrolls to the corresponding Bundled inference engine card and highlights it with an orange border and shadow. The old model-compatibility handoff panel is not used for this exact engine-selection path.
 
 The llama.cpp card now enters the existing runtime-ID-scoped signed Manifest v2 review API without requiring model task metadata. A candidate is still accepted only for the exact `llama.cpp-cli` Runtime and macOS arm64/Metal target; approval remains one-time and Backend-owned. This is not a trust bypass: without a valid signed release candidate, trust configuration and replay checkpoint, review/install remains unavailable. The existing native archive build record is not a signed release and its independent audit remains a separate release gate.
 
-The UI/flow source changes are on `feat/downloaded-model-engine-focus`. Developer-local Flutter tests, formatter, analyzer and diff-check are pending; no validation PASS or live llama.cpp installation is claimed.
+The UI/flow source changes were merged to `main` through PR #348 (merge commit `4b1a6bdbd41b5a60baa1d6cab89afe2c182f1b28`). Developer-reported focused Flutter widget/catalog tests passed 17/17. The subsequent analyzer info diagnostic at the post-frame BuildContext use was corrected on `main` in `848fd006e7ec349592b6bc47660fe46b4d73734e` by checking `targetContext.mounted`; analyzer rerun, formatting and diff-check remain pending. No live llama.cpp installation is claimed.
 
 ## 2026-11-29 — Engine-card candidate action layout correction (LOCAL RERUN PENDING)
 
