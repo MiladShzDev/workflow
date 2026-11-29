@@ -103,7 +103,9 @@ void main() {
       expect(result.single['candidate_fingerprint'], 'c' * 64);
     });
 
-    test('allows runtime candidate review to exceed the former 15-second timeout', () async {
+    test(
+      'allows runtime candidate review to exceed the former 15-second timeout',
+      () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((_) async {
         await Future<void>.delayed(const Duration(seconds: 16));
@@ -119,8 +121,9 @@ void main() {
         client: client,
       );
       expect(result, hasLength(1));
-      expect(result.single['candidate_fingerprint'], 'c' * 64);
-    });
+        expect(result.single['candidate_fingerprint'], 'c' * 64);
+      },
+    );
 
     test('accepts direct PyPI wheelhouse review without fabricating manifest identity', () async {
       await _initializeLocalBackendAuthForTest();
