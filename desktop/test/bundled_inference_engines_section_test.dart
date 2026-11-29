@@ -206,7 +206,7 @@ void main() {
       buildSubject(
         onInstallRuntime: (_) {},
         reviewRuntimeId: 'mlx-lm',
-        runtimeConsentCandidates: const [
+        runtimeConsentCandidates: [
           {
             'review_id': 'review-mlx-lm-1',
             'runtime_id': 'mlx-lm',
