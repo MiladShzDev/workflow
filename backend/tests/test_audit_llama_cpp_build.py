@@ -92,6 +92,36 @@ class LlamaCppBuildAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(BuildAuditError, "source_origin_not_official_llama_cpp"):
             self._audit()
 
+    def test_rejects_uninitialized_recursive_submodule(self):
+        from scripts import audit_llama_cpp_build as audit_module
+
+        original_git = audit_module._git
+
+        def git_with_uninitialized_submodule(source, *args):
+            if args == ("submodule", "status", "--recursive"):
+                return "-" + "1" * 40 + " vendor/dependency"
+            return original_git(source, *args)
+
+        with patch("scripts.audit_llama_cpp_build._git", side_effect=git_with_uninitialized_submodule):
+            with self.assertRaisesRegex(BuildAuditError, "source_submodule_state_invalid"):
+                self._audit()
+
+    def test_reports_recursive_submodule_status_verbatim(self):
+        from scripts import audit_llama_cpp_build as audit_module
+
+        original_git = audit_module._git
+        expected = " " + "2" * 40 + " vendor/dependency (heads/main)"
+
+        def git_with_submodule_status(source, *args):
+            if args == ("submodule", "status", "--recursive"):
+                return expected
+            return original_git(source, *args)
+
+        with patch("scripts.audit_llama_cpp_build._git", side_effect=git_with_submodule_status):
+            result = self._audit()
+
+        self.assertEqual(result["source"]["submodule_status"], [expected])
+
     @patch("scripts.audit_llama_cpp_build.platform.system", return_value="Darwin")
     @patch("scripts.audit_llama_cpp_build._run_otool")
     def test_macos_portability_audit_checks_every_macho_and_accepts_relocatable_paths(self, run_otool, _system):
