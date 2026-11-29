@@ -46,7 +46,7 @@ class RuntimeEngineCatalog {
     final normalized = task
         .trim()
         .toLowerCase()
-        .replaceAll(RegExp(r'[\\s-]+'), '_');
+        .replaceAll(RegExp(r'[\s-]+'), '_');
     return switch (normalized) {
       'text_to_video' || 'video_generation' => 'video_generation',
       'text_to_image' => 'text_to_image',
