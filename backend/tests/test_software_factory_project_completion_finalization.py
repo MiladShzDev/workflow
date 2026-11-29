@@ -1,9 +1,17 @@
 import unittest
 
 from agent.domain.models import Project, ProjectStatus
-from agent.domain.software_factory_project_completion_admission import SoftwareFactoryProjectCompletionAdmissionBoundary
-from agent.domain.software_factory_project_completion_finalization import SoftwareFactoryProjectCompletionFinalizationBoundary
-from tests.test_software_factory_project_completion_admission import make_completed_composition
+from agent.domain.software_factory_project_completion_admission import (
+    SoftwareFactoryProjectCompletionAdmissionBoundary,
+)
+from agent.domain.software_factory_project_completion_finalization import (
+    SoftwareFactoryProjectCompletionFinalizationBoundary,
+)
+
+from tests.test_software_factory_project_completion_admission import (
+    make_completed_composition,
+)
+
 
 class SoftwareFactoryProjectCompletionFinalizationBoundaryTests(unittest.TestCase):
     def setUp(self):
