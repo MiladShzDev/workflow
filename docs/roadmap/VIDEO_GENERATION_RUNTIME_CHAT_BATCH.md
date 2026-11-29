@@ -1,6 +1,6 @@
 # VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration
 
-**Status:** INITIAL HOST-TARGET FOUNDATION COMMITTED / LOCAL VALIDATION PENDING; ENGINE PROVISIONING IN PROGRESS  
+**Status:** INITIAL HOST-TARGET FOUNDATION LOCALLY VALIDATED; ENGINE PROVISIONING IN PROGRESS  
 **Decision:** ADR-124  
 **Normative contract:** docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md  
 **Target branch:** main  
@@ -24,7 +24,7 @@ This rule applies to Diffusers/PyTorch, ComfyUI, stable-diffusion.cpp and any fu
 - Clarified `PlatformTarget` as an OS/CPU/backend/ABI family identity; hardware product names and generation numbers are not target dimensions.
 - Added regression coverage proving M1/M2/M3/M4 Apple Silicon profiles with the same explicit Metal probe resolve to one shared target and select the same target-matched Runtime package. Intel macOS remains a separate CPU/x86_64 target.
 - Source commit: `b8a67167`; regression test commits: `e923d9f8`, `6fda1ad0`, `30c22246`.
-- Local unittest, Ruff, compileall and root diff-check have not been run by the maintainer; validation is pending.
+- Developer-reported local validation: 28/28 focused unittests passed; targeted Ruff reported `All checks passed!`; targeted compileall and repository-root `git diff --check` completed without reported errors. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
 - This does not provision Diffusers/PyTorch, ComfyUI or stable-diffusion.cpp, and does not broaden the existing Linux/CUDA-only CogVideoX adapter. The next provisioning slice must add a signed, pinned, complete Python dependency-closure strategy without bypassing the current consent and managed-install lifecycle.
 
 ## Current baseline and known gaps
