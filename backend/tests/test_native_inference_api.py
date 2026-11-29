@@ -5,13 +5,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-
 from agent.inference.runtime import RuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
 from api.local_client_auth import require_local_desktop_client
 from api.native_inference import router
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
 
 @asynccontextmanager
@@ -1442,7 +1441,7 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             root = Path(temp)
             models = root / 'models'
             models.mkdir()
-            gguf_architecture = 'WanTransformer3DModel'.encode('utf-8')
+            gguf_architecture = b'WanTransformer3DModel'
             gguf_key = b'general.architecture'
             gguf_metadata = (
                 struct.pack('<Q', len(gguf_key)) + gguf_key
