@@ -888,11 +888,12 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             )
 
         self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
-        self.assertFalse(
-            any(self.runtime_root.glob("llama.cpp-cli-*"))
+        published = (
+            list(self.runtime_root.glob("llama.cpp-cli-*"))
             if self.runtime_root.exists()
-            else False
+            else []
         )
+        self.assertEqual(published, [])
 
     def test_llama_cpp_release_installer_rejects_archive_digest_drift(self):
         from agent.inference.system_profiler import SystemProfiler
