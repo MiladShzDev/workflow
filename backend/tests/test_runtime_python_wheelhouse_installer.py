@@ -59,7 +59,9 @@ class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
         )
         self.package = SimpleNamespace(
             python_environment=self.environment,
-            os_name="darwin",
+            os_name={"darwin": "darwin", "linux": "linux", "win32": "windows"}.get(
+                sys.platform, "linux"
+            ),
         )
 
     def _fake_command(self, command, *, env, timeout_seconds, cancelled):
