@@ -1,3 +1,6 @@
+## Fixed
+- Corrected double-escaped Mach-O magic and arm64 fixture bytes used by llama.cpp archive validation and installer tests. Local retest is pending; see the validation log.
+
 ## 2026-11-29 — llama.cpp Direct Upstream native installation implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Focused post-fix verification: developer-reported run of the runtime manifest signature, trust, loader, and v2 loader tests completed with 40 passed, 9 subtests passed, and one non-failing AnyIO `CallSpec2` deprecation warning. Broader validation remains pending; see `docs/history/VALIDATION_LOG.md`.
