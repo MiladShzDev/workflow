@@ -1169,9 +1169,30 @@ class RuntimeManifestV2Installer:
         except (OSError, RuntimeError) as exc:
             raise RuntimeV2InstallError("runtime_python_wheelhouse_path_unsafe") from exc
 
+        try:
+            from packaging.utils import canonicalize_name, parse_wheel_filename
+        except ImportError as exc:
+            raise RuntimeV2InstallError(
+                "runtime_python_wheel_filename_parser_unavailable"
+            ) from exc
+
         wheel_paths: list[str] = []
         expected_versions: dict[str, str] = {}
         for index, wheel in enumerate(environment.wheels, start=1):
+            try:
+                parsed_project, parsed_version, _build, _tags = parse_wheel_filename(
+                    wheel.filename
+                )
+            except (TypeError, ValueError) as exc:
+                raise RuntimeV2InstallError(
+                    "runtime_python_wheel_filename_invalid"
+                ) from exc
+            if (
+                canonicalize_name(parsed_project) != wheel.project
+                or str(parsed_version) != wheel.version
+                or wheel.project == "pip"
+            ):
+                raise RuntimeV2InstallError("runtime_python_wheel_identity_mismatch")
             wheel_path = wheelhouse / wheel.filename
             digest = hashlib.sha256()
             try:
