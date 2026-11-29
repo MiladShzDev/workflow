@@ -1,3 +1,10 @@
+## 2026-11-29 — llama.cpp builder lint corrections
+
+- Corrected the builder's shebang/import formatting and consolidated nested archive-writing context managers.
+- Corrected the build test fixtures and consolidated nested test context managers; removed a redundant return and unused unpacked variable.
+- The developer's pre-fix focused unit suite passed 19 tests. The reported 9 Ruff diagnostics have been addressed in source commits `d6677b58`, `03abcd43` and `c9d0d75c`; post-fix local revalidation remains pending.
+- No native macOS artifact, signed release trust or in-app llama.cpp installation is claimed.
+
 ## 2026-11-29 — llama.cpp build evidence report (LOCAL VALIDATION PENDING)
 
 - Builder validates the effective CMakeCache against the requested Release/Ninja/backend and feature flags before proceeding.
