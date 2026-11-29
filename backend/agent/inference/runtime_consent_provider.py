@@ -85,13 +85,40 @@ class RuntimeConsentCandidateProvider:
 
     @staticmethod
     def _candidate_installable(candidate) -> bool:
-        """Require review provenance and a signed probe policy for every package."""
+        """Require trusted probes and an installable host-matched Python closure."""
         closure = getattr(candidate, "dependency_closure", ())
-        return (
-            bool(getattr(candidate, "review_metadata_complete", False))
-            and bool(closure)
-            and all(getattr(package, "probe_policy", None) is not None for package in closure)
-        )
+        if (
+            not bool(getattr(candidate, "review_metadata_complete", False))
+            or not closure
+            or not all(
+                getattr(package, "probe_policy", None) is not None
+                for package in closure
+            )
+        ):
+            return False
+
+        python_packages = [
+            package for package in closure
+            if getattr(package, "python_environment", None) is not None
+        ]
+        if python_packages:
+            if len(python_packages) != 1 or python_packages[0] != candidate.package:
+                return False
+            environment = python_packages[0].python_environment
+            if (
+                environment.implementation != sys.implementation.name
+                or environment.version
+                != f"{sys.version_info.major}.{sys.version_info.minor}"
+            ):
+                return False
+
+        if getattr(candidate, "runtime_id", None) == "diffusers":
+            return (
+                getattr(candidate, "target", None)
+                == ("linux", "x86_64", "cuda", "generic")
+                and getattr(candidate.package, "python_environment", None) is not None
+            )
+        return True
 
     def __init__(
         self,
