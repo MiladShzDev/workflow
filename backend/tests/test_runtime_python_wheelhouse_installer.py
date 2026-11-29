@@ -105,6 +105,7 @@ class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
             command for command, _env, _timeout in calls
             if "install" in command
         )
+        self.assertIn("--force-reinstall", install_call)
         self.assertIn("--no-index", install_call)
         self.assertIn("--no-deps", install_call)
         self.assertIn("--only-binary=:all:", install_call)
