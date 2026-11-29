@@ -1,3 +1,7 @@
+## 2026-11-29 — compileall/diff-check working-directory correction (PENDING)
+
+The latest attempt ran from repository root with incorrect `scripts`/`tests` paths and used `git -C .. diff --check`, which executed outside the repository. Neither validation passed. Correct command from repository root: `test -d backend/scripts && test -d backend/tests && python -m compileall -q backend/scripts backend/tests && git diff --check && echo "VALIDATION_OK"`. Focused tests (21/21) and Ruff remain PASS.
+
 ## 2026-11-29 — compileall command path follow-up (PENDING)
 
 The developer's second compileall invocation ran from `backend/` but used `backend/scripts` and `backend/tests`, which do not exist relative to that working directory. The printed `VALIDATION_OK` is not accepted as compilation evidence. Correct rerun from the current `backend/` directory: `python -m compileall -q scripts tests && git -C .. diff --check && echo "VALIDATION_OK"`. Focused tests (21/21) and Ruff remain PASS; compileall remains pending.
