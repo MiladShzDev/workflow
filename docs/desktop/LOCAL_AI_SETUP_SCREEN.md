@@ -1186,3 +1186,8 @@ The corrected regression keeps the Install affordance visible but disabled when 
 ## 2026-11-29 — Align installed Runtime badge with model specialty
 
 Downloaded-model cards now render the installed inference engine beside the model specialty in the same metadata row. The former default Material `Chip` is replaced with a compact cyan/mint neon badge: dark teal gradient, luminous outline, restrained glow, and memory icon. The badge retains the exact Runtime ID/version in its tooltip; Ollama receives the same visual treatment. Runtime detection, install actions, model classification and inventory semantics are unchanged. Desktop formatting, widget tests and analyzer validation are pending.
+
+
+## 2026-11-29 — Lapis-blue neon runtime badge palette
+
+Updated the downloaded-model installed-engine badge palette from mint/teal to lapis/azure blue while retaining its neon treatment, compact inline layout, icon, tooltip, border and glow. The accent is `#4F7DFF`, the dark gradient base is `#0A1D4A`, and the label foreground is `#DCE7FF`. No runtime or inventory behavior changed. Local formatting, tests, analyzer and diff-check are pending.
