@@ -3154,3 +3154,9 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 - Corrected import ordering in the runtime consent workflow/provider, llama.cpp release installer and consent API; added the missing `struct` import in the llama.cpp release installer test.
 - The supplied baseline contains 698 diagnostics across 304 files. This is a focused initial batch, not a claim that the full report is clean. Remaining diagnostics require safe autofix review and manual semantic fixes.
 - Local Ruff/tests/format validation remains pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-29 — Inference typing/import cleanup (SOURCE ONLY)
+
+- Updated standard-library collection typing imports to `collections.abc` across inference adapters and runtime manifest trust/loader modules; modernized UTC usage in signature verification and removed unused imports/bindings.
+- Changes are committed to `main`. Local lint and regression validation remain pending; see `docs/history/VALIDATION_LOG.md`.
