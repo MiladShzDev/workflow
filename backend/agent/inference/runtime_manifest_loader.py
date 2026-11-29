@@ -6,9 +6,10 @@ package metadata. It never performs network, filesystem package, or activation I
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Iterable, Mapping
+from typing import Any
 
 from agent.inference.runtime_manifest_signatures import VerifiedRuntimeManifest
 from agent.inference.runtime_manifest_trust import (
