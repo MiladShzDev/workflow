@@ -5971,3 +5971,17 @@ Record actual command output, analyzer severity counts and the tested source HEA
 - The developer's pytest command referenced nonexistent `backend/tests/test_api_vision.py`. The repository contains `backend/tests/test_api_vision_inference.py`; use that path instead.
 - Relevant source commits include `2c886120ac1ed15477979d44c629622852871b8f`, `110b688d6a84bdaa16996d5ea4237fb33737a148`, `7411c21e67298f796dfcfe4c65a204f4fd1ea295`, `d55082aa95640661de04cdac30566974f632d62f`, `1919979e9fd7c8af28dbcaaa1da9629cbe2c976c`, `34e5a8a39935866020ad2feba58a2d17b7657a83`, `2839fdae5005393b5b2d0fba3177ecb740496406`, `90f8c03acf2ded7bcbe0881433e01ab2c235ec02`, `0620fe1ff454ffa07525155deecbbcf94f1d32ee`, `2a3d4114dbcd60dc8938f8f7cec25f3aae51a68e`, `093686941be037a465eba90d3defe7610fa27b7b`, `3a709a1210b8544f8596ee15d95b247e485ef590`, `5c1acac37e63867c6cf2d656cad526f02c6c0f30`, `003f04305b4829a5543820d31597e6196aca5aa0`, `88ea7674e06b69add230c81fe02443dbd3d612e4`, `91353566ef22ce6c18bb6552cd736299965294c0`, `c51c0c723df04a8736bcb4d45f75ce0e83718fa0`, `62cccfe5c963800e6cf9a416d558e5d528882777`, `7750fca06a794a491f7b2cf39f147dd3c2db64ac`, `5f63353439aa1bf2673b88b6b2626bf98fa124f1`, `4ca6299c36fedb411d72b10e17f9ccd13af36b96`, `dc0af3e8d534ce3f8f8b5fd6255006a317049223`, `ed2b29de71facb44b2c0f59d43047d6330a486b1`, `cd418d39cbad95ecbe38a9d7d1874e8218393ccd`, `3bce16e7d0190827c62a363b2588f974220e679f`, `71829b06ecf1632f13a30fe63e9e4708fe02d41f`, `738caefa8ccb3b7458b719793cdd221c0eedb229`.
 - No local Ruff, pytest, compileall, or diff-check execution is claimed. Rerun Ruff to establish the remaining count and targeted tests to verify behavior.
+
+## 2026-11-29 — llama.cpp / Runtime consent and manifest focused validation PASS
+
+**Validated source:** `main` after lint remediation commit `418e715dba4c1c55fcddebdd0fe647f7fc34c9d2`.
+
+**Developer-reported local macOS validation:**
+
+- Targeted `ruff check` across 19 llama.cpp archive, Runtime registry/consent/manifest implementation and regression-test files — **PASS: All checks passed!**
+- Focused Runtime pytest suite (12 files: archive, upstream acquisition/candidate, registry, consent workflow/provider/API, Manifest v2 installer, signatures, trust, loader and v2 loader) — **PASS: 192 passed, 25 subtests passed, 0 failures** in 1.35s.
+- One non-blocking third-party warning remains: AnyIO imports the deprecated pytest `CallSpec2` alias; pytest reports `PytestRemovedIn10Warning`. No project test failed.
+
+The earlier `FURB162` unsafe autofix suggestion is narrowly suppressed with an explanatory comment; explicit terminal-`Z` normalization is preserved to avoid changing timestamp parsing behavior.
+
+**Scope:** This closes the focused source lint and Runtime regression-validation gate for the listed files. It does not establish live upstream release acquisition, production trust/replay provisioning, managed installation, Runtime activation/readiness, native model loading or inference. No compileall or diff-check result is claimed in this validation entry.
