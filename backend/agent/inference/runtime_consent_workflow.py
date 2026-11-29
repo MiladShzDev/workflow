@@ -98,6 +98,10 @@ class RuntimeConsentIdentity:
                 or not _DIGEST.fullmatch(self.wheelhouse_fingerprint)
                 or not isinstance(self.python_version, str)
                 or self.python_version not in {"3.11", "3.12", "3.13", "3.14"}
+                or any(value is not None for value in (
+                    self.release_repository, self.release_tag, self.asset_name,
+                    self.asset_url, self.asset_size_bytes, self.publisher_sha256,
+                ))
             ):
                 raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
             return
@@ -123,6 +127,7 @@ class RuntimeConsentIdentity:
                 or self.release_repository != "ggml-org/llama.cpp"
                 or not isinstance(self.release_tag, str)
                 or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", self.release_tag)
+                or self.release_tag != self.version
                 or not isinstance(self.asset_name, str)
                 or not re.fullmatch(r"[A-Za-z0-9._-]{1,256}", self.asset_name)
                 or not self.asset_name.lower().endswith((".tar.gz", ".zip"))
