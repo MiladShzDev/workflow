@@ -1,3 +1,9 @@
+## 2026-11-29 — llama.cpp Runtime regression suite validated
+
+- Recorded developer-local validation of the focused Runtime regression suite: **192 passed, 25 subtests passed, 1 non-blocking AnyIO pytest deprecation warning**.
+- Coverage includes archive extraction, upstream acquisition/candidate handling, Runtime Registry, consent workflow/provider/API and Manifest v2 installer/signature/trust/loaders. No test failures were reported.
+- Evidence and validation scope: docs/history/VALIDATION_LOG.md. Ruff cleanup and operational install/activation/inference gates remain separate.
+
 ## Fixed
 - Recorded the developer's passing local retest for llama.cpp archive extraction and the Manifest v2 installer: 34 passed, with one non-blocking AnyIO deprecation warning. See `docs/history/VALIDATION_LOG.md`.
 
