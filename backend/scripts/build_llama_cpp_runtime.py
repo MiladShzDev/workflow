@@ -273,21 +273,21 @@ def _archive_install_tree(install_root: Path, output_temp: Path, entrypoint: str
         tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT) as archive,
     ):
         for name, source_file in files:
-                    resolved = source_file.resolve(strict=True)
-                    try:
-                        resolved.relative_to(install_root.resolve())
-                    except ValueError as exc:
-                        raise RuntimeBuildError("installed_file_escapes_install_root") from exc
-                    info = tarfile.TarInfo(name=name)
-                    info.size = source_file.stat().st_size
-                    info.uid = 0
-                    info.gid = 0
-                    info.uname = ""
-                    info.gname = ""
-                    info.mtime = 0
-                    info.mode = 0o755 if (source_file.stat().st_mode & 0o111 or name == entrypoint or name.lower().endswith(".exe")) else 0o644
-                    with source_file.open("rb") as handle:
-                        archive.addfile(info, handle)
+            resolved = source_file.resolve(strict=True)
+            try:
+                resolved.relative_to(install_root.resolve())
+            except ValueError as exc:
+                raise RuntimeBuildError("installed_file_escapes_install_root") from exc
+            info = tarfile.TarInfo(name=name)
+            info.size = source_file.stat().st_size
+            info.uid = 0
+            info.gid = 0
+            info.uname = ""
+            info.gname = ""
+            info.mtime = 0
+            info.mode = 0o755 if (source_file.stat().st_mode & 0o111 or name == entrypoint or name.lower().endswith(".exe")) else 0o644
+            with source_file.open("rb") as handle:
+                archive.addfile(info, handle)
 
 
 def build_runtime_archive(
