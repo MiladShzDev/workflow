@@ -6,11 +6,11 @@ from unittest.mock import patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from api.local_client_auth import require_local_desktop_client
-from api.runtime_activation import router
 from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
+from api.local_client_auth import require_local_desktop_client
+from api.runtime_activation import router
 
 
 class FakeActivationController:
