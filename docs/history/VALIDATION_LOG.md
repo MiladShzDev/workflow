@@ -11,6 +11,9 @@
 - `a2ba16cb221fa0da0d14a2810e69d1d690c587f4` — screen routing, installed-engine badge and standalone signed review.
 - `39265b7ff975618166bb2466347d85e77f2d02a8` — focused card and llama.cpp entry-point widget tests.
 - `d5eea9821a2eb72e662a8ac8d8fd7e6d857b2be6` — async catalog-load race handling and Ollama badge identity.
+- `56e2198e114e6bdaaf4ec761a9ff5c648e06284a` — clarify the llama.cpp review action.
+- `902bde41eca8334a537da5113b67ef9d8f8bdb09` — clarify signed release prerequisites in the UI.
+- `c5541e07994396a092d34e9be159703e2e4c7e4d` — prevent stale standalone reviews after navigation changes.
 
 **Developer-local validation required (not run in this environment):**
 
