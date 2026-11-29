@@ -712,6 +712,8 @@ async def decide_runtime_candidate(
                 or getattr(root, "release_repository", None) != decision.identity.release_repository
                 or getattr(root, "release_tag", None) != decision.identity.release_tag
                 or getattr(root, "asset_name", None) != decision.identity.asset_name
+                or getattr(root, "asset_url", None) != decision.identity.asset_url
+                or getattr(root, "asset_size_bytes", None) != decision.identity.asset_size_bytes
                 or getattr(root, "candidate_fingerprint", None) != decision.identity.candidate_fingerprint
                 or not isinstance(getattr(root, "asset_sha256", None), str)
                 or not re.fullmatch(r"[0-9a-f]{64}", root.asset_sha256)
