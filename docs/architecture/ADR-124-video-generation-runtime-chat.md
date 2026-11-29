@@ -1,0 +1,51 @@
+# ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
+
+**Date:** 2026-11-29  
+**Status:** ACCEPTED — contract registered; implementation not started  
+**Scope:** Local video-generation engines, model/runtime compatibility, managed Runtime provisioning, and ordinary Chat delivery  
+**Governing boundaries:** ADR-121, ADR-123, the Runtime installation/consent contracts, and the Chat Model Selection Contract
+
+## Context
+
+MYAGENT already has a canonical bundled inference-engine catalog and a shared managed Runtime adapter/registry lifecycle. The catalog declares video-related projects, but catalog metadata is not proof of a source-specific video adapter, host compatibility, installability, activation, model readiness or Chat dispatch.
+
+Current source evidence includes:
+- Diffusers has a narrow CogVideoX text-to-video adapter for a pre-provisioned Linux x86_64 CUDA environment. It returns validated MP4 bytes but does not create a durable Chat video asset.
+- ComfyUI has a restricted core-node text-to-image adapter; that adapter is not a video adapter.
+- stable-diffusion.cpp is declared for GGUF + video_generation, but managed installation and an accepted video execution adapter are not established.
+- The Chat specialty taxonomy already includes Video Generation as a planned specialty, but Chat Model Selection keeps it unavailable until a complete typed dispatch path exists.
+- The existing Chat Asset Manager contract is image-only. It cannot be treated as a video persistence contract.
+
+## Decision
+
+1. **Video generation is model-agnostic.** MYAGENT must support eligible video models across model families; no code path, UI flow, registry identity or acceptance criterion may be Wan 2.2-only.
+2. **Model, task, Runtime and host compatibility are independently resolved.** The resolver must use canonical model identity/revision, architecture, exact model task/mode, artifact format/component manifest, source-specific adapter capability and exact host target. It must not infer compatibility from a display name, filename, extension or catalog declaration.
+3. **The existing managed Runtime architecture is authoritative.** Reuse ManagedRuntimeInferenceAdapterRegistry, the existing Runtime consent/review and installation operation lifecycle, ManagedRuntimeRegistry, activation controller and rollback/recovery contracts. Do not introduce a parallel installer, Runtime registry, active pointer, trust root or consent mechanism.
+4. **Phase boundaries remain binding.** Adapter implementation and provisioning remain separate as required by ADR-123. Provisioning must not be called from adapter registration/dispatch. Installation publishes an inactive Runtime; activation/readiness remain separate lifecycle gates.
+5. **Every execution path is source-specific and typed.** Video generation must use a task-specific method/request/response (for example generate_video) rather than overloading generic text generate(prompt). Unsupported mode, architecture, format, host or adapter must fail closed with a stable reason.
+6. **The initial Runtime candidates are Diffusers, ComfyUI and stable-diffusion.cpp.** This is an audit scope, not a declaration that all three are installable or support the same models/platforms. The installability audit must establish official source, package/dependency closure, provenance, exact host matrix and supported execution modes before an installer or capability is enabled. Additional engines can be admitted through the same contract when evidence supports them.
+7. **Model artifacts are distinct from Runtime packages.** A model package may contain required encoders, VAEs, text encoders, transformer components, tokenizers, configuration and weights. The model inventory must bind the exact revision and complete required component set; partial packages cannot be marked ready. Runtime installation must not silently download or substitute model weights.
+8. **Chat capability is gated by end-to-end evidence.** The Video Generation specialty may show a model as executable only when the exact model revision, active/healthy Runtime, model readiness and matching Chat dispatch path are all verified. The user explicitly selects the exact model; no implicit fallback, model substitution, fan-out or remote execution is permitted.
+9. **Video assets require a video-specific lifecycle.** Do not widen the image-only ChatAssetManager by assuming image semantics apply to video. Define bounded transient input/output, request/conversation ownership, media validation, quota, explicit save, integrity, cleanup, authenticated retrieval and Desktop playback for video.
+10. **Local-first and fail-closed behavior is mandatory.** Generation must execute locally through the selected compatible Runtime. No arbitrary external endpoint, cloud fallback, arbitrary ComfyUI workflow/custom-node execution, arbitrary shell command, remote model code or hidden network fetch is allowed in inference. Any acquisition network access is limited to the reviewed official candidate/artifact process.
+11. **Platform support is evidence-based.** macOS Apple Silicon is the first developer validation target, but no engine is presumed to support macOS/Metal. The audit must report supported/unsupported host tuples independently for each engine and model. Linux CUDA support in an existing adapter must not be presented as macOS support.
+12. **Validation and acceptance are local.** Developer-local Backend/Flutter tests and the required host/model smoke checks are the acceptance evidence. GitHub Actions is informational only. Unrun tests and unavailable host/model smoke checks remain explicitly pending.
+
+## Consequences
+
+- The three initial engine candidates may progress at different rates and may be unsupported on the developer's host.
+- The first implementation may deliver only a subset of video modes for an exact model/Runtime pair. Unsupported modes remain unavailable.
+- Runtime package installation, model package acquisition, activation, model readiness, inference and Chat asset persistence remain separate observable states.
+- Chat video generation cannot be enabled merely because a model is listed or a Runtime is installed.
+- The batch is complete only after the applicable runtime, model, Chat and local validation gates in docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md pass.
+
+## Related contracts
+
+- docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md
+- docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md
+- docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md
+- docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md
+- docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md
+- docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md
+- docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md
+- docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md
