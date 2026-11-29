@@ -1,3 +1,9 @@
+## 2026-11-29 — Do not display stale failed llama.cpp install on startup
+
+- Desktop startup recovery now restores only non-terminal runtime install operations. A failed/cancelled result from an earlier session no longer appears as an active/current install on the engine card before a new Install click.
+- Current-session failures remain visible; completed operations refresh installed-runtime status without retaining stale progress UI. Backend operation history is not deleted.
+- Source commit: `b7896055`. Focused Flutter tests, formatting and analyzer validation are pending.
+
 ## 2026-11-29 — Fix llama.cpp install failure after completed download
 
 - Accepted the native installer progress stages `extracting` and `publishing` in the durable runtime-operation manager. Previously, these stages were rejected as invalid progress events, causing llama.cpp installation to fail immediately after download completion.
