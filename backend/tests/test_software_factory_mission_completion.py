@@ -14,10 +14,10 @@ from agent.domain.software_factory_e2e_composition import (
 from agent.domain.software_factory_mission_completion import (
     SoftwareFactoryMissionCompletionAdmissionBoundary,
 )
+from agent.domain.software_factory_bootstrap import SoftwareFactoryBootstrapBoundary
 from agent.domain.software_factory_taskgraph_e2e_composition import (
     SoftwareFactoryTaskGraphE2ECompositionResult,
 )
-from agent.domain.software_factory_bootstrap import SoftwareFactoryBootstrapBoundary
 
 
 def make_inputs():
@@ -112,7 +112,7 @@ class SoftwareFactoryMissionCompletionAdmissionBoundaryTests(unittest.TestCase):
         self.boundary = SoftwareFactoryMissionCompletionAdmissionBoundary()
 
     def test_admits_only_when_every_task_completed(self):
-        mission, project, plan, graph_result = make_complete_graph_result()
+        _mission, project, plan, graph_result = make_complete_graph_result()
 
         result = self.boundary.admit(
             task_graph_result=graph_result,
