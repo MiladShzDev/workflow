@@ -2849,3 +2849,9 @@ Developer reported 17/17 Python unit tests passing for the audit/build/artifact 
 - Developer-local Ruff rerun passed for `backend/scripts/audit_llama_cpp_build.py` and `backend/tests/test_audit_llama_cpp_build.py` (`All checks passed!`) after the lint corrections committed in `141f2cb8`.
 - The focused 17-test suite passed on the preceding revision; no rerun was reported with this Ruff result.
 - Native macOS build/archive scan, CLI smoke, source-to-artifact linkage, signed Manifest/trust/replay provisioning, managed installation/activation/readiness and model inference remain unverified.
+
+
+## 2026-11-29 — Backend inference lint remediation checkpoint
+- Continued the focused Ruff cleanup on `main`: modernized collections typing imports across inference/runtime-manifest modules, removed selected unused imports and an unused exception binding, and migrated UTC handling to `datetime.UTC`.
+- Changes are source-reviewed but not locally validated. Current Ruff/test status must be established by rerunning the developer's local validation commands; the original JSON report is only a baseline snapshot.
+- See `docs/history/VALIDATION_LOG.md` for the commit list and validation boundary.
