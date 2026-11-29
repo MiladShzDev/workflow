@@ -1,3 +1,25 @@
+## 2026-11-29 — llama.cpp build evidence report (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Implementation commits on `main`:
+- `d1b38494` adds a schema-versioned build report with SHA-256 of the complete CMakeCache and selected effective configuration/compiler identity.
+- `6345babe` corrects CMake cache parsing.
+- `34a116be` adds regression coverage for effective configuration mismatch and private, no-overwrite JSON report output.
+- `34e558aa` updates the release runbook to persist a standalone JSON report and require the native macOS Mach-O portability audit.
+- `889bc6b4`, `57085654` are source/test hygiene follow-ups.
+
+The Builder now verifies that the generated CMake cache matches the requested Release/Ninja/backend/build-feature configuration before continuing, and can write the machine-readable report with `--report-output`. The report captures a digest of the complete cache plus selected compiler/generator/configuration values. It remains unsigned local evidence: it does not prove source-to-binary linkage, reproducible binaries, upstream provenance or runtime trust. Existing fail-closed Manifest v2/trust/replay behavior is unchanged.
+
+**Developer-local validation: PENDING.** Run from `backend/` after pulling `main`:
+```bash
+python -m unittest tests.test_build_llama_cpp_runtime tests.test_audit_llama_cpp_build tests.test_inspect_runtime_artifact -v
+ruff check scripts/build_llama_cpp_runtime.py tests/test_build_llama_cpp_runtime.py scripts/audit_llama_cpp_build.py tests/test_audit_llama_cpp_build.py
+python -m compileall -q scripts/build_llama_cpp_runtime.py scripts/audit_llama_cpp_build.py tests/test_build_llama_cpp_runtime.py tests/test_audit_llama_cpp_build.py
+cd ..
+git diff --check
+```
+No local tests, Ruff, compileall, native build, real archive audit, CLI smoke, signing, managed installation or inference result is claimed for this batch.
+
+---
 ## 2026-11-29 — llama.cpp audit Ruff revalidation PASS
 
 Developer-reported local macOS result after fast-forwarding `main` to `d36ccb769b1f7305d12ab795a5772e3d1174f112`:
