@@ -1,3 +1,10 @@
+## 2026-11-29 — Preserve safe llama.cpp installation failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- A new live operation returned `completed=0`, `total=1`, and generic `RUNTIME_INSTALL_FAILED`. In the native installer, one-unit progress checkpoints are emitted at the start of archive extraction and at the start of publication; the operation manager then overwrote the current stage with `failed`. This response therefore confirms the install reached the extraction/publication portion, but the persisted record cannot distinguish which checkpoint failed.
+- The llama.cpp provider previously replaced every post-consent acquisition/installer exception with `runtime_install_failed_after_approval_consumed`, hiding safe reason codes such as archive validation or publication failures. It now walks a bounded exception-cause chain and preserves only allowlisted, code-shaped reason namespaces. The provider attaches the normalized code as `operation_error_code`; the operation manager validates and persists it while continuing to suppress exception text and local paths.
+- Regression tests cover provider propagation of `LLAMA_CPP_ARCHIVE_VALIDATION_FAILED`, operation-manager persistence of a validated code, and suppression of private exception details.
+- Source commits: `e09949d6`, `f7065e01`; test commits: `311bcd81`, `f37e4a4c`. Local pytest/Ruff validation and a fresh live install are pending. The failed operation cannot be retroactively diagnosed from its persisted record; retry only after pulling these commits and obtaining a fresh review/approval.
+
 ## 2026-11-29 — Stale terminal operation startup display correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source inspection confirmed `_restoreRuntimeInstallOperation()` assigned the latest backend operation to the card regardless of whether it was terminal. Because the backend durably retains the latest operation, the prior `failed` llama.cpp operation reappeared after app restart without a new Install action.
