@@ -285,6 +285,13 @@ class UnifiedRuntimeTargetProfileTests(unittest.TestCase):
             PlatformTarget("linux", "x86_64", "cuda", "generic"),
         )
 
+        profile.accelerator = "NVIDIA GeForce RTX 4090"
+        self.assertEqual(
+            PlatformCapabilityDetector.detect_profile(profile),
+            PlatformTarget("linux", "x86_64", "cpu", "generic"),
+        )
+
+        profile.accelerator = "NVIDIA GeForce RTX 4090 (driver 550.90.07)"
         profile.accelerator_memory_bytes = None
         self.assertEqual(
             PlatformCapabilityDetector.detect_profile(profile),
