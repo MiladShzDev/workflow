@@ -17,6 +17,8 @@ from agent.inference.runtime_manifest_contract import (
     RuntimeManifestContract,
     RuntimeModelCompatibility,
     RuntimeProbePolicyContract,
+    RuntimePythonEnvironmentContract,
+    RuntimePythonWheelContract,
     RuntimeResourceRequirements,
 )
 from agent.inference.runtime_manifest_signatures import VerifiedRuntimeManifest
@@ -227,6 +229,35 @@ class TrustedRuntimeCatalogResolverTests(unittest.TestCase):
         ).candidates[0]
         second = self.resolve(
             trusted_manifest(replace(package("engine"), model_compatibility=second_profile))
+        ).candidates[0]
+        self.assertNotEqual(first.candidate_fingerprint, second.candidate_fingerprint)
+
+    def test_fingerprint_binds_signed_python_environment_and_every_wheel_field(self):
+        first_environment = RuntimePythonEnvironmentContract(
+            implementation="cpython",
+            version="3.14",
+            wheelhouse_path="python/wheelhouse",
+            wheels=(
+                RuntimePythonWheelContract(
+                    project="numpy",
+                    version="2.3.1",
+                    filename="numpy-2.3.1-py3-none-any.whl",
+                    sha256="b" * 64,
+                    size_bytes=1024,
+                ),
+            ),
+        )
+        changed_wheel = replace(
+            first_environment,
+            wheels=(
+                replace(first_environment.wheels[0], sha256="c" * 64),
+            ),
+        )
+        first = self.resolve(
+            trusted_manifest(replace(package("engine"), python_environment=first_environment))
+        ).candidates[0]
+        second = self.resolve(
+            trusted_manifest(replace(package("engine"), python_environment=changed_wheel))
         ).candidates[0]
         self.assertNotEqual(first.candidate_fingerprint, second.candidate_fingerprint)
 
