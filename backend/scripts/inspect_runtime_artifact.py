@@ -38,6 +38,7 @@ def inspect_runtime_artifact(
     entrypoint: str,
     max_entries: int = 20_000,
     max_unpacked_bytes: int = 8 * 1024**3,
+    require_entrypoint: bool = True,
 ) -> dict[str, object]:
     """Return measured artifact metadata after validating archive members."""
     if archive_format not in ("zip", "tar.gz"):
@@ -100,7 +101,8 @@ def inspect_runtime_artifact(
     except (BadZipFile, tarfile.TarError, OSError, EOFError) as exc:
         raise ArtifactInspectionError("invalid_or_unreadable_archive") from exc
 
-    if safe_entrypoint not in regular_files:
+    entrypoint_present = safe_entrypoint in regular_files
+    if require_entrypoint and not entrypoint_present:
         raise ArtifactInspectionError("runtime_entrypoint_missing_from_archive")
 
     digest = hashlib.sha256()
@@ -116,7 +118,7 @@ def inspect_runtime_artifact(
         "max_entries": max_entries,
         "entry_count": count,
         "entrypoint": safe_entrypoint,
-        "entrypoint_present": True,
+        "entrypoint_present": entrypoint_present,
         "provenance_verified": False,
         "trust_established": False,
     }
