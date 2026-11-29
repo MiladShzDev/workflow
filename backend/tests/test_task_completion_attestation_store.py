@@ -3,7 +3,7 @@ import json
 import os
 import tempfile
 import unittest
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from pathlib import Path
 
 from agent.computer_use.task_completion_attestation_store import (
