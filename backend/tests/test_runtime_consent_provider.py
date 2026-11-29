@@ -47,6 +47,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                     "_resolve_llama_cpp_direct_review",
                     new=AsyncMock(return_value=None),
                 ),
+                patch.object(
+                    provider,
+                    "_resolve_mlx_lm_direct_review",
+                    new=AsyncMock(return_value=None),
+                ),
             ):
                 reviews = await provider.list_reviews()
                 current = await provider.resolve_current(reviewed.identity)
@@ -205,6 +210,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 "_resolve_llama_cpp_direct_review",
                 new=AsyncMock(return_value=None),
             ),
+            patch.object(
+                provider,
+                "_resolve_mlx_lm_direct_review",
+                new=AsyncMock(return_value=None),
+            ),
             self.assertRaises(RuntimeConsentCandidateProviderError),
         ):
             asyncio.run(provider.list_reviews())
@@ -263,6 +273,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 "_resolve_llama_cpp_direct_review",
                 new=AsyncMock(return_value=None),
             ),
+            patch.object(
+                provider,
+                "_resolve_mlx_lm_direct_review",
+                new=AsyncMock(return_value=None),
+            ),
             self.assertRaises(RuntimeConsentCandidateProviderError),
         ):
             asyncio.run(provider.list_reviews())
@@ -274,6 +289,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             patch.object(
                 provider,
                 "_resolve_llama_cpp_direct_review",
+                new=AsyncMock(return_value=None),
+            ),
+            patch.object(
+                provider,
+                "_resolve_mlx_lm_direct_review",
                 new=AsyncMock(return_value=None),
             ),
             self.assertRaises(RuntimeConsentCandidateProviderError),
