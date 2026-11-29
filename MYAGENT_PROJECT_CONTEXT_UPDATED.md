@@ -2987,3 +2987,12 @@ The unique-repository count guard now consistently expects 31 entries (`644a0a72
 VG-01 is now the active implementation focus. The repository baseline map and preliminary official-source matrix are recorded in `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`. Source review confirms: the registered Diffusers driver is CogVideoX T2V on Linux x86_64 CUDA only; the ComfyUI driver currently executes T2I only despite the broader catalog declaration; stable-diffusion.cpp has catalog identity but no MYAGENT video adapter or managed installer. The shared Runtime registry still exposes a generic generation protocol, and Chat assets remain image-only. Official upstream feature/platform statements are not treated as MYAGENT support evidence.
 
 VG-01.0 remains open pending exact developer-local Mac hardware/OS/Python/accelerator facts and completion of the integration map. VG-01.1 is a preliminary audit only; exact pinned sources, dependency closures, licenses, provenance and host-specific operational evidence remain pending. No VG-01 tests, installation, model-backed generation or Chat delivery are claimed. See `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md` and issue #349.
+
+
+## 2026-11-29 — VG-01 developer host facts and macOS candidate assessment
+
+Developer-provided host output confirms MacBook Air Mac16,12 with Apple M4 (10-core), 16 GB unified memory, macOS 27.2.1, arm64, Metal 4 and project Python 3.14.6. PyTorch is absent from the active .venv, so MPS capability has not been tested. Do not modify that environment during candidate research.
+
+ComfyUI is prioritized for a disposable, pinned macOS feasibility spike because official upstream installation documentation explicitly names Apple M1-M4 and Python 3.14. This is not a MYAGENT support claim: its current adapter remains Linux/CUDA T2I-only, and a fixed core-node video workflow, managed installation, exact model package, memory profile and offline smoke are still required. Diffusers remains conditional because its current driver hardcodes Linux/CUDA; stable-diffusion.cpp remains unproven on this host despite upstream Metal support. The 16 GB unified memory is not dedicated VRAM.
+
+VG-01.0 host facts are now recorded, but integration tracing and trust/release boundary review remain open. VG-01.1 remains open pending pinned versions, dependency closure, licenses, provenance, install/update/removal policy and exact host smoke evidence. No tests or model-backed generation are claimed.
