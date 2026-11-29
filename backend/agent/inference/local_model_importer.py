@@ -7,8 +7,8 @@ import hashlib
 import os
 import re
 import tempfile
+from collections.abc import AsyncIterable
 from pathlib import Path
-from typing import AsyncIterable
 
 from agent.inference.gguf_parser import GGUFMetadataParser, GGUFParseError
 
