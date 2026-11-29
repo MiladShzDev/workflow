@@ -72,6 +72,7 @@ def _validate_source(source: Path, expected_revision: str) -> dict[str, object]:
         "revision": revision,
         "checkout_clean": True,
         "submodules_initialized": True,
+        "submodule_status": submodules.splitlines(),
     }
 
 
