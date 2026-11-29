@@ -6154,3 +6154,9 @@ Developer-reported focused Flutter validation after correcting the widget assert
 - Source change committed: `desktop/lib/screens/native_inference_screen.dart` (`5b686442`).
 - Updated only the installed-engine badge palette to lapis/azure blue while retaining the neon treatment and inline placement.
 - Validation status: pending developer-local `dart format`, focused Flutter tests, scoped `flutter analyze`, and `git diff --check`. No local validation PASS is claimed.
+
+
+## 2026-11-29 — Task-aware GGUF Runtime resolution for Wan 2.2
+- Source commits: `e9150f40` (task-aware resolver), `47842620` and `2678d506` (stable-diffusion.cpp catalog entry and 31-entry contract), `45f2f955` (Desktop task metadata wiring), `9977278f` (regression tests).
+- Regression coverage distinguishes GGUF text generation (`llama.cpp-cli`) from GGUF text-to-video/video generation (`stable-diffusion.cpp`) and verifies format-only GGUF is ambiguous.
+- Local validation status: pending developer-local `dart format`, focused Flutter tests, scoped `flutter analyze`, and `git diff --check`. No local validation PASS is claimed.
