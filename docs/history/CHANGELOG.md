@@ -1,3 +1,9 @@
+## 2026-11-29 — Inspect architecture for root-level managed GGUF files
+
+Fixed the missing metadata path that caused root-level Wan GGUF artifacts to fall back to the legacy llama.cpp mapping. The managed-model inventory now runs the bounded GGUF parser for root-level files, exposes the parsed `general.architecture`, and retains uninspectable files without inventing metadata. Added an API regression fixture for `WanTransformer3DModel`. This is inspection/routing metadata only; it does not establish stable-diffusion.cpp installation or Wan inference support.
+
+Commits: `97e9dc49` (Backend source), `6bee5133` (Backend regression test).
+
 ## 2026-11-29 — Prevent Wan GGUF routing to llama.cpp when task metadata conflicts
 
 - Traced a reported Wan 2.2 misclassification to the resolver returning on generic `text_generation` metadata before checking the GGUF architecture.
