@@ -574,7 +574,7 @@ class _BundledInferenceEnginesSectionState
           ),
         ),
         const Text(
-          'The 30 official inference engine projects are listed here permanently. Installed status is based on the managed Runtime Registry; discovery or a downloaded archive does not count as installation.',
+          'The 31 official inference engine projects are listed here permanently. Installed status is based on the managed Runtime Registry; discovery or a downloaded archive does not count as installation.',
           style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
         ),
         const SizedBox(height: 12),
