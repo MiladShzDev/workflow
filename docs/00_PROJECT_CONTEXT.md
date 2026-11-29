@@ -1,3 +1,7 @@
+## 2026-11-29 — Stale llama.cpp failure no longer restored as current card activity
+
+Desktop startup recovery now restores only non-terminal runtime install operations. A durable `failed`/`cancelled` result from a previous session is no longer displayed as a current installation before a new Install action; completed results refresh the installed-runtime registry state without stale progress UI. Current-session operation failures remain visible. Backend history is retained. Source commit: `b7896055`. Focused Flutter validation is pending; see [Validation Log](history/VALIDATION_LOG.md).
+
 ## 2026-11-29 — llama.cpp post-download failure root cause
 
 A developer live run downloaded the full 16,960,956-byte llama.cpp release asset, then failed with generic `RUNTIME_INSTALL_FAILED`. Source inspection identified a progress-contract mismatch: the native archive installer reports `extracting` and `publishing`, but the durable runtime operation manager's allowlist omitted both. This caused `invalid_runtime_progress_event` at the first extraction checkpoint, before archive extraction. The allowlist now includes both stages and a regression test covers them. Commits: `a772ba26`, `54ba7874`. Await developer test results and a fresh install attempt; do not claim installed status until the operation completes and registry verification succeeds.
