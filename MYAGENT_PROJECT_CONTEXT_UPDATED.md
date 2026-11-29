@@ -1,3 +1,9 @@
+## 2026-11-29 — Engine-card candidate action layout correction (SOURCE FIX COMMITTED; LOCAL RERUN PENDING)
+
+Developer-reported macOS widget validation reached 137 passing tests and 1 failure: the OpenVINO candidate-action Column overflowed vertically by 4 px inside its bounded engine card. The existing non-MLX Decline/Defer/Install verified candidate controls were compacted without changing their callbacks or approval flow. MLX-LM's first Install click remains its single explicit consent; its second approval button remains absent. Fix commit: `77bd64a8f3bf8738ccd752c94d45c101b45c7fea`. Targeted analyzer reported 86 info-level diagnostics and no warning/error diagnostics; it is not clean. Local rerun of focused tests, formatter and diff-check is pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-29 — MLX-LM card workflow test-fixture compile correction (SOURCE FIX COMMITTED; LOCAL RERUN PENDING)
 
 Developer-reported macOS validation on the preceding UI batch found a Dart compile-time error in the MLX-LM compact-candidate widget-test fixture: a const list contained the non-constant expression 'a' * 64. The fixture list is now runtime-evaluated; production code and installation/consent behavior are unchanged. Fix commit: 577ad75abe5231d44f758a78a515dc4fd216687d. The rerun of both focused Flutter test files and analyzer is pending; the prior run is recorded as FAIL, not PASS. See docs/history/VALIDATION_LOG.md.
