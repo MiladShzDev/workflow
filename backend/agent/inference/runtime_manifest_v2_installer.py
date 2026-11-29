@@ -55,7 +55,9 @@ class RuntimeManifestV2Installer:
 
     Installation creates immutable version directories and publishes the complete
     inactive inventory in one atomic registry write. It never changes active state,
-    writes an active pointer, executes a package, or performs a health check.
+    writes an active pointer, invokes the Runtime entrypoint or performs activation
+    health/capability probes. Python wheelhouse packages use bounded offline pip and
+    metadata checks inside private staging before publication.
     """
 
     def __init__(
