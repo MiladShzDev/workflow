@@ -603,7 +603,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   : 'More than one installable llama.cpp candidate matched this host. The operation is withheld until the release selection is unambiguous.';
         });
       } catch (exception) {
-        if (!mounted || _focusedRuntimeId != runtimeId) return;
+        if (!mounted) return;
         setState(() => _runtimeConsentError = exception.toString());
       } finally {
         if (mounted) setState(() => _reviewingRuntimeCandidates = false);
