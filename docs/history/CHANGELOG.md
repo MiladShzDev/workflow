@@ -3191,3 +3191,10 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 
 - Applied focused style and unused-variable fixes across selected Software Factory, task completion, task output, and verification tests using the developer's 678-diagnostic Ruff report.
 - Corrected the documented API vision test path: `backend/tests/test_api_vision_inference.py` exists; `backend/tests/test_api_vision.py` does not. Validation remains pending.
+
+## 2026-11-29 — llama.cpp / Runtime focused lint and regression validation
+
+- Targeted Ruff passed across all 19 changed-scope implementation and test files (`All checks passed!`).
+- Developer-local focused Runtime suite passed: 192 tests and 25 subtests, with one non-blocking AnyIO `CallSpec2` deprecation warning.
+- Preserved explicit UTC `Z` timestamp normalization and documented the narrow Ruff `FURB162` suppression rather than applying its unsafe behavior-changing autofix.
+- Validation evidence and remaining operational boundaries: `docs/history/VALIDATION_LOG.md`.
