@@ -1,3 +1,7 @@
+## 2026-11-29 — compileall command path follow-up (PENDING)
+
+The developer's second compileall invocation ran from `backend/` but used `backend/scripts` and `backend/tests`, which do not exist relative to that working directory. The printed `VALIDATION_OK` is not accepted as compilation evidence. Correct rerun from the current `backend/` directory: `python -m compileall -q scripts tests && git -C .. diff --check && echo "VALIDATION_OK"`. Focused tests (21/21) and Ruff remain PASS; compileall remains pending.
+
 ## 2026-11-29 — llama.cpp audit test local validation update (TESTS + RUFF PASS; COMPILEALL PENDING)
 
 After pulling `a360e9d714335a08a3b6e4086892759aa18e7376`, the developer reported 21/21 focused pytest tests passing and targeted Ruff passing. The run emitted one third-party AnyIO deprecation warning. The compileall invocation from repository root referenced `scripts` instead of `backend/scripts` and reported `Can't list 'scripts'`; rerun with repository-relative paths is pending. `git diff --check` emitted no diagnostics, but its exit status was not captured separately. See `docs/history/VALIDATION_LOG.md`.
