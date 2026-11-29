@@ -187,7 +187,7 @@ class LlamaCppArchiveTests(unittest.TestCase):
             destination = root / "stage"
             destination.mkdir(mode=0o700)
             with self.assertRaisesRegex(
-                LlamaCppArchiveError, "link_or_special_file_rejected"
+                LlamaCppArchiveError, "symlink_target_invalid"
             ):
                 extract_llama_cpp_archive(archive, destination)
 
