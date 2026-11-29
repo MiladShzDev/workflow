@@ -293,6 +293,18 @@ class _BundledInferenceEnginesSectionState
                     ),
                   ),
                 ),
+                if (candidate['is_prerelease'] == true)
+                  const Padding(
+                    padding: EdgeInsets.only(right: 6),
+                    child: Text(
+                      'PRE-RELEASE',
+                      style: TextStyle(
+                        color: MyAgentTokens.warning,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
                 Tooltip(
                   message: trustSummary,
                   child: const Icon(
