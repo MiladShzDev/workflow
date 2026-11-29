@@ -237,6 +237,7 @@ class TrustedRuntimeCatalogResolverTests(unittest.TestCase):
             implementation="cpython",
             version="3.14",
             wheelhouse_path="python/wheelhouse",
+            venv_path="python/venv",
             wheels=(
                 RuntimePythonWheelContract(
                     project="numpy",
