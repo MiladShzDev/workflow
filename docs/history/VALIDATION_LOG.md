@@ -1,3 +1,11 @@
+## 2026-11-29 — Consent provider test isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- User-reported focused pytest run: 86 passed, 4 failed. Failures were caused by pre-existing local MLX wheelhouse state being discovered by tests that only stubbed the llama.cpp resolver. The test for OpenVINO also did not stub the MLX resolver, so an unrelated MLX review was appended.
+- Updated the affected tests to stub unrelated direct-upstream resolvers. The fail-closed tests now stub OpenVINO, MLX and llama.cpp, keeping them independent of machine-local wheelhouse state.
+- No production resolver behavior, acquisition flow, or security check was weakened.
+- Source commits: `753dd702`, `ac65153c`.
+- Validation rerun pending; do not treat this as a test pass until the user reruns the focused pytest command.
+
 ## 2026-11-29 — llama.cpp rolling prerelease resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Root cause: `OfficialGitHubRuntimeAcquirer.resolve_latest` queried GitHub's `/releases/latest` endpoint, which returns only the latest stable release. The current stable release `v0.8.0` contains only `nightly-tag.txt`; the official macOS arm64 runtime archive is published on rolling `b*` prereleases.
