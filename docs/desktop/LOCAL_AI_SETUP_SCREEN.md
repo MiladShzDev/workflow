@@ -1,3 +1,7 @@
+## 2026-11-29 — llama.cpp diagnostic test isolation correction
+
+The first local validation of safe install-error propagation found one failing regression test because it reused a single approval fixture for a success invocation and then a second failure invocation. The second invocation correctly stopped at candidate revalidation (`RUNTIME_CANDIDATE_CHANGED_AFTER_APPROVAL`) before reaching the mocked installer failure. The test was split into independent success and failure fixtures, and the reported Ruff import-order/nested-context findings were addressed. Test commits: `747fea93`, `1e6b1a8a`. Rerun focused pytest and Ruff locally; validation is still pending.
+
 ## 2026-11-29 — Preserve safe backend install failure codes on the engine card
 
 - The llama.cpp install provider no longer collapses every post-consent exception to one generic failure. It walks a bounded cause chain and retains only stable code-shaped reasons from allowlisted runtime namespaces.
