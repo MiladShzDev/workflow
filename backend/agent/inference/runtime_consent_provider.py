@@ -1037,15 +1037,32 @@ class RuntimeConsentCandidateProvider:
                     architecture="arm64",
                 )
             )
+            runtime_target = PlatformTarget(*identity.target)
+            installed_records = ManagedRuntimeRegistry(storage.app_state_root).list()
+            installed = [
+                item for item in installed_records
+                if item.runtime_id == "llama.cpp-cli" and item.target == runtime_target
+            ]
+            active = [item for item in installed if item.active]
+            selected = active[0] if len(active) == 1 else (
+                installed[0] if len(installed) == 1 else None
+            )
+            if installed and selected is None:
+                raise RuntimeConsentCandidateProviderError(
+                    "llama_cpp_direct_upstream_installed_baseline_ambiguous"
+                )
+            installed_version = selected.version if selected is not None else None
             current_review = RuntimeConsentReview.from_llama_cpp_release_review(
                 OfficialRuntimeReleaseReview(asset),
-                installed_version=decision.installed_version
-                if decision.installed_version is not None else None,
+                installed_version=installed_version,
+            )
+            expected_baseline = (
+                current_review.installed_version if current_review.is_update else None
             )
             if (
                 current_review.identity != identity
                 or not current_review.approval_ready
-                or current_review.installed_version != decision.installed_version
+                or expected_baseline != decision.installed_version
             ):
                 raise RuntimeConsentCandidateProviderError(
                     "runtime_candidate_changed_after_approval"
