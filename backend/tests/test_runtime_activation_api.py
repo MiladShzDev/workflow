@@ -1,10 +1,16 @@
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from api.local_client_auth import require_local_desktop_client
 from api.runtime_activation import router
+from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
 
 
 class FakeActivationController:
@@ -55,6 +61,10 @@ class RuntimeActivationApiTests(unittest.TestCase):
             paths,
         )
         self.assertIn(
+            "/api/v1/native-inference/runtime-activation/inventory",
+            paths,
+        )
+        self.assertIn(
             "/api/v1/native-inference/runtime-activation/activate",
             paths,
         )
@@ -70,6 +80,59 @@ class RuntimeActivationApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 422)
         self.assertEqual(self.controller.activate_calls, [])
+
+    def test_inventory_reads_persisted_records_without_activation_controller(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+            record = RuntimeRecord(
+                runtime_id="llama.cpp-cli",
+                version="b12846",
+                target=target,
+                package_sha256=None,
+                manifest_sequence=None,
+                manifest_sha256=None,
+                candidate_fingerprint="c" * 64,
+                package_directory="llama.cpp-cli/b12846",
+                entrypoint="bin/llama-cli",
+                installed_at="2026-11-29T10:00:00+00:00",
+                active=False,
+                source_kind="direct_upstream_release",
+                upstream_source="https://github.com/ggml-org/llama.cpp",
+                release_repository="ggml-org/llama.cpp",
+                release_tag="b12846",
+                asset_name="llama-b12846-bin-macos-arm64.tar.gz",
+                asset_url=(
+                    "https://github.com/ggml-org/llama.cpp/releases/download/"
+                    "b12846/llama-b12846-bin-macos-arm64.tar.gz"
+                ),
+                asset_size_bytes=1024,
+                asset_sha256="a" * 64,
+                publisher_sha256=None,
+                publisher_digest_status="not_provided",
+            )
+            ManagedRuntimeRegistry(root).register(record)
+            self.app.state.runtime_activation_controller = None
+            self.app.state.runtime_activation_recovery_status = "not_configured"
+            storage = ManagedInferenceStorage(
+                app_state_root=root,
+                runtime_root=root / "runtimes",
+                model_root=root / "models",
+            )
+            with patch(
+                "api.runtime_activation.ManagedInferenceStorage.from_environment",
+                return_value=storage,
+            ):
+                response = self.client.get(
+                    "/api/v1/native-inference/runtime-activation/inventory"
+                )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {
+            "installed_runtimes": [
+                {"runtime_id": "llama.cpp-cli", "version": "b12846"}
+            ]
+        })
 
     def test_status_exposes_only_public_runtime_identity(self):
         response = self.client.get("/api/v1/native-inference/runtime-activation/status")
