@@ -58,7 +58,8 @@ python scripts/build_llama_cpp_runtime.py \
   --build-dir /tmp/myagent-llama-v1.0.0-build \
   --output /tmp/myagent-llama-v1.0.0-darwin-arm64-metal.tar.gz \
   --os darwin --architecture arm64 --backend metal \
-  --jobs 4 --timeout 7200
+  --jobs 4 --timeout 7200 \
+  --report-output /tmp/myagent-llama-v1.0.0-build-report.json
 python scripts/audit_llama_cpp_build.py \
   --source /tmp/llama.cpp \
   --revision b1b770d90d94cad9e9ea5b993bdbc383a522fb28 \
@@ -133,6 +134,7 @@ python3 scripts/build_llama_cpp_runtime.py \\
   --output "$RELEASE_ROOT/myagent-llama-v1.0.0-darwin-arm64-metal.tar.gz" \\
   --os darwin --architecture arm64 --backend metal \\
   --jobs 4 --timeout 7200 \\
+  --report-output "$RELEASE_ROOT/build-report.json" \\
   > "$RELEASE_ROOT/build-console.log" 2>&1
 \`\`\`
 
@@ -149,6 +151,7 @@ python3 scripts/audit_llama_cpp_build.py \\
   --revision b1b770d90d94cad9e9ea5b993bdbc383a522fb28 \\
   --archive "$RELEASE_ROOT/myagent-llama-v1.0.0-darwin-arm64-metal.tar.gz" \\
   --format tar.gz --entrypoint bin/llama-cli \\
+  --macos-portability-audit \\
   --output "$RELEASE_ROOT/build-audit.json"
 
 shasum -a 256 "$RELEASE_ROOT/myagent-llama-v1.0.0-darwin-arm64-metal.tar.gz" \\
@@ -181,7 +184,7 @@ grep -F -- '--no-display-prompt' "$RELEASE_ROOT/llama-cli-help.txt"
 
 ### 2.5 Evidence موردنیاز برای تحویل
 
-بسته زیر را برای review نگه دارید: build-console.log، build-audit.json، artifact-sha256.txt، خروجی نسخه و help، خروجی تمام دستورات toolchain، commit/submodule state، خود آرشیو و مدل GGUF (در صورت انجام smoke inference) به همراه digest آن. قبل از انتقال، هیچ private key یا secret را در این بسته قرار ندهید.
+بسته زیر را برای review نگه دارید: build-console.log، build-report.json (گزارش JSON مستقل)، build-audit.json، artifact-sha256.txt، خروجی نسخه و help، خروجی تمام دستورات toolchain، commit/submodule state، خود آرشیو و مدل GGUF (در صورت انجام smoke inference) به همراه digest آن. گزارش Build شامل SHA-256 کامل CMakeCache و مقادیر مؤثر تنظیمات build/compiler است؛ این گزارش امضاشده نیست و source-to-binary linkage یا provenance را اثبات نمی‌کند. قبل از انتقال، هیچ private key یا secret را در این بسته قرار ندهید.
 
 **Acceptance این مرحله:** فقط پس از اجرای واقعی روی Mac arm64، بررسی موفق audit، مشاهده و ثبت digest واقعی، و موفقیت CLI smoke test می‌توان گفت Native Build/Audit اولیه PASS است. این نتیجه هنوز Release Approval یا Runtime Trust نیست؛ signing، trust-root provisioning، Manifest v2، install/activation و restart recovery همچنان gateهای جداگانه‌اند.
 
