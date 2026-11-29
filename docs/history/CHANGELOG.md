@@ -3425,3 +3425,10 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 ## 2026-11-29 — VG-01 host-target foundation locally validated
 
 Developer-reported local Backend validation passed: 28 focused unittest cases, targeted Ruff, targeted compileall and repository-root `git diff --check`. The tested Apple Silicon M1-M4 profiles share the same positively probed Metal host-family target; Intel macOS remains a separate x86_64 CPU target. This closes validation for the initial host-target foundation only; engine provisioning and video execution remain in progress.
+
+
+## 2026-11-29 — VG-01 signed Python wheelhouse installer (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added an optional signed CPython environment contract to Runtime Manifest v2 and bound the interpreter version, wheelhouse/venv paths, installed-size ceiling and each wheel's project/version/filename/SHA-256/size into candidate identity. The existing managed installer now verifies the signed archive and each wheel, builds a fresh managed venv in private staging, installs only explicit wheel paths offline, runs dependency/version checks and publishes through the existing inactive Registry lifecycle. Windows candidates fail closed until process-tree cancellation is implemented for Windows. This does not fetch or resolve packages from PyPI and does not modify the active project `.venv`.
+
+Source commits include `d32c24b8`, `b0c6cab7`, `855048ce`, `27ce62ab`, `3edaed8c`, `776c91e1`, `99164476`, `114983b0`, `54252a54`, `3f31ef39`, `a942c3a5` and `6e20fc26`; focused test/fixture commits are listed in the VG-01 roadmap. Backend tests, Ruff, compileall and diff-check are pending developer-local validation. No managed Runtime installation, activation or inference is claimed.
