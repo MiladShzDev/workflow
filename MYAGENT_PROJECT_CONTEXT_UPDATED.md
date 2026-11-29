@@ -3035,3 +3035,8 @@ Developer-reported local macOS validation passed for the hardware-family-neutral
 ## 2026-11-29 — VG-01 signed Python wheelhouse provisioning source checkpoint
 
 The signed Runtime Manifest v2 contract and candidate fingerprint now bind a CPython minor version plus a bounded, complete wheelhouse manifest. The existing managed installer verifies each wheel and installs the explicit wheel set offline into a new managed venv in private staging, then performs dependency and exact-version checks before inactive Registry publication. The active project `.venv` is not modified. Windows candidates fail closed until process-tree cancellation is supported there. Generic provisioning source-validation passed locally (108 focused unittests, Ruff, compileall and diff-check); actual engine wheelhouse installation and video execution remain unverified. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
+
+
+## 2026-11-29 — Ruff remediation: application intent test imports
+
+A bounded source-only cleanup consolidated all test-local imports in `backend/tests/test_computer_use_application_intent.py` into its module-level import block. The change removes the 15 import-order findings associated with that file in the supplied historical Ruff report. No Ruff or pytest execution has been reported for this source revision; local validation remains pending. The 698-diagnostic JSON is a historical snapshot and must not be treated as the current count.
