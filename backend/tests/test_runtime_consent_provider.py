@@ -28,6 +28,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         python_environment = SimpleNamespace(
             implementation="cpython",
             version=f"{sys.version_info.major}.{sys.version_info.minor}",
+            wheels=(SimpleNamespace(filename="sample_pkg-1.2.3-py3-none-any.whl"),),
         )
         package = SimpleNamespace(
             probe_policy=object(),
@@ -49,12 +50,35 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         candidate.target = ("darwin", "arm64", "metal", "macos-arm64")
         self.assertFalse(RuntimeConsentCandidateProvider._candidate_installable(candidate))
 
+    def test_python_environment_candidate_rejects_incompatible_wheel_tags(self):
+        package = SimpleNamespace(
+            probe_policy=object(),
+            python_environment=SimpleNamespace(
+                implementation="cpython",
+                version=f"{sys.version_info.major}.{sys.version_info.minor}",
+                wheels=(
+                    SimpleNamespace(
+                        filename="sample_pkg-1.2.3-py2-none-any.whl"
+                    ),
+                ),
+            ),
+        )
+        candidate = SimpleNamespace(
+            runtime_id="sample-python-runtime",
+            target=("linux", "x86_64", "cpu", "generic"),
+            package=package,
+            dependency_closure=(package,),
+            review_metadata_complete=True,
+        )
+        self.assertFalse(RuntimeConsentCandidateProvider._candidate_installable(candidate))
+
     def test_python_environment_candidate_requires_exact_host_interpreter_minor(self):
         package = SimpleNamespace(
             probe_policy=object(),
             python_environment=SimpleNamespace(
                 implementation="cpython",
                 version="3.0",
+                wheels=(SimpleNamespace(filename="sample_pkg-1.2.3-py3-none-any.whl"),),
             ),
         )
         candidate = SimpleNamespace(
