@@ -1196,3 +1196,8 @@ Updated the downloaded-model installed-engine badge palette from mint/teal to la
 ## 2026-11-29 — Task-aware downloaded-model Runtime identification
 
 Downloaded-model Runtime identification now uses both artifact format and task metadata. This prevents a GGUF video-generation model from inheriting the llama.cpp Runtime merely because both LLM and diffusion weights use GGUF. The catalog now maps `gguf` + `text_generation` to `llama.cpp-cli` and `gguf` + `video_generation` to `stable-diffusion.cpp`; task aliases including `Text-to-Video` are normalized. Ambiguous or unsupported combinations return no Runtime rather than a format-only guess. The catalog contract contains 31 unique entries. The `stable-diffusion.cpp` catalog entry is a compatibility identification only (`install_supported: false`); no managed installer or activation support is implied. Local formatting, tests, analyzer and diff-check pending.
+
+
+### Follow-up — video Runtime display and installation boundary
+
+The resolver accepts the current Hugging Face-derived display label `Text To Video` (space-separated) as `video_generation`. When `stable-diffusion.cpp` is the required engine but is not in the managed installed inventory, the downloaded-model card displays **Requires stable-diffusion.cpp** with a tooltip explaining that MYAGENT does not currently manage its installation; it does not present a nonfunctional Install engine action.
