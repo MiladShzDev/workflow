@@ -8,7 +8,7 @@
 - The managed installer reuses the shared install lock, private staging ownership, publication marker, fsync, atomic directory rename, Registry transaction and crash recovery. The Registry stores `source_kind=direct_upstream_release`, release/asset provenance and digest semantics; no signed Manifest v2 fields are fabricated.
 - The installed Runtime remains inactive. Activation, adapter readiness, model loading and inference are separate lifecycle gates.
 
-Trust remains `upstream_release_metadata_only`. A publisher-provided SHA-256 is compared with the downloaded bytes. If absent, the local digest is not publisher authentication. No MYAGENT signature or publisher identity proof is inferred.
+Download failures are exposed only as bounded reason codes: timeout, connection, read/write, protocol, proxy, network, and local-storage permission/capacity/I/O categories. Raw transport exception messages, URLs, paths and response bodies remain private. Temporary partial files are removed on failure.\n\nTrust remains `upstream_release_metadata_only`. A publisher-provided SHA-256 is compared with the downloaded bytes. If absent, the local digest is not publisher authentication. No MYAGENT signature or publisher identity proof is inferred.
 
 Source commits: `f3deb3a1`, `df0d8550`, `27b1602d`. Focused local tests, Ruff, compileall and root diff-check are pending; no PASS is claimed.
 
