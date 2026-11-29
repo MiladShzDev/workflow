@@ -1,3 +1,15 @@
+## 2026-11-29 — Restore Downloaded Models GGUF engine recognition and focused install handoff
+
+- Kept the generic format-only GGUF resolver ambiguous, but restored the legacy llama.cpp route for GGUF inventory records with no task metadata.
+- Explicit model task metadata takes precedence; Wan-family architecture metadata routes to the currently catalogued stable-diffusion.cpp video engine, while other recognized video architecture families remain unresolved until an exact engine mapping exists.
+- Desktop now reads architecture from both GGUF parser metadata and Hugging Face model metadata.
+- Restored the exact engine-card focus path for resolved Runtime IDs, including targeted scroll and orange border/shadow highlighting.
+- Added resolver and widget regression tests; corrected the bundled engine widget test's expected catalog size from 30 to 31.
+- Source commits: `d4a681d4`, `57c7dd4c`; tests: `c89bf652`, `1ac05eb0`.
+- Local Flutter tests, formatter, analyzer and root diff-check are pending. No local validation PASS is claimed.
+
+---
+
 ## 2026-11-29 — Register VG-01 model-agnostic Video Generation Runtime and Chat contract
 
 - Added ADR-124, the normative video Runtime/Chat contract and the bounded VG-01 task register.
