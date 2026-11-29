@@ -2980,3 +2980,10 @@ The actual model catalog display label is `Text To Video` (space-separated); tas
 ### Static review correction — Runtime catalog integrity guard
 
 The unique-repository count guard now consistently expects 31 entries (`644a0a72`). Task normalization's whitespace/hyphen regular expression was corrected to match space-separated Hugging Face display labels (`af474173`). Local validation remains pending.
+
+
+## 2026-11-29 — VG-01 baseline and preliminary upstream audit
+
+VG-01 is now the active implementation focus. The repository baseline map and preliminary official-source matrix are recorded in `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`. Source review confirms: the registered Diffusers driver is CogVideoX T2V on Linux x86_64 CUDA only; the ComfyUI driver currently executes T2I only despite the broader catalog declaration; stable-diffusion.cpp has catalog identity but no MYAGENT video adapter or managed installer. The shared Runtime registry still exposes a generic generation protocol, and Chat assets remain image-only. Official upstream feature/platform statements are not treated as MYAGENT support evidence.
+
+VG-01.0 remains open pending exact developer-local Mac hardware/OS/Python/accelerator facts and completion of the integration map. VG-01.1 is a preliminary audit only; exact pinned sources, dependency closures, licenses, provenance and host-specific operational evidence remain pending. No VG-01 tests, installation, model-backed generation or Chat delivery are claimed. See `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md` and issue #349.
