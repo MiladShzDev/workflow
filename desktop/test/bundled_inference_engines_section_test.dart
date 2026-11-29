@@ -297,6 +297,26 @@ void main() {
     expect(selectedRuntimeId, 'mlx-lm');
   });
 
+  testWidgets('routes Diffusers Install to its standalone signed package review',
+      (tester) async {
+    String? selectedRuntimeId;
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
+      ),
+    );
+
+    final installFinder = find.byKey(const ValueKey(
+      'runtime-engine-install-huggingface/diffusers',
+    ));
+    final install = tester.widget<FilledButton>(installFinder);
+    expect(install.onPressed, isNotNull);
+    await tester.ensureVisible(installFinder);
+    await tester.tap(installFinder);
+    expect(selectedRuntimeId, 'diffusers');
+  });
+
   testWidgets('renders only the compact MLX-LM candidate identity', (tester) async {
     await pumpCatalog(
       tester,
