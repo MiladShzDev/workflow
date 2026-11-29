@@ -1,6 +1,6 @@
 # VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration
 
-**Status:** HOST-TARGET FOUNDATION LOCALLY VALIDATED; SIGNED PYTHON WHEELHOUSE INSTALLER SOURCE COMMITTED / LOCAL VALIDATION PENDING; ENGINE PROVISIONING IN PROGRESS  
+**Status:** HOST-TARGET FOUNDATION AND GENERIC SIGNED PYTHON WHEELHOUSE PROVISIONING LOCALLY VALIDATED; ENGINE-SPECIFIC PROVISIONING AND VIDEO EXECUTION OPEN  
 **Decision:** ADR-124  
 **Normative contract:** docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md  
 **Target branch:** main  
@@ -264,9 +264,9 @@ These traces narrow the first implementation sequence: complete candidate admiss
 - Contract and task register: registered.
 - VG-01.0: source/document map reviewed; exact developer host facts and a few integration-boundary traces remain pending, so the task is not closed.
 - VG-01.1: preliminary official upstream evidence recorded above; pinned package/dependency/provenance and target-host audit remains open.
-- VG-01.2: host-family-neutral target foundation committed; generic Python dependency provisioning and engine-specific admission remain open.
+- VG-01.2: host-family-neutral target foundation and generic signed Python wheelhouse provisioning are committed and locally validated; engine-specific signed release admission/provisioning remains open.
 - VG-01.3–VG-01.9: implementation not started.
-- No VG-01 local tests, installer smoke, model-backed generation or Chat video delivery are claimed.
+- Local source validation is complete for the host-target and generic wheelhouse-provisioning slices only. No actual engine wheelhouse installation, installer smoke against a real release, Runtime activation/readiness, model-backed generation or Chat video delivery is claimed.
 
 
 
@@ -280,3 +280,10 @@ These traces narrow the first implementation sequence: complete candidate admiss
 - Source commits: `d32c24b8`, `b0c6cab7`, `855048ce`, `27ce62ab`, `3edaed8c`, `776c91e1`, `99164476`, `114983b0`, `54252a54`, `3f31ef39`, `a942c3a5`, `6e20fc26`, `889801bf` (plus focused test/fixture commits).
 - Focused Backend tests, Ruff, compileall and repository-root diff-check remain pending developer-local execution. No engine release wheelhouse, managed Runtime install, activation/readiness, video generation or Chat delivery is established.
 - Normative package details: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`.
+
+## 2026-11-29 — Generic signed Python wheelhouse provisioning local validation PASS
+
+- Developer-local Backend validation: 108 focused unittests passed; targeted Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics.
+- The wheelhouse installer tests mock subprocess execution. This validates the generic provisioning contract and guarded install orchestration, not a real PyTorch/ComfyUI/Diffusers wheel installation or macOS video execution.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`; validation-log commit `b80a1748842154a8d7571e0bc842e73569ae99c7`; changelog commit `7b8b5ec96983f00ae5c7bfecf0f4b60c52f65a06`.
+- Next bounded slice: audit and admit one source-specific, immutable, fully pinned release wheelhouse and manifest; do not add online pip resolution to the installer.
