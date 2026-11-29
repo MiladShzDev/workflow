@@ -2,11 +2,8 @@ import base64
 import json
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from agent.inference.runtime_manifest_trust import (
     DurableManifestReplayStore,
@@ -16,6 +13,8 @@ from agent.inference.runtime_manifest_v2_loader import (
     TrustedRuntimeManifestV2Error,
     TrustedRuntimeManifestV2Loader,
 )
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 
 class TrustedRuntimeManifestV2LoaderTests(unittest.TestCase):
@@ -47,7 +46,7 @@ class TrustedRuntimeManifestV2LoaderTests(unittest.TestCase):
             replay_store=self.replay_store,
             allowed_hosts={"downloads.example.test"},
         )
-        self.now = datetime(2026, 10, 23, 12, 0, tzinfo=timezone.utc)
+        self.now = datetime(2026, 10, 23, 12, 0, tzinfo=UTC)
 
     def _payload(self, *, sequence=1, artifact_url="https://downloads.example.test/runtime.zip"):
         package = {
