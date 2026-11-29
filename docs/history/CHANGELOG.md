@@ -1,3 +1,9 @@
+## 2026-11-29 — llama.cpp release metadata size limit
+
+- Increased the bounded GitHub release-list JSON ceiling to 16 MiB so the 30-release llama.cpp lookup can process releases with larger asset metadata. Streaming and a strict upper bound remain; archive download and extraction protections are unchanged.
+- Added tests for a 3 MiB valid metadata response and rejection above 16 MiB. Local validation is pending.
+- Commits: `fc504408`, `a9b07c48`.
+
 ## 2026-11-29 — llama.cpp upstream review diagnostics
 
 - Removed the second generic error wrapper that hid the actual upstream release-review failure code.
