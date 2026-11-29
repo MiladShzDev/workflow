@@ -133,7 +133,21 @@ class RuntimeConsentSessionManager:
                             "installation_status": "not_installed",
                         }
                         if identity.source_kind == "direct_upstream_pypi"
-                        else {}
+                        else (
+                            {
+                                "trust_status": "upstream_release_metadata_only",
+                                "publisher_digest_status": (
+                                    "publisher_declared_unverified"
+                                    if identity.publisher_sha256 is not None
+                                    else "not_provided"
+                                ),
+                                "publisher_identity_verified": False,
+                                "signed_candidate_bound": False,
+                                "installation_status": "not_installed",
+                            }
+                            if identity.source_kind == "direct_upstream_release"
+                            else {}
+                        )
                     ),
                     "license_id": review.license_id,
                     "source_url": review.source_url,
@@ -690,6 +704,20 @@ async def decide_runtime_candidate(
         ]
         if len(root_records) != 1:
             raise RuntimeError("runtime_install_root_record_invalid")
+        if decision.identity.source_kind == "direct_upstream_release":
+            root = root_records[0]
+            if (
+                len(installed_records) != 1
+                or getattr(root, "source_kind", None) != "direct_upstream_release"
+                or getattr(root, "release_repository", None) != decision.identity.release_repository
+                or getattr(root, "release_tag", None) != decision.identity.release_tag
+                or getattr(root, "asset_name", None) != decision.identity.asset_name
+                or getattr(root, "candidate_fingerprint", None) != decision.identity.candidate_fingerprint
+                or not isinstance(getattr(root, "asset_sha256", None), str)
+                or not re.fullmatch(r"[0-9a-f]{64}", root.asset_sha256)
+                or getattr(root, "entrypoint", None) is None
+            ):
+                raise RuntimeError("runtime_install_release_provenance_invalid")
         if decision.identity.source_kind == "direct_upstream_pypi":
             root = root_records[0]
             package_versions = dict(getattr(root, "installed_packages", ()))
