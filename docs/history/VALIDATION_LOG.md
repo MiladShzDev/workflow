@@ -4,9 +4,11 @@ Repository inspection identified the restart regression: Desktop's in-memory ins
 
 Implemented an authenticated read-only `GET /api/v1/native-inference/runtime-activation/inventory` endpoint that reads `ManagedRuntimeRegistry` directly from the configured Application State Root and returns only runtime IDs/versions. Desktop now loads it independently at screen startup; activation status remains fail-closed and separate. Backend API and Desktop service regression tests cover persistence retrieval and the unavailable-controller boundary.
 
-- Source commits: API `e599f314`, Desktop service `c40657c9`, screen `0f4491d2`, engine-card inventory-state handling `3ddc5612`.
-- Test commits: Backend `5d35c0e4`, Desktop service `128e41c5`, engine-card widget `3049b3db`.
-- Local Backend pytest, Ruff, compileall, Desktop Flutter tests, formatter, analyzer and repository-root diff-check: **PENDING**.
+- Source commits: API `e599f314` (inventory endpoint), Ruff import-order correction `3d86f0d0`, Desktop service `c40657c9`, screen `0f4491d2`, engine-card inventory-state handling `3ddc5612`.
+- Test commits: Backend `5d35c0e4`, Ruff import-order correction `349df369`, Desktop service `128e41c5`, engine-card widget `3049b3db`.
+- Developer-reported local Backend validation on the pre-import-fix checkout: focused pytest **PASS: 42 passed, 15 subtests passed** (0.67s); `compileall` **PASS** (no diagnostics). One non-blocking AnyIO `PytestRemovedIn10Warning` remains.
+- The same Ruff run found exactly two `I001` import-order diagnostics in the API and its test. Both import blocks were corrected in the commits above; a post-fix Ruff rerun is **PENDING**.
+- Desktop Flutter tests/formatter/analyzer, repository-root `git diff --check`, and live restart verification: **PENDING**. No Desktop validation or operational acceptance is claimed.
 - Live restart reproduction/verification: **PENDING**. No local validation or packaged acceptance is claimed.
 
 ## 2026-11-29 — llama.cpp official TAR symlink compatibility (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
