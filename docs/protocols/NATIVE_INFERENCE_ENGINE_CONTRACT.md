@@ -359,8 +359,7 @@ A fake executable test is contract-level evidence only once run locally; real GG
 
 The backend now defines `PlatformTarget`, `PlatformCapabilityDetector`,
 `RuntimePackage`, and `RuntimePackageManifest` in
-`backend/agent/inference/runtime_packages.py`. The detector normalizes Windows/macOS
-and x86_64/arm64 identifiers only; it does not infer GPU/Metal/CUDA capability.
+`backend/agent/inference/runtime_packages.py`. OS/CPU normalization alone never enables an accelerator: Metal requires the explicit macOS platform probe; CUDA is selected only for Linux x86_64 when `SystemProfiler` obtains NVIDIA device name, total VRAM and driver version from a root-owned `nvidia-smi` resolved from fixed system paths, with a two-second timeout and sanitized environment. Missing, malformed or untrusted probe results remain CPU/unknown and cannot admit a CUDA Runtime.
 Manifest parsing rejects unsupported schema versions, unsupported targets, non-HTTPS
 URLs, hosts outside an explicit allowlist, URL credentials, non-standard ports,
 malformed SHA-256 digests, package sizes outside a configured bound, and ambiguous
