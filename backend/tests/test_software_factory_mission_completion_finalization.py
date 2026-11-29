@@ -140,9 +140,8 @@ class SoftwareFactoryMissionCompletionFinalizationBoundaryTests(unittest.TestCas
             MissionStatus.CANCELLED,
         ):
             _, _, _, admission = make_admission(status)
-            with self.subTest(status=status):
-                with self.assertRaises(ValueError):
-                    self.boundary.finalize(admission=admission)
+            with self.subTest(status=status), self.assertRaises(ValueError):
+                self.boundary.finalize(admission=admission)
 
     def test_project_status_is_unchanged(self):
         _, project, _, admission = make_admission()
