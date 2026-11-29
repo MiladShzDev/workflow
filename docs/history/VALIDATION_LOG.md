@@ -1,3 +1,13 @@
+## 2026-11-29 — llama.cpp official TAR symlink compatibility (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The developer inspected the exact `b12846` official macOS arm64 release archive. Its SHA-256 matched the GitHub release digest (`ae98673dc94f936bf1453ac1b747a5b198546696647d5c6de0465f494ef1e3df`), and the archive contained 62 entries including 18 relative symbolic links used for dylib version aliases. No hard-link or special-file entry was reported.
+
+The archive extractor now prevalidates TAR symlink targets, requires each target chain to terminate at an archive-contained regular file, rejects cycles/escapes/missing targets/symlink parent paths, and materializes accepted aliases as independent regular files. Hard links and special files remain rejected; expanded-size limits include copied aliases. ZIP symlink policy is unchanged.
+
+- Added focused tests for chained alias materialization, unsafe/missing/cyclic targets and hard-link rejection.
+- Local focused pytest, targeted Ruff, compileall and repository-root diff-check: **PENDING**.
+- Live managed installation, Registry publication, activation/readiness and inference: **NOT ESTABLISHED**.
+
 ## 2026-11-29 — Preserve precise safe llama.cpp archive rejection codes (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - The new live operation exposed `LLAMA_CPP_ARCHIVE_VALIDATION_FAILED`, but source inspection found a second diagnostic collapse: `install_llama_cpp_release()` converted every `LlamaCppArchiveError` into that generic code before the provider's allowlisted cause-chain propagation could inspect the archive validator's stable reason.
