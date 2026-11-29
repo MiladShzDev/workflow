@@ -147,7 +147,7 @@ class SoftwareFactoryProjectCompletionAdmissionBoundaryTests(unittest.TestCase):
         self.assertEqual(result.task_ids, ("task-a", "task-b"))
 
     def test_rejects_mission_identity_substitution(self):
-        mission, project, plan, composition = make_completed_composition()
+        _mission, project, plan, composition = make_completed_composition()
         other_mission = Mission(
             "mission-2",
             project.id,
@@ -166,7 +166,7 @@ class SoftwareFactoryProjectCompletionAdmissionBoundaryTests(unittest.TestCase):
             )
 
     def test_rejects_project_identity_substitution(self):
-        mission, project, plan, composition = make_completed_composition()
+        mission, _project, plan, composition = make_completed_composition()
         other_project = Project("project-2", "Other", "workspace-2")
 
         with self.assertRaises(ValueError):
