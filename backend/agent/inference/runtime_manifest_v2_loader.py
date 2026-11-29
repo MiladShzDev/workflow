@@ -6,9 +6,10 @@ It performs no download, filesystem staging, installation, or activation.
 """
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Iterable, Mapping, Any
+from typing import Any
 
 from agent.inference.runtime_manifest_contract import (
     RuntimeManifestContract,
