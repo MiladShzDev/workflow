@@ -64,10 +64,11 @@ python scripts/audit_llama_cpp_build.py \
   --revision b1b770d90d94cad9e9ea5b993bdbc383a522fb28 \
   --archive /tmp/myagent-llama-v1.0.0-darwin-arm64-metal.tar.gz \
   --format tar.gz --entrypoint bin/llama-cli \
+  --macos-portability-audit \
   --output /tmp/myagent-llama-v1.0.0-build-audit.json
 ```
 
-After build, preserve the complete JSON build report, audit JSON, toolchain/version output and build logs. Independently extract the archive into a new empty directory and inspect `bin/llama-cli --version` and `bin/llama-cli --help`; record the actual output and confirm the adapter-required `-m`, `-p`, `-n` and `--no-display-prompt` options are present. Do not invent signed probe arguments: derive them from observed executable behavior and review the exact health/capability commands before putting them into a Manifest v2. The build and audit scripts explicitly do **not** prove source/artifact linkage, reproducible native binaries, upstream provenance, or runtime trust.
+The macOS audit command must include `--macos-portability-audit`. This runs `/usr/bin/otool -L` and `otool -l` against every Mach-O executable and dylib in the archive, records dependencies and `LC_RPATH` values, and rejects `/opt/homebrew` or `/usr/local` references. It runs only on macOS and requires a TAR.GZ package; the normal structural audit remains available on other hosts. A successful portability scan is not a provenance, trust, code-signature or inference approval.\n\nAfter build, preserve the complete JSON build report, audit JSON, toolchain/version output and build logs. Independently extract the archive into a new empty directory and inspect `bin/llama-cli --version` and `bin/llama-cli --help`; record the actual output and confirm the adapter-required `-m`, `-p`, `-n` and `--no-display-prompt` options are present. Do not invent signed probe arguments: derive them from observed executable behavior and review the exact health/capability commands before putting them into a Manifest v2. The build and audit scripts explicitly do **not** prove source/artifact linkage, reproducible native binaries, upstream provenance, or runtime trust.
 
 The pin is a provisional evaluation baseline, not a release approval. The build step remains pending until it is executed on the actual native target host and the artifact/report are reviewed. The checked-in acquisition config remains `{}` and fail-closed.
 
