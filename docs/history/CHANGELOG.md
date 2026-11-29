@@ -1,3 +1,13 @@
+## 2026-11-29 — llama.cpp audit test lint correction locally validated
+
+- Developer-local focused pytest suite passed: **21/21 tests** across the Builder, archive audit and runtime artifact inspection modules.
+- Targeted Ruff checks passed for all three test modules.
+- The compileall invocation from repository root used the nonexistent root-level `scripts` path and reported `Can't list 'scripts'`; rerun with `backend/scripts` and `backend/tests` is pending.
+- `git diff --check` emitted no diagnostics; a standalone exit status was not captured.
+- The pytest run emitted one third-party AnyIO deprecation warning; no test failed.
+
+---
+
 ## 2026-11-29 — llama.cpp audit test Ruff correction
 
 - Consolidated the nested patch/assertRaises context managers in the recursive-submodule rejection test to resolve Ruff SIM117.
