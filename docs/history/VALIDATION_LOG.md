@@ -1,3 +1,12 @@
+## Documentation commits for 2026-11-29 validation update
+
+- Validation log update: `ab59d009730b926b73c965bed0fa50fc1b5ebab8` (superseded by this commit)
+- Changelog: `a1dad9459e288d5a554f124a650cccdb042dc271`
+- Project context: `3bf636f8d2c255d8b7c1867b68afe3b49c222afd`
+- Updated project context: `baf6466aa4a4269f6471bfabad371ebac1450183`
+
+---
+
 ## 2026-11-29 — compileall and diff-check PASS
 
 Developer ran the following command from the repository root and received exactly `VALIDATION_OK` with no preceding diagnostics:
