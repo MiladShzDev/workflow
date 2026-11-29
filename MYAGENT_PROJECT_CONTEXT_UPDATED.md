@@ -1,3 +1,9 @@
+## 2026-11-29 — VG-01 hardware-family-agnostic Runtime installation principle
+
+ADR-124 is clarified: engine installers must be reusable across all host generations/architectures actually supported by the exact upstream engine and dependency versions, not hard-coded to the developer's current device (for example M4-only). A versioned host compatibility matrix and generic resolver select the exact build/dependency closure at install time using OS/version, CPU architecture, ABI and accelerator/backend. On macOS this includes supported Apple Silicon generations such as M1/M2/M3/M4 where the same upstream target is valid, and Intel only where upstream still supports it. This is not universal compatibility; unsupported or unverified tuples fail closed. Hardware discovery informs compatibility only and does not replace trust, consent or installation gates. Normative details are in the Video Generation Runtime and Chat Contract section 3.2 and the VG-01 roadmap.
+
+---
+
 ## 2026-11-29 — Root-level managed GGUF inspection: local validation follow-up
 
 Developer-local focused Backend pytest passed: `93 passed, 1 warning, 20 subtests passed`. The scoped Ruff command initially reported one remaining I001 import-order finding in `_register_local_computer_use_request`; the import block has been corrected in source commit `d27252e6`. Post-fix Ruff and pytest reruns are pending. `git diff --check` was clean. Existing local modifications under `backend/data/requests/` and untracked `data/` were reported and must remain untouched. No Wan Runtime installation or inference support is claimed.
