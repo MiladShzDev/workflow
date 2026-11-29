@@ -1,7 +1,7 @@
 # Video Generation Runtime and Chat Contract
 
 **Batch:** VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration  
-**Status:** CONTRACT REGISTERED — implementation not started  
+**Status:** CONTRACT REGISTERED — initial host-target foundation committed; engine provisioning and video execution remain in progress  
 **Architecture decision:** ADR-124  
 **Normative dependencies:** ADR-123, Native Inference Engine Contract, Runtime Package Installation Contract, Runtime Install Consent API Contract, Runtime Activation/Rollback Contract, Chat Model Selection Contract, Chat Asset Management Contract
 
@@ -81,6 +81,12 @@ Adapter registration declares only source-verified task/mode, format and host su
 No row may be marked supported until source, host, adapter, provisioning and local validation evidence exist. If a candidate cannot meet the target host/security contract, report it as unsupported rather than silently substituting another Runtime.
 
 ### 3.2 Hardware-family-agnostic Runtime installation
+### 3.2.1 Initial host-target foundation (2026-11-29)
+
+The existing `PlatformTarget`/`PlatformCapabilityDetector` contract is now explicitly documented and regression-covered as an OS/CPU/backend/ABI family identity, not a device-model identity. Apple Silicon M1/M2/M3/M4 profiles with the same positively probed Metal capability resolve to the same `darwin/arm64/metal/macos-arm64` target and therefore select the same target-matched package. Intel macOS remains a distinct `darwin/x86_64/cpu/generic` target in this baseline test.
+
+This is only the host-family selection foundation. It does not add a Diffusers/PyTorch/ComfyUI installer, claim macOS video execution, prove that a given PyTorch/Diffusers release supports every listed Mac generation, or change the signed candidate/consent/activation lifecycle. Focused local validation is pending.
+
 
 Runtime installation is defined per engine and supported host compatibility tuple, never per developer device model. An installer must not encode assumptions such as “M4 only” or select artifacts solely because they match the machine used during development.
 
