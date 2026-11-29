@@ -8,7 +8,6 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
-import re
 import tempfile
 from urllib.parse import quote, urljoin, urlsplit
 
