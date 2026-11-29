@@ -1,6 +1,7 @@
 import asyncio
 import json
 import struct
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -23,6 +24,48 @@ from tests.test_runtime_consent_workflow import direct_upstream_review
 
 
 class RuntimeConsentCandidateProviderTests(unittest.TestCase):
+    def test_diffusers_candidate_requires_linux_cuda_and_managed_python_environment(self):
+        python_environment = SimpleNamespace(
+            implementation="cpython",
+            version=f"{sys.version_info.major}.{sys.version_info.minor}",
+        )
+        package = SimpleNamespace(
+            probe_policy=object(),
+            python_environment=python_environment,
+        )
+        candidate = SimpleNamespace(
+            runtime_id="diffusers",
+            target=("linux", "x86_64", "cuda", "generic"),
+            package=package,
+            dependency_closure=(package,),
+            review_metadata_complete=True,
+        )
+        self.assertTrue(RuntimeConsentCandidateProvider._candidate_installable(candidate))
+
+        package.python_environment = None
+        self.assertFalse(RuntimeConsentCandidateProvider._candidate_installable(candidate))
+
+        package.python_environment = python_environment
+        candidate.target = ("darwin", "arm64", "metal", "macos-arm64")
+        self.assertFalse(RuntimeConsentCandidateProvider._candidate_installable(candidate))
+
+    def test_python_environment_candidate_requires_exact_host_interpreter_minor(self):
+        package = SimpleNamespace(
+            probe_policy=object(),
+            python_environment=SimpleNamespace(
+                implementation="cpython",
+                version="3.0",
+            ),
+        )
+        candidate = SimpleNamespace(
+            runtime_id="sample-python-runtime",
+            target=("linux", "x86_64", "cpu", "generic"),
+            package=package,
+            dependency_closure=(package,),
+            review_metadata_complete=True,
+        )
+        self.assertFalse(RuntimeConsentCandidateProvider._candidate_installable(candidate))
+
     def test_direct_upstream_review_is_available_without_signed_manifest_and_resolves_exact_identity(self):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
         reviewed = direct_upstream_review()
