@@ -3255,3 +3255,11 @@ Developer-reported local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0
 - The standalone llama.cpp review now bypasses unrelated OpenVINO and MLX-LM metadata resolution, while preserving the signed-catalog fallback and the exact official GitHub release candidate.
 - Direct release-review failures are returned to Desktop as explicit API errors rather than being hidden as an empty candidate list.
 - Added focused provider regression coverage. Local validation remains pending; installation, activation and inference are not claimed.
+
+
+## 2026-11-29 — llama.cpp direct-release candidate contract (SOURCE COMMITTED; DESKTOP VALIDATION PENDING)
+
+- Fixed Desktop review parsing for `source_kind=direct_upstream_release`. The previous validator only recognized signed-manifest and PyPI direct-upstream candidates, so it rejected the valid llama.cpp GitHub release candidate before showing the review screen.
+- Added source-specific checks for the official `ggml-org/llama.cpp` repository, release tag/version, GitHub asset URL and size binding, target, publisher digest shape, metadata-only trust status, empty package-artifact list, and inactive/not-installed state. This does not relax the signed-manifest or PyPI candidate contracts.
+- Source commit: `79139e1956d36f4361a1599df992dd9517e41056`.
+- Flutter tests/analyzer and live candidate review remain pending developer validation. No download or installation is claimed.
