@@ -1,3 +1,7 @@
+## Latest llama.cpp audit test validation — 2026-11-29
+
+Developer-reported local validation after syncing `main` to `a360e9d714335a08a3b6e4086892759aa18e7376`: 21 focused pytest tests passed and targeted Ruff reported `All checks passed!`. Pytest emitted one AnyIO deprecation warning. The compileall command used a nonexistent root-level `scripts` path and must be rerun using `backend/scripts` and `backend/tests`; `git diff --check` emitted no diagnostics, but its exit status was not captured independently. Focused test and lint gates are PASS; compileall remains pending. Native build, package portability, signed release trust, managed installation, activation/readiness and inference remain unverified. See [Validation Log](history/VALIDATION_LOG.md).
+
 ## Latest llama.cpp release-evidence audit update — 2026-11-29
 
 The independent llama.cpp archive audit now emits schema v2 and records the exact recursive Git submodule status after rejecting uninitialized/mismatched/conflicted states. Regression tests cover both accepted evidence reporting and fail-closed rejection. The native macOS release runbook's escaped code fences and shell line continuations were corrected and target instructions consolidated.
