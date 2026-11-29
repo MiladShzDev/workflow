@@ -1,3 +1,14 @@
+## 2026-11-29 — llama.cpp audit Ruff revalidation PASS
+
+Developer-reported local macOS result after fast-forwarding `main` to `d36ccb769b1f7305d12ab795a5772e3d1174f112`:
+- From `backend/`, `ruff check scripts/audit_llama_cpp_build.py tests/test_audit_llama_cpp_build.py` — **PASS: `All checks passed!`**.
+
+This closes the previously pending Ruff rerun for the lint-only corrections in `141f2cb8`. The 17 focused unit tests were reported passing on the immediately preceding source revision; they were not rerun as part of this latest report. No new compileall or diff-check result was supplied.
+
+The macOS portability audit remains a static archive inspection capability. Native build against the pinned source, real archive audit, CLI smoke, source/artifact linkage, signed Manifest v2, production trust/replay configuration, managed installation/activation/readiness and real GGUF inference remain separate gates and are not accepted by this Ruff result.
+
+---
+
 ## 2026-11-29 — developer validation of llama.cpp audit implementation (TESTS PASS; RUFF FIX COMMITTED; RERUN PENDING)
 
 Developer-reported results after fast-forwarding `main` to `c79af57c`:
