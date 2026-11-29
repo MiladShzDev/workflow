@@ -1,3 +1,14 @@
+## 2026-11-29 — llama.cpp build evidence report (LOCAL VALIDATION PENDING)
+
+- Builder validates the effective CMakeCache against the requested Release/Ninja/backend and feature flags before proceeding.
+- Build output now includes the SHA-256 of the complete CMakeCache and selected compiler/generator/configuration values.
+- Added optional `--report-output` for a separate, private-mode JSON report that refuses to overwrite an existing file.
+- Added regression tests for cache configuration mismatch and safe report creation.
+- Updated the macOS release runbook to save the JSON report and run the Mach-O portability audit.
+
+The report is unsigned local build evidence; no source/binary linkage, provenance, runtime trust or reproducible-binary claim is made. Local validation is pending.
+ 
+---
 ## 2026-11-29 — llama.cpp audit validation follow-up
 
 Developer-local unittest reported 17/17 passing. Ruff identified three source hygiene diagnostics; the follow-up commit `141f2cb8` removed the non-executable shebang and corrected import ordering/Sequence import. Ruff rerun is pending. The historical project context document was restored in full after an accidental truncation in the preceding docs-only update.
