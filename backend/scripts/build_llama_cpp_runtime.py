@@ -157,6 +157,9 @@ def _read_cmake_build_evidence(build_dir: Path, *, target_os: str, backend: str)
             raise RuntimeBuildError(f"cmake_cache_configuration_mismatch:{key}")
 
     required = (
+        "CMAKE_CACHE_MAJOR_VERSION",
+        "CMAKE_CACHE_MINOR_VERSION",
+        "CMAKE_CACHE_PATCH_VERSION",
         "CMAKE_CXX_COMPILER",
         "CMAKE_CXX_COMPILER_ID",
         "CMAKE_CXX_COMPILER_VERSION",
@@ -174,6 +177,14 @@ def _read_cmake_build_evidence(build_dir: Path, *, target_os: str, backend: str)
     )
     return {
         "cache_sha256": hashlib.sha256(raw).hexdigest(),
+        "cmake_version": ".".join(
+            values[key]
+            for key in (
+                "CMAKE_CACHE_MAJOR_VERSION",
+                "CMAKE_CACHE_MINOR_VERSION",
+                "CMAKE_CACHE_PATCH_VERSION",
+            )
+        ),
         "selected_cache_values": {
             key: values[key] for key in evidence_keys if key in values
         },
