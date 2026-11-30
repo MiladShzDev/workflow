@@ -60,6 +60,8 @@ class OperationCoordinator:
             raise TypeError("propose requires a validated propose_operation Tool Call")
         session = self._sessions.get(call.session_id)
         binding = self._binding(session, call, require_tool_slot=True)
+        if session.get("active_operation_id") is not None:
+            raise OperationCoordinatorError("Session already owns an active Operation")
         workspace_id = session.get("workspace_id")
         if not isinstance(workspace_id, str) or not workspace_id.strip():
             raise OperationCoordinatorError("Session has no trusted Workspace identity")
@@ -76,6 +78,16 @@ class OperationCoordinator:
             )
         except (OperationValidationError, TypeError, ValueError) as exc:
             raise OperationCoordinatorError("Operation proposal failed canonical validation") from exc
+
+        # Verify the Request fence before durable proposal creation. Provider/OS
+        # work is never performed while holding this lock.
+        try:
+            self._requests.run_computer_use_session_transition(
+                binding["request_id"], session_binding=binding,
+                transition=lambda _request: None,
+            )
+        except (RuntimeError, ValueError) as exc:
+            raise OperationCoordinatorError("Operation proposal Request is no longer active") from exc
 
         idempotency_key = "operation-tool:" + hashlib.sha256(
             json.dumps(
@@ -123,8 +135,12 @@ class OperationCoordinator:
                 binding["request_id"], session_binding=binding, transition=transition,
             )
         except (RuntimeError, ValueError, OSError) as exc:
-            # The durable Operation is idempotently recoverable by the same key;
-            # Request terminal cleanup invalidates any still-unconsumed proposal.
+            # A cancellation can race the durable write. Explicitly invalidate
+            # every still-unconsumed Operation for this Request before returning.
+            try:
+                self._approvals.cancel_unconsumed_operations_for_request(binding["request_id"])
+            except Exception:
+                pass
             raise OperationCoordinatorError("Operation proposal lost the Request/Session fence") from exc
         return {
             "operation_id": record["operation_id"],
