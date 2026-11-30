@@ -30,7 +30,12 @@ from agent.inference.diffusers_wheelhouse_contract import (
     DiffusersWheelhousePackage,
 )
 
-DIFFUSERS_PYPI_VERSIONS = {"torch": "2.15.0", "diffusers": "0.43.0", "transformers": "5.24.1", "accelerate": "1.16.0"}
+DIFFUSERS_PYPI_VERSIONS = {
+    "torch": "2.15.0",
+    "diffusers": "0.43.0",
+    "transformers": "5.24.1",
+    "accelerate": "1.16.0",
+}
 _SUPPORTED_PYTHON = frozenset({"3.11", "3.12", "3.13", "3.14"})
 _MAX_METADATA_BYTES = 8 * 1024 * 1024
 _MAX_SIMPLE_INDEX_METADATA_BYTES = 16 * 1024 * 1024
