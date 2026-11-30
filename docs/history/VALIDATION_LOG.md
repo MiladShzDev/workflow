@@ -1,3 +1,17 @@
+## 2026-11-30 — Diffusers macOS wheelhouse builder initial local validation (PARTIAL; Ruff remediation committed)
+
+Developer-reported local execution from `backend/` on the Apple Silicon macOS / CPython 3.14.6 host:
+
+- `python -m unittest discover -s tests -p 'test_prepare_diffusers_macos_wheelhouse.py' -v` — **PASS: 6 tests, 0 failures/errors**.
+- `ruff check scripts/prepare_diffusers_macos_wheelhouse.py tests/test_prepare_diffusers_macos_wheelhouse.py` — **FAIL: 2 diagnostics** in the builder: import ordering (`I001`) and implicit string concatenation in a collection (`ISC004`).
+- Targeted `python -m compileall -q ...` — completed without diagnostics.
+- Repository-root `git diff --check` — completed without diagnostics.
+- The target-host wheelhouse build was interrupted by the developer with `Ctrl+C` during `pip download`; no wheelhouse artifact or completed dependency closure is claimed.
+
+The two Ruff findings were corrected in source commit `d0efd9a2f5c92ab2f712a0940911f46348797292`. Re-run targeted Ruff and the focused tests against the corrected checkout before marking this validation slice PASS. The exact tested checkout SHA for the initial run was not supplied. No downloaded-wheel execution, offline installation, SBOM/license inventory, native-library audit, signed manifest or application installation is validated.
+
+---
+
 ## 2026-11-30 — Chat image-generation dot-matrix loader (SOURCE COMMITTED; DEVELOPER-LOCAL VALIDATION PENDING)
 
 **Status: PENDING — no tests, formatter, analyzer or manual visual acceptance have been executed by the assistant.**
