@@ -365,6 +365,7 @@ void main() {
               isImageGenerationLoading: true,
               imageGenerationRequestId: requestId,
               imageGenerationProgress: 'Generating a new image locally…',
+              imageGenerationProgressPercent: 41,
             ),
           ),
         ),
@@ -382,12 +383,14 @@ void main() {
         tester.getRect(frame).center.dx,
         closeTo(tester.getRect(timeline).center.dx, 0.5),
       );
+      expect(find.text('Sketching it out'), findsOneWidget);
+      expect(find.text('41%'), findsOneWidget);
       expect(find.text('Crafting your image'), findsNothing);
       expect(find.text('LOCAL GENERATION'), findsNothing);
       expect(find.text('Generating a new image locally…'), findsNothing);
       expect(
         find.byKey(
-          const ValueKey<String>('image-generation-particle-field'),
+          const ValueKey<String>('image-generation-dot-matrix'),
         ),
         findsOneWidget,
       );
