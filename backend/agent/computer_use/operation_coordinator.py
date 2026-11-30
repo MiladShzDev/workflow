@@ -85,32 +85,6 @@ class OperationCoordinator:
             )
         except (RuntimeError, ValueError) as exc:
             raise OperationCoordinatorError("Operation proposal Request is no longer active") from exc
-        try:
-            staged_proposal = self._proposal_stager.prepare(
-                proposal, request_id=binding["request_id"],
-            )
-            policy_version = self._policy_version(session)
-            operation = ComputerUseOperation.from_proposal(
-                staged_proposal,
-                request_id=binding["request_id"],
-                conversation_id=binding["conversation_id"],
-                provider_id=binding["provider_id"],
-                model_id=binding["model_id"],
-                workspace_root_id=workspace_id,
-                policy_version=policy_version,
-            )
-        except (OperationValidationError, TypeError, ValueError) as exc:
-            raise OperationCoordinatorError("Operation proposal failed canonical validation") from exc
-        allowed_action_types = self._allowed_action_types(session)
-        requested_action_types = set(operation.to_dict()["scope"]["allowed_action_types"])
-        if (
-            not isinstance(allowed_action_types, (set, frozenset))
-            or not requested_action_types.issubset(allowed_action_types)
-        ):
-            raise OperationCoordinatorError("Operation Action scope exceeds the trusted effective policy")
-
-        # The Request is rechecked again when the durable Operation is bound.
-
         idempotency_key = "operation-tool:" + hashlib.sha256(
             json.dumps(
                 [call.session_id, call.iteration_id, call.provider_interaction_id,
@@ -118,12 +92,53 @@ class OperationCoordinator:
                 separators=(",", ":"), ensure_ascii=False,
             ).encode("utf-8")
         ).hexdigest()
-        try:
-            record = self._approvals.create_operation(
-                operation, idempotency_key=idempotency_key,
-            )
-        except (ApprovalConflict, OSError, TypeError, ValueError) as exc:
-            raise OperationCoordinatorError("Operation could not be durably proposed") from exc
+        policy_version = self._policy_version(session)
+        record = self._approvals.get_operation_by_idempotency_key(
+            binding["request_id"], idempotency_key,
+        )
+        if record is not None:
+            if (
+                record.get("request_id") != binding["request_id"]
+                or record.get("conversation_id") != binding["conversation_id"]
+                or record.get("provider_id") != binding["provider_id"]
+                or record.get("model_id") != binding["model_id"]
+                or record.get("policy_version") != policy_version
+                or record.get("status") != "awaiting_user_approval"
+            ):
+                raise OperationCoordinatorError("Idempotent Operation retry has a changed or terminal binding")
+            envelope = record.get("envelope")
+            scope = envelope.get("scope") if isinstance(envelope, Mapping) else None
+            requested_action_types = set(scope.get("allowed_action_types", [])) if isinstance(scope, Mapping) else set()
+        else:
+            try:
+                staged_proposal = self._proposal_stager.prepare(
+                    proposal, request_id=binding["request_id"],
+                )
+                operation = ComputerUseOperation.from_proposal(
+                    staged_proposal,
+                    request_id=binding["request_id"],
+                    conversation_id=binding["conversation_id"],
+                    provider_id=binding["provider_id"],
+                    model_id=binding["model_id"],
+                    workspace_root_id=workspace_id,
+                    policy_version=policy_version,
+                )
+            except (OperationValidationError, TypeError, ValueError) as exc:
+                raise OperationCoordinatorError("Operation proposal failed canonical validation") from exc
+            requested_action_types = set(operation.to_dict()["scope"]["allowed_action_types"])
+            try:
+                record = self._approvals.create_operation(
+                    operation, idempotency_key=idempotency_key,
+                )
+            except (ApprovalConflict, OSError, TypeError, ValueError) as exc:
+                raise OperationCoordinatorError("Operation could not be durably proposed") from exc
+        allowed_action_types = self._allowed_action_types(session)
+        if (
+            not isinstance(allowed_action_types, (set, frozenset))
+            or not requested_action_types
+            or not requested_action_types.issubset(allowed_action_types)
+        ):
+            raise OperationCoordinatorError("Operation Action scope exceeds the trusted effective policy")
 
         persisted_operation_id = record.get("operation_id")
         if not isinstance(persisted_operation_id, str) or len(persisted_operation_id) != 32:
