@@ -749,3 +749,8 @@ ProviderToolTransportRequest now snapshots Provider-facing declarations as bound
 
 This is transport-payload integrity hardening only. It does not compose capability discovery, enable Provider transport, dispatch Tools, create Operations, authorize Actions, or access Workspace. Tests and static validation were NOT RUN by explicit request; no PASS is claimed.
 
+### CU-B-09 — Trusted Provider capability profile resolution (2026-11-30)
+
+`ProviderToolCapabilityProfileResolver` now derives the trusted upper bound from the exact enabled API/Local DynamicHTTPProvider definition, the Session's immutable Provider/Model fingerprint, the closed request/response adapter-pair allowlist, and the Backend-owned Tool Schema Registry. Provider configuration may select only a reviewed adapter ID; it cannot add Tool names or schema versions. The default empty Tool Registry therefore still produces an empty profile.
+
+This resolver does not perform remote capability discovery or enable transport. The capability-discovery adapter, Session-bound handshake composition, RequestWorker/ProviderBridge integration, trusted dispatch, Operation/Action authorization and feedback/replanning remain open. Regression source is committed; validation was NOT RUN by request.
