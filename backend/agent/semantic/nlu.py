@@ -176,14 +176,44 @@ CURRENT REQUEST JSON STRING:
 
     @classmethod
     def _extract_marked_response(cls, response: str, request_id: str) -> str | None:
+        """Extract only a request-correlated marker frame, tolerating outer code fences.
+
+        Some Provider UIs/models wrap an otherwise valid marker frame in a Markdown
+        code block. Accept those presentation wrappers, but never accept arbitrary
+        prose outside the per-request markers.
+        """
         begin_marker, end_marker = cls._response_markers(request_id)
         lines = response.strip().splitlines()
-        if len(lines) < 3 or lines[0].strip() != begin_marker or lines[-1].strip() != end_marker:
+        begin_indexes = [
+            index for index, line in enumerate(lines) if line.strip() == begin_marker
+        ]
+        end_indexes = [
+            index for index, line in enumerate(lines) if line.strip() == end_marker
+        ]
+        if len(begin_indexes) != 1 or len(end_indexes) != 1:
             return None
-        payload = "\n".join(lines[1:-1]).strip()
-        if not payload:
+        begin_index, end_index = begin_indexes[0], end_indexes[0]
+        if begin_index >= end_index:
             return None
-        return payload
+
+        fence_line = re.compile(r"```(?:json|text)?", flags=re.IGNORECASE)
+        outer_lines = lines[:begin_index] + lines[end_index + 1 :]
+        if any(line.strip() and not fence_line.fullmatch(line.strip()) for line in outer_lines):
+            return None
+
+        payload_lines = lines[begin_index + 1 : end_index]
+        while payload_lines and not payload_lines[0].strip():
+            payload_lines.pop(0)
+        while payload_lines and not payload_lines[-1].strip():
+            payload_lines.pop()
+        if (
+            len(payload_lines) >= 2
+            and fence_line.fullmatch(payload_lines[0].strip())
+            and payload_lines[-1].strip() == "```"
+        ):
+            payload_lines = payload_lines[1:-1]
+        payload = "\n".join(payload_lines).strip()
+        return payload or None
 
     @classmethod
     def _build_prompt(cls, text: str, request_id: str | None = None) -> str:
