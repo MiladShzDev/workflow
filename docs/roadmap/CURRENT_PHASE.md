@@ -165,3 +165,12 @@ For implementation tracking, CU-A's defined code scope is Session domain/model, 
 ## 2026-11-30 — Diffusers offline video-export smoke implementation (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The opt-in target-host wheelhouse smoke now exercises `diffusers.utils.export_to_video` with synthetic RGB frames and verifies bounded MP4 output. The report and CLI expose a separate `video_export_smoke` result; this is distinct from human review of native dependencies and licenses. No wheel installation smoke was executed in this change, no model inference was run, and no installable or signed runtime is claimed. Focused tests, Ruff, compileall and diff-check await developer-local execution. See [Diffusers dependency audit](DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md).
+
+## 2026-11-30 — ADR-080 CU-B trusted Provider capability profile resolution
+
+Added `ProviderToolCapabilityProfileResolver`. It resolves a trusted capability ceiling only when the exact Session destination still matches an enabled API/Local `DynamicHTTPProvider`, its immutable Provider/Model fingerprint, and an explicitly configured adapter from the closed OpenAI Chat Completions / Ollama Chat request-response pair registry. The profile's Tool names and schema versions come exclusively from the Backend-owned closed Tool Schema Registry; Provider configuration cannot add Tool names. Empty Registry remains an empty profile. Runtime-definition drift, ambiguous Model configuration, disabled/non-dynamic Providers, stale destination fingerprints and unsupported adapters fail closed.
+
+This is trusted profile resolution only. It does not perform a remote Provider capability handshake, create a Session capability lease, send Tool declarations, wire TaskRunner/ProviderBridge, admit/dispatch Tools, create Operations, authorize Actions or access Workspace. Added regression source in `backend/tests/test_provider_tool_capability_profile_resolver.py`.
+
+Source commit: `e5367caa881eb1711dd7a49d157095a451344201`; regression source commit: `62418cc1bb9919bbc847ebddec576b8a9d9550c6`.
+Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, Computer Use operations or E2E were executed. No PASS is claimed.
