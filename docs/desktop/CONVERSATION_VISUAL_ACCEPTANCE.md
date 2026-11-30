@@ -6,6 +6,14 @@
 - Increase glow blur and opacity without changing runtime progress or glass transparency.
 - Verify border radius/color in the focused widget test. On macOS, visually inspect the frame, neon intensity, edge clipping, RTL/LTR placement and long-duration continuous motion.
 - Flutter format/test/analyzer and manual visual acceptance have not been run; no PASS is claimed.
+
+## 2026-11-30 — Neon frame and wave intensity refinement (LOCAL VALIDATION PENDING)
+
+- Add a 1.4 px rounded (14 px radius) border around the transparent image-generation loader, using `MyAgentTokens.primaryBright` and a matching soft glow.
+- Increase dot-wave phase rates by approximately 30%; preserve the monotonic, non-resetting elapsed-time ticker.
+- Increase glow blur and opacity without changing runtime progress or glass transparency.
+- Verify border radius/color in the focused widget test. On macOS, visually inspect the frame, neon intensity, edge clipping, RTL/LTR placement and long-duration continuous motion.
+- Flutter format/test/analyzer and manual visual acceptance have not been run; no PASS is claimed.
 ## 2026-11-30 — FLUX loader correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Corrected the loading placeholder from independent center alignment to the conversation-wide side: right for Persian/RTL and left for English/LTR. It uses the same alignment rule as the completed assistant image.
