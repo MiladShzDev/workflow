@@ -1,6 +1,8 @@
 ## 2026-11-30 — ADR-080 CU-B capability-discovery contract amendment (APPROVED)
 
-Product Owner approved a narrow ADR-080 amendment. OpenAI Chat Completions v1 and Ollama Chat v1 discovery will consume only an optional exact-model-keyed `computer_use_tool_capabilities` declaration from the bound Provider configuration. The declaration remains untrusted/advisory and only narrows the trusted adapter profile and closed Tool Schema Registry. No extra Provider probe, inference, model-name inference, metadata-based proof, fallback or execution authority is allowed. Concrete adapter code and production wiring remain pending. No tests or live Provider calls were run; validation is NOT RUN.
+Product Owner approved a narrow ADR-080 amendment. OpenAI Chat Completions v1 and Ollama Chat v1 discovery consume only an optional exact-model-keyed `computer_use_tool_capabilities` declaration from the bound Provider configuration. Concrete configured discovery adapters and regression source are now committed; the declaration remains untrusted/advisory and only narrows the trusted adapter profile and closed Tool Schema Registry. No extra Provider probe, inference, model-name inference, metadata-based proof, fallback or execution authority is allowed. AgentContainer/RequestWorker/ProviderBridge production wiring remains pending. Tests and live Provider calls were not run; validation is NOT RUN.
+
+Source: `9f0530565029e46be72077d4eb9e52ed06391be6`, `fd87952eabaf99f644e5b15151f67c835e1cc5bc`. Regression: `6afbbc0ca18575c87bec72722b190968f20df2ae`, `3781bc04bbf96457a088fae6d752abf10145b861`, `d497afb790e6fd7dae8f44fb921c89136c06a1d1`.
 
 Canonical details: ADR-080 amendment in `docs/03_ARCHITECTURE_DECISIONS.md`; normative rules in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
 
