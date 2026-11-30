@@ -74,9 +74,7 @@ def _run(arguments: list[str], *, cwd: Path | None = None) -> str:
         raise WheelhouseBuildError("wheelhouse_subprocess_failed") from exc
     if completed.returncode:
         # Keep raw pip output out of machine-readable release metadata.
-        raise WheelhouseBuildError(
-            f"wheelhouse_command_failed:{Path(arguments[1]).name if len(arguments) > 1 else 'command'}"
-        )
+        raise WheelhouseBuildError("wheelhouse_command_failed")
     return completed.stdout
 
 
@@ -109,7 +107,11 @@ def validate_target_host() -> dict[str, str]:
 
 def _read_report(path: Path) -> list[dict[str, object]]:
     try:
-        if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_REPORT_BYTES:
+        if (
+            path.is_symlink()
+            or not path.is_file()
+            or path.stat().st_size > MAX_REPORT_BYTES
+        ):
             raise WheelhouseBuildError("diffusers_pip_report_invalid")
         payload = json.loads(path.read_text(encoding="utf-8"))
     except WheelhouseBuildError:
@@ -169,7 +171,10 @@ def _read_report(path: Path) -> list[dict[str, object]]:
         if (
             not isinstance(requires_dist, list)
             or len(requires_dist) > 256
-            or any(not isinstance(value, str) or not value or len(value) > 512 for value in requires_dist)
+            or any(
+                not isinstance(value, str) or not value or len(value) > 512
+                for value in requires_dist
+            )
         ):
             raise WheelhouseBuildError("diffusers_pip_report_metadata_invalid")
         seen.add(canonicalize_name(name))
@@ -274,7 +279,10 @@ def _write_deterministic_archive(wheelhouse: Path, destination: Path) -> None:
             info = ZipInfo(f"wheelhouse/{wheel.name}", date_time=(1980, 1, 1, 0, 0, 0))
             info.compress_type = ZIP_STORED
             info.external_attr = 0o100600 << 16
-            with wheel.open("rb") as source, archive.open(info, "w", force_zip64=True) as target:
+            with (
+                wheel.open("rb") as source,
+                archive.open(info, "w", force_zip64=True) as target,
+            ):
                 shutil.copyfileobj(source, target, length=1024 * 1024)
 
 
@@ -288,7 +296,12 @@ def build(
     if output_dir.exists() or output_dir.is_symlink():
         raise WheelhouseBuildError("diffusers_output_directory_must_not_exist")
     output_dir.parent.mkdir(parents=True, exist_ok=True)
-    staging = Path(tempfile.mkdtemp(prefix=".diffusers-wheelhouse-", dir=output_dir.parent))
+    staging = Path(
+        tempfile.mkdtemp(
+            prefix=".diffusers-wheelhouse-",
+            dir=output_dir.parent,
+        )
+    )
     try:
         wheelhouse = staging / "wheelhouse"
         wheelhouse.mkdir(mode=0o700)
@@ -406,7 +419,14 @@ def build(
         shutil.rmtree(wheelhouse)
         staging.rename(output_dir)
         return report
-    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError) as exc:
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        RecursionError,
+        subprocess.SubprocessError,
+    ) as exc:
         if isinstance(exc, WheelhouseBuildError):
             raise
         raise WheelhouseBuildError("diffusers_wheelhouse_build_failed") from exc
@@ -421,12 +441,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--run-offline-install-smoke",
         action="store_true",
-        help="Explicitly execute downloaded wheels in a disposable venv after supply-chain review.",
+        help=(
+            "Explicitly execute downloaded wheels in a disposable venv "
+            "after supply-chain review."
+        ),
     )
     parser.add_argument(
         "--include-torchvision",
         action="store_true",
-        help="Include the audited optional torchvision root; disabled unless the pipeline requires it.",
+        help=(
+            "Include the audited optional torchvision root; disabled unless "
+            "the pipeline requires it."
+        ),
     )
     args = parser.parse_args(argv)
     try:
@@ -449,7 +475,10 @@ def main(argv: list[str] | None = None) -> int:
         "offline_install_smoke": report["offline_install_smoke"],
         "signed": False,
         "installable": False,
-        "next_step": "review SBOM/licenses/native libraries and provenance, then build and sign a Runtime Manifest v2 release",
+        "next_step": (
+            "review SBOM/licenses/native libraries and provenance, then "
+            "build and sign a Runtime Manifest v2 release"
+        ),
     }, indent=2))
     return 0
 
