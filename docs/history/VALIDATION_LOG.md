@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-E canonical feedback condition identifiers (NOT RUN)
+
+**Source:** `backend/agent/computer_use/operation_feedback.py`. **Regression source:** `backend/tests/test_operation_feedback.py`.
+
+**Change:** Both feedback construction and persisted-feedback replay validation require condition values to match `^[a-z][a-z0-9_]{0,127}$`. Regression source covers free-form text rejection at construction and replay, including a recomputed feedback digest.
+
+**Commands:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, macOS/TCC operations or E2E were executed.
+
+**Result:** SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `0e99b4afee1fd135149d45cbb24915591aef0a85`. Regression commit: `1ddef39199360058270918d8142ada3ce59f2f4d`.
+
 ## 2026-11-30 — Provider output-only focused suite and Ruff cleanup (LOCAL TEST PASS; LINT RECHECK PENDING)
 
 **Developer-reported environment:** macOS, Apple Silicon, CPython 3.14.6, pytest 9.2.0.
