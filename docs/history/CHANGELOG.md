@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-A descriptor-anchored Session enumeration validated
+
+- Removed remaining path-based Session enumeration/existence checks from `backend/agent/computer_use/session_store.py`; capacity checks, request lookup, generated-ID collision checks, expiry and recovery now use verified directory descriptors and no-follow regular-file metadata checks.
+- Added regressions for snapshot/event directory symlink replacement during lookup/create/expiry/recovery and for symlinked Session-file entries.
+- Commits: implementation `c56d91c5d829a9ffc5af334e79b460699a3da959`, recovery follow-up `a6e80c1ccdaf79a76a9fc5a1e379d654558d5d48`, tests `35e830b75af8715e0d4a14fa3df9d0c4cb1cf619`.
+- Developer-reported local validation: **56 passed**, targeted Ruff passed, compileall and diff-check clean; one non-blocking AnyIO `CallSpec2` deprecation warning. Full commands and evidence boundaries are recorded in `docs/history/VALIDATION_LOG.md`.
+- Focused validation only: live TCC responsible-process attribution and full ADR-080 acceptance are not established. CU-A remains PARTIAL; CU-B remains BLOCKED; E2E remains deferred.
+
+---
+
 ## 2026-11-30 — Diffusers macOS arm64 CPython 3.14 dependency root audit
 
 - Added `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md` with official upstream candidate roots: torch 2.15.0, diffusers 0.43.0, transformers 5.24.1, accelerate 1.16.0 and conditional torchvision 0.29.2.
