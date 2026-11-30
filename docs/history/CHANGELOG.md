@@ -1,8 +1,8 @@
 ## 2026-11-30 — ADR-080 CU-E feedback continuation iteration-budget fence
 
-- Validate the persisted Session resource budget against the canonical policy before feedback claim/dispatch.
+- On the non-expired continuation path, validate the persisted Session resource budget before Operation-scope release, feedback claim or Provider dispatch.
 - Prevent Provider continuation enqueue at the 20/20 Iteration limit; terminalize the Request with a bounded failure reason after releasing only the exact verified terminal Operation scope.
-- Keep malformed budget state fail-closed and allow the final iteration at 19/20.
+- Keep malformed budget state fail-closed and allow the final iteration at 19/20; deadline closure retains its independent path.
 - Added regression source for exhausted, malformed and final-permitted-iteration boundaries.
 - Tests and static validation NOT RUN by explicit request; CU-E remains PARTIAL.
 - Source: `0ca4a9d5`; regression: `701e8c65`, `a8aecf9e`.
