@@ -4563,6 +4563,15 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - Validation: NOT RUN by explicit request; no PASS is claimed.
 - Source + regression commit: `8023587f3f6dbb9d58d7a73c2d01f16d5a0383a0`.
 
+### CU-B-11 implementation note — exact-model configured discovery adapters (2026-11-30)
+
+- Added `provider_tool_discovery_adapters.py` with concrete `OpenAIChatCompletionsToolDiscoveryAdapter` and `OllamaChatToolDiscoveryAdapter` implementations for the exact reviewed adapter IDs.
+- Discovery receives both Provider ID and Model ID, verifies the exact enabled Provider definition, exact selected adapter and unambiguous configured model, then reads only the exact model key from optional `computer_use_tool_capabilities`. Missing declarations return an empty v1 envelope; wildcard/fallback model lookup is not performed. The returned declaration is still parsed as untrusted data by the existing handshake and can only narrow the trusted profile/closed Registry.
+- The adapters perform local configuration inspection only; they make no network request or inference and do not claim to prove model behavior. Actual Tool-call wire acceptance remains observable only through the normal Tool-enabled response decoder and Request-fenced admission.
+- Regression source was added to `backend/tests/test_provider_tool_capability_negotiation.py` and the handshake fixture in `backend/tests/test_provider_tool_adapter.py` was updated for exact Provider binding.
+- This is not yet AgentContainer/RequestWorker/ProviderBridge production composition. Tool dispatch, Operation/Action/Workspace authority and feedback/replanning remain out of scope. Tests, Ruff, formatting, compileall and live Provider calls were NOT RUN; no PASS is claimed.
+- Source commits: `9f0530565029e46be72077d4eb9e52ed06391be6`, `fd87952eabaf99f644e5b15151f67c835e1cc5bc`. Regression commits: `6afbbc0ca18575c87bec72722b190968f20df2ae`, `3781bc04bbf96457a088fae6d752abf10145b861`, `d497afb790e6fd7dae8f44fb921c89136c06a1d1`.
+
 ### Implementation plan
 
 - CU-A — Session Domain, identity, state machine, durable store and event ledger.
