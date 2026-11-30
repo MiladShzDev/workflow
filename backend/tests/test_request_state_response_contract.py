@@ -316,6 +316,33 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertEqual(stored["status"], "failed")
         self.assertEqual(stored["response"]["reason"], "provider failed")
 
+    def test_snapshot_requests_returns_lock_consistent_isolated_filtered_copies(self):
+        manager = RequestStateManager()
+        pending_id = "request-state-snapshot-pending"
+        completed_id = "request-state-snapshot-completed"
+        manager.create(pending_id, "auto", "pending")
+        manager.create(completed_id, "auto", "completed")
+        self.assertTrue(manager.update_status(pending_id, "queued"))
+        self.assertTrue(manager.update_status(completed_id, "queued"))
+        self.assertTrue(manager.update_status(completed_id, "running"))
+        self.assertTrue(manager.set_response(
+            completed_id,
+            {"success": False, "reason": "finished"},
+        ))
+
+        snapshot = manager.snapshot_requests(status="queued")
+        self.assertEqual([item["request_id"] for item in snapshot], [pending_id])
+        snapshot[0]["status"] = "completed"
+        snapshot[0]["prompt"] = "externally mutated"
+
+        stored = manager.get(pending_id)
+        self.assertEqual(stored["status"], "queued")
+        self.assertEqual(stored["prompt"], "pending")
+        self.assertEqual(
+            {item["request_id"] for item in manager.snapshot_requests()},
+            {pending_id, completed_id},
+        )
+
     def test_list_requests_returns_isolated_state_copies(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))
