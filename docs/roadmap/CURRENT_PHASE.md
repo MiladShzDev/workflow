@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-D source progress (PARTIAL; VALIDATION NOT RUN)
+
+Added trusted admitted-Tool consumer, Request-fenced Operation proposal coordinator and AgentContainer composition factory. The consumer is not connected to a production Tool handler set; the default schema Registry remains empty and RequestWorker continues to reject admitted calls when no dispatcher is installed. Operation proposals are canonicalized and persisted only as pending user-approval records. Action admission/dispatch/verification and CU-E Provider feedback/replanning remain distinct pending work. Regression source added; no tests or static validation run.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-C Observation Integration source seam (PARTIAL; VALIDATION NOT RUN)
 
 Added and composed `ObservationToolResultAssembler` as a trusted, bounded projection seam. It correlates one admitted `observe_application` call with the exact live Session iteration/interaction/Tool Call and Request binding; limits the application target to Backend-authorized scope; resolves request-owned AX snapshots; redacts secure/editable and obvious credential/OTP values; and optionally joins one-shot visual evidence only under the exact approved Operation and Desktop capture consent. It emits one typed `ProviderToolResult` containing metadata and opaque references only—never image bytes—and independently reports local/API processing consent without dispatching image inference. Dual local+API consent is rejected to prevent fan-out. Publication is fenced against Request cancellation and Session revision drift.
