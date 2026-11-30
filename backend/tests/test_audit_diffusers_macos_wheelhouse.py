@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 from scripts.audit_diffusers_macos_wheelhouse import (
     DiffusersWheelhouseAuditError,
+    _dependency_relationships,
     _inspect_native_binary,
     _license_inventory,
     _otool_rpaths,
@@ -64,6 +65,7 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
                 "size_bytes": len(archive_bytes),
                 "sha256": archive_digest,
             },
+            "root_requirements": ["demo-pkg==1.0"],
             "packages": [{
                 "project": "demo-pkg",
                 "version": "1.0",
@@ -112,11 +114,74 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
             self.assertEqual(result["license_review_status"], "manual_review_required")
             sbom = json.loads((output / "diffusers-wheelhouse.spdx.json").read_text())
             self.assertEqual(sbom["spdxVersion"], "SPDX-2.3")
+            self.assertTrue(result["dependency_graph_complete"])
+            self.assertEqual(result["dependency_relationship_count"], 0)
             package = sbom["packages"][0]
             self.assertEqual(package["licenseDeclared"], "NOASSERTION")
             comment = json.loads(package["comment"])
             self.assertEqual(len(comment["license_files"]), 1)
             self.assertEqual(comment["license_metadata"]["license"], "MIT")
+
+
+    def test_builds_active_dependency_edges_and_propagates_requested_extras(self) -> None:
+        packages = {
+            "root": {
+                "version": "1.0",
+                "requires_dist": ["child[fast]>=2"],
+            },
+            "child": {
+                "version": "2.1",
+                "requires_dist": ["fastlib>=1; extra == 'fast'"],
+            },
+            "fastlib": {
+                "version": "1.4",
+                "requires_dist": [],
+            },
+        }
+        edges, roots = _dependency_relationships(packages, ["root==1.0"])
+        self.assertEqual(roots, {"root"})
+        self.assertEqual(
+            edges,
+            [("child", "fastlib"), ("root", "child")],
+        )
+
+    def test_rejects_missing_active_dependency(self) -> None:
+        packages = {
+            "root": {
+                "version": "1.0",
+                "requires_dist": ["missing-dependency>=1"],
+            },
+        }
+        with self.assertRaisesRegex(
+            DiffusersWheelhouseAuditError,
+            "wheelhouse_dependency_closure_incomplete",
+        ):
+            _dependency_relationships(packages, ["root==1.0"])
+
+    def test_rejects_orphan_package_outside_resolved_dependency_graph(self) -> None:
+        packages = {
+            "root": {"version": "1.0", "requires_dist": []},
+            "orphan": {"version": "1.0", "requires_dist": []},
+        }
+        with self.assertRaisesRegex(
+            DiffusersWheelhouseAuditError,
+            "wheelhouse_dependency_graph_orphan_package",
+        ):
+            _dependency_relationships(packages, ["root==1.0"])
+
+    def test_rejects_dependency_version_outside_declared_specifier(self) -> None:
+        packages = {
+            "root": {
+                "version": "1.0",
+                "requires_dist": ["child>=2"],
+            },
+            "child": {"version": "1.5", "requires_dist": []},
+        }
+        with self.assertRaisesRegex(
+            DiffusersWheelhouseAuditError,
+            "wheelhouse_dependency_closure_incomplete",
+        ):
+            _dependency_relationships(packages, ["root==1.0"])
 
     def test_accepts_pytorch_sized_license_inventory(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
