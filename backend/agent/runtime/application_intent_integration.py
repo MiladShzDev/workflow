@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 import logging
 import re
+from dataclasses import dataclass
 
-from agent.domain.canonical_application_intent import CanonicalApplicationIntentAdapter
 from agent.domain.intake import MissionIntakeRequest
 from agent.domain.intelligence import (
     IntelligenceBoundary,
@@ -14,7 +13,10 @@ from agent.domain.intelligence import (
     IntelligenceRequest,
     IntentIntakeBoundary,
 )
-from agent.domain.intelligence_local_runtime import DeterministicLocalIntelligenceRuntime
+from agent.domain.intelligence_local_runtime import (
+    DeterministicLocalIntelligenceRuntime,
+)
+from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
 from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
 from agent.domain.models import Mission, MissionStatus, Project
 from agent.domain.planner import ProjectPlanRequest
@@ -23,9 +25,11 @@ from agent.domain.provider_project_planning import (
     ValidatedProviderProjectPlan,
 )
 from agent.semantic.models import SemanticOperation, StructuredIntent
-from agent.semantic.nlu import Phase25IntentKind
-from agent.semantic.nlu import NaturalLanguageIntent, NaturalLanguageIntentResolver
-from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
+from agent.semantic.nlu import (
+    NaturalLanguageIntent,
+    NaturalLanguageIntentResolver,
+    Phase25IntentKind,
+)
 
 
 _logger = logging.getLogger(__name__)
@@ -56,7 +60,7 @@ class _PassthroughIntentIntake:
 
     def intake(self, *, request: MissionIntakeRequest) -> MissionIntakeRequest:
         if not isinstance(request, MissionIntakeRequest):
-            raise ValueError("request must be a MissionIntakeRequest")
+            raise TypeError("request must be a MissionIntakeRequest")
         return request
 
 
@@ -396,7 +400,7 @@ class ApplicationIntentIntegrationBoundary:
         result: ApplicationIntentIntegrationResult,
     ) -> dict[str, object]:
         if not isinstance(result, ApplicationIntentIntegrationResult):
-            raise ValueError("result must be an ApplicationIntentIntegrationResult")
+            raise TypeError("result must be an ApplicationIntentIntegrationResult")
         if not result.handled:
             return {"handled": False}
 
