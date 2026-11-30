@@ -360,18 +360,16 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
             async with httpx.AsyncClient(
                 transport=httpx.MockTransport(handler)
             ) as client:
-                resolver = DiffusersPyPiReleaseResolver(client=client)
-                return {
-                    project: await resolver._resolve_wheel(
-                        client,
-                        project=project,
-                        version=version,
-                        python_version="3.14",
-                    )
-                    for project, version in DIFFUSERS_PYPI_VERSIONS.items()
-                }
+                return await DiffusersPyPiReleaseResolver(
+                    client=client
+                ).resolve(
+                    os_name="darwin",
+                    architecture="arm64",
+                    python_version="3.14",
+                )
 
-        resolved = asyncio.run(resolve_roots())
+        release_set = asyncio.run(resolve_roots())
+        resolved = {wheel.project: wheel for wheel in release_set.wheels}
         self.assertEqual(
             {project: wheel.filename for project, wheel in resolved.items()},
             expected,
