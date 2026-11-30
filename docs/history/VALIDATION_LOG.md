@@ -1,3 +1,23 @@
+## 2026-11-30 — ChatGPT outbound prompt body verification (LOCAL VALIDATION PENDING)
+
+**Scope:** `desktop/lib/services/webview_bridge_service.dart`, `desktop/test/services/webview_bridge_service_test.dart`, and `docs/protocols/PROVIDER_CONTRACT.md`.
+
+**Implementation evidence:** source and focused regression code are committed on `main`. The pure-Dart helper covers exact nested prompt matching, Unicode/quotes/newline JSON escaping, mismatch, malformed JSON, empty prompt and substring-only rejection. Browser-side verification is request-ID/generation correlated, bounded to 2 MiB / 5,000 visited JSON values / depth 20, and stores only status plus body length.
+
+**Commands:** NOT RUN by the maintainer in this environment. Developer-local validation required:
+- `cd desktop && dart format --set-exit-if-changed lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart`
+- `cd desktop && flutter test test/services/webview_bridge_service_test.dart`
+- `cd desktop && flutter analyze lib/services/webview_bridge_service.dart`
+- `git diff --check`
+
+**Live E2E:** NOT RUN. On macOS, verify a real ChatGPT WebView `POST /backend-api/f/conversation` yields `outbound_prompt_status=verified` for the matching request ID and generation. Do not expose raw request bodies, prompts, cookies or tokens in diagnostics.
+
+**Result:** SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. No PASS is claimed. If ChatGPT uses a different transport/body encoding, the current Fetch-only verifier intentionally fails closed and requires an evidence-led adapter update.
+
+Commits: source `cdf680d50d408a4694b6b24b9a1b47284b3eb930`; test `ca62922fa14d7a87d0363b4be24a445a2cc8d541`.
+
+---
+
 ## 2026-11-30 — Diffusers macOS wheelhouse audit focused validation (DEVELOPER-REPORTED PASS)
 
 **Scope:** `backend/scripts/audit_diffusers_macos_wheelhouse.py`, `backend/tests/test_audit_diffusers_macos_wheelhouse.py`, and the paired wheelhouse preparation tests.
