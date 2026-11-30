@@ -1,3 +1,9 @@
+## 2026-11-30 — Diffusers wheel root METADATA selection (SOURCE + REGRESSION TEST COMMITTED; TARGET BUILD PENDING)
+
+Developer-local validation on the preceding diagnostic build: 7 focused wheelhouse tests passed; targeted Ruff reported all checks passed; targeted compileall completed without diagnostics. The next real build rejected `setuptools-84.2.1-py3-none-any.whl` because the verifier counted 13 `*.dist-info/METADATA` paths. Inspection of the ZIP structure diagnostic shows the verifier incorrectly counted nested vendored-package metadata as if each were the wheel's own metadata. The wheel format's canonical distribution metadata is the single top-level `{distribution}-{version}.dist-info/METADATA`; nested vendored dist-info trees must not count toward that cardinality. The verifier now selects only a two-component archive path with a top-level `.dist-info` directory and `METADATA` filename. Tests cover both acceptance of nested vendored metadata and rejection of multiple top-level metadata files. No size/count security limits were relaxed, and no wheel code was executed. Re-run focused validation and the target-host build; no completed wheelhouse is claimed yet.
+
+---
+
 
 ## 2026-11-30 — Diffusers wheel metadata rejection diagnostics (SOURCE + REGRESSION TEST COMMITTED; TARGET BUILD PENDING)
 
