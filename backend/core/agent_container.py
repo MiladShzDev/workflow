@@ -717,6 +717,9 @@ class AgentContainer:
             allowed_action_types_resolver=lambda _session: (
                 self.computer_use_engine.allowed_operation_action_types
             ),
+            workspace_root_id_resolver=lambda _session: (
+                self.workspace_manager.get_workspace_identity()
+            ),
         )
         return TrustedProviderToolConsumer(
             request_state_manager=self.request_manager,
