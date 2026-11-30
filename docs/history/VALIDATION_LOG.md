@@ -6448,3 +6448,13 @@ Implementation commits: source hardening `b0aaacd380a971d64cf2c97c8c8360d58207e6
 - Commands: NOT RUN by explicit user request. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
 - Result: NOT RUN / NOT VERIFIED. No PASS is claimed.
 - Boundary: no concrete remote discovery adapter is registered; no production AgentContainer/RequestWorker/ProviderBridge wiring, durable capability authority, Tool dispatch, Operation/Action authorization or Workspace access is introduced.
+
+
+## 2026-11-30 — ADR-080 CU-B Request-fenced capability lease completion (VALIDATION NOT RUN)
+
+- Source: `backend/agent/computer_use/provider_tool_capability_negotiation.py` — final source commit `c35cdf0698ada6490f977ada5757daf6618f61d0` (preceded by request-fence implementation `83af6cce4b60a326f0ab8a74a0f766e315021260`).
+- Regression source: `backend/tests/test_provider_tool_capability_negotiation.py` — `202d09948d2d64555d9a83d450ea5f393a4f3d4f`.
+- Scope: serialize pre-discovery eligibility and post-discovery lease publication against Request cancellation, terminalization, deadline and immutable identity drift; Provider/network I/O stays outside the Request lock.
+- Commands: NOT RUN by explicit user request. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: NOT RUN / NOT VERIFIED. No PASS is claimed.
+- Boundary: no concrete discovery adapter or production RequestWorker/ProviderBridge wiring; no Tool dispatch, Operation/Action authority or Workspace access.
