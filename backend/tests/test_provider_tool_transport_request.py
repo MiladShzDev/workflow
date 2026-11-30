@@ -41,7 +41,7 @@ def test_transport_request_isolated_from_input_and_output_mutation() -> None:
     assert request.to_wire()["tool_declarations"] == [_declaration()]
 
 
-def test_transport_request_rejects_non_json_or_oversized_declarations() -> None:
+def test_transport_request_rejects_non_json_declarations() -> None:
     invalid = _declaration()
     invalid["function"]["parameters"]["unexpected"] = float("nan")
 
@@ -60,4 +60,16 @@ def test_transport_request_rejects_non_json_or_oversized_declarations() -> None:
             adapter_id="openai_chat_completions_v1",
             model_id="model-1",
             tool_declarations=(invalid_key,),
+        )
+
+
+def test_transport_request_rejects_oversized_declarations() -> None:
+    oversized = _declaration()
+    oversized["function"]["description"] = "x" * (256 * 1024)
+
+    with pytest.raises(ProviderToolTurnError):
+        ProviderToolTransportRequest(
+            adapter_id="openai_chat_completions_v1",
+            model_id="model-1",
+            tool_declarations=(oversized,),
         )
