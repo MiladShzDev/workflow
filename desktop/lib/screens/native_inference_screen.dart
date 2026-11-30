@@ -769,13 +769,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
         runtimeId: runtimeId,
       );
-      final candidates = reviewed.where((candidate) {
+      final matching = reviewed.where((candidate) {
         return candidate['runtime_id'] == runtimeId &&
             (candidate['source_kind'] == 'signed_manifest_v2' ||
                 candidate['source_kind'] == 'direct_upstream_pypi') &&
             candidate['installable'] == true &&
             supportsDiffusersStandaloneReviewTarget(candidate['target']);
       }).toList(growable: false);
+      final direct = matching
+          .where((candidate) => candidate['source_kind'] == 'direct_upstream_pypi')
+          .toList(growable: false);
+      final candidates = direct.isNotEmpty
+          ? direct
+          : matching;
       final system = status?['system'];
       final hostTarget = system is Map ? system['runtime_target'] : null;
       final targetLabel = hostTarget is Map && hostTarget['os_name'] == 'darwin'
