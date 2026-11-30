@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
-import json
 from typing import Any
 
 from agent.computer_use.provider_tool_adapter import (
@@ -91,6 +90,10 @@ class ProviderToolAdmissionService:
         if not isinstance(capabilities, SessionBoundProviderToolCapabilities):
             raise TypeError(
                 "capabilities must be SessionBoundProviderToolCapabilities"
+            )
+        if capabilities.session_id != call.session_id:
+            raise ProviderToolAdmissionError(
+                "Negotiated capabilities belong to another Session"
             )
 
         try:
