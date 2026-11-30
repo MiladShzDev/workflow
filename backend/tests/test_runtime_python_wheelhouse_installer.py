@@ -59,6 +59,7 @@ class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
         )
         self.package = SimpleNamespace(
             python_environment=self.environment,
+            runtime_id="sample",
             os_name={"darwin": "darwin", "linux": "linux", "win32": "windows"}.get(
                 sys.platform, "linux"
             ),
@@ -116,6 +117,64 @@ class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
         self.assertTrue(any("check" in command for command, _env, _timeout in calls))
         self.assertTrue(any("-c" in command for command, _env, _timeout in calls))
         self.assertEqual(calls[1][1]["PIP_NO_INDEX"], "1")
+
+    def test_diffusers_install_smoke_checks_pipeline_accelerator_and_video_export(self):
+        self.package.runtime_id = "diffusers"
+        output = self.stage / "diffusers-install-video-export-smoke.mp4"
+        calls = []
+
+        def capture(command, *, env, timeout_seconds, cancelled):
+            calls.append((command, env, timeout_seconds))
+            if "export_to_video" in command[3]:
+                output.write_bytes(bytes([0, 0, 0, 24]) + b"ftypmp42" + bytes(4))
+
+        with patch.object(self.installer, "_run_openvino_command", side_effect=capture):
+            self.installer._run_diffusers_install_smoke(
+                self.stage / "venv" / "bin" / "python",
+                self.stage,
+                "darwin",
+                cancelled=None,
+                checkpoint=None,
+            )
+
+        self.assertEqual(len(calls), 2)
+        self.assertIn("CogVideoXPipeline", calls[0][0][3])
+        self.assertIn("torch.backends.mps.is_available()", calls[0][0][3])
+        self.assertIn("export_to_video", calls[1][0][3])
+        self.assertEqual(calls[1][1]["PIP_NO_INDEX"], "1")
+        self.assertFalse(output.exists())
+
+    def test_diffusers_install_smoke_rejects_missing_video_export_artifact(self):
+        self.package.runtime_id = "diffusers"
+
+        with (
+            patch.object(self.installer, "_run_openvino_command"),
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "diffusers_install_smoke_video_invalid",
+            ),
+        ):
+            self.installer._run_diffusers_install_smoke(
+                self.stage / "venv" / "bin" / "python",
+                self.stage,
+                "darwin",
+                cancelled=None,
+                checkpoint=None,
+            )
+
+    def test_diffusers_install_smoke_rejects_unsupported_host(self):
+        self.package.runtime_id = "diffusers"
+        with self.assertRaisesRegex(
+            RuntimeV2InstallError,
+            "diffusers_install_smoke_host_unsupported",
+        ):
+            self.installer._run_diffusers_install_smoke(
+                self.stage / "venv" / "bin" / "python",
+                self.stage,
+                "windows",
+                cancelled=None,
+                checkpoint=None,
+            )
 
     def test_rejects_wheel_digest_mismatch_before_starting_subprocess(self):
         wheel = self.wheelhouse / "sample_pkg-1.2.3-py3-none-any.whl"

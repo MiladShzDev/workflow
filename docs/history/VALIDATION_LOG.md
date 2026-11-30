@@ -1,3 +1,14 @@
+## 2026-11-30 — Diffusers managed offline install smoke gate (VALIDATION PENDING)
+
+**Scope:** backend/agent/inference/runtime_manifest_v2_installer.py, backend/tests/test_runtime_python_wheelhouse_installer.py.
+
+- Implementation: signed Diffusers CPython wheelhouse installation now performs CogVideoX pipeline imports, target accelerator availability checks (MPS on macOS / CUDA on Linux), and a synthetic-frame MP4 export smoke before inactive Registry publication.
+- Regression source: covers the import/accelerator and video-export commands, MP4 output validation and cleanup, and unsupported-host rejection.
+- Commands: NOT RUN in this session. No pytest/unittest, Ruff, compileall or git diff --check command was executed.
+- Result: NOT VERIFIED. No PASS is claimed; local validation must be run on the developer checkout.
+- Runtime wheelhouse build, signed Manifest v2 admission, native/license/provenance review and actual model inference remain separate gates.
+
+---
 ## 2026-11-30 — ADR-080 CU-B Provider Tool request schema projection (VALIDATION DEFERRED BY REQUEST)
 
 **Scope:** `backend/agent/computer_use/provider_tool_request_adapter.py`, `backend/tests/test_provider_tool_request_adapter.py`.

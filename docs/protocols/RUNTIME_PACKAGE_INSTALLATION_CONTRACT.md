@@ -235,3 +235,15 @@ Local target-host execution and focused test validation are pending; no artifact
 The target-host audit now emits SPDX `DEPENDS_ON` relationships derived from the pip resolver's `Requires-Dist` metadata. PEP 508 environment markers are evaluated on the target macOS host, requested extras are propagated transitively, and unresolved active dependencies, incompatible versions, orphan wheels and direct-URL dependencies fail the audit. The builder's dependency metadata is cross-checked against the pip resolver report before SBOM generation.
 
 This is SBOM traceability and closure-validation hardening only. It does not clear the outstanding native, license, provenance or release-owner review gates, and does not create a signed or installable candidate. See `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
+
+
+## Diffusers CPython wheelhouse installation smoke gate
+
+For a signed Runtime Manifest v2 candidate whose root package has runtime_id=diffusers and a signed python_environment contract, the managed installer must complete the existing offline wheel verification, isolated venv creation, explicit-wheel installation, pip check and exact installed-version inventory, then run a bounded package smoke before the Runtime can be published to the inactive Registry:
+
+- Import torch, diffusers, transformers, accelerate and CogVideoXPipeline without loading model weights or accessing the network.
+- Require torch.backends.mps.is_available() on the admitted Apple Silicon macOS target, or torch.cuda.is_available() on the admitted Linux CUDA target.
+- Exercise diffusers.utils.export_to_video with two synthetic frames; require a regular, single-link MP4 file between 16 bytes and 16 MiB with an ftyp signature. Remove the temporary artifact after inspection.
+- Treat timeout, cancellation, import/accelerator failure, export failure or invalid output as installation failure; do not publish the candidate. The Runtime remains inactive after successful installation.
+
+This gate does not download model weights, perform inference, prove model-specific memory requirements, replace signed health/capability probes, approve native dependencies/licenses/provenance, or authorize activation. The target-host wheelhouse build and signed release admission remain separate prerequisites.

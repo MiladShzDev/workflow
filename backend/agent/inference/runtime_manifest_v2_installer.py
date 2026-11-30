@@ -1291,7 +1291,7 @@ class RuntimeManifestV2Installer:
                 ) from exc
 
         if checkpoint is not None:
-            checkpoint({"stage": "installing", "completed": 0, "total": 3})
+            checkpoint({"stage": "installing", "completed": 0, "total": 5})
         run(
             [
                 sys.executable,
@@ -1336,13 +1336,15 @@ class RuntimeManifestV2Installer:
             environment=install_env,
         )
         if checkpoint is not None:
-            checkpoint({"stage": "installing", "completed": 1, "total": 3})
+            checkpoint({"stage": "installing", "completed": 1, "total": 5})
 
         run(
             [str(python_path), "-I", "-m", "pip", "check"],
             60,
             environment=install_env,
         )
+        if checkpoint is not None:
+            checkpoint({"stage": "installing", "completed": 2, "total": 5})
 
         probe = (
             "import importlib.metadata as metadata; "
@@ -1355,6 +1357,17 @@ class RuntimeManifestV2Installer:
             60,
             environment=install_env,
         )
+
+        if package.runtime_id == "diffusers":
+            self._run_diffusers_install_smoke(
+                python_path,
+                stage,
+                package.os_name,
+                cancelled=cancelled,
+                checkpoint=checkpoint,
+            )
+        elif checkpoint is not None:
+            checkpoint({"stage": "installing", "completed": 5, "total": 5})
 
         installed_bytes = 0
         entry_count = 0
@@ -1380,8 +1393,99 @@ class RuntimeManifestV2Installer:
                     raise RuntimeV2InstallError("runtime_python_environment_size_limit")
 
         if checkpoint is not None:
-            checkpoint({"stage": "installing", "completed": 3, "total": 3})
+            checkpoint({"stage": "installing", "completed": 3, "total": 5})
         return python_path
+
+    def _run_diffusers_install_smoke(
+        self,
+        python_path: Path,
+        stage: Path,
+        host_os: str,
+        *,
+        cancelled: Callable[[], bool] | None,
+        checkpoint: Callable[[dict[str, object]], None] | None,
+    ) -> None:
+        """Smoke-test the installed Diffusers stack without fetching model weights."""
+        if host_os == "darwin":
+            accelerator_assertion = (
+                "assert torch.backends.mps.is_built(); "
+                "assert torch.backends.mps.is_available()"
+            )
+        elif host_os == "linux":
+            accelerator_assertion = "assert torch.cuda.is_available()"
+        else:
+            raise RuntimeV2InstallError("diffusers_install_smoke_host_unsupported")
+
+        base_env = {
+            "PATH": os.defpath,
+            "HOME": str(stage),
+            "TMPDIR": str(stage),
+            "PIP_CONFIG_FILE": os.devnull,
+            "PIP_NO_INDEX": "1",
+            "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+            "PYTHONNOUSERSITE": "1",
+            "PYTHONPATH": "",
+            "LC_ALL": "C",
+        }
+        import_script = (
+            "import torch, diffusers, transformers, accelerate; "
+            "from diffusers import CogVideoXPipeline; "
+            + accelerator_assertion
+        )
+        output = stage / "diffusers-install-video-export-smoke.mp4"
+        try:
+            self._run_openvino_command(
+                [str(python_path), "-I", "-c", import_script],
+                env=base_env,
+                timeout_seconds=180,
+                cancelled=cancelled,
+            )
+            if checkpoint is not None:
+                checkpoint({"stage": "installing", "completed": 4, "total": 5})
+
+            if output.exists() or output.is_symlink():
+                raise RuntimeV2InstallError("diffusers_install_smoke_output_conflict")
+            export_script = (
+                "import sys; "
+                "from PIL import Image; "
+                "from diffusers.utils import export_to_video; "
+                "frames = [Image.new('RGB', (16, 16), (0, 0, 0)) for _ in range(2)]; "
+                "export_to_video(frames, sys.argv[1], fps=2)"
+            )
+            self._run_openvino_command(
+                [str(python_path), "-I", "-c", export_script, str(output)],
+                env=base_env,
+                timeout_seconds=180,
+                cancelled=cancelled,
+            )
+            metadata = output.lstat()
+            if (
+                not stat.S_ISREG(metadata.st_mode)
+                or metadata.st_nlink != 1
+                or not 16 <= metadata.st_size <= 16 * 1024 * 1024
+            ):
+                raise RuntimeV2InstallError("diffusers_install_smoke_video_invalid")
+            with output.open("rb") as stream:
+                header = stream.read(12)
+            if len(header) < 12 or header[4:8] != b"ftyp":
+                raise RuntimeV2InstallError("diffusers_install_smoke_video_invalid")
+            if checkpoint is not None:
+                checkpoint({"stage": "installing", "completed": 5, "total": 5})
+        except RuntimeV2InstallError as exc:
+            if str(exc) in {
+                "runtime_install_cancelled",
+                "runtime_cancellation_check_failed",
+                "diffusers_install_smoke_output_conflict",
+                "diffusers_install_smoke_video_invalid",
+            }:
+                raise
+            raise RuntimeV2InstallError("diffusers_install_smoke_failed") from exc
+        except OSError as exc:
+            raise RuntimeV2InstallError("diffusers_install_smoke_video_invalid") from exc
+        finally:
+            if output.exists() and not output.is_symlink():
+                with suppress(OSError):
+                    output.unlink()
 
     @staticmethod
     def _kill_openvino_process(process: subprocess.Popen) -> None:
