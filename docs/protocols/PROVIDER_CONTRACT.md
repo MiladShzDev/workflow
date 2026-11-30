@@ -1,3 +1,14 @@
+## 2026-11-30 — ChatGPT outbound prompt body verification
+
+For ChatGPT WebView turns, the Desktop bridge now verifies the actual outgoing `POST /backend-api/f/conversation` request body against the exact original prompt before accepting the corresponding response stream. Verification is correlated to the active request ID and capture generation. The body is read only from a clone (or the explicit Fetch init body), bounded to 2 MiB, parsed as JSON with bounded traversal, and compared by exact string equality. Only status and body length are retained; raw prompt/body content is not logged or persisted. A mismatch or unreadable body fails closed; a pending verification keeps the response observer waiting. The original Fetch request is not delayed or consumed by verification.
+
+This is a Fetch-path verification. XHR/non-JSON/unreadable payloads are not accepted as verified. It does not establish live ChatGPT WebView compatibility until local macOS E2E confirms the actual request path and body shape. Regression source includes exact-match, escaped Unicode/newline/quote, malformed JSON, empty prompt and substring-only rejection cases.
+
+Implementation commits: `cdf680d50d408a4694b6b24b9a1b47284b3eb930`; test commit: `ca62922fa14d7a87d0363b4be24a445a2cc8d541`.
+Local Flutter format/test/analyzer and live macOS WebView E2E: NOT RUN in this environment; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — Provider status polling timeout semantics
 
 The Desktop Provider Panel submits a Provider prompt exactly once, then polls the idempotent `GET /api/v1/providers/request/{request_id}` endpoint. The 180-second polling deadline is the total lifecycle budget; the 10-second HTTP timeout is only a per-read bound.
