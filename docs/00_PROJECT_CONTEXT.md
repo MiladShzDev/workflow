@@ -1,3 +1,9 @@
+## 2026-11-30 — Diffusers macOS arm64 CPython 3.14 wheelhouse builder validation checkpoint
+
+The developer ran the six focused builder unit tests successfully (6/6), and targeted compileall plus repository `git diff --check` completed without diagnostics. The first targeted Ruff run found two style issues; both were corrected in source commit `d0efd9a2f5c92ab2f712a0940911f46348797292`, with post-fix local revalidation pending. The target-host build was manually interrupted during wheel download, so no complete wheelhouse/dependency closure is available. Signing, SBOM/licenses, native-library closure, offline installation and application admission remain open. See [Validation Log](history/VALIDATION_LOG.md).
+
+---
+
 ## 2026-11-30 — Chat image-generation loading experience (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Ordinary Chat image generation/edit now uses the black/blue dot-matrix loader from the supplied visual reference and shows the MLX-Gen runtime percentage.
