@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-B Request-bound Provider Tool admission (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN BY REQUEST)
+
+Added a Request lifecycle fence for generic Provider Tool admission. `RequestStateManager.run_computer_use_tool_admission` holds the existing cancellation/admission lock while it verifies the exact active Computer Use Request, Request/Session identity binding and Request deadline, then executes only the durable Session admission callback. Added `provider_tool_request_admission.py` to compose that fence with the existing Session-bound capability lease, closed schema Registry and SessionStore CAS admission, plus focused regression source for successful binding, terminal/cancelled Request rejection and identity drift.
+
+This remains admission-only: it does not invoke a Tool, create an Operation, authorize an Action, access Workspace or establish a dispatch marker. Concrete provider-specific adapter parsing, TaskRunner/Provider response integration and dispatch remain open. No tests, formatter, static analysis, compilation, Provider handshake, Computer Use operation, macOS/TCC or E2E were run in this batch by explicit instruction; no PASS is claimed.
+
+Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778` (Request cancellation fence), `442a540869d7f02f3701d9ea6700d10421768c56` (Request-bound admission service), `1da0245e3943364837854377e2c493d7f090fee6` (regression source).
+
+Canonical details: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/computer-use/COMPUTER_USE_ARCHITECTURE.md`, `docs/history/CHANGELOG.md`, `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-30 — Chat image-generation loader glass/neon refinement (IMPLEMENTED ON MAIN; LOCAL VALIDATION PENDING)
 
 The Chat image-generation loading area now has a transparent background so the existing conversation glass surface remains visible; the **Sketching it out** heading is removed. The dot matrix uses `MyAgentTokens.primaryBright` with a restrained neon glow, and the percentage pill uses the glass token. The finite repeating animation controller is replaced by a monotonic elapsed-time ticker so the wave phase does not reset at a short cycle boundary. Runtime-derived MLX-Gen progress, request/conversation scoping, RTL/LTR alignment, 1:1 sizing and success-only 100% semantics remain unchanged. The focused widget regression was updated. Local Flutter formatting/tests/analyzer and macOS visual acceptance remain pending; no PASS is claimed.
