@@ -1,3 +1,8 @@
+## 2026-11-30 — ADR-080 CU-E trusted catalogue postcondition grammar
+
+- Enforced the canonical CU-E machine-identifier grammar for every trusted Action Descriptor Catalogue postcondition_id; normalized free-form text is no longer accepted at catalogue registration.
+- Added regression source for hyphenated, whitespace-containing and uppercase identifiers. Tests and static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+
 ## 2026-11-30 — ADR-080 CU-E canonical feedback condition identifiers
 
 - Require condition values in feedback construction and replay validation to use the canonical machine-identifier grammar.
