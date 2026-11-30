@@ -9,6 +9,7 @@ from agent.computer_use.trusted_tool_consumer import (
     TrustedToolConsumerError,
 )
 from agent.computer_use.operation_coordinator import OperationCoordinator
+from agent.computer_use.approval_store import ComputerUseApprovalStore
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.core.request_state import RequestStateManager
 
@@ -57,7 +58,7 @@ class TrustedProviderToolConsumerTests(unittest.TestCase):
             OperationCoordinator(
                 request_state_manager=self.requests,
                 session_store=self.sessions,
-                approval_store=object(),
+                approval_store=ComputerUseApprovalStore(str(Path(self.temp.name) / "approvals")),
                 policy_version_resolver="untrusted",
             )
 
