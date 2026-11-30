@@ -86,24 +86,16 @@ class ComputerUseSessionStore:
         self.events_path = self.base_path / "events"
         self.sessions_path.mkdir(mode=0o700, exist_ok=True)
         self.events_path.mkdir(mode=0o700, exist_ok=True)
-        for directory in (self.sessions_path, self.events_path):
-            if directory.is_symlink() or not directory.is_dir():
-                raise ValueError("Session storage directories must be real directories")
-            try:
-                directory.chmod(0o700)
-            except OSError:
-                if os.name == "posix":
-                    raise
         self.lock_path = self.base_path / ".session-store.lock"
         self._directory_identities = {
             self.base_path: self._capture_directory_identity(
                 self.base_path, label="Session storage root",
             ),
             self.sessions_path: self._capture_directory_identity(
-                self.sessions_path, label="Session snapshot directory",
+                self.sessions_path, label="Session snapshot directory", mode=0o700,
             ),
             self.events_path: self._capture_directory_identity(
-                self.events_path, label="Session event directory",
+                self.events_path, label="Session event directory", mode=0o700,
             ),
         }
         self._thread_lock = threading.RLock()
@@ -153,14 +145,33 @@ class ComputerUseSessionStore:
             raise ValueError("Invalid Session event idempotency key")
 
     @staticmethod
-    def _capture_directory_identity(path: Path, *, label: str) -> tuple[int, int]:
+    def _capture_directory_identity(
+        path: Path,
+        *,
+        label: str,
+        mode: int | None = None,
+    ) -> tuple[int, int]:
+        nofollow = getattr(os, "O_NOFOLLOW", None)
+        if nofollow is None:
+            raise RuntimeError("Session storage requires O_NOFOLLOW support")
         try:
-            metadata = os.lstat(path)
+            descriptor = os.open(
+                path,
+                os.O_RDONLY | nofollow | getattr(os, "O_DIRECTORY", 0),
+            )
         except OSError as exc:
+            if exc.errno == errno.ELOOP:
+                raise ValueError(f"{label} must not be a symlink") from exc
             raise ValueError(f"{label} is unavailable") from exc
-        if not stat.S_ISDIR(metadata.st_mode):
-            raise ValueError(f"{label} must be a real directory")
-        return metadata.st_dev, metadata.st_ino
+        try:
+            metadata = os.fstat(descriptor)
+            if not stat.S_ISDIR(metadata.st_mode):
+                raise ValueError(f"{label} must be a real directory")
+            if mode is not None:
+                os.fchmod(descriptor, mode)
+            return metadata.st_dev, metadata.st_ino
+        finally:
+            os.close(descriptor)
 
     def _open_verified_directory(self, path: Path, *, label: str) -> int:
         expected = self._directory_identities.get(path)
