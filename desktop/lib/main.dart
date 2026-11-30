@@ -21,6 +21,7 @@ import 'services/provider_definition_service.dart';
 import 'models/gguf_artifact_policy.dart';
 import 'models/chat_attachment_policy.dart';
 import 'models/chat_image_task_policy.dart';
+import 'models/computer_use_model_selection_policy.dart';
 import 'services/native_inference_service.dart';
 import 'services/chat_image_asset_service.dart';
 import 'services/computer_use_ingress_service.dart';
@@ -236,24 +237,11 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   List<Map<String, dynamic>> _selectedComputerUseProviders() {
-    final selectedIds = selectedChatProviderIds;
-    return chatProviders.where((provider) {
-      final id = provider['id']?.toString();
-      if (id == null || !selectedIds.contains(id)) return false;
-      final type = provider['provider_type']?.toString();
-      final configuration = provider['configuration'];
-      final modelKind = configuration is Map
-          ? configuration['model_kind']?.toString() ??
-              (type == 'local' ? 'ollama' : '')
-          : '';
-      if (type == 'local') return modelKind == 'ollama';
-      if (type == 'api') {
-        final modelId = _apiProviderModelId(provider);
-        return modelId != null &&
-            _apiVisionProviderModels.contains('$id::$modelId');
-      }
-      return false;
-    }).toList(growable: false);
+    return ComputerUseModelSelectionPolicy.selectedEligibleProviders(
+      providers: chatProviders,
+      selectedProviderIds: selectedChatProviderIds,
+      apiVisionProviderModels: _apiVisionProviderModels,
+    );
   }
 
   Future<List<Map<String, dynamic>>> _loadImageModels() async {
