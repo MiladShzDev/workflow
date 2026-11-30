@@ -321,8 +321,8 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
                     session_id=handle.session_id,
                     session_revision=latest["revision"],
                     tool_call_id=call.tool_call_id,
-                    event_id=admitted["event_id"],
-                    event_sequence=admitted["sequence"],
+                    event_id=admitted["event"]["event_id"],
+                    event_sequence=admitted["event"]["sequence"],
                     call_sha256=hashlib.sha256(canonical_json(call.to_dict())).hexdigest(),
                 )
                 return {
