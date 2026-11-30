@@ -219,3 +219,12 @@ The current upstream root candidate set is documented in `docs/roadmap/DIFFUSERS
 The release builder must run on the target macOS arm64 CPython 3.14 host because the existing manifest-draft tool validates wheel tags against the builder interpreter's `sys_tags()`. Build only binary wheels; reject sdists, unresolved dependencies and incompatible tags. Independently audit native libraries, licenses, SBOM, source/provenance and resource ceilings. The existing installer remains offline-only and consumes the signed wheelhouse; no online pip resolution is added to the application.
 
 The PyPI release files for torch 2.15.0, torchvision 0.29.2 and accelerate 1.16.0 currently lack PyPI provenance. A matching PyPI SHA-256 is byte-integrity evidence against metadata, not publisher authentication. This must remain explicit in the signed release review. The checked-in runtime acquisition config remains empty until the release owner supplies reviewed public trust configuration, approved endpoint/host allowlists and the existing replay checkpoint. The private Ed25519 key must remain outside the repository.
+
+
+## Diffusers macOS arm64 / CPython 3.14 target-host wheelhouse build
+
+The release-builder entrypoint is `backend/scripts/prepare_diffusers_macos_wheelhouse.py`. It resolves the pinned Diffusers/PyTorch/Transformers/Accelerate roots on the actual macOS arm64 CPython 3.14.6+ host, selects binary wheels only, verifies the downloaded files against the pip resolver report, and performs a disposable offline venv install plus `pip check` and CogVideoX/MPS import smoke. The optional audited torchvision root is opt-in and must not be added without pipeline evidence.
+
+This tool emits an unsigned deterministic wheelhouse archive, exact requirements lock with hashes, resolver report and audit JSON. Its output is explicitly metadata-trust-only and non-installable. It does not publish to the application, create a signed candidate, sign a manifest, configure trust/replay state, perform native dylib or SBOM/license review, or enable inference. Release admission continues through the existing Runtime Manifest v2, explicit consent, host revalidation and offline managed installer. The Registry remains inactive after installation.
+
+Local target-host execution and focused test validation are pending; no artifact or install PASS is claimed.
