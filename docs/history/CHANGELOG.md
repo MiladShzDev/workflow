@@ -3704,3 +3704,9 @@ Developer-reported local validation on exact `main` HEAD `b251f83ca6bf587a9fe2ec
 - Added regression coverage for valid MP4 output and malformed output rejection.
 - The new check remains opt-in behind `--run-offline-install-smoke`; it was not executed as part of this source change. Supply-chain, native dependency and license review remain mandatory.
 - Source commit: `3e66e4d5d0687573cfdced7b6b496fa14504af2e`; test commits: `829997ce5337410e0e7b6125373f9310fac19200`, `84bd621f8901191436dca04fe2724e94f3deda11`. Local validation pending.
+
+## 2026-11-30 — Diffusers wheelhouse test import-order correction
+
+- Developer reported 10 focused unittest cases passing; compileall and repository-root diff-check completed without diagnostics.
+- The same validation exposed one Ruff `I001` import-order finding in the test module. Corrected the import order only; source commit: `a39fc7ff0d41b49947c59cec363be9004a01066c`.
+- Ruff rerun on the corrected HEAD remains pending. No package installation or inference smoke was run.
