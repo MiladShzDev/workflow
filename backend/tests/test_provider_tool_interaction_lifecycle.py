@@ -16,10 +16,13 @@ from agent.computer_use.provider_tool_definitions import build_computer_use_tool
 from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
 from agent.computer_use.operation_coordinator import OperationCoordinator
 from agent.computer_use.approval_store import ComputerUseApprovalStore
-from agent.computer_use.session_domain import canonical_json
 from agent.computer_use.provider_tool_admission import ProviderToolAdmission
 from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseAdmission
-from agent.computer_use.session_domain import create_session_snapshot, build_policy_fingerprint
+from agent.computer_use.session_domain import (
+    build_policy_fingerprint,
+    canonical_json,
+    create_session_snapshot,
+)
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.core.request_state import RequestStateManager
 from agent.execution.request_worker import RequestWorker
