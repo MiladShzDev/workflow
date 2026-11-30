@@ -143,6 +143,9 @@ class ProviderBridge:
             if not isinstance(computer_use_tool_turn, ProviderToolTurnContext):
                 return {"success": False, "provider": provider_name, "request_id": request_id,
                         "reason": "Computer Use Provider Tool turn context is invalid", "result": "", "actions": []}
+            if computer_use_tool_turn.provider_id != provider_name:
+                return {"success": False, "provider": provider_name, "request_id": request_id,
+                        "reason": "Computer Use Provider Tool turn is bound to another Provider", "result": "", "actions": []}
             if not isinstance(provider, DynamicHTTPProvider):
                 return {"success": False, "provider": provider_name, "request_id": request_id,
                         "reason": "Selected Provider runtime has no reviewed Tool transport", "result": "", "actions": []}
