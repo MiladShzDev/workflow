@@ -1,3 +1,14 @@
+## 2026-11-30 — Glass-native neon image-generation wave (SOURCE + REGRESSION TEST UPDATED; LOCAL VALIDATION PENDING)
+
+- Reworked the Chat image-generation loading presentation in `desktop/lib/widgets/conversation_timeline.dart`: removed the black opaque frame and **Sketching it out** heading so the existing conversation glass remains visible.
+- Reused `MyAgentTokens.primaryBright` for the dot field and progress text, added a restrained neon glow, and restyled the percentage pill with the existing glass token.
+- Replaced the 4.2-second repeating animation controller with a monotonic elapsed-time ticker. The wave phase is never normalized or reset at a cycle boundary; runtime percentage remains independent and authoritative.
+- Updated the focused timeline widget regression to assert title removal, no opaque black frame, preserved percentage and animation advancement beyond the former cycle.
+- Local Dart format, focused Flutter test, scoped analyzer and manual macOS visual acceptance have **not** been run in this environment. No validation PASS is claimed.
+- Canonical details: `docs/architecture/ADR-125-mlxgen-image-generation-progress.md`, `docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md`, `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`.
+
+---
+
 ## 2026-11-30 — CU-A implementation-status clarification (SOURCE IMPLEMENTATION COMPLETE; ACCEPTANCE PENDING)
 
 For implementation tracking, CU-A's defined code scope is Session domain/model, state machine, durable store, immutable identity and event ledger. These source components and their focused regression-test code are present on `main`; the final identity hardening also rejects control characters in non-null `workspace_id` (source: `e3178abe0cda7f2942084e9f1b02dcad6effe720`; regression: `9d34aeb00f11b42bbb4ab2966d6bd520ba70ac5f`). Accordingly, **CU-A source implementation is complete**. This does not mean validation or operational acceptance is complete: the latest change has not been locally validated, and live macOS/TCC responsible-process attribution remains unproven. Keep those as separate pending gates. CU-B through CU-H remain separate implementation batches; no ADR-080 E2E or real Computer Use operation is authorized by this status clarification.
