@@ -1,3 +1,7 @@
+
+## Visual refinement — neon frame and faster wave
+
+The transparent loading frame includes a 14 logical-pixel rounded border in `MyAgentTokens.primaryBright` with a matching soft neon halo. Dot-matrix wave phase rates are increased by approximately 30%; the monotonic elapsed-time ticker remains unnormalized and does not reset. Glow blur and opacity are increased. This is presentation-only: runtime-derived percentage semantics and request lifecycle are unchanged. Local validation and macOS visual acceptance remain pending.
 # ADR-125 — Authoritative FLUX/MLX-Gen Image-Generation Progress in Chat
 
 **Date:** 2026-11-30  
