@@ -246,6 +246,15 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
             self.store.get(session["session_id"])
         self.assertEqual(external_snapshot.read_bytes(), before)
 
+    def test_snapshot_directory_replacement_with_another_directory_fails_closed(self):
+        session = self.create()
+        original = self.root / "sessions-original"
+        self.store.sessions_path.rename(original)
+        self.store.sessions_path.mkdir(mode=0o700)
+
+        with self.assertRaisesRegex(ValueError, "identity changed"):
+            self.store.get(session["session_id"])
+
     def test_create_persists_independent_identity_and_initial_event(self):
         session = self.create()
         self.assertEqual(session["revision"], 1)
