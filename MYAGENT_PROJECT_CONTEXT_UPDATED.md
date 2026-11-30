@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-B admitted Tool Call fail-closed lifecycle (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+If Provider Tool admission succeeds but no trusted dispatcher is registered, ExecutionEngine passes the typed receipt to RequestWorker. RequestWorker checks exact correlation, records `ToolCallRejected` under the Request fence, then closes the interaction/iteration and stores only the failure code `computer_use_tool_dispatch_unavailable`. No raw Tool arguments are persisted and no Operation/Action/Workspace execution occurs. Regression source added. Tests and static validation were not run.
+
+Source: `deb73279e727ca05f5b29dc57cac58814c012401`, `e7b17d69cf70c73622ab00d4dbc73b80aaae985b`, `c7b25485f5d57b8f57ca08cf853d45f8c029cc29`. Regression: `e5d4056360415e3a22cecf673754dfedc9392858`.
+
+---
+
 ## 2026-11-30 — Stage-A classifier Ruff cleanup (REVALIDATION PENDING)
 
 Developer-reported pre-cleanup validation: focused semantic routing tests **5 passed, 2 subtests passed**, with one non-failing AnyIO/Pytest deprecation warning; compileall and `git diff --check` completed without diagnostics; Ruff reported 12 findings. Targeted source/test cleanup was committed as `6c9410a29a86f6deefc154448f665f2256e00f53` and `1e9218630d841e21b75959f62a35b53d267290e0`. The validation results predate those edits. Current-HEAD pytest, Ruff, compileall and diff-check remain pending; no post-cleanup PASS is claimed.
