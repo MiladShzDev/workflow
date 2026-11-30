@@ -776,12 +776,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             candidate['installable'] == true &&
             supportsDiffusersStandaloneReviewTarget(candidate['target']);
       }).toList(growable: false);
-      final direct = matching
-          .where((candidate) => candidate['source_kind'] == 'direct_upstream_pypi')
+      final signed = matching
+          .where((candidate) => candidate['source_kind'] == 'signed_manifest_v2')
           .toList(growable: false);
-      final candidates = direct.isNotEmpty
-          ? direct
-          : matching;
+      final candidates = signed.isNotEmpty ? signed : matching;
       final system = status?['system'];
       final hostTarget = system is Map ? system['runtime_target'] : null;
       final targetLabel = hostTarget is Map && hostTarget['os_name'] == 'darwin'
