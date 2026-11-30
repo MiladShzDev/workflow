@@ -37,6 +37,7 @@ class OperationCoordinator:
         approval_store: ComputerUseApprovalStore,
         policy_version_resolver: Callable[[Mapping[str, Any]], str],
         allowed_action_types_resolver: Callable[[Mapping[str, Any]], set[str] | frozenset[str]],
+        workspace_root_id_resolver: Callable[[Mapping[str, Any]], str],
     ) -> None:
         if not isinstance(request_state_manager, RequestStateManager):
             raise TypeError("request_state_manager must be a RequestStateManager")
@@ -48,11 +49,14 @@ class OperationCoordinator:
             raise TypeError("policy_version_resolver must be trusted and callable")
         if not callable(allowed_action_types_resolver):
             raise TypeError("allowed_action_types_resolver must be trusted and callable")
+        if not callable(workspace_root_id_resolver):
+            raise TypeError("workspace_root_id_resolver must be trusted and callable")
         self._requests = request_state_manager
         self._sessions = session_store
         self._approvals = approval_store
         self._policy_version = policy_version_resolver
         self._allowed_action_types = allowed_action_types_resolver
+        self._workspace_root_id = workspace_root_id_resolver
 
     def propose(
         self,
@@ -66,9 +70,9 @@ class OperationCoordinator:
         binding = self._binding(session, call, require_tool_slot=True)
         if session.get("active_operation_id") is not None:
             raise OperationCoordinatorError("Session already owns an active Operation")
-        workspace_id = session.get("workspace_id")
+        workspace_id = self._workspace_root_id(session)
         if not isinstance(workspace_id, str) or not workspace_id.strip():
-            raise OperationCoordinatorError("Session has no trusted Workspace identity")
+            raise OperationCoordinatorError("Trusted Workspace identity is unavailable")
         try:
             policy_version = self._policy_version(session)
             operation = ComputerUseOperation.from_proposal(
