@@ -3747,5 +3747,5 @@ Developer-reported local validation on exact `main` HEAD `b251f83ca6bf587a9fe2ec
 - The audit rejects missing active dependencies, version mismatches, orphan packages, direct-URL requirements and missing root requirements. It now records dependency graph completeness and edge count.
 - Bound the builder's per-package `Requires-Python` / `Requires-Dist` metadata to the pip resolver report before using it for the SBOM.
 - Added focused regressions for extras propagation, incomplete closure, orphan wheels, version mismatch and tampered resolver metadata.
-- Source/test commits: `bbd122cfc85866a283ab63e319ce3768c1ffdd3a`, `87225e7e0029fae23bfa7f0abc1486cd365cc008`, `4d51b3566f806e756a1ee31b7e43bd979ff06433`, `844fc950b903cdaabbf0f1ec30e4299bc2293c07`.
+- Source commits: `bbd122cfc85866a283ab63e319ce3768c1ffdd3a`, `87225e7e0029fae23bfa7f0abc1486cd365cc008`, `973785daa6a949f85f4b4f31d3bc8f75cbbaa089`, `149e1cb51355eda2c28e873621e79f4b456c3735`; test commits: `4d51b3566f806e756a1ee31b7e43bd979ff06433`, `844fc950b903cdaabbf0f1ec30e4299bc2293c07`.
 - Local focused tests, Ruff, compileall and diff-check are pending. This does not clear human native/license/provenance review or make a signed/installable Runtime candidate.
