@@ -141,11 +141,16 @@ class ProviderToolAdapterHandshake:
             raise ProviderToolAdapterError("Provider Tool adapter identity is invalid")
         if adapter_id != profile.adapter_id:
             raise ProviderToolAdapterError("Provider Tool adapter does not match trusted profile")
-        profile.assert_destination(
-            provider_id=session["provider_id"],
-            model_id=session["model_id"],
-            provider_fingerprint=session["provider_fingerprint"],
-        )
+        try:
+            profile.assert_destination(
+                provider_id=session["provider_id"],
+                model_id=session["model_id"],
+                provider_fingerprint=session["provider_fingerprint"],
+            )
+        except ProviderToolCapabilityError as exc:
+            raise ProviderToolAdapterError(
+                "Provider Tool profile does not match the active Session destination"
+            ) from exc
         discover = getattr(adapter, "discover_tool_capabilities", None)
         if not callable(discover) or not inspect.iscoroutinefunction(discover):
             raise ProviderToolAdapterError("Provider Tool adapter handshake method is unavailable")
