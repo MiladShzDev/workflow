@@ -1317,7 +1317,7 @@ async def finalize_operation_api(
         request,
     )
     provider_feedback = None
-    if result.status.value == "succeeded":
+    if result.status.value in {"succeeded", "failed"}:
         try:
             from api.task import runner as task_runner
 
