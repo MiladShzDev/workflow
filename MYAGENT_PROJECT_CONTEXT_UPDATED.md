@@ -3645,3 +3645,8 @@ Capability negotiation now brackets asynchronous discovery with the RequestState
 ### 2026-11-30 — Semantic classifier import-spacing follow-up
 
 Applied the exact Ruff `I001` diff supplied by the developer: removed one extra blank line between the `get_all_providers` import and `_logger` in `backend/agent/semantic/nlu.py` (commit `0ee9ef13d1cb3b300a3c96d0d4ff156da0434e14`). The previously reported focused pytest (5 passed, 2 subtests) and compileall/diff-check results predate this final whitespace-only source commit. Latest Ruff and regression rerun are pending; do not claim final clean validation until reported.
+
+
+### 2026-11-30 — ChatGPT outbound prompt mismatch diagnostics
+
+The Desktop WebView Fetch probe now distinguishes invalid JSON from parsed JSON that does not contain the exact original Stage-A prompt, and emits bounded metadata only: body source, parse status, expected prompt character count, visited string count and longest string length. The exact-match fail-closed gate is unchanged. No prompt, request body, object keys, hashes, cookies or tokens are logged. Source commits: `6834b8cb6ca839d94807b08cca2e6fd7a8039b34`, `fcc3cc41cbc229f70f037c3c72973707b8f95c92`. Local Flutter validation and live macOS E2E remain pending; see `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
