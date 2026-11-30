@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E RequestWorker feedback-claim admission fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+TaskRunner now passes the exact feedback Operation ID and digest to RequestWorker for pre-queued CU-E continuation. RequestWorker independently re-reads and validates the Request ID, Computer Use enablement, queued lifecycle, exact feedback claim identity and queued claim state before creating an execution task. Missing/mismatched/non-Computer-Use claims fail closed before task creation. Normal RequestWorker submissions are unchanged. Tests and static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: `98d3360aea3163dd72f531839227aef985653554`, `9be8935d57b0d9da562516ff9bb319d2a84af415`; regression: `3aba02541efabbbc685fd97d1aca187ea7486dbd`, `03f136773059b8cb45405cfeb03ab139d96189b8`.
+
 ## 2026-11-30 — ADR-080 CU-E startup recovery claim-validation fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 Startup feedback recovery no longer trusts a matching Operation ID claim as proof of dispatch. All durable feedback candidates, including already-claimed Requests, are routed through `resume_computer_use_feedback` so the exact digest, queued claim state and Request lifecycle are validated centrally. Regression source covers mismatched claims and exact claims accepted only after central validation. Tests and static validation NOT RUN; CU-E remains PARTIAL.
