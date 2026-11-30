@@ -4,7 +4,7 @@
 
 - Command: NOT RUN — explicit user instruction was to continue implementation without real tests.
 - Result: NOT VERIFIED. No pytest, Ruff, formatter, compileall, static/type check, Provider handshake, Computer Use runtime, macOS/TCC or E2E command was executed for this batch.
-- Source commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`.
+- Source commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`, `c403743e4750ea3a021c3cad59129735b92470e7`.
 - Status: SOURCE + REGRESSION CODE COMMITTED; VALIDATION PENDING. No PASS is claimed. Concrete Provider adapter/TaskRunner integration and dispatch remain open.
 
 ---
