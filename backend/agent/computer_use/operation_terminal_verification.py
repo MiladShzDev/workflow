@@ -12,6 +12,7 @@ import threading
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import Enum
+from types import MappingProxyType
 from typing import Any, Protocol
 
 from agent.computer_use.approval_store import (
@@ -29,6 +30,12 @@ from agent.computer_use.session_lifecycle import (
     assert_request_session_binding,
     reconcile_terminal_operation_session,
 )
+
+
+OPERATION_TERMINAL_CONDITION_PROPERTIES = MappingProxyType({
+    "application_running": "running",
+    "application_focused": "frontmost",
+})
 
 
 class OperationTerminalVerificationStatus(str, Enum):
@@ -603,7 +610,7 @@ class OperationTerminalVerificationUseCase:
             or attestation.success_conditions != expected
         ):
             raise ValueError("Operation verifier attestation binding mismatch")
-        if any(item not in {"application_running", "application_focused"} for item in expected):
+        if any(item not in OPERATION_TERMINAL_CONDITION_PROPERTIES for item in expected):
             raise ValueError("Operation contains an unsupported terminal success condition")
         combined = attestation.matched_conditions + attestation.failed_conditions
         if len(combined) != len(expected) or set(combined) != set(expected):
