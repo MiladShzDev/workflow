@@ -52,7 +52,8 @@ def _read_json(path: Path) -> dict:
 def _inventory(audit_doc: dict) -> list[dict[str, object]]:
     packages = audit_doc.get("packages")
     if (
-        audit_doc.get("schema") != "myagent.diffusers-macos-arm64-cp314-wheelhouse-audit.v1"
+        audit_doc.get("schema")
+        != "myagent.diffusers-macos-arm64-cp314-wheelhouse-audit.v1"
         or not isinstance(packages, list)
         or not 1 <= len(packages) <= _MAX_WHEELS
         or audit_doc.get("package_count") != len(packages)
@@ -91,7 +92,9 @@ def _inventory(audit_doc: dict) -> list[dict[str, object]]:
             parsed.scheme != "https" or parsed.hostname != "files.pythonhosted.org"
             or parsed.username is not None or parsed.password is not None
             or port not in (None, 443) or not parsed.path.startswith("/packages/")
-            or parsed.path.rsplit("/", 1)[-1] != filename or parsed.query or parsed.fragment
+            or parsed.path.rsplit("/", 1)[-1] != filename
+            or parsed.query
+            or parsed.fragment
             or canonicalize_name(str(wheel_project)) != project
             or wheel_version != parsed_version
         ):
