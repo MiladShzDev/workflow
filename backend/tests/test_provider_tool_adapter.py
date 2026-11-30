@@ -29,8 +29,10 @@ class FakeProviderToolAdapter:
         )
         self.error = error
         self.requested_models = []
+        self.requested_providers = []
 
-    async def discover_tool_capabilities(self, *, model_id):
+    async def discover_tool_capabilities(self, *, provider_id, model_id):
+        self.requested_providers.append(provider_id)
         self.requested_models.append(model_id)
         if self.error is not None:
             raise self.error
@@ -86,6 +88,7 @@ class ProviderToolAdapterHandshakeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.session_revision, 4)
         self.assertEqual(result.negotiated.advertised_tool_names, ("observe_application",))
         self.assertEqual(adapter.requested_models, ["model-v1"])
+        self.assertEqual(adapter.requested_providers, ["provider_api"])
         result.assert_current_session(self.session, now=self.now)
 
     async def test_stale_revision_or_destination_cannot_reuse_negotiation(self):
