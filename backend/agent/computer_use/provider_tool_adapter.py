@@ -1,0 +1,173 @@
+"""Session-bound Provider Tool adapter handshake boundary for ADR-080 CU-B.
+
+Adapters may report only untrusted capability declarations. This interface does
+not expose Tool invocation or execution; negotiated capabilities are descriptive
+and must not be treated as Tool-call admission.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import inspect
+import re
+from typing import Any, Mapping, Protocol
+
+from agent.computer_use.provider_tool_capabilities import (
+    NegotiatedProviderToolCapabilities,
+    ProviderToolCapabilityDeclaration,
+    ProviderToolCapabilityError,
+    ProviderToolCapabilityNegotiator,
+    TrustedProviderToolCapabilityProfile,
+)
+from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
+
+
+_SESSION_ID = re.compile(r"^[0-9a-f]{32}$")
+_ADAPTER_ID = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
+_ACTIVE_HANDSHAKE_STATUSES = frozenset({"created", "active"})
+
+
+class ProviderToolAdapterError(ValueError):
+    """The trusted adapter handshake boundary is invalid or unavailable."""
+
+
+class ProviderToolAdapter(Protocol):
+    """Minimal adapter contract for capability discovery only.
+
+    Concrete adapters own provider-specific protocol details and return raw,
+    untrusted handshake data. Tool invocation is intentionally not part of this
+    CU-B interface; execution/admission belongs to later ADR-080 boundaries.
+    """
+
+    @property
+    def adapter_id(self) -> str:
+        """Stable trusted adapter identifier."""
+
+    async def discover_tool_capabilities(
+        self,
+        *,
+        model_id: str,
+    ) -> Mapping[str, Any]:
+        """Return the Provider's untrusted versioned capability declaration."""
+
+
+@dataclass(frozen=True, slots=True)
+class SessionBoundProviderToolCapabilities:
+    """Negotiated descriptive capabilities bound to one Session revision."""
+
+    session_id: str
+    session_revision: int
+    provider_id: str
+    model_id: str
+    provider_fingerprint: str
+    adapter_id: str
+    negotiated: NegotiatedProviderToolCapabilities
+
+    def assert_current_session(
+        self,
+        session: Mapping[str, Any],
+        *,
+        now: datetime | None = None,
+    ) -> None:
+        _validate_session_for_handshake(session, now=now)
+        if (
+            session.get("session_id") != self.session_id
+            or session.get("revision") != self.session_revision
+            or session.get("provider_id") != self.provider_id
+            or session.get("model_id") != self.model_id
+            or session.get("provider_fingerprint") != self.provider_fingerprint
+        ):
+            raise ProviderToolAdapterError(
+                "Negotiated Provider Tool capabilities are stale or bound to another Session"
+            )
+
+
+def _validate_session_for_handshake(
+    session: Mapping[str, Any],
+    *,
+    now: datetime | None = None,
+) -> None:
+    if not isinstance(session, Mapping):
+        raise ProviderToolAdapterError("Session snapshot must be an object")
+    session_id = session.get("session_id")
+    revision = session.get("revision")
+    if not isinstance(session_id, str) or not _SESSION_ID.fullmatch(session_id):
+        raise ProviderToolAdapterError("Session identity is invalid")
+    if type(revision) is not int or revision < 0:
+        raise ProviderToolAdapterError("Session revision is invalid")
+    if session.get("status") not in _ACTIVE_HANDSHAKE_STATUSES:
+        raise ProviderToolAdapterError("Session status does not permit Provider negotiation")
+    if session.get("cancellation_state") != "not_cancelled":
+        raise ProviderToolAdapterError("Cancelled Session cannot negotiate Provider Tools")
+    deadline = session.get("deadline_at")
+    if not isinstance(deadline, str) or not deadline.strip():
+        raise ProviderToolAdapterError("Session deadline is missing")
+    try:
+        parsed_deadline = datetime.fromisoformat(deadline.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ProviderToolAdapterError("Session deadline is invalid") from exc
+    if parsed_deadline.tzinfo is None or parsed_deadline.utcoffset() is None:
+        raise ProviderToolAdapterError("Session deadline must be timezone-aware")
+    instant = now or datetime.now(timezone.utc)
+    if instant.tzinfo is None or instant.utcoffset() is None:
+        raise ProviderToolAdapterError("Handshake clock must be timezone-aware")
+    if parsed_deadline.astimezone(timezone.utc) <= instant.astimezone(timezone.utc):
+        raise ProviderToolAdapterError("Expired Session cannot negotiate Provider Tools")
+    for field in ("provider_id", "model_id", "provider_fingerprint"):
+        value = session.get(field)
+        if not isinstance(value, str) or not value.strip():
+            raise ProviderToolAdapterError(f"Session {field} is invalid")
+
+
+class ProviderToolAdapterHandshake:
+    """Perform a fail-closed, Session-bound capability handshake."""
+
+    @staticmethod
+    async def negotiate(
+        *,
+        session: Mapping[str, Any],
+        adapter: ProviderToolAdapter,
+        profile: TrustedProviderToolCapabilityProfile,
+        registry: ProviderToolSchemaRegistry,
+        now: datetime | None = None,
+    ) -> SessionBoundProviderToolCapabilities:
+        _validate_session_for_handshake(session, now=now)
+        if not isinstance(profile, TrustedProviderToolCapabilityProfile):
+            raise TypeError("profile must be a trusted Backend capability profile")
+        if not isinstance(registry, ProviderToolSchemaRegistry):
+            raise TypeError("registry must be the trusted Provider Tool schema registry")
+        adapter_id = getattr(adapter, "adapter_id", None)
+        if not isinstance(adapter_id, str) or not _ADAPTER_ID.fullmatch(adapter_id):
+            raise ProviderToolAdapterError("Provider Tool adapter identity is invalid")
+        if adapter_id != profile.adapter_id:
+            raise ProviderToolAdapterError("Provider Tool adapter does not match trusted profile")
+        profile.assert_destination(
+            provider_id=session["provider_id"],
+            model_id=session["model_id"],
+            provider_fingerprint=session["provider_fingerprint"],
+        )
+        discover = getattr(adapter, "discover_tool_capabilities", None)
+        if not callable(discover) or not inspect.iscoroutinefunction(discover):
+            raise ProviderToolAdapterError("Provider Tool adapter handshake method is unavailable")
+        try:
+            raw_declaration = await discover(model_id=session["model_id"])
+        except Exception as exc:
+            raise ProviderToolAdapterError("Provider Tool capability discovery failed") from exc
+        try:
+            declaration = ProviderToolCapabilityDeclaration.from_untrusted(raw_declaration)
+            negotiated = ProviderToolCapabilityNegotiator.negotiate(
+                profile,
+                declaration,
+                registry,
+            )
+        except (ProviderToolCapabilityError, TypeError) as exc:
+            raise ProviderToolAdapterError("Provider Tool capability negotiation failed closed") from exc
+        return SessionBoundProviderToolCapabilities(
+            session_id=session["session_id"],
+            session_revision=session["revision"],
+            provider_id=session["provider_id"],
+            model_id=session["model_id"],
+            provider_fingerprint=session["provider_fingerprint"],
+            adapter_id=adapter_id,
+            negotiated=negotiated,
+        )
