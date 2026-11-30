@@ -6623,3 +6623,8 @@ git diff --check
 ```
 
 Results: pytest **5 passed, 2 subtests passed, 1 non-failing AnyIO/PytestRemovedIn10Warning**; Ruff **FAILED with 12 findings**; compileall and `git diff --check` emitted no diagnostics. The findings prompted targeted cleanup in source commit `6c9410a29a86f6deefc154448f665f2256e00f53` and test commit `1e9218630d841e21b75959f62a35b53d267290e0`. These commits are on the current `main` ancestry. The reported pytest/compileall/diff-check results predate those edits; all four commands must be rerun on current HEAD. **Post-cleanup validation: NOT RUN / NOT VERIFIED.**
+
+
+## 2026-11-30 — Semantic classifier final Ruff spacing follow-up
+
+Developer-local report after the previous lint cleanup: focused pytest passed (5 tests, 2 subtests; one non-blocking AnyIO `PytestRemovedIn10Warning`); compileall and repository-root `git diff --check` completed without diagnostics. Ruff reported one remaining `I001`, and `ruff check --diff agent/semantic/nlu.py` identified only one surplus blank line after the provider-registry import. Removed that exact blank line in source commit `0ee9ef13d1cb3b300a3c96d0d4ff156da0434e14`. Ruff and tests have not yet been rerun on this latest commit; validation remains pending and no PASS is claimed for the latest HEAD.
