@@ -1,0 +1,192 @@
+from __future__ import annotations
+
+import unittest
+
+from agent.computer_use.provider_tool_adapter_bindings import (
+    ProviderToolAdapterRegistry,
+)
+from agent.computer_use.provider_tool_capability_profile_resolver import (
+    ProviderToolCapabilityProfileResolver,
+    ProviderToolCapabilityProfileResolverError,
+)
+from agent.computer_use.provider_tool_registry import (
+    ProviderToolDefinition,
+    ProviderToolSchemaRegistry,
+)
+from agent.computer_use.session_domain import build_provider_fingerprint
+from agent.providers.http import DynamicHTTPProvider
+from agent.providers.models import ProviderDefinition, ProviderType
+
+
+class _ProviderRegistry:
+    def __init__(self, definition):
+        self.definition = definition
+
+    def get(self, provider_id):
+        if self.definition.id != provider_id:
+            return None
+        return self.definition
+
+
+class _ProviderManager:
+    def __init__(self, definition, *, dynamic=True, runtime_definition=None):
+        self.dynamic = dynamic
+        self.runtime = DynamicHTTPProvider(
+            definition if runtime_definition is None else runtime_definition
+        )
+
+    def is_dynamic(self, provider_id):
+        return self.dynamic
+
+    def get(self, provider_id):
+        return self.runtime if self.dynamic else None
+
+
+def _tool_registry():
+    return ProviderToolSchemaRegistry((
+        ProviderToolDefinition.from_trusted(
+            name="observe_application",
+            description="Observe one bounded application target",
+            input_schema={
+                "type": "object",
+                "properties": {"application_id": {"type": "string", "minLength": 1, "maxLength": 128}},
+                "required": ["application_id"],
+                "additionalProperties": False,
+            },
+        ),
+    ))
+
+
+def _provider(*, enabled=True, configuration=None, provider_type=ProviderType.API):
+    return ProviderDefinition(
+        id="provider_api",
+        display_name="Configured API Provider",
+        provider_type=provider_type,
+        endpoint="https://provider.example.test/v1/chat/completions",
+        capabilities=("text-generation",),
+        enabled=enabled,
+        configuration=configuration or {
+            "protocol": "openai_chat_completions",
+            "model_id": "model-v1",
+            "computer_use_tool_adapter": "openai_chat_completions_v1",
+        },
+    )
+
+
+class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
+    def setUp(self):
+        self.provider = _provider()
+        self.session = {
+            "session_id": "a" * 32,
+            "provider_id": self.provider.id,
+            "model_id": "model-v1",
+            "provider_fingerprint": build_provider_fingerprint(self.provider, "model-v1"),
+            "status": "active",
+            "cancellation_state": "not_cancelled",
+        }
+        self.tool_registry = _tool_registry()
+        self.adapter_registry = ProviderToolAdapterRegistry()
+
+    def _resolver(self, provider=None, *, dynamic=True, runtime_definition=None, registry=None):
+        definition = self.provider if provider is None else provider
+        return ProviderToolCapabilityProfileResolver(
+            provider_registry=_ProviderRegistry(definition),
+            provider_manager=_ProviderManager(
+                definition,
+                dynamic=dynamic,
+                runtime_definition=runtime_definition,
+            ),
+            tool_registry=self.tool_registry if registry is None else registry,
+            adapter_registry=self.adapter_registry,
+        )
+
+    def test_resolves_profile_from_exact_provider_and_closed_backend_registry(self):
+        profile = self._resolver().resolve(self.session)
+
+        self.assertEqual(profile.provider_id, self.provider.id)
+        self.assertEqual(profile.model_id, "model-v1")
+        self.assertEqual(profile.provider_fingerprint, self.session["provider_fingerprint"])
+        self.assertEqual(profile.adapter_id, "openai_chat_completions_v1")
+        self.assertEqual(
+            profile.tool_schema_versions,
+            (("observe_application", "1.0"),),
+        )
+
+    def test_empty_backend_tool_registry_resolves_empty_profile(self):
+        profile = self._resolver(registry=ProviderToolSchemaRegistry()).resolve(self.session)
+
+        self.assertEqual(profile.tool_schema_versions, ())
+
+    def test_provider_configuration_drift_fails_closed(self):
+        changed = _provider(configuration={
+            "protocol": "openai_chat_completions",
+            "model_id": "model-v1",
+            "computer_use_tool_adapter": "openai_chat_completions_v1",
+            "temperature": 0.1,
+        })
+        with self.assertRaises(ProviderToolCapabilityProfileResolverError):
+            self._resolver(changed).resolve(self.session)
+
+    def test_model_ambiguity_and_session_model_mismatch_fail_closed(self):
+        ambiguous = _provider(configuration={
+            "protocol": "openai_chat_completions",
+            "model_id": "model-v1",
+            "body": {"model": "model-v2"},
+            "computer_use_tool_adapter": "openai_chat_completions_v1",
+        })
+        with self.assertRaises(ProviderToolCapabilityProfileResolverError):
+            self._resolver(ambiguous).resolve(self.session)
+
+        changed_session = dict(self.session, model_id="model-v2")
+        with self.assertRaises(ProviderToolCapabilityProfileResolverError):
+            self._resolver().resolve(changed_session)
+
+    def test_missing_or_unknown_adapter_fails_closed(self):
+        for configuration in (
+            {"protocol": "openai_chat_completions", "model_id": "model-v1"},
+            {
+                "protocol": "openai_chat_completions",
+                "model_id": "model-v1",
+                "computer_use_tool_adapter": "unreviewed_adapter",
+            },
+        ):
+            with self.subTest(configuration=configuration), self.assertRaises(
+                ProviderToolCapabilityProfileResolverError
+            ):
+                self._resolver(_provider(configuration=configuration)).resolve(self.session)
+
+    def test_disabled_ineligible_or_non_dynamic_provider_fails_closed(self):
+        disabled = _provider(enabled=False)
+        with self.assertRaises(ProviderToolCapabilityProfileResolverError):
+            self._resolver(disabled).resolve(self.session)
+
+        webview = _provider(provider_type=ProviderType.WEB)
+        with self.assertRaises(ProviderToolCapabilityProfileResolverError):
+            self._resolver(webview).resolve(self.session)
+
+        with self.assertRaises(ProviderToolCapabilityProfileResolverError):
+            self._resolver(dynamic=False).resolve(self.session)
+
+    def test_runtime_definition_mismatch_fails_closed(self):
+        changed_runtime = _provider(configuration={
+            "protocol": "openai_chat_completions",
+            "model_id": "model-v1",
+            "computer_use_tool_adapter": "openai_chat_completions_v1",
+            "temperature": 0.2,
+        })
+        with self.assertRaises(ProviderToolCapabilityProfileResolverError):
+            self._resolver(runtime_definition=changed_runtime).resolve(self.session)
+
+    def test_terminal_or_cancelled_session_cannot_resolve_profile(self):
+        for changes in (
+            {"status": "completed"},
+            {"cancellation_state": "cancel_requested"},
+        ):
+            with self.subTest(changes=changes), self.assertRaises(
+                ProviderToolCapabilityProfileResolverError
+            ):
+                self._resolver().resolve(dict(self.session, **changes))
+
+
+if __name__ == "__main__":
+    unittest.main()
