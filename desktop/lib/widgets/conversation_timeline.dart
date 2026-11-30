@@ -724,6 +724,33 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
                       ),
                     ),
                   ),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        key: const ValueKey<String>(
+                          'image-generation-neon-frame-border',
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: MyAgentTokens.primaryBright.withValues(
+                              alpha: 0.86,
+                            ),
+                            width: 1.4,
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: [
+                            BoxShadow(
+                              color: MyAgentTokens.primaryBright.withValues(
+                                alpha: 0.34,
+                              ),
+                              blurRadius: 13,
+                              spreadRadius: 0.5,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                   Positioned(
                     right: 14,
                     bottom: 30,
@@ -806,12 +833,12 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
     final bottom = size.height * 0.955;
     final spacingX = (right - left) / (columns - 1);
     final spacingY = (bottom - top) / (rows - 1);
-    final upperCenterX = 0.27 + 0.15 * math.sin(phase * 0.31);
-    final upperCenterY = 0.31 + 0.11 * math.cos(phase * 0.23);
-    final lowerCenterX = 0.69 + 0.13 * math.cos(phase * 0.27);
-    final lowerCenterY = 0.66 + 0.10 * math.sin(phase * 0.19);
+    final upperCenterX = 0.27 + 0.15 * math.sin(phase * 0.40);
+    final upperCenterY = 0.31 + 0.11 * math.cos(phase * 0.30);
+    final lowerCenterX = 0.69 + 0.13 * math.cos(phase * 0.35);
+    final lowerCenterY = 0.66 + 0.10 * math.sin(phase * 0.25);
     final glowPaint = Paint()
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
     final dotPaint = Paint();
 
     for (var row = 0; row < rows; row++) {
@@ -825,13 +852,13 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
         final diagonal = ny -
             (0.20 +
                 nx * 0.54 +
-                0.11 * math.sin(nx * 7.5 - phase * 0.47 + ny * 1.8));
+                0.11 * math.sin(nx * 7.5 - phase * 0.62 + ny * 1.8));
         final ridge = math.exp(-math.pow(diagonal / 0.17, 2)) * 0.58;
         final upper = math.exp(-upperDistance * 1.8);
         final lower = math.exp(-lowerDistance * 1.9);
         final intensity = math.max(upper, math.max(lower, ridge));
         final ripple = 0.20 *
-            (0.5 + 0.5 * math.sin(nx * 13 + ny * 9 - phase * 1.1));
+            (0.5 + 0.5 * math.sin(nx * 13 + ny * 9 - phase * 1.4));
         final strength = (intensity + ripple).clamp(0.0, 1.0).toDouble();
         final radius = (0.55 + strength * 1.95).toDouble();
         final center = Offset(
@@ -840,7 +867,7 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
         );
 
         glowPaint.color = dotColor.withValues(
-          alpha: (strength * 0.34).clamp(0.0, 0.34).toDouble(),
+          alpha: (strength * 0.58).clamp(0.0, 0.58).toDouble(),
         );
         canvas.drawCircle(center, radius + 1.25, glowPaint);
 
