@@ -113,6 +113,30 @@ class PrepareDiffusersMacosWheelhouseTests(unittest.TestCase):
             }
             self.assertGreater(_verify_wheel(wheel, expected), 0)
 
+    def test_reports_wheel_metadata_structure_rejection_details(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            wheel = Path(directory) / "demo_pkg-1.0-py3-none-any.whl"
+            metadata = (
+                "Metadata-Version: 2.1\\n"
+                "Name: demo-pkg\\n"
+                "Version: 1.0\\n\\n"
+            )
+            with ZipFile(wheel, "w") as archive:
+                archive.writestr("demo_pkg-1.0.dist-info/METADATA", metadata)
+                archive.writestr("other-1.0.dist-info/METADATA", metadata)
+            digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+            expected = {
+                "project": "demo-pkg",
+                "version": "1.0",
+                "filename": wheel.name,
+                "sha256": digest,
+            }
+            with self.assertRaisesRegex(
+                WheelhouseBuildError,
+                r"metadata_files=2",
+            ):
+                _verify_wheel(wheel, expected)
+
     def test_rejects_wheel_digest_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             wheel = Path(directory) / "demo_pkg-1.0-py3-none-any.whl"
