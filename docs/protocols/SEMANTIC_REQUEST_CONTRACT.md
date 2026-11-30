@@ -1,3 +1,13 @@
+## 2026-11-30 — Safe classifier rejection reason codes
+
+The classifier now includes a bounded, allow-listed rejection reason in the raised admission error (for example `classification_markers_missing`, `intent_class_invalid`, or `confidence_out_of_range`). Provider-controlled free text is never copied into the exception. This makes a future admission failure diagnosable without exposing response content or credentials.
+
+Source: `backend/agent/semantic/nlu.py` — `dae8cba5a50fb6b754591e6e806a13627ff766d0`.
+Regression: `backend/tests/test_provider_first_semantic_routing.py` — `61366906bdfc228bed2d1b340a587c2cc96f05bb`.
+Validation remains pending; pytest/Ruff/compileall were not run in this environment.
+
+---
+
 ## 2026-11-30 — Stage-A classification marker formatting compatibility
 
 The Stage-A classifier response extractor now accepts a narrowly bounded Markdown presentation wrapper around the existing request-specific semantic markers. It still requires exactly one matching BEGIN and END marker for the active request ID, in the correct order. Outside the markers, only blank lines or a single recognized ``` / ```json / ```text fence line are allowed; arbitrary prose, duplicate markers, and markers for another request remain rejected. A JSON fence inside the marker frame is also stripped before normal JSON validation. This is a formatting-compatibility change only: it does not relax the five-value intent-class allow-list, confidence bounds, language/evidence validation, or the fail-closed route.
