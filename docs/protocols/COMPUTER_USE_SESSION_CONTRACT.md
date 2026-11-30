@@ -1,3 +1,17 @@
+## 2026-11-30 — ADR-080 CU-D RequestWorker dispatch integration (PARTIAL; VALIDATION NOT RUN)
+
+Trusted Tool allowlist v1 in this integration consists of exactly one Backend-authored schema: `propose_operation`. The closed schema permits a single application target and only `LAUNCH_APPLICATION` or `FOCUS_APPLICATION`, with empty Workspace paths/content bindings and both local visual capture and remote disclosure fixed false. It excludes arbitrary Action types and unknown fields. The only handler is the built-in `OperationCoordinator` branch of `TrustedProviderToolConsumer`; caller/Provider-supplied handler names are never resolved.
+
+The approval API composition installs the Consumer into RequestWorker before serving Requests. ExecutionEngine passes through the typed durable admission receipt. RequestWorker validates exact Session/iteration/interaction/Tool Call correlation, invokes the Consumer in a worker thread, validates `ProviderToolResult`, and closes the exact Provider interaction and iteration. On success it returns an ephemeral `awaiting_computer_use` result only if the same Operation ID is bound to the Request and leaves the Request non-terminal for Desktop approval. It intentionally does not call `RequestStateManager.set_response` in this case, which would incorrectly terminalize and clean up the approval. Without a configured Consumer, or on rejection, RequestWorker preserves the fail-closed rejection and terminal failure behavior.
+
+No Tool Result is returned to Provider and no Action is executed in this slice. CU-E feedback/replanning remains pending. `observe_application` is not registered because no trusted Backend application-target authorization resolver is currently composed. Validation NOT RUN; no PASS is claimed.
+
+Source map: `backend/agent/computer_use/provider_tool_definitions.py`; `backend/agent/execution/request_worker.py`; `backend/agent/execution/execution_engine.py`; `backend/core/agent_container.py`; `backend/api/computer_use_approvals.py`. Regression: `backend/tests/test_computer_use_provider_tool_definitions.py`, `backend/tests/test_provider_tool_interaction_lifecycle.py`.
+
+Source commits: `fc3848b8aac1db712485a780306f3e8b7d0944b9`, `5d325cb72ea85176aeda9898f68dc36d2d17b0b1`, `7e09ed2ae08fc4030993e7c92ff88caa44f1438c`, `bb0ba84340e2b918362527694f2d6cd20bc09524`, `688f412d1f7905268c773c787229e12938405dfe`. Regression commits: `50300ca2836a1a2e98101e89c1138dfe8a852a0a`, `a567fd5752e449ce069427b600591df9f28c2bd3`, `94058f267380e27b22baac17a3c72dbe208115b5`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-D Trusted Tool Consumer / Operation Coordinator source slice (PARTIAL; VALIDATION NOT RUN)
 
 Added `TrustedProviderToolConsumer` as a strict post-admission dispatch boundary: it requires a validated `ProviderToolCall`, its exact durable admission receipt/digest, the immutable trusted schema Registry and an explicitly injected trusted handler. It revalidates the active Session/Request binding, bounds output through `ProviderToolResult`, and records `ToolCallCompleted`/`ToolCallRejected` under the Request cancellation fence. `propose_operation` is delegated to `OperationCoordinator`; arbitrary Provider-selected handlers are never invoked. Handler failures are rejected and never represented as Action success or unknown Action execution.
