@@ -182,7 +182,9 @@ class DiffusersPypiProvenanceAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             archive, audit_doc, allowlist, _digest = self._fixture(root)
-            with patch("scripts.verify_diffusers_pypi_provenance.subprocess.run") as run:
+            with patch(
+                "scripts.verify_diffusers_pypi_provenance.subprocess.run"
+            ) as run:
                 result = audit(
                     archive, audit_doc, allowlist, root / "out.json",
                     client=_Client(digest="0" * 64),
