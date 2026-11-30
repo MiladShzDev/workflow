@@ -1,3 +1,14 @@
+## 2026-11-30 — Computer Use Local GGUF model eligibility
+
+- Fixed Desktop Computer Use model selection to admit explicitly selected Local GGUF Providers alongside Local Ollama. Both already have implemented text-only proposal-generation paths with exact Provider/model/request correlation; GGUF visual inference remains unsupported.
+- Extracted the selection rule into `ComputerUseModelSelectionPolicy`. API eligibility remains restricted to exact model/protocol pairs accepted by the typed API inference adapter. Unknown Local adapter kinds and unselected Providers remain ineligible; no fallback or substitution is introduced.
+- Added focused regression tests for GGUF/Ollama eligibility, API allowlist enforcement, unsupported adapter rejection and no-fallback selection.
+- Improved the empty-selection guidance to identify supported Computer Use model families.
+- Source/policy commit: `87bbdcd787d0cb1a30970c0a532c0a8d66897d6d`; test commit: `f3e3a1a9bf7c663ec4955ceb979d009ca6cf80b8`; Desktop integration commit: `07f78d2cbd5411ed185f9ee0524feb074ad3a3f8`; contract/docs commits: `b0a2c3e69b1889eb0ed5bd2ff8e9877d2af12cf5`, `0584e9dedc26d155779753554a20aeb11bd94d5d`; guidance commit: `672b2d3e82a07261d6c48b48e75ed40475508bd4`.
+- Developer-local Flutter test, Dart formatting and scoped analyzer validation are pending. No test PASS or end-to-end Computer Use/TCC acceptance is claimed.
+
+---
+
 ## 2026-11-30 — Diffusers macOS arm64 wheelhouse builder lint remediation
 
 - Corrected the builder's standard-library import ordering and made the optional CogVideoX/MPS smoke command string explicitly parenthesized to satisfy Ruff.
