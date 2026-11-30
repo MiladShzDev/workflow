@@ -24,11 +24,7 @@ from agent.computer_use.provider_tool_capabilities import (
     ProviderToolCapabilityError,
     TrustedProviderToolCapabilityProfile,
 )
-from agent.computer_use.provider_tool_capability_profile_resolver import (
-    ProviderToolCapabilityProfileResolver,
-)
 from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
-from agent.computer_use.session_store import ComputerUseSessionStore
 
 
 class ProviderToolCapabilityNegotiationError(RuntimeError):
