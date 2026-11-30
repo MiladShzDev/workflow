@@ -1,3 +1,11 @@
+
+
+**CU-C source status (2026-11-30; validation NOT RUN):** Added `backend/agent/computer_use/observation_tool_result.py` as a bounded, Request-fenced projection seam for the single `observe_application` Tool Result. It correlates the admitted Tool Call with the live Session revision and Request binding; requires the application target to come from trusted Backend authorization; resolves AX snapshots only for their owning Request/Application; projects at most 32 elements while redacting secure/editable and obvious credential/OTP values; and omits process identity fields. Optional visual evidence is resolved only through the exact approved Operation, one-application scope, one-shot Desktop Capture consent and matching Visual Evidence Store ownership/expiry. The result carries opaque references and bounded metadata only—never image bytes—and exposes local/API image-processing consent as `consented_not_dispatched`; simultaneous local+API consent is rejected to prevent fan-out. The final result publication is fenced against Request cancellation and Session revision drift.
+
+This is not yet an active Provider Tool handler: the trusted Tool Schema Registry remains empty and CU-B's fail-closed dispatcher path is unchanged. CU-D must supply the trusted consumer/Operation Coordinator before the result assembler can be invoked by a Provider Tool Call. No image inference/disclosure, capture, Action, Workspace access or approval authority is added. Regression source was added but not executed; no tests, lint, formatter, compile/static checks, live Provider calls, TCC checks or E2E were run. No PASS is claimed.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B typed Provider Tool transport seam
 
 Added `ProviderToolTurnContext` to bind request projection and response admission to the exact live Session revision and backend-owned iteration/interaction IDs. `ProviderBridge.execute` accepts this typed context; for the supported dynamic HTTP runtime it sends only the negotiated OpenAI Chat Completions or Ollama Chat declaration shape, and sends nothing when the runtime adapter is missing or mismatched. The response is passed through the matching strict decoder and Request-bound admission ingress. Raw Tool arguments remain transient and are not copied into the durable Session event ledger.
@@ -304,7 +312,7 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 |---|---|---|
 | CU-A | Session Domain | identity، state machine، persistence و event ledger |
 | CU-B | Provider Tool Interface | typed envelope، trusted schema registry، capability negotiation و Session-bound adapter handshake source-implemented؛ validation محلی batch pending؛ concrete adapter binding و Tool admission/dispatch خارج از این primitive boundary باقی است |
-| CU-C | Observation Integration | AX/Visual evidence و consent |
+| CU-C | Observation Integration | bounded AX + one-shot Visual Evidence در یک correlated Tool Result؛ مستقل‌سازی consent و Request/Session fence به‌صورت source seam پیاده‌سازی شده؛ dispatcher/Tool activation و Vision delivery خارج از این slice |
 | CU-D | Operation Coordinator | Session-to-Operation lifecycle |
 | CU-E | Feedback / Replanning | بازگشت نتیجه به همان Provider |
 | CU-F | Workspace Integration | Local Agent boundary |
