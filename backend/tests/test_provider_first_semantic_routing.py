@@ -64,32 +64,20 @@ class ProviderFirstSemanticRoutingTests(unittest.IsolatedAsyncioTestCase):
                 "evidence": ["A greeting is a conversational request."],
             }
         )
-        response = "\n".join(
-            (
-                "```text",
-                begin,
-                "```json",
-                payload,
-                "```",
-                end,
-                "```",
-            )
-        )
+        response = f"```text\n{begin}\n```json\n{payload}\n```\n{end}\n```"
         self.assertEqual(
             ExistingProviderLanguageInterpreter._extract_marked_response(
                 response, request_id
             ),
             payload,
         )
-        prose_response = "\n".join(
-            ("Here is the result:", begin, payload, end)
-        )
+        prose_response = f"Here is the result:\n{begin}\n{payload}\n{end}"
         self.assertIsNone(
             ExistingProviderLanguageInterpreter._extract_marked_response(
                 prose_response, request_id
             )
         )
-        wrong_request_response = "\n".join((begin, payload, end))
+        wrong_request_response = f"{begin}\n{payload}\n{end}"
         self.assertIsNone(
             ExistingProviderLanguageInterpreter._extract_marked_response(
                 wrong_request_response, "different-request"
