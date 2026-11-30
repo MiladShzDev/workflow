@@ -1,4 +1,5 @@
 import tempfile
+import threading
 import unittest
 
 from tests.request_store_isolation import RequestStoreIsolationMixin
@@ -342,6 +343,114 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
             {item["request_id"] for item in manager.snapshot_requests()},
             {pending_id, completed_id},
         )
+
+    def test_feedback_dispatch_admission_holds_cancellation_lock_until_task_registration(self):
+        manager = RequestStateManager()
+        request_id = "request-feedback-dispatch-admission"
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+        operation_id = "a" * 32
+        feedback_digest = "d" * 64
+        self.assertTrue(manager.prepare_computer_use_feedback(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest=feedback_digest,
+        ))
+
+        admission_entered = threading.Event()
+        release_admission = threading.Event()
+        cancellation_started = threading.Event()
+        cancellation_finished = threading.Event()
+        admission_result = []
+        cancellation_result = []
+
+        def register_task(state):
+            admission_result.append((
+                state["status"],
+                state["computer_use_feedback_operation_id"],
+            ))
+            admission_entered.set()
+            if not release_admission.wait(timeout=2):
+                raise TimeoutError("test admission release timed out")
+            return "task-registered"
+
+        def run_admission():
+            admission_result.append(manager.run_computer_use_feedback_dispatch_admission(
+                request_id,
+                operation_id=operation_id,
+                feedback_digest=feedback_digest,
+                admission=register_task,
+            ))
+
+        def cancel_request():
+            cancellation_started.set()
+            cancellation_result.append(manager.cancel(request_id))
+            cancellation_finished.set()
+
+        admission_thread = threading.Thread(target=run_admission)
+        admission_thread.start()
+        self.assertTrue(admission_entered.wait(timeout=2))
+
+        cancellation_thread = threading.Thread(target=cancel_request)
+        cancellation_thread.start()
+        self.assertTrue(cancellation_started.wait(timeout=2))
+        self.assertFalse(cancellation_finished.wait(timeout=0.05))
+
+        release_admission.set()
+        admission_thread.join(timeout=2)
+        cancellation_thread.join(timeout=2)
+
+        self.assertFalse(admission_thread.is_alive())
+        self.assertFalse(cancellation_thread.is_alive())
+        self.assertEqual(admission_result, [("queued", operation_id), "task-registered"])
+        self.assertEqual(cancellation_result, [True])
+        self.assertEqual(manager.get(request_id)["status"], "cancelled")
+
+    def test_feedback_dispatch_admission_rejects_mismatched_digest_without_callback(self):
+        manager = RequestStateManager()
+        request_id = "request-feedback-dispatch-mismatch"
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+        operation_id = "a" * 32
+        self.assertTrue(manager.prepare_computer_use_feedback(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest="d" * 64,
+        ))
+        admission = Mock(return_value="unexpected")
+
+        result = manager.run_computer_use_feedback_dispatch_admission(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest="e" * 64,
+            admission=admission,
+        )
+
+        self.assertIsNone(result)
+        admission.assert_not_called()
+        self.assertEqual(manager.get(request_id)["status"], "queued")
 
     def test_list_requests_returns_isolated_state_copies(self):
         with tempfile.TemporaryDirectory() as directory:
