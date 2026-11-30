@@ -3,7 +3,7 @@ import unittest
 
 from tests.request_store_isolation import RequestStoreIsolationMixin
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
