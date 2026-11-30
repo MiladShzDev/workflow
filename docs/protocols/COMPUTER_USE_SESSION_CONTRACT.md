@@ -762,4 +762,4 @@ Added ProviderToolDiscoveryAdapterRegistry and ProviderToolCapabilityNegotiation
 
 The lease is descriptive and in-memory. No concrete remote OpenAI/Ollama discovery implementation, production AgentContainer/RequestWorker/ProviderBridge wiring, negotiated Provider request, Tool dispatch, Operation creation, Action authorization or Workspace access is added. Regression source is committed. Validation: NOT RUN by explicit request; no PASS is claimed.
 
-Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc. Regression source commit: e62af6ffbc5195552046e28912d59401983bb26b.
+Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc. Regression source commit: 46af5150540fc9431a63cd043de1074d11ae8f6d.
