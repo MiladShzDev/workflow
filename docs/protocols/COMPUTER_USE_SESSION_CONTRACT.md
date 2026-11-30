@@ -1,3 +1,13 @@
+## 2026-11-30 — CU-A Session Store descriptor-anchored enumeration (FOCUSED LOCAL VALIDATION PASS)
+
+Session Store capacity checks, request lookup, collision detection, expiry and interrupted-session recovery now enumerate Session IDs through verified directory descriptors. File presence and regular-file type checks use descriptor-relative `os.stat(..., follow_symlinks=False)`; path-based `Path.glob()` / `Path.exists()` enumeration and existence checks have been removed from `session_store.py`. Added regressions for symlink replacement of snapshot/event directories during lookup, creation, expiry and recovery, plus symlinked Session-file entries.
+
+Implementation commits: `c56d91c5d829a9ffc5af334e79b460699a3da959` and `a6e80c1ccdaf79a76a9fc5a1e379d654558d5d48`; regression-test commit: `35e830b75af8715e0d4a14fa3df9d0c4cb1cf619`.
+
+Developer-reported focused macOS validation: **56 tests passed in 0.40s**, with one non-blocking AnyIO `PytestRemovedIn10Warning`; targeted Ruff reported `All checks passed!`; targeted compileall and `git diff --check` completed without diagnostics. Exact tested checkout SHA was not supplied. This validates the focused Session Store/lifecycle/Provider-correlation regression slice only. Live macOS/TCC responsible-process attribution remains unproven; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
+---
+
 ## 2026-11-30 — CU-A Session storage directory identity and descriptor anchoring (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 Session Store now captures the device/inode identity of its storage root, snapshot directory and event directory through no-follow directory descriptors. Subsequent lock, event-ledger and snapshot operations reopen the expected directory with `O_NOFOLLOW | O_DIRECTORY`, verify the captured identity, and perform file opens, snapshot temporary-file publication/cleanup and directory fsync relative to that descriptor. Snapshot/event directory permissions are applied with descriptor-based `fchmod`, not a path-following chmod.
