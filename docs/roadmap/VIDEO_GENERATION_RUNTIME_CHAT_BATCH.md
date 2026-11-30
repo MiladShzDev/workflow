@@ -39,6 +39,26 @@ This rule applies to Diffusers/PyTorch, ComfyUI, stable-diffusion.cpp and any fu
 - Developer-reported local validation: 28/28 focused unittests passed; targeted Ruff reported `All checks passed!`; targeted compileall and repository-root `git diff --check` completed without reported errors. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
 - This does not publish or admit a Diffusers/PyTorch release wheelhouse, provision ComfyUI or stable-diffusion.cpp, and does not broaden the existing Linux/CUDA-only CogVideoX adapter. The generic signed Python dependency-closure contract now exists; the remaining provisioning work is the engine-specific pinned closure, measured artifact and signed release admission.
 
+### macOS PyTorch / Diffusers compatibility checkpoint (2026-11-30; NOT A DEPENDENCY LOCK)
+
+Official upstream evidence narrows the macOS feasibility question but does not yet admit a release:
+
+- PyTorch 2.15 was released on 2026-10-28. Its release notes state Python 3.11–3.15 support and require macOS 15+ for MPS acceleration. The developer-reported host (CPython 3.14.6, arm64, macOS 27.2.1) is inside those broad platform prerequisites.
+- PyPI publishes a standard-ABI `torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl`. PyPI currently labels this wheel as having no provenance, so its existence/tag/size is package-availability evidence only; it is not publisher-authentication evidence.
+- The current Diffusers installation guide states Python 3.10+ and testing with PyTorch 2.6+. This does not prove that the CogVideoX pipeline's full dependency closure is compatible with every newest package version.
+- TorchVision 0.29 release notes state ABI compatibility with PyTorch 2.14 and later, including 2.15. Exact macOS CPython 3.14 wheel inventory and runtime import/operation checks still belong in the release build review.
+- Current CogVideoX documentation includes an MPS execution example, but its memory guidance reports about 19 GB with model CPU offload and less than 4 GB with sequential CPU offload (very slow). This is execution-feasibility evidence, not a MYAGENT MPS adapter acceptance; the current adapter remains Linux/CUDA-only.
+
+Sources:
+- https://pytorch.org/blog/pytorch-2-15-release-blog/
+- https://pypi.org/project/torch/2.15.0/
+- https://huggingface.co/docs/diffusers/installation
+- https://github.com/pytorch/vision/releases
+- https://huggingface.co/docs/diffusers/main/api/pipelines/cogvideox
+- https://huggingface.co/docs/diffusers/main/optimization/mps
+
+**Decision for the next release-audit step:** do not pin `torch==2.15.0` or `torchvision` from compatibility metadata alone. First freeze one exact Diffusers/CogVideoX dependency set, resolve every transitive dependency for standard CPython 3.14 macOS arm64, verify all wheel tags and native-library closure, measure wheelhouse/installed size, and complete license/SBOM/provenance review. No dependency lock, signed artifact, production candidate or offline installation is claimed by this checkpoint.
+
 ## Current baseline and known gaps
 
 - The bundled inference catalog currently contains 31 unique engine identities.
