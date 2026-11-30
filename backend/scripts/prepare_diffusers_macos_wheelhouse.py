@@ -299,7 +299,7 @@ def build(output_dir: Path, *, include_torchvision: bool = False) -> dict[str, o
         _run([
             str(python), "-m", "pip", "install",
             "--no-index", "--find-links", str(wheelhouse),
-            "--only-binary=:all:", "--require-hashes",
+            "--only-binary=:all:", "--require-hashes", "--no-deps",
             "-r", str(lock_path),
         ])
         _run([str(python), "-m", "pip", "check"])
