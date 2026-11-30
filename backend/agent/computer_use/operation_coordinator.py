@@ -13,6 +13,10 @@ from agent.computer_use.approval_store import (
     ApprovalConflict,
     ComputerUseApprovalStore,
 )
+from agent.computer_use.action_descriptor_catalogue import DEFAULT_ACTION_DESCRIPTOR_CATALOGUE
+from agent.computer_use.operation_terminal_verification import (
+    OPERATION_TERMINAL_CONDITION_PROPERTIES,
+)
 from agent.computer_use.operation_models import (
     ComputerUseOperation,
     OperationValidationError,
@@ -125,7 +129,9 @@ class OperationCoordinator:
                 )
             except (OperationValidationError, TypeError, ValueError) as exc:
                 raise OperationCoordinatorError("Operation proposal failed canonical validation") from exc
-            requested_action_types = set(operation.to_dict()["scope"]["allowed_action_types"])
+            envelope = operation.to_dict()
+            requested_action_types = set(envelope["scope"]["allowed_action_types"])
+        self._validate_terminal_success_conditions(envelope)
         allowed_action_types = self._allowed_action_types(session)
         if (
             not isinstance(allowed_action_types, (set, frozenset))
@@ -223,6 +229,41 @@ class OperationCoordinator:
             "operation_digest": record["operation_digest"],
             "status": record["status"],
         }
+
+    @staticmethod
+    def _validate_terminal_success_conditions(envelope: Any) -> None:
+        """Reject success criteria not exactly covered by the trusted Action and terminal verifier catalogues."""
+        intent = envelope.get("intent") if isinstance(envelope, Mapping) else None
+        scope = envelope.get("scope") if isinstance(envelope, Mapping) else None
+        conditions = intent.get("success_conditions") if isinstance(intent, Mapping) else None
+        action_types = scope.get("allowed_action_types") if isinstance(scope, Mapping) else None
+        if (
+            not isinstance(conditions, list)
+            or not conditions
+            or not isinstance(action_types, list)
+            or not action_types
+        ):
+            raise OperationCoordinatorError("Operation terminal success conditions are malformed")
+
+        expected = []
+        for action_type in action_types:
+            descriptor = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE.get(action_type)
+            if (
+                descriptor is None
+                or descriptor.postcondition_id not in OPERATION_TERMINAL_CONDITION_PROPERTIES
+            ):
+                raise OperationCoordinatorError(
+                    "Operation Action has no supported terminal-verifier postcondition"
+                )
+            expected.append(descriptor.postcondition_id)
+        if (
+            len(set(expected)) != len(expected)
+            or len(conditions) != len(expected)
+            or set(conditions) != set(expected)
+        ):
+            raise OperationCoordinatorError(
+                "Operation success conditions do not exactly match trusted Action postconditions"
+            )
 
     @staticmethod
     def _binding(
