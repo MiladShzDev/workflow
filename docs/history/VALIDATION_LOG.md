@@ -1,4 +1,19 @@
-## 2026-11-30 — Diffusers PyPI root wheel selection regression (NOT RUN)
+## 2026-11-30 — Diffusers PyPI root wheel selection regression (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+**Source:** `backend/agent/inference/diffusers_pypi_acquisition.py` selects each pinned root distribution by canonical project identity, exact parsed wheel version and the ordered CPython/macOS arm64 compatibility-tag ranking shared with dependency resolution. This removes the incomplete root regex lookup that raised `KeyError: 'torch'` and the stale Diffusers 0.32.2 pattern.
+
+**Regression source:** `backend/tests/test_diffusers_runtime_installation.py` covers the complete four-root resolution path, incompatible-platform rejection and pinned-version mismatch rejection.
+
+**Developer-reported macOS commands and results:**
+- `cd backend && python -m pytest tests/test_diffusers_runtime_installation.py -q` — **12 passed**, 1 non-failing `PytestRemovedIn10Warning` from AnyIO.
+- `cd backend && ruff check agent/inference/diffusers_pypi_acquisition.py tests/test_diffusers_runtime_installation.py` — **All checks passed!**
+- `cd backend && python -m compileall -q agent/inference/diffusers_pypi_acquisition.py tests/test_diffusers_runtime_installation.py` — completed without diagnostics.
+
+**Result:** Focused local regression, targeted Ruff and compileall: **PASS (developer-reported evidence)**. The warning is a pytest/AnyIO deprecation notice, not a test failure. Live PyPI resolution, actual wheel downloads, managed offline installation and model inference were not executed and remain unverified.
+
+Implementation source commit: `3cd125a03b919e1a6bdbadad2c36b7ec7cae29e0`. Regression commit: `926ffb7d946c9722ef4632b6ee229a8953af1eed`.
+
+## 2026-11-30 — Diffusers PyPI root wheel selection regression (FOCUSED LOCAL VALIDATION PASS; see developer-reported evidence above)
 
 **Source:** `backend/agent/inference/diffusers_pypi_acquisition.py` now uses one ordered CPython/macOS arm64 wheel-tag ranking helper for both pinned roots and dependency releases. The former root regex lookup caused `KeyError: 'torch'`; its only Diffusers pattern also targeted 0.32.2 while the configured pin is 0.43.0.
 
