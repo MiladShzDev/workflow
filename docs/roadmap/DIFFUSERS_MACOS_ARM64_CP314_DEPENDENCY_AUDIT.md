@@ -192,4 +192,4 @@ The builder's package-level dependency metadata is now compared with the pip res
 
 This improves SBOM dependency traceability; it does not approve licenses, native-library portability, PyPI publisher identity, signing, or installability. The audit tool still does not install or execute package code.
 
-Source: `bbd122cfc85866a283ab63e319ce3768c1ffdd3a`, `87225e7e0029fae23bfa7f0abc1486cd365cc008`. Tests: `4d51b3566f806e756a1ee31b7e43bd979ff06433`, `844fc950b903cdaabbf0f1ec30e4299bc2293c07`. Focused tests, Ruff, compileall and `git diff --check` require developer-local validation; no PASS is claimed.
+Source: `bbd122cfc85866a283ab63e319ce3768c1ffdd3a`, `87225e7e0029fae23bfa7f0abc1486cd365cc008`, `973785daa6a949f85f4b4f31d3bc8f75cbbaa089`, `149e1cb51355eda2c28e873621e79f4b456c3735`. Tests: `4d51b3566f806e756a1ee31b7e43bd979ff06433`, `844fc950b903cdaabbf0f1ec30e4299bc2293c07`. Focused tests, Ruff, compileall and `git diff --check` require developer-local validation; no PASS is claimed.
