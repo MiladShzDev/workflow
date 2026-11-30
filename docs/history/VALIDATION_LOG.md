@@ -1,3 +1,19 @@
+## 2026-11-30 — Diffusers PEP 740 provenance verifier (PARTIAL; LIVE VERIFICATION NOT RUN)
+
+**Source:** `backend/scripts/verify_diffusers_pypi_provenance.py`. Regression: `backend/tests/test_verify_diffusers_pypi_provenance.py`.
+
+**Local isolated-harness commands and results:**
+- `python -m unittest discover -s tests -v` — **7 passed**.
+- `python -m compileall -q scripts/verify_diffusers_pypi_provenance.py tests/test_verify_diffusers_pypi_provenance.py` — completed without diagnostics.
+
+The tests cover malformed/duplicate package inventories, strict GitHub publisher allowlist URLs, exact expected-repository enforcement, missing provenance, PyPI digest mismatch, and failed cryptographic verification.
+
+**Not run:** Ruff (not installed in this execution environment), repository-root `git diff --check`, live PyPI requests, the actual `pypi-attestations` CLI, the developer's 49-wheel archive, target macOS execution, installation, or inference. The test harness uses mocked PyPI and verifier responses; it does not prove a real signature.
+
+**Result:** SOURCE + REGRESSION COMMITTED; PARTIAL LOCAL HARNESS VALIDATION ONLY. No provenance PASS, publisher trust promotion, install approval, or release approval is claimed.
+
+Source commit: `f22e819771147ee2b565ee40c7eff768d728636b`. Regression commit: `1c4168529892e389a74589dd955a6e9d04e53b59`.
+
 ## 2026-11-30 — ADR-080 CU-E exact feedback claim at RequestWorker boundary (NOT RUN)
 
 **Source changes:** TaskRunner now supplies the exact feedback Operation ID and validated feedback digest when submitting a pre-queued continuation. RequestWorker requires those values and re-reads the durable Request immediately before task creation, checking Request ID, Computer Use enablement, queued lifecycle, exact Operation ID/digest and queued feedback-claim state. Non-Computer-Use, missing, malformed or mismatched claims are rejected before task creation. Normal non-prequeued submissions retain existing behavior.
