@@ -242,6 +242,10 @@ class OperationCoordinator:
             or not conditions
             or not isinstance(action_types, list)
             or not action_types
+            or any(not isinstance(item, str) for item in conditions)
+            or len(set(conditions)) != len(conditions)
+            or any(not isinstance(item, str) for item in action_types)
+            or len(set(action_types)) != len(action_types)
         ):
             raise OperationCoordinatorError("Operation terminal success conditions are malformed")
 
