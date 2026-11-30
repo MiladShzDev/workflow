@@ -705,10 +705,11 @@ class AgentContainer:
         policy_version_resolver,
         handlers=None,
     ) -> TrustedProviderToolConsumer:
-        """Compose the trusted CU-D Tool consumer for one registered approval store.
+        """Compose the trusted CU-D consumer for the reviewed pending-Operation Tool.
 
-        The default Provider Tool Schema Registry remains empty. This factory
-        does not register schemas, advertise Tools, or grant Action authority.
+        The immutable Registry contains only the Backend-authored
+        propose_operation schema. This factory binds its OperationCoordinator
+        to the RequestWorker and grants no Action execution authority.
         """
         if handlers:
             raise ValueError(
