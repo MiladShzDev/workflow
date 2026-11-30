@@ -109,3 +109,8 @@ Added a discovery-adapter allowlist and Session-bound negotiation service. The s
 ## 2026-11-30 — ADR-080 CU-B Request-fenced capability lease completion
 
 Capability negotiation now brackets asynchronous discovery with the RequestStateManager cancellation/deadline/identity fence. It checks the exact Request/Conversation/Provider/Model/fingerprint binding before and after discovery, then re-reads and validates the durable Session while the Request fence is held. Network I/O remains outside the lock. Regression source added for cancellation during discovery; validation NOT RUN by explicit request, no PASS claimed. Concrete discovery adapters and production RequestWorker/ProviderBridge wiring remain open.
+
+
+### 2026-11-30 — ChatGPT outbound prompt mismatch diagnostics
+
+Desktop WebView now emits safe bounded metadata for outbound prompt verification failures (body source, JSON parse status, expected prompt length, visited string count, longest string length). The exact original-prompt match and fail-closed behavior remain unchanged. No raw prompt/request data is logged. Source commits: `6834b8cb6ca839d94807b08cca2e6fd7a8039b34`, `fcc3cc41cbc229f70f037c3c72973707b8f95c92`. Local Flutter validation and live macOS E2E are pending; see `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
