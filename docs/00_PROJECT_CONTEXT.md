@@ -8370,3 +8370,10 @@ The signed Runtime Manifest v2 contract and candidate fingerprint now bind a CPy
 ## 2026-11-30 — ADR-080 CU-A Session Store validation checkpoint
 
 The Session Store directory-descriptor hardening slice is locally validated on the developer's macOS: 53 focused tests passed (one non-blocking AnyIO `PytestRemovedIn10Warning`), targeted Ruff passed, and targeted compileall plus repository-root `git diff --check` completed without diagnostics. This is not full ADR-080 acceptance: live macOS TCC responsible-process attribution remains unproven, CU-A remains PARTIAL, CU-B remains BLOCKED, and E2E remains deferred. Detailed commands and scope limitations are recorded in `docs/history/VALIDATION_LOG.md`; implementation history is in `docs/history/CHANGELOG.md`.
+
+
+## 2026-11-30 — Diffusers macOS arm64 CPython 3.14 wheelhouse builder (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a target-host wheelhouse release builder and focused regression tests. It uses pip's resolver against the official PyPI index for pinned PyTorch/Diffusers/Transformers/Accelerate roots, verifies each downloaded wheel against resolver SHA-256 and embedded wheel metadata, and tests a complete offline install in a disposable CPython 3.14 venv with `pip check` plus CogVideoX/MPS import checks. The optional torchvision root remains disabled unless pipeline evidence requires it.
+
+Output is a deterministic wheelhouse ZIP, hash-locked requirements, resolver report and audit JSON. The output is metadata-trust-only, unsigned and non-installable. Native library audit, full licenses/SBOM, provenance review, signed probes, signed Manifest v2, trust/replay configuration and application installation remain open. Local validation and actual target-host build are pending; no installation or MPS inference is claimed. Details: `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
