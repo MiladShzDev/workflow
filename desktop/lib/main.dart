@@ -147,6 +147,9 @@ class _AgentShellState extends State<AgentShell> {
   String? _selectedImageSourceLabel;
   Uint8List? _selectedImageSourceBytes;
   String? _imageProgressLabel;
+  int? _imageProgressPercent;
+  Timer? _imageProgressPollingTimer;
+  bool _imageProgressPollInFlight = false;
   Completer<void>? _imageAbortTrigger;
   http.Client? _imageHttpClient;
   List<Map<String, dynamic>> computerUseProposals = const [];
@@ -173,6 +176,8 @@ class _AgentShellState extends State<AgentShell> {
   void dispose() {
     final imageAbort = _imageAbortTrigger;
     if (imageAbort != null && !imageAbort.isCompleted) imageAbort.complete();
+    _imageProgressPollingTimer?.cancel();
+    _imageProgressPollingTimer = null;
     _imageHttpClient?.close();
     _imageHttpClient = null;
     controller.dispose();
@@ -292,6 +297,41 @@ class _AgentShellState extends State<AgentShell> {
     });
   }
 
+  void _startImageProgressPolling({
+    required String requestId,
+    required String conversationId,
+    required http.Client client,
+  }) {
+    _imageProgressPollingTimer?.cancel();
+    _imageProgressPollInFlight = false;
+    _imageProgressPollingTimer = Timer.periodic(
+      const Duration(milliseconds: 350),
+      (timer) async {
+        if (!mounted || activeRequestId != requestId) {
+          timer.cancel();
+          return;
+        }
+        if (_imageProgressPollInFlight) return;
+        _imageProgressPollInFlight = true;
+        try {
+          final progress = await NativeInferenceService.getImageGenerationProgress(
+            requestId: requestId,
+            conversationId: conversationId,
+            client: client,
+          );
+          final value = progress['progress_percent'];
+          if (mounted && activeRequestId == requestId && value is int) {
+            setState(() => _imageProgressPercent = value.clamp(0, 100));
+          }
+        } catch (_) {
+          // The Backend may not have registered this request yet; retry next tick.
+        } finally {
+          _imageProgressPollInFlight = false;
+        }
+      },
+    );
+  }
+
   Future<void> _sendImageGenerationPrompt({
     String? promptOverride,
     String? taskSelectionOverride,
@@ -384,6 +424,7 @@ class _AgentShellState extends State<AgentShell> {
       _imageAbortTrigger = abortTrigger;
       _imageHttpClient = imageClient;
       _imageProgressLabel = 'Preparing local image request…';
+      _imageProgressPercent = 0;
       _pendingChatAttachment = null;
       if (promptOverride == null) controller.clear();
       if (appendUserMessage) {
@@ -472,6 +513,11 @@ class _AgentShellState extends State<AgentShell> {
       setState(() => _imageProgressLabel = task == 'edit'
           ? 'Editing the selected source image locally…'
           : 'Generating a new image locally…');
+      _startImageProgressPolling(
+        requestId: requestId,
+        conversationId: conversationId,
+        client: imageClient,
+      );
       final result = task == 'edit'
           ? await NativeInferenceService.editImage(
               activation: Map<String, dynamic>.from(activation),
@@ -572,6 +618,8 @@ class _AgentShellState extends State<AgentShell> {
         );
       }
     } finally {
+      _imageProgressPollingTimer?.cancel();
+      _imageProgressPollingTimer = null;
       imageClient.close();
       if (mounted && activeRequestId == requestId) {
         setState(() {
@@ -581,6 +629,7 @@ class _AgentShellState extends State<AgentShell> {
           _imageAbortTrigger = null;
           if (identical(_imageHttpClient, imageClient)) _imageHttpClient = null;
           _imageProgressLabel = null;
+          _imageProgressPercent = null;
         });
       }
     }
@@ -4055,6 +4104,7 @@ class AgentHome extends StatelessWidget {
                         (activeImageGenerationRequestId?.startsWith('local-image-') ?? false),
                     imageGenerationRequestId: activeImageGenerationRequestId,
                     imageGenerationProgress: imageProgressLabel,
+                    imageGenerationProgressPercent: _imageProgressPercent,
                     conversationId: conversationId,
                     onEditUserMessage: taskRunning || pendingAttachmentName != null
                         ? null
@@ -4116,6 +4166,7 @@ class AgentHome extends StatelessWidget {
                         (activeImageGenerationRequestId?.startsWith('local-image-') ?? false),
                     imageGenerationRequestId: activeImageGenerationRequestId,
                     imageGenerationProgress: imageProgressLabel,
+                    imageGenerationProgressPercent: _imageProgressPercent,
                     conversationId: conversationId,
                     onEditUserMessage: taskRunning || pendingAttachmentName != null
                         ? null
