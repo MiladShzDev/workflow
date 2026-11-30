@@ -1,3 +1,13 @@
+## 2026-11-30 — Safe classifier rejection reason codes (LOCAL VALIDATION PENDING)
+
+Added allow-listed reason codes to classifier rejection exceptions; arbitrary provider response text is not propagated. Regression verifies the `classification_markers_missing` reason is surfaced safely.
+
+Commands NOT RUN: `cd backend && pytest -q tests/test_provider_first_semantic_routing.py`; `cd backend && ruff check agent/semantic/nlu.py tests/test_provider_first_semantic_routing.py`; `cd backend && python -m compileall -q agent/semantic/nlu.py tests/test_provider_first_semantic_routing.py`; `git diff --check`.
+
+No PASS is claimed. Source `dae8cba5a50fb6b754591e6e806a13627ff766d0`; test `61366906bdfc228bed2d1b340a587c2cc96f05bb`.
+
+---
+
 ## 2026-11-30 — Stage-A classification marker compatibility (LOCAL VALIDATION PENDING)
 
 Scope: `backend/agent/semantic/nlu.py`, `backend/tests/test_provider_first_semantic_routing.py`, and `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`.
