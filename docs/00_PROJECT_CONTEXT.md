@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-B typed Provider Tool transport seam
+
+Added `ProviderToolTurnContext` to bind request projection and response admission to the exact live Session revision and backend-owned iteration/interaction IDs. `ProviderBridge.execute` accepts this typed context; for the supported dynamic HTTP runtime it sends only the negotiated OpenAI Chat Completions or Ollama Chat declaration shape, and sends nothing when the runtime adapter is missing or mismatched. The response is passed through the matching strict decoder and Request-bound admission ingress. Raw Tool arguments remain transient and are not copied into the durable Session event ledger.
+
+This is a transport/ingress seam, not full production TaskRunner integration: no AgentContainer capability-profile resolver or per-Provider handshake adapter is composed yet, and the current RequestWorker does not supply a turn context. WebView and legacy Provider runtimes remain unsupported for Tool transport. An admitted call is not dispatched; no Operation, Action authorization or Workspace access is created. A trusted in-memory consumer/Operation Coordinator is still required before this path can be enabled for production Computer Use.
+
+Source + regression commit: `16d7d92d82aa860a2d0203060ef690822e39f278`; field-collision hardening: `8eddc6da7aa2255dc35fbc548e5ce49b79ef1fad`. Regression source was added for the dynamic HTTP OpenAI/Ollama request shape and adapter mismatch. Validation was NOT RUN by explicit request; no PASS is claimed.
+
 ## 2026-11-30 — Diffusers target-host audit binding (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The Diffusers macOS arm64 wheelhouse audit now refuses to evaluate wheel tags and PEP 508 markers unless the running audit process matches the builder's recorded Darwin/arm64/CPython 3.14.6+/macOS 15+ target. The supply-chain report records the verified target tuple. This closes a source-level host/marker mismatch gap only; native dependency, license/notice, publisher provenance, signing, trusted endpoint/replay, and release admission remain open. Focused local validation is pending.

@@ -4997,3 +4997,14 @@ Source: `backend/agent/core/request_state.py`, `backend/agent/computer_use/provi
 Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, macOS/TCC or E2E were executed. No PASS is claimed. CU-B remains partial; Provider transport/TaskRunner integration, response ingress wiring and trusted Tool dispatch remain open.
 
 Implementation commit: `b6997bfdc0e00d3bcc9c9e7ea81a0d9c588a25a0`.
+
+
+### CU-B-09 implementation note — typed Provider Tool transport seam (2026-11-30)
+
+- Added `ProviderToolTurnContext`, which revalidates the exact Session capability revision and active iteration/interaction before projecting declarations or decoding a response. It resolves the closed adapter pair, uses the trusted Tool schema Registry and delegates response decoding/admission to the Request-bound ingress.
+- `ProviderBridge.execute` now accepts this typed context. The supported `DynamicHTTPProvider` path emits the OpenAI Chat Completions or Ollama Chat message/tool request envelope only when the configured runtime adapter exactly matches the negotiated Session adapter. Reserved protocol-field collisions and non-JSON tool-mode responses fail closed.
+- The matching response decoder and Request-bound admission ingress are invoked on the raw response. Raw Tool arguments remain transient and are not persisted into the Session event ledger.
+- This is not yet production TaskRunner wiring: AgentContainer has no trusted capability-profile resolver/concrete handshake adapter and RequestWorker does not supply the context. WebView/legacy runtimes remain unsupported; admitted Tool Calls are not dispatched and do not create Operations or authorize Actions.
+- Regression source added for typed OpenAI/Ollama request construction and adapter mismatch. Validation NOT RUN by explicit request; no PASS is claimed.
+- Source commits: `16d7d92d82aa860a2d0203060ef690822e39f278`, `8eddc6da7aa2255dc35fbc548e5ce49b79ef1fad`.
+

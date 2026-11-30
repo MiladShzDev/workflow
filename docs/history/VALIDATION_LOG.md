@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-B typed Provider Tool transport seam (VALIDATION NOT RUN BY REQUEST)
+
+**Scope:** `provider_tool_turn.py`, `provider_tool_response_ingress.py`, `provider_bridge.py`, `providers/http.py`, `test_provider_runtime_factory.py`.
+
+- Regression source added for OpenAI Chat Completions and Ollama Chat typed request projection through DynamicHTTPProvider, including exact adapter match and mismatch rejection.
+- Commands: NOT RUN — explicit user instruction prohibits real tests and validation. No pytest/unittest, Ruff, formatter, compileall, type/static check, live Provider request, Tool dispatch, Computer Use runtime, macOS/TCC or E2E was executed.
+- Result: NOT VERIFIED. No PASS is claimed.
+- Runtime boundary: ProviderBridge can consume an explicitly supplied `ProviderToolTurnContext`; production RequestWorker/AgentContainer do not yet construct or pass that context. WebView/legacy providers fail closed. Admitted arguments remain transient; no dispatch/Operation/Action/Workspace path is added.
+- Source commits: `16d7d92d82aa860a2d0203060ef690822e39f278`, `8eddc6da7aa2255dc35fbc548e5ce49b79ef1fad`.
+
+---
+
 ## 2026-11-30 — Diffusers wheelhouse audit host/marker binding (VALIDATION PENDING)
 
 Source and regression tests were committed to bind the audit process to the exact target macOS arm64 / CPython 3.14 host. The change prevents PEP 508 markers and wheel tags from being evaluated on a host that differs from the builder's target declaration. Source commit: `fa27609bfc68ac77c6f113ab1923d374d05bedf7`.
