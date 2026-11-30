@@ -591,6 +591,7 @@ Eventها append-only هستند. Event تکراری با identity یکسان id
 - Task execution: `backend/agent/task_runner.py`
 - Provider bridge: `backend/agent/execution/provider_bridge.py`
 - Provider Tool adapter handshake: `backend/agent/computer_use/provider_tool_adapter.py`
+- Provider Tool capability discovery adapters: `backend/agent/computer_use/provider_tool_discovery_adapters.py`
 - Request lifecycle: `docs/protocols/REQUEST_LIFECYCLE.md`
 - Request-bound Computer Use bootstrap/disclosure: `backend/api/computer_use_disclosures.py`
 - Operation envelope: `backend/agent/computer_use/operation_models.py`
