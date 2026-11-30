@@ -18,6 +18,7 @@ MAX_ACTION_OUTCOMES = 64
 MAX_EVIDENCE_REFS = 65
 _OPAQUE_ID = re.compile(r"^[0-9a-f]{32}$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_CONDITION_ID = re.compile(r"^[a-z][a-z0-9_]{0,127}$")
 _ALLOWED_ACTION_STATUSES = frozenset({"succeeded", "failed"})
 
 
@@ -54,6 +55,12 @@ def _text(value: Any, field: str, maximum: int = 512) -> str:
         or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value)
     ):
         raise OperationFeedbackError(f"{field} must be normalized bounded text")
+    return value
+
+
+def _condition_id(value: Any, field: str) -> str:
+    if not isinstance(value, str) or not _CONDITION_ID.fullmatch(value):
+        raise OperationFeedbackError(f"{field} must be a canonical condition identifier")
     return value
 
 
@@ -104,7 +111,7 @@ def build_operation_feedback(
     conditions = intent.get("success_conditions") if isinstance(intent, Mapping) else None
     if (
         not isinstance(conditions, list) or not conditions or len(conditions) > 64
-        or any(_text(item, "success_condition") != item for item in conditions)
+        or any(_condition_id(item, "success_condition") != item for item in conditions)
         or len(set(conditions)) != len(conditions)
     ):
         raise OperationFeedbackError("Operation success conditions are unavailable or invalid")
@@ -295,7 +302,7 @@ def validate_operation_feedback(
         items = value.get(field)
         if (
             not isinstance(items, list) or len(items) > 64
-            or any(_text(item, field) != item for item in items)
+            or any(_condition_id(item, field) != item for item in items)
             or len(set(items)) != len(items)
         ):
             raise OperationFeedbackError(f"Persisted feedback {field} is invalid")
