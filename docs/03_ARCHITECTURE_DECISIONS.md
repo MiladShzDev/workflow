@@ -1,3 +1,15 @@
+## ADR-080 amendment — enforce canonical IDs at trusted Action catalogue registration (2026-11-30)
+
+**Decision:** The trusted ActionDescriptorCatalogue MUST reject any postcondition_id that does not match ^[a-z][a-z0-9_]{0,127}$. A catalogue extension is trusted Backend code, but trust in the extension author does not replace deterministic schema validation at registration. This keeps descriptor postconditions compatible with the CU-E feedback identifier contract.
+
+**Rationale:** The previous feedback layer rejected non-canonical condition identifiers, while catalogue construction only checked normalized bounded text. That left the documented invariant unenforced at the trusted extension boundary.
+
+**Consequences:** Catalogue construction now applies the canonical grammar directly to each registered postcondition ID; regression source covers hyphenated, whitespace-containing and uppercase variants. This does not broaden the terminal verifier's supported condition set or change action-specific admission.
+
+**Status:** Source and regression code committed; tests and static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
+---
+
 ## ADR-080 amendment — feedback success conditions use machine identifiers (2026-11-30)
 
 **Decision:** Operation feedback construction and persisted-feedback validation MUST accept success/failed condition values only when they match the canonical identifier grammar `^[a-z][a-z0-9_]{0,127}$`. Free-form Provider-authored natural language MUST NOT be projected as a condition identifier.
