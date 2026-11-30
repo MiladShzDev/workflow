@@ -1,3 +1,9 @@
+### CU-E clarification — Operation success conditions must be verifier-supported before proposal persistence (2026-11-30)
+
+At the Task-level Operation proposal boundary, Backend MUST validate success conditions before durable Operation creation or Request/Session binding. The unique intent.success_conditions set MUST exactly equal the postcondition_id set derived from the Operation's ordered scope.allowed_action_types in the trusted default Action Descriptor Catalogue. Every descriptor postcondition MUST also be supported by the independent Operation terminal verifier. Unknown Action types, unsupported verifier conditions, missing/extra conditions, and duplicates MUST be rejected fail-closed. Idempotent proposal retries MUST repeat this validation against the persisted envelope.
+
+The independent terminal verifier and the macOS Operation-state adapter MUST use the same immutable condition-to-state mapping. The currently supported Operation terminal conditions are application_running and application_focused. Canonical identifier grammar remains necessary but is not sufficient evidence of verifier support. This check occurs before approval and Action dispatch; it does not authorize or enable any candidate Action.
+
 ### CU-E clarification — validate trusted catalogue postcondition IDs at registration (2026-11-30)
 
 Every trusted ActionDescriptorCatalogue registration MUST reject a postcondition_id unless it matches ^[a-z][a-z0-9_]{0,127}$. Normalized free-form text is not a valid postcondition identifier. This registration-time check complements feedback construction/replay validation and does not replace action-specific admission or independent terminal verification. Catalogue extensions remain trusted Backend code and must still satisfy the supported verifier contract.
