@@ -1818,7 +1818,9 @@ class RuntimeConsentCandidateProvider:
                 app_version=self._app_version,
                 capabilities=self._capabilities or ("diffusers-runtime",),
             )
-            from agent.inference.diffusers_wheelhouse_acquisition import DiffusersWheelhouseAcquirer
+            from agent.inference.diffusers_wheelhouse_acquisition import (
+                DiffusersWheelhouseAcquirer,
+            )
             if checkpoint is not None:
                 checkpoint({"stage": "downloading", "completed": 0, "total": len(release_set.wheels)})
             asyncio.run(
