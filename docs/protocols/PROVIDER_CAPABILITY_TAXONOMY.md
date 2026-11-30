@@ -51,3 +51,9 @@ Provider-specific capability declarations are intentionally conservative. They s
 ChatGPT's bundled service declaration includes text generation, reasoning, vision/image input, file input/analysis, web browsing, deep research, image generation, code generation/execution, voice input/output, and multimodal input.
 
 These are **service-level declarations**, not claims that the current generic Desktop WebView request bridge can exercise every one of those modes. Current runtime evidence remains tied to the capabilities actually exercised by the provider bridge.
+
+## Chat specialty versus Computer Use Tool transport
+
+- The Add Model taxonomy groups Providers by declared capability IDs. CU-B profile resolution now requires the selected Session Provider to declare `chat` or `text-generation`, matching the **Text & conversation** specialty.
+- Other specialties such as Coding, Research, Vision, image/audio/video generation or Embeddings do not by themselves qualify a Provider for the text Tool transport path.
+- Chat specialty is not Tool Calling evidence. CU-B still requires an explicit reviewed `computer_use_tool_adapter` binding; Provider declarations remain untrusted and cannot expand the Backend-owned Tool Schema Registry or authorize execution.
