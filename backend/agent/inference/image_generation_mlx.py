@@ -16,7 +16,7 @@ import sys
 import tempfile
 from io import BytesIO
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from agent.inference.image_input import MAX_IMAGE_BYTES
 from agent.inference.managed_storage import ManagedInferenceStorage
@@ -199,7 +199,13 @@ class MlxGenImageGenerationAdapter:
         })
         return env
 
-    async def _run(self, args: list[str], *, timeout: float) -> tuple[int, bytes, bytes]:
+    async def _run(
+        self,
+        args: list[str],
+        *,
+        timeout: float,
+        on_event: Callable[[dict[str, Any]], None] | None = None,
+    ) -> tuple[int, bytes, bytes]:
         try:
             process = await self._process_factory(
                 *args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
@@ -207,8 +213,38 @@ class MlxGenImageGenerationAdapter:
             )
         except (OSError, ValueError) as exc:
             raise MlxGenError("IMAGE_RUNTIME_LAUNCH_FAILED") from exc
+
+        async def read_stdout() -> bytes:
+            output = bytearray()
+            while line := await process.stdout.readline():
+                if len(output) < 1024 * 1024:
+                    output.extend(line[: 1024 * 1024 - len(output)])
+                if on_event is None or len(line) > 64 * 1024:
+                    continue
+                try:
+                    event = json.loads(line)
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                if isinstance(event, dict) and event.get("type") == "runtime":
+                    try:
+                        on_event(event)
+                    except Exception:
+                        logger.exception("MLX-Gen progress callback failed")
+            return bytes(output)
+
+        async def read_stderr() -> bytes:
+            output = bytearray()
+            while chunk := await process.stderr.read(4096):
+                output.extend(chunk)
+                if len(output) > self._MAX_STDERR_BYTES:
+                    del output[: len(output) - self._MAX_STDERR_BYTES]
+            return bytes(output)
+
+        stdout_task = asyncio.create_task(read_stdout())
+        stderr_task = asyncio.create_task(read_stderr())
         try:
-            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=timeout)
+            await asyncio.wait_for(process.wait(), timeout=timeout)
+            stdout, stderr = await asyncio.gather(stdout_task, stderr_task)
         except asyncio.CancelledError:
             if process.returncode is None:
                 try:
@@ -221,6 +257,7 @@ class MlxGenImageGenerationAdapter:
                 if process.returncode is None:
                     process.kill()
                 await process.wait()
+            await asyncio.gather(stdout_task, stderr_task, return_exceptions=True)
             raise
         except TimeoutError as exc:
             if process.returncode is None:
@@ -234,8 +271,9 @@ class MlxGenImageGenerationAdapter:
                 if process.returncode is None:
                     process.kill()
                 await process.wait()
+            await asyncio.gather(stdout_task, stderr_task, return_exceptions=True)
             raise MlxGenError("IMAGE_GENERATION_TIMED_OUT") from exc
-        return process.returncode, stdout, stderr[-self._MAX_STDERR_BYTES:]
+        return process.returncode, stdout, stderr
 
     @staticmethod
     def _has_text_to_image(value: Any) -> bool:
@@ -389,6 +427,7 @@ class MlxGenImageGenerationAdapter:
         width: int = 1024,
         height: int = 1024,
         seed: int | None = None,
+        on_progress: Callable[[dict[str, Any]], None] | None = None,
     ) -> dict[str, Any]:
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > self.MAX_PROMPT_CHARS:
             raise MlxGenError("INVALID_IMAGE_GENERATION_PROMPT")
@@ -442,7 +481,7 @@ class MlxGenImageGenerationAdapter:
                     if seed is not None:
                         args.extend(["--seed", str(seed)])
                     code, _stdout, stderr = await self._run(
-                        args, timeout=self.GENERATION_TIMEOUT_SECONDS,
+                        args, timeout=self.GENERATION_TIMEOUT_SECONDS, on_event=on_progress,
                     )
                     if code != 0:
                         diagnostic = stderr.decode("utf-8", errors="replace").strip()
@@ -503,6 +542,7 @@ class MlxGenImageGenerationAdapter:
         mask_asset_id: str | None = None,
         image_strength: float | None = None,
         seed: int | None = None,
+        on_progress: Callable[[dict[str, Any]], None] | None = None,
     ) -> dict[str, Any]:
         """Create a distinct edited asset while retaining the original source."""
         if (
@@ -628,7 +668,7 @@ class MlxGenImageGenerationAdapter:
                     if seed is not None:
                         args.extend(["--seed", str(seed)])
                     code, _stdout, stderr = await self._run(
-                        args, timeout=self.GENERATION_TIMEOUT_SECONDS,
+                        args, timeout=self.GENERATION_TIMEOUT_SECONDS, on_event=on_progress,
                     )
                     if code != 0:
                         diagnostic = stderr.decode("utf-8", errors="replace").strip()
