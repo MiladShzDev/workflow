@@ -3018,7 +3018,9 @@ class WebViewBridgeService {
                 } catch (_) { bodyText = null; }
                 var status = 'unreadable';
                 var bodyLength = typeof bodyText === 'string' ? bodyText.length : 0;
-                if (typeof bodyText === 'string' && bodyText.length <= 2097152 &&
+                var bodyByteLength = typeof bodyText === 'string'
+                    ? new TextEncoder().encode(bodyText).byteLength : 0;
+                if (typeof bodyText === 'string' && bodyByteLength <= 2097152 &&
                     expectedPrompt.length > 0) {
                   try {
                     var payload = JSON.parse(bodyText);
@@ -4104,7 +4106,7 @@ JSON.stringify({
     String expectedPrompt,
   ) {
     if (requestBody.isEmpty || expectedPrompt.isEmpty ||
-        requestBody.length > 2 * 1024 * 1024) {
+        utf8.encode(requestBody).length > 2 * 1024 * 1024) {
       return false;
     }
     dynamic payload;
