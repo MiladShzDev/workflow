@@ -5,7 +5,7 @@
 - Added regression source for successful admission and rejection of terminal/cancelled Requests and Request/Session identity drift.
 - This does not dispatch Tools or create Operations/Actions. Concrete Provider adapters and TaskRunner response integration and dispatch remain open.
 - Tests, static checks, formatting and compilation were not run by request; no validation PASS is claimed.
-- Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`.
+- Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`, `c403743e4750ea3a021c3cad59129735b92470e7`.
 
 ---
 
