@@ -6975,3 +6975,11 @@ git diff --check
 ```
 
 These commands were documented for the developer handoff and were NOT executed here. No local validation PASS is claimed.
+
+
+### 2026-11-30 — Developer local validation feedback and Ruff cleanup
+
+Developer-provided local run (macOS, Python 3.14.6): the focused pytest command collected 45 tests and completed with **45 passed, 1 third-party PytestRemovedIn10Warning**. The requested Ruff command reported 28 findings, primarily import ordering, two unused imports, one unused local variable, two exception-type suggestions, one nested-if simplification, and broad-exception lint findings in existing error-handling paths.
+
+A follow-up source cleanup was committed on `fix/provider-output-only-ruff`: import blocks were normalized, unused imports and the unused test variable were removed, invalid-type guards now raise TypeError, and the nested condition was flattened. The broad-exception fallback in ExecutionEngine is explicitly documented as an intentional fallback to an explicitly selected Provider. Ruff and pytest have **not** been rerun after these cleanup edits; therefore no post-cleanup Ruff or test PASS is claimed. Remaining broad-exception findings must be reviewed against existing error-boundary behavior rather than mechanically rewritten.
+
