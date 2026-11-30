@@ -6741,3 +6741,20 @@ Flutter also reported that 22 packages have newer versions that are incompatible
 **Status:** Focused Flutter test **PASS**, based on developer-supplied local terminal output. This is not a full Desktop test suite, `flutter analyze`, formatting check, platform build, native-device integration test, or end-to-end inference validation.
 
 Evidence provenance: exact command and terminal output supplied by the developer; the assistant did not execute the local test command.
+
+
+## 2026-11-30 — ChatGPT outbound prompt mismatch diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** `desktop/lib/services/webview_bridge_service.dart`.
+
+The WebView Fetch probe now attaches bounded, non-content diagnostics to outbound prompt verification: body source, JSON parse status, expected prompt character count, visited JSON string-value count and longest string length. Invalid JSON is explicitly reported as `invalid_json`; successfully parsed JSON without an exact prompt match remains `mismatch`. The existing exact-match fail-closed decision is unchanged. No prompt text, request body, object keys, hashes, cookies or tokens are emitted.
+
+**Commands:** NOT RUN in the maintainer environment. Developer-local validation required:
+- `cd desktop && dart format --set-exit-if-changed lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart`
+- `cd desktop && flutter test test/services/webview_bridge_service_test.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart test/webviews/chatgpt_conversation_endpoint_test.dart`
+- `cd desktop && flutter analyze lib/services/webview_bridge_service.dart`
+- `git diff --check`
+
+**Live E2E:** NOT RUN. After local validation, repeat a simple semantic-admission request and provide only the `CHATGPT OUTBOUND PROMPT REJECTED` metadata line if it still fails. Never provide raw prompts or request bodies.
+
+**Result:** SOURCE + DOCUMENTATION COMMITTED; LOCAL VALIDATION AND LIVE E2E PENDING. No PASS is claimed.
