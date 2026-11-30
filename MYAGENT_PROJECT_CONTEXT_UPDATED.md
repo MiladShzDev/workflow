@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-A Session storage directory anchoring (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+Session Store now binds lock, event-ledger and snapshot operations to verified directory descriptors. The store captures device/inode identity for the storage root and its sessions/events directories, reopens each directory with no-follow directory-only flags, verifies identity, and performs file access, snapshot publication/cleanup and fsync relative to the verified descriptor. Directory permissions are applied through descriptor-based `fchmod`. Replacing a storage subdirectory with a symlink or a different directory now fails closed.
+
+Regression coverage includes event/snapshot directory symlink replacement, attempts to read/write through replaced paths, and replacement with a different real directory. Source commits: `dc76def38cd680134469b003a758af8b4c1cd000`, `95204e5eadf113177873140b502a8047b2d05f18`, `3d5912e64a43a9a10b206292b8145e9933690ca9`; test commits: `dcaf84586906d7a5b4bbf1225a99c8e4783752ef`, `4c74d77db45c98e7643ee7ffab68fa631bac6124`, `c501c8ba17462a6a8afc3abe3d3018b6c77fbd08`.
+
+Developer-local validation is pending. CU-A remains PARTIAL; live macOS/TCC responsible-process attribution remains unproven; CU-B remains BLOCKED; ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
+---
+
 ## 2026-11-30 — Diffusers Desktop macOS review gate (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Desktop standalone Diffusers review affordance and post-review candidate filter were still Linux/CUDA-only after Backend admitted Apple Silicon Metal. Fixed both to accept `linux/x86_64/cuda/generic` and `darwin/arm64/metal/macos-arm64`, while rejecting Intel macOS, CPU fallback, Linux CPU and Windows. Added pure policy tests. Commits: `dc75f64d`, `08f87fd0`, `e8a848b4`, `28ff7023`, `e54bbf9a`, `d6219dec`. Local Flutter test/format/analyzer validation remains pending; see `docs/history/VALIDATION_LOG.md`.
