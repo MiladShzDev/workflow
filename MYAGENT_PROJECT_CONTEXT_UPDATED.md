@@ -1,3 +1,13 @@
+## 2026-11-30 — Diffusers scoped consent API dispatch (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The authenticated Runtime consent review API now routes `runtime_id=diffusers` through `list_reviews_for_runtime("diffusers")`. The provider resolves only signed Runtime Manifest v2 candidates and filters the Diffusers identity, avoiding unrelated OpenVINO/MLX-LM PyPI and llama.cpp GitHub discovery. Added API and provider regression tests for the scoped route and fail-closed behavior.
+
+API source/test: `dd0fca849afc571f26d356dd7a3a7c5976562113` / `8edf200cbc20d3bb9d3afe4607f6d0fb92598d5c`. Provider source/test: `74c50f9360d6d480de058007052e443cc6571cc8` / `cdb97355fb6bf701e7be9731a22dee9a1e3c8dc3`.
+
+The shared signed wheelhouse installer already provides bounded download/digest verification, private extraction, isolated offline CPython installation, Diffusers smoke and inactive Registry publication. Local validation is pending. No signed Diffusers release artifact or production trust/replay configuration is currently admitted; end-to-end installation remains blocked until these external release inputs are provisioned and exercised.
+
+---
+
 ## 2026-11-30 — Diffusers signed-candidate review isolation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The Diffusers engine-card review now resolves only signed Runtime Manifest v2 candidates and filters the exact Diffusers identity. It avoids unrelated OpenVINO/MLX-LM PyPI and llama.cpp GitHub release discovery. The existing managed signed CPython wheelhouse lifecycle remains in force: one-time consent, fresh manifest/replay/candidate revalidation, artifact download and digest verification, private extraction, isolated offline installation, Diffusers package/accelerator/video-export smoke, and inactive Registry publication. No unsigned/direct-PyPI fallback or parallel installer was introduced.
