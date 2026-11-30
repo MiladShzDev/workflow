@@ -1075,10 +1075,15 @@ class RuntimeManifestV2Installer:
                 cancelled=cancelled,
             )
             probe = (
-                "import importlib.metadata as m; import torch, diffusers, transformers, accelerate; from diffusers import CogVideoXPipeline; from diffusers.utils import export_to_video; "
+                "import importlib.metadata as m; "
+                "import torch, diffusers, transformers, accelerate; "
+                "from diffusers import CogVideoXPipeline; "
+                "from diffusers.utils import export_to_video; "
                 f"expected = {expected_versions!r}; "
                 "actual = {name: m.version(name) for name in expected}; "
-                "assert actual == expected, (actual, expected); assert torch.backends.mps.is_available(); assert callable(export_to_video) and CogVideoXPipeline is not None"
+                "assert actual == expected, (actual, expected); "
+                "assert torch.backends.mps.is_available(); "
+                "assert callable(export_to_video) and CogVideoXPipeline is not None"
             )
             emit("installing", len(wheel_paths), len(wheel_paths))
             self._run_diffusers_command(
