@@ -6116,7 +6116,7 @@ Corrected the test module import ordering in source commit `a39fc7ff0d41b49947c5
 Developer-reported local validation on macOS, executed from `backend/` after pulling the import-order correction:
 
 ```bash
-.venv/bin/ruff check \\
+.venv/bin/ruff check \
   scripts/prepare_diffusers_macos_wheelhouse.py \\
   tests/test_prepare_diffusers_macos_wheelhouse.py
 ```
