@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+
 import json
 import os
 import re
@@ -17,6 +18,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from datetime import UTC, datetime
 from email.parser import Parser
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
@@ -385,7 +387,10 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
             "spdxVersion": "SPDX-2.3", "dataLicense": "CC0-1.0",
             "SPDXID": "SPDXRef-DOCUMENT", "name": "MYAGENT Diffusers macOS arm64 CPython 3.14 wheelhouse",
             "documentNamespace": f"https://spdx.org/spdxdocs/myagent-diffusers-{archive_digest}",
-            "creationInfo": {"creators": ["Tool: MYAGENT-Diffusers-Wheelhouse-Audit"], "created": "2026-11-30T00:00:00Z"},
+            "creationInfo": {
+                "creators": ["Tool: MYAGENT-Diffusers-Wheelhouse-Audit"],
+                "created": datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+            },
             "packages": sbom_packages,
             "relationships": [{"spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": row["SPDXID"]} for row in sbom_packages],
         }
