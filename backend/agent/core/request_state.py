@@ -895,10 +895,12 @@ class RequestStateManager:
                 state is None
                 or state.get("status") != "awaiting_computer_use"
                 or state.get("computer_use_enabled") is not True
-                or state.get("computer_use_operation_id") != operation_id
                 or state.get("computer_use_execution_admitted") is True
+                or state.get("computer_use_operation_id") not in (None, operation_id)
             ):
                 return False
+            if state.get("computer_use_operation_id") is None:
+                return True
             updated = deepcopy(state)
             updated["computer_use_operation_id"] = None
             updated["computer_use_operation_action_id"] = None
