@@ -1,3 +1,27 @@
+## 2026-11-30 — Provider output-only focused suite and Ruff cleanup (LOCAL TEST PASS; LINT RECHECK PENDING)
+
+**Developer-reported environment:** macOS, Apple Silicon, CPython 3.14.6, pytest 9.2.0.
+
+**Local command and result (before the latest lint-only source edits):**
+- Focused Provider/output-only regression suite — **45 passed in 0.71s**.
+- One third-party PytestRemovedIn10Warning from AnyIO's use of the deprecated CallSpec2 alias.
+- Ruff then reported 16 findings: 4 import-order findings and 12 exception-handling findings.
+- git diff --check produced no diagnostics.
+
+**Source cleanup committed directly to main:**
+- ActionProtocol normalization boundaries now catch the declared TypeError/ValueError validation failures.
+- Capability-profile initialization handles expected persistence/metadata failures explicitly and logs the skipped provider rather than silently continuing.
+- Provider/transport and background-execution boundaries retain intentional broad containment with documented BLE001 suppressions; WebView cancellation and bridge HTTP handling use transport/JSON exception types.
+- TaskRunner and API import ordering were corrected.
+
+**Not yet verified:** The 45-test suite and Ruff have not been rerun after these source edits. The ProviderBridge and application-intent import-order findings remain under review. No post-cleanup Ruff PASS is claimed.
+
+**Result:** Focused pytest PASS on the pre-cleanup code state; Ruff cleanup PARTIAL / RECHECK PENDING.
+
+Source commits: 16f6dc9bb6fce1ad8312ae1d9b5c3b9c0ae4251d, 8b398fd5e97ea06a08c46ecca7f6ba1934168137, 6e129aaffa39d29090ba127a7db6a384d694a5af, 4b7735bfa4a53a72e9b56356724072ec680f1a8c.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E feedback prompt data-boundary hardening (NOT RUN)
 
 **Source:** `backend/agent/task_runner.py`. **Regression source:** `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
