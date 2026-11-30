@@ -11,6 +11,7 @@ import '../design_system/myagent_components.dart';
 import '../services/native_inference_service.dart';
 import '../services/native_inference_tuning_settings.dart';
 import '../services/runtime_engine_catalog.dart';
+import '../services/runtime_install_target_policy.dart';
 import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
 import 'managed_runtime_inference_section.dart';
@@ -588,13 +589,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Set<String> _standaloneReviewRuntimeIds() {
     final system = status?['system'];
-    if (system is! Map) return const {};
-    final target = system['runtime_target'];
-    if (target is! Map ||
-        target['os_name'] != 'linux' ||
-        target['architecture'] != 'x86_64' ||
-        target['backend'] != 'cuda' ||
-        target['abi'] != 'generic') {
+    if (system is! Map ||
+        !supportsDiffusersStandaloneReviewTarget(system['runtime_target'])) {
       return const {};
     }
     return const {'diffusers'};
