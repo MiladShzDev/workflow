@@ -3004,6 +3004,11 @@ Fresh local AX evidence:
                         directTarget[1] == 'arm64' &&
                         directTarget[2] == 'metal' &&
                         directTarget[3] == 'macos-arm64') ||
+                    (raw['runtime_id'] == 'diffusers' &&
+                        directTarget[0] == 'darwin' &&
+                        directTarget[1] == 'arm64' &&
+                        directTarget[2] == 'metal' &&
+                        directTarget[3] == 'macos-arm64') ||
                     (raw['runtime_id'] == 'llama.cpp-cli' &&
                         directTarget[0] == 'darwin' &&
                         directTarget[1] == 'arm64' &&
