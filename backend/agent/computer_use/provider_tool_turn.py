@@ -141,6 +141,11 @@ class ProviderToolTurnContext:
     def adapter_id(self) -> str:
         return self._capabilities.adapter_id
 
+    @property
+    def provider_id(self) -> str:
+        """Return the exact Provider destination bound to this turn lease."""
+        return self._capabilities.provider_id
+
     def _current_session(self) -> dict[str, Any]:
         try:
             session = self._session_store.get(self._capabilities.session_id)
