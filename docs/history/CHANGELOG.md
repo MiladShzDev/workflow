@@ -11,7 +11,7 @@ Developer validation on the preceding checkout: focused pytest **5 passed, 2 sub
 
 Added Request-fenced `ToolCallRejected` handling for a validly admitted Provider Tool Call when the current production composition has no trusted dispatcher. ExecutionEngine preserves the typed receipt for RequestWorker; RequestWorker verifies exact Session/iteration/interaction/Tool Call identity, records rejection, then completes the Provider interaction and iteration. The Request fails explicitly with `computer_use_tool_dispatch_unavailable`; no raw arguments are persisted and no Operation, Action or Workspace execution is created.
 
-Source: `deb73279e727ca05f5b29dc57cac58814c012401`, `e7b17d69cf70c73622ab00d4dbc73b80aaae985b`, `c7b25485f5d57b8f57ca08cf853d45f8c029cc29`. Regression: `e5d4056360415e3a22cecf673754dfedc9392858`.
+Source: `deb73279e727ca05f5b29dc57cac58814c012401`, `e7b17d69cf70c73622ab00d4dbc73b80aaae985b`, `c7b25485f5d57b8f57ca08cf853d45f8c029cc29`, `c7b7f951aec8b9d6a7c831986a564fb9e9f43d8c`. Regression: `e5d4056360415e3a22cecf673754dfedc9392858`.
 
 Validation: NOT RUN by explicit request; no PASS is claimed.
 
