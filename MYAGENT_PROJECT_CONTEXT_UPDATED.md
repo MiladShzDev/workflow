@@ -1,3 +1,7 @@
+## 2026-11-30 — Diffusers direct PyPI root wheel resolver correction (SOURCE + REGRESSION COMMITTED; VALIDATION PENDING)
+
+Fixed the review-time `KeyError: 'torch'`: root wheel selection no longer indexes an incomplete project regex dictionary. All four pinned roots are matched by canonical project name, exact parsed version and the shared CPython/macOS arm64 compatibility tags; the stale Diffusers 0.32.2 pattern is removed. Regression source covers the complete root resolution path and incompatible platform/version rejection. Local validation is pending; no PASS, live PyPI resolution, offline installation or inference is claimed. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-30 — ADR-080 CU-E ambiguous feedback queue submission (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 TaskRunner now preserves the durable Request feedback claim when RequestWorker submission raises an exception. An exception does not prove that queue acceptance failed; clearing the claim could dispatch the same feedback twice. Only an explicit `False` submission result releases the preparation claim for the existing bounded retry path. Ambiguous outcomes remain fail-closed and are not replayed. No Action or prior Operation is replayed.
