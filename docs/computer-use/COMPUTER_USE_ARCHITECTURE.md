@@ -2,7 +2,7 @@
 
 Added `backend/agent/computer_use/provider_tool_adapter.py`: a capability-discovery-only Provider Tool adapter Protocol and a fail-closed handshake coordinator. The coordinator binds the trusted adapter/profile to the exact Session Provider, Model and provider fingerprint; rejects terminal/cancelled/expired Sessions; parses the Provider declaration as untrusted input; intersects it with the trusted profile and closed schema Registry; and returns a result bound to the Session ID and revision. Reuse requires a current matching Session revision. The interface deliberately has no Tool invocation method and creates no admission, dispatch, Operation, Action or Workspace authority.
 
-Source commits: `f779ed1713a4cb963f24b92109fc7a2359730e25`, `072dc6f3bbeb27f23148063e29c279815e2f83be`, `685bafd47720c13e314a090da0055e628bd47e7e`. Regression test commits: `c349fff45389e05297f0a59e2ce8e35fe2618f28`, `5ce82799a8ecb35bd7df743afa1c884db6973609`. Local focused tests, Ruff/format and compile validation have not been run; no PASS is claimed. No real Provider handshake, Computer Use operation or E2E was executed.
+Source commits: `f779ed1713a4cb963f24b92109fc7a2359730e25`, `072dc6f3bbeb27f23148063e29c279815e2f83be`, `685bafd47720c13e314a090da0055e628bd47e7e`. Regression test commits: `c349fff45389e05297f0a59e2ce8e35fe2618f28`, `5ce82799a8ecb35bd7df743afa1c884db6973609`, `cee64e78d9eb6d713cdd8a486e31102dd93e74ed`. Local focused tests, Ruff/format and compile validation have not been run; no PASS is claimed. No real Provider handshake, Computer Use operation or E2E was executed.
 
 ## 2026-11-30 — CU-A implementation-status clarification (SOURCE IMPLEMENTATION COMPLETE; ACCEPTANCE PENDING)
 
@@ -186,7 +186,7 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 - cancellation و terminal reconciliation بین RequestState و Session و startup recovery orchestration اکنون پیاده‌سازی شده‌اند. Operation در حال اجرا با outcome نامعلوم در `RECONCILIATION_REQUIRED` fence می‌شود و تا independent reconciliation قابل terminalize یا replay نیست.
 - primitiveهای immutable برای Provider Tool Call/Result، Registry بسته و trusted capability negotiation در سورس وجود دارند. رابط Provider Tool Adapter و Session-bound capability handshake نیز در `provider_tool_adapter.py` اضافه شده‌اند؛ handshake به Session ID/revision و Provider/Model/fingerprint bind است و فقط capability discovery انجام می‌دهد. تست‌های regression این batch اضافه شده‌اند اما validation محلی pending است. Concrete adapterهای Provider، Tool-call admission/dispatch و اتصال orchestration به TaskRunner هنوز پیاده‌سازی/متصل نشده‌اند.
 - generic tool-call dispatch برای Local و API providers
-- capability discovery در سطح Session
+- اتصال capability discovery به lifecycle عمومی Session/TaskRunner و persistence نتیجه negotiation
 - iteration persistence و feedback routing
 - provider replanning loop
 - Operation-level terminal verification و Session transition پس از Action-level reconciliation؛ unknown native Actionهایی که durable target receipt ندارند همچنان fenced می‌مانند
