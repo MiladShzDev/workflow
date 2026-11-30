@@ -1,3 +1,7 @@
+## 2026-11-30 — Diffusers PEP 740 provenance verification tooling (SOURCE COMMITTED; LIVE REVIEW PENDING)
+
+Added a review-only verifier for the existing macOS arm64 / CPython 3.14 wheelhouse. It checks local wheel bytes against the builder inventory and exact PyPI release metadata, retrieves per-file PEP 740 provenance, and invokes the PyPI attestation verifier only against a human-reviewed expected publisher repository. No Runtime trust, signed status, or installability is promoted. Local isolated harness: 7 tests passed and compileall passed; Ruff and actual target-host verification remain pending. Details and command: `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
+
 ## 2026-11-30 — ADR-080 CU-E RequestWorker feedback-claim admission fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 The pre-queued RequestWorker boundary now independently validates the exact durable CU-E feedback Operation ID and digest, Request identity, Computer Use enablement, queued lifecycle and queued feedback-claim state before creating the execution task. TaskRunner passes the exact claim identity. Missing, malformed, mismatched or non-Computer-Use claims fail closed; normal submissions are unchanged. Regression source is committed. Tests and static validation NOT RUN; CU-E remains PARTIAL.
