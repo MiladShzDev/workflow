@@ -1,3 +1,16 @@
+## 2026-11-30 — Diffusers audit corrective patch: test lint findings (LOCAL REVALIDATION PENDING)
+
+Developer-reported local validation after pulling `666b842a7e9588af83a1cfd500916a20cd5867b0`:
+- Focused unittest suite: **PASS: 12 tests, 0 failures/errors** across `test_audit_diffusers_macos_wheelhouse` and `test_prepare_diffusers_macos_wheelhouse`.
+- Ruff on the audit script and its test: **FAIL: 2 diagnostics**, both in `test_audit_diffusers_macos_wheelhouse.py`: `I001` import ordering and `SIM117` nested context managers.
+- Targeted `compileall` and `git diff --check` completed without diagnostics.
+
+Test-only correction commit `9920de5be990af0b6d49da04b8d3601f42146110` reorders the standard-library imports and combines the patched constant plus exception assertion into one multi-context `with` statement. This addresses only the two reported Ruff findings; the corrective version still requires developer-local revalidation.
+
+**Status: LOCAL REVALIDATION PENDING.** Do not claim Ruff PASS or a successful end-to-end supply-chain audit until the focused tests, Ruff, compileall and diff-check are rerun on the corrected checkout. The audit CLI has not yet been rerun.
+
+---
+
 ## 2026-11-30 — Diffusers audit validation failure and corrective patch (LOCAL REVALIDATION PENDING)
 
 Developer-reported local commands:
@@ -4998,7 +5011,6 @@ Local execution remains PENDING; this is source-level integration only until the
 
 **Result:** PENDING. Windows native process-tree resource behavior must still be executed on Windows. The structural test and macOS skipped tests are not native acceptance. This does not resolve Darwin hard memory isolation or establish a complete OS sandbox. Batch 06 remains OPEN.
 ## Batch 06 expanded implementation validation matrix (2026-11-22; LOCAL VALIDATION PENDING)
-
 Run from `backend/` after pulling the latest `main`:
 
 ```sh
