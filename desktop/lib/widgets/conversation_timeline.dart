@@ -699,7 +699,6 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
         final progress = widget.progressPercent.clamp(0, 100);
         return Semantics(
           label: 'Sketching it out. Image generation progress $progress percent.',
-          liveRegion: true,
           child: SizedBox(
             key: const ValueKey<String>('image-generation-loading-frame'),
             width: width,
