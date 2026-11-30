@@ -69,3 +69,12 @@ CUDA remains selected only from the SystemProfiler's bounded fixed-path root-own
 **Resource policy:** Signed Python environments are bounded to 128 wheels, 2 GiB per wheel, 6 GiB aggregate wheelhouse and 8 GiB installed size, within the existing 8 GiB artifact and 16 GiB expanded-install limits. These are ceilings, not evidence that a particular release fits. Direct Upstream OpenVINO/MLX-LM acquisition keeps its separate 1 GiB wheelhouse policy.
 
 **Consequences:** Diffusers is not installable merely because the engine card exists or upstream PyPI metadata is available. The exact signed package, trusted manifest endpoint, replay state, provenance, probes and dependency/license audit must exist. The current source tree has the review and manifest-drafting path, but no admitted Diffusers release artifact. The managed installer may review/install only the Linux CUDA and Apple Silicon Metal targets above when their exact signed wheelhouses are admitted. Video execution remains Linux x86_64 CUDA only until a separate MPS adapter/host audit proves otherwise.
+
+
+## 2026-11-30 — Diffusers macOS CPython 3.14 root dependency audit addendum
+
+For the proposed `darwin/arm64/metal/macos-arm64` package-install target, the official-release candidate roots are `torch==2.15.0`, `diffusers==0.43.0`, `transformers==5.24.1`, `accelerate==1.16.0`, and conditional `torchvision==0.29.2`. The latter remains conditional on the exact CogVideoX pipeline import/runtime requirements. This is a candidate baseline, not a locked dependency closure.
+
+The release audit must resolve every active dependency for standard CPython 3.14 on macOS arm64, reject sdists, inspect native dylib closure, produce a complete license inventory/SBOM, measure wheelhouse and installed size, and test the exact CogVideoX pipeline on MPS before any MPS adapter change. PyTorch 2.15 requires macOS 15+ for MPS. PyPI currently reports no provenance for the selected torch, torchvision and accelerate release files; that absence must be recorded and reviewed rather than replaced by a digest-only trust claim. See `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
+
+No signed release, trust configuration, replay checkpoint, actual offline install or macOS inference is admitted by this addendum. The existing production fail-closed boundary and Linux/CUDA-only CogVideoX adapter remain unchanged.
