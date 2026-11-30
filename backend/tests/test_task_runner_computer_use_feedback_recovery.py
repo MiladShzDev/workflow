@@ -364,13 +364,35 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             self.request_id, self.operation_id,
         )
 
-    async def test_does_not_dispatch_feedback_already_claimed_by_request(self):
+    async def test_startup_revalidates_preexisting_claim_in_resume_path(self):
         self.request_state["computer_use_feedback_operation_id"] = self.operation_id
+        self.runner.resume_computer_use_feedback.return_value = {
+            "success": False,
+            "status": "feedback_dispatch_claim_mismatch",
+        }
+
+        result = await self.runner.recover_pending_computer_use_feedback()
+
+        self.assertEqual(result["rejected"], 1)
+        self.assertEqual(result["already_dispatched"], 0)
+        self.runner.resume_computer_use_feedback.assert_awaited_once_with(
+            self.request_id, self.operation_id,
+        )
+        self.request_worker.submit.assert_not_called()
+
+    async def test_startup_counts_claim_as_dispatched_only_after_resume_validation(self):
+        self.request_state["computer_use_feedback_operation_id"] = self.operation_id
+        self.runner.resume_computer_use_feedback.return_value = {
+            "success": True,
+            "status": "already_dispatched",
+        }
 
         result = await self.runner.recover_pending_computer_use_feedback()
 
         self.assertEqual(result["already_dispatched"], 1)
-        self.runner.resume_computer_use_feedback.assert_not_awaited()
+        self.runner.resume_computer_use_feedback.assert_awaited_once_with(
+            self.request_id, self.operation_id,
+        )
 
     async def test_ignores_requests_without_durable_feedback_event(self):
         self.session_store.list_events.return_value = [{
