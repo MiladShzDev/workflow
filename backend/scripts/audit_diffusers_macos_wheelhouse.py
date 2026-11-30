@@ -213,6 +213,10 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
         or target.get("backend") != "metal"
         or target.get("python_implementation") != "cpython"
         or target.get("python_version") != "3.14"
+        or not isinstance(target.get("python_full_version"), str)
+        or tuple(int(part) for part in target["python_full_version"].split(".")[:3]) < (3, 14, 6)
+        or not isinstance(target.get("macos_version"), str)
+        or tuple(int(part) for part in target["macos_version"].split(".")[:2]) < (15, 0)
     ):
         raise DiffusersWheelhouseAuditError("wheelhouse_target_or_schema_invalid")
     expected_archive = audit_doc.get("archive")
