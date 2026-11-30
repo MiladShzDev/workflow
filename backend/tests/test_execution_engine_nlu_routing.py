@@ -7,16 +7,19 @@ from unittest.mock import AsyncMock
 
 from agent.actions.create_file import CreateFileAction
 from agent.actions.executor import ActionExecutor
-from agent.actions.registry import ActionRegistry
-from agent.filesystem import FileSystemManager
-from agent.planner.planner import ActionPlanner
-from agent.workspace import WorkspaceManager
-
 from agent.actions.models import ActionExecutionResult, ActionResult
+from agent.actions.registry import ActionRegistry
 from agent.execution.execution_engine import ExecutionEngine
+from agent.filesystem import FileSystemManager
 from agent.orchestrator import Orchestrator
+from agent.planner.planner import ActionPlanner
 from agent.semantic.analyzer import SemanticAnalyzer
-from agent.semantic.nlu import NaturalLanguageIntent, NaturalLanguageIntentResolver, Phase25IntentKind
+from agent.semantic.nlu import (
+    NaturalLanguageIntent,
+    NaturalLanguageIntentResolver,
+    Phase25IntentKind,
+)
+from agent.workspace import WorkspaceManager
 
 
 class _FakeInterpreter:
