@@ -1,3 +1,12 @@
+## 2026-11-30 — Stage-A classifier Ruff cleanup
+
+Applied targeted cleanup for the developer-reported Ruff findings in the semantic classifier path: stable provider selection now uses `min`; the allowed-operation catalogue is an immutable `ClassVar[frozenset[str]]`; dictionary-key iteration and tuple-based `startswith` were simplified; the non-string intent-input guard now raises `TypeError`; and regression fixture strings use f-strings. The invalid semantic-classification payload continues to raise `ValueError` intentionally because it represents an invalid value, not a caller type mismatch.
+
+Source: `backend/agent/semantic/nlu.py` — `6c9410a29a86f6deefc154448f665f2256e00f53`.
+Regression formatting: `backend/tests/test_provider_first_semantic_routing.py` — `1e9218630d841e21b75959f62a35b53d267290e0`.
+
+Developer validation on the preceding checkout: focused pytest **5 passed, 2 subtests passed**, compileall and `git diff --check` completed without diagnostics; Ruff reported 12 findings. Those results predate this cleanup. Re-run focused pytest, Ruff, compileall and diff-check on the current `main`; no post-cleanup PASS is claimed.
+
 ## 2026-11-30 — ADR-080 CU-B capability discovery and Provider-turn production composition
 
 Added the approved exact-model capability declaration boundary and concrete OpenAI Chat Completions v1 / Ollama Chat v1 configured discovery adapters. AgentContainer composes discovery, trusted capability negotiation, the closed request/response adapter pair and Request-fenced admission. RequestWorker prepares the exact Session/iteration/interaction-bound turn context; ExecutionEngine passes it through ProviderBridge to typed request projection, strict response decoding and admission. The production Tool Schema Registry remains empty by design, so no Tool is advertised or sent; dispatch, Operation/Action authority, Workspace access and feedback/replanning remain unimplemented.
