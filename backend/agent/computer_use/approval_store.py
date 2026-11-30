@@ -1020,7 +1020,10 @@ class ComputerUseApprovalStore:
             raise ValueError("idempotency_key must be a non-empty bounded string")
         with self._lock:
             for path in self.operations_path.glob("*.json"):
-                record = self._read_operation(path.stem)
+                try:
+                    record = self._read_operation(path.stem)
+                except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                    continue
                 if (
                     record is None
                     or record.get("request_id") != request_id
