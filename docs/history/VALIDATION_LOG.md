@@ -1,3 +1,25 @@
+## 2026-11-30 — Provider Panel transient status-poll timeout recovery (VALIDATION PENDING)
+
+**Scope:** `desktop/lib/services/provider_service.dart`, `desktop/test/services/provider_service_test.dart`.
+
+**Implementation:** A per-read status GET timeout is retried as transient transport uncertainty within the existing 180-second overall Provider polling deadline. Each GET is bounded by the smaller of the configured per-read timeout and remaining lifecycle budget. Only the idempotent GET is retried; prompt submission is not repeated. Non-timeout protocol errors remain fail-fast.
+
+**Regression:** Added a test where the first status GET exceeds its short test timeout and the next poll returns a correlated terminal `completed` status.
+
+**Required developer-local commands (run from `desktop/`):**
+```bash
+dart format lib/services/provider_service.dart test/services/provider_service_test.dart
+flutter test test/services/provider_service_test.dart
+flutter analyze lib/services/provider_service.dart
+```
+
+**Result:** NOT RUN in this source-edit session. No PASS is claimed. Run `git diff --check` from repository root after syncing the commits.
+
+**Source commit:** `1b11b24ab1833562d3df50a76d98c969c3811446`.
+**Test commit:** `95289e6449cb9a17a3474597e7cc14be2e85f0e8`.
+
+---
+
 ## 2026-11-30 — Diffusers managed offline install smoke gate (VALIDATION PENDING)
 
 **Scope:** backend/agent/inference/runtime_manifest_v2_installer.py, backend/tests/test_runtime_python_wheelhouse_installer.py.
