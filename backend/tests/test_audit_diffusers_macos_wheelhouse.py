@@ -1,0 +1,140 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from zipfile import ZipFile
+
+from scripts.audit_diffusers_macos_wheelhouse import (
+    DiffusersWheelhouseAuditError,
+    _safe_member,
+    audit,
+)
+
+
+class DiffusersWheelhouseAuditTests(unittest.TestCase):
+    def _fixture(self, root: Path) -> tuple[Path, Path, Path]:
+        wheel_name = "demo_pkg-1.0-py3-none-any.whl"
+        wheel_path = root / wheel_name
+        metadata = (
+            "Metadata-Version: 2.3\n"
+            "Name: demo-pkg\n"
+            "Version: 1.0\n"
+            "Requires-Python: >=3.11\n"
+            "License: MIT\n"
+            "Classifier: License :: OSI Approved :: MIT License\n"
+            "\n"
+        )
+        with ZipFile(wheel_path, "w") as wheel:
+            wheel.writestr("demo_pkg-1.0.dist-info/METADATA", metadata)
+            wheel.writestr(
+                "demo_pkg-1.0.dist-info/licenses/LICENSE",
+                "MIT License\nPermission is hereby granted...\n",
+            )
+        wheel_bytes = wheel_path.read_bytes()
+        wheel_digest = hashlib.sha256(wheel_bytes).hexdigest()
+        archive_path = root / "diffusers-macos-arm64-cp314-wheelhouse.zip"
+        with ZipFile(archive_path, "w") as archive:
+            archive.write(wheel_path, f"wheelhouse/{wheel_name}")
+        archive_bytes = archive_path.read_bytes()
+        archive_digest = hashlib.sha256(archive_bytes).hexdigest()
+        url = f"https://files.pythonhosted.org/packages/aa/{wheel_name}"
+        audit_doc = {
+            "schema": "myagent.diffusers-macos-arm64-cp314-wheelhouse-audit.v1",
+            "runtime_id": "diffusers",
+            "target": {
+                "os": "darwin",
+                "architecture": "arm64",
+                "backend": "metal",
+                "python_implementation": "cpython",
+                "python_version": "3.14",
+            },
+            "archive": {
+                "filename": archive_path.name,
+                "size_bytes": len(archive_bytes),
+                "sha256": archive_digest,
+            },
+            "packages": [{
+                "project": "demo-pkg",
+                "version": "1.0",
+                "filename": wheel_name,
+                "url": url,
+                "sha256": wheel_digest,
+                "size_bytes": len(wheel_bytes),
+                "requires_python": ">=3.11",
+                "requires_dist": [],
+            }],
+            "package_count": 1,
+            "wheelhouse_size_bytes": len(wheel_bytes),
+        }
+        resolver_doc = {
+            "version": "1",
+            "install": [{
+                "is_direct": False,
+                "is_yanked": False,
+                "metadata": {
+                    "name": "demo-pkg",
+                    "version": "1.0",
+                    "requires_python": ">=3.11",
+                    "requires_dist": [],
+                },
+                "download_info": {
+                    "url": url,
+                    "archive_info": {"hashes": {"sha256": wheel_digest}},
+                },
+            }],
+        }
+        audit_path = root / "wheelhouse-audit.json"
+        resolver_path = root / "pip-resolution-report.json"
+        audit_path.write_text(json.dumps(audit_doc), encoding="utf-8")
+        resolver_path.write_text(json.dumps(resolver_doc), encoding="utf-8")
+        wheel_path.unlink()
+        return archive_path, audit_path, resolver_path
+
+    def test_builds_spdx_and_license_inventory_without_native_code(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive, audit_doc, resolver = self._fixture(root)
+            output = root / "audit-output"
+            result = audit(archive, audit_doc, resolver, output)
+            self.assertEqual(result["package_count"], 1)
+            self.assertEqual(result["native_review_status"], "no_macho_payload_detected")
+            self.assertEqual(result["license_review_status"], "manual_review_required")
+            sbom = json.loads((output / "diffusers-wheelhouse.spdx.json").read_text())
+            self.assertEqual(sbom["spdxVersion"], "SPDX-2.3")
+            package = sbom["packages"][0]
+            self.assertEqual(package["licenseDeclared"], "NOASSERTION")
+            comment = json.loads(package["comment"])
+            self.assertEqual(len(comment["license_files"]), 1)
+            self.assertEqual(comment["license_metadata"]["license"], "MIT")
+
+    def test_rejects_archive_digest_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive, audit_doc, resolver = self._fixture(root)
+            document = json.loads(audit_doc.read_text())
+            document["archive"]["sha256"] = "0" * 64
+            audit_doc.write_text(json.dumps(document), encoding="utf-8")
+            with self.assertRaisesRegex(
+                DiffusersWheelhouseAuditError,
+                "wheelhouse_archive_digest_mismatch",
+            ):
+                audit(archive, audit_doc, resolver, root / "audit-output")
+
+    def test_rejects_parent_traversal_member(self) -> None:
+        class Info:
+            filename = "wheelhouse/../outside.whl"
+            external_attr = 0
+            flag_bits = 0
+
+        with self.assertRaisesRegex(
+            DiffusersWheelhouseAuditError,
+            "wheelhouse_archive_member_unsafe",
+        ):
+            _safe_member(Info())
+
+
+if __name__ == "__main__":
+    unittest.main()
