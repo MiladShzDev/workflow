@@ -1,3 +1,19 @@
+## 2026-11-30 — ADR-080 CU-B Provider Tool adapter focused local validation (PASS)
+
+Developer-reported local macOS validation from `backend/`:
+
+```bash
+pytest -q tests/test_provider_tool_adapter.py tests/test_provider_tool_capabilities.py tests/test_provider_tool_registry.py tests/test_provider_tool_contract.py
+```
+
+Result: **46 passed, 1 warning, 70 subtests passed in 0.17s**. The sole warning is AnyIO's `PytestRemovedIn10Warning` because `_pytest.python.CallSpec2` was renamed to `CallSpec`; no test failure was reported.
+
+This is a focused regression PASS for the Provider Tool adapter, capability, registry and contract test modules. It does not validate Ruff, formatting, compileall, a live Provider handshake, Tool dispatch, TaskRunner integration, Computer Use runtime, macOS/TCC behavior or E2E. Those gates remain separate and pending. CU-B is **PARTIALLY IMPLEMENTED**, not complete: generic Tool-call admission, concrete Provider adapter integration, and dispatch/TaskRunner integration remain outstanding.
+
+Evidence source: developer-supplied terminal output in the project conversation; the exact local checkout SHA was not supplied.
+
+---
+
 ## 2026-11-30 — Local GGUF Computer Use tuning forwarding Flutter validation (PARTIAL PASS; ANALYZER INFORMATION DIAGNOSTICS)
 
 Developer-reported local execution from `desktop/` after `git pull --ff-only origin main` fast-forwarded the checkout from `dad652ae7` to `5b7079b9e`:
