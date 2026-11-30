@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-B selected Chat specialty eligibility gate
+
+The trusted capability-profile resolver now requires the exact Session-bound enabled API/Local Provider to declare `chat` or `text-generation` before resolving a Computer Use Tool profile. Added regression source rejecting empty, Coding-only and Research-only capability declarations. This uses the existing Add Model **Text & conversation** specialty as an eligibility gate only; it does not infer Tool Calling support from specialty metadata. The explicit reviewed transport adapter and closed Backend Tool Schema Registry remain independent requirements.
+
+Implementation commit: `702d68abe24bfda9187d710a50b92d386758ea06`. Regression source commit: `229e2d7df92939e2ca9ffff215cbf8c3439aedc5`. Validation was NOT RUN by explicit request; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — ChatGPT outbound prompt body verification
 
 Added request-correlated verification of the actual ChatGPT conversation POST body. The bridge checks the exact original prompt in bounded JSON read from a cloned Fetch Request/init body, without delaying or consuming the original request. It retains only verification status and body length, and fails closed on mismatch or unreadable data. Added focused pure-Dart regression coverage. Live WebView compatibility and local Flutter validation remain pending.
