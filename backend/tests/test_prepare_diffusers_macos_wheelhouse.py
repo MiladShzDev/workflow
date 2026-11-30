@@ -70,7 +70,10 @@ class PrepareDiffusersMacosWheelhouseTests(unittest.TestCase):
             report.write_text(
                 json.dumps(
                     self._report(
-                        url="https://files.pythonhosted.org/packages/aa/demo_pkg-1.0.tar.gz"
+                        url=(
+                            "https://files.pythonhosted.org/packages/aa/"
+                            "demo_pkg-1.0.tar.gz"
+                        )
                     )
                 ),
                 encoding="utf-8",
