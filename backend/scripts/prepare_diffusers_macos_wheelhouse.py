@@ -23,7 +23,7 @@ import venv
 from email.parser import Parser
 from pathlib import Path
 from urllib.parse import urlsplit
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
 from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
@@ -239,13 +239,24 @@ def _measure_tree(root: Path) -> int:
     return total
 
 
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _write_deterministic_archive(wheelhouse: Path, destination: Path) -> None:
-    with ZipFile(destination, "w", compression=ZIP_DEFLATED, compresslevel=6) as archive:
+    # Wheels are already ZIP-compressed; avoid a second compression pass and
+    # stream bytes so a multi-gigabyte wheelhouse never enters RAM.
+    with ZipFile(destination, "w", compression=ZIP_STORED, allowZip64=True) as archive:
         for wheel in sorted(wheelhouse.glob("*.whl"), key=lambda item: item.name):
             info = ZipInfo(f"wheelhouse/{wheel.name}", date_time=(1980, 1, 1, 0, 0, 0))
-            info.compress_type = ZIP_DEFLATED
+            info.compress_type = ZIP_STORED
             info.external_attr = 0o100600 << 16
-            archive.writestr(info, wheel.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=6)
+            with wheel.open("rb") as source, archive.open(info, "w", force_zip64=True) as target:
+                shutil.copyfileobj(source, target, length=1024 * 1024)
 
 
 def build(output_dir: Path, *, include_torchvision: bool = False) -> dict[str, object]:
@@ -315,7 +326,7 @@ def build(output_dir: Path, *, include_torchvision: bool = False) -> dict[str, o
 
         archive_path = staging / "diffusers-macos-arm64-cp314-wheelhouse.zip"
         _write_deterministic_archive(wheelhouse, archive_path)
-        archive_digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+        archive_digest = _sha256_file(archive_path)
         report = {
             "schema": "myagent.diffusers-macos-arm64-cp314-wheelhouse-audit.v1",
             "runtime_id": "diffusers",
