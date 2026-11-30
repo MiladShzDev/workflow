@@ -890,6 +890,77 @@ class RequestStateManager:
         self.requests[request_id] = updated_state
         return True
 
+    def run_computer_use_tool_admission(
+        self,
+        request_id: str,
+        *,
+        session_binding: dict[str, str],
+        admission: Callable[[dict[str, Any]], Any],
+    ) -> Any:
+        """Run durable Tool admission while serialized against Request cancellation.
+
+        This is an admission fence only. It does not claim Operation execution or
+        grant Action/Workspace authority.
+        """
+        required_binding = {
+            "request_id", "conversation_id", "provider_id",
+            "model_id", "provider_fingerprint",
+        }
+        if (
+            not isinstance(request_id, str)
+            or not request_id.strip()
+            or not isinstance(session_binding, dict)
+            or set(session_binding) != required_binding
+            or any(
+                not isinstance(value, str) or not value.strip()
+                for value in session_binding.values()
+            )
+            or session_binding["request_id"] != request_id
+            or not callable(admission)
+        ):
+            raise ValueError("Computer Use Tool admission binding is invalid")
+
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if (
+                not isinstance(state, dict)
+                or state.get("request_id") != request_id
+                or state.get("computer_use_enabled") is not True
+                or state.get("status") not in {"running", "awaiting_computer_use"}
+                or state.get("computer_use_execution_admitted") is True
+            ):
+                raise RuntimeError("Computer Use Request is not eligible for Tool admission")
+
+            request_binding = {
+                "request_id": state.get("request_id"),
+                "conversation_id": state.get("conversation_id"),
+                "provider_id": state.get("computer_use_provider_id"),
+                "model_id": state.get("computer_use_model_id"),
+                "provider_fingerprint": state.get("computer_use_provider_fingerprint"),
+            }
+            if request_binding != session_binding:
+                raise RuntimeError("Computer Use Request and Session identity do not match")
+
+            deadline = state.get("deadline_at")
+            if not isinstance(deadline, str) or not deadline.strip():
+                raise RuntimeError("Computer Use Request deadline is unavailable")
+            try:
+                parsed_deadline = datetime.fromisoformat(deadline.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise RuntimeError("Computer Use Request deadline is invalid") from exc
+            now = datetime.now(timezone.utc)
+            if (
+                parsed_deadline.tzinfo is None
+                or parsed_deadline.utcoffset() is None
+                or parsed_deadline.astimezone(timezone.utc) <= now
+            ):
+                raise RuntimeError("Computer Use Request deadline has elapsed")
+
+            # Keep the cancellation lock across SessionStore CAS admission. This
+            # prevents cancellation from winning between Request validation and
+            # durable ToolCallAdmitted publication.
+            return admission(deepcopy(state))
+
     def get(self, request_id: str):
         state = self.requests.get(request_id)
         if state is None:
