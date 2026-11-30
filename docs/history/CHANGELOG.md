@@ -3647,3 +3647,9 @@ Developer-reported local validation on exact `main` HEAD `b251f83ca6bf587a9fe2ec
 - The builder emits a deterministic wheelhouse ZIP, hash-locked requirements, resolver report and explicit metadata-only audit record; it does not sign, publish or enable an application candidate.
 - Added focused tests for resolver-report validation and downloaded wheel integrity.
 - Local tests and target-host execution are pending. No signed release or application installation is claimed.
+
+## 2026-11-30 — Diffusers otool regression fixture correction
+
+- Corrected the mocked `otool -L`, `otool -D` and `otool -l` output in the native-audit tests: fixtures now contain actual line breaks instead of literal backslash-`n` sequences.
+- No production parser behavior or audit policy changed. Test commit: `0b84ff8bbc710ccb60fe1158018f313cbc4ba591`.
+- Developer-local rerun is pending. The v2 audit CLI generated 49-package / 66-binary reports, but native and license review remain manual; publisher identity is unverified and the candidate remains unsigned/non-installable.
