@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-E pre-approval terminal-condition admission fence (NOT RUN)
+
+**Scope:** backend/agent/computer_use/operation_coordinator.py, operation_terminal_verification.py, macos_adapter.py, and backend/tests/test_provider_tool_interaction_lifecycle.py.
+
+**Change:** Task-level Operation proposal admission now requires the success-condition set to exactly match the trusted Action Descriptor Catalogue postconditions for the declared Action types and the shared terminal-verifier supported set. New proposals and idempotent retries are checked before durable Operation creation/binding. The terminal verifier and macOS state verifier use the same immutable condition-to-state mapping. Regression source covers unsupported and Action-unbound conditions and updates the valid lifecycle fixture to application_running.
+
+**Commands:** No pytest/unittest, Ruff, formatter, compileall, type checker, static analysis, provider call, macOS/TCC operation, or E2E command was run, per explicit user instruction.
+
+**Result:** SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E trusted catalogue postcondition grammar (NOT RUN)
 
 **Scope:** backend/agent/computer_use/action_descriptor_catalogue.py and backend/tests/test_computer_use_action_descriptor_catalogue.py.
