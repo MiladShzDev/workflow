@@ -76,7 +76,9 @@ class _DiscoveryAdapter:
         self.cancel_request = cancel_request
         self.declaration = declaration or {"schema_version": "1.0", "tools": []}
 
-    async def discover_tool_capabilities(self, *, model_id):
+    async def discover_tool_capabilities(self, *, provider_id, model_id):
+        if provider_id != "provider_api":
+            raise AssertionError("unexpected provider")
         if model_id != "model-v1":
             raise AssertionError("unexpected model")
         if self.mutate_revision:
