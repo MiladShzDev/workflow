@@ -104,9 +104,14 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
             async def execute(self, *args, **kwargs):
                 return {"success": True, "status": "completed"}
 
+        async def prepare_tool_turn(request_id, interaction):
+            self.assertEqual(request_id, interaction.request_id)
+            return object()
+
         worker = RequestWorker(
             _Engine(),
             computer_use_interaction_lifecycle=self.lifecycle,
+            prepare_computer_use_tool_turn=prepare_tool_turn,
         )
         result = asyncio.run(
             worker.process(
