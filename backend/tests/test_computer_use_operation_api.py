@@ -311,6 +311,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         }
         request_state = {
             "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
             "status": "awaiting_computer_use",
             "computer_use_enabled": True,
             "provider": "provider-api",
