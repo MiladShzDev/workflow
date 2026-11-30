@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-E ambiguous feedback queue submission (NOT RUN)
+
+**Source changes:** TaskRunner now preserves the Request feedback claim when RequestWorker submission raises, because queue acceptance is ambiguous. Explicit refusal remains the only path that releases the claim. Regression source covers this exception path.
+
+**Command:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, live Provider request, macOS/TCC operation or E2E was executed.
+
+**Result:** NOT RUN / NOT VERIFIED. No PASS is claimed. This change chooses at-most-once behavior under ambiguous queue acceptance and may leave a continuation undispatched; CU-E remains PARTIAL.
+
+Source commit: `206f5aabb79dfe480f42c434d1e859fa64928ab0`. Regression commit: `7d43690d79a6aaa4b2f56dd050cc2bb54926448a`.
+
 ## 2026-11-30 — ADR-080 CU-E durable feedback startup recovery (NOT RUN)
 
 **Source changes:** startup recovery scans persisted `awaiting_computer_use` Requests, finds the latest durable feedback-bearing Session event, and routes it through the existing TaskRunner validation/claim path. Request Operation scope release is now idempotent. Startup invokes this recovery after Session and Request restart reconciliation.
