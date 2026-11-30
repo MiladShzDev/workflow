@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
+from agent.computer_use.session_domain import SESSION_RESOURCE_BUDGET
 from agent.task_runner import TaskRunner
 
 
@@ -65,6 +66,8 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "provider_fingerprint": "f" * 64,
             "deadline_at": "2000-01-01T00:00:00+00:00",
             "status": session_status,
+            "iteration_number": 20,
+            "resource_budget": dict(SESSION_RESOURCE_BUDGET),
             "active_operation_id": active_operation_id,
             "active_iteration_id": None,
             "active_provider_interaction_id": None,
@@ -133,6 +136,55 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         self.request_manager.set_response.assert_called_once()
 
+    async def test_does_not_queue_feedback_when_iteration_budget_is_exhausted(self):
+        self._expired_feedback_context()
+        self.request_manager.get.return_value["deadline_at"] = "2099-01-01T00:00:00+00:00"
+        self.session_store.find_by_request.return_value["deadline_at"] = "2099-01-01T00:00:00+00:00"
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+        ):
+            result = await TaskRunner.resume_computer_use_feedback(
+                self.runner, self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(result["status"], "feedback_iteration_budget_exhausted")
+        self.assertIs(result["request_terminalized"], True)
+        self.request_manager.release_operation_scope.assert_called_once_with(
+            self.request_id, self.operation_id,
+        )
+        self.request_manager.set_response.assert_called_once_with(
+            self.request_id,
+            {
+                "success": False,
+                "status": "failed",
+                "reason": "computer_use_iteration_budget_exhausted",
+            },
+        )
+        self.request_worker.submit.assert_not_called()
+        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+
+    async def test_rejects_malformed_session_resource_budget_before_claim(self):
+        self._expired_feedback_context()
+        self.request_manager.get.return_value["deadline_at"] = "2099-01-01T00:00:00+00:00"
+        self.session_store.find_by_request.return_value["deadline_at"] = "2099-01-01T00:00:00+00:00"
+        self.session_store.find_by_request.return_value["resource_budget"]["max_iterations"] = 200
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+        ):
+            result = await TaskRunner.resume_computer_use_feedback(
+                self.runner, self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(result["status"], "feedback_session_budget_invalid")
+        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.set_response.assert_not_called()
+        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_expired_request_without_durable_feedback_is_not_terminalized(self):
         self._expired_feedback_context()
         self.session_store.list_events.return_value = []
@@ -182,6 +234,8 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "provider_fingerprint": "provider-fingerprint",
             "deadline_at": "2099-01-01T00:00:00+00:00",
             "status": "feedback",
+            "iteration_number": 0,
+            "resource_budget": dict(SESSION_RESOURCE_BUDGET),
             "active_operation_id": None,
             "active_iteration_id": None,
             "active_provider_interaction_id": None,
