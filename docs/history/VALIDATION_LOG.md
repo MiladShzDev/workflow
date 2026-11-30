@@ -8,7 +8,7 @@ The Desktop gate now delegates to a pure host-target policy that accepts exactly
 
 Intel macOS, macOS CPU/generic, Linux CPU, Windows and malformed targets remain rejected. Added focused policy tests for both admitted tuples and the negative cases. The review affordance and the post-review candidate filter now both recognize the same two exact target tuples. Candidate matching remains restricted to installable `signed_manifest_v2` Diffusers packages; Backend signed-candidate validation, explicit consent, offline installation and inactive Registry publication remain authoritative. The UI status message names the resolved host target.
 
-Commits: screen `dc75f64d145f55443f806621885af6d2e456b0a7`; policy `08f87fd0451735c1a21d710e42ded1df7c50fec3`; tests `e8a848b4f402e9240e12afd843affcb0355cb29e`.
+Commits: initial affordance/policy/tests `dc75f64d145f55443f806621885af6d2e456b0a7`, `08f87fd0451735c1a21d710e42ded1df7c50fec3`, `e8a848b4f402e9240e12afd843affcb0355cb29e`; candidate-filter/map-shape follow-up `28ff7023a5c9de6e96958665449e325aa4e78604`, `e54bbf9a579dced0cae187c1dbee3f94e9c42f1e`, `d6219dec72b6147cab01233d021a461e3a4a625f`; test formatting `135cdc99ce446fb4c1d675cc2d7cc8cde590c5b3`.
 
 Developer-local validation from `desktop/` is pending. Run:
 
