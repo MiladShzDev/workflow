@@ -24,7 +24,7 @@ import zlib
 from email.parser import Parser
 from pathlib import Path
 from urllib.parse import urlsplit
-from zipfile import BadZipFile, ZIP_STORED, ZipFile, ZipInfo
+from zipfile import ZIP_STORED, BadZipFile, ZipFile, ZipInfo
 
 from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
@@ -377,10 +377,12 @@ def build(
             _run([str(python), "-m", "pip", "check"])
             _run([
                 str(python), "-c",
-                "import torch, diffusers, transformers, accelerate; "
-                "from diffusers import CogVideoXPipeline; "
-                "assert torch.backends.mps.is_built(); "
-                "assert torch.backends.mps.is_available()",
+                (
+                    "import torch, diffusers, transformers, accelerate; "
+                    "from diffusers import CogVideoXPipeline; "
+                    "assert torch.backends.mps.is_built(); "
+                    "assert torch.backends.mps.is_available()"
+                ),
             ])
             installed_bytes = _measure_tree(validation_env)
             offline_smoke = "passed"
