@@ -8466,3 +8466,10 @@ The target-host wheelhouse builder, independent SPDX/native audit, and existing 
 ## 2026-11-30 — Chat image-generation loading visual refinement (SOURCE UPDATED ON MAIN; LOCAL VALIDATION PENDING)
 
 The Chat image-generation placeholder now exposes the existing glass conversation surface instead of painting an opaque black square, omits the decorative “Sketching it out” label, and uses the established `MyAgentTokens.primaryBright` accent for a restrained neon dot-matrix wave and progress pill. Its animation uses monotonic elapsed time rather than a finite repeating controller. Runtime progress semantics and conversation-direction alignment are unchanged. Source and focused regression test are updated on main (merge commit `5e7e67bf0d3318678cc269ae3256999b299c2b54`); developer-local Flutter validation and macOS visual acceptance remain pending. See ADR-125 and the Multimodal Chat Contract.
+
+
+## 2026-11-30 — Diffusers offline package release pipeline: SPDX graph hardening
+
+The existing signed Runtime Manifest v2 CPython wheelhouse installer remains the only accepted application install path. A bounded follow-up now makes the macOS arm64 wheelhouse audit produce explicit SPDX `DEPENDS_ON` edges from the target-host pip resolver's PEP 508 dependency metadata, including markers and transitive extras. It binds package requirements in the builder audit to the resolver report and fails on missing dependencies, incompatible versions, orphan wheels, direct-URL requirements or absent roots.
+
+**Implementation status:** source and regression tests are committed; developer-local validation is pending. The generated wheelhouse remains unsigned/non-installable until the 49-package native and license review, publisher/provenance assessment, release-owner signed probes, external signing and trust/replay configuration are complete. No application acquisition setting has been enabled. macOS package-install eligibility does not imply CogVideoX MPS inference support; the existing video adapter remains Linux x86_64 CUDA-only.
