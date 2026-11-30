@@ -15,7 +15,15 @@ from scripts.prepare_diffusers_macos_wheelhouse import (
 
 
 class PrepareDiffusersMacosWheelhouseTests(unittest.TestCase):
-    def _report(self, *, url: str = "https://files.pythonhosted.org/packages/aa/demo_pkg-1.0-py3-none-any.whl", digest: str | None = None) -> dict:
+    def _report(
+        self,
+        *,
+        url: str = (
+            "https://files.pythonhosted.org/packages/aa/"
+            "demo_pkg-1.0-py3-none-any.whl"
+        ),
+        digest: str | None = None,
+    ) -> dict:
         return {
             "install": [{
                 "metadata": {
@@ -45,21 +53,38 @@ class PrepareDiffusersMacosWheelhouseTests(unittest.TestCase):
     def test_rejects_non_pypi_artifact_host(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             report = Path(directory) / "report.json"
-            report.write_text(json.dumps(self._report(url="https://example.com/demo_pkg-1.0-py3-none-any.whl")), encoding="utf-8")
+            report.write_text(
+                json.dumps(
+                    self._report(
+                        url="https://example.com/demo_pkg-1.0-py3-none-any.whl"
+                    )
+                ),
+                encoding="utf-8",
+            )
             with self.assertRaises(WheelhouseBuildError):
                 _read_report(report)
 
     def test_rejects_non_wheel_artifact(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             report = Path(directory) / "report.json"
-            report.write_text(json.dumps(self._report(url="https://files.pythonhosted.org/packages/aa/demo_pkg-1.0.tar.gz")), encoding="utf-8")
+            report.write_text(
+                json.dumps(
+                    self._report(
+                        url="https://files.pythonhosted.org/packages/aa/demo_pkg-1.0.tar.gz"
+                    )
+                ),
+                encoding="utf-8",
+            )
             with self.assertRaises(WheelhouseBuildError):
                 _read_report(report)
 
     def test_rejects_invalid_sha256(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             report = Path(directory) / "report.json"
-            report.write_text(json.dumps(self._report(digest="not-a-digest")), encoding="utf-8")
+            report.write_text(
+                json.dumps(self._report(digest="not-a-digest")),
+                encoding="utf-8",
+            )
             with self.assertRaises(WheelhouseBuildError):
                 _read_report(report)
 
