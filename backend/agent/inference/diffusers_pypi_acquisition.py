@@ -172,7 +172,7 @@ class DiffusersPyPiReleaseResolver:
         )
         try:
             root_wheels: list[DiffusersPyPiWheel] = []
-            for project, version in (("diffusers", DIFFUSERS_PYPI_VERSIONS["diffusers"]),):
+            for project, version in DIFFUSERS_PYPI_VERSIONS.items():
                 root_wheels.append(await self._resolve_wheel(
                     client, project=project, version=version, python_version=python_version
                 ))
