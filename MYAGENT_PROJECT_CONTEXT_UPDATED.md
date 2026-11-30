@@ -1,3 +1,11 @@
+## 2026-11-30 — Computer Use Local GGUF model eligibility (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop Computer Use selection now admits explicitly selected Local GGUF models as well as Local Ollama for text-only proposal generation. This uses the existing exact GGUF inference route and its request/provider/model correlation envelope. GGUF remains text-only and is not eligible for screenshot/visual inference. API Provider eligibility remains restricted to exact typed-adapter allowlisted protocol/model pairs. Unknown local adapters and unselected Providers remain rejected; no fallback or substitution is performed.
+
+Focused policy regression coverage was added. Developer-local Flutter test, Dart formatting and scoped analyzer validation remain pending; no PASS or Computer Use/TCC E2E acceptance is claimed. Implementation and documentation history: `docs/history/CHANGELOG.md`; focused UI contract: `docs/desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md`.
+
+---
+
 ## 2026-11-30 — Diffusers macOS arm64 wheelhouse builder validation checkpoint
 
 The developer-reported initial focused test run passed 6/6 tests; compileall and `git diff --check` completed without diagnostics. Ruff identified two style findings, both corrected in source commit `d0efd9a2f5c92ab2f712a0940911f46348797292`; post-fix local revalidation remains pending. The target-host build was interrupted during `pip download`, so no completed wheelhouse is claimed. Native-library closure, SBOM/licenses, publisher provenance review, offline installation, signed Manifest v2 and production trust configuration remain open.
