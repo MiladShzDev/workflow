@@ -6848,3 +6848,19 @@ The WebView Fetch probe now attaches bounded, non-content diagnostics to outboun
 **Live E2E:** NOT RUN. After local validation, repeat a simple semantic-admission request and provide only the `CHATGPT OUTBOUND PROMPT REJECTED` metadata line if it still fails. Never provide raw prompts or request bodies.
 
 **Result:** SOURCE + DOCUMENTATION COMMITTED; LOCAL VALIDATION AND LIVE E2E PENDING. No PASS is claimed.
+
+## 2026-11-30 — Provider output-only request contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** ProviderBridge request prompt construction, generic ApplicationIntentIntegration admission, TaskRunner request lifecycle messaging/context, and focused Backend regressions.
+
+**Source changes:** Provider-backed request classification is no longer invoked for generic requests. ProviderBridge applies a universal output-only prompt contract to execution and response-only requests. The response-only marker envelope remains internal transport framing and is stripped before the answer is returned. Explicit local project-prefix admission remains unchanged. Provider output continues through existing untrusted-output and Action validation boundaries.
+
+**Commands:** NOT RUN in this environment. No pytest, Ruff, formatter, compileall, type check, or integration test was executed. The project requires local developer validation; GitHub Actions is not acceptance evidence.
+
+**Required local validation:**
+- `cd backend && pytest tests/test_provider_bridge.py tests/test_application_intent_integration.py tests/test_provider_first_semantic_routing.py`
+- `cd backend && ruff check agent/execution/provider_bridge.py agent/runtime/application_intent_integration.py agent/task_runner.py tests/test_provider_bridge.py tests/test_application_intent_integration.py`
+- `git diff --check`
+- Live Desktop/WebView checks for a normal text request, code-only request, JSON-only request, and translation request. Verify the provider sees the original request plus the output-only contract, not internal interaction labels or a classification prompt.
+
+**Result:** SOURCE COMMITTED; LOCAL VALIDATION AND LIVE WEBVIEW E2E PENDING. No PASS is claimed.
