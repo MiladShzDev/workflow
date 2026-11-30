@@ -743,6 +743,10 @@ async def decide_runtime_candidate(
                     "openvino",
                 ),
                 "mlx-lm": ({"mlx-lm"}, "mlx-lm"),
+                "diffusers": (
+                    {"torch", "diffusers", "transformers", "accelerate"},
+                    "diffusers",
+                ),
             }
             root_contract = direct_package_roots.get(decision.identity.runtime_id)
             if (
@@ -772,7 +776,7 @@ async def decide_runtime_candidate(
                 }
                 for item in installed_records
             ],
-            "download_started": decision.identity.source_kind != "direct_upstream_pypi",
+            "download_started": decision.identity.source_kind != "direct_upstream_pypi" or decision.identity.runtime_id == "diffusers",
             "installation_enabled": True,
             "generation_enabled": False,
         }
