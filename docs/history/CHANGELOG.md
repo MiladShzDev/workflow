@@ -1,3 +1,12 @@
+## 2026-11-30 — ADR-080 CU-E startup recovery snapshot isolation
+
+- Added lock-consistent, deep-copied `RequestStateManager.snapshot_requests(status=...)`; synchronized `get` and `list_requests` reads with the existing Request admission/cancellation lock.
+- Changed TaskRunner startup feedback recovery to enumerate `awaiting_computer_use` candidates from that snapshot rather than iterating the mutable internal Request dictionary. Central resume validation remains mandatory.
+- Added regression source for snapshot filtering/copy isolation and startup scanner delegation.
+- Validation: NOT RUN by explicit instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — Provider output-only final import-spacing cleanup (LOCAL RECHECK PENDING)
 
 **Scope:** `backend/agent/execution/provider_bridge.py` and `backend/agent/runtime/application_intent_integration.py`.
