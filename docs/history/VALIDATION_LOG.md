@@ -4,6 +4,8 @@ Verified terminal Operation feedback now resumes the original non-terminal Reque
 
 No Action is executed or retried by this path. Unknown outcomes, cancellation, expiry and terminal Requests fail closed. Approval-rejection feedback is not implemented yet. Regression source exists but was not executed. No tests, lint, formatting, compile/static checks or live Provider calls were run; no PASS is claimed.
 
+Implementation commits: `61f333d6a0aaa8ce9b16dd32a259508c40a9d3f6`, `b201dd558f6deebfa52d76554b47e427f52be03d`, `4acbdf961d5ed939f2318d08b1f0fed86e5f45c7`. Initial documentation checkpoint: `82b89a0e4a75e9a20d41d45137ad0873ca97ef84`.
+
 **Command:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, live Provider request, macOS/TCC operation or E2E was executed for this CU-E batch.
 
 **Regression source:** backend/tests/test_request_state_persistence.py adds coverage for operation-bound feedback claim idempotency, invalid digest/operation rejection and rollback of a refused queue. These tests are source-only and have not been executed.

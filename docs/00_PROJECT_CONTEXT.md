@@ -4,6 +4,8 @@ Verified terminal Operation feedback now resumes the original non-terminal Reque
 
 No Action is executed or retried by this path. Unknown outcomes, cancellation, expiry and terminal Requests fail closed. Approval-rejection feedback is not implemented yet. Regression source exists but was not executed. No tests, lint, formatting, compile/static checks or live Provider calls were run; no PASS is claimed.
 
+Implementation commits: `61f333d6a0aaa8ce9b16dd32a259508c40a9d3f6`, `b201dd558f6deebfa52d76554b47e427f52be03d`, `4acbdf961d5ed939f2318d08b1f0fed86e5f45c7`. Initial documentation checkpoint: `82b89a0e4a75e9a20d41d45137ad0873ca97ef84`.
+
 ## 2026-11-30 — ADR-080 CU-D RequestWorker trusted dispatch integration (PARTIAL; VALIDATION NOT RUN)
 
 Registered one reviewed immutable Provider Tool schema: `propose_operation`. Its argument contract is deliberately narrow: one application target and exactly one `LAUNCH_APPLICATION` or `FOCUS_APPLICATION` Action; no Workspace paths, content bindings, visual capture, remote disclosure, arbitrary Actions or Provider-authored approval. The existing `OperationCoordinator` is its only trusted consumer path and persists a pending user-approval Operation; it does not execute an Action.

@@ -4,6 +4,8 @@ Added a bounded continuation path from a durable OperationVerified / Reconciled 
 
 No prior Operation is replayed, no Action or approval is created by feedback dispatch, and Session iteration budgets remain authoritative. Parent-terminal, cancelled, expired, unresolved or identity-mismatched work is not resumed. Approval-rejection feedback, broader rejection/reconciliation cases and final CU-E acceptance remain open. Regression source was added; no tests, lint, formatting, compile/static checks or live Provider calls were run. No PASS is claimed.
 
+Implementation commits: `61f333d6a0aaa8ce9b16dd32a259508c40a9d3f6`, `b201dd558f6deebfa52d76554b47e427f52be03d`, `4acbdf961d5ed939f2318d08b1f0fed86e5f45c7`. Initial documentation checkpoint: `82b89a0e4a75e9a20d41d45137ad0873ca97ef84`.
+
 ## 2026-11-30 — ADR-080 CU-D RequestWorker dispatch integration (PARTIAL; VALIDATION NOT RUN)
 
 Trusted Tool allowlist v1 in this integration consists of exactly one Backend-authored schema: `propose_operation`. The closed schema permits a single application target and only `LAUNCH_APPLICATION` or `FOCUS_APPLICATION`, with empty Workspace paths/content bindings and both local visual capture and remote disclosure fixed false. It excludes arbitrary Action types and unknown fields. The only handler is the built-in `OperationCoordinator` branch of `TrustedProviderToolConsumer`; caller/Provider-supplied handler names are never resolved.
