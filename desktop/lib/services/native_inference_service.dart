@@ -3868,7 +3868,10 @@ Fresh local AX evidence:
         );
       }
       if (decoded['success'] == false &&
-          decoded['status'] == 'trusted_completion_evidence_required') {
+          const {
+            'trusted_completion_evidence_required',
+            'task_completion_unverified',
+          }.contains(decoded['status'])) {
         return false;
       }
       if (decoded['success'] == true && decoded['status'] == 'completed') {
