@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers audit JSON target-field collision fix and focused validation
+
+Renamed the wheel extraction output streams in `audit_diffusers_macos_wheelhouse.py` so they no longer shadow the target-host metadata variable. Added a regression assertion that the serialized supply-chain report preserves the same target metadata returned by the audit function.
+
+Developer-reported macOS focused validation: 29 unittest cases passed; targeted Ruff reported `All checks passed!`; targeted `compileall` and `git diff --check` completed without diagnostics. This validates only the listed focused scope; native/license/provenance and release-admission gates remain open.
+
+Commits: `99556bcd13ddad383e6788b3080a787f199432ec`, `163068726609f8ea8372deac0b4b456e9ab11eff`.
+
 ## 2026-11-30 — Provider semantic admission observability (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 Added safe Provider-return metadata logging at the Stage A classification boundary and explicit admission-start / CHAT-QUESTION response-only route events. The diagnostics correlate by outer `request_id` and expose only envelope keys, success state, response type/length, classification result and route state; they do not record prompts, provider response content or credentials. Updated the provider-first routing regression fixture to exercise the real `classify()` contract with request-correlated BEGIN/END markers and to fail if CHAT/QUESTION unexpectedly requests a second semantic operation graph.
