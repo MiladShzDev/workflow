@@ -1,3 +1,13 @@
+## 2026-11-30 — Diffusers macOS arm64 wheelhouse supply-chain audit tooling (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a dedicated non-installing audit tool and regression tests for the generated macOS arm64 / CPython 3.14 Diffusers wheelhouse. The tool cross-checks the archive against the builder audit and pip resolver report, validates each wheel's digest/size/tag/METADATA, emits a package-level SPDX 2.3 SBOM and license-file hash inventory, and inventories Mach-O dependencies/architectures with macOS inspection tools where available. It deliberately does not execute package code and always reports the result unsigned, publisher-unverified and non-installable. Human license and native dependency review remain mandatory.
+
+The developer-reported target-host builder has produced a 49-wheel archive (194,603,389 bytes; SHA-256 `49ba2594841599476f8fb45dd40c7ec985d06a7e1ae40444d0d29add8780aec3`). The independent audit tool has not yet been run or locally validated. Next: run its focused tests, Ruff, compileall and diff-check; then generate the SBOM/native audit outputs and review upstream provenance. Do not run offline installation smoke until this review is complete. No signed Manifest v2, installable candidate, Runtime activation, MPS inference or CogVideoX macOS execution is claimed.
+
+Canonical details: `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`; evidence: `docs/history/VALIDATION_LOG.md`; history: `docs/history/CHANGELOG.md`.
+
+---
+
 ## 2026-11-30 — Diffusers wheel root METADATA selection (SOURCE + REGRESSION TEST COMMITTED; TARGET BUILD PENDING)
 
 Developer-local validation on the preceding diagnostic build: 7 focused wheelhouse tests passed; targeted Ruff reported all checks passed; targeted compileall completed without diagnostics. The next real build rejected `setuptools-84.2.1-py3-none-any.whl` because the verifier counted 13 `*.dist-info/METADATA` paths. Inspection of the ZIP structure diagnostic shows the verifier incorrectly counted nested vendored-package metadata as if each were the wheel's own metadata. The wheel format's canonical distribution metadata is the single top-level `{distribution}-{version}.dist-info/METADATA`; nested vendored dist-info trees must not count toward that cardinality. The verifier now selects only a two-component archive path with a top-level `.dist-info` directory and `METADATA` filename. Tests cover both acceptance of nested vendored metadata and rejection of multiple top-level metadata files. No size/count security limits were relaxed, and no wheel code was executed. Re-run focused validation and the target-host build; no completed wheelhouse is claimed yet.
