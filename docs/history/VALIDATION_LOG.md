@@ -6204,3 +6204,37 @@ Regression coverage was added for extras propagation, missing active dependencie
 **Source commits:** `bbd122cfc85866a283ab63e319ce3768c1ffdd3a`, `87225e7e0029fae23bfa7f0abc1486cd365cc008`, `973785daa6a949f85f4b4f31d3bc8f75cbbaa089`, `149e1cb51355eda2c28e873621e79f4b456c3735`.  
 **Test commits:** `4d51b3566f806e756a1ee31b7e43bd979ff06433`, `844fc950b903cdaabbf0f1ec30e4299bc2293c07`.  
 **Status:** SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. This is not a license/native/provenance approval and does not make the wheelhouse installable.
+
+## 2026-11-30 — Diffusers install-time host policy focused validation (PASS; DEVELOPER-REPORTED)
+
+**Scope:** `backend/agent/inference/diffusers_install_host_policy.py`, `backend/agent/inference/runtime_manifest_v2_installer.py`, and `backend/tests/test_diffusers_install_host_policy.py`.
+
+Developer-reported local macOS validation from `backend/` after the Ruff-only test cleanup:
+
+```bash
+.venv/bin/python -m unittest \
+  tests.test_diffusers_install_host_policy \
+  tests.test_runtime_python_wheelhouse_installer \
+  tests.test_runtime_consent_provider \
+  tests.test_runtime_manifest_v2_installer \
+  -v
+```
+
+**Result:** `71 tests`, `OK` (0.365s).
+
+```bash
+.venv/bin/ruff check \
+  agent/inference/diffusers_install_host_policy.py \
+  agent/inference/runtime_manifest_v2_installer.py \
+  tests/test_diffusers_install_host_policy.py
+```
+
+**Result:** `All checks passed!`
+
+Targeted `compileall` for the same three Python files completed without diagnostics. `git diff --check` completed without diagnostics.
+
+**Status:** Focused host-policy, installer, consent-provider and Runtime Manifest v2 regression validation **PASS**, based on developer-supplied local terminal output. This is not a repository-wide test/lint result. It does not establish a signed or installable Diffusers candidate, completed native/license/provenance review, offline installation, CogVideoX MPS inference, or video generation.
+
+Implementation commits: host policy `0447b27ba50217fe88daf9b18a4bf14fc5733081`; installer integration `b1a80e60c59bcfb47708d120922e523c7fc2f382`; policy tests `1d9eb4c12cf71c0dc3cb1c14ca75f10cc24d2593`; Ruff test cleanup `6e4fd9a23e000385e2837fc6a761b2d8b2f123fd`.
+
+Evidence provenance: exact commands and output supplied by the developer. The assistant did not execute the local validation commands.
