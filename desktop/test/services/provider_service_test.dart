@@ -341,6 +341,32 @@ void main() {
     expect(result['status'], 'cancelled');
   });
 
+  test('waitForCompletion retries a transient status poll timeout', () async {
+    var statusReads = 0;
+    ProviderService.setHttpClient(
+      MockClient((_) async {
+        statusReads++;
+        if (statusReads == 1) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+        return http.Response(
+          '{"success":true,"request":{"request_id":"request-1","status":"completed"}}',
+          200,
+        );
+      }),
+    );
+
+    final result = await ProviderService.waitForCompletion(
+      'request-1',
+      timeout: const Duration(seconds: 1),
+      statusRequestTimeout: const Duration(milliseconds: 5),
+      interval: Duration.zero,
+    );
+
+    expect(statusReads, 2);
+    expect(result['status'], 'completed');
+  });
+
   test('waitForCompletion times out while request remains non-terminal', () async {
     ProviderService.setHttpClient(
       MockClient(
