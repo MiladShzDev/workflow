@@ -148,3 +148,23 @@ The canonical contract is `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`. Natural
 CHAT/QUESTION execution may return ordinary text or supported rich content and must not be rejected solely because it is not JSON Action data. Response extraction and Action extraction are separate contracts. Any Workspace mutation remains subject to `ActionProtocol → ActionValidator → ActionExecutor`; raw HTML/DIL/provider text is never an implicit write request. PROJECT must persist its plan and stop until explicit Resume Build.
 
 Implementation status: contract and focused regression tests added on `main`; local validation not run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-11-30 — Output-only Provider request contract (supersedes Provider-first admission)
+
+The Provider is a response generator, not a request classifier. User requests must not be sent to a Provider for semantic admission, CHAT/QUESTION/TASK/PROJECT classification, confidence scoring, or intent-graph generation. Generic requests pass through the local request gate unchanged. Explicit local project prefixes may continue through the existing deterministic local project admission path.
+
+Every Provider-facing text prompt uses an output-only contract:
+- answer the original user request itself;
+- do not classify or label the request;
+- return only the requested content;
+- do not add an introduction, preface, conclusion, follow-up offer, self-reference, process description, or unsolicited explanation;
+- honor explicit output formats (source code only, valid JSON only, translation only, or the requested document/artifact);
+- provide an explanation only when explanation is itself requested;
+- never emit internal routing labels, semantic graphs, or project plans unless explicitly requested by the user.
+
+The request text is preserved inside a delimited untrusted-content section. Internal request IDs, correlation markers and lifecycle metadata may remain in transport control fields, but interaction names such as chat, question, task, project, and semantic_admission must not be interpolated into Provider-visible prompt text.
+
+The response-only marker envelope is transport framing, not user content; the bridge removes it before returning the answer. The ordinary execution path uses the same output-only instructions without response markers, so the existing response/action parsing boundary remains unchanged. Provider output remains untrusted and any Workspace mutation still requires ActionProtocol → ActionValidator → ActionExecutor.
+
+Validation status for this change: source committed; local tests and live WebView E2E have not been run in the maintainer environment. No PASS is claimed.
