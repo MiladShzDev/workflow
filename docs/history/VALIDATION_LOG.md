@@ -1,3 +1,9 @@
+## 2026-11-30 — PEP 740 verifier media-type regression follow-up (PARTIAL)
+
+The verifier now sends the documented Integrity API media type, and the focused test asserts that header. The updated isolated harness again reports **7 passed**; `compileall` completed without diagnostics. This remains mocked local validation only. Ruff, repository diff-check, live PyPI/Integrity API requests, the actual attestation CLI and the developer's target-host wheelhouse run remain pending. No cryptographic PASS is claimed.
+
+Final source: `f22e8197`, `b285f3c1`, `a6a8e4b6`. Final tests: `1c416852`, `3e21de56`, `264ab912`, `c903db1c`.
+
 ## 2026-11-30 — Diffusers PEP 740 provenance verifier (PARTIAL; LIVE VERIFICATION NOT RUN)
 
 **Source:** `backend/scripts/verify_diffusers_pypi_provenance.py`. Regression: `backend/tests/test_verify_diffusers_pypi_provenance.py`.
