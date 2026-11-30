@@ -55,7 +55,7 @@ class RequestWorkerRealProcessCancellationE2ETests(unittest.IsolatedAsyncioTestC
             engine.process_manager = process_manager
             engine.context = context
             engine.context_tracker = ContextTracker(context)
-            async def build_local_actions_async(task, request_id):
+            def build_local_actions(task):
                 return (
                     [
                         ActionRequest(
@@ -71,7 +71,7 @@ class RequestWorkerRealProcessCancellationE2ETests(unittest.IsolatedAsyncioTestC
                     {"requires_execution": True},
                 )
 
-            engine._build_local_actions_async = build_local_actions_async
+            engine._build_local_actions = build_local_actions
 
             request_manager = RequestStateManager(
                 RequestStore(request_store_directory)
