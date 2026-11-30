@@ -181,6 +181,55 @@ class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
                 checkpoint=None,
             )
 
+    def test_diffusers_python_install_invokes_smoke_before_returning(self):
+        self.package.runtime_id = "diffusers"
+        with (
+            patch.object(
+                self.installer,
+                "_run_openvino_command",
+                side_effect=self._fake_command,
+            ),
+            patch.object(self.installer, "_run_diffusers_install_smoke") as smoke,
+        ):
+            result = self.installer._install_signed_python_environment(
+                self.stage,
+                self.package,
+                cancelled=None,
+                checkpoint=None,
+            )
+
+        self.assertTrue(result.is_file())
+        smoke.assert_called_once()
+        self.assertEqual(smoke.call_args.args[0], result)
+        self.assertEqual(smoke.call_args.args[1], self.stage)
+        self.assertEqual(smoke.call_args.args[2], self.package.os_name)
+
+    def test_diffusers_smoke_failure_aborts_python_install(self):
+        self.package.runtime_id = "diffusers"
+        with (
+            patch.object(
+                self.installer,
+                "_run_openvino_command",
+                side_effect=self._fake_command,
+            ),
+            patch.object(
+                self.installer,
+                "_run_diffusers_install_smoke",
+                side_effect=RuntimeV2InstallError("diffusers_install_smoke_failed"),
+            ) as smoke,
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "diffusers_install_smoke_failed",
+            ),
+        ):
+            self.installer._install_signed_python_environment(
+                self.stage,
+                self.package,
+                cancelled=None,
+                checkpoint=None,
+            )
+        smoke.assert_called_once()
+
     def test_rejects_wheel_digest_mismatch_before_starting_subprocess(self):
         wheel = self.wheelhouse / "sample_pkg-1.2.3-py3-none-any.whl"
         wheel.write_bytes(b"x" * len(self.wheel_bytes))
