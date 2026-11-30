@@ -388,7 +388,7 @@ class ExecutionEngine:
 
         try:
             provider_actions = ActionProtocol.normalize_many_strict(provider_actions_payload)
-        except Exception as exc:
+        except (TypeError, ValueError) as exc:
             failure = {
                 "success": False,
                 "provider": provider,
@@ -418,7 +418,12 @@ class ExecutionEngine:
         for provider in providers:
             try:
                 profiles[provider.id] = self.capability_profile_service.initialize(provider)
-            except Exception:
+            except (OSError, ValueError):
+                self._logger.warning(
+                    "Provider capability profile initialization failed provider_id=%s",
+                    provider.id,
+                    exc_info=True,
+                )
                 continue
 
         requirements = TaskRoutingRequirements(
@@ -504,7 +509,7 @@ class ExecutionEngine:
         selected_provider = decision.get("selected_provider")
         try:
             selected_actions = ActionProtocol.normalize_many_strict(decision.get("actions", []))
-        except Exception as exc:
+        except (TypeError, ValueError) as exc:
             failure = {"success": False, "provider": selected_provider, "result": decision.get("result", ""), "actions": [], "metadata": decision.get("metadata", {}), "reason": f"Invalid selected provider actions: {exc}"}
             context.update_task(task_index, "failed", "multi-provider action validation failed", failure, [])
             await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": selected_provider, "result": failure})
@@ -642,7 +647,7 @@ class ExecutionEngine:
                 actions,
                 request_id=request_id,
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - isolate arbitrary ActionExecutor runtime failures at the execution boundary.
             execution = {
                 "success": False,
                 "provider": provider,
