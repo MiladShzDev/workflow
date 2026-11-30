@@ -509,21 +509,7 @@ class RequestWorker:
         if pending_count >= self.max_pending_requests:
             return False
 
-        if already_queued:
-            queued_state = request_manager.get(request_id)
-            if (
-                not isinstance(queued_state, dict)
-                or queued_state.get("request_id") != request_id
-                or queued_state.get("status") != "queued"
-                or queued_state.get("computer_use_enabled") is not True
-                or queued_state.get("computer_use_feedback_operation_id")
-                != computer_use_feedback_operation_id
-                or queued_state.get("computer_use_feedback_digest")
-                != computer_use_feedback_digest
-                or queued_state.get("computer_use_feedback_state") != "queued"
-            ):
-                return False
-        elif not request_manager.update_status(request_id, "queued"):
+        if not already_queued and not request_manager.update_status(request_id, "queued"):
             return False
 
         process_coro = self.process(
@@ -536,8 +522,38 @@ class RequestWorker:
             provider_names=provider_names,
             semantic_intent=semantic_intent,
         )
-        try:
+
+        def register_task():
             task_handle = asyncio.create_task(process_coro)
+            self._tasks[request_id] = task_handle
+            task_handle.add_done_callback(
+                lambda completed: self._cleanup_task(request_id, completed),
+            )
+            return task_handle
+
+        if already_queued:
+            try:
+                task_handle = request_manager.run_computer_use_feedback_dispatch_admission(
+                    request_id,
+                    operation_id=computer_use_feedback_operation_id,
+                    feedback_digest=computer_use_feedback_digest,
+                    admission=lambda _state: register_task(),
+                )
+            except Exception as exc:
+                process_coro.close()
+                self._record_submission_failure(
+                    request_id,
+                    f"Request execution task could not be created: {exc}",
+                    request_manager,
+                )
+                return False
+            if task_handle is None:
+                process_coro.close()
+                return False
+            return True
+
+        try:
+            register_task()
         except Exception as exc:
             process_coro.close()
             self._record_submission_failure(
@@ -546,9 +562,6 @@ class RequestWorker:
                 request_manager,
             )
             return False
-
-        self._tasks[request_id] = task_handle
-        task_handle.add_done_callback(lambda completed: self._cleanup_task(request_id, completed))
         return True
 
     def cancel(self, request_id: str, request_manager) -> bool:
