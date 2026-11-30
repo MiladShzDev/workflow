@@ -288,7 +288,16 @@ class TaskRunner:
         ):
             latest = self.request_manager.get(request_id) or {}
             if latest.get("computer_use_feedback_operation_id") == operation_id:
-                return {"success": True, "status": "already_dispatched"}
+                if (
+                    latest.get("computer_use_feedback_digest") == feedback["feedback_digest"]
+                    and latest.get("computer_use_feedback_state") == "queued"
+                    and latest.get("status") in {"queued", "running"}
+                ):
+                    return {"success": True, "status": "already_dispatched"}
+                return {
+                    "success": False,
+                    "status": "feedback_dispatch_claim_mismatch",
+                }
             return {"success": False, "status": "feedback_dispatch_claim_rejected"}
 
         capability = (
