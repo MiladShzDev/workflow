@@ -1,6 +1,6 @@
 # VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration
 
-**Status:** DIFFUSERS SIGNED-PACKAGE REVIEW SUPPORTS LINUX CUDA AND MACOS ARM64/METAL TARGETS (LOCAL VALIDATION PENDING); RELEASE ADMISSION AND VIDEO EXECUTION OPEN  
+**Status:** DIFFUSERS SIGNED-PACKAGE REVIEW SUPPORTS LINUX CUDA AND MACOS ARM64/METAL TARGETS (FOCUSED LOCAL VALIDATION PASS); RELEASE ADMISSION AND VIDEO EXECUTION OPEN  
 **Decision:** ADR-124  
 **Normative contract:** docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md  
 **Target branch:** main  
@@ -8,13 +8,14 @@
 
 ## Goal
 
-## VG-01.2 — Diffusers macOS package-install target (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## VG-01.2 — Diffusers macOS package-install target (SOURCE + FOCUSED LOCAL VALIDATION PASS)
 
 - Extend the existing signed-candidate installability gate to admit `darwin/arm64/metal/macos-arm64` for Diffusers, while retaining `linux/x86_64/cuda/generic`.
 - The macOS tuple is Apple Silicon + positively detected Metal only. Exact CPython minor and wheel-tag compatibility, signed complete dependency closure, provenance, license/SBOM and signed probes remain mandatory.
 - The generic Manifest v2 wheelhouse installer, one-time consent, durable install operation and inactive Registry publication are reused unchanged.
 - This is package review/installation eligibility only. The current CogVideoX adapter remains Linux/CUDA-only; no MPS inference, activation/readiness or video Chat delivery is claimed.
-- Focused local validation is pending. Next: developer runs the listed consent-provider tests and Ruff on macOS, reports exact output, then we fix any failures before proceeding to freeze the exact PyTorch/Diffusers macOS wheelhouse and release evidence.
+- Developer-reported local validation on macOS 27.2.1 / arm64 / CPython 3.14.6 passed: 70 focused Backend unittests across the consent provider, Manifest contract and Python wheelhouse installer; targeted Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. The exact tested Git SHA was not supplied.
+- This closes source validation only. Next: freeze and audit the exact PyTorch/Diffusers macOS wheelhouse and complete dependency closure, then obtain provenance, license/SBOM, signed probes and release trust/replay evidence. No real installation, activation/readiness or MPS video execution is established.
 
 
 Deliver local video generation in ordinary MYAGENT Chat for every model whose exact architecture, artifacts, Runtime adapter, host target and generation mode are verified. Wan 2.2 is one model candidate, not the product boundary.
