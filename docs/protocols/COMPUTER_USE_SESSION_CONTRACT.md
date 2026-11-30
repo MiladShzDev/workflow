@@ -754,3 +754,12 @@ This is transport-payload integrity hardening only. It does not compose capabili
 `ProviderToolCapabilityProfileResolver` now derives the trusted upper bound from the exact enabled API/Local DynamicHTTPProvider definition, the Session's immutable Provider/Model fingerprint, the closed request/response adapter-pair allowlist, and the Backend-owned Tool Schema Registry. Provider configuration may select only a reviewed adapter ID; it cannot add Tool names or schema versions. The default empty Tool Registry therefore still produces an empty profile.
 
 This resolver does not perform remote capability discovery or enable transport. The capability-discovery adapter, Session-bound handshake composition, RequestWorker/ProviderBridge integration, trusted dispatch, Operation/Action authorization and feedback/replanning remain open. Regression source is committed; validation was NOT RUN by request.
+
+
+### CU-B-10 — Session-bound capability negotiation composition (2026-11-30)
+
+Added ProviderToolDiscoveryAdapterRegistry and ProviderToolCapabilityNegotiationService. The service composes trusted destination-bound profile resolution, the reviewed request/response transport catalogue, an explicitly injected discovery adapter, the Backend Tool Schema Registry and the durable Session Store. It re-reads the durable Session after asynchronous discovery and accepts the in-memory capability lease only if Session ID, revision, Provider ID, Model ID, fingerprint, status, cancellation state and deadline remain valid. Missing discovery adapters fail closed.
+
+The lease is descriptive and in-memory. No concrete remote OpenAI/Ollama discovery implementation, production AgentContainer/RequestWorker/ProviderBridge wiring, negotiated Provider request, Tool dispatch, Operation creation, Action authorization or Workspace access is added. Regression source is committed. Validation: NOT RUN by explicit request; no PASS is claimed.
+
+Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc. Regression source commit: e62af6ffbc5195552046e28912d59401983bb26b.
