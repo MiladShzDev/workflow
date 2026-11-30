@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-B Request-bound admission slice (SOURCE + REGRESSION CODE COMMITTED; VALIDATION PENDING)
+
+Implemented the Request-level admission fence for Provider Tool Calls. RequestStateManager serializes durable Session admission against cancellation and validates active Request status, deadline and exact Request/Session identity. Added a composition service and focused regression source. This slice is admission-only; it does not dispatch Tools or create Operations/Actions.
+
+Remaining CU-B work: concrete Provider-specific capability/call adapters, Provider response integration into TaskRunner, and the trusted dispatch boundary. No tests or static/compile validation were run by request. Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`.
+
+---
+
 ## 2026-11-30 — CU-A implementation-status clarification (SOURCE IMPLEMENTATION COMPLETE; ACCEPTANCE PENDING)
 
 For implementation tracking, CU-A's defined code scope is Session domain/model, state machine, durable store, immutable identity and event ledger. These source components and their focused regression-test code are present on `main`; the final identity hardening also rejects control characters in non-null `workspace_id` (source: `e3178abe0cda7f2942084e9f1b02dcad6effe720`; regression: `9d34aeb00f11b42bbb4ab2966d6bd520ba70ac5f`). Accordingly, **CU-A source implementation is complete**. This does not mean validation or operational acceptance is complete: the latest change has not been locally validated, and live macOS/TCC responsible-process attribution remains unproven. Keep those as separate pending gates. CU-B through CU-H remain separate implementation batches; no ADR-080 E2E or real Computer Use operation is authorized by this status clarification.
