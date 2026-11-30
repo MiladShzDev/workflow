@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E atomic feedback Worker admission (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Closed the gap between pre-queued feedback claim validation and RequestWorker task registration. RequestStateManager now validates the exact queued feedback claim and runs a bounded synchronous task-registration callback under the same lock used by Request cancellation. RequestWorker uses this boundary for already_queued=True; cancellation therefore either wins before task creation or observes the already-registered task. Regression source covers lock exclusion, digest mismatch rejection and immediate cancellation after task registration. No tests/static checks run; CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E startup recovery snapshot isolation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 RequestStateManager now provides a deep-copied Request snapshot captured under its admission/cancellation lock. `get` and `list_requests` also read under that lock. TaskRunner's CU-E startup feedback scanner uses the snapshot API instead of iterating the mutable internal `requests` dictionary. The snapshot is enumeration only: each candidate still passes through `resume_computer_use_feedback` for exact durable event, digest, identity, lifecycle and claim validation before dispatch. Regression source covers snapshot filtering/isolation and the scanner's snapshot API use. Tests and static validation NOT RUN; CU-E remains PARTIAL.
