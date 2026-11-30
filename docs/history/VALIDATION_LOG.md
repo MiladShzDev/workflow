@@ -6906,3 +6906,9 @@ The WebView Fetch probe now attaches bounded, non-content diagnostics to outboun
 ExecutionEngine no longer invokes its asynchronous Provider-backed semantic analyzer on the original user request. The normal request path uses the deterministic local action resolver; when it does not resolve a local action and an explicit Provider is available, the original request is sent for answer generation under the output-only contract. Typed Provider Tool turns also receive the same prompt contract. Process lifecycle E2E fixtures were updated to patch the synchronous local resolver.
 
 No local tests, lint, formatting, compileall, or E2E were run in this environment. Required commands remain the focused pytest/Ruff/diff-check and live WebView scenarios listed in the Provider output-only validation entry above. No PASS is claimed.
+
+### 2026-11-30 — Provider output-only final coverage (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The output-only contract now also wraps typed Provider Tool turns. ExecutionEngine's unused asynchronous Provider-backed request interpreter was removed from the normal request path; local deterministic request parsing remains the only request-side semantic resolver. The direct Provider API intake now documents and reports local-only admission. Media-only requests are explicitly instructed to return the media artifact without unsolicited textual description.
+
+No local tests, Ruff, formatting, compileall, type checks, or live WebView E2E were run in this environment. No PASS is claimed.
