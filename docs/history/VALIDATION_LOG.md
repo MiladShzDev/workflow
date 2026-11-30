@@ -6380,3 +6380,4 @@ Implementation commit: `b6997bfdc0e00d3bcc9c9e7ea81a0d9c588a25a0`.
 - Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, type checks, Provider calls, Tool dispatch, or E2E were executed. No PASS is claimed.
 - Status: source and regression code committed; local validation pending.
 
+Implementation commits: source hardening `b0aaacd380a971d64cf2c97c8c8360d58207e623`; regression source `e7232c765140bd56ee95e7560aeeba9c9120ade5`. These commits contain source only; no validation result is implied.
