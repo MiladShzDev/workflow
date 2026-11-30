@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-A LF-only Session event-ledger separator locally validated
+
+Developer-reported local Backend validation for the Session Store, Task Session lifecycle and Provider interaction correlation suites: **50 passed, 1 AnyIO PytestRemovedIn10Warning, 0 failures (0.37s)**. Exact terminal output was supplied by the developer. Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+This validates the strict LF-only event-ledger record separator change and CRLF rejection regression. It remains focused regression evidence only. CU-A remains PARTIAL; live macOS/TCC responsible-process attribution remains unproven; CU-B remains BLOCKED; ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
 ## 2026-11-30 — Diffusers Apple Silicon offline package target (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The signed Diffusers CPython wheelhouse candidate gate now accepts `darwin/arm64/metal/macos-arm64` for Apple Silicon with positive Metal detection, while retaining the existing `linux/x86_64/cuda/generic` target. The change reuses the existing signed Manifest v2 candidate, exact-host wheel-tag checks, one-time consent, offline managed installer and inactive Registry lifecycle. Intel macOS, macOS CPU/generic and Windows remain unsupported by this Diffusers package rule.
