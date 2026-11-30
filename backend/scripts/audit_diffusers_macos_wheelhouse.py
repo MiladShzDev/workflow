@@ -93,7 +93,8 @@ def _resolver_inventory(payload: dict) -> dict[str, dict]:
         if not isinstance(metadata, dict) or not isinstance(download, dict):
             raise DiffusersWheelhouseAuditError("pip_resolution_entry_invalid")
         name, version, url = metadata.get("name"), metadata.get("version"), download.get("url")
-        hashes = (download.get("archive_info") or {}).get("hashes", {})
+        archive_info = download.get("archive_info")
+        hashes = archive_info.get("hashes") if isinstance(archive_info, dict) else None
         digest = hashes.get("sha256") if isinstance(hashes, dict) else None
         parsed = urlsplit(url) if isinstance(url, str) else None
         if (
@@ -191,6 +192,18 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
         raise DiffusersWheelhouseAuditError("audit_path_or_archive_invalid")
     audit_doc = _json_file(audit_path, MAX_REPORT_BYTES)
     resolver_doc = _json_file(resolver_path, MAX_REPORT_BYTES)
+    target = audit_doc.get("target")
+    if (
+        audit_doc.get("schema") != "myagent.diffusers-macos-arm64-cp314-wheelhouse-audit.v1"
+        or audit_doc.get("runtime_id") != "diffusers"
+        or not isinstance(target, dict)
+        or target.get("os") != "darwin"
+        or target.get("architecture") != "arm64"
+        or target.get("backend") != "metal"
+        or target.get("python_implementation") != "cpython"
+        or target.get("python_version") != "3.14"
+    ):
+        raise DiffusersWheelhouseAuditError("wheelhouse_target_or_schema_invalid")
     expected_archive = audit_doc.get("archive")
     if not isinstance(expected_archive, dict):
         raise DiffusersWheelhouseAuditError("wheelhouse_audit_archive_missing")
@@ -274,6 +287,7 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
                         if (
                             canonicalize_name(metadata.get("Name", "")) != project
                             or metadata.get("Version") != item["version"]
+                            or metadata.get("Requires-Python") != item.get("requires_python")
                             or sorted(metadata.get_all("Requires-Dist", [])) != sorted(item.get("requires_dist") or [])
                         ):
                             raise DiffusersWheelhouseAuditError("wheel_metadata_identity_mismatch")
