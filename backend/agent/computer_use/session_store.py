@@ -448,6 +448,9 @@ class ComputerUseSessionStore:
         latest = events[-1]["snapshot"]
         if snapshot_raw is not None:
             try:
+                _validate_json_nesting_depth(
+                    snapshot_raw, max_depth=self.MAX_JSON_NESTING_DEPTH,
+                )
                 snapshot = json.loads(
                     snapshot_raw.decode("utf-8"),
                     object_pairs_hook=_reject_duplicate_json_keys,
