@@ -1,3 +1,13 @@
+## 2026-11-30 — Provider status polling timeout semantics
+
+The Desktop Provider Panel submits a Provider prompt exactly once, then polls the idempotent `GET /api/v1/providers/request/{request_id}` endpoint. The 180-second polling deadline is the total lifecycle budget; the 10-second HTTP timeout is only a per-read bound.
+
+A per-read `TimeoutException` is transient transport uncertainty, not evidence that the Provider request failed. Desktop retries only the status GET within the remaining total polling deadline. It MUST NOT resubmit the prompt as part of status recovery. A terminal Backend status is returned immediately. Invalid payloads, request-identity mismatches, non-200 responses and other protocol errors remain fail-fast; only per-read timeouts are retried. The final timeout is reported only when the overall polling deadline expires.
+
+Regression coverage: `desktop/test/services/provider_service_test.dart`. Local Flutter validation is required before acceptance.
+
+---
+
 ## 2026-10-21 — Semantic validator diagnostics follow-up
 
 The rejection diagnostic now reports a bounded reason code and marker/frame metadata without logging provider response content. A correlated CHAT-envelope fixture covers a matching 20-hex token and mismatched END token. These are unvalidated source changes; the contract is unchanged and live E2E remains NOT ACCEPTED.
