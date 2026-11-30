@@ -1,3 +1,17 @@
+## 2026-11-30 — Chat image-generation loader neon frame and motion refinement (SOURCE + REGRESSION UPDATED; LOCAL VALIDATION PENDING)
+
+The transparent image-generation loader now has a softly rounded 14 px frame using `MyAgentTokens.primaryBright`, with a matching restrained neon halo. Dot-matrix wave motion is approximately 30% faster while retaining the monotonic elapsed-time ticker and never resetting at a finite cycle boundary. Glow blur and opacity are increased for a more vivid neon treatment. Runtime progress, request/conversation scoping, RTL/LTR alignment, glass transparency, 1:1 sizing and success-only 100% semantics are unchanged. The focused widget regression asserts the frame radius and design-token border color. Local Dart format, Flutter test, scoped analyzer and macOS visual acceptance remain pending; no PASS is claimed.
+
+Scope: image-generation loader frame, dot-matrix painter and focused timeline widget regression.
+
+- Source changes add the rounded design-token neon frame, strengthen glow and increase wave phase rates by approximately 30% without changing the monotonic ticker.
+- Regression source checks the frame radius and border color.
+- Command: NOT RUN — developer-local Flutter/macOS environment is unavailable in this source-edit session.
+- Result: NOT VERIFIED. Formatter, focused Flutter test, analyzer and manual macOS visual acceptance were not executed.
+- Status: SOURCE + TEST UPDATED; LOCAL VALIDATION PENDING. No PASS is claimed.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B Provider Tool admission focused regression validation (PASS; DEVELOPER-REPORTED)
 
 Developer-reported local macOS validation from `backend/` on the developer's current checkout (exact local HEAD SHA not supplied):
