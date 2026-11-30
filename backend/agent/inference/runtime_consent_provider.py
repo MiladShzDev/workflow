@@ -303,7 +303,7 @@ class RuntimeConsentCandidateProvider:
         return next((item for item in reviews if item.identity == identity), None)
 
     async def _resolve_openvino_direct_review(self) -> RuntimeConsentReview | None:
-        """Re-resolve PyPI metadata and bind an existing verified wheelhouse to consent."""
+        """Resolve the exact official PyPI wheel closure for a fresh Diffusers review."""
         from agent.inference.openvino_pypi_acquisition import (
             OpenVinoPyPiReleaseResolver,
             OpenVinoPyPiResolutionError,
@@ -1812,7 +1812,7 @@ class RuntimeConsentCandidateProvider:
                 app_state_root=storage.app_state_root,
                 runtime_root=storage.runtime_root,
                 app_version=self._app_version,
-                capabilities=self._capabilities or ("diffusers-text-generation",),
+                capabilities=self._capabilities or ("diffusers-runtime",),
             )
             from agent.inference.diffusers_wheelhouse_acquisition import DiffusersWheelhouseAcquirer
             if checkpoint is not None:
