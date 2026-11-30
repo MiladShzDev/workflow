@@ -3537,3 +3537,12 @@ Developer-reported local validation on exact `main` HEAD `b251f83ca6bf587a9fe2ec
 - Developer-reported macOS validation: 53 focused tests passed; targeted Ruff passed; compileall and repository-root `git diff --check` completed without diagnostics. One non-blocking AnyIO `PytestRemovedIn10Warning` remains.
 - Source/test/lint commits: `dc76def3`, `95204e5e`, `3d5912e6`, `dcaf8458`, `4c74d77d`, `c501c8ba`, `0b43e537`, `40c9b7d9`.
 - This validation does not establish live macOS TCC responsible-process attribution or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED; E2E remains deferred.
+
+
+## 2026-11-30 — Diffusers macOS arm64 CPython 3.14 wheelhouse builder (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a target-host release builder that resolves pinned PyTorch/Diffusers/Transformers/Accelerate roots using pip's resolver, downloads binary wheels only, verifies wheel identity/tags/size/SHA-256, and performs a disposable offline install plus package and CogVideoX/MPS import checks.
+- Added an opt-in torchvision root because the current dependency audit treats it as conditional.
+- The builder emits a deterministic wheelhouse ZIP, hash-locked requirements, resolver report and explicit metadata-only audit record; it does not sign, publish or enable an application candidate.
+- Added focused tests for resolver-report validation and downloaded wheel integrity.
+- Local tests and target-host execution are pending. No signed release or application installation is claimed.
