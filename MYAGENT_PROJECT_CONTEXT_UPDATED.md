@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-E canonical feedback condition identifiers (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Operation feedback construction and persisted-feedback replay validation now require condition values to match the machine-identifier grammar `^[a-z][a-z0-9_]{0,127}$`. Free-form Provider-authored natural language is rejected even when normalized, bounded and covered by a recomputed feedback digest. Trusted Backend Action Descriptor Catalogue extensions must use the same grammar for postcondition IDs. Regression source covers both construction and replay rejection. Tests and static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: `0e99b4afee1fd135149d45cbb24915591aef0a85`; regression: `1ddef39199360058270918d8142ada3ce59f2f4d`.
+
+---
+
 ## 2026-11-30 — Provider output-only lint cleanup (PARTIAL; LOCAL RECHECK PENDING)
 
 The developer reported 45 focused Provider/output-only tests passing on macOS / CPython 3.14.6 before the latest lint cleanup. Ruff then reported 16 findings. Source changes on main narrowed validation/transport exception types, added logging for skipped capability-profile initialization, documented intentional failure-containment boundaries, and corrected TaskRunner/API import ordering. ProviderBridge and application-intent import-order findings remain under review. The focused tests and Ruff have not been rerun after these edits; no post-cleanup PASS is claimed. Details and exact evidence are in docs/history/VALIDATION_LOG.md.
