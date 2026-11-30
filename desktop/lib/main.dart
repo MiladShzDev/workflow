@@ -2402,7 +2402,7 @@ class _AgentShellState extends State<AgentShell> {
     }
     final queued = await TaskService.queueTask(
       prompt,
-      providerNames: [selectedProvider['id'] as String],
+      providerName: selectedProvider['id'] as String,
       conversationId: submittedConversationId,
       computerUseEnabled: computerUseEnabled,
     );
