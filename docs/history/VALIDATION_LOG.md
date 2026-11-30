@@ -1,3 +1,17 @@
+## 2026-11-30 — VG-01.2 Diffusers macOS arm64 package-target local validation PASS
+
+Developer-reported local validation from `backend/` on macOS Apple Silicon:
+
+- Host: macOS 27.2.1, `arm64`, CPython `3.14.6`.
+- `.venv/bin/python -m unittest tests.test_runtime_consent_provider tests.test_runtime_manifest_contract tests.test_runtime_python_wheelhouse_installer -v` — **PASS: 70 tests, 0 failures/errors**.
+- Targeted Ruff across `runtime_consent_provider.py`, `runtime_manifest_contract.py`, `runtime_manifest_v2_installer.py` and the three corresponding test modules — **PASS: All checks passed!**
+- Targeted `compileall` for the three implementation modules — completed with no diagnostics.
+- Repository-root `git diff --check` — completed with no diagnostics (developer-reported in the preceding validation checkpoint).
+
+This validates the candidate eligibility and regression-test source path on the intended macOS arm64 host, including retention of Linux CUDA eligibility. The run did not include `git rev-parse HEAD`, so the exact tested checkout SHA is not asserted. It does not validate a real signed wheelhouse, package acquisition, offline installation, activation/readiness, MPS inference, CogVideoX execution or Chat delivery.
+
+The Ruff/compileall attempt using the nonexistent path `agent/inference/runtime_python_wheelhouse_installer.py` was a command-path error; the actual installer implementation is `runtime_manifest_v2_installer.py`. The corrected commands passed.
+
 ## 2026-11-30 — ADR-080 CU-A LF-only Session event-ledger separator validation
 
 Developer-reported local Backend validation from `backend/`:
