@@ -111,8 +111,8 @@ class ProviderToolAdmissionService:
             "provider_interaction_id": call.provider_interaction_id,
             "tool_call_id": call.tool_call_id,
             "tool_name": call.tool_name,
+            "schema_version": envelope["schema_version"],
             "call_sha256": call_digest,
-            "tool_call": envelope,
         }
         idempotency_key = _backend_idempotency_key(call)
 
