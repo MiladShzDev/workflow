@@ -137,7 +137,6 @@ from agent.computer_use.provider_tool_discovery_adapters import (
     OpenAIChatCompletionsToolDiscoveryAdapter,
 )
 from agent.computer_use.provider_tool_interaction_lifecycle import ProviderToolInteractionLifecycle
-from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
 from agent.computer_use.provider_tool_definitions import build_computer_use_tool_registry
 from agent.computer_use.provider_tool_request_admission import (
     ProviderToolRequestAdmissionService,
