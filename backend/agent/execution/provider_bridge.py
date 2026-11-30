@@ -163,6 +163,7 @@ class ProviderBridge:
                 or parameter.kind is inspect.Parameter.VAR_KEYWORD
                 for parameter in send_parameters
             )
+            provider_prompt = self._build_request_prompt(prompt)
             if tool_transport_request is not None:
                 send_parameters = inspect.signature(provider.send).parameters.values()
                 if not any(
@@ -172,17 +173,17 @@ class ProviderBridge:
                 ):
                     raise ProviderToolTurnError("Selected Provider runtime does not accept typed Tool requests")
                 raw_result = await provider.send(
-                    prompt, request_id, interaction_kind=interaction_kind,
+                    provider_prompt, request_id, interaction_kind=interaction_kind,
                     computer_use_tool_request=tool_transport_request,
                 )
             elif accepts_interaction_kind:
-                raw_result = await provider.send(self._build_request_prompt(prompt), request_id, interaction_kind=interaction_kind)
+                raw_result = await provider.send(provider_prompt, request_id, interaction_kind=interaction_kind)
             else:
                 # Keep compatibility with legacy/static provider adapters that
                 # implement the original two-argument send contract. Inspect
                 # the signature first instead of retrying after TypeError,
                 # which could otherwise duplicate a provider-side operation.
-                raw_result = await provider.send(self._build_request_prompt(prompt), request_id)
+                raw_result = await provider.send(provider_prompt, request_id)
             latency_ms = (time.perf_counter() - started_at) * 1000.0
 
             # Provider adapters may return an explicit failure envelope rather
