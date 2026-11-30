@@ -270,6 +270,21 @@ class _BundledInferenceEnginesSectionState
       final isMlxLmDirectUpstream =
           candidate['runtime_id'] == 'mlx-lm' &&
           candidate['source_kind'] == 'direct_upstream_pypi';
+      final isDiffusersPyPi =
+          candidate['runtime_id'] == 'diffusers' &&
+          candidate['source_kind'] == 'direct_upstream_pypi';
+      final packageArtifacts = candidate['package_artifacts'];
+      final packageCount =
+          packageArtifacts is List ? packageArtifacts.length : 0;
+      final packageBytes = packageArtifacts is List
+          ? packageArtifacts.fold<int>(
+              0,
+              (total, item) => total +
+                  (item is Map && item['size_bytes'] is int
+                      ? item['size_bytes'] as int
+                      : 0),
+            )
+          : 0;
       final trustSummary = candidate['source_kind'] == 'direct_upstream_pypi'
           ? 'PyPI release metadata only. Publisher identity is not independently verified; no signed-candidate binding exists.'
           : candidate['source_kind'] == 'direct_upstream_release'
@@ -325,6 +340,14 @@ class _BundledInferenceEnginesSectionState
                 ),
               ],
             ),
+            if (isDiffusersPyPi)
+              Text(
+                '$packageCount wheels · ${(packageBytes / (1024 * 1024)).toStringAsFixed(1)} MiB · PyPI SHA-256 checked; publisher provenance not verified',
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 10,
+                ),
+              ),
             if (!isMlxLmDirectUpstream)
               Wrap(
                 spacing: 6,
