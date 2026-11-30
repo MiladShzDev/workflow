@@ -1,3 +1,7 @@
+## 2026-11-30 — ADR-080 CU-E RequestWorker feedback-claim admission fence
+
+TaskRunner binds pre-queued feedback continuation submission to the exact durable Operation ID and feedback digest. RequestWorker independently checks the exact Request identity, Computer Use enablement, queued Request status, Operation ID, digest and queued claim state before creating an execution task. Invalid claims fail closed before task creation. This strengthens the at-most-once admission boundary without promising exactly-once Provider execution. Regression source committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
+
 ## 2026-11-30 — ADR-080 CU-E startup feedback claim validation
 
 Startup recovery delegates every durable feedback candidate to the central TaskRunner resume path, even if a Request already carries the same feedback Operation ID. The scanner no longer bypasses feedback digest, claim-state or Request-lifecycle validation. A mismatch fails closed without a second Provider submission. Regression source is committed; tests and static validation were NOT RUN. CU-E remains PARTIAL.
