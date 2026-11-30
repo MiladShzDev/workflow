@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-A Session JSON nesting validation and snapshot recovery
+
+Developer-reported local Backend validation for `tests/test_computer_use_session_store.py`, `tests/test_computer_use_task_session_lifecycle.py` and `tests/test_session_provider_interaction_correlation.py`: **48 passed, 1 AnyIO PytestRemovedIn10Warning, 0 failures (0.37s)**. Exact output was supplied in conversation. Validation evidence is recorded in `docs/history/VALIDATION_LOG.md` (commit `e429c9657ec2ada2c1eef05e7d7cde4798c57a61`).
+
+Follow-up CU-A hardening: the Session snapshot recovery parser now applies the same maximum JSON container nesting depth (64) as the append-only event ledger before decoding. A deeply nested or otherwise malformed snapshot is treated as invalid and reconstructed from the authoritative validated event ledger. Added regression coverage for a 1,100-level nested snapshot. Source commit: `2db66b6b0a863df222c35daaabc2b5d1049c9444`; test commit: `2cbe41e44bfb202ecbefd27dd7f8c68d20638453`. **Local validation of this follow-up is pending**; do not claim PASS yet.
+
+The focused 48-test result is not full CU-A acceptance. Live macOS/TCC responsible-process attribution remains unproven; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
 ## 2026-11-29 — Diffusers managed package path (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Diffusers engine card now exposes a standalone signed-package review without requiring a selected model. Backend admits only a signed CPython wheelhouse candidate for `linux/x86_64/cuda/generic`, with exact host Python minor, complete provenance and signed probes. Approval reuses the existing consent/install-operation/managed-installer/Registry lifecycle; the Runtime remains inactive after installation.
