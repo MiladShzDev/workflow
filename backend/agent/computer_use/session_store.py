@@ -298,13 +298,14 @@ class ComputerUseSessionStore:
             return []
         if raw and not raw.endswith(b"\n"):
             raise ValueError("Session event ledger has an incomplete trailing record")
+        lines = raw[:-1].split(b"\n") if raw else []
         events: list[dict[str, Any]] = []
         previous_snapshot = None
         seen_event_ids: set[str] = set()
         seen_idempotency_keys: set[str] = set()
-        for expected_sequence, line in enumerate(raw.splitlines(), start=1):
-            if not line or len(line) > self.MAX_EVENT_BYTES:
-                raise ValueError("Session event ledger contains an invalid record size")
+        for expected_sequence, line in enumerate(lines, start=1):
+            if not line or b"\r" in line or len(line) > self.MAX_EVENT_BYTES:
+                raise ValueError("Session event ledger contains an invalid record size or separator")
             try:
                 _validate_json_nesting_depth(
                     line, max_depth=self.MAX_JSON_NESTING_DEPTH,
