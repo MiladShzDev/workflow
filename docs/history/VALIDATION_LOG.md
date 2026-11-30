@@ -1,3 +1,15 @@
+## 2026-11-30 — Chat image-generation loader glass/neon refinement (MAIN SOURCE + TEST UPDATED; VALIDATION PENDING)
+
+Scope: `desktop/lib/widgets/conversation_timeline.dart`, `desktop/test/widgets/conversation_timeline_test.dart`, ADR-125, Desktop visual acceptance and Multimodal Chat contract.
+
+- **Implementation:** transparent glass-backed loading area, removed decorative heading, design-system cyan-blue neon dots/glow, glass progress pill, monotonic non-repeating elapsed-time wave phase.
+- **Regression source:** focused timeline widget test checks title absence, no opaque black ColoredBox inside the loader, retained real percentage and animation advancement after 9 seconds.
+- **Command:** NOT RUN — this GitHub source-edit session does not provide the developer's local Flutter/macOS environment.
+- **Result:** NOT VERIFIED. No formatter, Flutter test, analyzer, macOS build or manual visual run was executed.
+- **Status:** MAIN SOURCE + TEST UPDATED; LOCAL VALIDATION PENDING. Do not record PASS until developer-local commands and long-duration/RTL/LTR/glass visual acceptance are confirmed.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B Provider Tool adapter focused local validation (PASS)
 
 Developer-reported local macOS validation from `backend/`:

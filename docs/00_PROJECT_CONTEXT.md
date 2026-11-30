@@ -8451,3 +8451,8 @@ Output is a deterministic wheelhouse ZIP, hash-locked requirements, resolver rep
 ## Diffusers macOS arm64 offline package path — 2026-11-30
 
 The target-host wheelhouse builder, independent SPDX/native audit, and existing signed Runtime Manifest v2 offline CPython wheel installer form the current package-acquisition path. The builder's explicit disposable-venv smoke now includes a synthetic-frame MP4 export through `diffusers.utils.export_to_video`, in addition to package installation, CogVideoX import and MPS availability. This smoke is opt-in and has not been run. The corrected native audit and human license/provenance review are still release blockers; the candidate remains unsigned and non-installable, `runtime-acquisition-config.json` remains empty, and the CogVideoX adapter remains Linux x86_64 CUDA-only. Canonical details: [Diffusers dependency and release audit](roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md).
+
+
+## 2026-11-30 — Chat image-generation loading visual refinement (SOURCE UPDATED ON MAIN; LOCAL VALIDATION PENDING)
+
+The Chat image-generation placeholder now exposes the existing glass conversation surface instead of painting an opaque black square, omits the decorative “Sketching it out” label, and uses the established `MyAgentTokens.primaryBright` accent for a restrained neon dot-matrix wave and progress pill. Its animation uses monotonic elapsed time rather than a finite repeating controller. Runtime progress semantics and conversation-direction alignment are unchanged. Source and focused regression test are updated on main; developer-local Flutter validation and macOS visual acceptance remain pending. See ADR-125 and the Multimodal Chat Contract.

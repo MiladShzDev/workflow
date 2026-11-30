@@ -374,7 +374,7 @@ void main() {
   });
 
   testWidgets(
-    'shows a themed square image frame while image generation is running and replaces it with the result',
+    'shows a transparent neon wave while image generation is running and replaces it with the result',
     (tester) async {
       const requestId = 'local-image-request-1';
       const assetId = 'ast_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
@@ -416,15 +416,24 @@ void main() {
           const ValueKey<String>('image-generation-dot-matrix'),
         ),
       ).painter;
-      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump(const Duration(seconds: 9));
       final animatedPainter = tester.widget<CustomPaint>(
         find.byKey(
           const ValueKey<String>('image-generation-dot-matrix'),
         ),
       ).painter;
       expect(animatedPainter, isNot(same(initialPainter)));
-      expect(find.text('Sketching it out'), findsOneWidget);
+      expect(find.text('Sketching it out'), findsNothing);
       expect(find.text('41%'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: frame,
+          matching: find.byWidgetPredicate(
+            (widget) => widget is ColoredBox && widget.color == Colors.black,
+          ),
+        ),
+        findsNothing,
+      );
       expect(find.text('Crafting your image'), findsNothing);
       expect(find.text('LOCAL GENERATION'), findsNothing);
       expect(find.text('Generating a new image locally…'), findsNothing);
