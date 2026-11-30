@@ -1,6 +1,6 @@
 ## 2026-11-30 — Diffusers wheelhouse audit host/marker binding (VALIDATION PENDING)
 
-Source and regression tests were committed to bind the audit process to the exact target macOS arm64 / CPython 3.14 host. The change prevents PEP 508 markers and wheel tags from being evaluated on a host that differs from the builder's target declaration.
+Source and regression tests were committed to bind the audit process to the exact target macOS arm64 / CPython 3.14 host. The change prevents PEP 508 markers and wheel tags from being evaluated on a host that differs from the builder's target declaration. Source commit: `fa27609bfc68ac77c6f113ab1923d374d05bedf7`.
 
 **Commands:** NOT RUN in this source-edit session. No focused unittest/pytest, Ruff, compileall or `git diff --check` command was executed.
 **Result:** NOT VERIFIED. No PASS is claimed.

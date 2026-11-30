@@ -739,6 +739,7 @@ def main(argv: list[str] | None = None) -> int:
         "native_binary_count": report["native_binary_count"],
         "native_review_status": report["native_review_status"],
         "license_review_status": report["license_review_status"],
+        "target_host_verified": report["target_host_verified"],
         "publisher_identity_verified": False,
         "signed": False,
         "installable": False,
