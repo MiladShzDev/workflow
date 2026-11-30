@@ -155,7 +155,9 @@ class ProviderToolCapabilityNegotiationService:
             )
             # The handshake may await a remote Provider. Never trust its original
             # Session snapshot after the await; verify the durable current revision.
-            def confirm_current(_request_state: dict[str, Any]) -> SessionBoundProviderToolCapabilities:
+            def confirm_current(
+                _request_state: dict[str, Any],
+            ) -> SessionBoundProviderToolCapabilities:
                 current = self._session_store.get(session_id)
                 if not isinstance(current, dict) or current.get("session_id") != session_id:
                     raise ProviderToolCapabilityNegotiationError(
@@ -164,7 +166,7 @@ class ProviderToolCapabilityNegotiationService:
                 lease.assert_current_session(current)
                 if self._request_binding(current) != binding:
                     raise ProviderToolCapabilityNegotiationError(
-                        "Computer Use Request/Session identity changed during capability discovery"
+                        "Computer Use Request/Session identity changed during discovery"
                     )
                 return lease
 
@@ -175,7 +177,14 @@ class ProviderToolCapabilityNegotiationService:
             )
         except ProviderToolCapabilityNegotiationError:
             raise
-        except (ProviderToolAdapterError, ProviderToolCapabilityError, TypeError, ValueError, RuntimeError, OSError) as exc:
+        except (
+            ProviderToolAdapterError,
+            ProviderToolCapabilityError,
+            TypeError,
+            ValueError,
+            RuntimeError,
+            OSError,
+        ) as exc:
             raise ProviderToolCapabilityNegotiationError(
                 "Provider capability discovery failed closed"
             ) from exc
@@ -189,7 +198,10 @@ class ProviderToolCapabilityNegotiationService:
             "model_id": session.get("model_id"),
             "provider_fingerprint": session.get("provider_fingerprint"),
         }
-        if any(not isinstance(value, str) or not value.strip() for value in fields.values()):
+        if any(
+            not isinstance(value, str) or not value.strip()
+            for value in fields.values()
+        ):
             raise ProviderToolCapabilityNegotiationError(
                 "Computer Use Request/Session identity binding is incomplete"
             )
