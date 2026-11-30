@@ -108,12 +108,25 @@ def _update_image_progress(
         if isinstance(phase, str) and len(phase) <= 32:
             entry["phase"] = phase
         progress = event.get("progress")
-        if isinstance(progress, (int, float)) and not isinstance(progress, bool):
-            if 0.0 <= progress <= 1.0:
-                event_percent = max(0, min(99, int(round(progress * 100))))
-                entry["progress_percent"] = max(entry["progress_percent"], event_percent)
         step = event.get("step")
         total_steps = event.get("total_steps")
+        event_percent = None
+        if isinstance(progress, (int, float)) and not isinstance(progress, bool):
+            if 0.0 <= progress <= 1.0:
+                event_percent = int(round(progress * 100))
+        if (
+            event_percent is None
+            and isinstance(step, int)
+            and not isinstance(step, bool)
+            and step >= 0
+            and isinstance(total_steps, int)
+            and not isinstance(total_steps, bool)
+            and total_steps > 0
+        ):
+            event_percent = int(round(step / total_steps * 100))
+        if event_percent is not None:
+            event_percent = max(0, min(99, event_percent))
+            entry["progress_percent"] = max(entry["progress_percent"], event_percent)
         if isinstance(step, int) and not isinstance(step, bool) and step >= 0:
             entry["step"] = step
         if isinstance(total_steps, int) and not isinstance(total_steps, bool) and total_steps > 0:
