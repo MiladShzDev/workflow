@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../lib/models/computer_use_model_selection_policy.dart';
+import 'package:desktop/models/computer_use_model_selection_policy.dart';
 
 void main() {
   group('ComputerUseModelSelectionPolicy', () {
