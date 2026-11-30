@@ -1,3 +1,11 @@
+## 2026-11-30 — CU-D RequestWorker dispatch boundary (PARTIAL; VALIDATION NOT RUN)
+
+The production RequestWorker now consumes exact admitted Provider Tool Calls through the composed `TrustedProviderToolConsumer`. The only registered Tool is the immutable, Backend-authored `propose_operation` schema, intentionally restricted to one application and `LAUNCH_APPLICATION` / `FOCUS_APPLICATION`; Workspace paths, content bindings, visual capture, remote disclosure and arbitrary Actions are excluded. The trusted `OperationCoordinator` creates only a pending user-approval Operation and binds its exact ID to the Request's `awaiting_computer_use` state. RequestWorker closes the matching Session interaction and iteration and does not terminalize that approval-waiting Request.
+
+If the consumer is absent, or the receipt/schema/handler/Operation binding fails, the existing fail-closed rejection path remains. No Action execution authority is added. Tool Result feedback to the Provider is not implemented; CU-E remains separate. `observe_application` is not registered because trusted Backend application-target authorization is not yet composed. Regression source added; validation NOT RUN.
+
+---
+
 ## 2026-11-30 — CU-D trusted consumer and Operation proposal source status (PARTIAL)
 
 `trusted_tool_consumer.py` and `operation_coordinator.py` now provide source-level boundaries for admitted-call consumption and canonical Operation proposal persistence. `AgentContainer.build_computer_use_provider_tool_consumer` composes them against a registered approval store. Only explicitly injected handlers matching immutable Registry entries are callable. Operation proposals are text-staged, checked against the trusted effective Action policy, bound to the parent Request's `awaiting_computer_use` state, persisted as pending user-approval records and linked by a Session `OperationProposed` event; no approval or Action execution authority is created. The default Registry remains empty, and RequestWorker still uses the fail-closed no-dispatch path. This is not production Tool dispatch or CU-D acceptance. Validation NOT RUN.
