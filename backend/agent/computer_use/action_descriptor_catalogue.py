@@ -16,6 +16,7 @@ from typing import Mapping
 
 
 ACTION_DESCRIPTOR_CATALOGUE_VERSION = "myagent.computer-use-action-descriptor.v2"
+_CONDITION_ID = re.compile(r"^[a-z][a-z0-9_]{0,127}$")
 
 
 @dataclass(frozen=True, slots=True)
