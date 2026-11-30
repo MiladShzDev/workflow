@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers macOS arm64 wheelhouse builder validation checkpoint
+
+The developer-reported initial focused test run passed 6/6 tests; compileall and `git diff --check` completed without diagnostics. Ruff identified two style findings, both corrected in source commit `d0efd9a2f5c92ab2f712a0940911f46348797292`; post-fix local revalidation remains pending. The target-host build was interrupted during `pip download`, so no completed wheelhouse is claimed. Native-library closure, SBOM/licenses, publisher provenance review, offline installation, signed Manifest v2 and production trust configuration remain open.
+
+Canonical details: [Project Context](docs/00_PROJECT_CONTEXT.md), [Diffusers Dependency Audit](docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md), [Validation Log](docs/history/VALIDATION_LOG.md).
+
+---
+
 ## Current project note — Chat image-generation loading experience (2026-11-30)
 
 The Chat image-generation loader now follows the supplied black-screen blue dot-matrix reference and displays actual MLX-Gen runtime progress. Backend progress is request/conversation scoped; Desktop polling is cancelled on terminal paths. 100% is shown only after successful transient asset registration. The implementation and regression tests are committed on `main`; developer-local validation and macOS visual acceptance remain pending.
