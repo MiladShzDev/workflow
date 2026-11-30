@@ -365,6 +365,7 @@ Provider Tool capability باید در زمان Session از adapter مورد ا
 - نتیجه negotiation فقط فهرست Toolهای قابل توصیف/advertisement است؛ به‌هیچ‌وجه مجوز Tool Call، Operation، Action، OS یا Workspace ایجاد نمی‌کند. تمام این مرزها همچنان نیازمند Tool admission و Backend policy مستقل‌اند.
 - capabilityهای تخصصی عمومی Provider و registry مربوط به local Computer Use adapters، جایگزین trusted Provider Tool profile نیستند.
 
+- برای تولید اولیهٔ پیشنهاد متنی Computer Use، مسیرهای Local Ollama و Local GGUF در صورت انتخاب صریح Provider و وجود adapter اجرایی دقیق پشتیبانی می‌شوند. GGUF در این مسیر text-only است: خروجی مدل همچنان untrusted است و به‌تنهایی مجوز Action یا اجرای آن نیست؛ هیچ تصویر/screenshot به GGUF ارسال نمی‌شود و Visual inference برای GGUF فاقد Vision مجاز نیست.
 - Local model فقط Tool/vision capabilityهایی را دارد که adapter و مدل دقیق پشتیبانی می‌کنند.
 - API Provider فقط protocol و modelهای allowlisted و typed adapterهای پیاده‌سازی‌شده را دارد.
 - WebView provider به‌طور پیش‌فرض text-only است و مجاز به injection یا استفاده از WebView به‌عنوان کانال پنهان Tool نیست.
