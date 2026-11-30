@@ -1,11 +1,23 @@
 /// Host-target policy for standalone managed Runtime package review.
 bool supportsDiffusersStandaloneReviewTarget(Object? rawTarget) {
-  if (rawTarget is! Map<Object?, Object?>) return false;
+  Object? os;
+  Object? architecture;
+  Object? backend;
+  Object? abi;
 
-  final os = rawTarget['os_name'];
-  final architecture = rawTarget['architecture'];
-  final backend = rawTarget['backend'];
-  final abi = rawTarget['abi'];
+  if (rawTarget is Map<Object?, Object?>) {
+    os = rawTarget['os_name'];
+    architecture = rawTarget['architecture'];
+    backend = rawTarget['backend'];
+    abi = rawTarget['abi'];
+  } else if (rawTarget is List<Object?> && rawTarget.length == 4) {
+    os = rawTarget[0];
+    architecture = rawTarget[1];
+    backend = rawTarget[2];
+    abi = rawTarget[3];
+  } else {
+    return false;
+  }
 
   final isLinuxCuda = os == 'linux' &&
       architecture == 'x86_64' &&
