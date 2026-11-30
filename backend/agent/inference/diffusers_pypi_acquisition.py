@@ -49,6 +49,29 @@ _MAX_SIMPLE_INDEX_FILES = 16384
 _MAX_DEPENDENCY_RESOLUTION_SECONDS = 120
 
 
+
+def _compatible_wheel_tag_ranks(python_version: str) -> dict[object, int]:
+    """Return deterministic macOS arm64 wheel-tag preference for one CPython."""
+    platforms = list(mac_platforms(version=(14, 0), arch="arm64"))
+    python_tuple = tuple(int(part) for part in python_version.split("."))
+    interpreter = f"cp{python_version.replace('.', '')}"
+    ordered_tags = list(
+        cpython_tags(
+            python_version=python_tuple,
+            abis=[interpreter],
+            platforms=platforms,
+        )
+    )
+    ordered_tags.extend(
+        compatible_tags(
+            python_version=python_tuple,
+            interpreter=interpreter,
+            platforms=platforms,
+        )
+    )
+    return {tag: index for index, tag in enumerate(ordered_tags)}
+
+
 class DiffusersPyPiResolutionError(RuntimeError):
     """Pinned Diffusers PyPI release metadata is invalid or unavailable."""
 
@@ -530,17 +553,7 @@ class DiffusersPyPiReleaseResolver:
                     "diffusers_pypi_python_requirement_invalid"
                 ) from exc
 
-        platforms = list(mac_platforms(version=(14, 0), arch="arm64"))
-        interpreter = f"cp{python_version.replace('.', '')}"
-        ordered_tags = list(cpython_tags(
-            python_version=tuple(int(part) for part in python_version.split(".")),
-            abis=[interpreter], platforms=platforms,
-        ))
-        ordered_tags.extend(compatible_tags(
-            python_version=tuple(int(part) for part in python_version.split(".")),
-            interpreter=interpreter, platforms=platforms,
-        ))
-        tag_rank = {tag: index for index, tag in enumerate(ordered_tags)}
+        tag_rank = _compatible_wheel_tag_ranks(python_version)
         matches: list[tuple[int, dict[str, object], str | None]] = []
         for item in files:
             if not isinstance(item, dict):
@@ -667,7 +680,8 @@ class DiffusersPyPiReleaseResolver:
         files = payload.get("urls")
         if (
             not isinstance(info, dict)
-            or info.get("name") != project
+            or not isinstance(info.get("name"), str)
+            or canonicalize_name(info["name"]) != canonicalize_name(project)
             or info.get("version") != version
             or (
                 info.get("requires_python") is not None
@@ -677,7 +691,10 @@ class DiffusersPyPiReleaseResolver:
                     or len(info["requires_python"]) > 256
                 )
             )
-            or ("requires_dist" not in info or (info["requires_dist"] is not None and not isinstance(info["requires_dist"], list)))
+            or (
+                "requires_dist" not in info
+                or (info["requires_dist"] is not None and not isinstance(info["requires_dist"], list))
+            )
             or (info["requires_dist"] is not None and len(info["requires_dist"]) > 256)
             or any(
                 not isinstance(item, str) or not item or len(item) > 512
@@ -688,20 +705,38 @@ class DiffusersPyPiReleaseResolver:
         ):
             raise DiffusersPyPiResolutionError("diffusers_pypi_release_identity_invalid")
 
-        wheel_patterns = {
-            "diffusers": re.compile(r"^diffusers-0\.32\.2-py3-none-any\.whl$"),
-        }
-        wheel_pattern = wheel_patterns[project]
-        matches: list[tuple[dict[str, object], str | None]] = []
+        if info.get("requires_python") is not None:
+            try:
+                if not SpecifierSet(info["requires_python"]).contains(
+                    Version(f"{python_version}.0"), prereleases=True
+                ):
+                    raise DiffusersPyPiResolutionError(
+                        "diffusers_pypi_python_requirement_mismatch"
+                    )
+            except (InvalidSpecifier, InvalidVersion) as exc:
+                raise DiffusersPyPiResolutionError(
+                    "diffusers_pypi_python_requirement_invalid"
+                ) from exc
+
+        tag_rank = _compatible_wheel_tag_ranks(python_version)
+        matches: list[tuple[int, dict[str, object], str | None]] = []
         for item in files:
             if not isinstance(item, dict):
                 continue
             filename = item.get("filename")
             if (
                 not isinstance(filename, str)
-                or wheel_pattern.fullmatch(filename) is None
                 or item.get("packagetype") != "bdist_wheel"
                 or item.get("yanked") is not False
+            ):
+                continue
+            try:
+                wheel_name, wheel_version, _build, wheel_tags = parse_wheel_filename(filename)
+            except (InvalidWheelFilename, ValueError):
+                continue
+            if (
+                canonicalize_name(str(wheel_name)) != canonicalize_name(project)
+                or wheel_version != Version(version)
             ):
                 continue
             file_requires_python = item.get("requires_python")
@@ -725,13 +760,21 @@ class DiffusersPyPiReleaseResolver:
                     raise DiffusersPyPiResolutionError(
                         "diffusers_pypi_wheel_python_metadata_invalid"
                     ) from exc
-            matches.append((item, file_requires_python))
-        if len(matches) != 1:
-            raise DiffusersPyPiResolutionError(
-                "diffusers_pypi_wheel_not_found" if not matches else "diffusers_pypi_wheel_ambiguous"
-            )
-
-        item, selected_requires_python = matches[0]
+            ranks = [tag_rank[tag] for tag in wheel_tags if tag in tag_rank]
+            if ranks:
+                matches.append((min(ranks), item, file_requires_python))
+        if not matches:
+            raise DiffusersPyPiResolutionError("diffusers_pypi_wheel_not_found")
+        best_rank = min(rank for rank, _item, _requires_python in matches)
+        best = [
+            (item, requires_python)
+            for rank, item, requires_python in matches
+            if rank == best_rank
+        ]
+        if len(best) != 1:
+            raise DiffusersPyPiResolutionError("diffusers_pypi_wheel_ambiguous")
+        item, selected_requires_python = best[0]
+        filename = item["filename"]
         download_url = item.get("url")
         size = item.get("size")
         digests = item.get("digests")
@@ -744,7 +787,7 @@ class DiffusersPyPiReleaseResolver:
             or parsed.password is not None
             or parsed.port not in (None, 443)
             or not parsed.path.startswith("/packages/")
-            or parsed.path.rsplit("/", 1)[-1] != item["filename"]
+            or parsed.path.rsplit("/", 1)[-1] != filename
             or parsed.query
             or parsed.fragment
             or isinstance(size, bool)
@@ -757,9 +800,9 @@ class DiffusersPyPiReleaseResolver:
             raise DiffusersPyPiResolutionError("diffusers_pypi_wheel_metadata_invalid")
 
         return DiffusersPyPiWheel(
-            project=project,
+            project=canonicalize_name(project),
             version=version,
-            filename=item["filename"],
+            filename=filename,
             url=download_url,
             size_bytes=size,
             sha256=digests["sha256"],
