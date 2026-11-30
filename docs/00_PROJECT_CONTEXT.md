@@ -1,3 +1,12 @@
+## 2026-11-30 — Provider Panel status-poll timeout recovery
+
+Desktop Provider Panel now retries transient timeouts from individual status GET requests within its existing 180-second total polling deadline. It retries only the idempotent status read and never resubmits the original Provider prompt; malformed or mismatched protocol responses remain fail-fast. Regression source is committed; local Flutter format/test/analyzer validation is pending. See `docs/protocols/PROVIDER_CONTRACT.md`, `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
+
+Source: `1b11b24ab1833562d3df50a76d98c969c3811446`.
+Test: `95289e6449cb9a17a3474597e7cc14be2e85f0e8`.
+
+---
+
 ## 2026-11-30 — Diffusers signed wheelhouse install-time smoke gate (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The generic signed Runtime Manifest v2 CPython wheelhouse installer now performs a Diffusers-specific post-install smoke before publishing the Runtime record. In the private staging venv it imports the selected Diffusers/Transformers/Accelerate stack and CogVideoXPipeline, requires the target accelerator to be available (MPS on macOS or CUDA on Linux), then exercises diffusers.utils.export_to_video with two synthetic frames and validates a bounded regular MP4 output. It does not download model weights, contact an index, or activate the Runtime. Failure aborts publication and the existing staging cleanup path removes the uncommitted environment.
