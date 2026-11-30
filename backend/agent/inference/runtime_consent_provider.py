@@ -245,10 +245,21 @@ class RuntimeConsentCandidateProvider:
     ) -> tuple[RuntimeConsentReview, ...]:
         """Resolve only the requested engine family for a runtime-card review.
 
-        The standalone llama.cpp card does not need unrelated PyPI lookups. Keep
-        its signed-catalog fallback, but run it concurrently with the direct
-        GitHub release lookup and preserve direct-source failures for the caller.
+        The standalone Diffusers card is backed only by signed Manifest v2
+        candidates; it must not trigger unrelated PyPI/GitHub discovery. The
+        llama.cpp card keeps its signed-catalog fallback alongside its official
+        GitHub release lookup.
         """
+        if runtime_id == "diffusers":
+            try:
+                signed = await asyncio.to_thread(self._resolve_reviews)
+            except RuntimeConsentCandidateProviderError:
+                return ()
+            return tuple(
+                review for review in signed
+                if review.identity.runtime_id == "diffusers"
+            )
+
         if runtime_id != "llama.cpp-cli":
             reviews = await self.list_reviews()
             return tuple(
