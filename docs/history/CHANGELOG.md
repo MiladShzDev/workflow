@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E pre-approval terminal-condition admission fence
+
+- Reject Task-level Operation proposals before persistence unless success conditions exactly match trusted Action Descriptor postconditions and the shared terminal-verifier supported set; repeat the check for idempotent retries.
+- Centralize the immutable terminal condition-to-state mapping and reuse it in the macOS state verifier and terminal finalizer.
+- Add regression source for unsupported and Action-unbound conditions. Tests and static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+
 ## 2026-11-30 — ADR-080 CU-E trusted catalogue postcondition grammar
 
 - Enforced the canonical CU-E machine-identifier grammar for every trusted Action Descriptor Catalogue postcondition_id; normalized free-form text is no longer accepted at catalogue registration.
