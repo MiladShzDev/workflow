@@ -1,3 +1,9 @@
+### CU-E clarification — enforce Iteration budget before feedback dispatch (2026-11-30)
+
+Before releasing a terminal Operation scope or persisting a feedback-dispatch claim, TaskRunner MUST validate that the persisted Session `resource_budget` exactly matches the canonical Session policy and that `iteration_number` is a non-negative integer. If the budget is malformed, the continuation MUST fail closed without releasing scope, claiming feedback or queueing Provider work. If `iteration_number >= resource_budget.max_iterations`, TaskRunner MUST release only the exact terminal Operation scope and terminalize the parent Request as failed with reason `computer_use_iteration_budget_exhausted`; it MUST NOT queue a Provider continuation. The boundary is evaluated before the next Iteration starts: a Session at 19/20 may queue its final permitted iteration, while 20/20 may not. Tool Call and Operation budgets remain enforced at their existing durable admission boundaries. No Operation or Action is replayed.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request.
+
 ### CU-E clarification — terminal expired Session with verified feedback (2026-11-30)
 
 A Session whose durable status is `expired` MAY enter the Request expiry-closure path only if the exact durable feedback-bearing event for the requested Operation is found and its event type, identity and feedback projection/digest validate. Deadline comparison MUST be sampled after this validation. The same idle-slot, non-cancellation and no-admitted-Action fences remain mandatory. This permits terminal cleanup after a crash between Session expiry and Request terminalization; it does not permit replay or resume of an expired Provider turn.
