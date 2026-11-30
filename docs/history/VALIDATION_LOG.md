@@ -6995,3 +6995,17 @@ git diff --check
 ```
 
 These commands were documented for the developer handoff and were NOT executed here. No local validation PASS is claimed.
+
+
+## 2026-11-30 — Provider output-only Ruff cleanup applied directly to main
+
+Developer-reported focused validation before this cleanup: **45 pytest tests passed** with one third-party `PytestRemovedIn10Warning`. The developer-reported Ruff run found 28 findings. Import-order and unused-import cleanup, invalid-type guard exception corrections, and nested-condition simplification have now been applied directly to `main` in the following commits:
+
+- `3ea1101f922486d88c7b243396f091fa27ae45aa` — ExecutionEngine import ordering and documented intentional Provider fallback.
+- `24405b5901907ecc9c4eed350a12c5c3a104fcbf` — ProviderBridge import ordering.
+- `1043b800f830051ccc60ac24da3301a5b4c39153` — application-intent imports and invalid-type guards.
+- `6b83a88a4218764b8069ef193383ef99266d4bab` — TaskRunner imports and nested condition.
+- `62c699bbb6292906d1df8dc4e94a1133fccebd00` — Provider API import ordering.
+- `c5c9d8de70fe443f93cb48297422a2eed13dde2d`, `c469dbdb2e06c003d8781acd9725c3f153a63a7f`, `111fa46c32902a717116542ea579d454d79cd75d` — test import cleanup.
+
+These are source edits only. Ruff and pytest have **not** been rerun after these commits; no post-cleanup PASS is claimed. Developer-local rerun is required for the exact focused pytest and Ruff commands already listed in this log.
