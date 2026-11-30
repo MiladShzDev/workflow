@@ -149,7 +149,6 @@ class _AgentShellState extends State<AgentShell> {
   String? _imageProgressLabel;
   int? _imageProgressPercent;
   Timer? _imageProgressPollingTimer;
-  bool _imageProgressPollInFlight = false;
   Completer<void>? _imageAbortTrigger;
   http.Client? _imageHttpClient;
   List<Map<String, dynamic>> computerUseProposals = const [];
@@ -303,7 +302,7 @@ class _AgentShellState extends State<AgentShell> {
     required http.Client client,
   }) {
     _imageProgressPollingTimer?.cancel();
-    _imageProgressPollInFlight = false;
+    var pollInFlight = false;
     _imageProgressPollingTimer = Timer.periodic(
       const Duration(milliseconds: 350),
       (timer) async {
@@ -311,8 +310,8 @@ class _AgentShellState extends State<AgentShell> {
           timer.cancel();
           return;
         }
-        if (_imageProgressPollInFlight) return;
-        _imageProgressPollInFlight = true;
+        if (pollInFlight) return;
+        pollInFlight = true;
         try {
           final progress = await NativeInferenceService.getImageGenerationProgress(
             requestId: requestId,
@@ -326,7 +325,7 @@ class _AgentShellState extends State<AgentShell> {
         } catch (_) {
           // The Backend may not have registered this request yet; retry next tick.
         } finally {
-          _imageProgressPollInFlight = false;
+          pollInFlight = false;
         }
       },
     );
