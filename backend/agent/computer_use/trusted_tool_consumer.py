@@ -82,10 +82,7 @@ class TrustedProviderToolConsumer:
         if (
             admission.session_id != call.session_id
             or admission.tool_call_id != call.tool_call_id
-            or admission.call_sha256 != hashlib.sha256(
-                json.dumps(call.to_dict(), ensure_ascii=False, sort_keys=True,
-                           separators=(",", ":"), allow_nan=False).encode("utf-8")
-            ).hexdigest()
+            or admission.call_sha256 != hashlib.sha256(canonical_json(call.to_dict())).hexdigest()
         ):
             raise TrustedToolConsumerError("Tool Call and durable admission receipt mismatch")
         try:
