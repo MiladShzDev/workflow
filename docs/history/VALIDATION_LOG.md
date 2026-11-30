@@ -1,3 +1,15 @@
+## 2026-11-30 — Diffusers PyPI empty Requires-Python metadata compatibility (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Observed live metadata:** The official PyPI JSON release record for `mpmath==1.3.0` reports `info.requires_python=""`, eight `requires_dist` entries and two release files. The resolver incorrectly treated the empty string as malformed metadata and stopped dependency-closure resolution with `diffusers_pypi_release_identity_invalid`.
+
+**Source change:** Normalize an empty PyPI `Requires-Python` string to `None` (no declared constraint) for both pinned roots and transitive dependencies, including per-file metadata. Non-empty constraints retain the existing bounded PEP 440 validation; invalid types and oversized values still fail closed.
+
+**Regression source:** `backend/tests/test_diffusers_runtime_installation.py` covers both root and dependency wheel selection using empty project-level and file-level values.
+
+**Validation:** Developer-local pytest, Ruff, compileall and `git diff --check` are PENDING. No PASS is claimed. Live resolver retry, actual wheel downloads, offline installation and inference remain unverified. Computer Use `SessionConflict` cleanup warnings observed in the prior API run are a separate issue and are not changed here.
+
+Source commit: `53fbe41ed58d17258da89b4c46893dcde0730574`. Regression commit: `5a32f9cdca0dfb030b43037dc512870f2557af8c`.
+
 ## 2026-11-30 — ADR-080 CU-E feedback continuation iteration-budget fence (NOT RUN)
 
 **Source changes:** On the non-expired continuation path, TaskRunner checks the exact canonical Session resource budget and remaining Iteration capacity after durable feedback validation and before Operation-scope release, feedback claim or Provider queue submission. At 20/20, it releases only the exact terminal Operation scope and fails the parent Request with `computer_use_iteration_budget_exhausted`. Malformed budget state fails closed. The final iteration remains available at 19/20. Deadline terminalization remains a separate verified-feedback path.
