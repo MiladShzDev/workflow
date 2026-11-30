@@ -219,6 +219,10 @@ class RuntimeRecord:
                     {"mlx-lm"},
                     PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
                 ),
+                "diffusers": (
+                    {"torch", "diffusers", "transformers", "accelerate"},
+                    PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
+                ),
             }
             root_contract = package_roots.get(self.runtime_id)
             if (
@@ -232,6 +236,7 @@ class RuntimeRecord:
             package_roots = {
                 "openvino": {"openvino", "openvino-genai", "openvino-tokenizers"},
                 "mlx-lm": {"mlx-lm"},
+                "diffusers": {"torch", "diffusers", "transformers", "accelerate"},
             }
             required_roots = package_roots.get(self.runtime_id)
             if required_roots is None or not required_roots.issubset(package_names):
