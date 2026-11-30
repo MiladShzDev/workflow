@@ -435,6 +435,20 @@ Provider Tool capability باید در زمان Session از adapter مورد ا
 - انتخاب یا تغییر capability توسط متن تولیدی مدل قابل قبول نیست.
 - fallback به Provider دیگر ممنوع است؛ تغییر مقصد، binding و consent جدید می‌خواهد.
 
+### 10.1 Capability discovery declaration و مرز اثبات
+
+برای OpenAI Chat Completions v1 و Ollama Chat v1، Backend فقط adapterهای صریح و versioned ثبت‌شده در registry بسته را می‌پذیرد. این دو مسیر در این قرارداد از metadata عمومی مدل، نام مدل یا قابلیت عمومی Provider، پشتیبانی Tool Calling را استنتاج نمی‌کنند.
+
+- ورودی discovery اولیه یک تنظیم اختیاری و model-keyed در Provider configuration با نام `computer_use_tool_capabilities` است. فقط کلید دقیق `model_id` متصل به Session پذیرفته می‌شود؛ wildcard، fallback به مدل دیگر و حدس بر اساس نام مدل ممنوع است.
+- مقدار این کلید باید همان envelope نسخه 1 موجود را داشته باشد: `{"schema_version":"1.0","tools":[{"name":"tool_name","schema_version":"1.0"}]}`. parser موجود تمام فیلدها، نسخه، تعداد، نام و یکتایی را strict بررسی می‌کند.
+- این declaration صرفاً advisory و untrusted است؛ از Provider configuration خوانده می‌شود اما هرگز trusted profile محسوب نمی‌شود. نتیجه فقط اشتراک declaration با trusted adapter profile و closed Tool Schema Registry است. تنظیمات Provider نمی‌تواند Tool، schema، adapter، endpoint، fingerprint یا اختیار اجرا اضافه کند.
+- نبودن declaration به معنی مجموعه خالی Toolهاست. declaration ناقص، malformed، duplicate، wildcard یا ناسازگار باید fail-closed شود.
+- discovery اولیه فقط خواندن تنظیمات محلی است و نباید Provider/network request اضافی، inference، هزینه مدل یا انتقال prompt ایجاد کند. API-level پذیرش فیلد `tools` یا پاسخ metadata مدل، اثبات رفتار مدل نیست.
+- پذیرش واقعی wire protocol فقط هنگام درخواست عادی Tool-enabled و decode موفق پاسخ همان درخواست مشاهده می‌شود. حتی Tool Call معتبر همچنان untrusted است و باید از Request-fenced durable admission عبور کند. خطای transport، پاسخ malformed یا عدم پشتیبانی مدل نباید باعث Provider fallback شود.
+- capability lease فقط metadata توصیفی است و به Session ID/revision، Request، Conversation، Provider، Model، fingerprint و adapter دقیق bind می‌ماند. تغییر revision یا مقصد، negotiation تازه می‌خواهد. I/O خارج از lockهای Request و Session انجام می‌شود.
+- تا زمان پیاده‌سازی dispatch، Tool Call پذیرفته‌شده مجوز اجرا نیست و lifecycle نباید Task را در حالی موفق اعلام کند که Tool Call حل‌نشده باقی مانده است. این amendment هیچ Tool handler، Operation، Action، Workspace access یا feedback/replanning اضافه نمی‌کند.
+- WebView و Runtimeهای خارج از دو adapter جفت‌شده، برای این مسیر text-only/unsupported باقی می‌مانند.
+
 ## 11. Budgets، Timeout و Concurrency
 
 برای Task-level Computer Use، Backend در لحظه ایجاد Request یک `deadline_at` مطلق و UTC را در RequestState پایدار می‌کند. این مقدار از timeout پیکربندی‌شده RequestWorker مشتق می‌شود و ورودی کاربر یا Provider نیست.
