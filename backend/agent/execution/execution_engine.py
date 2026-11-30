@@ -139,40 +139,9 @@ class ExecutionEngine:
 
         if coding_plan is None and semantic_intent is None:
             try:
-                local_actions, semantic_intent = await self._build_local_actions_async(
-                    task,
-                    request_id,
-                )
-            except ProviderRequiredError:
-                # Preserve the deterministic local semantic pipeline when no
-                # external provider is configured.
-                try:
-                    local_actions, semantic_intent = self._build_local_actions(task)
-                except Exception as exc:
-                    if provider_name:
-                        # Explicit provider selection permits provider-side
-                        # handling when local semantic resolution is unavailable.
-                        # Provider actions still pass through ActionProtocol and
-                        # the regular ActionValidator/ActionExecutor boundary.
-                        local_actions, semantic_intent = [], None
-                    else:
-                        reason = str(exc)
-                        context.update_task(
-                            task_index,
-                            "failed",
-                            "natural-language understanding failed",
-                            {"reason": reason},
-                            [],
-                        )
-                        return {
-                            "success": False,
-                            "project": project_id,
-                            "task": task,
-                            "status": "semantic_resolution_failed",
-                            "reason": reason,
-                            "route": {"provider": None, "reason": "semantic_resolution_failed"},
-                            "context": context.get_context(),
-                        }
+                # Request admission is local-only. Never ask a Provider to
+                # classify the original user request or build its intent graph.
+                local_actions, semantic_intent = self._build_local_actions(task)
             except Exception as exc:
                 if provider_name:
                     self._logger.warning(
@@ -187,7 +156,7 @@ class ExecutionEngine:
                     context.update_task(
                         task_index,
                         "failed",
-                        "natural-language understanding failed",
+                        "local request resolution failed",
                         {"reason": str(exc)},
                         [],
                     )
@@ -195,9 +164,9 @@ class ExecutionEngine:
                         "success": False,
                         "project": project_id,
                         "task": task,
-                        "status": "semantic_resolution_failed",
+                        "status": "local_request_resolution_failed",
                         "reason": str(exc),
-                        "route": {"provider": None, "reason": "semantic_resolution_failed"},
+                        "route": {"provider": None, "reason": "local_request_resolution_failed"},
                         "context": context.get_context(),
                     }
 
