@@ -3728,3 +3728,13 @@ Developer-reported local validation on exact `main` HEAD `b251f83ca6bf587a9fe2ec
 - Developer reran targeted Ruff after the test-module import-order correction; both `scripts/prepare_diffusers_macos_wheelhouse.py` and `tests/test_prepare_diffusers_macos_wheelhouse.py` passed with `All checks passed!`.
 - This closes the targeted lint follow-up only; it is not a repository-wide lint claim. No offline installation smoke, video export against the built environment, inference, supply-chain approval, signing or installability is implied.
 - Validation evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-30 — Diffusers SPDX dependency graph and resolver binding
+
+- Extended the macOS arm64 wheelhouse audit to produce SPDX `DEPENDS_ON` relationships from PEP 508 requirements in the pip resolver report, including environment-marker evaluation and transitive extras propagation.
+- The audit rejects missing active dependencies, version mismatches, orphan packages, direct-URL requirements and missing root requirements. It now records dependency graph completeness and edge count.
+- Bound the builder's per-package `Requires-Python` / `Requires-Dist` metadata to the pip resolver report before using it for the SBOM.
+- Added focused regressions for extras propagation, incomplete closure, orphan wheels, version mismatch and tampered resolver metadata.
+- Source/test commits: `bbd122cfc85866a283ab63e319ce3768c1ffdd3a`, `87225e7e0029fae23bfa7f0abc1486cd365cc008`, `4d51b3566f806e756a1ee31b7e43bd979ff06433`, `844fc950b903cdaabbf0f1ec30e4299bc2293c07`.
+- Local focused tests, Ruff, compileall and diff-check are pending. This does not clear human native/license/provenance review or make a signed/installable Runtime candidate.
