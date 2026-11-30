@@ -1,3 +1,7 @@
+## 2026-11-30 — ADR-080 CU-E startup feedback claim validation
+
+Startup recovery delegates every durable feedback candidate to the central TaskRunner resume path, even if a Request already carries the same feedback Operation ID. The scanner no longer bypasses feedback digest, claim-state or Request-lifecycle validation. A mismatch fails closed without a second Provider submission. Regression source is committed; tests and static validation were NOT RUN. CU-E remains PARTIAL.
+
 ## 2026-11-30 — ADR-080 CU-E durable feedback startup recovery (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 Backend startup now scans durable non-terminal Computer Use Requests still awaiting approval/continuation, finds the latest feedback-bearing Session event, and routes it through the same TaskRunner identity/digest/deadline/cancellation validation. Request Operation scope release is idempotent, repairing a crash after the Session event commit but before Request-scope release. Existing Request feedback claims suppress duplicate dispatch.
