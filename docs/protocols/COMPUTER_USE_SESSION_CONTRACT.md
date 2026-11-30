@@ -610,6 +610,7 @@ Eventها append-only هستند. Event تکراری با identity یکسان id
 - Provider Tool capability discovery adapters: `backend/agent/computer_use/provider_tool_discovery_adapters.py`
 - Provider Tool production composition: `backend/core/agent_container.py`, `backend/agent/execution/request_worker.py`, `backend/agent/execution/execution_engine.py`, `backend/agent/execution/provider_bridge.py`
 - CU-C observation Tool Result projection: `backend/agent/computer_use/observation_tool_result.py`; AgentContainer composition: `backend/core/agent_container.py`; regression source: `backend/tests/test_computer_use_observation_tool_result.py`
+- CU-D trusted Provider Tool consumer: `backend/agent/computer_use/trusted_tool_consumer.py`; Operation proposal coordinator: `backend/agent/computer_use/operation_coordinator.py`; AgentContainer factory: `backend/core/agent_container.py`; regression source: `backend/tests/test_computer_use_trusted_tool_consumer.py`
 - Request lifecycle: `docs/protocols/REQUEST_LIFECYCLE.md`
 - Request-bound Computer Use bootstrap/disclosure: `backend/api/computer_use_disclosures.py`
 - Operation envelope: `backend/agent/computer_use/operation_models.py`
