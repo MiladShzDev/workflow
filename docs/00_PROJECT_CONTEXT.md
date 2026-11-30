@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-E ambiguous feedback queue submission (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+TaskRunner now preserves the durable Request feedback claim when RequestWorker submission raises an exception. An exception does not prove that queue acceptance failed; clearing the claim could dispatch the same feedback twice. Only an explicit `False` submission result releases the preparation claim for the existing bounded retry path. Ambiguous outcomes remain fail-closed and are not replayed. No Action or prior Operation is replayed.
+
+Regression source adds coverage for an exception after the feedback claim is prepared and asserts that the claim is not cleared. Tests, lint, formatting, compile/static checks and live Provider calls were NOT RUN by explicit instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+Source commit: `206f5aabb79dfe480f42c434d1e859fa64928ab0`. Regression commit: `7d43690d79a6aaa4b2f56dd050cc2bb54926448a`.
+
 ## 2026-11-30 — ADR-080 CU-E durable feedback startup recovery (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 Startup now scans persisted non-terminal Task Requests for the latest durable OperationVerified/Reconciled or rejected ApprovalDecided feedback event. It resumes only an exact Session-bound event through TaskRunner's existing identity, digest, deadline, cancellation and lifecycle validation. The exact Request Operation scope release is idempotent, repairing a crash after the Session event commit but before the API release. A persisted feedback claim suppresses duplicate dispatch. No Action or prior Operation is replayed.
