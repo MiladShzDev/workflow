@@ -263,6 +263,60 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "identity changed"):
             self.store.get(session["session_id"])
 
+    def test_request_lookup_and_create_fail_closed_when_snapshot_directory_is_symlink(self):
+        session = self.create()
+        original = self.root / "sessions-original"
+        self.store.sessions_path.rename(original)
+        external = self.root / "external-sessions"
+        external.mkdir()
+        external_snapshot = external / f"{session['session_id']}.json"
+        external_snapshot.write_bytes(
+            (original / f"{session['session_id']}.json").read_bytes()
+        )
+        self.store.sessions_path.symlink_to(external, target_is_directory=True)
+        before = external_snapshot.read_bytes()
+
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.store.find_by_request(session["request_id"])
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.store.create(
+                self.make_snapshot(request_id="request-after-directory-swap"),
+                idempotency_key="create-after-directory-swap",
+            )
+
+        self.assertEqual(external_snapshot.read_bytes(), before)
+
+    def test_session_sweeps_fail_closed_when_event_directory_is_symlink(self):
+        session = self.create()
+        original = self.root / "events-original"
+        self.store.events_path.rename(original)
+        external = self.root / "external-events"
+        external.mkdir()
+        external_ledger = external / f"{session['session_id']}.jsonl"
+        external_ledger.write_bytes(
+            (original / f"{session['session_id']}.jsonl").read_bytes()
+        )
+        self.store.events_path.symlink_to(external, target_is_directory=True)
+        before = external_ledger.read_bytes()
+
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.store.expire_due_sessions()
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.store.recover_interrupted()
+
+        self.assertEqual(external_ledger.read_bytes(), before)
+
+    def test_create_rejects_symlinked_session_file_entry(self):
+        snapshot = self.make_snapshot()
+        external = self.root / "external-session.json"
+        external.write_text("external", encoding="utf-8")
+        self.store._snapshot_path(snapshot["session_id"]).symlink_to(external)
+
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            self.store.create(snapshot, idempotency_key="create-symlinked-entry")
+
+        self.assertEqual(external.read_text(encoding="utf-8"), "external")
+
     def test_create_persists_independent_identity_and_initial_event(self):
         session = self.create()
         self.assertEqual(session["revision"], 1)
