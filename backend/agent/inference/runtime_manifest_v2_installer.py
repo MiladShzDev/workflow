@@ -1393,7 +1393,7 @@ class RuntimeManifestV2Installer:
                     raise RuntimeV2InstallError("runtime_python_environment_size_limit")
 
         if checkpoint is not None:
-            checkpoint({"stage": "installing", "completed": 3, "total": 5})
+            checkpoint({"stage": "installing", "completed": 5, "total": 5})
         return python_path
 
     def _run_diffusers_install_smoke(

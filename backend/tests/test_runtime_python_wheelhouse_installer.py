@@ -122,6 +122,7 @@ class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
         self.package.runtime_id = "diffusers"
         output = self.stage / "diffusers-install-video-export-smoke.mp4"
         calls = []
+        checkpoints = []
 
         def capture(command, *, env, timeout_seconds, cancelled):
             calls.append((command, env, timeout_seconds))
@@ -134,10 +135,14 @@ class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
                 self.stage,
                 "darwin",
                 cancelled=None,
-                checkpoint=None,
+                checkpoint=checkpoints.append,
             )
 
         self.assertEqual(len(calls), 2)
+        self.assertEqual(
+            [event["completed"] for event in checkpoints],
+            [4, 5],
+        )
         self.assertIn("CogVideoXPipeline", calls[0][0][3])
         self.assertIn("torch.backends.mps.is_available()", calls[0][0][3])
         self.assertIn("export_to_video", calls[1][0][3])
