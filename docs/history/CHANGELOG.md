@@ -1,3 +1,10 @@
+## 2026-11-30 — Apply saved Local AI Setup tuning to GGUF Computer Use (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+- Desktop Local Chat and Computer Use now load the existing Local AI Setup tuning for the selected local GGUF route and forward effective max tokens, threads, GPU layers and context size.
+- Applied the same settings to the separate Computer Use operation target-resolution inference call. Ollama remains isolated from GGUF tuning; service callers that omit explicit tuning preserve existing defaults.
+- Added service regression assertions for exact GGUF option forwarding and absence of GGUF tuning fields on the Ollama route.
+- Commits: service `ac23a0a54a15c9b65925f267f972dcd2f105de52`; Desktop integration `e9e6940da66c7667be394377afc697069552519e`; tests `dad652ae7f962405a2b916a21984f4eba488da51`. Documentation sync follows. Developer-local Flutter validation remains pending; no `EMPTY_MODEL_RESPONSE` root cause or real-model success is claimed.
+
 ## 2026-11-30 — Diffusers audit PyTorch license inventory bound
 
 - Developer-run audit identified `torch-2.15.0.dist-info` with 61 license/notice files; the previous per-wheel count cap of 32 rejected it.
