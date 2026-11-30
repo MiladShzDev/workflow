@@ -10,7 +10,15 @@ Intel macOS, macOS CPU/generic, Linux CPU, Windows and malformed targets remain 
 
 Commits: screen `dc75f64d145f55443f806621885af6d2e456b0a7`; policy `08f87fd0451735c1a21d710e42ded1df7c50fec3`; tests `e8a848b4f402e9240e12afd843affcb0355cb29e`.
 
-Developer-local Flutter test, formatter, analyzer and repository-root diff-check are pending. No UI validation PASS or actual package installation is claimed.
+Developer-local validation from `desktop/` is pending. Run:
+
+```bash
+flutter test test/services/runtime_install_target_policy_test.dart
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/services/runtime_install_target_policy.dart test/services/runtime_install_target_policy_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/services/runtime_install_target_policy.dart test/services/runtime_install_target_policy_test.dart
+```
+
+Then run `git diff --check` from the repository root. No UI validation PASS or actual package installation is claimed.
 
 ## 2026-11-30 — VG-01.2 Diffusers macOS arm64 package-target local validation PASS
 
