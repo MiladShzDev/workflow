@@ -1,3 +1,13 @@
+## 2026-11-30 — Diffusers PyPI root wheel selection regression (NOT RUN)
+
+**Source:** `backend/agent/inference/diffusers_pypi_acquisition.py` now uses one ordered CPython/macOS arm64 wheel-tag ranking helper for both pinned roots and dependency releases. The former root regex lookup caused `KeyError: 'torch'`; its only Diffusers pattern also targeted 0.32.2 while the configured pin is 0.43.0.
+
+**Regression source:** `backend/tests/test_diffusers_runtime_installation.py` covers the complete pinned four-root resolution path, rejection of a Linux wheel for the macOS target, and rejection of a wheel whose parsed version differs from the pin.
+
+**Command:** NOT RUN in this environment. No pytest/unittest, Ruff, formatter, compileall, type/static checks or local `git diff --check` was executed.
+
+**Result:** NOT RUN / NOT VERIFIED. No PASS is claimed. Live PyPI resolution, offline installation and model inference were not executed.
+
 ## 2026-11-30 — ADR-080 CU-E ambiguous feedback queue submission (NOT RUN)
 
 **Source changes:** TaskRunner now preserves the Request feedback claim when RequestWorker submission raises, because queue acceptance is ambiguous. Explicit refusal remains the only path that releases the claim. Regression source covers this exception path.
