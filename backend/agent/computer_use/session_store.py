@@ -7,7 +7,6 @@ import fcntl
 import json
 import os
 from pathlib import Path
-import tempfile
 import threading
 import stat
 from typing import Any, Iterator
@@ -96,6 +95,17 @@ class ComputerUseSessionStore:
                 if os.name == "posix":
                     raise
         self.lock_path = self.base_path / ".session-store.lock"
+        self._directory_identities = {
+            self.base_path: self._capture_directory_identity(
+                self.base_path, label="Session storage root",
+            ),
+            self.sessions_path: self._capture_directory_identity(
+                self.sessions_path, label="Session snapshot directory",
+            ),
+            self.events_path: self._capture_directory_identity(
+                self.events_path, label="Session event directory",
+            ),
+        }
         self._thread_lock = threading.RLock()
         self._completion_attestation_store = None
         self._completion_request_state_getter = None
@@ -143,6 +153,74 @@ class ComputerUseSessionStore:
             raise ValueError("Invalid Session event idempotency key")
 
     @staticmethod
+    def _capture_directory_identity(path: Path, *, label: str) -> tuple[int, int]:
+        try:
+            metadata = os.lstat(path)
+        except OSError as exc:
+            raise ValueError(f"{label} is unavailable") from exc
+        if not stat.S_ISDIR(metadata.st_mode):
+            raise ValueError(f"{label} must be a real directory")
+        return metadata.st_dev, metadata.st_ino
+
+    def _open_verified_directory(self, path: Path, *, label: str) -> int:
+        expected = self._directory_identities.get(path)
+        if expected is None:
+            raise ValueError(f"{label} is not a registered Session directory")
+        nofollow = getattr(os, "O_NOFOLLOW", None)
+        if nofollow is None:
+            raise RuntimeError("Session storage requires O_NOFOLLOW support")
+        try:
+            descriptor = os.open(
+                path,
+                os.O_RDONLY | nofollow | getattr(os, "O_DIRECTORY", 0),
+            )
+        except OSError as exc:
+            if exc.errno == errno.ELOOP:
+                raise ValueError(f"{label} must not be a symlink") from exc
+            raise
+        try:
+            metadata = os.fstat(descriptor)
+            if not stat.S_ISDIR(metadata.st_mode):
+                raise ValueError(f"{label} is not a directory")
+            if (metadata.st_dev, metadata.st_ino) != expected:
+                raise ValueError(f"{label} identity changed")
+            return descriptor
+        except BaseException:
+            os.close(descriptor)
+            raise
+
+    @staticmethod
+    def _open_regular_file_at(
+        directory_fd: int,
+        name: str,
+        *,
+        flags: int,
+        mode: int = 0o600,
+        label: str,
+    ) -> int:
+        nofollow = getattr(os, "O_NOFOLLOW", None)
+        if nofollow is None:
+            raise RuntimeError("Session storage requires O_NOFOLLOW support")
+        try:
+            descriptor = os.open(
+                name,
+                flags | nofollow | getattr(os, "O_NONBLOCK", 0),
+                mode,
+                dir_fd=directory_fd,
+            )
+        except OSError as exc:
+            if exc.errno == errno.ELOOP:
+                raise ValueError(f"{label} must not be a symlink") from exc
+            raise
+        try:
+            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                raise ValueError(f"{label} is not a regular file")
+            return descriptor
+        except BaseException:
+            os.close(descriptor)
+            raise
+
+    @staticmethod
     def _open_regular_file(
         path: Path,
         *,
@@ -174,11 +252,18 @@ class ComputerUseSessionStore:
     @contextmanager
     def _locked(self) -> Iterator[None]:
         with self._thread_lock:
-            descriptor = self._open_regular_file(
-                self.lock_path,
-                flags=os.O_CREAT | os.O_RDWR,
-                label="Session lock file",
+            directory_fd = self._open_verified_directory(
+                self.base_path, label="Session storage root",
             )
+            try:
+                descriptor = self._open_regular_file_at(
+                    directory_fd,
+                    self.lock_path.name,
+                    flags=os.O_CREAT | os.O_RDWR,
+                    label="Session lock file",
+                )
+            finally:
+                os.close(directory_fd)
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_EX)
                 yield
@@ -194,30 +279,44 @@ class ComputerUseSessionStore:
         self._validate_session_id(session_id)
         return self.events_path / f"{session_id}.jsonl"
 
-    def _sync_directory(self, directory: Path) -> None:
-        descriptor = os.open(directory, os.O_RDONLY)
-        try:
-            os.fsync(descriptor)
-        finally:
-            os.close(descriptor)
-
     def _write_snapshot(self, snapshot: dict[str, Any]) -> None:
         validate_session_snapshot(snapshot)
         target = self._snapshot_path(snapshot["session_id"])
-        descriptor, temporary = tempfile.mkstemp(
-            prefix=".session-", suffix=".tmp", dir=self.sessions_path,
+        directory_fd = self._open_verified_directory(
+            self.sessions_path, label="Session snapshot directory",
         )
+        temporary: str | None = None
         try:
-            with os.fdopen(descriptor, "wb") as stream:
-                stream.write(canonical_json(snapshot))
-                stream.write(b"\n")
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(temporary, target)
-            self._sync_directory(self.sessions_path)
+            temporary = f".session-{uuid.uuid4().hex}.tmp"
+            descriptor = self._open_regular_file_at(
+                directory_fd,
+                temporary,
+                flags=os.O_CREAT | os.O_EXCL | os.O_WRONLY,
+                label="Session snapshot temporary file",
+            )
+            try:
+                view = memoryview(canonical_json(snapshot) + b"\n")
+                while view:
+                    written = os.write(descriptor, view)
+                    if written <= 0:
+                        raise OSError("Could not write the complete Session snapshot")
+                    view = view[written:]
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+            os.replace(
+                temporary, target.name,
+                src_dir_fd=directory_fd, dst_dir_fd=directory_fd,
+            )
+            temporary = None
+            os.fsync(directory_fd)
         finally:
-            if os.path.exists(temporary):
-                os.unlink(temporary)
+            if temporary is not None:
+                try:
+                    os.unlink(temporary, dir_fd=directory_fd)
+                except FileNotFoundError:
+                    pass
+            os.close(directory_fd)
 
     def _append_event(self, event: dict[str, Any]) -> None:
         session_id = event["session_id"]
@@ -225,26 +324,32 @@ class ComputerUseSessionStore:
         encoded = canonical_json(event) + b"\n"
         if len(encoded) > self.MAX_EVENT_BYTES:
             raise ValueError("Session event exceeds the maximum encoded size")
-        descriptor = self._open_regular_file(
-            path,
-            flags=os.O_CREAT | os.O_APPEND | os.O_RDWR,
-            label="Session event ledger",
+        directory_fd = self._open_verified_directory(
+            self.events_path, label="Session event directory",
         )
         try:
-            current_size = os.fstat(descriptor).st_size
-            maximum_size = self.MAX_EVENTS_PER_SESSION * self.MAX_EVENT_BYTES
-            if current_size + len(encoded) > maximum_size:
-                raise ValueError("Session event ledger exceeds its storage bound")
-            view = memoryview(encoded)
-            while view:
-                written = os.write(descriptor, view)
-                if written <= 0:
-                    raise OSError("Could not append the complete Session event")
-                view = view[written:]
-            os.fsync(descriptor)
+            descriptor = self._open_regular_file_at(
+                directory_fd, path.name,
+                flags=os.O_CREAT | os.O_APPEND | os.O_RDWR,
+                label="Session event ledger",
+            )
+            try:
+                current_size = os.fstat(descriptor).st_size
+                maximum_size = self.MAX_EVENTS_PER_SESSION * self.MAX_EVENT_BYTES
+                if current_size + len(encoded) > maximum_size:
+                    raise ValueError("Session event ledger exceeds its storage bound")
+                view = memoryview(encoded)
+                while view:
+                    written = os.write(descriptor, view)
+                    if written <= 0:
+                        raise OSError("Could not append the complete Session event")
+                    view = view[written:]
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+            os.fsync(directory_fd)
         finally:
-            os.close(descriptor)
-        self._sync_directory(self.events_path)
+            os.close(directory_fd)
 
     @staticmethod
     def _read_bounded_regular_file(
@@ -252,6 +357,7 @@ class ComputerUseSessionStore:
         *,
         max_bytes: int,
         label: str,
+        directory_fd: int | None = None,
     ) -> bytes | None:
         """Read one bounded regular file without following a symlink.
 
@@ -261,11 +367,14 @@ class ComputerUseSessionStore:
         if type(max_bytes) is not int or max_bytes < 0:
             raise ValueError("max_bytes must be a non-negative integer")
         try:
-            descriptor = ComputerUseSessionStore._open_regular_file(
-                path,
-                flags=os.O_RDONLY,
-                label=label,
-            )
+            if directory_fd is None:
+                descriptor = ComputerUseSessionStore._open_regular_file(
+                    path, flags=os.O_RDONLY, label=label,
+                )
+            else:
+                descriptor = ComputerUseSessionStore._open_regular_file_at(
+                    directory_fd, path.name, flags=os.O_RDONLY, label=label,
+                )
         except FileNotFoundError:
             return None
         try:
@@ -289,11 +398,18 @@ class ComputerUseSessionStore:
 
     def _read_events(self, session_id: str) -> list[dict[str, Any]]:
         path = self._events_path(session_id)
-        raw = self._read_bounded_regular_file(
-            path,
-            max_bytes=self.MAX_EVENTS_PER_SESSION * self.MAX_EVENT_BYTES,
-            label="Session event ledger",
+        directory_fd = self._open_verified_directory(
+            self.events_path, label="Session event directory",
         )
+        try:
+            raw = self._read_bounded_regular_file(
+                path,
+                max_bytes=self.MAX_EVENTS_PER_SESSION * self.MAX_EVENT_BYTES,
+                label="Session event ledger",
+                directory_fd=directory_fd,
+            )
+        finally:
+            os.close(directory_fd)
         if raw is None:
             return []
         if raw and not raw.endswith(b"\n"):
@@ -437,11 +553,18 @@ class ComputerUseSessionStore:
     def _load_locked(self, session_id: str) -> dict[str, Any] | None:
         events = self._read_events(session_id)
         snapshot_path = self._snapshot_path(session_id)
-        snapshot_raw = self._read_bounded_regular_file(
-            snapshot_path,
-            max_bytes=self.MAX_EVENT_BYTES,
-            label="Session snapshot",
+        directory_fd = self._open_verified_directory(
+            self.sessions_path, label="Session snapshot directory",
         )
+        try:
+            snapshot_raw = self._read_bounded_regular_file(
+                snapshot_path,
+                max_bytes=self.MAX_EVENT_BYTES,
+                label="Session snapshot",
+                directory_fd=directory_fd,
+            )
+        finally:
+            os.close(directory_fd)
         if not events:
             if snapshot_raw is not None:
                 raise ValueError("Session snapshot exists without an event ledger")
