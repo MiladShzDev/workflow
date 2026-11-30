@@ -6663,3 +6663,52 @@ Source committed on `main` through `876f57f4f0a8bf2ea982c236c0ef5cdf62668a4b` (t
 Target: Apple Silicon `darwin/arm64/metal/macos-arm64`, macOS 15+, CPython 3.11–3.14. The signed Manifest v2 route remains available separately; Linux x86_64/CUDA is not switched to Direct PyPI. PyPI metadata digest matching is not publisher authentication: `publisher_identity_verified=false` and `signed_candidate_bound=false` remain explicit. The installed Runtime is inactive; no model weights, activation, readiness or MPS video inference are claimed.
 
 Regression source added for resolver/contract/metadata review, wheel acquisition and cancellation, installer/inactive Registry publication, Consent API operation and Desktop candidate parsing. **No local tests, Ruff, compileall, Dart format/analyze/test or live package installation have been run in this turn.** These results must remain pending until developer-local execution is reported.
+
+## 2026-11-30 — Diffusers offline installer focused validation (PASS; DEVELOPER-REPORTED)
+
+**Scope:** Diffusers PyPI resolver, wheelhouse contract/acquisition, runtime candidate/consent workflow/provider, Runtime Manifest v2 installer, Runtime Registry, Consent API and the associated regression tests.
+
+Developer supplied local macOS terminal output from `backend/` for the following commands:
+
+```bash
+.venv/bin/python -m unittest \
+  tests.test_diffusers_runtime_installation \
+  tests.test_diffusers_runtime_installer \
+  tests.test_runtime_consent_provider \
+  tests.test_runtime_consent_api \
+  tests.test_runtime_consent_workflow \
+  tests.test_runtime_registry \
+  tests.test_runtime_manifest_v2_installer -v
+```
+
+**Result:** `Ran 151 tests in 0.922s` — `OK` (151 tests passed).
+
+```bash
+.venv/bin/ruff check \
+  agent/inference/diffusers_pypi_acquisition.py \
+  agent/inference/diffusers_wheelhouse_contract.py \
+  agent/inference/diffusers_wheelhouse_acquisition.py \
+  agent/inference/diffusers_runtime_candidate.py \
+  agent/inference/runtime_consent_workflow.py \
+  agent/inference/runtime_consent_provider.py \
+  agent/inference/runtime_manifest_v2_installer.py \
+  agent/inference/runtime_registry.py \
+  api/runtime_consent.py \
+  tests/test_diffusers_runtime_installation.py \
+  tests/test_diffusers_runtime_installer.py \
+  tests/test_runtime_consent_provider.py \
+  tests/test_runtime_consent_api.py
+```
+
+**Result:** `All checks passed!`
+
+Targeted `compileall` for the listed inference modules and Consent API completed without diagnostics; the shell returned to the prompt successfully.
+
+**Status:** Focused backend unittest, targeted Ruff and targeted compileall validation **PASS**, based on developer-supplied local terminal output. The tests include the corrected PyPI wheel response handling and provider-review temporary registry fixture. The final Ruff context-manager formatting correction is included in source commit `60490143656f6cb9bc934757f6cac02e974ba4f5`.
+
+**Separate warning:** During `test_main_app_registers_consent_routes_without_legacy_install_routes`, the test log emitted `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` with `SessionConflict: Request and durable Session immutable bindings do not match`. The unittest itself reported `ok` and the full suite exited `OK`; this does not establish that the Computer Use terminal-cleanup warning is resolved. It is recorded as a separate issue for follow-up, not attributed to the Diffusers installer.
+
+**Validation boundary:** This is a focused backend validation, not a repository-wide test or lint run. It does not prove a live PyPI download, offline installation on a clean host, actual model inference, MPS video generation, or publisher identity authentication. PyPI metadata hash verification remains byte-integrity verification only.
+
+Evidence provenance: exact commands and terminal output supplied by the developer; the assistant did not execute the local validation commands.
+
