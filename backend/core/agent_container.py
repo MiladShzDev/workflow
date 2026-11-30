@@ -99,6 +99,8 @@ from agent.computer_use.action_descriptor_catalogue import (
     DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
 )
 from agent.computer_use.operation_evidence_store import OperationEvidenceStore
+from agent.computer_use.operation_coordinator import OperationCoordinator
+from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
 from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationUseCase
 from agent.computer_use.outcome_verification import ActionOutcomeVerificationService
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
@@ -692,6 +694,33 @@ class AgentContainer:
                     request_id, ComputerUseAction(action), parameters, timeout
                 )
             ),
+        )
+
+    def build_computer_use_provider_tool_consumer(
+        self,
+        *,
+        approval_store,
+        policy_version_resolver,
+        handlers=None,
+    ) -> TrustedProviderToolConsumer:
+        """Compose the trusted CU-D Tool consumer for one registered approval store.
+
+        The default Provider Tool Schema Registry remains empty. This factory
+        does not register schemas, advertise Tools, or grant Action authority.
+        """
+        self._register_computer_use_approval_store(approval_store)
+        operation_coordinator = OperationCoordinator(
+            request_state_manager=self.request_manager,
+            session_store=self.computer_use_session_store,
+            approval_store=approval_store,
+            policy_version_resolver=policy_version_resolver,
+        )
+        return TrustedProviderToolConsumer(
+            request_state_manager=self.request_manager,
+            session_store=self.computer_use_session_store,
+            schema_registry=self.provider_tool_schema_registry,
+            handlers=handlers,
+            operation_coordinator=operation_coordinator,
         )
 
     def build_operation_action_execution_use_case(
