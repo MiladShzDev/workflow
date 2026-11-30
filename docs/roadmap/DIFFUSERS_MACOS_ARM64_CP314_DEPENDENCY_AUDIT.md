@@ -27,7 +27,7 @@ Validation: NOT RUN in this source-edit session. Developer-local focused audit/b
 **Checkpoint:** 2026-11-30  
 **Target:** `darwin/arm64/metal/macos-arm64`, CPython 3.14 (developer host reported 3.14.6)  
 **Scope:** Minimal Diffusers CogVideoX text-to-video runtime package; model weights are excluded.  
-**Status:** 49-WHEEL ARCHIVE AND PACKAGE-LEVEL SPDX/NATIVE AUDIT GENERATED; TARGET-HOST BINDING HARDENED IN SOURCE; CORRECTED NATIVE RE-AUDIT AND HUMAN LICENSE/PROVENANCE REVIEW PENDING; UNSIGNED, NON-INSTALLABLE, NO MPS EXECUTION.
+**Status:** OFFICIAL PYPI DIRECT-UPSTREAM RESOLVER, BYTE-VERIFIED WHEEL ACQUISITION, OFFLINE MANAGED INSTALLER AND INACTIVE REGISTRY PUBLICATION SOURCE-IMPLEMENTED FOR APPLE SILICON MACOS / CPYTHON 3.11–3.14; LOCAL VALIDATION AND LIVE INSTALL PENDING; PUBLISHER PROVENANCE NOT CLAIMED; NO MPS VIDEO INFERENCE.
 
 ## 1. Repository constraints
 
@@ -89,6 +89,16 @@ The root candidate versions have been resolved on the developer-reported Apple S
 - CogVideoX pipeline and memory guidance: https://huggingface.co/docs/diffusers/api/pipelines/cogvideox
 - PyTorch MPS requirements: https://docs.pytorch.org/docs/2.15/notes/mps.html
 
+
+## 7. Direct Upstream PyPI installation path (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The Desktop Diffusers card now supports a metadata-only official PyPI review and a one-time-consent installation path for `darwin/arm64/metal/macos-arm64`, macOS 15+ and CPython 3.11–3.14. The pinned root distributions are `torch==2.15.0`, `diffusers==0.43.0`, `transformers==5.24.1` and `accelerate==1.16.0`. The Backend resolver fetches official PyPI JSON/PEP 691 metadata, resolves active dependency markers and accepts only compatible binary wheels. It does not use the developer's prebuilt 49-wheel archive.
+
+Selecting Install is the explicit consent. Backend re-resolves the exact candidate, downloads from `files.pythonhosted.org`, verifies every wheel's byte size and SHA-256 against PyPI release metadata, and then installs only the verified local wheel paths into a private CPython venv with `--no-index --no-deps --only-binary=:all:`. `pip check`, exact installed package versions, Diffusers/CogVideoX imports and MPS availability are checked before an inactive Registry record is published. Download progress and cancellation are wired to the existing durable install operation.
+
+Trust is intentionally limited: PyPI metadata digest matching is not publisher authentication. The candidate and installed record keep `publisher_identity_verified=false` and `signed_candidate_bound=false`; PyTorch provenance absence is not hidden. The direct wheelhouse is bounded to 128 wheels, 256 MiB per wheel and 1 GiB aggregate. This package install does not download model weights, activate the Runtime or prove video inference. The existing CogVideoX adapter remains Linux x86_64/CUDA only.
+
+The signed Manifest v2 path remains available for release-owned artifacts and other supported targets. The empty bundled `runtime-acquisition-config.json` blocks only that signed-catalog path; it is not required for the explicit-consent PyPI macOS candidate.
 
 ## 7. Target-host wheelhouse builder (source committed; local execution pending)
 
