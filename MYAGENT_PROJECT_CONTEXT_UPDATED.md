@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-C Observation Integration source seam (PARTIAL; VALIDATION NOT RUN)
+
+Added and composed `ObservationToolResultAssembler` as a trusted, bounded projection seam. It correlates one admitted `observe_application` call with the exact live Session iteration/interaction/Tool Call and Request binding; limits the application target to Backend-authorized scope; resolves request-owned AX snapshots; redacts secure/editable and obvious credential/OTP values; and optionally joins one-shot visual evidence only under the exact approved Operation and Desktop capture consent. It emits one typed `ProviderToolResult` containing metadata and opaque references only—never image bytes—and independently reports local/API processing consent without dispatching image inference. Dual local+API consent is rejected to prevent fan-out. Publication is fenced against Request cancellation and Session revision drift.
+
+This is a partial CU-C source slice, not an enabled Tool: the production Tool Schema Registry remains empty and the dispatcher is still fail-closed. CU-D's trusted consumer/Operation Coordinator is required to invoke it from Provider Tool Calls. No capture, image processing/disclosure, Action, Workspace access or new approval authority is introduced. Regression source: `backend/tests/test_computer_use_observation_tool_result.py`. Tests, lint, formatting, compile/static checks, live Provider calls, TCC and E2E were NOT RUN; no PASS is claimed.
+
+Source commits: `d962ae751ea304a4cc073e70b607eb764ce63d06`, `03225be85ddffc65e11b2531b7f134b6cfc3bced`, `91e959e6b3fee30ba71803f4b1325dcf846e7adc`, `e80a4a4f768adb36d1581baf38bd0d5766484e27`. Regression source: `75561afd801b60ed0fb1fd3d9b2b9e97d635fd93`.
+
+Next: complete the CU-C→CU-D handoff with the trusted Tool consumer and Operation Coordinator; keep the Registry empty until that dispatch boundary is implemented and reviewed.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B admitted Tool Call fail-closed lifecycle (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 If Provider Tool admission succeeds but no trusted dispatcher is registered, ExecutionEngine passes the typed receipt to RequestWorker. RequestWorker checks exact correlation, records `ToolCallRejected` under the Request fence, then closes the interaction/iteration and stores only the failure code `computer_use_tool_dispatch_unavailable`. No raw Tool arguments are persisted and no Operation/Action/Workspace execution occurs. Regression source added. Tests and static validation were not run.
