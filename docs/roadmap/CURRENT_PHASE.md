@@ -183,3 +183,12 @@ Added ProviderToolDiscoveryAdapterRegistry and ProviderToolCapabilityNegotiation
 Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc, caf1c19a5c766eba9dd08bd1b3b3b1ab28f4bf0d. Regression source commit: 46af5150540fc9431a63cd043de1074d11ae8f6d. Validation: NOT RUN by explicit request; no PASS is claimed. CU-B remains partial.
 
 ---
+
+
+## 2026-11-30 — ADR-080 CU-B Request-fenced capability lease completion (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN BY REQUEST)
+
+Capability discovery now brackets the asynchronous handshake with the existing RequestStateManager Computer Use cancellation/deadline/identity fence. The exact Request/Conversation/Provider/Model/fingerprint binding is checked before discovery and after it returns; the post-await callback re-reads Session state and validates the lease revision while the Request fence is held. Provider/network I/O remains outside the lock. Cancellation, terminalization, deadline expiry, identity drift or Session revision drift fail closed.
+
+This does not yet register concrete OpenAI/Ollama discovery adapters or wire negotiation into production RequestWorker/ProviderBridge. No Tool dispatch, Operation, Action authorization or Workspace access is introduced. Regression source covers cancellation during discovery. Validation NOT RUN by request; no PASS is claimed.
+
+Source commits: 83af6cce4b60a326f0ab8a74a0f766e315021260, c35cdf0698ada6490f977ada5757daf6618f61d0. Regression source: 202d09948d2d64555d9a83d450ea5f393a4f3d4f. CU-B remains partial.
