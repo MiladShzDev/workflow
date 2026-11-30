@@ -1,0 +1,104 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from zipfile import ZipFile
+
+from scripts.prepare_diffusers_macos_wheelhouse import (
+    WheelhouseBuildError,
+    _read_report,
+    _verify_wheel,
+)
+
+
+class PrepareDiffusersMacosWheelhouseTests(unittest.TestCase):
+    def _report(self, *, url: str = "https://files.pythonhosted.org/packages/aa/demo_pkg-1.0-py3-none-any.whl", digest: str | None = None) -> dict:
+        return {
+            "install": [{
+                "metadata": {
+                    "name": "demo-pkg",
+                    "version": "1.0",
+                    "requires_python": ">=3.9",
+                    "requires_dist": [],
+                },
+                "download_info": {
+                    "url": url,
+                    "archive_info": {
+                        "hashes": {"sha256": digest or "a" * 64},
+                    },
+                },
+            }],
+        }
+
+    def test_reads_bounded_pypi_wheel_report(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "report.json"
+            report.write_text(json.dumps(self._report()), encoding="utf-8")
+            packages = _read_report(report)
+        self.assertEqual(len(packages), 1)
+        self.assertEqual(packages[0]["project"], "demo-pkg")
+        self.assertEqual(packages[0]["filename"], "demo_pkg-1.0-py3-none-any.whl")
+
+    def test_rejects_non_pypi_artifact_host(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "report.json"
+            report.write_text(json.dumps(self._report(url="https://example.com/demo_pkg-1.0-py3-none-any.whl")), encoding="utf-8")
+            with self.assertRaises(WheelhouseBuildError):
+                _read_report(report)
+
+    def test_rejects_non_wheel_artifact(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "report.json"
+            report.write_text(json.dumps(self._report(url="https://files.pythonhosted.org/packages/aa/demo_pkg-1.0.tar.gz")), encoding="utf-8")
+            with self.assertRaises(WheelhouseBuildError):
+                _read_report(report)
+
+    def test_rejects_invalid_sha256(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "report.json"
+            report.write_text(json.dumps(self._report(digest="not-a-digest")), encoding="utf-8")
+            with self.assertRaises(WheelhouseBuildError):
+                _read_report(report)
+
+    def test_verifies_actual_wheel_metadata_and_digest(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            wheel = Path(directory) / "demo_pkg-1.0-py3-none-any.whl"
+            metadata = (
+                "Metadata-Version: 2.1\n"
+                "Name: demo-pkg\n"
+                "Version: 1.0\n\n"
+            )
+            with ZipFile(wheel, "w") as archive:
+                archive.writestr("demo_pkg-1.0.dist-info/METADATA", metadata)
+            digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+            expected = {
+                "project": "demo-pkg",
+                "version": "1.0",
+                "filename": wheel.name,
+                "sha256": digest,
+            }
+            self.assertGreater(_verify_wheel(wheel, expected), 0)
+
+    def test_rejects_wheel_digest_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            wheel = Path(directory) / "demo_pkg-1.0-py3-none-any.whl"
+            with ZipFile(wheel, "w") as archive:
+                archive.writestr(
+                    "demo_pkg-1.0.dist-info/METADATA",
+                    "Metadata-Version: 2.1\nName: demo-pkg\nVersion: 1.0\n\n",
+                )
+            expected = {
+                "project": "demo-pkg",
+                "version": "1.0",
+                "filename": wheel.name,
+                "sha256": "0" * 64,
+            }
+            with self.assertRaises(WheelhouseBuildError):
+                _verify_wheel(wheel, expected)
+
+
+if __name__ == "__main__":
+    unittest.main()
