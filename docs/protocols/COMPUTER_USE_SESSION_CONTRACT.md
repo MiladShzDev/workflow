@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-E durable feedback startup recovery
+
+After Session and Request restart recovery, Backend startup inspects persisted Requests still in `awaiting_computer_use`. For each Task-level Computer Use Request, it resolves the exact durable Session and selects the latest feedback-bearing `OperationVerified`, `Reconciled`, or `ApprovalDecided(decision=rejected)` event. It then delegates to `TaskRunner.resume_computer_use_feedback`; all existing immutable identity, feedback digest, deadline, cancellation, Session state and idle-slot checks remain mandatory. No event payload is trusted solely because startup found it.
+
+Before claiming the continuation, TaskRunner performs an idempotent release of the exact Request Operation scope. This repairs the crash window after the durable Session terminal event but before the API route releases the Request binding. A persisted `computer_use_feedback_operation_id` claim prevents duplicate dispatch of that same feedback event.
+
+This is intentionally at-most-once. If a feedback claim was persisted before queue submission and the process stops before the queue accepts it, startup does not replay the claim. If queue submission had been accepted and the Request was interrupted while queued/running, existing Request restart recovery remains fail-closed; this amendment does not promise exactly-once Provider execution or automatic replay. No Action, Tool Call or prior Operation is replayed.
+
+Source: `backend/agent/task_runner.py`, `backend/agent/core/request_state.py`, `backend/main.py`. Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request; no PASS is claimed. CU-E remains PARTIAL.
+
 ## 2026-11-30 — ADR-080 CU-E approval-rejection feedback (PARTIAL; VALIDATION NOT RUN)
 
 Task-level Operation decisions now append a Request-fenced, revision/CAS-protected ApprovalDecided event to the owning Session. A user rejection carries a small versioned feedback projection bound to the exact Session, Request, Conversation, Provider, Model, Provider/policy fingerprints, Operation digest and durable decision timestamp. Session replay validates the projection digest and identity; rejection clears only that Operation slot and leaves the Session ACTIVE, distinct from Action/Operation execution failure and parent-Request rejection.
