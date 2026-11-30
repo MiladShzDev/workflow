@@ -1,3 +1,15 @@
+## 2026-11-30 — Provider Panel transient status-poll timeout recovery (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The Provider Panel previously failed immediately when one `GET /api/v1/providers/request/{request_id}` status poll exceeded its 10-second per-request timeout, despite the surrounding Provider polling lifecycle allowing 180 seconds. The resulting raw Dart `TimeoutException` could mark the UI request failed while the original Provider work continued in the Backend.
+
+`ProviderService.waitForCompletion` now treats only per-read `TimeoutException` as transient, retries the idempotent status GET within the remaining overall polling deadline, and bounds each read by both the per-read timeout and remaining total budget. The original prompt is never resubmitted. Invalid responses and other protocol failures remain fail-fast. Added regression coverage proving a timed-out first status read can be followed by a successful terminal status.
+
+Source commit: `1b11b24ab1833562d3df50a76d98c969c3811446`.
+Regression test commit: `95289e6449cb9a17a3474597e7cc14be2e85f0e8`.
+Local Dart format, focused Flutter test, analyzer and diff-check have not yet been run; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — Diffusers signed wheelhouse install-time smoke gate (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The generic signed Runtime Manifest v2 CPython wheelhouse installer now performs a Diffusers-specific post-install smoke before publishing the Runtime record. In the private staging venv it imports the selected Diffusers/Transformers/Accelerate stack and CogVideoXPipeline, requires the target accelerator to be available (MPS on macOS or CUDA on Linux), then exercises diffusers.utils.export_to_video with two synthetic frames and validates a bounded regular MP4 output. It does not download model weights, contact an index, or activate the Runtime. Failure aborts publication and the existing staging cleanup path removes the uncommitted environment.
