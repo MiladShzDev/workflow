@@ -1,3 +1,19 @@
+## 2026-11-30 — Diffusers macOS wheelhouse builder lint follow-up (RUFF PASS; FOCUSED TESTS PREVIOUSLY PASS)
+
+Developer-reported local validation from `backend/` after the test-only import-order correction:
+
+```bash
+.venv/bin/ruff check \\
+  scripts/prepare_diffusers_macos_wheelhouse.py \\
+  tests/test_prepare_diffusers_macos_wheelhouse.py
+```
+
+**Result:** `All checks passed!` The prior focused builder suite reported **10 tests, OK**; it was not rerun after the import-only correction. The prior targeted compileall and `git diff --check` emitted no diagnostics. This closes the targeted Ruff gate only; it does not establish a completed supply-chain review, signed/installable candidate, offline installation, MPS inference or CogVideoX macOS execution. The wheelhouse release pipeline remains blocked on native dependency and license review, publisher/provenance assessment, signed probes, external signing and trust/replay configuration.
+
+Evidence provenance: exact Ruff command and terminal output supplied by the developer; the assistant did not execute local validation.
+
+---
+
 ## 2026-11-30 — Chat image-generation loader neon frame and motion refinement (SOURCE + REGRESSION UPDATED; LOCAL VALIDATION PENDING)
 
 The transparent image-generation loader now has a softly rounded 14 px frame using `MyAgentTokens.primaryBright`, with a matching neon halo. Dot-matrix wave motion is approximately 30% faster while retaining the monotonic elapsed-time ticker and never resetting at a finite cycle boundary. Glow blur and opacity are increased for a more vivid neon treatment. Runtime progress, request/conversation scoping, RTL/LTR alignment, glass transparency, 1:1 sizing and success-only 100% semantics are unchanged. The focused widget regression asserts the frame radius and design-token border color. Local Dart format, Flutter test, scoped analyzer and macOS visual acceptance remain pending; no PASS is claimed.
