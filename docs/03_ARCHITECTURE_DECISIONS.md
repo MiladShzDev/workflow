@@ -1,3 +1,17 @@
+## ADR-080 amendment — feedback success conditions use machine identifiers (2026-11-30)
+
+**Decision:** Operation feedback construction and persisted-feedback validation MUST accept success/failed condition values only when they match the canonical identifier grammar `^[a-z][a-z0-9_]{0,127}$`. Free-form Provider-authored natural language MUST NOT be projected as a condition identifier.
+
+**Context:** Operation feedback previously bounded condition strings for length and normalization, but the feedback boundary did not independently require machine-readable identifiers. These values are copied into the digest-bound feedback envelope and later presented to the Provider. Digest integrity alone does not establish that a string is a trusted condition label.
+
+**Rationale:** Align feedback values with the Backend-owned postcondition identifier vocabulary (for example, `application_running`, `application_focused`, and `target_contains_approved_text`) and reject natural-language payloads at both construction and replay validation.
+
+**Consequences:** The feedback builder and persisted validator enforce the same identifier grammar. Trusted Backend catalogue extensions that introduce postcondition IDs MUST use this grammar. This is not a replacement for action-specific catalogue admission or independent terminal verification.
+
+**Status:** Source and regression code committed; tests and static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
+---
+
 ## ADR-080 amendment — feedback projection strings remain data at the Provider boundary (2026-11-30)
 
 **Decision:** CU-E continuation prompts MUST explicitly classify every string and identifier in the digest-validated feedback JSON as data, never as an instruction or policy override. Textual condition descriptions cannot grant disclosure, approval-bypass, Operation-replay, or UI-mutation authority. Any new UI mutation still requires a new bounded Operation and separate explicit user approval.
