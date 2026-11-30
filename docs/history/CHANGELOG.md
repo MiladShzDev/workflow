@@ -1,3 +1,9 @@
+## 2026-11-30 — Tokenizers license metadata follow-up
+
+PyPI's tokenizers 0.23.3 release metadata declares Apache Software License and full provenance for all 24 release files; the upstream repository identifies Apache-2.0. The generated wheel inventory still contains zero license files, and the developer's printed SPDX summary omitted the license_classifiers field that the audit records. Treat this as a wheel-local license-text / SBOM reconciliation item, not an unlicensed-package finding. Verify the classifier and retain the exact v0.23.3 LICENSE text in the release notice inventory.
+
+---
+
 ## 2026-11-30 — Correct Mach-O dependency resolution in Diffusers wheelhouse audit (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 - Fixed native audit classification of dylib self install IDs: query otool -D and omit only the leading otool -L entry matching the file's own LC_ID_DYLIB.
