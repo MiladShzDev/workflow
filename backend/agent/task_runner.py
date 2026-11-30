@@ -133,8 +133,13 @@ class TaskRunner:
             return {"success": False, "status": "session_unavailable"}
         try:
             assert_request_session_binding(state, session)
+            request_deadline = parse_utc(state.get("deadline_at"), "request_deadline_at")
+            session_deadline = parse_utc(session.get("deadline_at"), "deadline_at")
         except (TypeError, ValueError):
-            return {"success": False, "status": "request_session_binding_mismatch"}
+            return {"success": False, "status": "request_session_binding_or_deadline_invalid"}
+        now = utc_now()
+        if now >= request_deadline or now >= session_deadline:
+            return {"success": False, "status": "feedback_deadline_elapsed"}
         if (
             session.get("status") not in {"feedback", "active"}
             or session.get("active_operation_id") is not None
@@ -142,7 +147,6 @@ class TaskRunner:
             or session.get("active_provider_interaction_id") is not None
             or session.get("active_tool_call_id") is not None
             or session.get("cancellation_state") != "not_cancelled"
-            or utc_now() >= parse_utc(session.get("deadline_at"), "deadline_at")
             or state.get("provider") != session.get("provider_id")
             or state.get("computer_use_provider_id") != session.get("provider_id")
             or state.get("computer_use_model_id") != session.get("model_id")
