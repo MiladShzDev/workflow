@@ -5008,3 +5008,11 @@ Implementation commit: `b6997bfdc0e00d3bcc9c9e7ea81a0d9c588a25a0`.
 - Regression source added for typed OpenAI/Ollama request construction and adapter mismatch. Validation NOT RUN by explicit request; no PASS is claimed.
 - Source commits: `16d7d92d82aa860a2d0203060ef690822e39f278`, `8eddc6da7aa2255dc35fbc548e5ce49b79ef1fad`.
 
+## 2026-11-30 — ADR-080 CU-B trusted Provider capability profile resolution
+
+Added `ProviderToolCapabilityProfileResolver`. It resolves a trusted capability ceiling only when the exact Session destination still matches an enabled API/Local `DynamicHTTPProvider`, its immutable Provider/Model fingerprint, and an explicitly configured adapter from the closed OpenAI Chat Completions / Ollama Chat request-response pair registry. The profile's Tool names and schema versions come exclusively from the Backend-owned closed Tool Schema Registry; Provider configuration cannot add Tool names. Empty Registry remains an empty profile. Runtime-definition drift, ambiguous Model configuration, disabled/non-dynamic Providers, stale destination fingerprints and unsupported adapters fail closed.
+
+This is trusted profile resolution only. It does not perform a remote Provider capability handshake, create a Session capability lease, send Tool declarations, wire TaskRunner/ProviderBridge, admit/dispatch Tools, create Operations, authorize Actions or access Workspace. Added regression source in `backend/tests/test_provider_tool_capability_profile_resolver.py`.
+
+Source commit: `e5367caa881eb1711dd7a49d157095a451344201`; regression source commit: `62418cc1bb9919bbc847ebddec576b8a9d9550c6`.
+Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, Computer Use operations or E2E were executed. No PASS is claimed.
