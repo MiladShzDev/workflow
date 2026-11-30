@@ -324,6 +324,55 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
         self.assertEqual(review.identity.source_kind, "direct_upstream_pypi")
         self.assertEqual(len(review.package_artifacts), 4)
 
+    def test_resolver_treats_empty_requires_python_as_unrestricted(self):
+        filename = "mpmath-1.3.0-py3-none-any.whl"
+        payload = {
+            "info": {
+                "name": "mpmath",
+                "version": "1.3.0",
+                "requires_python": "",
+                "requires_dist": [],
+            },
+            "urls": [
+                {
+                    "filename": filename,
+                    "packagetype": "bdist_wheel",
+                    "yanked": False,
+                    "requires_python": "",
+                    "url": f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
+                    "size": 128,
+                    "digests": {"sha256": "a" * 64},
+                }
+            ],
+        }
+
+        dependency = DiffusersPyPiReleaseResolver()._select_dependency_wheel(
+            payload,
+            project="mpmath",
+            version="1.3.0",
+            python_version="3.14",
+        )
+        self.assertIsNone(dependency.requires_python)
+
+        async def resolve_root():
+            def handler(request):
+                return httpx.Response(200, json=payload, request=request)
+
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler)
+            ) as client:
+                return await DiffusersPyPiReleaseResolver(
+                    client=client
+                )._resolve_wheel(
+                    client,
+                    project="mpmath",
+                    version="1.3.0",
+                    python_version="3.14",
+                )
+
+        root = asyncio.run(resolve_root())
+        self.assertIsNone(root.requires_python)
+
     def test_resolver_selects_pinned_wheels_for_all_four_root_projects(self):
         expected = {
             "torch": "torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl",
