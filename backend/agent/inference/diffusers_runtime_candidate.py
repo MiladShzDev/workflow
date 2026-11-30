@@ -90,6 +90,58 @@ class DiffusersDirectUpstreamCandidate:
     candidate_fingerprint: str
 
     @classmethod
+    def from_release_set(
+        cls, release_set: DiffusersPyPiReleaseSet
+    ) -> DiffusersDirectUpstreamCandidate:
+        """Create a review identity from bounded official PyPI metadata, before download."""
+        if not isinstance(release_set, DiffusersPyPiReleaseSet):
+            raise DiffusersRuntimeCandidateError("diffusers_candidate_release_set_invalid")
+        try:
+            contract = DiffusersWheelhouseContract.validate(
+                python_version=release_set.python_version,
+                packages=tuple(DiffusersWheelhousePackage.from_mapping({
+                    "project": wheel.project, "version": wheel.version,
+                    "filename": wheel.filename, "url": wheel.url,
+                    "size_bytes": wheel.size_bytes, "sha256": wheel.sha256,
+                    "requires_python": wheel.requires_python,
+                    "requires_dist": list(wheel.requires_dist),
+                }) for wheel in release_set.wheels),
+            )
+        except (DiffusersWheelhouseContractError, TypeError, ValueError) as exc:
+            raise DiffusersRuntimeCandidateError("diffusers_candidate_release_set_invalid") from exc
+        if (
+            contract.wheelhouse_fingerprint != release_set.wheelhouse_fingerprint
+            or not 1 <= len(release_set.wheels) <= 128
+        ):
+            raise DiffusersRuntimeCandidateError("diffusers_candidate_release_set_invalid")
+        packages = [
+            (wheel.project, wheel.version, wheel.size_bytes, wheel.sha256)
+            for wheel in sorted(release_set.wheels, key=lambda item: item.filename)
+        ]
+        identity = {
+            "schema": "myagent.diffusers-direct-upstream-candidate.v1",
+            "source": "https://pypi.org",
+            "artifact_host": "https://files.pythonhosted.org",
+            "runtime_id": "diffusers",
+            "target": {"os": "darwin", "architecture": "arm64", "backend": "metal"},
+            "python_implementation": "cpython",
+            "python_version": release_set.python_version,
+            "wheelhouse_id": release_set.wheelhouse_fingerprint,
+            "packages": [
+                {"project": name, "version": version, "size_bytes": size, "sha256": digest}
+                for name, version, size, digest in packages
+            ],
+            "trust_status": "pypi_release_metadata_only",
+        }
+        encoded = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+        return cls(
+            python_version=release_set.python_version,
+            wheelhouse_id=release_set.wheelhouse_fingerprint,
+            packages=tuple(packages),
+            candidate_fingerprint=hashlib.sha256(encoded).hexdigest(),
+        )
+
+    @classmethod
     def from_acquired_wheelhouse(
         cls,
         release_set: DiffusersPyPiReleaseSet,
