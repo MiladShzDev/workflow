@@ -36,10 +36,15 @@ class _Client:
         if "/integrity/" in url:
             if self.provenance_status == 404:
                 return _Response(404)
-            return _Response(200, {"attestation_bundles": [{"attestations": [{}]}]})
+            return _Response(
+                200, {"attestation_bundles": [{"attestations": [{}]}]}
+            )
         return _Response(200, {"urls": [{
             "filename": "demo_pkg-1.0-py3-none-any.whl",
-            "url": "https://files.pythonhosted.org/packages/aa/demo_pkg-1.0-py3-none-any.whl",
+            "url": (
+                "https://files.pythonhosted.org/packages/aa/"
+                "demo_pkg-1.0-py3-none-any.whl"
+            ),
             "digests": {"sha256": self.digest or "a" * 64},
             "yanked": False,
         }]})
@@ -94,10 +99,14 @@ class DiffusersPypiProvenanceAuditTests(unittest.TestCase):
             })
 
     def test_allowlist_requires_exact_github_repository(self):
-        with self.assertRaisesRegex(ProvenanceAuditError, "publisher_repository_invalid"):
+        with self.assertRaisesRegex(
+            ProvenanceAuditError, "publisher_repository_invalid"
+        ):
             _allowlist({
                 "schema": "myagent.pypi-publisher-allowlist.v1",
-                "publishers": {"demo-pkg": "https://github.com/example/demo-pkg/tree/main"},
+                "publishers": {
+                    "demo-pkg": "https://github.com/example/demo-pkg/tree/main"
+                },
             })
 
     def test_verifies_existing_wheel_against_attestation_and_expected_repo(self):
@@ -108,7 +117,9 @@ class DiffusersPypiProvenanceAuditTests(unittest.TestCase):
             client = _Client(digest=digest)
             def verify(arguments, **_kwargs):
                 self.assertTrue(Path(arguments[-1]).is_file())
-                provenance = Path(arguments[arguments.index("--provenance-file") + 1])
+                provenance = Path(
+                    arguments[arguments.index("--provenance-file") + 1]
+                )
                 self.assertTrue(provenance.is_file())
                 return SimpleNamespace(returncode=0, stdout="Verified", stderr="")
             with patch(
@@ -126,7 +137,9 @@ class DiffusersPypiProvenanceAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             archive, audit_doc, allowlist, digest = self._fixture(root)
-            with patch("scripts.verify_diffusers_pypi_provenance.subprocess.run") as run:
+            with patch(
+                "scripts.verify_diffusers_pypi_provenance.subprocess.run"
+            ) as run:
                 result = audit(
                     archive, audit_doc, allowlist, root / "out.json",
                     client=_Client(provenance_status=404, digest=digest),
@@ -172,7 +185,9 @@ class DiffusersPypiProvenanceAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             archive, audit_doc, allowlist, digest = self._fixture(root)
-            failed = SimpleNamespace(returncode=1, stdout="", stderr="identity mismatch")
+            failed = SimpleNamespace(
+                returncode=1, stdout="", stderr="identity mismatch"
+            )
             with patch(
                 "scripts.verify_diffusers_pypi_provenance.subprocess.run",
                 return_value=failed,
