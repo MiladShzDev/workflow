@@ -20,6 +20,14 @@ The Desktop Bundled inference engines card may request a Runtime-scoped review w
 
 This path removes the unnecessary requirement for a model task merely to install the engine. It does not infer a model task, claim model compatibility or imply activation/readiness. The checked-in release acquisition configuration remains fail-closed; absent release-owned trust/replay inputs or a signed llama.cpp artifact, the review returns unavailable/no candidate and no download starts.
 
+## 2026-11-28 — MLX-LM Direct Upstream consent identity (FOCUSED LOCAL VALIDATION PASS; LIVE INSTALL PENDING)
+
+The existing `direct_upstream_pypi` consent path admits the exact MLX-LM identity in addition to OpenVINO. MLX-LM review is restricted to Runtime ID `mlx-lm`, target `darwin/arm64/metal`, CPython and the exact reviewed wheelhouse fingerprint/Python version. The provider re-resolves current PyPI metadata and revalidates the wheelhouse before approval; stale candidate identity requires a new review. The user-facing Install action is the explicit one-time consent and starts the existing durable Runtime install operation.
+
+The candidate and installed record retain Direct Upstream provenance. PyPI release metadata digests are not represented as a publisher signature: no Manifest sequence/digest or synthetic archive digest is fabricated, and `publisher_identity_verified=false` / `signed_candidate_bound=false` remain explicit. Installation uses the existing managed installer strategy and publishes an inactive Runtime record. Decline/defer remain non-installing decisions.
+
+Focused local validation at `3204ff1d8ab43659ed7b82484f85dc309a815aa0`: 116 Backend tests passed, targeted Ruff passed, compileall and root diff-check completed without diagnostics. Live acquisition/installation, activation, readiness and inference remain separate gates. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-30 — Diffusers Direct Upstream PyPI consent identity (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The existing `direct_upstream_pypi` identity now admits Diffusers in addition to OpenVINO and MLX-LM. Diffusers is restricted to `darwin/arm64/metal/macos-arm64`, macOS 15+, CPython 3.11–3.14, and the pinned roots `torch==2.15.0`, `diffusers==0.43.0`, `transformers==5.24.1`, and `accelerate==1.16.0`. The identity binds the complete resolved wheelhouse fingerprint, exact package versions/digests and installed-version baseline.
