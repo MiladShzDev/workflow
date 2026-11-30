@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E feedback prompt data-boundary hardening (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+The CU-E continuation prompt now explicitly treats every string and identifier in the digest-validated feedback JSON as data rather than instructions or policy overrides. Provider-authored condition descriptions cannot authorize disclosure, bypass approval, repeat Operations or mutate UI. A new UI mutation still requires a new bounded Operation and separate explicit approval. Regression source is committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
+
+Source: `f0ade9831a7e728b0d44685be58b2f8b939e2f90`; regression: `f94b58665943834891adb1b61f89ab2a9bbd6480`.
+
 ## 2026-11-30 — PEP 740 verifier finalization update (PARTIAL VALIDATION)
 
 The provenance tool now requests the documented PyPI Integrity API media type and has a regression assertion. Its isolated mocked test harness reports 7 passing tests and compileall succeeds. Ruff and real target-host provenance verification remain pending; no trust or installability state is promoted. See the Diffusers dependency audit roadmap for usage and remaining gates.
