@@ -42,7 +42,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             return_value={"success": True, "status": "queued"},
         )
 
-    def _expired_feedback_context(self, *, active_operation_id=None):
+    def _expired_feedback_context(self, *, active_operation_id=None, session_status="feedback"):
         state = {
             "request_id": self.request_id,
             "status": "awaiting_computer_use",
@@ -64,7 +64,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "model_id": "model-a",
             "provider_fingerprint": "f" * 64,
             "deadline_at": "2000-01-01T00:00:00+00:00",
-            "status": "feedback",
+            "status": session_status,
             "active_operation_id": active_operation_id,
             "active_iteration_id": None,
             "active_provider_interaction_id": None,
@@ -114,6 +114,24 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         self.request_worker.submit.assert_not_called()
         self.request_manager.prepare_computer_use_feedback.assert_not_called()
+
+    async def test_expired_session_with_verified_feedback_is_terminalized(self):
+        self._expired_feedback_context(session_status="expired")
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+        ):
+            result = await TaskRunner.resume_computer_use_feedback(
+                self.runner, self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(result["status"], "feedback_deadline_elapsed")
+        self.assertIs(result["request_terminalized"], True)
+        self.request_manager.release_operation_scope.assert_called_once_with(
+            self.request_id, self.operation_id,
+        )
+        self.request_manager.set_response.assert_called_once()
 
     async def test_expired_request_without_durable_feedback_is_not_terminalized(self):
         self._expired_feedback_context()
