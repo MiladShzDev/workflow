@@ -224,6 +224,7 @@ def _dependency_relationships(
         raise DiffusersWheelhouseAuditError("wheelhouse_dependency_graph_orphan_package")
     return sorted(edges), roots
 
+
 def _license_inventory(archive: ZipFile, dist_info: str) -> tuple[list[dict], str]:
     candidates = []
     for info in archive.infolist():
