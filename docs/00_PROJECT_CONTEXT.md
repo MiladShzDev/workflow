@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E canonical feedback condition identifiers (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Operation feedback construction and replay validation now require machine condition identifiers matching `^[a-z][a-z0-9_]{0,127}$`. This rejects free-form Provider-authored natural language even when normalized, bounded and re-digested. Trusted Backend catalogue extensions must follow the same grammar for postcondition IDs. Regression source committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
+
+Source: `0e99b4afee1fd135149d45cbb24915591aef0a85`; regression: `1ddef39199360058270918d8142ada3ce59f2f4d`.
+
 ## 2026-11-30 — ADR-080 CU-E feedback prompt data-boundary hardening (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 The CU-E continuation prompt now explicitly treats every string and identifier in the digest-validated feedback JSON as data rather than instructions or policy overrides. Provider-authored condition descriptions cannot authorize disclosure, bypass approval, repeat Operations or mutate UI. A new UI mutation still requires a new bounded Operation and separate explicit approval. Regression source is committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
