@@ -267,7 +267,12 @@ def _write_deterministic_archive(wheelhouse: Path, destination: Path) -> None:
                 shutil.copyfileobj(source, target, length=1024 * 1024)
 
 
-def build(output_dir: Path, *, include_torchvision: bool = False) -> dict[str, object]:
+def build(
+    output_dir: Path,
+    *,
+    include_torchvision: bool = False,
+    run_offline_smoke: bool = False,
+) -> dict[str, object]:
     host = validate_target_host()
     if output_dir.exists() or output_dir.is_symlink():
         raise WheelhouseBuildError("diffusers_output_directory_must_not_exist")
@@ -319,25 +324,36 @@ def build(output_dir: Path, *, include_torchvision: bool = False) -> dict[str, o
             if total_bytes > MAX_WHEELHOUSE_BYTES:
                 raise WheelhouseBuildError("diffusers_wheelhouse_size_limit")
 
-        validation_env = staging / "validation-venv"
-        venv.EnvBuilder(with_pip=True, clear=False).create(validation_env)
-        python = validation_env / "bin" / "python"
-        _run([
-            str(python), "-m", "pip", "install",
-            "--no-index", "--find-links", str(wheelhouse),
-            "--only-binary=:all:", "--require-hashes", "--no-deps",
-            "-r", str(lock_path),
-        ])
-        _run([str(python), "-m", "pip", "check"])
-        _run([
-            str(python), "-c",
-            "import torch, diffusers, transformers, accelerate; "
-            "from diffusers import CogVideoXPipeline; "
-            "assert torch.backends.mps.is_built(); "
-            "assert torch.backends.mps.is_available()",
-        ])
-        installed_bytes = _measure_tree(validation_env)
-        shutil.rmtree(validation_env)
+        installed_bytes = None
+        offline_smoke = "not_run_untrusted_wheels"
+        pipeline_import_smoke = "not_run"
+        mps_available = None
+        if run_offline_smoke:
+            # Installing a wheel executes package installation hooks and may
+            # process .pth files. Keep this explicit until release provenance
+            # and publisher review authorize execution of the selected wheels.
+            validation_env = staging / "validation-venv"
+            venv.EnvBuilder(with_pip=True, clear=False).create(validation_env)
+            python = validation_env / "bin" / "python"
+            _run([
+                str(python), "-m", "pip", "install",
+                "--no-index", "--find-links", str(wheelhouse),
+                "--only-binary=:all:", "--require-hashes", "--no-deps",
+                "-r", str(lock_path),
+            ])
+            _run([str(python), "-m", "pip", "check"])
+            _run([
+                str(python), "-c",
+                "import torch, diffusers, transformers, accelerate; "
+                "from diffusers import CogVideoXPipeline; "
+                "assert torch.backends.mps.is_built(); "
+                "assert torch.backends.mps.is_available()",
+            ])
+            installed_bytes = _measure_tree(validation_env)
+            offline_smoke = "passed"
+            pipeline_import_smoke = "passed"
+            mps_available = True
+            shutil.rmtree(validation_env)
 
         archive_path = staging / "diffusers-macos-arm64-cp314-wheelhouse.zip"
         _write_deterministic_archive(wheelhouse, archive_path)
@@ -357,9 +373,9 @@ def build(output_dir: Path, *, include_torchvision: bool = False) -> dict[str, o
                 "sha256": archive_digest,
             },
             "pip_resolved_dependency_closure_complete": True,
-            "offline_install_smoke": "passed",
-            "cogvideox_pipeline_import_smoke": "passed",
-            "mps_backend_available": True,
+            "offline_install_smoke": offline_smoke,
+            "cogvideox_pipeline_import_smoke": pipeline_import_smoke,
+            "mps_backend_available": mps_available,
             "video_export_dependency_review": "pending",
             "inference_generation_tested": False,
             "trust_status": "pypi_release_metadata_only",
@@ -392,13 +408,22 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument(
+        "--run-offline-install-smoke",
+        action="store_true",
+        help="Explicitly execute downloaded wheels in a disposable venv after supply-chain review.",
+    )
+    parser.add_argument(
         "--include-torchvision",
         action="store_true",
         help="Include the audited optional torchvision root; disabled unless the pipeline requires it.",
     )
     args = parser.parse_args(argv)
     try:
-        report = build(args.output_dir.expanduser(), include_torchvision=args.include_torchvision)
+        report = build(
+            args.output_dir.expanduser(),
+            include_torchvision=args.include_torchvision,
+            run_offline_smoke=args.run_offline_install_smoke,
+        )
     except WheelhouseBuildError as exc:
         print(f"Diffusers wheelhouse build rejected: {exc}", file=sys.stderr)
         return 2
@@ -410,6 +435,7 @@ def main(argv: list[str] | None = None) -> int:
         "installed_validation_size_bytes": report["installed_validation_size_bytes"],
         "archive": report["archive"],
         "trust_status": report["trust_status"],
+        "offline_install_smoke": report["offline_install_smoke"],
         "signed": False,
         "installable": False,
         "next_step": "review SBOM/licenses/native libraries and provenance, then build and sign a Runtime Manifest v2 release",
