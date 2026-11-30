@@ -1,3 +1,14 @@
+## 2026-11-30 — ADR-080 CU-B Chat specialty eligibility gate (VALIDATION NOT RUN)
+
+- Source: `backend/agent/computer_use/provider_tool_capability_profile_resolver.py` — `702d68abe24bfda9187d710a50b92d386758ea06`.
+- Regression source: `backend/tests/test_provider_tool_capability_profile_resolver.py` — `229e2d7df92939e2ca9ffff215cbf8c3439aedc5`.
+- The resolver requires the Session-bound enabled API/Local Provider to declare `chat` or `text-generation` before resolving a Computer Use Tool profile. Regression source rejects empty, Coding-only and Research-only capability declarations.
+- This aligns CU-B with the existing Add Model **Text & conversation** specialty only. It does not infer Tool Calling support from specialty metadata; the explicit reviewed adapter and closed Backend Tool Schema Registry remain mandatory.
+- Commands: NOT RUN by explicit request. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use runtime, macOS/TCC or E2E were executed.
+- Result: NOT VERIFIED. No PASS is claimed.
+
+---
+
 ## 2026-11-30 — ChatGPT outbound prompt body verification (LOCAL VALIDATION PENDING)
 
 **Scope:** `desktop/lib/services/webview_bridge_service.dart`, `desktop/test/services/webview_bridge_service_test.dart`, and `docs/protocols/PROVIDER_CONTRACT.md`.
