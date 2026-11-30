@@ -1,3 +1,11 @@
+## 2026-11-30 — Chat image-generation loader neon frame and motion refinement (SOURCE + REGRESSION UPDATED; LOCAL VALIDATION PENDING)
+
+The transparent image-generation loader now has a softly rounded 14 px frame using `MyAgentTokens.primaryBright`, with a matching neon halo. Dot-matrix wave motion is approximately 30% faster while retaining the monotonic elapsed-time ticker and never resetting at a finite cycle boundary. Glow blur and opacity are increased for a more vivid neon treatment. Runtime progress, request/conversation scoping, RTL/LTR alignment, glass transparency, 1:1 sizing and success-only 100% semantics are unchanged. The focused widget regression asserts the frame radius and design-token border color. Local Dart format, Flutter test, scoped analyzer and macOS visual acceptance remain pending; no PASS is claimed.
+
+Implementation detail: the transparent loader has a 14 px rounded primaryBright neon border/halo; wave phase rates are approximately 30% faster with stronger glow. Continuous monotonic timing and runtime progress semantics are unchanged. Local validation remains pending.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B Request-bound Provider Tool admission (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN BY REQUEST)
 
 Added Request lifecycle fencing around durable Provider Tool admission. The RequestStateManager now serializes the admission callback with cancellation, verifies the active Request state, immutable Request/Session identity and deadline, and invokes only the Session CAS admission service. Added a composition service and focused regression source for success, terminal/cancelled Request and identity-drift rejection.
