@@ -1,3 +1,18 @@
+## 2026-11-30 — Diffusers Desktop macOS target review gate LOCAL VALIDATION PASS
+
+Developer-reported local validation after `git pull --ff-only origin main` (pull completed as a fast-forward):
+
+- `flutter test test/services/runtime_install_target_policy_test.dart` — **PASS: 4 tests**.
+- `flutter analyze lib/screens/native_inference_screen.dart lib/services/runtime_install_target_policy.dart test/services/runtime_install_target_policy_test.dart` — **PASS: No issues found**.
+- `git diff --check` — **PASS: no diagnostics**.
+- Dart format was intentionally not run; it was not needed for this validation checkpoint.
+
+This validates the Desktop Diffusers target policy, including Linux x86_64 CUDA and macOS arm64 Metal host/manifest tuple acceptance, with Intel macOS, CPU fallback, Linux CPU, Windows and malformed targets rejected. Combined with the separately recorded 70 passing Backend tests, targeted Ruff and compileall, the Backend + Desktop source-validation slice is PASS.
+
+This does not validate the actual signed Diffusers wheelhouse, offline package installation, runtime activation/readiness, MPS inference, CogVideoX generation or Chat delivery. Those remain release/runtime gates.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-A Session storage directory anchoring (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 Session Store now binds lock, event-ledger and snapshot operations to verified directory descriptors. The store captures device/inode identity for the storage root and its sessions/events directories, reopens each directory with no-follow directory-only flags, verifies identity, and performs file access, snapshot publication/cleanup and fsync relative to the verified descriptor. Directory permissions are applied through descriptor-based `fchmod`. Replacing a storage subdirectory with a symlink or a different directory now fails closed.
