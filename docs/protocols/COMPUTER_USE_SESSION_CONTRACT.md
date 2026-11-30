@@ -1,3 +1,7 @@
+## 2026-11-30 — Local GGUF Computer Use applies saved inference tuning (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+For an explicitly selected Local GGUF Provider, Desktop loads the existing Local AI Setup tuning and forwards its effective `max_tokens`, `threads`, `gpu_layers` and `context_size` values through the Local Chat inference adapter to the text-only GGUF generation endpoint. The same tuning is applied to the separate Computer Use operation target-resolution inference call. This changes inference resource/response settings only; it does not add screenshot payload support to GGUF, change provider selection, introduce fallback, or authorize model output to execute actions. Ollama remains on its independent path and does not receive GGUF tuning fields. Local Flutter validation remains pending.
+
 ## 2026-11-30 — CU-A Session Store descriptor-anchored enumeration (FOCUSED LOCAL VALIDATION PASS)
 
 Session Store capacity checks, request lookup, collision detection, expiry and interrupted-session recovery now enumerate Session IDs through verified directory descriptors. File presence and regular-file type checks use descriptor-relative `os.stat(..., follow_symlinks=False)`; path-based `Path.glob()` / `Path.exists()` enumeration and existence checks have been removed from `session_store.py`. Added regressions for symlink replacement of snapshot/event directories during lookup, creation, expiry and recovery, plus symlinked Session-file entries.
