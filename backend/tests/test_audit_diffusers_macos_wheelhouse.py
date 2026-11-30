@@ -307,6 +307,20 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
         self.assertEqual(result["status"], "bundled")
         self.assertEqual(result["resolved_member"], "torch/lib/libtorch_cpu.dylib")
 
+
+    def test_rejects_builder_requirement_metadata_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive, audit_doc, resolver = self._fixture(root)
+            document = json.loads(audit_doc.read_text())
+            document["packages"][0]["requires_dist"] = ["unreviewed-extra>=1"]
+            audit_doc.write_text(json.dumps(document), encoding="utf-8")
+            with self.assertRaisesRegex(
+                DiffusersWheelhouseAuditError,
+                "wheelhouse_resolver_mismatch",
+            ):
+                audit(archive, audit_doc, resolver, root / "audit-output")
+
     def test_rejects_archive_digest_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
