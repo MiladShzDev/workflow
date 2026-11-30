@@ -245,10 +245,10 @@ class RuntimeConsentCandidateProvider:
     ) -> tuple[RuntimeConsentReview, ...]:
         """Resolve only the requested engine family for a runtime-card review.
 
-        The standalone Diffusers card is backed only by signed Manifest v2
-        candidates; it must not trigger unrelated PyPI/GitHub discovery. The
-        llama.cpp card keeps its signed-catalog fallback alongside its official
-        GitHub release lookup.
+        The standalone Diffusers card may use its signed Manifest v2 candidate
+        or the exact host-compatible official PyPI wheelhouse. It must not trigger
+        unrelated OpenVINO, MLX-LM or GitHub release discovery. The llama.cpp card
+        keeps its signed-catalog fallback alongside its official GitHub release lookup.
         """
         if runtime_id == "diffusers":
             try:
@@ -303,7 +303,7 @@ class RuntimeConsentCandidateProvider:
         return next((item for item in reviews if item.identity == identity), None)
 
     async def _resolve_openvino_direct_review(self) -> RuntimeConsentReview | None:
-        """Resolve the exact official PyPI wheel closure for a fresh Diffusers review."""
+        """Re-resolve PyPI metadata and bind an existing verified wheelhouse to consent."""
         from agent.inference.openvino_pypi_acquisition import (
             OpenVinoPyPiReleaseResolver,
             OpenVinoPyPiResolutionError,
