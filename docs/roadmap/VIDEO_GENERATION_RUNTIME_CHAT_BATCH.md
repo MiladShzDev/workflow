@@ -1,6 +1,6 @@
 # VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration
 
-**Status:** BACKEND PACKAGE-TARGET VALIDATION PASS; DESKTOP MACOS REVIEW-GATE FOLLOW-UP SOURCE COMMITTED / LOCAL VALIDATION PENDING; RELEASE ADMISSION AND VIDEO EXECUTION OPEN  
+**Status:** BACKEND + DESKTOP TARGET-REVIEW SOURCE VALIDATION PASS; SIGNED RELEASE ADMISSION, OFFLINE INSTALLATION AND VIDEO EXECUTION OPEN  
 **Decision:** ADR-124  
 **Normative contract:** docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md  
 **Target branch:** main  
@@ -16,7 +16,7 @@
 - This is package review/installation eligibility only. The current CogVideoX adapter remains Linux/CUDA-only; no MPS inference, activation/readiness or video Chat delivery is claimed.
 - Developer-reported local validation on macOS 27.2.1 / arm64 / CPython 3.14.6 passed: 70 focused Backend unittests across the consent provider, Manifest contract and Python wheelhouse installer; targeted Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. The exact tested Git SHA was not supplied.
 - This closes source validation only. Next: freeze and audit the exact PyTorch/Diffusers macOS wheelhouse and complete dependency closure, then obtain provenance, license/SBOM, signed probes and release trust/replay evidence. No real installation, activation/readiness or MPS video execution is established.
-- **Desktop follow-up (source committed; local validation pending):** fixed both the standalone Diffusers review affordance and the post-review signed-candidate filter so the UI accepts both Linux x86_64 CUDA and Apple Silicon macOS arm64 Metal. Candidate filtering remains exact to installable signed Manifest v2 Diffusers packages; the status message identifies the current target. Intel macOS, CPU fallback, Linux CPU and Windows remain rejected. Added a pure target-policy helper and positive/negative regression tests. Commits: `dc75f64d`, `08f87fd0`, `e8a848b4`, `28ff7023`, `e54bbf9a`, `d6219dec`. Run the Desktop validation commands recorded in `docs/history/VALIDATION_LOG.md` before treating the full VG-01.2 UI slice as validated.
+- **Desktop follow-up (source + local validation PASS):** fixed both the standalone Diffusers review affordance and the post-review signed-candidate filter so the UI accepts both Linux x86_64 CUDA and Apple Silicon macOS arm64 Metal. Candidate filtering remains exact to installable signed Manifest v2 Diffusers packages; the status message identifies the current target. Intel macOS, CPU fallback, Linux CPU and Windows remain rejected. Added a pure target-policy helper and positive/negative regression tests. Commits: `dc75f64d`, `08f87fd0`, `e8a848b4`, `28ff7023`, `e54bbf9a`, `d6219dec`. Developer-local Flutter policy tests (4/4), targeted Flutter analyze and repository diff-check passed; Dart format was not run and was not required. This closes the Desktop source-validation slice, not signed package release admission or runtime execution.
 
 
 
