@@ -4,7 +4,7 @@ Added a Request lifecycle fence for generic Provider Tool admission. `RequestSta
 
 This remains admission-only: it does not invoke a Tool, create an Operation, authorize an Action, access Workspace or establish a dispatch marker. Concrete provider-specific adapter parsing, TaskRunner/Provider response integration and dispatch remain open. No tests, formatter, static analysis, compilation, Provider handshake, Computer Use operation, macOS/TCC or E2E were run in this batch by explicit instruction; no PASS is claimed.
 
-Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778` (Request cancellation fence), `442a540869d7f02f3701d9ea6700d10421768c56` (Request-bound admission service), `1da0245e3943364837854377e2c493d7f090fee6` (regression source).
+Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778` (Request cancellation fence), `442a540869d7f02f3701d9ea6700d10421768c56` (Request-bound admission service), `1da0245e3943364837854377e2c493d7f090fee6`, `c403743e4750ea3a021c3cad59129735b92470e7` (regression source).
 
 Canonical details: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/computer-use/COMPUTER_USE_ARCHITECTURE.md`, `docs/history/CHANGELOG.md`, `docs/history/VALIDATION_LOG.md`.
 
