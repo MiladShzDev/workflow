@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 import httpx
 
@@ -24,6 +26,7 @@ from agent.inference.diffusers_wheelhouse_contract import (
     DiffusersWheelhouseContract,
     DiffusersWheelhousePackage,
 )
+from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
 from agent.inference.runtime_consent_workflow import RuntimeConsentReview
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import RuntimeRecord
@@ -276,6 +279,52 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
         self.assertEqual(record.runtime_id, "diffusers")
         self.assertFalse(record.active)
         self.assertEqual(record.source_kind, "direct_upstream_pypi")
+
+    def test_provider_reviews_official_pypi_candidate_without_preexisting_wheelhouse(self):
+        provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
+        storage = SimpleNamespace(app_state_root=Path("/tmp/diffusers-provider-test"))
+        profile = SimpleNamespace(os_name="darwin", architecture="arm64")
+
+        with (
+            patch(
+                "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
+                return_value=storage,
+            ),
+            patch(
+                "agent.inference.runtime_consent_provider.SystemProfiler.profile_system",
+                return_value=profile,
+            ),
+            patch(
+                "agent.inference.runtime_consent_provider.SystemProfiler._metal_support",
+                return_value=True,
+            ),
+            patch(
+                "agent.inference.runtime_consent_provider.PlatformCapabilityDetector.detect_profile",
+                return_value=PlatformTarget(
+                    "darwin", "arm64", "metal", "macos-arm64"
+                ),
+            ),
+            patch(
+                "platform.mac_ver",
+                return_value=("15.0", ("", "", ""), "arm64"),
+            ),
+            patch(
+                "agent.inference.diffusers_pypi_acquisition.DiffusersPyPiReleaseResolver.resolve",
+                new=AsyncMock(return_value=self.release_set),
+            ),
+            patch(
+                "agent.inference.runtime_registry.ManagedRuntimeRegistry.list",
+                return_value=[],
+            ),
+        ):
+            review = asyncio.run(provider._resolve_diffusers_direct_review())
+
+        self.assertIsNotNone(review)
+        self.assertTrue(review.approval_ready)
+        self.assertEqual(review.identity.runtime_id, "diffusers")
+        self.assertEqual(review.identity.source_kind, "direct_upstream_pypi")
+        self.assertFalse(review.publisher_identity_verified)
+        self.assertEqual(len(review.package_artifacts), 4)
 
     def test_resolver_rejects_non_macos_target_before_network(self):
         with self.assertRaisesRegex(
