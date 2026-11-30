@@ -119,13 +119,22 @@ def _read_report(path: Path) -> list[dict[str, object]]:
     except (OSError, UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise WheelhouseBuildError("diffusers_pip_report_invalid") from exc
     installs = payload.get("install") if isinstance(payload, dict) else None
-    if not isinstance(installs, list) or not 1 <= len(installs) <= MAX_WHEELS:
+    if (
+        not isinstance(payload, dict)
+        or payload.get("version") != "1"
+        or not isinstance(installs, list)
+        or not 1 <= len(installs) <= MAX_WHEELS
+    ):
         raise WheelhouseBuildError("diffusers_dependency_count_invalid")
 
     result: list[dict[str, object]] = []
     seen: set[str] = set()
     for item in installs:
-        if not isinstance(item, dict):
+        if (
+            not isinstance(item, dict)
+            or item.get("is_direct") is not False
+            or item.get("is_yanked") is not False
+        ):
             raise WheelhouseBuildError("diffusers_pip_report_invalid")
         metadata = item.get("metadata")
         download = item.get("download_info")
@@ -312,7 +321,7 @@ def build(
 
         _run([
             sys.executable, "-m", "pip", "install",
-            "--dry-run", "--ignore-installed", "--only-binary=:all:",
+            "--dry-run", "--ignore-installed", "--only-binary=:all:", "--no-cache-dir",
             "--report", str(report_path),
             "--index-url", "https://pypi.org/simple", *requirements,
         ])
@@ -331,7 +340,7 @@ def build(
 
         _run([
             sys.executable, "-m", "pip", "download",
-            "--no-deps", "--only-binary=:all:", "--require-hashes",
+            "--no-deps", "--only-binary=:all:", "--require-hashes", "--no-cache-dir",
             "--dest", str(wheelhouse),
             "--index-url", "https://pypi.org/simple", "-r", str(lock_path),
         ])
