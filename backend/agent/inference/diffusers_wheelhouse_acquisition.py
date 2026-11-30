@@ -76,7 +76,7 @@ class DiffusersWheelhouseAcquirer:
         *,
         destination_root: str | os.PathLike[str],
         consent: bool,
-        progress: Callable[[dict[str, object]], None] | None = None,
+        progress_callback: Callable[[dict[str, object]], None] | None = None,
         cancelled: Callable[[], bool] | None = None,
     ) -> dict[str, object]:
         if consent is not True:
@@ -258,7 +258,7 @@ class DiffusersWheelhouseAcquirer:
                     })
                     item = await self._download_one(
                         client, wheel=wheel, staging=staging, progress=progress,
-                        progress_callback=progress, cancelled=cancelled,
+                        progress_callback=progress_callback, cancelled=cancelled,
                     )
                     verified.append(item)
                     progress["completed_packages"] = len(verified)
