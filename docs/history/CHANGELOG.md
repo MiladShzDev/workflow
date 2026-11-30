@@ -4,6 +4,7 @@
 - Reused `MyAgentTokens.primaryBright` for neon dot-matrix waves and progress text, added a restrained glow, and restyled the percentage pill with the existing glass token.
 - Replaced the 4.2-second repeating animation controller with a monotonic elapsed-time ticker. The wave phase is never normalized or reset at a cycle boundary; runtime percentage remains independent and authoritative.
 - Updated the focused timeline widget regression to assert title removal, no opaque black frame, preserved percentage and animation advancement beyond the former cycle.
+- Main merge commit: `5e7e67bf0d3318678cc269ae3256999b299c2b54`.
 - Local Dart format, focused Flutter test, scoped analyzer and manual macOS visual acceptance have **not** been run. No validation PASS is claimed.
 
 ---

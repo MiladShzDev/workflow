@@ -6,6 +6,7 @@ Scope: `desktop/lib/widgets/conversation_timeline.dart`, `desktop/test/widgets/c
 - **Regression source:** focused timeline widget test checks title absence, no opaque black ColoredBox inside the loader, retained real percentage and animation advancement after 9 seconds.
 - **Command:** NOT RUN — this GitHub source-edit session does not provide the developer's local Flutter/macOS environment.
 - **Result:** NOT VERIFIED. No formatter, Flutter test, analyzer, macOS build or manual visual run was executed.
+- **Main commit:** `5e7e67bf0d3318678cc269ae3256999b299c2b54`.
 - **Status:** MAIN SOURCE + TEST UPDATED; LOCAL VALIDATION PENDING. Do not record PASS until developer-local commands and long-duration/RTL/LTR/glass visual acceptance are confirmed.
 
 ---
