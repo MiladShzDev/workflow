@@ -1,3 +1,13 @@
+### CU-E clarification — startup recovery enumerates a lock-consistent Request snapshot (2026-11-30)
+
+The startup feedback-recovery scanner MUST enumerate candidate Requests through `RequestStateManager.snapshot_requests(status="awaiting_computer_use")`. The snapshot MUST be captured under the Request admission/cancellation lock and returned as deep-copied state so concurrent status transitions or caller mutation cannot alter the enumeration view. Each candidate MUST still be re-read and fully validated by `resume_computer_use_feedback` before any durable claim or Provider submission; the snapshot is enumeration only and is not authorization evidence.
+
+`RequestStateManager.get` and `list_requests` MUST also take the same lock while reading and copying shared in-memory state.
+
+Regression source: `backend/tests/test_request_state_response_contract.py` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request.
+
+---
+
 ### CU-E clarification — Operation success conditions must be verifier-supported before proposal persistence (2026-11-30)
 
 At the Task-level Operation proposal boundary, Backend MUST validate success conditions before durable Operation creation or Request/Session binding. The unique intent.success_conditions set MUST exactly equal the postcondition_id set derived from the Operation's ordered scope.allowed_action_types in the trusted default Action Descriptor Catalogue. Every descriptor postcondition MUST also be supported by the independent Operation terminal verifier. Unknown Action types, unsupported verifier conditions, missing/extra conditions, and duplicates MUST be rejected fail-closed. Idempotent proposal retries MUST repeat this validation against the persisted envelope.
