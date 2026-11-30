@@ -1,3 +1,5 @@
+**Implementation commits:** `64b828ba88be31accaa123f7a26e60e0ae977c37`, `51da3414b83be720fbebbcef3cdc4141023d0f7a`. **Regression commits:** `e0e38b32259a1b5c7006c09dede9fbdc7a20ec45`, `d406beb6aeee94030f9382b2f473133a62e4e441`.
+
 ## ADR-080 amendment — atomic CU-E feedback Worker admission versus Cancellation (2026-11-30)
 
 **Decision:** A pre-queued CU-E feedback continuation MUST validate the exact Request ID, queued lifecycle, Computer Use enablement, feedback Operation ID, feedback digest and queued feedback-claim state, then register its local RequestWorker task while holding the same Request admission/cancellation lock. The admission callback MUST remain synchronous and bounded; it MUST NOT perform I/O, await, call a Provider, or dispatch an Action.
