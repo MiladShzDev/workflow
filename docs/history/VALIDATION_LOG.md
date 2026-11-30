@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-E exact feedback claim at RequestWorker boundary (NOT RUN)
+
+**Source changes:** TaskRunner now supplies the exact feedback Operation ID and validated feedback digest when submitting a pre-queued continuation. RequestWorker requires those values and re-reads the durable Request immediately before task creation, checking Request ID, Computer Use enablement, queued lifecycle, exact Operation ID/digest and queued feedback-claim state. Non-Computer-Use, missing, malformed or mismatched claims are rejected before task creation. Normal non-prequeued submissions retain existing behavior.
+
+**Regression source:** Added RequestWorker coverage for missing claims, digest mismatch, non-Computer-Use Requests and exact claim acceptance; updated TaskRunner recovery coverage to assert that the exact claim identity is forwarded.
+
+**Commands:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, macOS/TCC operations or E2E were executed.
+
+**Result:** SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commits: `98d3360aea3163dd72f531839227aef985653554`, `9be8935d57b0d9da562516ff9bb319d2a84af415`. Regression commits: `3aba02541efabbbc685fd97d1aca187ea7486dbd`, `03f136773059b8cb45405cfeb03ab139d96189b8`.
+
 ## 2026-11-30 — ADR-080 CU-E startup recovery claim-validation bypass (NOT RUN)
 
 **Source changes:** Removed the startup recovery shortcut that treated a matching `computer_use_feedback_operation_id` as proof of dispatch. Every durable feedback candidate now goes through `resume_computer_use_feedback`, the central validator for exact Operation ID, feedback digest, queued claim state and Request lifecycle.
