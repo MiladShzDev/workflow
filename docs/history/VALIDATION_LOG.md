@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers dependency provenance spot-check (PARTIAL; NO INSTALL VALIDATION)
+
+**Evidence:** PyPI's exact release-file pages show publish attestations for the selected wheels of `huggingface-hub==2.5.0`, `httpx2==2.17.0` and `httpcore2==2.16.2`. The attestations identify the Hugging Face repository for the Hub wheel and `pydantic/httpx2` for both HTTP-stack wheels; exact wheel SHA-256 values and publishing commits are recorded in `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
+
+**Scope limit:** this is a PyPI-page provenance spot-check for 3/49 records, not local Sigstore verification and not a full closure review. The other 46 artifacts, licenses, native dependencies, HTTP client behavior, offline install, `pip check`, MPS and CogVideoX imports/inference remain unverified. No wheel download or package execution was performed by this step.
+
+**Result:** PARTIAL REVIEW ONLY. Publisher identity remains unverified by MYAGENT; no install approval or PASS is claimed.
+
 ## 2026-11-30 — ADR-080 CU-E duplicate feedback claim digest binding (NOT RUN)
 
 **Source changes:** TaskRunner now classifies a concurrent duplicate as `already_dispatched` only when the persisted Request feedback claim matches the exact Operation ID and validated feedback digest, has `computer_use_feedback_state=queued`, and Request status is `queued` or `running`. Operation-ID-only matches and inconsistent claim lifecycle/digest fail closed with `feedback_dispatch_claim_mismatch`; no second Provider submission is attempted.
