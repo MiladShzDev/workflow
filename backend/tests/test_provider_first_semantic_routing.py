@@ -32,8 +32,8 @@ class _SemanticProvider:
             "operations": [],
         }
         marked_response = (
-            f"MYAGENT_SEMANTIC_BEGIN_{token}\\n"
-            f"{json.dumps(payload)}\\n"
+            f"MYAGENT_SEMANTIC_BEGIN_{token}\n"
+            f"{json.dumps(payload)}\n"
             f"MYAGENT_SEMANTIC_END_{token}"
         )
         return {
