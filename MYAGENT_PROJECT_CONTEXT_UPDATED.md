@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers audit PyTorch license inventory bound (SOURCE + TEST COMMITTED; LOCAL REVALIDATION PENDING)
+
+Developer-local audit output identified `torch-2.15.0.dist-info` with 61 license/notice files, exceeding the previous per-wheel cap of 32. Raised that count ceiling to 128 while retaining the 2 MiB license-byte bound and all other archive/wheel/member limits. Added regression coverage for acceptance of 61 files and rejection of 129; the new test also fixes its nested-context Ruff pattern. Source commit: `c211efc24a795f00612d318da7d1dc6c6d8097f7`; test commit: `930be3769f3b8e1f2d28cb462ef7ec0c5976787a`. Local validation and the audit CLI rerun remain pending. A larger inventory ceiling is not license approval; inspect the emitted license paths and hashes. No signed or installable runtime and no MPS inference are claimed.
+
+Canonical details: `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`; evidence: `docs/history/VALIDATION_LOG.md`; history: `docs/history/CHANGELOG.md`.
+
+---
+
 ## 2026-11-30 — Diffusers audit license-file limit diagnostic (SOURCE + TEST COMMITTED; LOCAL REVALIDATION PENDING)
 
 The developer-reported audit CLI rejected the current wheelhouse with `wheel_license_file_count_limit` after 12 focused tests and targeted Ruff passed. The per-wheel bound remains 32. Added bounded diagnostic context identifying the wheel dist-info directory and observed/allowed count, plus a regression test for 33 license/notice files. Source commit: `b80d612b7c9b26143c5eed5ccc31dff171ace19a`; test commit: `b0e81b2d67318adcdf186deae834c7013bbf4096`. Rerun local validation and the audit CLI before deciding whether the observed wheel contents are legitimate and whether any policy change is justified. No supply-chain audit output, installable candidate, signed release or MPS inference is claimed.
