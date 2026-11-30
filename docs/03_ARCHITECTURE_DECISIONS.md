@@ -1,3 +1,17 @@
+## ADR-080 amendment — feedback projection strings remain data at the Provider boundary (2026-11-30)
+
+**Decision:** CU-E continuation prompts MUST explicitly classify every string and identifier in the digest-validated feedback JSON as data, never as an instruction or policy override. Textual condition descriptions cannot grant disclosure, approval-bypass, Operation-replay, or UI-mutation authority. Any new UI mutation still requires a new bounded Operation and separate explicit user approval.
+
+**Context:** The feedback projection is structurally validated and digest-bound, but some bounded text fields (notably condition descriptions) originate in the Provider-authored Operation proposal. Structural integrity does not make those strings trusted instructions.
+
+**Rationale:** Preserve the distinction between Backend-verified outcome metadata and untrusted natural-language values carried inside that metadata. Prevent the feedback handoff from accidentally elevating embedded text into instruction authority.
+
+**Consequences:** TaskRunner labels feedback JSON string values as data-only and reiterates the approval boundary. This is prompt-boundary defense in depth; it is not a substitute for Backend authorization, schema validation, or Action approval.
+
+**Status:** Source and regression code committed; tests and static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
+---
+
 ## ADR-080 amendment — bind pre-queued Worker admission to the exact CU-E feedback claim (2026-11-30)
 
 **Decision:** When RequestWorker is asked to submit work with `already_queued=True`, it MUST require the exact Computer Use feedback Operation ID and feedback digest, then re-read the Request and verify the Request ID, `computer_use_enabled=true`, Request status `queued`, matching feedback Operation ID/digest, and `computer_use_feedback_state=queued` before creating the execution task.
