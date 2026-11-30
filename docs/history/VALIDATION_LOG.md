@@ -1,6 +1,6 @@
 ## 2026-11-30 — ADR-080 CU-E feedback continuation iteration-budget fence (NOT RUN)
 
-**Source changes:** TaskRunner now checks the exact canonical Session resource budget and remaining Iteration capacity after durable feedback validation but before Operation-scope release, feedback claim or Provider queue submission. At 20/20, it releases only the exact terminal Operation scope and fails the parent Request with `computer_use_iteration_budget_exhausted`. Malformed budget state fails closed. The final iteration remains available at 19/20.
+**Source changes:** On the non-expired continuation path, TaskRunner checks the exact canonical Session resource budget and remaining Iteration capacity after durable feedback validation and before Operation-scope release, feedback claim or Provider queue submission. At 20/20, it releases only the exact terminal Operation scope and fails the parent Request with `computer_use_iteration_budget_exhausted`. Malformed budget state fails closed. The final iteration remains available at 19/20. Deadline terminalization remains a separate verified-feedback path.
 
 **Regression source:** `backend/tests/test_task_runner_computer_use_feedback_recovery.py` adds exhausted-budget, malformed-budget and final-permitted-iteration cases.
 
