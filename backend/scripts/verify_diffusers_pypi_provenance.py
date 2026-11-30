@@ -178,10 +178,14 @@ def _wheel_digest(archive: ZipFile, filename: str, expected_size: int) -> str:
 
 
 def _get_json(
-    client: httpx.Client, url: str, *, missing_ok: bool = False
+    client: httpx.Client,
+    url: str,
+    *,
+    missing_ok: bool = False,
+    accept: str = "application/json",
 ) -> tuple[int, dict | None]:
     try:
-        response = client.get(url)
+        response = client.get(url, headers={"Accept": accept})
     except httpx.HTTPError as exc:
         raise ProvenanceAuditError("provenance_audit_pypi_request_failed") from exc
     if missing_ok and response.status_code == 404:
@@ -252,7 +256,12 @@ def _verify_one(
             f"https://pypi.org/integrity/{quote(project, safe='')}/"
             f"{version}/{filename}/provenance"
         )
-        status, provenance = _get_json(client, provenance_url, missing_ok=True)
+        status, provenance = _get_json(
+            client,
+            provenance_url,
+            missing_ok=True,
+            accept="application/vnd.pypi.integrity.v1+json",
+        )
     except ProvenanceAuditError as exc:
         return {
             "project": project,
