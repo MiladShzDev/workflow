@@ -6371,3 +6371,12 @@ Source: `backend/agent/core/request_state.py`, `backend/agent/computer_use/provi
 Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, macOS/TCC or E2E were executed. No PASS is claimed. CU-B remains partial; Provider transport/TaskRunner integration, response ingress wiring and trusted Tool dispatch remain open.
 
 Implementation commit: `b6997bfdc0e00d3bcc9c9e7ea81a0d9c588a25a0`.
+
+## 2026-11-30 — ADR-080 CU-B transport declaration immutability (VALIDATION NOT RUN)
+
+- Source: backend/agent/computer_use/provider_tool_turn.py.
+- Regression source: backend/tests/test_provider_tool_transport_request.py.
+- Change: Provider transport declarations are snapshotted as bounded canonical JSON; public accessors return fresh copies. Invalid JSON values, non-string keys, non-finite numbers, excessive nesting/count/size are rejected.
+- Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, type checks, Provider calls, Tool dispatch, or E2E were executed. No PASS is claimed.
+- Status: source and regression code committed; local validation pending.
+
