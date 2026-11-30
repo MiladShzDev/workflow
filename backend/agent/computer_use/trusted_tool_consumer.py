@@ -18,6 +18,7 @@ from agent.computer_use.provider_tool_contract import (
     ProviderToolResult,
 )
 from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
+from agent.computer_use.operation_coordinator import OperationCoordinator
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.core.request_state import RequestStateManager
 
@@ -46,6 +47,7 @@ class TrustedProviderToolConsumer:
         session_store: ComputerUseSessionStore,
         schema_registry: ProviderToolSchemaRegistry,
         handlers: Mapping[str, ToolHandler] | None = None,
+        operation_coordinator: OperationCoordinator | None = None,
     ) -> None:
         if not isinstance(request_state_manager, RequestStateManager):
             raise TypeError("request_state_manager must be a RequestStateManager")
@@ -64,7 +66,10 @@ class TrustedProviderToolConsumer:
         self._requests = request_state_manager
         self._sessions = session_store
         self._registry = schema_registry
+        if operation_coordinator is not None and not isinstance(operation_coordinator, OperationCoordinator):
+            raise TypeError("operation_coordinator must be an OperationCoordinator")
         self._handlers = dict(supplied)
+        self._operations = operation_coordinator
 
     def consume(
         self,
@@ -85,9 +90,6 @@ class TrustedProviderToolConsumer:
             raise TrustedToolConsumerError("Tool Call and durable admission receipt mismatch")
         try:
             self._registry.validate_call(call)
-            handler = self._handlers.get(call.tool_name)
-            if handler is None:
-                raise TrustedToolConsumerError("No trusted handler is registered for this Tool")
             session = self._sessions.get(call.session_id)
             binding = self._binding(session, call)
             request_state = self._requests.get(binding["request_id"])
@@ -97,7 +99,21 @@ class TrustedProviderToolConsumer:
                 or request_state.get("status") not in {"running", "awaiting_computer_use"}
             ):
                 raise TrustedToolConsumerError("Owning Request is not active")
-            outcome = handler(call, session)
+            if call.tool_name == "propose_operation":
+                if self._operations is None:
+                    raise TrustedToolConsumerError("Operation Coordinator is not configured")
+                arguments = call.to_dict()["arguments"]
+                if set(arguments) != {"proposal"} or not isinstance(arguments["proposal"], Mapping):
+                    raise TrustedToolConsumerError("Operation proposal arguments are invalid")
+                operation = self._operations.propose(call=call, proposal=arguments["proposal"])
+                outcome = TrustedToolHandlerResult(result={"operation": operation}, operation_id=operation["operation_id"])
+                operation_already_completed = True
+            else:
+                handler = self._handlers.get(call.tool_name)
+                if handler is None:
+                    raise TrustedToolConsumerError("No trusted handler is registered for this Tool")
+                outcome = handler(call, session)
+                operation_already_completed = False
             if not isinstance(outcome, TrustedToolHandlerResult):
                 raise TrustedToolConsumerError("Trusted handler returned an invalid result")
             result_payload = {
@@ -115,10 +131,11 @@ class TrustedProviderToolConsumer:
             }
             # Validate the complete result before the durable ToolCallCompleted event.
             result = ProviderToolResult.from_untrusted(result_payload)
-            self._record_terminal_event(
-                call, binding, "ToolCallCompleted",
-                f"tool-call-completed:{call.tool_call_id}",
-            )
+            if not operation_already_completed:
+                self._record_terminal_event(
+                    call, binding, "ToolCallCompleted",
+                    f"tool-call-completed:{call.tool_call_id}",
+                )
             return result
         except TrustedToolConsumerError:
             self._reject_if_still_active(call)
@@ -128,7 +145,8 @@ class TrustedProviderToolConsumer:
             return self._result(call, "rejected", {"error_code": "tool_call_rejected"})
         except Exception:
             # An unexpected handler failure may have occurred after a read/capture
-            # boundary began. Never invite automatic replay of an uncertain outcome.
+            # boundary began. Clear only the exact Tool Call slot; never replay it.
+            self._reject_if_still_active(call)
             return self._result(
                 call, "unknown", {"error_code": "tool_outcome_unknown"},
                 retryable=False, reconciliation=True,
