@@ -413,6 +413,10 @@ Event ledger فقط شناسه‌های correlation، نام Tool، schema versi
 
 **وضعیت کد:** ScreenCaptureKit، one-shot capture ledger، Visual Evidence Store، API Vision و Local Ollama image adapter در سورس وجود دارند. با این حال، live TCC، مقصد واقعی image delivery و E2E کامل تأیید نشده‌اند. همچنین Operation model v1 در سورس فعلی مقدار `remote_provider_disclosure_allowed=true` را رد می‌کند؛ انطباق کامل مدل داده با تصمیم Vision و migration نسخه‌ای باید در Batch پیاده‌سازی مشخص شود. این قرارداد به‌تنهایی این محدودیت کد را رفع نمی‌کند.
 
+**CU-C source status (2026-11-30; validation NOT RUN):** Added `backend/agent/computer_use/observation_tool_result.py` as a bounded, Request-fenced projection seam for the single `observe_application` Tool Result. It correlates the admitted Tool Call with the live Session revision and Request binding; requires the application target to come from trusted Backend authorization; resolves AX snapshots only for their owning Request/Application; projects at most 32 elements while redacting secure/editable and obvious credential/OTP values; and omits process identity fields. Optional visual evidence is resolved only through the exact approved Operation, one-application scope, one-shot Desktop Capture consent and matching Visual Evidence Store ownership/expiry. The result carries opaque references and bounded metadata only—never image bytes—and exposes local/API image-processing consent as `consented_not_dispatched`; simultaneous local+API consent is rejected to prevent fan-out. The final result publication is fenced against Request cancellation and Session revision drift.
+
+This is not yet an active Provider Tool handler: the trusted Tool Schema Registry remains empty and CU-B's fail-closed dispatcher path is unchanged. CU-D must supply the trusted consumer/Operation Coordinator before the result assembler can be invoked by a Provider Tool Call. No image inference/disclosure, capture, Action, Workspace access or approval authority is added. Regression source was added but not executed; no tests, lint, formatter, compile/static checks, live Provider calls, TCC checks or E2E were run. No PASS is claimed.
+
 ## 10. Provider Capability و محدودیت‌ها
 
 Provider Tool capability باید در زمان Session از adapter مورد اعتماد کشف و به fingerprint مقصد bind شود.
@@ -593,6 +597,7 @@ Eventها append-only هستند. Event تکراری با identity یکسان id
 - Provider Tool adapter handshake: `backend/agent/computer_use/provider_tool_adapter.py`
 - Provider Tool capability discovery adapters: `backend/agent/computer_use/provider_tool_discovery_adapters.py`
 - Provider Tool production composition: `backend/core/agent_container.py`, `backend/agent/execution/request_worker.py`, `backend/agent/execution/execution_engine.py`, `backend/agent/execution/provider_bridge.py`
+- CU-C observation Tool Result projection: `backend/agent/computer_use/observation_tool_result.py`; AgentContainer composition: `backend/core/agent_container.py`; regression source: `backend/tests/test_computer_use_observation_tool_result.py`
 - Request lifecycle: `docs/protocols/REQUEST_LIFECYCLE.md`
 - Request-bound Computer Use bootstrap/disclosure: `backend/api/computer_use_disclosures.py`
 - Operation envelope: `backend/agent/computer_use/operation_models.py`
