@@ -6,6 +6,12 @@ Before claiming the continuation, TaskRunner performs an idempotent release of t
 
 This is intentionally at-most-once. If a feedback claim was persisted before queue submission and the process stops before the queue accepts it, startup does not replay the claim. If queue submission had been accepted and the Request was interrupted while queued/running, existing Request restart recovery remains fail-closed; this amendment does not promise exactly-once Provider execution or automatic replay. No Action, Tool Call or prior Operation is replayed.
 
+### CU-E clarification — durable feedback proof before expiry terminalization (2026-11-30)
+
+Deadline handling MUST occur only after TaskRunner locates the latest durable feedback-bearing Session event for the exact requested Operation and validates its event type, identity and feedback projection/digest. A missing or invalid event MUST NOT release the Request Operation scope or terminalize the Request. After event validation, expiry may terminalize only an identity-matched, idle, non-cancelled Request/Session pair with no admitted Action. TaskRunner releases only the exact terminal Operation scope and fails the parent Request with reason `computer_use_feedback_deadline_elapsed`; the existing terminal callback reconciles the Session. No Provider continuation or Action/Operation replay is permitted.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request.
+
 ### CU-E clarification — expired feedback continuation (2026-11-30)
 
 Before returning a deadline-expired result, TaskRunner MUST first verify the immutable Request/Session binding, an idle Session (no active Operation, iteration, Provider interaction or Tool Call), `cancellation_state=not_cancelled`, and that the Request has no admitted Action. An already-expired Session is eligible only when those same idle/fence checks pass. TaskRunner then releases only the exact terminal Operation scope and terminalizes the parent Request as failed with reason `computer_use_feedback_deadline_elapsed`. The existing terminal callback reconciles the Session. If any active/unknown Operation or Action fence remains, expiry handling MUST fail closed without releasing scope or terminalizing the Request. No Provider continuation or Action/Operation replay is permitted.
