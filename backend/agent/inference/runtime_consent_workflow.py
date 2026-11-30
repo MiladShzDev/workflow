@@ -310,14 +310,14 @@ class RuntimeConsentIdentity:
 
     @classmethod
     def from_diffusers_direct_candidate(cls, candidate) -> RuntimeConsentIdentity:
-        """Bind Diffusers consent to the exact acquired PyPI wheelhouse."""
+        """Bind Diffusers consent to the exact reviewed PyPI wheelhouse."""
         from agent.inference.diffusers_runtime_candidate import (
             DiffusersDirectUpstreamCandidate,
         )
         from agent.inference.diffusers_wheelhouse_contract import (
+            DIFFUSERS_WHEELHOUSE_ROOTS,
             MAX_WHEEL_BYTES,
             MAX_WHEELHOUSE_BYTES,
-            DIFFUSERS_WHEELHOUSE_ROOTS,
         )
 
         if (
