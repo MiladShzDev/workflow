@@ -1,0 +1,66 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.computer_use.provider_tool_contract import ProviderToolCall
+from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
+from agent.computer_use.trusted_tool_consumer import (
+    TrustedProviderToolConsumer,
+    TrustedToolConsumerError,
+)
+from agent.computer_use.operation_coordinator import OperationCoordinator
+from agent.computer_use.session_store import ComputerUseSessionStore
+from agent.core.request_state import RequestStateManager
+
+
+class TrustedProviderToolConsumerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        root = Path(self.temp.name)
+        self.requests = RequestStateManager()
+        self.sessions = ComputerUseSessionStore(root / "sessions")
+        self.registry = ProviderToolSchemaRegistry()
+        self.call = ProviderToolCall.from_untrusted({
+            "schema_version": "1.0",
+            "session_id": "a" * 32,
+            "iteration_id": "b" * 32,
+            "provider_interaction_id": "c" * 32,
+            "tool_call_id": "d" * 32,
+            "tool_name": "observe_application",
+            "arguments": {"application_id": "com.example.editor"},
+            "idempotency_key": "tc:unit-test",
+        })
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_constructor_rejects_handler_without_registered_schema(self):
+        with self.assertRaises(ValueError):
+            TrustedProviderToolConsumer(
+                request_state_manager=self.requests,
+                session_store=self.sessions,
+                schema_registry=self.registry,
+                handlers={"observe_application": lambda _call, _session: None},
+            )
+
+    def test_consumer_rejects_missing_admission_receipt(self):
+        consumer = TrustedProviderToolConsumer(
+            request_state_manager=self.requests,
+            session_store=self.sessions,
+            schema_registry=self.registry,
+        )
+        with self.assertRaises(TypeError):
+            consumer.consume(call=self.call, admission=None)
+
+    def test_operation_coordinator_requires_trusted_policy_resolver(self):
+        with self.assertRaises(TypeError):
+            OperationCoordinator(
+                request_state_manager=self.requests,
+                session_store=self.sessions,
+                approval_store=object(),
+                policy_version_resolver="untrusted",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
