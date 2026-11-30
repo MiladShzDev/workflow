@@ -2935,7 +2935,7 @@ Fresh local AX evidence:
             }),
             body: jsonEncode({}),
           )
-          .timeout(const Duration(seconds: 60));
+          .timeout(Duration(seconds: runtimeId == 'diffusers' ? 150 : 60));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
