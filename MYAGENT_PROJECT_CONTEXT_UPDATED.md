@@ -1,3 +1,8 @@
+
+## 2026-11-30 — Diffusers wheel metadata rejection diagnostics (SOURCE + REGRESSION TEST COMMITTED; TARGET BUILD PENDING)
+
+A developer-run target-host build reached downloaded-wheel verification and was rejected as `diffusers_wheel_metadata_invalid`. The previous error omitted the wheel filename and the measured ZIP/METADATA values, so it did not identify which structural bound failed. The verifier now includes bounded diagnostic fields: wheel filename, ZIP entry count, number of METADATA members, up to five METADATA sizes, and the applicable limits. It does not relax any validation bound or execute wheel contents. Added a regression proving that multiple METADATA members are rejected with an actionable count. A successful target wheelhouse build is not yet established; rerun the builder after pulling the fix and report the exact diagnostic if another rejection occurs.
+
 ## 2026-11-30 — Computer Use Local GGUF model eligibility (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 Desktop Computer Use selection now admits explicitly selected Local GGUF models as well as Local Ollama for text-only proposal generation. This uses the existing exact GGUF inference route and its request/provider/model correlation envelope. GGUF remains text-only and is not eligible for screenshot/visual inference. API Provider eligibility remains restricted to exact typed-adapter allowlisted protocol/model pairs. Unknown local adapters and unselected Providers remain rejected; no fallback or substitution is performed.
