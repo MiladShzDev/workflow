@@ -60,6 +60,12 @@ router = APIRouter(
 )
 approval_store = ComputerUseApprovalStore()
 visual_evidence_store = VisualEvidenceStore()
+# Install the exact reviewed Tool consumer before any Request can advertise
+# or dispatch the immutable propose_operation schema.
+provider_tool_consumer = container.build_computer_use_provider_tool_consumer(
+    approval_store=approval_store,
+    policy_version_resolver=lambda _session: container.computer_use_engine.policy_version,
+)
 # Computer Use execution is available by default. Each Action still follows
 # the normal proposal, explicit approval, validation and request-admission flow.
 execution_use_case = container.build_computer_use_execution_use_case(
