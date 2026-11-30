@@ -1,3 +1,25 @@
+## 2026-11-30 — Diffusers scoped review API and provider path (LOCAL VALIDATION PENDING)
+
+**Scope:** `backend/api/runtime_consent.py`, `backend/agent/inference/runtime_consent_provider.py`, `backend/tests/test_runtime_consent_api.py`, and `backend/tests/test_runtime_consent_provider.py`.
+
+**Regression coverage added:**
+- API: a `runtime_id=diffusers` review invokes `list_reviews_for_runtime("diffusers")` and does not invoke the broad `list_reviews()` path.
+- Provider: Diffusers review resolves only the signed catalog, filters the exact runtime ID, skips OpenVINO/MLX-LM PyPI and llama.cpp GitHub resolvers, and returns no candidates when signed catalog configuration is unavailable.
+
+**Commands required on the developer Mac (from `backend/`):**
+```bash
+.venv/bin/python -m unittest tests.test_runtime_consent_api tests.test_runtime_consent_provider -v
+.venv/bin/ruff check api/runtime_consent.py agent/inference/runtime_consent_provider.py tests/test_runtime_consent_api.py tests/test_runtime_consent_provider.py
+.venv/bin/python -m compileall -q api/runtime_consent.py agent/inference/runtime_consent_provider.py tests/test_runtime_consent_api.py tests/test_runtime_consent_provider.py
+git diff --check
+```
+
+**Result:** NOT RUN in this source-edit session. No PASS is claimed. Packaged end-to-end acceptance additionally requires an admitted signed Diffusers wheelhouse/Manifest v2 release, reviewed public trust configuration, existing replay checkpoint and actual Review → consent → download → digest verification → offline install → inactive Registry execution on the supported host.
+
+API source/test: `dd0fca849afc571f26d356dd7a3a7c5976562113` / `8edf200cbc20d3bb9d3afe4607f6d0fb92598d5c`. Provider source/test: `74c50f9360d6d480de058007052e443cc6571cc8` / `cdb97355fb6bf701e7be9731a22dee9a1e3c8dc3`.
+
+---
+
 ## 2026-11-30 — Diffusers standalone signed-candidate review isolation (LOCAL VALIDATION PENDING)
 
 **Scope:** `backend/agent/inference/runtime_consent_provider.py`, `backend/tests/test_runtime_consent_provider.py`, and `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`.
