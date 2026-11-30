@@ -3512,3 +3512,11 @@ Developer-reported local validation on exact `main` HEAD `b251f83ca6bf587a9fe2ec
 - Removed repeated function-local imports, migrated `datetime.now(timezone.utc)` to `datetime.now(UTC)`, and aliased the imported process manager to avoid collision with local test doubles.
 - The source diff changes test import organization and UTC spelling only; all 16 test methods and their assertions remain. Targeted Ruff and pytest validation are pending developer execution.
 - Source commit: `472f274daaa5539c91ac3dedf905c03379615f2a`.
+
+## 2026-11-30 — ADR-080 CU-A Session Store directory hardening
+
+- Anchored Session Store lock, snapshot and event-ledger operations to verified directory descriptors and captured directory identities; snapshot temporary-file publication/cleanup and directory fsync are descriptor-relative.
+- Added regressions for symlink replacement and replacement by a different real directory. Tightened the directory-open requirement to `O_NOFOLLOW` plus `O_DIRECTORY`.
+- Developer-reported macOS validation: 53 focused tests passed; targeted Ruff passed; compileall and repository-root `git diff --check` completed without diagnostics. One non-blocking AnyIO `PytestRemovedIn10Warning` remains.
+- Source/test/lint commits: `dc76def3`, `95204e5e`, `3d5912e6`, `dcaf8458`, `4c74d77d`, `c501c8ba`, `0b43e537`, `40c9b7d9`.
+- This validation does not establish live macOS TCC responsible-process attribution or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED; E2E remains deferred.
