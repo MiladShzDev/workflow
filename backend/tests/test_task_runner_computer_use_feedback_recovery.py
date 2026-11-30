@@ -41,6 +41,92 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             return_value={"success": True, "status": "queued"},
         )
 
+    def _expired_feedback_context(self, *, active_operation_id=None):
+        state = {
+            "request_id": self.request_id,
+            "status": "awaiting_computer_use",
+            "computer_use_enabled": True,
+            "deadline_at": "2000-01-01T00:00:00+00:00",
+            "prompt": "Open the calculator",
+            "provider": "provider-a",
+            "computer_use_provider_id": "provider-a",
+            "computer_use_model_id": "model-a",
+            "computer_use_provider_fingerprint": "f" * 64,
+            "conversation_id": "conversation-a",
+            "computer_use_operation_id": None,
+        }
+        session = {
+            "session_id": "b" * 32,
+            "request_id": self.request_id,
+            "conversation_id": "conversation-a",
+            "provider_id": "provider-a",
+            "model_id": "model-a",
+            "provider_fingerprint": "f" * 64,
+            "deadline_at": "2000-01-01T00:00:00+00:00",
+            "status": "feedback",
+            "active_operation_id": active_operation_id,
+            "active_iteration_id": None,
+            "active_provider_interaction_id": None,
+            "active_tool_call_id": None,
+            "cancellation_state": "not_cancelled",
+        }
+        feedback = {
+            "outcome": "operation_verified",
+            "feedback_digest": "d" * 64,
+        }
+        self.request_manager.get.return_value = state
+        self.request_manager.release_operation_scope.return_value = True
+        self.request_manager.set_response.return_value = True
+        self.session_store.find_by_request.return_value = session
+        self.session_store.list_events.return_value = [{
+            "event_type": "OperationVerified",
+            "payload": {
+                "operation_id": self.operation_id,
+                "operation_status": "succeeded",
+                "feedback": feedback,
+            },
+        }]
+
+    async def test_terminalizes_idle_request_when_feedback_deadline_elapsed(self):
+        self._expired_feedback_context()
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+        ):
+            result = await TaskRunner.resume_computer_use_feedback(
+                self.runner, self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(result["status"], "feedback_deadline_elapsed")
+        self.assertIs(result["request_terminalized"], True)
+        self.request_manager.release_operation_scope.assert_called_once_with(
+            self.request_id, self.operation_id,
+        )
+        self.request_manager.set_response.assert_called_once_with(
+            self.request_id,
+            {
+                "success": False,
+                "status": "failed",
+                "reason": "computer_use_feedback_deadline_elapsed",
+            },
+        )
+        self.request_worker.submit.assert_not_called()
+        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+
+    async def test_expired_feedback_does_not_terminalize_while_operation_is_active(self):
+        self._expired_feedback_context(active_operation_id="c" * 32)
+
+        with patch("agent.task_runner.assert_request_session_binding"):
+            result = await TaskRunner.resume_computer_use_feedback(
+                self.runner, self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(result["status"], "feedback_binding_or_lifecycle_mismatch")
+        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.set_response.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_keeps_claim_when_queue_submission_raises_ambiguously(self):
         state = {
             "request_id": self.request_id,
