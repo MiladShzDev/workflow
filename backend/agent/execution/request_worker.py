@@ -28,6 +28,7 @@ class RequestWorker:
         max_pending_requests: int | None = None,
         prepare_computer_use_completion=None,
         computer_use_interaction_lifecycle: ProviderToolInteractionLifecycle | None = None,
+        prepare_computer_use_tool_turn=None,
     ):
         self.engine = engine
         if prepare_computer_use_completion is not None and not callable(prepare_computer_use_completion):
@@ -40,6 +41,9 @@ class RequestWorker:
                 "computer_use_interaction_lifecycle must be a ProviderToolInteractionLifecycle"
             )
         self._computer_use_interaction_lifecycle = computer_use_interaction_lifecycle
+        if prepare_computer_use_tool_turn is not None and not callable(prepare_computer_use_tool_turn):
+            raise TypeError("prepare_computer_use_tool_turn must be callable")
+        self._prepare_computer_use_tool_turn = prepare_computer_use_tool_turn
         self._tasks: dict[str, asyncio.Task] = {}
         self._engine_cancellations: set[str] = set()
         self._latched_cancellations: set[str] = set()
@@ -150,6 +154,7 @@ class RequestWorker:
 
                 request_metrics.request_started(request_id)
                 execution_started = True
+                computer_use_tool_turn = None
                 if state.get("computer_use_enabled") is True:
                     if self._computer_use_interaction_lifecycle is None:
                         raise RuntimeError(
@@ -160,6 +165,16 @@ class RequestWorker:
                             request_id
                         )
                     )
+                    if self._prepare_computer_use_tool_turn is None:
+                        raise RuntimeError(
+                            "Computer Use Provider Tool turn preparation is not configured"
+                        )
+                    computer_use_tool_turn = await asyncio.wait_for(
+                        self._prepare_computer_use_tool_turn(
+                            request_id, provider_interaction
+                        ),
+                        timeout=self._remaining_computer_use_seconds(state),
+                    )
                 execute_kwargs = {
                     "provider_name": provider_name,
                 }
@@ -167,6 +182,8 @@ class RequestWorker:
                     execute_kwargs["provider_names"] = provider_names
                 if semantic_intent is not None:
                     execute_kwargs["semantic_intent"] = semantic_intent
+                if computer_use_tool_turn is not None:
+                    execute_kwargs["computer_use_tool_turn"] = computer_use_tool_turn
 
                 execution_timeout = (
                     self._remaining_computer_use_seconds(state)
