@@ -108,6 +108,7 @@ from agent.computer_use.ide_integration_adapter import IDEIntegrationAdapter
 from agent.computer_use.local_application_integration_adapter import LocalApplicationIntegrationAdapter
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
+from agent.computer_use.observation_tool_result import ObservationToolResultAssembler
 from agent.computer_use.operation_target_resolution import OperationTargetResolver
 from agent.computer_use.operation_approved_text import OperationApprovedTextResolver
 from agent.computer_use.macos_native_input import MacOSNativeInputAdapter
@@ -418,6 +419,12 @@ class AgentContainer:
             on_terminal=self._on_request_terminal,
             before_complete=self._before_request_completion,
             prepare_complete=self._prepare_request_completion,
+        )
+        self.computer_use_observation_tool_result_assembler = ObservationToolResultAssembler(
+            request_state_manager=self.request_manager,
+            session_store=self.computer_use_session_store,
+            observation_registry=self.computer_use_observation_registry,
+            visual_evidence_store=self.computer_use_visual_evidence_store,
         )
         self.request_manager.recover_interrupted_requests()
         self.request_manager.reconcile_terminal_requests()
