@@ -1,3 +1,16 @@
+## 2026-11-30 — Stage-A classification marker formatting compatibility
+
+The Stage-A classifier response extractor now accepts a narrowly bounded Markdown presentation wrapper around the existing request-specific semantic markers. It still requires exactly one matching BEGIN and END marker for the active request ID, in the correct order. Outside the markers, only blank lines or a single recognized ``` / ```json / ```text fence line are allowed; arbitrary prose, duplicate markers, and markers for another request remain rejected. A JSON fence inside the marker frame is also stripped before normal JSON validation. This is a formatting-compatibility change only: it does not relax the five-value intent-class allow-list, confidence bounds, language/evidence validation, or the fail-closed route.
+
+Regression coverage: `backend/tests/test_provider_first_semantic_routing.py` covers an outer fenced frame, an inner JSON fence, rejection of prose outside the frame, and request-marker mismatch.
+
+Source commit: `2a51de742ce4ba1ea39eee555bb27673f75275d2`.
+Test commits: `eae606856111bb7d71d551beb0f6dccafc3c6cf3`, `37b27f5f624768d9c56a7a202ef6dddd30abc0a2`, `fff725c19948dfb24c28cf336168fda325725bb9`.
+
+Backend pytest, Ruff, compileall and diff validation were NOT RUN in this environment. The user-local focused validation is pending; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — Stage A transport diagnostics and Stage B route evidence
 
 The classification boundary now emits a metadata-only `SEMANTIC_CLASSIFICATION_PROVIDER_RETURN` event correlated by the outer `request_id`. It records envelope keys, success state, response type/length and parsed response keys; it never records the prompt, response body or credentials. The application boundary emits `SEMANTIC_ADMISSION_START` and `SEMANTIC_ADMISSION_RESPONSE_ONLY_ROUTE` (`stage_b_required=true`) so operators can distinguish successful CHAT/QUESTION admission from later response generation. Existing Desktop `E2E SEMANTIC_CAPTURE`, `E2E SEMANTIC_ACCEPTED` and rejection diagnostics remain the evidence for the WebView extraction boundary.
