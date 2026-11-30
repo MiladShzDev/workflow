@@ -6,6 +6,12 @@ Before claiming the continuation, TaskRunner performs an idempotent release of t
 
 This is intentionally at-most-once. If a feedback claim was persisted before queue submission and the process stops before the queue accepts it, startup does not replay the claim. If queue submission had been accepted and the Request was interrupted while queued/running, existing Request restart recovery remains fail-closed; this amendment does not promise exactly-once Provider execution or automatic replay. No Action, Tool Call or prior Operation is replayed.
 
+### CU-E clarification — ambiguous queue submission (2026-11-30)
+
+If `RequestWorker.submit` raises after the durable feedback claim is stored, the outcome is ambiguous: the queue may already have accepted the turn. TaskRunner MUST preserve the claim and MUST NOT automatically retry that feedback. Only an explicit `False` return, which means the submission was refused before acceptance, may release the preparation claim for a bounded retry. This preserves at-most-once dispatch under uncertainty; it does not guarantee delivery or exactly-once Provider execution. The Request remains subject to existing fail-closed recovery. No Action or prior Operation is replayed.
+
+Source: `backend/agent/task_runner.py`; regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request.
+
 Source: `backend/agent/task_runner.py`, `backend/agent/core/request_state.py`, `backend/main.py`. Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request; no PASS is claimed. CU-E remains PARTIAL.
 
 ## 2026-11-30 — ADR-080 CU-E approval-rejection feedback (PARTIAL; VALIDATION NOT RUN)
