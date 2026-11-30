@@ -257,7 +257,11 @@ class OpenAIChatCompletionsToolResponseAdapter:
                 "OpenAI-compatible response finish_reason conflicts with Tool calls"
             )
         raw_call = calls[0]
-        if set(raw_call) != {"id", "type", "function"} or raw_call.get("type") != "function":
+        if (
+            set(raw_call) != {"id", "type", "function"}
+            or raw_call.get("type") != "function"
+            or not isinstance(raw_call.get("id"), str)
+        ):
             raise ProviderToolResponseAdapterError(
                 "OpenAI-compatible Tool Call envelope is invalid"
             )
