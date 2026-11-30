@@ -209,6 +209,7 @@ class ObservationToolResultAssemblerTests(unittest.TestCase):
                         "conversation_id": "3" * 32,
                         "approved_proposal_digest": "6" * 64,
                         "target_application_id": "com.example.editor",
+                        "target_scope": "unique_visible_application_window",
                         "capture_mode": "one_shot",
                         "max_frames": 1,
                         "retention_seconds": 30,
