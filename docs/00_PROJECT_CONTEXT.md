@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E startup recovery claim-validation fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Startup recovery now sends every durable feedback candidate through TaskRunner's central resume validator, including Requests with a pre-existing feedback Operation ID claim. The former Operation-ID-only shortcut is removed. Digest, queued claim state and Request lifecycle must all validate before a duplicate is acknowledged; mismatches fail closed without a second Provider submission. Regression source covers mismatched and exact pre-existing claims. Tests and static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: `cb88946b08b48f1666b59e3a0e4c381f44c59198`; regression: `afa5c528853e077f5ffa9daf34e1dcb8bfe2e762`.
+
 ## 2026-11-30 — Diffusers dependency provenance review (PARTIAL)
 
 PyPI file-level publish attestations were spot-checked for the resolved `huggingface-hub==2.5.0`, `httpx2==2.17.0` and `httpcore2==2.16.2` wheels. Only 3/49 artifacts are reviewed; no trust promotion or installation approval follows. Remaining artifact provenance, licenses/native dependencies, Hub HTTP compatibility and target-host offline smoke are pending. Details: `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
