@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-E terminal expired Session feedback (NOT RUN)
+
+**Source changes:** The expiry path accepts an already-expired Session only after finding and validating the exact durable feedback event. Deadline comparison occurs after validation; identity, idle lifecycle, cancellation and admitted-Action fences remain mandatory.
+
+**Regression source:** `backend/tests/test_task_runner_computer_use_feedback_recovery.py` adds terminal expired Session coverage.
+
+**Command:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, live Provider request, macOS/TCC operation or E2E was executed.
+
+**Result:** NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `c5c3c3a360265bbb0b7427b8b1d4d0f78a88920a`. Regression commit: `355b936eca88f0bf9de3cad09b29470d68d681cc`.
+
 ## 2026-11-30 — ADR-080 CU-E expiry terminalization proof fence (NOT RUN)
 
 **Source changes:** Expiry handling now follows exact durable feedback event lookup and projection/digest validation. Missing/invalid feedback cannot trigger Operation-scope release or Request terminalization. Existing identity, idle lifecycle, cancellation and admitted-Action fences remain in force.
