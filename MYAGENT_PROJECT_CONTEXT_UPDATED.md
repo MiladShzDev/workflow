@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E duplicate feedback claim digest binding (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+TaskRunner no longer treats a matching feedback Operation ID alone as proof that a concurrent feedback dispatch was accepted. The duplicate-claim path now requires the exact durable feedback digest, `computer_use_feedback_state=queued`, and Request status `queued` or `running`. A same-Operation claim with a mismatched digest/state fails closed as `feedback_dispatch_claim_mismatch`; no second Provider submission is attempted. Regression source covers both exact duplicate acceptance and mismatched claims. Tests and static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: `de16b2ed9d5437b504d0be39174ad2be3cb5a414`; regression: `5b2ccb56401cf660c820c6cb0cd486d77fefd21b`.
+
 ## 2026-11-30 — Diffusers PyPI empty Requires-Python metadata compatibility (SOURCE + REGRESSION COMMITTED; VALIDATION PENDING)
 
 The direct PyPI resolver now normalizes an empty upstream `Requires-Python` string to no declared constraint for pinned roots and transitive dependencies, including per-wheel metadata. Non-empty PEP 440 constraints remain validated and malformed/oversized values still fail closed. Regression coverage includes the observed `mpmath==1.3.0` metadata shape. Developer-local tests, Ruff, compileall, diff-check and live resolver retry remain pending; no end-to-end resolution or installation is claimed.
