@@ -1,3 +1,9 @@
+## 2026-11-30 — CU-D trusted consumer and Operation proposal source status (PARTIAL)
+
+`trusted_tool_consumer.py` and `operation_coordinator.py` now provide source-level boundaries for admitted-call consumption and canonical Operation proposal persistence. `AgentContainer.build_computer_use_provider_tool_consumer` composes them against a registered approval store. Only explicitly injected handlers matching immutable Registry entries are callable. Operation proposals become pending user-approval records and a Session `OperationProposed` event; no approval or Action execution authority is created. The default Registry remains empty, and RequestWorker still uses the fail-closed no-dispatch path. This is not production Tool dispatch or CU-D acceptance. Validation NOT RUN.
+
+---
+
 
 
 **CU-C source status (2026-11-30; validation NOT RUN):** Added `backend/agent/computer_use/observation_tool_result.py` as a bounded, Request-fenced projection seam for the single `observe_application` Tool Result. It correlates the admitted Tool Call with the live Session revision and Request binding; requires the application target to come from trusted Backend authorization; resolves AX snapshots only for their owning Request/Application; projects at most 32 elements while redacting secure/editable and obvious credential/OTP values; and omits process identity fields. Optional visual evidence is resolved only through the exact approved Operation, one-application scope, one-shot Desktop Capture consent and matching Visual Evidence Store ownership/expiry. The result carries opaque references and bounded metadata only—never image bytes—and exposes local/API image-processing consent as `consented_not_dispatched`; simultaneous local+API consent is rejected to prevent fan-out. The final result publication is fenced against Request cancellation and Session revision drift.
