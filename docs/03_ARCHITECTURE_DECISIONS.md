@@ -1,3 +1,15 @@
+## ADR-080 amendment — startup recovery must validate existing feedback claims (2026-11-30)
+
+**Decision:** Startup recovery MUST route every durable feedback candidate, including Requests that already contain a feedback Operation ID claim, through `TaskRunner.resume_computer_use_feedback`. Recovery MUST NOT classify a claim as `already_dispatched` from Operation ID alone.
+
+**Context:** The startup scanner contained a shortcut that incremented `already_dispatched` when the persisted Operation ID matched, bypassing the exact digest, claim-state and Request-lifecycle checks added to the central resume path.
+
+**Rationale:** There must be one authoritative duplicate-claim validator. Startup and live feedback recovery must enforce the same durable identity and lifecycle conditions.
+
+**Consequences:** Exact claims are counted as already dispatched only after central validation confirms Operation ID, validated feedback digest, `computer_use_feedback_state=queued`, and Request status `queued` or `running`. Inconsistent claims are rejected fail-closed and cannot cause another Provider submission. At-most-once semantics remain; exactly-once Provider execution is not claimed.
+
+**Status:** Source and regression code committed; tests and static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
 ## ADR-080 amendment — exact feedback-dispatch claim identity (2026-11-30)
 
 **Decision:** A concurrent duplicate feedback-dispatch attempt may be classified as already dispatched only when the durable Request claim matches the exact Operation ID and validated feedback digest, carries `computer_use_feedback_state=queued`, and the Request lifecycle is `queued` or `running`. An Operation-ID-only match is not sufficient.
