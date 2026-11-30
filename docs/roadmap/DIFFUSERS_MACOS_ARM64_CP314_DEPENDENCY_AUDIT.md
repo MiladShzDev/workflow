@@ -37,7 +37,7 @@ Validation: NOT RUN in this source-edit session. Developer-local focused audit/b
 - The checked-in `desktop/macos/Runner/runtime-acquisition-config.json` is intentionally `{}`. Release signing keys must remain outside the repository; the application bundle carries only reviewed public trust configuration. The existing replay checkpoint is provisioned separately.
 - Therefore this document does not enable acquisition, create a trusted candidate, or claim an installable release.
 
-## 2. Proposed exact root pins (candidate baseline, not an admitted lock)
+## 2. Pinned root distributions for the Direct Upstream PyPI path
 
 | Distribution | Candidate pin | Evidence / qualification |
 |---|---:|---|
@@ -47,7 +47,7 @@ Validation: NOT RUN in this source-edit session. Developer-local focused audit/b
 | `transformers` | `5.24.1` | Latest PyPI release observed on 2026-11-30 (2026-11-24), CPython 3.14 classifier present, PyPI reports full provenance for release files. |
 | `accelerate` | `1.16.0` | Latest PyPI release observed on 2026-11-30 (2026-11-16), Python >=3.11, Apache-2.0; PyPI reports **no provenance** for its release files. |
 
-These pins are an explicit root candidate set only. They are **not** a dependency lock and must not be copied into a production manifest until the resolver has validated all active PEP 508 requirements, extras and markers, wheel tags, constraints, imports and pipeline smoke on the exact target.
+The Direct Upstream PyPI installer pins `torch==2.15.0`, `diffusers==0.43.0`, `transformers==5.24.1` and `accelerate==1.16.0`. `torchvision==0.29.2` remains conditional and is not part of the current root set. These are pinned root requirements, not a frozen transitive lock: at review time the app resolves active PEP 508 requirements/markers and binds the complete compatible wheel closure, exact wheel tags, sizes and PyPI SHA-256 values to the candidate fingerprint and one-time consent.
 
 ## 3. Deliberate scope decisions
 
