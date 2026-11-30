@@ -77,6 +77,56 @@ def _asset_manager(request: Request) -> ChatAssetManager:
     return current
 
 
+def _progress_store(request: Request) -> dict[str, dict]:
+    current = getattr(request.app.state, "image_generation_progress", None)
+    if not isinstance(current, dict):
+        current = {}
+        request.app.state.image_generation_progress = current
+    return current
+
+
+def _update_image_progress(
+    request: Request,
+    request_id: str,
+    conversation_id: str,
+    *,
+    event: dict | None = None,
+    status: str = "running",
+) -> None:
+    store = _progress_store(request)
+    entry = store.get(request_id, {
+        "request_id": request_id,
+        "conversation_id": conversation_id,
+        "progress_percent": 0,
+        "phase": "starting",
+        "status": "running",
+    })
+    if entry.get("conversation_id") != conversation_id:
+        return
+    if isinstance(event, dict) and event.get("type") == "runtime":
+        phase = event.get("phase")
+        if isinstance(phase, str) and len(phase) <= 32:
+            entry["phase"] = phase
+        progress = event.get("progress")
+        if isinstance(progress, (int, float)) and not isinstance(progress, bool):
+            if 0.0 <= progress <= 1.0:
+                event_percent = max(0, min(99, int(round(progress * 100))))
+                entry["progress_percent"] = max(entry["progress_percent"], event_percent)
+        step = event.get("step")
+        total_steps = event.get("total_steps")
+        if isinstance(step, int) and not isinstance(step, bool) and step >= 0:
+            entry["step"] = step
+        if isinstance(total_steps, int) and not isinstance(total_steps, bool) and total_steps > 0:
+            entry["total_steps"] = total_steps
+    if status == "completed":
+        entry["progress_percent"] = 100
+        entry["phase"] = "complete"
+    entry["status"] = status
+    store[request_id] = entry
+    while len(store) > 32:
+        store.pop(next(iter(store)))
+
+
 async def _await_with_disconnect(request: Request, operation):
     """Cancel the exact MLX subprocess task when the Desktop closes its request."""
     task = asyncio.create_task(operation)
@@ -139,6 +189,27 @@ def _raise_error(exc: MlxGenError) -> None:
     }:
         status = 502
     raise HTTPException(status_code=status, detail={"code": code}) from exc
+
+
+@router.get("/progress/{request_id}")
+async def get_image_generation_progress(
+    request_id: str,
+    request: Request,
+    conversation_id: str,
+):
+    if not request_id or len(request_id) > 128 or not conversation_id or len(conversation_id) > 128:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_PROGRESS_REQUEST"})
+    entry = _progress_store(request).get(request_id)
+    if not isinstance(entry, dict) or entry.get("conversation_id") != conversation_id:
+        raise HTTPException(status_code=404, detail={"code": "IMAGE_PROGRESS_NOT_FOUND"})
+    return {
+        "request_id": entry["request_id"],
+        "progress_percent": entry["progress_percent"],
+        "phase": entry["phase"],
+        "status": entry["status"],
+        **({"step": entry["step"]} if isinstance(entry.get("step"), int) else {}),
+        **({"total_steps": entry["total_steps"]} if isinstance(entry.get("total_steps"), int) else {}),
+    }
 
 
 @router.get("/models")
@@ -511,6 +582,7 @@ async def generate_image(payload: dict, request: Request):
             raise HTTPException(status_code=409, detail={"code": "IMAGE_CAPABILITY_EVIDENCE_MISSING"}) from exc
     elif activation.get("capability_state") != "declared":
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
+    _update_image_progress(request, payload["request_id"], payload["conversation_id"])
     try:
         result = await _await_with_disconnect(
             request,
@@ -523,6 +595,9 @@ async def generate_image(payload: dict, request: Request):
                 width=payload.get("width", 1024),
                 height=payload.get("height", 1024),
                 seed=payload.get("seed"),
+                on_progress=lambda event: _update_image_progress(
+                    request, payload["request_id"], payload["conversation_id"], event=event,
+                ),
             ),
         )
         if activation.get("capability_state") == "declared":
@@ -547,9 +622,22 @@ async def generate_image(payload: dict, request: Request):
             activation["capability_state"] = "verified"
         result["capability_state"] = activation["capability_state"]
         result["generation_enabled"] = True
+        _update_image_progress(
+            request, payload["request_id"], payload["conversation_id"], status="completed",
+        )
         return result
     except MlxGenError as exc:
+        _update_image_progress(request, payload["request_id"], payload["conversation_id"], status="failed")
         _raise_error(exc)
+    except HTTPException as exc:
+        _update_image_progress(
+            request, payload["request_id"], payload["conversation_id"],
+            status="cancelled" if exc.status_code == 499 else "failed",
+        )
+        raise
+    except Exception:
+        _update_image_progress(request, payload["request_id"], payload["conversation_id"], status="failed")
+        raise
 
 @router.post("/edit")
 async def edit_image(payload: dict, request: Request):
@@ -596,6 +684,7 @@ async def edit_image(payload: dict, request: Request):
             raise HTTPException(status_code=409, detail={"code": "IMAGE_EDITING_EVIDENCE_MISSING"}) from exc
     elif activation.get("image_editing_state", "declared") != "declared":
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
+    _update_image_progress(request, payload["request_id"], payload["conversation_id"])
     try:
         result = await _await_with_disconnect(
             request,
@@ -610,6 +699,9 @@ async def edit_image(payload: dict, request: Request):
                 mask_asset_id=payload.get("mask_asset_id"),
                 image_strength=payload.get("image_strength"),
                 seed=payload.get("seed"),
+                on_progress=lambda event: _update_image_progress(
+                    request, payload["request_id"], payload["conversation_id"], event=event,
+                ),
             ),
         )
         if activation.get("image_editing_state", "declared") == "declared":
@@ -629,7 +721,20 @@ async def edit_image(payload: dict, request: Request):
             activation["image_editing_state"] = "verified"
         result["capability_state"] = activation["image_editing_state"]
         result["generation_enabled"] = True
+        _update_image_progress(
+            request, payload["request_id"], payload["conversation_id"], status="completed",
+        )
         return result
     except MlxGenError as exc:
+        _update_image_progress(request, payload["request_id"], payload["conversation_id"], status="failed")
         _raise_error(exc)
+    except HTTPException as exc:
+        _update_image_progress(
+            request, payload["request_id"], payload["conversation_id"],
+            status="cancelled" if exc.status_code == 499 else "failed",
+        )
+        raise
+    except Exception:
+        _update_image_progress(request, payload["request_id"], payload["conversation_id"], status="failed")
+        raise
 
