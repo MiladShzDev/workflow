@@ -1,3 +1,9 @@
+## 2026-11-30 — Provider output-only lint cleanup (PARTIAL; LOCAL RECHECK PENDING)
+
+The developer reported 45 focused Provider/output-only tests passing on macOS / CPython 3.14.6 before the latest lint cleanup. Ruff then reported 16 findings. Source changes on main narrowed validation/transport exception types, added logging for skipped capability-profile initialization, documented intentional failure-containment boundaries, and corrected TaskRunner/API import ordering. ProviderBridge and application-intent import-order findings remain under review. The focused tests and Ruff have not been rerun after these edits; no post-cleanup PASS is claimed. Details and exact evidence are in docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E feedback prompt data-boundary hardening (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 The CU-E continuation prompt now explicitly treats every string and identifier inside the digest-validated feedback JSON as data, not instructions or policy overrides. This is important because bounded textual condition descriptions may originate in a Provider-authored Operation proposal: digest integrity does not confer instruction authority. Feedback cannot authorize disclosure, approval bypass, Operation replay or UI mutation; a new UI mutation still requires a new bounded Operation and separate explicit approval. Regression source asserts the prompt boundary. Tests and static validation NOT RUN; CU-E remains PARTIAL.
