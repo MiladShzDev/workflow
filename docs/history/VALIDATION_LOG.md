@@ -1,3 +1,19 @@
+## 2026-11-30 — FLUX Chat loader corrective batch (DEVELOPER-LOCAL VALIDATION PENDING)
+
+**Status: PENDING.** Source changes and regression tests are committed; the assistant has not executed Backend/Flutter tests, formatters or analyzers in the developer's macOS environment.
+
+Changed source:
+- `backend/api/image_generation.py`: runtime progress or step-ratio fallback.
+- `backend/tests/test_image_generation_api.py`: FLUX step-only and monotonic progress regression.
+- `backend/tests/test_image_generation_mlx.py`: JSONL parser regression with FLUX runtime event shape.
+- `desktop/lib/main.dart`: immediate, non-overlapping progress polling followed by 350 ms polling.
+- `desktop/lib/widgets/conversation_timeline.dart`: RTL/LTR side alignment and stronger travelling wave/ripple.
+- `desktop/test/widgets/conversation_timeline_test.dart`: directional alignment and animation update regression.
+
+Run the existing image-generation Backend and Desktop commands below from their respective directories. Record actual output, exact local checkout SHA, formatter/analyzer status and test counts. Manual acceptance must verify the selected FLUX model, visible non-zero progress changes, RTL/LTR alignment, continuous wave motion, 100% only after successful asset registration, and cancellation/failure cleanup.
+
+---
+
 ## 2026-11-30 — Diffusers audit corrective patch: test lint findings (LOCAL REVALIDATION PENDING)
 
 Developer-reported local validation after pulling `666b842a7e9588af83a1cfd500916a20cd5867b0`:
