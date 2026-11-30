@@ -1,3 +1,12 @@
+## 2026-11-30 — ADR-080 CU-E terminal expired Session feedback
+
+- Permit expiry closure for an already-expired Session only after exact durable feedback-event and digest validation.
+- Sample the deadline after event validation to avoid using a stale pre-validation timestamp.
+- Preserve all identity, idle-slot, cancellation and admitted-Action fences.
+- Added regression source for terminal expired Session feedback.
+- Tests and static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+- Source: `c5c3c3a3`; regression: `355b936e`.
+
 ## 2026-11-30 — ADR-080 CU-E expiry terminalization proof fence
 
 - Moved expiry terminalization behind exact durable Session feedback-event lookup and feedback projection/digest validation.
