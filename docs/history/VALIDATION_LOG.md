@@ -1,3 +1,26 @@
+## 2026-11-30 — ADR-080 CU-A Session Store descriptor-anchored enumeration validation PASS
+
+Developer-reported local macOS validation from `backend/`:
+
+```bash
+pytest -q \
+  tests/test_computer_use_session_store.py \
+  tests/test_computer_use_task_session_lifecycle.py \
+  tests/test_session_provider_interaction_correlation.py
+
+ruff check \
+  agent/computer_use/session_store.py \
+  tests/test_computer_use_session_store.py
+
+python -m compileall -q agent/computer_use/session_store.py
+```
+
+**PASS: 56 passed, 1 warning in 0.40s.** The warning is AnyIO's `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias. Targeted Ruff reported **`All checks passed!`**. Targeted `compileall` completed without diagnostics. From the Backend working directory, `git diff --check` completed without diagnostics.
+
+This validates the descriptor-anchored Session enumeration and existence-check changes, including focused Session Store, Task Session lifecycle and Provider interaction correlation regressions. The developer output did not include `git rev-parse HEAD`; the exact tested checkout SHA is not asserted. This is focused local validation only: it does not prove live macOS/TCC responsible-process attribution, full CU-A acceptance, CU-B readiness or ADR-080 E2E acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED; E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
+Implementation commits: `c56d91c5d829a9ffc5af334e79b460699a3da959`, `a6e80c1ccdaf79a76a9fc5a1e379d654558d5d48`. Regression-test commit: `35e830b75af8715e0d4a14fa3df9d0c4cb1cf619`.
+
 ## 2026-11-30 — Diffusers Desktop macOS target review gate LOCAL VALIDATION PASS
 
 Developer-reported local validation after `git pull --ff-only origin main` (pull completed as a fast-forward):
