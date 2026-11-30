@@ -4,12 +4,18 @@ from unittest.mock import patch
 
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
+from starlette.requests import Request
 
 from agent.inference.multimodal_capabilities import (
     ManualCapabilitySelection,
     MultimodalTask,
 )
-from api.image_generation import _activation_key, _await_with_disconnect, router
+from api.image_generation import (
+    _activation_key,
+    _await_with_disconnect,
+    _update_image_progress,
+    router,
+)
 
 
 class _FakeImageAdapter:
@@ -98,6 +104,51 @@ class ImageEditingApiTests(unittest.TestCase):
             params={"conversation_id": "another-conversation"},
         )
         self.assertEqual(wrong_conversation.status_code, 404)
+
+    def test_progress_updates_are_monotonic_and_only_success_reaches_100(self):
+        request = Request({"type": "http", "app": self.app})
+        _update_image_progress(
+            request,
+            "request-1",
+            "conversation-1",
+            event={
+                "type": "runtime",
+                "phase": "denoise",
+                "progress": 0.41,
+                "step": 9,
+                "total_steps": 22,
+            },
+        )
+        _update_image_progress(
+            request,
+            "request-1",
+            "conversation-1",
+            event={
+                "type": "runtime",
+                "phase": "decode",
+                "progress": 0.27,
+                "step": 6,
+                "total_steps": 22,
+            },
+        )
+        entry = self.app.state.image_generation_progress["request-1"]
+        self.assertEqual(entry["progress_percent"], 41)
+        self.assertEqual(entry["phase"], "decode")
+
+        _update_image_progress(
+            request,
+            "request-1",
+            "conversation-1",
+            status="failed",
+        )
+        self.assertEqual(entry["progress_percent"], 41)
+        _update_image_progress(
+            request,
+            "request-1",
+            "conversation-1",
+            status="completed",
+        )
+        self.assertEqual(entry["progress_percent"], 100)
 
     def test_edit_requires_the_exact_request_shape(self):
         response = self.client.post(
