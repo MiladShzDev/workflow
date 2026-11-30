@@ -6,6 +6,7 @@
 - Regression source: covers the import/accelerator and video-export commands, MP4 output validation and cleanup, and unsupported-host rejection.
 - Commands: NOT RUN in this session. No pytest/unittest, Ruff, compileall or git diff --check command was executed.
 - Result: NOT VERIFIED. No PASS is claimed; local validation must be run on the developer checkout.
+- Implementation commits: 139cbd006e73785cc3c69d013768f210651ffd5f, 2960eecf92954eb2636bde4fd08c24b008b610dd.
 - Runtime wheelhouse build, signed Manifest v2 admission, native/license/provenance review and actual model inference remain separate gates.
 
 ---
