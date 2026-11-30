@@ -1,3 +1,17 @@
+## 2026-11-30 — ADR-080 CU-E approval-rejection feedback (PARTIAL; VALIDATION NOT RUN)
+
+Task-level Operation decisions now append a Request-fenced, revision/CAS-protected ApprovalDecided event to the owning Session. A user rejection carries a small versioned feedback projection bound to the exact Session, Request, Conversation, Provider, Model, Provider/policy fingerprints, Operation digest and durable decision timestamp. Session replay validates the projection digest and identity; rejection clears only that Operation slot and leaves the Session ACTIVE, distinct from Action/Operation execution failure and parent-Request rejection.
+
+After the rejection event is durable, the Request Operation scope is released and TaskRunner routes the bounded feedback to the same Session-bound Provider/Model. The existing Request-fenced feedback claim makes dispatch idempotent; if queue submission is refused, the released-scope retry path first requires the matching durable ApprovalDecided event. No Action is executed, repeated or implicitly approved. Legacy per-Operation approval records without a Task-level Computer Use Session retain their existing decision path.
+
+Regression source covers the rejection projection, digest/identity tampering, distinction from execution failure and the durable approved-decision Session event. Tests, lint, formatting, compile/static checks and live Provider calls were NOT RUN by explicit instruction; no PASS is claimed. CU-E and ADR-080 remain PARTIAL.
+
+**Command:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, live Provider request, macOS/TCC operation or E2E was executed for this CU-E batch.
+
+**Regression source:** backend/tests/test_computer_use_operation_feedback.py covers the versioned approval-rejection projection, digest and immutable identity validation, and rejection-vs-execution-failure distinction. backend/tests/test_computer_use_operation_api.py updates the approved-decision path to assert durable Session event recording. These tests are source-only and have not been executed.
+
+**Result:** NOT RUN / NOT VERIFIED. No PASS is claimed. Source was committed directly to main; local validation remains outstanding.
+
 ## 2026-11-30 — ADR-080 CU-E feedback routing (PARTIAL; VALIDATION NOT RUN)
 
 Verified terminal Operation feedback now resumes the original non-terminal Request through the same Session-bound Provider/Model. The TaskRunner checks the exact OperationVerified / Reconciled event and digest, immutable Request/Session/Conversation/Provider/Model/fingerprint bindings, idle Session slots, cancellation and deadline. It sends only the bounded feedback projection plus the original admitted Task context. A durable RequestState claim atomically queues one continuation, and RequestWorker opens the next Backend-owned iteration through the existing turn-preparation/capability-negotiation path. Duplicate finalization cannot enqueue the same Operation twice.

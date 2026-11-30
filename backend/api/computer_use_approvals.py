@@ -719,6 +719,10 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
         model_id=existing["model_id"],
     ):
         return {"success": False, "status": "computer_use_operation_bind_rejected"}
+    if payload.decision == "approved":
+        request_state = container.request_manager.get(existing["request_id"])
+        if not isinstance(request_state, dict):
+            return {"success": False, "status": "request_state_unavailable"}
     try:
         record = await run_in_threadpool(
             approval_store.decide_operation,
@@ -739,6 +743,11 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
         return {"success": False, "status": "conflict", "message": str(exc)}
     except ValueError as exc:
         return {"success": False, "status": "invalid_request", "message": str(exc)}
+
+    if request_state.get("computer_use_enabled") is not True:
+        # Legacy per-Operation approval records are outside the Task-level
+        # Session contract and retain their existing decision behavior.
+        return {"success": True, "operation": record, "execution_enabled": _execution_enabled()}
 
     session_store = container.computer_use_session_store
 
