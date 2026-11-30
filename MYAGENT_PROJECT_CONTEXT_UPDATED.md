@@ -1,3 +1,21 @@
+## Current project note — FLUX Chat image loader correction (2026-11-30)
+
+The Chat image loader is corrected to align with the conversation direction (RTL right / LTR left), with stronger visible wave motion. Progress uses the selected FLUX model's MLX-Gen runtime events: normalized progress or step / total_steps when progress is omitted. Desktop immediately reads request-scoped progress and then polls every 350 ms. Progress remains monotonic and reaches 100 only after successful transient asset registration.
+
+Implementation: `75f4d565c7e61458967d90f0f135961439319faa`, `f5169839f97f18c70008b897dce4352bc815093b`, `f866bbbad89bd4e751dd19827c97bf4bf85753da`. Regression source: `6ccc51a90ba0c31eb76791e5b090b808a130a3c1`, `650e224f2a7d4c04aa3c9a7d18b7eb7acd24c890`, `ac825f65ae1c76c476acd3685279986257b64c30`.
+
+Canonical details:
+- [Project Context](docs/00_PROJECT_CONTEXT.md)
+- [ADR-125 — FLUX/MLX-Gen Image Progress](docs/architecture/ADR-125-mlxgen-image-generation-progress.md)
+- [Multimodal Chat Contract](docs/protocols/MULTIMODAL_CHAT_CONTRACT.md)
+- [Conversation Visual Acceptance](docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md)
+- [Validation Log](docs/history/VALIDATION_LOG.md)
+- [Changelog](docs/history/CHANGELOG.md)
+
+Developer-local validation and macOS visual acceptance remain pending; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — Diffusers audit test lint correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 The developer-reported focused test suite passed 12 tests, but targeted Ruff found two style findings in the new audit test: import ordering (`I001`) and nested context managers (`SIM117`). Corrected the import order and combined the context managers in test-only commit `9920de5be990af0b6d49da04b8d3601f42146110`. The corrective version still requires developer-local rerun of tests, Ruff, compileall and diff-check. The audit CLI has not been rerun. No supply-chain audit output, signed candidate, installable runtime or MPS inference is claimed.
