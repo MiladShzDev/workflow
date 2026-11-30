@@ -721,7 +721,7 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
                     ),
                     const Positioned(
                       left: 14,
-                      top: 8,
+                      top: 6,
                       child: Text(
                         'Sketching it out',
                         style: TextStyle(
@@ -733,12 +733,12 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
                       ),
                     ),
                     Positioned(
-                      right: 12,
-                      bottom: 12,
+                      right: 14,
+                      bottom: 30,
                       child: Container(
                         key: const ValueKey<String>('image-generation-progress-pill'),
-                        width: 58,
-                        height: 30,
+                        width: 56,
+                        height: 29,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: const Color(0xFF191919),
@@ -783,8 +783,8 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const dotColor = Color(0xFF2D73D0);
-    const columns = 25;
-    const rows = 25;
+    const columns = 28;
+    const rows = 26;
     final left = size.width * 0.025;
     final right = size.width * 0.975;
     final top = size.height * 0.115;
