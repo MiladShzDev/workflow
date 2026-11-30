@@ -117,6 +117,28 @@ class ProviderToolResponseAdapterTests(unittest.TestCase):
             (),
         )
 
+    def test_openai_tool_call_requires_provider_call_id(self):
+        adapter = OpenAIChatCompletionsToolResponseAdapter()
+        with self.assertRaises(ProviderToolResponseAdapterError):
+            adapter.parse_tool_calls(
+                response={
+                    "choices": [{
+                        "finish_reason": "tool_calls",
+                        "message": {
+                            "tool_calls": [{
+                                "id": None,
+                                "type": "function",
+                                "function": {
+                                    "name": "observe_application",
+                                    "arguments": '{"application_id":"com.example.app"}',
+                                },
+                            }],
+                        },
+                    }],
+                },
+                context=self.context,
+            )
+
     def test_openai_duplicate_json_keys_are_rejected(self):
         adapter = OpenAIChatCompletionsToolResponseAdapter()
         with self.assertRaises(ProviderToolResponseAdapterError):
