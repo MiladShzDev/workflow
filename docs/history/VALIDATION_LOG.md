@@ -6,7 +6,7 @@ The Desktop gate now delegates to a pure host-target policy that accepts exactly
 - `linux/x86_64/cuda/generic`
 - `darwin/arm64/metal/macos-arm64`
 
-Intel macOS, macOS CPU/generic, Linux CPU, Windows and malformed targets remain rejected. Added focused policy tests for both admitted tuples and the negative cases. This changes only the visibility of the review affordance; Backend signed-candidate validation, explicit consent, offline installation and inactive Registry publication remain authoritative.
+Intel macOS, macOS CPU/generic, Linux CPU, Windows and malformed targets remain rejected. Added focused policy tests for both admitted tuples and the negative cases. The review affordance and the post-review candidate filter now both recognize the same two exact target tuples. Candidate matching remains restricted to installable `signed_manifest_v2` Diffusers packages; Backend signed-candidate validation, explicit consent, offline installation and inactive Registry publication remain authoritative. The UI status message names the resolved host target.
 
 Commits: screen `dc75f64d145f55443f806621885af6d2e456b0a7`; policy `08f87fd0451735c1a21d710e42ded1df7c50fec3`; tests `e8a848b4f402e9240e12afd843affcb0355cb29e`.
 
