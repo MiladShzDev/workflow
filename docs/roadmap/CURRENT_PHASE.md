@@ -2,7 +2,7 @@
 
 Implemented the Request-level admission fence for Provider Tool Calls. RequestStateManager serializes durable Session admission against cancellation and validates active Request status, deadline and exact Request/Session identity. Added a composition service and focused regression source. This slice is admission-only; it does not dispatch Tools or create Operations/Actions.
 
-Remaining CU-B work: concrete Provider-specific capability/call adapters, Provider response integration into TaskRunner, and the trusted dispatch boundary. No tests or static/compile validation were run by request. Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`.
+Remaining CU-B work: concrete Provider-specific capability/call adapters, Provider response integration into TaskRunner, and the trusted dispatch boundary. No tests or static/compile validation were run by request. Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`, `c403743e4750ea3a021c3cad59129735b92470e7`.
 
 ---
 
