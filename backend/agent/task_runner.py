@@ -556,8 +556,8 @@ class TaskRunner:
         if self.intent_integration is not None:
             evaluate_async = getattr(self.intent_integration, "evaluate_async", None)
             if evaluate_async is not None:
-                self._logger.info("LIFECYCLE semantic_admission START request_id=%s", request_id)
-                self._set_progress(request_id, "semantic_admission", "در حال تحلیل درخواست و تشخیص هدف...")
+                self._logger.info("LIFECYCLE local_request_gate START request_id=%s", request_id)
+                self._set_progress(request_id, "provider_request", "در حال آماده‌سازی پاسخ درخواست...")
                 intent_result = await evaluate_async(
                     request_id=request_id,
                     task=task,
@@ -568,12 +568,11 @@ class TaskRunner:
                     task=task,
                 )
             self._logger.info(
-                "LIFECYCLE semantic_admission COMPLETE request_id=%s handled=%s kind=%s",
+                "LIFECYCLE local_request_gate COMPLETE request_id=%s handled=%s",
                 request_id,
                 intent_result.handled,
-                getattr(intent_result, "kind", None),
             )
-            self._set_progress(request_id, "semantic_admission", "در حال تحلیل درخواست و تشخیص هدف...", active=False)
+            self._set_progress(request_id, "provider_request", "در حال آماده‌سازی پاسخ درخواست...", active=False)
             if _deferred:
                 current_state = self.request_manager.get(request_id)
                 if current_state is None or current_state.get("status") in self.request_manager.TERMINAL_STATUSES:
@@ -582,25 +581,16 @@ class TaskRunner:
                         "id": request_id,
                         "task": task,
                         "status": current_state.get("status", "failed") if current_state else "failed",
-                        "message": "Deferred request ended before admission completed",
+                        "message": "Deferred request ended before the local request gate completed",
                         "created_at": current_state.get("created_at", datetime.now().isoformat()) if current_state else datetime.now().isoformat(),
                         "data": current_state.get("response") if current_state and isinstance(current_state.get("response"), dict) else {},
                         "actions": [],
                     }
                 if current_state.get("request_id") != request_id or current_state.get("status") != "queued":
-                    raise RuntimeError("Deferred request changed identity or lifecycle state during admission")
-            if (
-                conversation_id
-                and self.conversation_store is not None
-                and intent_result.resolved_intent is not None
-                and getattr(
-                    getattr(intent_result.resolved_intent, "phase25_kind", None),
-                    "value",
-                    getattr(intent_result.resolved_intent, "phase25_kind", None),
-                ) in {"CHAT", "QUESTION", "chat", "question"}
-            ):
-                # Inject transcript context only after definitive response-only classification.
-                # TASK and PROJECT retain the original request and execution context.
+                    raise RuntimeError("Deferred request changed identity or lifecycle state during the local request gate")
+            if conversation_id and self.conversation_store is not None:
+                # Conversation context is attached locally. It is not used to
+                # classify the request or select an interaction kind.
                 context = self.conversation_store.context(conversation_id, max_chars=12000)
                 if context is not None and context["messages"]:
                     history = "\n".join(
