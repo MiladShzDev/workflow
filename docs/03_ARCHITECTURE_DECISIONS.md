@@ -4496,7 +4496,7 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 7. This amendment does not add Tool handlers, dispatch, Operations, Actions, Workspace access, feedback/replanning, or new production Action authority. An admitted Tool Call is not execution. Request/interaction lifecycle must not report successful Task completion while an admitted Tool Call remains unresolved.
 8. Concrete discovery adapters and production composition are enabled only for the exact reviewed OpenAI Chat Completions v1 and Ollama Chat v1 transport pairs. WebView and other runtimes remain text-only/unsupported for this path.
 
-**Consequences:** Capability discovery is a bounded, fail-closed advertisement step, not a model capability guarantee. Runtime Tool-call decoding and admission remain separate enforcement boundaries. CU-B remains partial until the concrete adapters and RequestWorker/ProviderBridge composition are implemented; dispatch and closed-loop replanning remain later work.
+**Consequences:** Capability discovery is a bounded, fail-closed advertisement step, not a model capability guarantee. Runtime Tool-call decoding and admission remain separate enforcement boundaries. Discovery adapters and RequestWorker/ProviderBridge source composition are implemented; CU-B remains partial because the production Tool Registry is empty, no trusted Tool dispatch consumer exists, and closed-loop feedback/replanning remain later work.
 
 ### Consequences
 
