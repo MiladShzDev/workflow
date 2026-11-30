@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-A Session enumeration slice locally validated
+
+Session Store discovery and maintenance paths have been hardened to use verified directory descriptors for Session ID enumeration and no-follow regular-file checks for presence/type validation. The change covers capacity checks, request lookup, collision detection, expiry and interrupted-session recovery; regression tests exercise symlinked directory replacement and symlinked Session-file entries.
+
+Developer-reported focused macOS validation: 56 tests passed (0.40s), targeted Ruff passed, and compileall plus `git diff --check` completed without diagnostics. One non-blocking AnyIO `PytestRemovedIn10Warning` remains. Exact tested checkout SHA was not supplied. This is focused regression evidence only: CU-A remains PARTIAL, live macOS/TCC responsible-process attribution remains unproven, CU-B remains BLOCKED, and ADR-080 E2E remains deferred. Detailed evidence is in `docs/history/VALIDATION_LOG.md`; implementation history is in `docs/history/CHANGELOG.md`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-A Session storage directory anchoring (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 The Session Store now anchors lock, event-ledger and snapshot access to verified directory descriptors. It captures device/inode identity for the storage root and sessions/events directories, uses no-follow directory-only opens, verifies identity before use, and performs file operations and snapshot publication relative to those descriptors. Directory permissions are applied with descriptor-based `fchmod`. Replacing a Session directory with a symlink or a different directory fails closed. Regression tests cover read/write paths for replaced directories. Local validation is pending; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred.
