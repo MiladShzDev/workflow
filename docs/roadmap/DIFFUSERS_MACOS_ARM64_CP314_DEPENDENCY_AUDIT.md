@@ -134,3 +134,7 @@ The developer must rerun the focused tests, Ruff, compileall and diff-check. No 
 ## 10. Audit test lint correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 The developer-reported focused suite passed 12 tests. Targeted Ruff then identified import ordering (`I001`) and nested context managers (`SIM117`) in the audit test. Both were corrected in test-only commit `9920de5be990af0b6d49da04b8d3601f42146110`. Re-run the focused tests, Ruff, compileall and diff-check on the corrected checkout before rerunning the audit CLI. The previous Ruff failure remains valid evidence for the pre-correction checkout; no post-correction PASS or generated supply-chain report is claimed.
+
+## 11. License-file bound diagnostic (SOURCE + REGRESSION TEST COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer-run audit CLI rejected the generated wheelhouse with `wheel_license_file_count_limit`. The current per-wheel cap is 32 files and remains unchanged. The diagnostic now reports the bounded wheel dist-info label and actual/allowed count; a regression test covers 33 candidate license/notice files. After pulling the correction, rerun focused tests, Ruff, compileall, diff-check and the audit CLI. Review the exact offending wheel and license inventory before considering any bound change. This failure does not establish that the wheelhouse is corrupt, and no successful SBOM/native audit is claimed.
