@@ -10,7 +10,6 @@ from typing import Any, ClassVar, Protocol
 
 from agent.router.provider_registry import get_all_providers
 
-
 _logger = logging.getLogger(__name__)
 
 
