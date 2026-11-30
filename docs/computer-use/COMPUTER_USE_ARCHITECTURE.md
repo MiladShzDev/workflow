@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E pre-approval success-condition compatibility
+
+OperationCoordinator now rejects Task-level proposals before durable persistence unless the success-condition set exactly matches the postconditions of the declared trusted Action types and every condition is supported by the independent terminal verifier. Idempotent retries are rechecked against their persisted envelope. OperationTerminalVerificationUseCase and MacOSComputerAdapter share one immutable mapping for the currently supported application_running and application_focused conditions. This prevents a syntactically valid but semantically unsupported condition from surviving approval and Action execution only to fail during terminal verification. Regression source is committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E trusted postcondition registration validation
 
 The immutable trusted ActionDescriptorCatalogue now validates each postcondition_id against the same canonical machine-identifier grammar used by CU-E feedback (^[a-z][a-z0-9_]{0,127}$). This prevents a trusted extension from registering normalized free-form text that later crosses the Action descriptor / terminal feedback boundary. This is a schema-registration fence only; it does not authorize an Action, add verifier support, or change terminal verification semantics. Regression source is committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
