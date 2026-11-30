@@ -8,7 +8,6 @@ from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.diffusers_pypi_acquisition import (
     DiffusersPyPiReleaseSet,
     DiffusersPyPiWheel,
@@ -18,6 +17,7 @@ from agent.inference.diffusers_wheelhouse_contract import (
     DiffusersWheelhouseContract,
     DiffusersWheelhousePackage,
 )
+from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.mlx_lm_pypi_acquisition import (
     MlxLmPyPiReleaseSet,
     MlxLmPyPiWheel,
@@ -664,7 +664,6 @@ class RuntimeConsentApiTests(unittest.TestCase):
                 },
             )
         self.assertEqual(decision_response.status_code, 202)
-        self.assertTrue(decision_response.json()["download_started"])
         operation_id = decision_response.json()["operation_id"]
         for _ in range(100):
             operation = self.client.get(
@@ -674,6 +673,7 @@ class RuntimeConsentApiTests(unittest.TestCase):
                 break
             time.sleep(0.01)
         self.assertEqual(operation["status"], "completed")
+        self.assertTrue(operation["result"]["download_started"])
         self.assertEqual(operation["result"]["runtime_id"], "diffusers")
         self.assertEqual(
             set(operation["result"]["installed_packages"][0]["packages"]),
