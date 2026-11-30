@@ -21,6 +21,8 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 from zipfile import BadZipFile, ZipFile
 
+from packaging.markers import default_environment
+from packaging.requirements import Requirement
 from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
 
@@ -130,6 +132,97 @@ def _resolver_inventory(payload: dict) -> dict[str, dict]:
         }
     return result
 
+
+
+def _dependency_relationships(
+    packages: dict[str, dict], root_requirements: list[str],
+) -> tuple[list[tuple[str, str]], set[str]]:
+    """Resolve the active PEP 508 dependency graph for this target environment."""
+    if not isinstance(root_requirements, list) or not root_requirements:
+        raise DiffusersWheelhouseAuditError("wheelhouse_root_requirements_missing")
+
+    roots: set[str] = set()
+    requested_extras: dict[str, set[str]] = {
+        project: set() for project in packages
+    }
+    for raw_requirement in root_requirements:
+        if not isinstance(raw_requirement, str):
+            raise DiffusersWheelhouseAuditError("wheelhouse_root_requirement_invalid")
+        try:
+            requirement = Requirement(raw_requirement)
+        except (TypeError, ValueError) as exc:
+            raise DiffusersWheelhouseAuditError(
+                "wheelhouse_root_requirement_invalid"
+            ) from exc
+        if requirement.url:
+            raise DiffusersWheelhouseAuditError("wheelhouse_direct_url_dependency_rejected")
+        project = canonicalize_name(requirement.name)
+        package = packages.get(project)
+        if package is None or not requirement.specifier.contains(
+            package["version"], prereleases=True
+        ):
+            raise DiffusersWheelhouseAuditError("wheelhouse_root_requirement_unresolved")
+        roots.add(project)
+        requested_extras[project].update(requirement.extras)
+
+    environment = default_environment()
+    edges: set[tuple[str, str]] = set()
+    # Extras can be requested transitively, so evaluate markers to a fixed point.
+    for _iteration in range(MAX_WHEELS + 1):
+        changed = False
+        for project, package in packages.items():
+            extras = requested_extras[project] or {""}
+            for raw_requirement in package.get("requires_dist") or []:
+                if not isinstance(raw_requirement, str):
+                    raise DiffusersWheelhouseAuditError(
+                        "wheelhouse_dependency_metadata_invalid"
+                    )
+                try:
+                    requirement = Requirement(raw_requirement)
+                except (TypeError, ValueError) as exc:
+                    raise DiffusersWheelhouseAuditError(
+                        "wheelhouse_dependency_metadata_invalid"
+                    ) from exc
+                if requirement.url:
+                    raise DiffusersWheelhouseAuditError(
+                        "wheelhouse_direct_url_dependency_rejected"
+                    )
+                if requirement.marker and not any(
+                    requirement.marker.evaluate({**environment, "extra": extra})
+                    for extra in extras
+                ):
+                    continue
+                dependency = canonicalize_name(requirement.name)
+                resolved = packages.get(dependency)
+                if resolved is None or not requirement.specifier.contains(
+                    resolved["version"], prereleases=True
+                ):
+                    raise DiffusersWheelhouseAuditError(
+                        "wheelhouse_dependency_closure_incomplete"
+                    )
+                edges.add((project, dependency))
+                before = len(requested_extras[dependency])
+                requested_extras[dependency].update(requirement.extras)
+                changed = changed or len(requested_extras[dependency]) != before
+        if not changed:
+            break
+    else:
+        raise DiffusersWheelhouseAuditError("wheelhouse_dependency_graph_unbounded")
+
+    reachable = set(roots)
+    pending = list(roots)
+    adjacency: dict[str, set[str]] = {}
+    for source, target in edges:
+        adjacency.setdefault(source, set()).add(target)
+    while pending:
+        current = pending.pop()
+        for dependency in adjacency.get(current, ()):
+            if dependency not in reachable:
+                reachable.add(dependency)
+                pending.append(dependency)
+    if reachable != set(packages):
+        raise DiffusersWheelhouseAuditError("wheelhouse_dependency_graph_orphan_package")
+    return sorted(edges), roots
 
 def _license_inventory(archive: ZipFile, dist_info: str) -> tuple[list[dict], str]:
     candidates = []
@@ -348,6 +441,9 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
         expected[project] = item
     if set(expected) != set(resolver):
         raise DiffusersWheelhouseAuditError("wheelhouse_resolver_mismatch")
+    dependency_edges, _roots = _dependency_relationships(
+        expected, audit_doc.get("root_requirements")
+    )
 
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".diffusers-audit-", dir=output_dir.parent))
@@ -497,6 +593,10 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
                 for row in native_results
             ) and not unresolved else "manual_review_required"
         )
+        package_index = {
+            package["name"]: index
+            for index, package in enumerate(sbom_packages)
+        }
         document = {
             "spdxVersion": "SPDX-2.3", "dataLicense": "CC0-1.0",
             "SPDXID": "SPDXRef-DOCUMENT", "name": "MYAGENT Diffusers macOS arm64 CPython 3.14 wheelhouse",
@@ -506,12 +606,31 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
                 "created": datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
             },
             "packages": sbom_packages,
-            "relationships": [{"spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": row["SPDXID"]} for row in sbom_packages],
+            "relationships": (
+                [
+                    {
+                        "spdxElementId": "SPDXRef-DOCUMENT",
+                        "relationshipType": "DESCRIBES",
+                        "relatedSpdxElement": row["SPDXID"],
+                    }
+                    for row in sbom_packages
+                ]
+                + [
+                    {
+                        "spdxElementId": f"SPDXRef-Package-{package_index[source] + 1}",
+                        "relationshipType": "DEPENDS_ON",
+                        "relatedSpdxElement": f"SPDXRef-Package-{package_index[target] + 1}",
+                    }
+                    for source, target in dependency_edges
+                ]
+            ),
         }
         report = {
             "schema": "myagent.diffusers-wheelhouse-supply-chain-audit.v1",
             "archive": {"filename": archive_path.name, "size_bytes": archive_size, "sha256": archive_digest},
             "package_count": len(sbom_packages),
+            "dependency_relationship_count": len(dependency_edges),
+            "dependency_graph_complete": True,
             "sbom": "diffusers-wheelhouse.spdx.json",
             "wheelhouse_unpacked_size_bytes": total_unpacked_bytes,
             "native_binary_count": len(native_results),
