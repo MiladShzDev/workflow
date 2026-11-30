@@ -1,3 +1,31 @@
+## 2026-11-30 — Chat image-generation dot-matrix loader (SOURCE COMMITTED; DEVELOPER-LOCAL VALIDATION PENDING)
+
+**Status: PENDING — no tests, formatter, analyzer or manual visual acceptance have been executed by the assistant.**
+
+Source commit chain: `fc46729d3772c6df5222f38591a02f53c08c6d64`, `0a7e551e403b74db8e7cb6ba44aac92b4ebfda02`, `0172034d1f9927081f32d7fe38bcf183ec12962e`, `c10a64f5dd8b12642fb6113964bd37c8cd714761`, `960d0953595e027b6d033465ccab28e94f7f596f`, `4ca48c519955d4c1cae70f055dbc94ee711ed925`, `e3b50a10f37cd94ce5504d814c3fec0359fe48b2`, `1d39915130761ab54c412a193eb281566f5ed174`, `4de71f97956422483786629f054f1566ef42248d`.
+
+Backend commands (run from `backend/`):
+
+```bash
+pytest -q tests/test_image_generation_api.py tests/test_image_generation_mlx.py
+ruff check agent/inference/image_generation_mlx.py api/image_generation.py tests/test_image_generation_api.py tests/test_image_generation_mlx.py
+python -m compileall -q agent/inference/image_generation_mlx.py api/image_generation.py
+```
+
+Desktop commands (run from `desktop/`):
+
+```bash
+dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart lib/widgets/conversation_timeline.dart test/native_inference_service_test.dart test/widgets/conversation_timeline_test.dart
+flutter test test/native_inference_service_test.dart test/widgets/conversation_timeline_test.dart
+flutter analyze lib/main.dart lib/services/native_inference_service.dart lib/widgets/conversation_timeline.dart test/native_inference_service_test.dart test/widgets/conversation_timeline_test.dart
+```
+
+Manual macOS visual acceptance: compare the active Chat loader against the supplied reference; verify live percentage changes from runtime events, monotonic progression, 100% only after successful image availability, and cleanup on failure/cancellation/disposal. Check wide/narrow windows, Persian RTL, English LTR and rendering smoothness.
+
+Record the exact local checkout SHA, command output, test counts, formatter/analyzer results and any failure corrections here after the developer runs the commands. Do not treat GitHub Actions as the validation authority.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-A Session Store descriptor-anchored enumeration validation PASS
 
 Developer-reported local macOS validation from `backend/`:
