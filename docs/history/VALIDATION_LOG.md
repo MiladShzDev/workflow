@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-E feedback prompt data-boundary hardening (NOT RUN)
+
+**Source:** `backend/agent/task_runner.py`. **Regression source:** `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+
+**Change:** The feedback continuation prompt now explicitly classifies all feedback JSON string/identifier values as data, not instructions or policy overrides, and preserves the requirement for a new separately approved Operation before any further UI mutation. The regression test asserts these prompt constraints.
+
+**Commands:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, macOS/TCC operations or E2E were executed.
+
+**Result:** SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `f0ade9831a7e728b0d44685be58b2f8b939e2f90`. Regression commit: `f94b58665943834891adb1b61f89ab2a9bbd6480`.
+
 ## 2026-11-30 — PEP 740 verifier media-type regression follow-up (PARTIAL)
 
 The verifier now sends the documented Integrity API media type, and the focused test asserts that header. The updated isolated harness again reports **7 passed**; `compileall` completed without diagnostics. This remains mocked local validation only. Ruff, repository diff-check, live PyPI/Integrity API requests, the actual attestation CLI and the developer's target-host wheelhouse run remain pending. No cryptographic PASS is claimed.
