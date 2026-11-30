@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-E duplicate feedback claim digest binding (NOT RUN)
+
+**Source changes:** TaskRunner now classifies a concurrent duplicate as `already_dispatched` only when the persisted Request feedback claim matches the exact Operation ID and validated feedback digest, has `computer_use_feedback_state=queued`, and Request status is `queued` or `running`. Operation-ID-only matches and inconsistent claim lifecycle/digest fail closed with `feedback_dispatch_claim_mismatch`; no second Provider submission is attempted.
+
+**Regression source:** `backend/tests/test_task_runner_computer_use_feedback_recovery.py` covers exact duplicate claim acceptance and mismatched digest rejection.
+
+**Command:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, live Provider request, macOS/TCC operation or E2E was executed.
+
+**Result:** NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `de16b2ed9d5437b504d0be39174ad2be3cb5a414`. Regression commit: `5b2ccb56401cf660c820c6cb0cd486d77fefd21b`.
+
 ## 2026-11-30 — Diffusers PyPI dependency closure on macOS arm64 / CPython 3.14 (FOCUSED VALIDATION + LIVE RESOLUTION PASS; DEVELOPER-REPORTED)
 
 **Environment/target:** macOS Apple Silicon, `darwin/arm64`, CPython 3.14.6.
