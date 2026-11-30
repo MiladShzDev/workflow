@@ -2532,10 +2532,16 @@ class WebViewBridgeService {
           return const _ChatGPTSemanticObservation(captured: false);
         }
         final outboundPromptStatus = decoded['outbound_prompt_status'];
+        final outboundBodyLength =
+            (decoded['outbound_prompt_body_length'] as num?)?.toInt() ?? 0;
         if (outboundPromptStatus == 'pending') {
           return const _ChatGPTSemanticObservation(captured: false);
         }
         if (outboundPromptStatus != 'verified') {
+          debugPrint(
+            'CHATGPT OUTBOUND PROMPT REJECTED request=$requestId '
+            'status=$outboundPromptStatus body_length=$outboundBodyLength',
+          );
           return _ChatGPTSemanticObservation(
             captured: false,
             failureReason: outboundPromptStatus == 'mismatch'
@@ -2545,6 +2551,10 @@ class WebViewBridgeService {
         }
         final expectedCaptureGeneration =
             (decoded['capture_generation'] as num).toInt();
+        debugPrint(
+          'CHATGPT OUTBOUND PROMPT VERIFIED request=$requestId '
+          'generation=$expectedCaptureGeneration body_length=$outboundBodyLength',
+        );
         final transferIsSemantic = interactionKind == 'semantic_admission';
         final semanticBufferLength = decoded['semantic_buffer_length'] is num
             ? (decoded['semantic_buffer_length'] as num).toInt()
