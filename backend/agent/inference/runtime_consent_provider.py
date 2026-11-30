@@ -254,11 +254,12 @@ class RuntimeConsentCandidateProvider:
             try:
                 signed = await asyncio.to_thread(self._resolve_reviews)
             except RuntimeConsentCandidateProviderError:
-                return ()
+                signed = ()
+            direct = await self._resolve_diffusers_direct_review()
             return tuple(
                 review for review in signed
                 if review.identity.runtime_id == "diffusers"
-            )
+            ) + ((direct,) if direct is not None else ())
 
         if runtime_id != "llama.cpp-cli":
             reviews = await self.list_reviews()
@@ -287,6 +288,7 @@ class RuntimeConsentCandidateProvider:
             resolver = {
                 "openvino": self._resolve_openvino_direct_review,
                 "mlx-lm": self._resolve_mlx_lm_direct_review,
+                "diffusers": self._resolve_diffusers_direct_review,
             }.get(identity.runtime_id)
             if resolver is None:
                 return None
@@ -506,6 +508,88 @@ class RuntimeConsentCandidateProvider:
         ) as exc:
             raise RuntimeConsentCandidateProviderError(
                 "mlx_lm_direct_upstream_review_unavailable"
+            ) from exc
+
+
+    async def _resolve_diffusers_direct_review(self) -> RuntimeConsentReview | None:
+        """Re-resolve PyPI metadata and bind an existing verified wheelhouse to consent."""
+        from agent.inference.diffusers_pypi_acquisition import (
+            DiffusersPyPiReleaseResolver,
+            DiffusersPyPiResolutionError,
+        )
+        from agent.inference.diffusers_runtime_candidate import (
+            DiffusersDirectUpstreamCandidate,
+            DiffusersRuntimeCandidateError,
+        )
+
+        try:
+            storage = ManagedInferenceStorage.from_environment()
+        except (ManagedInferenceStorageError, OSError, ValueError):
+            return None
+
+        try:
+            profile = await asyncio.to_thread(
+                SystemProfiler().profile_system,
+                storage_path=storage.app_state_root.parent,
+            )
+            target = await asyncio.to_thread(
+                PlatformCapabilityDetector.detect_profile,
+                profile,
+                metal_supported=SystemProfiler._metal_support(),
+            )
+            if target.backend != "metal":
+                return None
+            python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+            release_set = await DiffusersPyPiReleaseResolver().resolve(
+                os_name=target.os_name,
+                architecture=target.architecture,
+                python_version=python_version,
+                python_implementation=sys.implementation.name,
+            )
+            candidate = DiffusersDirectUpstreamCandidate.from_release_set(release_set)
+            runtime_target = PlatformTarget(
+                "darwin", "arm64", "metal", "macos-arm64"
+            )
+            installed_records = await asyncio.to_thread(
+                ManagedRuntimeRegistry(storage.app_state_root).list
+            )
+            installed = [
+                item for item in installed_records
+                if item.runtime_id == "diffusers" and item.target == runtime_target
+            ]
+            active = [item for item in installed if item.active]
+            selected = active[0] if len(active) == 1 else (
+                installed[0] if len(installed) == 1 else None
+            )
+            if installed and selected is None:
+                raise RuntimeConsentCandidateProviderError(
+                    "diffusers_direct_upstream_installed_baseline_ambiguous"
+                )
+            installed_version = None
+            if selected is not None:
+                package_versions = dict(getattr(selected, "installed_packages", ()))
+                installed_version = package_versions.get("diffusers")
+                if not isinstance(installed_version, str) or not installed_version.strip():
+                    raise RuntimeConsentCandidateProviderError(
+                        "diffusers_direct_upstream_installed_baseline_unknown"
+                    )
+            return RuntimeConsentReview.from_diffusers_direct_candidate(
+                candidate,
+                release_set,
+                installed_version=installed_version,
+            )
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except (
+            DiffusersPyPiResolutionError,
+            DiffusersRuntimeCandidateError,
+            ManagedInferenceStorageError,
+            OSError,
+            ValueError,
+            RuntimeError,
+        ) as exc:
+            raise RuntimeConsentCandidateProviderError(
+                "diffusers_direct_upstream_review_unavailable"
             ) from exc
 
     def resolve_trusted_candidate(self, runtime_id: str, version: str):
@@ -995,6 +1079,8 @@ class RuntimeConsentCandidateProvider:
                     if decision.identity.runtime_id == "openvino"
                     else self._install_mlx_lm_approved
                     if decision.identity.runtime_id == "mlx-lm"
+                    else self._install_diffusers_approved
+                    if decision.identity.runtime_id == "diffusers"
                     else None
                 )
                 if installer_method is None:
@@ -1568,6 +1654,188 @@ class RuntimeConsentCandidateProvider:
             with _RUNTIME_INSTALL_LOCK:
                 return installer.install_mlx_lm_wheelhouse(
                     candidate=candidate,
+                    release_set=release_set,
+                    wheelhouse_root=wheelhouse_root,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+        except Exception as exc:
+            if callable(cancelled):
+                try:
+                    if cancelled():
+                        raise RuntimeConsentCandidateProviderError(
+                            "runtime_install_cancelled"
+                        ) from exc
+                except RuntimeConsentCandidateProviderError:
+                    raise
+                except Exception as cancellation_error:
+                    raise RuntimeConsentCandidateProviderError(
+                        "runtime_install_cancellation_check_failed"
+                    ) from cancellation_error
+            raise RuntimeConsentCandidateProviderError(
+                "runtime_install_failed_after_approval_consumed"
+            ) from exc
+
+
+    def _install_diffusers_approved(
+        self,
+        decision_id: str,
+        *,
+        decision_store,
+        decision,
+        storage: ManagedInferenceStorage,
+        checkpoint=None,
+        cancelled=None,
+    ):
+        """Re-resolve and install the exact approved PyPI wheelhouse offline."""
+        from agent.inference.diffusers_pypi_acquisition import (
+            DiffusersPyPiReleaseResolver,
+        )
+        from agent.inference.diffusers_runtime_candidate import (
+            DiffusersDirectUpstreamCandidate,
+        )
+        from agent.inference.runtime_consent_workflow import RuntimeConsentReview
+        from agent.inference.runtime_manifest_v2_installer import (
+            RuntimeManifestV2Installer,
+        )
+        from agent.inference.runtime_packages import PlatformTarget
+        from agent.inference.runtime_registry import ManagedRuntimeRegistry
+
+        identity = decision.identity
+        if (
+            not isinstance(self._app_version, str)
+            or not self._app_version.strip()
+            or identity.source_kind != "direct_upstream_pypi"
+        ):
+            raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+        try:
+            profile = SystemProfiler().profile_system(
+                storage_path=storage.app_state_root.parent
+            )
+            target_tuple = ("darwin", "arm64", "metal", "macos-arm64")
+            python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+            detected_target = PlatformCapabilityDetector.detect_profile(
+                profile,
+                metal_supported=SystemProfiler._metal_support(),
+            )
+            if (
+                not isinstance(profile.os_name, str)
+                or profile.os_name.strip().lower() not in {"darwin", "macos"}
+                or not isinstance(profile.architecture, str)
+                or profile.architecture.strip().lower() not in {"arm64", "aarch64"}
+                or detected_target.backend != "metal"
+                or (
+                    detected_target.os_name,
+                    detected_target.architecture,
+                    detected_target.backend,
+                    detected_target.abi,
+                ) != target_tuple
+                or target_tuple != identity.target
+                or sys.implementation.name != "cpython"
+                or python_version != identity.python_version
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "diffusers_direct_upstream_target_changed"
+                )
+            release_set = asyncio.run(
+                DiffusersPyPiReleaseResolver().resolve(
+                    os_name="darwin",
+                    architecture="arm64",
+                    python_version=python_version,
+                    python_implementation=sys.implementation.name,
+                )
+            )
+            wheelhouse_root = storage.app_state_root / "diffusers-wheelhouses"
+            candidate = DiffusersDirectUpstreamCandidate.from_release_set(release_set)
+            records = ManagedRuntimeRegistry(storage.app_state_root).list()
+            runtime_target = PlatformTarget(*identity.target)
+            installed = [
+                item for item in records
+                if item.runtime_id == "diffusers" and item.target == runtime_target
+            ]
+            active = [item for item in installed if item.active]
+            selected = active[0] if len(active) == 1 else (
+                installed[0] if len(installed) == 1 else None
+            )
+            if installed and selected is None:
+                raise RuntimeConsentCandidateProviderError(
+                    "diffusers_direct_upstream_installed_baseline_ambiguous"
+                )
+            installed_version = None
+            if selected is not None:
+                installed_version = dict(selected.installed_packages).get("diffusers")
+                if not isinstance(installed_version, str) or not installed_version.strip():
+                    raise RuntimeConsentCandidateProviderError(
+                        "diffusers_direct_upstream_installed_baseline_unknown"
+                    )
+            current_review = RuntimeConsentReview.from_diffusers_direct_candidate(
+                candidate,
+                release_set,
+                installed_version=installed_version,
+            )
+            expected_baseline = (
+                current_review.installed_version if current_review.is_update else None
+            )
+            if (
+                current_review.identity != identity
+                or not current_review.approval_ready
+                or expected_baseline != decision.installed_version
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_candidate_changed_after_approval"
+                )
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except Exception as exc:
+            raise RuntimeConsentCandidateProviderError(
+                "diffusers_direct_upstream_revalidation_failed"
+            ) from exc
+
+        consumed = decision_store.consume_approval(
+            decision_id,
+            identity=identity,
+            installed_version=decision.installed_version,
+        )
+        if consumed is None:
+            raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+
+        try:
+            installer = RuntimeManifestV2Installer(
+                app_state_root=storage.app_state_root,
+                runtime_root=storage.runtime_root,
+                app_version=self._app_version,
+                capabilities=self._capabilities or ("diffusers-text-generation",),
+            )
+            from agent.inference.diffusers_wheelhouse_acquisition import DiffusersWheelhouseAcquirer
+            if checkpoint is not None:
+                checkpoint({"stage": "downloading", "completed": 0, "total": len(release_set.wheels)})
+            asyncio.run(
+                DiffusersWheelhouseAcquirer().acquire(
+                    release_set,
+                    destination_root=wheelhouse_root,
+                    consent=True,
+                )
+            )
+            acquired_candidate = DiffusersDirectUpstreamCandidate.from_acquired_wheelhouse(
+                release_set,
+                wheelhouse_root=wheelhouse_root,
+                acquisition_result={
+                    "wheelhouse_id": release_set.wheelhouse_fingerprint,
+                    "byte_verification_status": "verified_against_pypi_release_metadata",
+                    "trust_status": "pypi_release_metadata_only",
+                    "publisher_identity_verified": False,
+                    "signed_candidate_bound": False,
+                    "installable": False,
+                    "installation_status": "not_installed",
+                },
+            )
+            if acquired_candidate != candidate:
+                raise RuntimeConsentCandidateProviderError("runtime_candidate_changed_after_download")
+            if checkpoint is not None:
+                checkpoint({"stage": "installing", "completed": 0, "total": len(release_set.wheels)})
+            with _RUNTIME_INSTALL_LOCK:
+                return installer.install_diffusers_wheelhouse(
+                    candidate=acquired_candidate,
                     release_set=release_set,
                     wheelhouse_root=wheelhouse_root,
                     checkpoint=checkpoint,
