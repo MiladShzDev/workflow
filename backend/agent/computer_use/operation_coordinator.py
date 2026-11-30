@@ -38,6 +38,7 @@ class OperationCoordinator:
         policy_version_resolver: Callable[[Mapping[str, Any]], str],
         allowed_action_types_resolver: Callable[[Mapping[str, Any]], set[str] | frozenset[str]],
         workspace_root_id_resolver: Callable[[Mapping[str, Any]], str],
+        proposal_stager: Any,
     ) -> None:
         if not isinstance(request_state_manager, RequestStateManager):
             raise TypeError("request_state_manager must be a RequestStateManager")
@@ -51,12 +52,15 @@ class OperationCoordinator:
             raise TypeError("allowed_action_types_resolver must be trusted and callable")
         if not callable(workspace_root_id_resolver):
             raise TypeError("workspace_root_id_resolver must be trusted and callable")
+        if not callable(getattr(proposal_stager, "prepare", None)):
+            raise TypeError("proposal_stager must expose trusted prepare(proposal, request_id=...)")
         self._requests = request_state_manager
         self._sessions = session_store
         self._approvals = approval_store
         self._policy_version = policy_version_resolver
         self._allowed_action_types = allowed_action_types_resolver
         self._workspace_root_id = workspace_root_id_resolver
+        self._proposal_stager = proposal_stager
 
     def propose(
         self,
@@ -73,10 +77,21 @@ class OperationCoordinator:
         workspace_id = self._workspace_root_id(session)
         if not isinstance(workspace_id, str) or not workspace_id.strip():
             raise OperationCoordinatorError("Trusted Workspace identity is unavailable")
+        # Confirm Request eligibility before the stager writes any request-owned payload.
         try:
+            self._requests.run_computer_use_session_transition(
+                binding["request_id"], session_binding=binding,
+                transition=lambda _request: None,
+            )
+        except (RuntimeError, ValueError) as exc:
+            raise OperationCoordinatorError("Operation proposal Request is no longer active") from exc
+        try:
+            staged_proposal = self._proposal_stager.prepare(
+                proposal, request_id=binding["request_id"],
+            )
             policy_version = self._policy_version(session)
             operation = ComputerUseOperation.from_proposal(
-                proposal,
+                staged_proposal,
                 request_id=binding["request_id"],
                 conversation_id=binding["conversation_id"],
                 provider_id=binding["provider_id"],
@@ -94,15 +109,7 @@ class OperationCoordinator:
         ):
             raise OperationCoordinatorError("Operation Action scope exceeds the trusted effective policy")
 
-        # Verify the Request fence before durable proposal creation. Provider/OS
-        # work is never performed while holding this lock.
-        try:
-            self._requests.run_computer_use_session_transition(
-                binding["request_id"], session_binding=binding,
-                transition=lambda _request: None,
-            )
-        except (RuntimeError, ValueError) as exc:
-            raise OperationCoordinatorError("Operation proposal Request is no longer active") from exc
+        # The Request is rechecked again when the durable Operation is bound.
 
         idempotency_key = "operation-tool:" + hashlib.sha256(
             json.dumps(
