@@ -40,6 +40,8 @@ MAX_WHEEL_BYTES = 2 * 1024**3
 MAX_WHEELHOUSE_BYTES = 6 * 1024**3
 MAX_INSTALLED_BYTES = 8 * 1024**3
 MAX_REPORT_BYTES = 32 * 1024**2
+MAX_WHEEL_ENTRIES = 100_000
+MAX_WHEEL_METADATA_BYTES = 1024 * 1024
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -205,11 +207,16 @@ def _verify_wheel(path: Path, expected: dict[str, object]) -> int:
     ):
         raise WheelhouseBuildError("diffusers_downloaded_wheel_identity_mismatch")
     with ZipFile(path) as archive:
+        entries = archive.infolist()
         metadata_files = [
-            name for name in archive.namelist()
-            if name.endswith(".dist-info/METADATA")
+            info for info in entries
+            if info.filename.endswith(".dist-info/METADATA")
         ]
-        if len(metadata_files) != 1:
+        if (
+            len(entries) > MAX_WHEEL_ENTRIES
+            or len(metadata_files) != 1
+            or metadata_files[0].file_size > MAX_WHEEL_METADATA_BYTES
+        ):
             raise WheelhouseBuildError("diffusers_wheel_metadata_invalid")
         metadata = Parser().parsestr(
             archive.read(metadata_files[0]).decode("utf-8", errors="strict")
