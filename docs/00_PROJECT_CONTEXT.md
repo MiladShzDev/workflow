@@ -168,3 +168,7 @@ Capability negotiation now brackets asynchronous discovery with the RequestState
 ### 2026-11-30 — ChatGPT outbound prompt mismatch diagnostics
 
 Desktop WebView now emits safe bounded metadata for outbound prompt verification failures (body source, JSON parse status, expected prompt length, visited string count, longest string length). The exact original-prompt match and fail-closed behavior remain unchanged. No raw prompt/request data is logged. Source commits: `6834b8cb6ca839d94807b08cca2e6fd7a8039b34`, `fcc3cc41cbc229f70f037c3c72973707b8f95c92`. Local Flutter validation and live macOS E2E are pending; see `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-30 — Provider output-only request contract update
+
+Generic user requests no longer enter Provider-backed semantic classification. ProviderBridge now sends the original request with a universal output-only contract and strips response framing before returning user-facing content. Explicit local project admission remains available; Provider output remains untrusted and Workspace mutation remains guarded by ActionProtocol, ActionValidator and ActionExecutor. Implementation commits and pending local validation are recorded in docs/history/CHANGELOG.md and docs/history/VALIDATION_LOG.md. Current status: SOURCE COMMITTED / VALIDATION PENDING.
