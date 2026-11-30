@@ -187,6 +187,46 @@ class ProviderToolInteractionLifecycle:
 
         return self._fenced(session_id, transition)
 
+    def reject_request_tool_call(
+        self,
+        handle: ProviderToolInteractionHandle,
+        *,
+        tool_call_id: str,
+    ) -> dict[str, Any]:
+        """Durably reject an admitted call when no trusted dispatcher is installed."""
+        if not isinstance(handle, ProviderToolInteractionHandle):
+            raise TypeError("handle must be a ProviderToolInteractionHandle")
+        if (
+            not isinstance(tool_call_id, str)
+            or len(tool_call_id) != 32
+            or any(char not in "0123456789abcdef" for char in tool_call_id)
+        ):
+            raise ProviderToolInteractionLifecycleError("Tool Call identity is invalid")
+
+        def transition(session: dict[str, Any]) -> dict[str, Any]:
+            if (
+                session.get("request_id") != handle.request_id
+                or session.get("active_iteration_id") != handle.iteration_id
+                or session.get("active_provider_interaction_id") != handle.provider_interaction_id
+                or session.get("active_tool_call_id") != tool_call_id
+            ):
+                raise ProviderToolInteractionLifecycleError(
+                    "Tool Call rejection is stale or mismatched"
+                )
+            self._record(
+                session,
+                "ToolCallRejected",
+                {
+                    "iteration_id": handle.iteration_id,
+                    "provider_interaction_id": handle.provider_interaction_id,
+                    "tool_call_id": tool_call_id,
+                },
+                f"tool-call-rejected:{tool_call_id}",
+            )
+            return self._current(handle.session_id)
+
+        return self._fenced(handle.session_id, transition)
+
     def complete_request_interaction(
         self, handle: ProviderToolInteractionHandle,
     ) -> dict[str, Any]:
