@@ -119,6 +119,7 @@ from agent.context.context_tracker import ContextTracker
 from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.computer_use.session_lifecycle import reconcile_terminal_request_session
+from agent.computer_use.provider_tool_interaction_lifecycle import ProviderToolInteractionLifecycle
 from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
 from agent.execution.workspace_visibility_verifier import WorkspaceVisibilityVerifier
@@ -400,6 +401,10 @@ class AgentContainer:
         )
         self.request_manager.recover_interrupted_requests()
         self.request_manager.reconcile_terminal_requests()
+        self.computer_use_provider_interaction_lifecycle = ProviderToolInteractionLifecycle(
+            request_state_manager=self.request_manager,
+            session_store=self.computer_use_session_store,
+        )
         self.application_intent_integration = ApplicationIntentIntegrationBoundary(
             intelligence=self.local_intelligence,
             materialization=self.mission_project_plan_materialization,
@@ -407,6 +412,7 @@ class AgentContainer:
         self.request_worker = RequestWorker(
             self.execution_engine,
             prepare_computer_use_completion=self._prepare_request_completion,
+            computer_use_interaction_lifecycle=self.computer_use_provider_interaction_lifecycle,
         )
 
         checkpoint_store = ProjectLifecycleCheckpointStore(

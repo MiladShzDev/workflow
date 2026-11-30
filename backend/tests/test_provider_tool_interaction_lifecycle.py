@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -12,6 +13,7 @@ from agent.computer_use.provider_tool_interaction_lifecycle import (
 from agent.computer_use.session_domain import create_session_snapshot, build_policy_fingerprint
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.core.request_state import RequestStateManager
+from agent.execution.request_worker import RequestWorker
 from agent.storage.request_store import RequestStore
 
 
@@ -76,6 +78,52 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         self.assertIsNone(completed["active_provider_interaction_id"])
         closed = self.lifecycle.complete_iteration("a" * 32, iteration_id=iteration_id)
         self.assertIsNone(closed["active_iteration_id"])
+
+    def test_request_turn_opens_and_closes_iteration_atomically(self):
+        handle = self.lifecycle.begin_request_interaction("request-1")
+        active = self.sessions.get("a" * 32)
+        self.assertEqual(active["active_iteration_id"], handle.iteration_id)
+        self.assertEqual(
+            active["active_provider_interaction_id"],
+            handle.provider_interaction_id,
+        )
+        completed = self.lifecycle.complete_request_interaction(handle)
+        self.assertIsNone(completed["active_iteration_id"])
+        self.assertIsNone(completed["active_provider_interaction_id"])
+        event_types = [event["event_type"] for event in self.sessions.list_events("a" * 32)]
+        self.assertIn("SessionActivated", event_types)
+        self.assertIn("IterationStarted", event_types)
+        self.assertIn("ProviderInteractionStarted", event_types)
+        self.assertIn("ProviderInteractionCompleted", event_types)
+        self.assertIn("IterationCompleted", event_types)
+
+    def test_request_worker_wraps_computer_use_provider_execution(self):
+        self.requests.requests["request-1"]["status"] = "queued"
+
+        class _Engine:
+            async def execute(self, *args, **kwargs):
+                return {"success": True, "status": "completed"}
+
+        worker = RequestWorker(
+            _Engine(),
+            computer_use_interaction_lifecycle=self.lifecycle,
+        )
+        result = asyncio.run(
+            worker.process(
+                request_id="request-1",
+                project_id="default",
+                capability="text-generation",
+                task="perform a task",
+                request_manager=self.requests,
+                provider_name="provider-local",
+            )
+        )
+        self.assertTrue(result["success"])
+        self.assertEqual(self.requests.get("request-1")["status"], "completed")
+        session = self.sessions.get("a" * 32)
+        self.assertEqual(session["iteration_count"], 1)
+        self.assertIsNone(session["active_iteration_id"])
+        self.assertIsNone(session["active_provider_interaction_id"])
 
     def test_stale_interaction_completion_is_rejected(self):
         self.lifecycle.activate("a" * 32)

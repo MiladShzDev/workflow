@@ -7,6 +7,10 @@ from datetime import datetime, timezone
 
 from agent.core.request_metrics import request_metrics
 from agent.execution.execution_engine import ExecutionEngine
+from agent.computer_use.provider_tool_interaction_lifecycle import (
+    ProviderToolInteractionHandle,
+    ProviderToolInteractionLifecycle,
+)
 
 
 class RequestWorker:
@@ -23,11 +27,19 @@ class RequestWorker:
         timeout_seconds: float | None = None,
         max_pending_requests: int | None = None,
         prepare_computer_use_completion=None,
+        computer_use_interaction_lifecycle: ProviderToolInteractionLifecycle | None = None,
     ):
         self.engine = engine
         if prepare_computer_use_completion is not None and not callable(prepare_computer_use_completion):
             raise TypeError("prepare_computer_use_completion must be callable")
         self._prepare_computer_use_completion = prepare_computer_use_completion
+        if computer_use_interaction_lifecycle is not None and not isinstance(
+            computer_use_interaction_lifecycle, ProviderToolInteractionLifecycle
+        ):
+            raise TypeError(
+                "computer_use_interaction_lifecycle must be a ProviderToolInteractionLifecycle"
+            )
+        self._computer_use_interaction_lifecycle = computer_use_interaction_lifecycle
         self._tasks: dict[str, asyncio.Task] = {}
         self._engine_cancellations: set[str] = set()
         self._latched_cancellations: set[str] = set()
@@ -124,6 +136,7 @@ class RequestWorker:
 
         execution_started = False
         engine_dispatched = False
+        provider_interaction: ProviderToolInteractionHandle | None = None
         try:
             self._logger.info("LIFECYCLE execution START request_id=%s", request_id)
             async with self._execution_slot(state):
@@ -137,6 +150,16 @@ class RequestWorker:
 
                 request_metrics.request_started(request_id)
                 execution_started = True
+                if state.get("computer_use_enabled") is True:
+                    if self._computer_use_interaction_lifecycle is None:
+                        raise RuntimeError(
+                            "Computer Use Provider interaction lifecycle is not configured"
+                        )
+                    provider_interaction = (
+                        self._computer_use_interaction_lifecycle.begin_request_interaction(
+                            request_id
+                        )
+                    )
                 execute_kwargs = {
                     "provider_name": provider_name,
                 }
@@ -165,6 +188,11 @@ class RequestWorker:
                 state = request_manager.get(request_id)
                 if state is not None and state.get("status") == "cancelled":
                     return {"success": False, "status": "cancelled", "reason": "Request cancelled"}
+                if provider_interaction is not None:
+                    self._computer_use_interaction_lifecycle.complete_request_interaction(
+                        provider_interaction
+                    )
+                    provider_interaction = None
                 self._logger.info(
                     "LIFECYCLE execution COMPLETE request_id=%s status=%s",
                     request_id,

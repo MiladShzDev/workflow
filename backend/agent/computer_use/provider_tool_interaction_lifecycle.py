@@ -6,6 +6,7 @@ Provider transport, Tool dispatch, Operation creation or Action execution.
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
 from typing import Any
 
 from agent.computer_use.session_store import ComputerUseSessionStore
@@ -14,6 +15,16 @@ from agent.core.request_state import RequestStateManager
 
 class ProviderToolInteractionLifecycleError(ValueError):
     """A Provider interaction cannot advance the owning Session lifecycle."""
+
+
+@dataclass(frozen=True, slots=True)
+class ProviderToolInteractionHandle:
+    """Backend-owned correlation for one in-flight Request Provider turn."""
+
+    session_id: str
+    request_id: str
+    iteration_id: str
+    provider_interaction_id: str
 
 
 class ProviderToolInteractionLifecycle:
@@ -122,6 +133,91 @@ class ProviderToolInteractionLifecycle:
             )
             return self._current(session_id)
         return self._fenced(session_id, transition)
+
+
+    def begin_request_interaction(self, request_id: str) -> ProviderToolInteractionHandle:
+        """Atomically activate the Request Session and open one Provider turn."""
+        if not isinstance(request_id, str) or not request_id.strip():
+            raise ProviderToolInteractionLifecycleError("Request identity is invalid")
+        session = self._session_store.find_by_request(request_id)
+        if not isinstance(session, dict) or session.get("request_id") != request_id:
+            raise ProviderToolInteractionLifecycleError(
+                "Computer Use Session is unavailable for the active Request"
+            )
+        session_id = session["session_id"]
+
+        def transition(current: dict[str, Any]) -> ProviderToolInteractionHandle:
+            if current["status"] in {"created", "feedback"}:
+                self._record(
+                    current, "SessionActivated", {},
+                    f"session-activated:{session_id}",
+                )
+                current = self._current(session_id)
+            elif current["status"] != "active":
+                raise ProviderToolInteractionLifecycleError(
+                    "Session status does not permit a Provider turn"
+                )
+            if (
+                current.get("active_iteration_id") is not None
+                or current.get("active_provider_interaction_id") is not None
+                or current.get("active_tool_call_id") is not None
+            ):
+                raise ProviderToolInteractionLifecycleError(
+                    "Session already owns active iteration, interaction or Tool Call work"
+                )
+            iteration_id = uuid.uuid4().hex
+            self._record(
+                current, "IterationStarted", {"iteration_id": iteration_id},
+                f"iteration-started:{iteration_id}", increment_iteration=True,
+            )
+            current = self._current(session_id)
+            interaction_id = uuid.uuid4().hex
+            self._record(
+                current,
+                "ProviderInteractionStarted",
+                {"iteration_id": iteration_id, "provider_interaction_id": interaction_id},
+                f"provider-interaction-started:{interaction_id}",
+            )
+            return ProviderToolInteractionHandle(
+                session_id=session_id,
+                request_id=request_id,
+                iteration_id=iteration_id,
+                provider_interaction_id=interaction_id,
+            )
+
+        return self._fenced(session_id, transition)
+
+    def complete_request_interaction(
+        self, handle: ProviderToolInteractionHandle,
+    ) -> dict[str, Any]:
+        """Atomically close the exact Provider turn and its iteration."""
+        if not isinstance(handle, ProviderToolInteractionHandle):
+            raise TypeError("handle must be a ProviderToolInteractionHandle")
+
+        def transition(session: dict[str, Any]) -> dict[str, Any]:
+            if (
+                session.get("request_id") != handle.request_id
+                or session.get("active_iteration_id") != handle.iteration_id
+                or session.get("active_provider_interaction_id") != handle.provider_interaction_id
+                or session.get("active_tool_call_id") is not None
+            ):
+                raise ProviderToolInteractionLifecycleError(
+                    "Provider turn is stale, mismatched or still owns an active Tool Call"
+                )
+            self._record(
+                session, "ProviderInteractionCompleted",
+                {
+                    "iteration_id": handle.iteration_id,
+                    "provider_interaction_id": handle.provider_interaction_id,
+                },
+                f"provider-interaction-completed:{handle.provider_interaction_id}",
+            )
+            session = self._current(handle.session_id)
+            self._record(
+                session, "IterationCompleted", {"iteration_id": handle.iteration_id},
+                f"iteration-completed:{handle.iteration_id}",
+            )
+            return self._current(handle.session_id)
 
     def _fenced(self, session_id: str, transition):
         session = self._current(session_id)
