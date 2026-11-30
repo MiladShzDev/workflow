@@ -4481,6 +4481,23 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 12. **Single normative contract:** All current Computer Use protocol rules are maintained in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. Architecture overview, UI notes, TCC acceptance and validation records may describe or prove behavior but cannot define competing contracts. Retired standalone contracts are removed after their relevant technical content is consolidated.
 13. **Durable Provider interaction correlation:** A newly created Session snapshot MUST persist at most one active `provider_interaction_id`, bound to its active `iteration_id`. ProviderInteractionCompleted and ToolCall lifecycle events MUST match the exact active interaction and iteration; an interaction cannot complete while a Tool Call remains active, and an iteration cannot complete while either remains active. Existing snapshots/event ledgers without this optional field remain replayable under their legacy Tool Call payload shape. This state-machine primitive does not authorize Tool dispatch or capability activation.
 
+### ADR-080 Amendment — Provider capability discovery declaration and proof boundary (2026-11-30; APPROVED BY PRODUCT OWNER)
+
+**Context:** The existing CU-B handshake accepts a versioned untrusted capability declaration, but the repository has no concrete OpenAI/Ollama discovery adapters. The two supported wire protocols do not provide a common, authoritative model-capability metadata endpoint. In particular, API-level acceptance of a `tools` field or a model metadata response is not proof that the selected model will produce a valid Tool Call.
+
+**Decision:**
+
+1. OpenAI Chat Completions and Ollama Chat discovery adapters MUST be explicit, versioned Backend implementations selected only through the closed adapter-pair registry and the exact Session-bound Provider configuration.
+2. The initial discovery input is an optional, model-keyed Provider configuration declaration named `computer_use_tool_capabilities`. Its value for the exact configured model MUST use the existing v1 envelope: `{"schema_version":"1.0","tools":[{"name":"…","schema_version":"1.0"}]}`. No wildcard model key, model-name inference, generic Provider specialty, or implicit default is permitted.
+3. This configuration declaration is advisory and MUST be parsed as untrusted capability data. It can only narrow the Backend trusted adapter profile and closed Tool Schema Registry; it cannot add a Tool, alter a schema, select an adapter, change a destination, or grant execution authority. Missing, malformed, duplicate, stale, or mismatched declarations yield no advertised Tools or fail closed according to the canonical parser contract.
+4. This initial discovery step is local configuration inspection only. It MUST NOT make an extra Provider/network request, incur model inference cost, transmit user content, or claim to verify model behavior. No universal OpenAI model-list or Ollama model-show response is treated as proof of Tool Calling support.
+5. Actual protocol acceptance is observed only when the normal, Session-bound Tool-enabled request is sent and a response is strictly decoded. A valid Tool Call is still untrusted and must pass Request-fenced durable admission. Transport rejection, malformed response, or unsupported model behavior fails closed; no fallback Provider is permitted.
+6. Capability leases remain descriptive, short-lived and bound to exact Session ID/revision, Request, Conversation, Provider, Model, fingerprint and adapter. Any Session revision/destination change requires a fresh negotiation. Provider I/O MUST remain outside Request/Session locks.
+7. This amendment does not add Tool handlers, dispatch, Operations, Actions, Workspace access, feedback/replanning, or new production Action authority. An admitted Tool Call is not execution. Request/interaction lifecycle must not report successful Task completion while an admitted Tool Call remains unresolved.
+8. Concrete discovery adapters and production composition are enabled only for the exact reviewed OpenAI Chat Completions v1 and Ollama Chat v1 transport pairs. WebView and other runtimes remain text-only/unsupported for this path.
+
+**Consequences:** Capability discovery is a bounded, fail-closed advertisement step, not a model capability guarantee. Runtime Tool-call decoding and admission remain separate enforcement boundaries. CU-B remains partial until the concrete adapters and RequestWorker/ProviderBridge composition are implemented; dispatch and closed-loop replanning remain later work.
+
 ### Consequences
 
 - The product architecture becomes Task-oriented without weakening Operation-level approval and execution fencing.
