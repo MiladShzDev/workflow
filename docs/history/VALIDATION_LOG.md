@@ -6888,3 +6888,9 @@ The WebView Fetch probe now attaches bounded, non-content diagnostics to outboun
 - Live Desktop/WebView checks for a normal text request, code-only request, JSON-only request, and translation request. Verify the provider sees the original request plus the output-only contract, not internal interaction labels or a classification prompt.
 
 **Result:** SOURCE COMMITTED; LOCAL VALIDATION AND LIVE WEBVIEW E2E PENDING. No PASS is claimed.
+
+### 2026-11-30 — Provider-free local request resolution follow-up (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+ExecutionEngine no longer invokes its asynchronous Provider-backed semantic analyzer on the original user request. The normal request path uses the deterministic local action resolver; when it does not resolve a local action and an explicit Provider is available, the original request is sent for answer generation under the output-only contract. Typed Provider Tool turns also receive the same prompt contract. Process lifecycle E2E fixtures were updated to patch the synchronous local resolver.
+
+No local tests, lint, formatting, compileall, or E2E were run in this environment. Required commands remain the focused pytest/Ruff/diff-check and live WebView scenarios listed in the Provider output-only validation entry above. No PASS is claimed.
