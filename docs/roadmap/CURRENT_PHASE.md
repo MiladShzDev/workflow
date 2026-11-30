@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E duplicate feedback claim digest binding (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+TaskRunner now requires the exact Operation ID, validated feedback digest, queued claim state and Request lifecycle (`queued` or `running`) before acknowledging a concurrent duplicate as already dispatched. An Operation-ID-only match fails closed and cannot trigger another Provider submission. Regression source covers matching and mismatched claims. Tests and static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: `de16b2ed9d5437b504d0be39174ad2be3cb5a414`; regression: `5b2ccb56401cf660c820c6cb0cd486d77fefd21b`.
+
 ## 2026-11-30 — ADR-080 CU-E feedback continuation iteration-budget fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 On the non-expired feedback-continuation path, TaskRunner validates the canonical Session resource budget before releasing the exact Operation scope or claiming/queuing feedback. The 20/20 Iteration limit terminalizes the parent Request with `computer_use_iteration_budget_exhausted`; malformed budget fails closed. Iteration 20 remains permitted when the persisted count is 19 before start. Deadline terminalization remains governed by its separate verified-feedback path. Regression source covers exhausted, malformed and final-permitted-iteration cases. No tests or static validation were run; CU-E remains PARTIAL.
