@@ -4587,7 +4587,7 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - Because no trusted dispatcher is registered in the current CU-B composition, the exact admitted call is explicitly rejected under the owning Request fence using `ToolCallRejected`; only then are the exact Provider interaction and iteration completed.
 - The Request returns `computer_use_tool_dispatch_unavailable` as a failure. The raw Provider arguments and admission object are not copied into the durable Request response. No Operation, Action, Workspace authority or execution success is created.
 - Regression source covers exact active-call rejection and the RequestWorker path. Tests, Ruff, formatting, compileall, static/type checks and live Provider calls were NOT RUN; no PASS is claimed.
-- Source commits: `deb73279e727ca05f5b29dc57cac58814c012401`, `e7b17d69cf70c73622ab00d4dbc73b80aaae985b`, `c7b25485f5d57b8f57ca08cf853d45f8c029cc29`. Regression commit: `e5d4056360415e3a22cecf673754dfedc9392858`.
+- Source commits: `deb73279e727ca05f5b29dc57cac58814c012401`, `e7b17d69cf70c73622ab00d4dbc73b80aaae985b`, `c7b25485f5d57b8f57ca08cf853d45f8c029cc29`, `c7b7f951aec8b9d6a7c831986a564fb9e9f43d8c`. Regression commit: `e5d4056360415e3a22cecf673754dfedc9392858`.
 
 ### Implementation plan
 
