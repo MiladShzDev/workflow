@@ -1,3 +1,17 @@
+## 2026-11-30 — Developer Mac validation evidence and Ruff import fix
+
+**Evidence supplied by developer from macOS:**
+- `.venv/bin/python -m unittest tests.test_runtime_consent_api tests.test_runtime_consent_provider -v`: **PASS**, 58 tests, 0 failures, 0 errors (0.522s).
+- `.venv/bin/python -m compileall -q ...`: completed with no reported errors.
+- `git diff --check`: completed with no reported errors.
+- Ruff initially **FAILED** with exactly two `I001` import-order findings in `backend/api/runtime_consent.py` and `backend/tests/test_runtime_consent_api.py`.
+
+**Follow-up source fixes committed:** import order corrected in `backend/api/runtime_consent.py` (commit `c7ccbad546db446fe3685342dbe68440ff185d95`) and `backend/tests/test_runtime_consent_api.py` (commit `ee0d763721d708931db37bfcbc5b810e3946b908`). Ruff has not yet been rerun after these fixes; do not treat lint as passed until rerun.
+
+**Separate warning observed during passing tests:** `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` occurred repeatedly because Computer Use terminal reconciliation raised `SessionConflict: Request and durable Session immutable bindings do not match`. The test runner still reported all 58 tests OK, but this cleanup warning is not resolved by the Diffusers changes and requires separate investigation.
+
+---
+
 ## 2026-11-30 — Diffusers scoped review API and provider path (LOCAL VALIDATION PENDING)
 
 **Scope:** `backend/api/runtime_consent.py`, `backend/agent/inference/runtime_consent_provider.py`, `backend/tests/test_runtime_consent_api.py`, and `backend/tests/test_runtime_consent_provider.py`.
