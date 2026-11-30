@@ -1,27 +1,28 @@
-from dataclasses import fields, is_dataclass
 import asyncio
 import logging
+from dataclasses import fields, is_dataclass
 
-from agent.events.event_manager import event_manager
-from agent.execution.provider_bridge import ProviderBridge
-from agent.execution.multi_provider_executor import MultiProviderExecutor
-from agent.orchestrator import Orchestrator
-from agent.process_manager import ProcessManager
-from agent.router.ai_router import AIRouter
-from agent.context.context_tracker import ContextTracker
-from agent.semantic.analyzer import SemanticAnalyzer
-from agent.semantic.intent_converter import IntentConverter
-from agent.semantic.action_mapper import ActionMapper
-from agent.semantic.nlu import ProviderRequiredError
 from agent.actions.models import ActionExecutionResult, ActionRequest, ActionResult
 from agent.actions.protocol import ActionProtocol
+from agent.context.context_tracker import ContextTracker
 from agent.core.decision_aggregator import DecisionAggregator
+from agent.events.event_manager import event_manager
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
-from agent.providers.capability_profile_service import default_capability_profile_service
+from agent.execution.multi_provider_executor import MultiProviderExecutor
+from agent.execution.provider_bridge import ProviderBridge
+from agent.orchestrator import Orchestrator
+from agent.process_manager import ProcessManager
+from agent.providers.capability_profile_service import (
+    default_capability_profile_service,
+)
 from agent.providers.health import ProviderHealthTracker
 from agent.providers.quota import ProviderQuotaTracker
 from agent.providers.registry import ProviderRegistry
 from agent.providers.routing import TaskRouter, TaskRoutingRequirements
+from agent.router.ai_router import AIRouter
+from agent.semantic.action_mapper import ActionMapper
+from agent.semantic.analyzer import SemanticAnalyzer
+from agent.semantic.intent_converter import IntentConverter
 
 
 class ExecutionEngine:
@@ -142,7 +143,7 @@ class ExecutionEngine:
                 # Request admission is local-only. Never ask a Provider to
                 # classify the original user request or build its intent graph.
                 local_actions, semantic_intent = self._build_local_actions(task)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - explicit Provider fallback covers any local resolver failure.
                 if provider_name:
                     self._logger.warning(
                         "Local semantic resolution failed; continuing with explicit provider "
