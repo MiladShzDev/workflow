@@ -1,3 +1,17 @@
+## 2026-11-30 — Diffusers Desktop macOS target review gate (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+A follow-up repository review found that Backend candidate eligibility accepted `darwin/arm64/metal/macos-arm64`, but `NativeInferenceScreen._standaloneReviewRuntimeIds()` still exposed the Diffusers standalone review only for Linux x86_64 CUDA. This prevented the macOS UI from reaching the already-implemented Backend candidate review.
+
+The Desktop gate now delegates to a pure host-target policy that accepts exactly:
+- `linux/x86_64/cuda/generic`
+- `darwin/arm64/metal/macos-arm64`
+
+Intel macOS, macOS CPU/generic, Linux CPU, Windows and malformed targets remain rejected. Added focused policy tests for both admitted tuples and the negative cases. This changes only the visibility of the review affordance; Backend signed-candidate validation, explicit consent, offline installation and inactive Registry publication remain authoritative.
+
+Commits: screen `dc75f64d145f55443f806621885af6d2e456b0a7`; policy `08f87fd0451735c1a21d710e42ded1df7c50fec3`; tests `e8a848b4f402e9240e12afd843affcb0355cb29e`.
+
+Developer-local Flutter test, formatter, analyzer and repository-root diff-check are pending. No UI validation PASS or actual package installation is claimed.
+
 ## 2026-11-30 — VG-01.2 Diffusers macOS arm64 package-target local validation PASS
 
 Developer-reported local validation from `backend/` on macOS Apple Silicon:
