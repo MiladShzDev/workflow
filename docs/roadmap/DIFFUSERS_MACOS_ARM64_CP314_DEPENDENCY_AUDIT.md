@@ -119,3 +119,14 @@ The audit tool:
 - never installs, imports or executes package code and always reports publisher identity unverified, unsigned and non-installable.
 
 This is a package-level SBOM and native dependency inventory, not a publisher attestation, legal approval, complete native closure proof, signed release or installation test. It does not change Runtime Manifest v2 or application acquisition configuration. Offline install smoke remains blocked until the resulting reports and upstream provenance have been reviewed.
+
+
+## 9. Audit tool corrective patch (SOURCE + REGRESSION TEST COMMITTED; LOCAL REVALIDATION PENDING)
+
+The first developer-local validation exposed two aggregate counters that were used without initialization, causing the SBOM-generation test and audit CLI to fail. Ruff also reported a redundant shebang, import-order/unused-import findings and a nested conditional. The source patch initializes the counters before archive traversal and resolves the reported Ruff findings. A focused regression test now forces the aggregate wheel-entry limit to zero and asserts deterministic rejection.
+
+Commits:
+- Source: `ac4a20acdd27194ab7844f373cc6c8804aeca57f`
+- Test: `ce5bf7d5826691775fad32047b95e640794efaaa`
+
+The developer must rerun the focused tests, Ruff, compileall and diff-check. No successful audit output is claimed until that local evidence is reported.
