@@ -100,6 +100,10 @@ class ProviderToolCapabilityProfileResolver:
             raise ProviderToolCapabilityProfileResolverError(
                 "Session Provider is missing, disabled or ineligible"
             )
+        if not {"chat", "text-generation"}.intersection(definition.capabilities):
+            raise ProviderToolCapabilityProfileResolverError(
+                "Session Provider is not declared for the Text & conversation specialty"
+            )
         if not self._provider_manager.is_dynamic(provider_id):
             raise ProviderToolCapabilityProfileResolverError(
                 "Session Provider has no supported dynamic HTTP runtime"
