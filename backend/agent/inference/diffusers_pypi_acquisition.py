@@ -49,7 +49,6 @@ _MAX_SIMPLE_INDEX_FILES = 16384
 _MAX_DEPENDENCY_RESOLUTION_SECONDS = 120
 
 
-
 def _compatible_wheel_tag_ranks(python_version: str) -> dict[object, int]:
     """Return deterministic macOS arm64 wheel-tag preference for one CPython."""
     platforms = list(mac_platforms(version=(14, 0), arch="arm64"))
