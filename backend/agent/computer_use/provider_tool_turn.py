@@ -1,7 +1,9 @@
 """Typed Provider transport and response-ingress context for ADR-080 CU-B."""
 from __future__ import annotations
-from copy import deepcopy
+
 from dataclasses import dataclass
+import json
+import math
 from typing import Any, Mapping
 
 from agent.computer_use.provider_tool_adapter import SessionBoundProviderToolCapabilities
@@ -16,30 +18,92 @@ class ProviderToolTurnError(ValueError):
     """A Provider turn cannot cross its trusted transport/ingress boundary."""
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, init=False)
 class ProviderToolTransportRequest:
-    """Provider-facing declarations bound to one negotiated Session."""
+    """Immutable snapshot of Provider-facing declarations for one Session."""
+
     adapter_id: str
     model_id: str
-    tool_declarations: tuple[dict[str, Any], ...]
+    _tool_declarations_json: bytes
 
-    def __post_init__(self) -> None:
-        if not isinstance(self.adapter_id, str) or not self.adapter_id:
+    def __init__(
+        self,
+        *,
+        adapter_id: str,
+        model_id: str,
+        tool_declarations: tuple[dict[str, Any], ...],
+    ) -> None:
+        if not isinstance(adapter_id, str) or not adapter_id:
             raise ProviderToolTurnError("Provider Tool transport adapter identity is invalid")
-        if not isinstance(self.model_id, str) or not self.model_id.strip():
+        if not isinstance(model_id, str) or not model_id.strip():
             raise ProviderToolTurnError("Provider Tool transport model identity is invalid")
-        if not isinstance(self.tool_declarations, tuple) or not self.tool_declarations:
-            raise ProviderToolTurnError("Provider Tool transport requires non-empty declarations")
-        if any(not isinstance(item, dict) for item in self.tool_declarations):
+        if (
+            not isinstance(tool_declarations, tuple)
+            or not tool_declarations
+            or len(tool_declarations) > 64
+        ):
+            raise ProviderToolTurnError(
+                "Provider Tool transport requires a bounded non-empty declaration tuple"
+            )
+        if any(not isinstance(item, dict) for item in tool_declarations):
             raise ProviderToolTurnError("Provider Tool declarations must be objects")
 
+        def validate_json_value(value: Any, depth: int = 0) -> None:
+            if depth > 32:
+                raise ProviderToolTurnError("Provider Tool declaration nesting is too deep")
+            if value is None or isinstance(value, (str, bool, int)):
+                return
+            if isinstance(value, float):
+                if not math.isfinite(value):
+                    raise ProviderToolTurnError("Provider Tool declarations contain a non-finite number")
+                return
+            if isinstance(value, list):
+                for item in value:
+                    validate_json_value(item, depth + 1)
+                return
+            if isinstance(value, dict):
+                if any(not isinstance(key, str) for key in value):
+                    raise ProviderToolTurnError("Provider Tool declaration keys must be strings")
+                for item in value.values():
+                    validate_json_value(item, depth + 1)
+                return
+            raise ProviderToolTurnError("Provider Tool declarations must contain JSON values only")
+
+        try:
+            for declaration in tool_declarations:
+                validate_json_value(declaration)
+            encoded = json.dumps(
+                tool_declarations,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+        except ProviderToolTurnError:
+            raise
+        except (TypeError, ValueError, UnicodeError, RecursionError) as exc:
+            raise ProviderToolTurnError(
+                "Provider Tool declarations are not valid canonical JSON"
+            ) from exc
+        if len(encoded) > 256 * 1024:
+            raise ProviderToolTurnError("Provider Tool declarations exceed the transport size limit")
+
+        object.__setattr__(self, "adapter_id", adapter_id)
+        object.__setattr__(self, "model_id", model_id)
+        object.__setattr__(self, "_tool_declarations_json", encoded)
+
+    @property
+    def tool_declarations(self) -> tuple[dict[str, Any], ...]:
+        """Return fresh declaration objects; callers cannot mutate the snapshot."""
+        return tuple(json.loads(self._tool_declarations_json))
+
     def to_wire(self) -> dict[str, Any]:
+        """Return an isolated JSON-compatible Provider transport envelope."""
         return {
             "adapter_id": self.adapter_id,
             "model_id": self.model_id,
-            "tool_declarations": deepcopy(self.tool_declarations),
+            "tool_declarations": list(self.tool_declarations),
         }
-
 
 class ProviderToolTurnContext:
     """Bind request projection and response admission to one active Provider turn."""
