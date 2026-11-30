@@ -291,31 +291,37 @@ class _AgentShellState extends State<AgentShell> {
   }) {
     _imageProgressPollingTimer?.cancel();
     var pollInFlight = false;
+
+    Future<void> pollOnce() async {
+      if (!mounted || activeRequestId != requestId || pollInFlight) return;
+      pollInFlight = true;
+      try {
+        final progress = await NativeInferenceService.getImageGenerationProgress(
+          requestId: requestId,
+          conversationId: conversationId,
+          client: client,
+        );
+        final value = progress['progress_percent'];
+        if (mounted && activeRequestId == requestId && value is int) {
+          final nextValue = value.clamp(0, 100);
+          if (_imageProgressPercent != nextValue) {
+            setState(() => _imageProgressPercent = nextValue);
+          }
+        }
+      } catch (_) {
+        // A request-scoped record may not exist until Backend validation starts.
+        // Keep polling; generation failures are reported by the original POST.
+      } finally {
+        pollInFlight = false;
+      }
+    }
+
+    // Fetch immediately so the progress pill is connected as soon as the
+    // request starts, then continue with bounded, non-overlapping polling.
+    unawaited(pollOnce());
     _imageProgressPollingTimer = Timer.periodic(
       const Duration(milliseconds: 350),
-      (timer) async {
-        if (!mounted || activeRequestId != requestId) {
-          timer.cancel();
-          return;
-        }
-        if (pollInFlight) return;
-        pollInFlight = true;
-        try {
-          final progress = await NativeInferenceService.getImageGenerationProgress(
-            requestId: requestId,
-            conversationId: conversationId,
-            client: client,
-          );
-          final value = progress['progress_percent'];
-          if (mounted && activeRequestId == requestId && value is int) {
-            setState(() => _imageProgressPercent = value.clamp(0, 100));
-          }
-        } catch (_) {
-          // The Backend may not have registered this request yet; retry next tick.
-        } finally {
-          pollInFlight = false;
-        }
-      },
+      (_) => unawaited(pollOnce()),
     );
   }
 
