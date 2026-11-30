@@ -1,3 +1,9 @@
+## 2026-11-30 — PEP 740 verifier API media-type correction and final source revision
+
+The provenance fetch now sends PyPI Integrity API's documented `application/vnd.pypi.integrity.v1+json` Accept media type explicitly, while the release metadata request retains `application/json`. A focused regression asserts the Integrity API header. Source was line-formatted after review.
+
+Final source commits: `f22e819771147ee2b565ee40c7eff768d728636b`, `b285f3c1a84ab7de0c1d1c90efcd0e5b57f406a1`, `a6a8e4b6657c9be6efaade767a970508a8490ea1`. Final regression commits: `1c4168529892e389a74589dd955a6e9d04e53b59`, `3e21de5632c9a95f89712377fa6bdd7354e9e999`, `264ab912631b8dc28a5dbf07b377801031e851d2`, `c903db1cc858bb8e5c5c039fd804ddfe431aba02`.
+
 ## 2026-11-30 — PEP 740 wheelhouse provenance verifier (SOURCE + REGRESSION COMMITTED; TARGET-HOST RUN PENDING)
 
 Added `backend/scripts/verify_diffusers_pypi_provenance.py` and focused tests. The review-only tool consumes the existing wheelhouse ZIP, its builder audit JSON, and a separately reviewed publisher-repository allowlist. For every wheel it:
