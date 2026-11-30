@@ -6,9 +6,12 @@ After the rejection event is durable, the Request Operation scope is released an
 
 Regression source covers the rejection projection, digest/identity tampering, distinction from execution failure and the durable approved-decision Session event. Tests, lint, formatting, compile/static checks and live Provider calls were NOT RUN by explicit instruction; no PASS is claimed. CU-E and ADR-080 remain PARTIAL.
 
+Source: `backend/agent/computer_use/operation_feedback.py`, `backend/agent/computer_use/session_domain.py`, `backend/agent/task_runner.py`, `backend/api/computer_use_approvals.py`; regression source: `backend/tests/test_computer_use_operation_feedback.py`, `backend/tests/test_computer_use_operation_api.py`.
+Implementation commits: `2c3e0687dba04b17bfb77226ca79f4abfaeb6fd1`, `ad4e1506bda5c44d845416845e7f7628a0cfb2d9`, `1c98bd00fb7f3c5140acf4d581ccd010a88afd65`, `be0e918215ab8e5458c2412e1d0e1b68d809d439`, `43adfdf9d6b214d8a3fab9e49ec1381333bf887b`, `fb25870acb50d3f83b2b16e5b151319c47a41911`.
+
 **Command:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, live Provider request, macOS/TCC operation or E2E was executed for this CU-E batch.
 
-**Regression source:** backend/tests/test_computer_use_operation_feedback.py covers the versioned approval-rejection projection, digest and immutable identity validation, and rejection-vs-execution-failure distinction. backend/tests/test_computer_use_operation_api.py updates the approved-decision path to assert durable Session event recording. These tests are source-only and have not been executed.
+**Regression source:** backend/tests/test_computer_use_operation_feedback.py covers the versioned approval-rejection projection, digest and immutable identity validation, and rejection-vs-execution-failure distinction. backend/tests/test_computer_use_operation_api.py covers durable approved and rejected Session decisions, Operation-scope release, and feedback dispatch wiring. These tests are source-only and have not been executed.
 
 **Result:** NOT RUN / NOT VERIFIED. No PASS is claimed. Source was committed directly to main; local validation remains outstanding.
 
