@@ -2,7 +2,7 @@
 
 The Chat image loader is corrected to align with the conversation direction (RTL right / LTR left), with stronger visible wave motion. Progress uses the selected FLUX model's MLX-Gen runtime events: normalized progress or step / total_steps when progress is omitted. Desktop immediately reads request-scoped progress and then polls every 350 ms. Progress remains monotonic and reaches 100 only after successful transient asset registration.
 
-Implementation: `75f4d565c7e61458967d90f0f135961439319faa`, `f5169839f97f18c70008b897dce4352bc815093b`, `f866bbbad89bd4e751dd19827c97bf4bf85753da`. Regression source: `6ccc51a90ba0c31eb76791e5b090b808a130a3c1`, `650e224f2a7d4c04aa3c9a7d18b7eb7acd24c890`, `ac825f65ae1c76c476acd3685279986257b64c30`.
+Implementation: `75f4d565c7e61458967d90f0f135961439319faa`, `f5169839f97f18c70008b897dce4352bc815093b`, `f866bbbad89bd4e751dd19827c97bf4bf85753da`. Regression source: `6ccc51a90ba0c31eb76791e5b090b808a130a3c1`, `650e224f2a7d4c04aa3c9a7d18b7eb7acd24c890`, `a2c40055778d7530bdb9ecd71889e827ccca7d0e`.
 
 Canonical details:
 - [Project Context](docs/00_PROJECT_CONTEXT.md)
