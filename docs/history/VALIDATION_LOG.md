@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-E durable feedback startup recovery (NOT RUN)
+
+**Source changes:** startup recovery scans persisted `awaiting_computer_use` Requests, finds the latest durable feedback-bearing Session event, and routes it through the existing TaskRunner validation/claim path. Request Operation scope release is now idempotent. Startup invokes this recovery after Session and Request restart reconciliation.
+
+**Regression source:** `backend/tests/test_task_runner_computer_use_feedback_recovery.py` covers dispatch of durable unclaimed rejection feedback, suppression when the exact feedback Operation is already claimed, and ignoring approval events without feedback.
+
+**Command:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, live Provider request, macOS/TCC operation or E2E was executed.
+
+**Result:** NOT RUN / NOT VERIFIED. No PASS is claimed. The change provides bounded at-most-once recovery only; a claimed-but-not-submitted feedback continuation is not replayed after restart. CU-E remains PARTIAL.
+
+Source commits: `e3ba182422cf0ba399d941c1a047167bbb3f8877`, `0894162ec472a89aa2420a67ec80daea3d20aafd`, `b571a8f7b5eb34c168d26481753295dcd3dec955`. Regression commit: `cefa3a8d28bbd4102e2097c11022f84af07e906a`.
+
 ## 2026-11-30 — ADR-080 CU-E approval-rejection feedback (PARTIAL; VALIDATION NOT RUN)
 
 Task-level Operation decisions now append a Request-fenced, revision/CAS-protected ApprovalDecided event to the owning Session. A user rejection carries a small versioned feedback projection bound to the exact Session, Request, Conversation, Provider, Model, Provider/policy fingerprints, Operation digest and durable decision timestamp. Session replay validates the projection digest and identity; rejection clears only that Operation slot and leaves the Session ACTIVE, distinct from Action/Operation execution failure and parent-Request rejection.
