@@ -23,6 +23,7 @@ import 'models/chat_attachment_policy.dart';
 import 'models/chat_image_task_policy.dart';
 import 'models/computer_use_model_selection_policy.dart';
 import 'services/native_inference_service.dart';
+import 'services/native_inference_tuning_settings.dart';
 import 'services/chat_image_asset_service.dart';
 import 'services/computer_use_ingress_service.dart';
 import 'services/computer_use_operation_service.dart';
@@ -1373,6 +1374,9 @@ class _AgentShellState extends State<AgentShell> {
       axObservation: Map<String, dynamic>.from(ax),
       visualEvidenceAvailable: visualEvidenceRef != null,
     );
+    final ggufTuning = modelKind == 'gguf'
+        ? await NativeInferenceTuningSettingsStore().load()
+        : null;
     final generated = isApiProvider
         ? apiModelConsentBound
                 ? visualEvidenceRef == null
@@ -1405,6 +1409,10 @@ class _AgentShellState extends State<AgentShell> {
             providerId: providerId,
             conversationId: conversationId,
             requestId: requestId,
+            maxTokens: ggufTuning?.maxTokens,
+            threads: ggufTuning?.threads,
+            gpuLayers: ggufTuning?.effectiveGpuLayers,
+            contextSize: ggufTuning?.effectiveContextSize,
             visualEvidenceRef: visualEvidenceRef,
             operationId: visualEvidenceRef == null ? null : operationId,
             approvalId: visualEvidenceRef == null ? null : approvalId,
@@ -3048,6 +3056,9 @@ class _AgentShellState extends State<AgentShell> {
     if (!mounted) return;
     try {
       final modelKind = configuration['model_kind']?.toString() ?? 'ollama';
+      final ggufTuning = modelKind == 'gguf'
+          ? await NativeInferenceTuningSettingsStore().load()
+          : null;
       final result = await NativeInferenceService.generateForLocalChat(
         modelKind: modelKind,
         model: configuration['model_id']?.toString() ?? '',
@@ -3058,6 +3069,10 @@ class _AgentShellState extends State<AgentShell> {
         providerId: providerId,
         conversationId: conversationId,
         requestId: requestId,
+        maxTokens: ggufTuning?.maxTokens,
+        threads: ggufTuning?.threads,
+        gpuLayers: ggufTuning?.effectiveGpuLayers,
+        contextSize: ggufTuning?.effectiveContextSize,
         disclosureId: disclosureId,
         disclosureDigest: disclosureDigest,
         imageBytes: imageFile == null ? null : List<int>.from(imageFile['bytes'] as List<int>),
