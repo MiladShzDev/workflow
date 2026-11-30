@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-B capability discovery and Provider-turn production composition
+
+Added the approved exact-model capability declaration boundary and concrete OpenAI Chat Completions v1 / Ollama Chat v1 configured discovery adapters. AgentContainer composes discovery, trusted capability negotiation, the closed request/response adapter pair and Request-fenced admission. RequestWorker prepares the exact Session/iteration/interaction-bound turn context; ExecutionEngine passes it through ProviderBridge to typed request projection, strict response decoding and admission. The production Tool Schema Registry remains empty by design, so no Tool is advertised or sent; dispatch, Operation/Action authority, Workspace access and feedback/replanning remain unimplemented.
+
+Source commits: `9f0530565029e46be72077d4eb9e52ed06391be6`, `fd87952eabaf99f644e5b15151f67c835e1cc5bc`, `d265e5d5fde00de3b88008dc001883628ace1ebb`, `3c7a977fe0ae0fdb189d046824e2d6f35571599e`, `e131ce154c477f6f8c4860a7bc6333d6f36a5f68`. Regression commits: `6afbbc0ca18575c87bec72722b190968f20df2ae`, `3781bc04bbf96457a088fae6d752abf10145b861`, `d497afb790e6fd7dae8f44fb921c89136c06a1d1`, `166ace185b8a4387b2800de1e7b17ab811044424`.
+
+Validation: NOT RUN by explicit request. No tests, Ruff, formatting, compileall, static/type checks or live Provider calls were executed; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — Safe classifier rejection reason codes
 
 Stage-A admission errors now include a bounded allow-listed failure reason code, without propagating provider-controlled free text. This makes malformed classifier responses diagnosable while preserving fail-closed validation.
