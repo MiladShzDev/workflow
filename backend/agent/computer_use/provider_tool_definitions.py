@@ -55,7 +55,15 @@ def build_computer_use_tool_registry() -> ProviderToolSchemaRegistry:
                         "items": {"type": "string", "maxLength": 512},
                         "maxItems": 0,
                     },
-                    "allowed_effects": bounded_strings,
+                    "allowed_effects": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": ["application.launch", "application.focus"],
+                        },
+                        "minItems": 1,
+                        "maxItems": 1,
+                    },
                     "allowed_action_types": {
                         "type": "array",
                         "items": {
@@ -63,10 +71,10 @@ def build_computer_use_tool_registry() -> ProviderToolSchemaRegistry:
                             "enum": ["LAUNCH_APPLICATION", "FOCUS_APPLICATION"],
                         },
                         "minItems": 1,
-                        "maxItems": 2,
+                        "maxItems": 1,
                     },
                     "max_action_count": {
-                        "type": "integer", "minimum": 1, "maximum": 2,
+                        "type": "integer", "minimum": 1, "maximum": 1,
                     },
                     "deadline_seconds": {
                         "type": "integer", "minimum": 1, "maximum": 300,
