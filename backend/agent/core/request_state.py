@@ -609,6 +609,86 @@ class RequestStateManager:
             self.requests[request_id] = updated
             return True, result
 
+    def bind_proposed_computer_use_operation(
+        self,
+        request_id: str,
+        operation_id: str,
+        *,
+        conversation_id: str,
+        provider_id: str,
+        model_id: str,
+    ) -> bool:
+        """Move a running Computer Use Request into its exact pending-approval scope."""
+        values = (request_id, operation_id, conversation_id, provider_id, model_id)
+        if any(not isinstance(value, str) or not value.strip() for value in values):
+            return False
+        if len(operation_id) != 32 or any(char not in "0123456789abcdef" for char in operation_id):
+            return False
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if (
+                not isinstance(state, dict)
+                or state.get("request_id") != request_id
+                or state.get("conversation_id") != conversation_id
+                or state.get("computer_use_enabled") is not True
+                or state.get("computer_use_provider_id") != provider_id
+                or state.get("computer_use_model_id") != model_id
+                or state.get("computer_use_execution_admitted") is True
+                or state.get("status") not in {"running", "awaiting_computer_use"}
+            ):
+                return False
+            existing = state.get("computer_use_operation_id")
+            if existing not in (None, operation_id):
+                return False
+            if state.get("status") == "awaiting_computer_use" and existing == operation_id:
+                return True
+            updated = deepcopy(state)
+            previous_status = updated["status"]
+            updated["status"] = "awaiting_computer_use"
+            updated["computer_use_operation_id"] = operation_id
+            updated["updated_at"] = self._now()
+            try:
+                self.store.save(request_id, updated)
+            except Exception:
+                return False
+            self.requests[request_id] = updated
+            request_metrics.status_changed(request_id, previous_status, "awaiting_computer_use")
+            return True
+
+    def rollback_proposed_computer_use_operation(
+        self,
+        request_id: str,
+        operation_id: str,
+    ) -> bool:
+        """Undo only an uncommitted proposal binding; never clear an executing Operation."""
+        if (
+            not isinstance(request_id, str) or not request_id.strip()
+            or not isinstance(operation_id, str) or len(operation_id) != 32
+            or any(char not in "0123456789abcdef" for char in operation_id)
+        ):
+            return False
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if (
+                not isinstance(state, dict)
+                or state.get("status") != "awaiting_computer_use"
+                or state.get("computer_use_enabled") is not True
+                or state.get("computer_use_operation_id") != operation_id
+                or state.get("computer_use_execution_admitted") is True
+            ):
+                return False
+            updated = deepcopy(state)
+            updated["status"] = "running"
+            updated["computer_use_operation_id"] = None
+            updated["updated_at"] = self._now()
+            try:
+                self.store.save(request_id, updated)
+            except Exception:
+                return False
+            self.requests[request_id] = updated
+            request_metrics.status_changed(request_id, "awaiting_computer_use", "running")
+            return True
+
     def bind_computer_use_operation(
         self,
         request_id: str,
