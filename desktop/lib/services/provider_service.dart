@@ -145,15 +145,19 @@ class ProviderService {
   }
 
   static Future<Map<String, dynamic>> getRequestStatus(
-    String requestId,
-  ) async {
+    String requestId, {
+    Duration timeout = requestTimeout,
+  }) async {
     if (requestId.trim().isEmpty) {
       throw Exception('Provider request id is required');
+    }
+    if (timeout <= Duration.zero) {
+      throw ArgumentError.value(timeout, 'timeout', 'must be positive');
     }
 
     final response = await _client
         .get(Uri.parse('$baseUrl/api/v1/providers/request/$requestId'))
-        .timeout(requestTimeout);
+        .timeout(timeout);
 
     if (response.statusCode != 200) {
       throw Exception('Failed to get request status');
@@ -186,24 +190,65 @@ class ProviderService {
     String requestId, {
     Duration timeout = pollingTimeout,
     Duration interval = pollInterval,
+    Duration statusRequestTimeout = requestTimeout,
   }) async {
     if (requestId.trim().isEmpty) {
       throw Exception('Provider request id is required');
+    }
+    if (timeout <= Duration.zero) {
+      throw ArgumentError.value(timeout, 'timeout', 'must be positive');
+    }
+    if (statusRequestTimeout <= Duration.zero) {
+      throw ArgumentError.value(
+        statusRequestTimeout,
+        'statusRequestTimeout',
+        'must be positive',
+      );
     }
 
     final stopwatch = Stopwatch()..start();
 
     while (true) {
-      if (stopwatch.elapsed >= timeout) {
+      final remainingBeforePoll = timeout - stopwatch.elapsed;
+      if (remainingBeforePoll <= Duration.zero) {
         throw TimeoutException(
           'Provider request polling timed out',
           timeout,
         );
       }
 
-      final request = await getRequestStatus(requestId);
-      final status = request['status'];
+      final attemptTimeout = statusRequestTimeout <= remainingBeforePoll
+          ? statusRequestTimeout
+          : remainingBeforePoll;
+      late final Map<String, dynamic> request;
+      try {
+        request = await getRequestStatus(
+          requestId,
+          timeout: attemptTimeout,
+        );
+      } on TimeoutException {
+        // A delayed status read does not mean the Provider request failed.
+        // Retry only the idempotent GET; never resubmit the original prompt.
+        final remainingAfterTimeout = timeout - stopwatch.elapsed;
+        debugPrint(
+          'PROVIDER STATUS POLL TRANSIENT TIMEOUT '
+          'requestId=$requestId elapsedMs=${stopwatch.elapsedMilliseconds}',
+        );
+        if (remainingAfterTimeout <= Duration.zero) {
+          throw TimeoutException(
+            'Provider request polling timed out',
+            timeout,
+          );
+        }
+        await Future.delayed(
+          interval <= remainingAfterTimeout
+              ? interval
+              : remainingAfterTimeout,
+        );
+        continue;
+      }
 
+      final status = request['status'];
       if (status is String && _terminalRequestStatuses.contains(status)) {
         return request;
       }
