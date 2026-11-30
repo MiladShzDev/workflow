@@ -237,8 +237,8 @@ def _inspect_native_binary(path: Path) -> dict:
     install_id = install_ids[0] if install_ids else None
     dependencies = _otool_list_values(linked.stdout)
     # The first otool -L entry for a dylib is its own LC_ID_DYLIB, not a dependency.
-    if install_id and install_id in dependencies:
-        dependencies.remove(install_id)
+    if install_id and dependencies and dependencies[0] == install_id:
+        dependencies.pop(0)
     architectures = arches.stdout.strip().split()
     return {
         "path": path.name, "status": "inspected", "dependencies": dependencies,
