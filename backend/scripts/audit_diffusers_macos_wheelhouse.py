@@ -172,13 +172,47 @@ def _macho_magic(archive: ZipFile, info) -> bool:
         return stream.read(4) in _MACHO_MAGICS
 
 
+def _otool_list_values(output: str) -> list[str]:
+    values = []
+    for line in output.splitlines()[1:]:
+        value = line.strip().split(" (compatibility version", 1)[0]
+        if value:
+            values.append(value)
+    return values
+
+
+def _otool_rpaths(output: str) -> list[str]:
+    rpaths = []
+    lines = output.splitlines()
+    for index, line in enumerate(lines):
+        if line.strip() != "cmd LC_RPATH":
+            continue
+        for candidate in lines[index + 1:index + 5]:
+            value = candidate.strip()
+            if value.startswith("path ") and " (offset " in value:
+                rpaths.append(value[5:].split(" (offset ", 1)[0])
+                break
+    return rpaths
+
+
 def _inspect_native_binary(path: Path) -> dict:
     tools = {name: shutil.which(name) for name in ("otool", "lipo")}
     if not all(tools.values()):
-        return {"path": path.name, "status": "tooling_unavailable", "dependencies": [], "architectures": []}
+        return {
+            "path": path.name, "status": "tooling_unavailable",
+            "dependencies": [], "install_id": None, "rpaths": [], "architectures": [],
+        }
     try:
         linked = subprocess.run(
             [tools["otool"], "-L", str(path)], check=False, capture_output=True,
+            text=True, timeout=20,
+        )
+        install = subprocess.run(
+            [tools["otool"], "-D", str(path)], check=False, capture_output=True,
+            text=True, timeout=20,
+        )
+        load_commands = subprocess.run(
+            [tools["otool"], "-l", str(path)], check=False, capture_output=True,
             text=True, timeout=20,
         )
         arches = subprocess.run(
@@ -186,16 +220,77 @@ def _inspect_native_binary(path: Path) -> dict:
             text=True, timeout=20,
         )
     except (OSError, subprocess.TimeoutExpired):
-        return {"path": path.name, "status": "inspection_failed", "dependencies": [], "architectures": []}
-    if linked.returncode or arches.returncode or len(linked.stdout) > 256 * 1024 or len(arches.stdout) > 4096:
-        return {"path": path.name, "status": "inspection_failed", "dependencies": [], "architectures": []}
-    dependencies = []
-    for line in linked.stdout.splitlines()[1:]:
-        value = line.strip().split(" (compatibility version", 1)[0]
-        if value:
-            dependencies.append(value)
+        return {
+            "path": path.name, "status": "inspection_failed",
+            "dependencies": [], "install_id": None, "rpaths": [], "architectures": [],
+        }
+    if (
+        linked.returncode or arches.returncode or load_commands.returncode
+        or len(linked.stdout) > 256 * 1024 or len(install.stdout) > 4096
+        or len(load_commands.stdout) > 256 * 1024 or len(arches.stdout) > 4096
+    ):
+        return {
+            "path": path.name, "status": "inspection_failed",
+            "dependencies": [], "install_id": None, "rpaths": [], "architectures": [],
+        }
+    install_ids = _otool_list_values(install.stdout) if install.returncode == 0 else []
+    install_id = install_ids[0] if install_ids else None
+    dependencies = _otool_list_values(linked.stdout)
+    # The first otool -L entry for a dylib is its own LC_ID_DYLIB, not a dependency.
+    if install_id and install_id in dependencies:
+        dependencies.remove(install_id)
     architectures = arches.stdout.strip().split()
-    return {"path": path.name, "status": "inspected", "dependencies": dependencies, "architectures": architectures}
+    return {
+        "path": path.name, "status": "inspected", "dependencies": dependencies,
+        "install_id": install_id, "rpaths": _otool_rpaths(load_commands.stdout),
+        "architectures": architectures,
+    }
+
+
+def _is_system_library(path: str) -> bool:
+    return path.startswith(("/System/Library/", "/usr/lib/"))
+
+
+def _inside_wheel(candidate: Path, wheel_root: Path) -> bool:
+    try:
+        candidate.resolve(strict=True).relative_to(wheel_root.resolve(strict=True))
+    except (OSError, ValueError):
+        return False
+    return candidate.is_file()
+
+
+def _resolve_native_dependency(
+    dependency: str, binary_path: Path, wheel_root: Path, rpaths: list[str],
+) -> dict:
+    if dependency.startswith("/") and _is_system_library(dependency):
+        return {"dependency": dependency, "status": "system"}
+    candidates = []
+    if dependency.startswith("@loader_path/"):
+        candidates.append(binary_path.parent / dependency[len("@loader_path/"):])
+    elif dependency.startswith("@rpath/"):
+        suffix = dependency[len("@rpath/"):]
+        for rpath in rpaths:
+            if rpath == "@loader_path":
+                candidates.append(binary_path.parent / suffix)
+            elif rpath.startswith("@loader_path/"):
+                candidates.append(binary_path.parent / rpath[len("@loader_path/"):] / suffix)
+            elif rpath.startswith("/"):
+                candidates.append(Path(rpath) / suffix)
+    elif dependency.startswith("/"):
+        return {"dependency": dependency, "status": "unresolved"}
+    else:
+        return {"dependency": dependency, "status": "unresolved"}
+
+    for candidate in candidates:
+        candidate_text = str(candidate)
+        if candidate.is_absolute() and _is_system_library(candidate_text):
+            return {"dependency": dependency, "status": "system", "resolved_path": candidate_text}
+        if _inside_wheel(candidate, wheel_root):
+            return {
+                "dependency": dependency, "status": "bundled",
+                "resolved_member": candidate.resolve().relative_to(wheel_root.resolve()).as_posix(),
+            }
+    return {"dependency": dependency, "status": "unresolved"}
 
 
 def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir: Path) -> dict:
@@ -379,16 +474,25 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
             extracted.parent.mkdir(parents=True, exist_ok=True)
             with ZipFile(wheel_path) as wheel, wheel.open(info) as source, extracted.open("xb") as target:
                 shutil.copyfileobj(source, target, 1024 * 1024)
+            wheel_root = staging.joinpath("native", wheel_name)
             result = _inspect_native_binary(extracted)
             result["wheel"] = wheel_name
             result["member"] = member_name
-            for dependency in result["dependencies"]:
-                if not dependency.startswith(("/System/Library/", "/usr/lib/")):
-                    unresolved.append({"wheel": wheel_name, "binary": member_name, "dependency": dependency})
+            resolutions = [
+                _resolve_native_dependency(dependency, extracted, wheel_root, result["rpaths"])
+                for dependency in result["dependencies"]
+            ]
+            result["dependency_resolution"] = resolutions
+            for resolution in resolutions:
+                if resolution["status"] == "unresolved":
+                    unresolved.append({
+                        "wheel": wheel_name, "binary": member_name,
+                        "dependency": resolution["dependency"],
+                    })
             native_results.append(result)
 
         native_status = "no_macho_payload_detected" if not native_results else (
-            "system_dependencies_only" if all(
+            "dependencies_resolved" if all(
                 row["status"] == "inspected" and "arm64" in row["architectures"]
                 for row in native_results
             ) and not unresolved else "manual_review_required"
