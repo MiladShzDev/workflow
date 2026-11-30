@@ -1,3 +1,12 @@
+## 2026-11-30 — ADR-080 CU-E startup recovery for durable feedback
+
+- Added startup reconciliation for non-terminal Computer Use Requests with durable Operation feedback events.
+- Reuses the existing TaskRunner validation and feedback claim; releases only the exact terminal Operation scope and does so idempotently.
+- Prevents replay when the same feedback Operation already has a durable Request claim. No Action or Operation is replayed.
+- Added source-only regression coverage for durable rejection recovery, duplicate-claim suppression and unrelated approval events.
+- Validation was NOT RUN by explicit user instruction. CU-E remains PARTIAL; see `docs/history/VALIDATION_LOG.md`.
+- Commits: `e3ba1824`, `0894162e`, `b571a8f7`, `cefa3a8d`.
+
 ## 2026-11-30 — ADR-080 CU-E approval-rejection feedback (PARTIAL; VALIDATION NOT RUN)
 
 Task-level Operation decisions now append a Request-fenced, revision/CAS-protected ApprovalDecided event to the owning Session. A user rejection carries a small versioned feedback projection bound to the exact Session, Request, Conversation, Provider, Model, Provider/policy fingerprints, Operation digest and durable decision timestamp. Session replay validates the projection digest and identity; rejection clears only that Operation slot and leaves the Session ACTIVE, distinct from Action/Operation execution failure and parent-Request rejection.
