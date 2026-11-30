@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E terminal Session expiry with durable feedback (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+The feedback resume path now validates the exact durable Operation feedback before closing an expired Request, including when the Session has already reached its terminal `expired` state. Deadline time is sampled after event validation. Identity, idle-slot, cancellation and admitted-Action fences remain mandatory; missing feedback or active/unknown side effects remain fail-closed. CU-E remains PARTIAL; tests were not run.
+
+Source: `c5c3c3a360265bbb0b7427b8b1d4d0f78a88920a`; regression: `355b936eca88f0bf9de3cad09b29470d68d681cc`.
+
 ## 2026-11-30 — ADR-080 CU-E expiry closure requires durable feedback proof (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 Expired idle continuations are terminalized only after the exact durable feedback event and digest are validated; active/unknown Operation state or missing feedback remains fail-closed. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`. CU-E remains PARTIAL; tests were not run.
