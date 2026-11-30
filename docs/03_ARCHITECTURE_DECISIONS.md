@@ -1,3 +1,15 @@
+## ADR-080 amendment — reject unverifiable Operation success conditions before approval (2026-11-30)
+
+**Decision:** The Task-level Operation proposal coordinator MUST reject an Operation before durable proposal persistence unless its intent.success_conditions exactly cover the unique postcondition_id values of its ordered scope.allowed_action_types, every Action type resolves in the trusted default Action Descriptor Catalogue, and every resulting condition is supported by the independent Operation terminal verifier. The terminal verifier and the macOS Operation-state adapter MUST consume one shared immutable condition-to-state mapping.
+
+**Rationale:** Canonical identifier syntax alone does not establish semantic support. Previously, Task-level proposal admission accepted free-form or unrelated condition identifiers; the independent verifier only rejected unsupported values after Action execution, potentially leaving a side-effecting Operation in an unknown terminal state.
+
+**Consequences:** OperationCoordinator validates both new proposals and idempotent retries before creating/binding an Operation. The current supported conditions are application_running and application_focused, mapped to trusted local state properties. Unsupported, missing, duplicate, or Action-unbound conditions fail closed before durable proposal creation. This does not enable candidate Actions or broaden verifier capabilities.
+
+**Status:** Source and regression code committed; tests and static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
+---
+
 ## ADR-080 amendment — enforce canonical IDs at trusted Action catalogue registration (2026-11-30)
 
 **Decision:** The trusted ActionDescriptorCatalogue MUST reject any postcondition_id that does not match ^[a-z][a-z0-9_]{0,127}$. A catalogue extension is trusted Backend code, but trust in the extension author does not replace deterministic schema validation at registration. This keeps descriptor postconditions compatible with the CU-E feedback identifier contract.
