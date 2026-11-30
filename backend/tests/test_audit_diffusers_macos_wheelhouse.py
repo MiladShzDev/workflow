@@ -6,11 +6,15 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from types import SimpleNamespace
 from zipfile import ZipFile
 
 from scripts.audit_diffusers_macos_wheelhouse import (
     DiffusersWheelhouseAuditError,
+    _inspect_native_binary,
     _license_inventory,
+    _otool_rpaths,
+    _resolve_native_dependency,
     _safe_member,
     audit,
 )
@@ -148,9 +152,6 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
                 _license_inventory(wheel, dist_info)
 
     def test_otool_dylib_install_id_is_not_reported_as_dependency(self) -> None:
-        from types import SimpleNamespace
-        from scripts.audit_diffusers_macos_wheelhouse import _inspect_native_binary
-
         def run(command, **_kwargs):
             if command[1:3] == ["-L", "/tmp/libomp.dylib"]:
                 return SimpleNamespace(
@@ -180,9 +181,24 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
         self.assertEqual(result["install_id"], "/opt/llvm-openmp/lib/libomp.dylib")
         self.assertEqual(result["dependencies"], ["/usr/lib/libSystem.B.dylib"])
 
-    def test_resolves_loader_path_dependency_inside_wheel(self) -> None:
-        from scripts.audit_diffusers_macos_wheelhouse import _resolve_native_dependency
+    def test_otool_rpaths_extract_lc_rpath_values(self) -> None:
+        output = (
+            "binary:\\n"
+            "Load command 1\\n"
+            "          cmd LC_RPATH\\n"
+            "      cmdsize 32\\n"
+            "         path @loader_path (offset 12)\\n"
+            "Load command 2\\n"
+            "          cmd LC_RPATH\\n"
+            "      cmdsize 48\\n"
+            "         path @loader_path/../Frameworks (offset 12)\\n"
+        )
+        self.assertEqual(
+            _otool_rpaths(output),
+            ["@loader_path", "@loader_path/../Frameworks"],
+        )
 
+    def test_resolves_loader_path_dependency_inside_wheel(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             binary = root / "PIL" / "_imaging.so"
