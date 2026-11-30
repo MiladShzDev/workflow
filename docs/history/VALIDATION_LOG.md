@@ -1,3 +1,20 @@
+## 2026-11-30 — ADR-080 CU-A Session Store snapshot nesting recovery validation
+
+Developer-reported local Backend validation from `backend/`:
+
+```bash
+pytest -q \
+  tests/test_computer_use_session_store.py \
+  tests/test_computer_use_task_session_lifecycle.py \
+  tests/test_session_provider_interaction_correlation.py
+```
+
+**PASS: 49 passed, 1 warning in 0.36s.** The warning is AnyIO's `PytestRemovedIn10Warning` concerning the deprecated `CallSpec2` alias. No test failures were reported.
+
+This run includes the Session snapshot JSON nesting-depth limit (64) and regression proving that a 1,100-level nested snapshot is rejected and recovered from the authoritative event ledger. It also reruns the Session Store, Task Session lifecycle and Provider interaction correlation suites. This is focused local regression evidence only; it does not establish live macOS/TCC responsible-process attribution, full CU-A acceptance, CU-B readiness or ADR-080 E2E acceptance. E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
+Follow-up source/test commits: `2db66b6b0a863df222c35daaabc2b5d1049c9444`, `2cbe41e44bfb202ecbefd27dd7f8c68d20638453`.
+
 ## 2026-11-30 — ADR-080 CU-A Session Store / lifecycle / Provider correlation regression validation
 
 Developer-reported local Backend validation from `backend/`:
