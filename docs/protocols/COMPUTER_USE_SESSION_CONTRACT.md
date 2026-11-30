@@ -346,7 +346,7 @@ Result تولیدشده توسط Tool یا Provider، به‌خودی‌خود �
 
 Event ledger فقط شناسه‌های correlation، نام Tool، schema version و SHA-256 کل Envelope اعتبارسنجی‌شده را نگه می‌دارد؛ آرگومان خام Provider در payload پایدار کپی نمی‌شود. درخواست تکراری با Envelope دقیقاً یکسان، receipt اصلی را برمی‌گرداند. استفاده مجدد از Tool Call ID با محتوای متفاوت رد می‌شود. هر mutation در revision مربوط به Session، capability lease قبلی را نامعتبر می‌کند و برای admission بعدی handshake تازه لازم است.
 
-این receipt فقط وضعیت durable توصیفی است؛ متد invoke یا dispatch ندارد و Operation ایجاد نمی‌کند، Operation را approve نمی‌کند، Action را مجاز نمی‌کند، به Workspace دسترسی ندارد و Request-level admission را کامل نمی‌کند. وضعیت Request، dispatch marker، انتقال cancellation و مرز نهایی اجرا باید در integration آتی TaskRunner/dispatcher مورد اعتماد بررسی شوند. صرف admission هیچ Toolی را قابل اجرا نمی‌کند.
+این receipt فقط وضعیت durable توصیفی است؛ متد invoke یا dispatch ندارد و Operation ایجاد نمی‌کند، Operation را approve نمی‌کند، Action را مجاز نمی‌کند و به Workspace دسترسی ندارد. سرویس `ProviderToolRequestAdmissionService` آن را با RequestStateManager ترکیب می‌کند تا پیش از ثبت Event، Request فعال، deadline، هویت دقیق Request/Session و هم‌زمانی cancellation را بررسی کند. این Request-bound admission هنوز مجوز dispatch نیست؛ concrete Provider adapterها، اتصال Provider response به TaskRunner، dispatch marker و مرز نهایی اجرا همچنان باید در dispatcher مورد اعتماد پیاده‌سازی شوند. صرف admission هیچ Toolی را قابل اجرا نمی‌کند.
 
 ## 8. Operation و Approval Boundary
 
