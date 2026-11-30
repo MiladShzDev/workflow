@@ -1,3 +1,9 @@
+## 2026-11-30 — Stage-A classifier Ruff cleanup (REVALIDATION PENDING)
+
+Developer-reported pre-cleanup validation: focused semantic routing tests **5 passed, 2 subtests passed**, with one non-failing AnyIO/Pytest deprecation warning; compileall and `git diff --check` completed without diagnostics; Ruff reported 12 findings. Targeted source/test cleanup was committed as `6c9410a29a86f6deefc154448f665f2256e00f53` and `1e9218630d841e21b75959f62a35b53d267290e0`. The validation results predate those edits. Current-HEAD pytest, Ruff, compileall and diff-check remain pending; no post-cleanup PASS is claimed.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B capability-discovery contract amendment (APPROVED)
 
 Product Owner approved a narrow ADR-080 amendment. OpenAI Chat Completions v1 and Ollama Chat v1 discovery consume only an optional exact-model-keyed `computer_use_tool_capabilities` declaration from the bound Provider configuration. Concrete configured discovery adapters and regression source are now committed; the declaration remains untrusted/advisory and only narrows the trusted adapter profile and closed Tool Schema Registry. No extra Provider probe, inference, model-name inference, metadata-based proof, fallback or execution authority is allowed. AgentContainer now composes exact-model discovery, trusted capability negotiation, Request-fenced admission and the closed request/response adapter pair. RequestWorker prepares the exact Session/iteration/interaction-bound turn context; ExecutionEngine passes it to ProviderBridge. The production Tool Schema Registry remains intentionally empty, so no Tool is advertised or sent; dispatch is not implemented. Tests and live Provider calls were not run; validation is NOT RUN.
