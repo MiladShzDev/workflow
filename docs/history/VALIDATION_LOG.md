@@ -6918,3 +6918,16 @@ No local tests, Ruff, formatting, compileall, type checks, or live WebView E2E w
 Removed ExistingProviderLanguageInterpreter.classify, its classification-only prompt builder, and NaturalLanguageIntentResolver.classify_async. Generic request admission and ExecutionEngine now use local-only request resolution; Provider prompts contain no classification terminology or internal intent labels. Regression source checks the API surface is absent and that generic admission does not call an injected Provider interpreter.
 
 No local tests, Ruff, formatting, compileall, type checks, or live WebView E2E were run in this environment. No PASS is claimed.
+
+### 2026-11-30 — Final focused test scope for Provider output-only Batch
+
+After the final source edits, the focused local suite to run is:
+
+```bash
+cd backend
+pytest tests/test_provider_bridge.py tests/test_application_intent_integration.py tests/test_provider_first_semantic_routing.py tests/test_semantic_prompt_isolation.py tests/test_execution_engine_nlu_routing.py tests/test_request_worker_real_process_failure_e2e.py tests/test_request_worker_real_process_cancellation_e2e.py
+ruff check agent/execution/provider_bridge.py agent/execution/execution_engine.py agent/runtime/application_intent_integration.py agent/task_runner.py api/providers.py agent/semantic/nlu.py tests/test_provider_bridge.py tests/test_application_intent_integration.py tests/test_provider_first_semantic_routing.py tests/test_semantic_prompt_isolation.py tests/test_execution_engine_nlu_routing.py tests/test_request_worker_real_process_failure_e2e.py tests/test_request_worker_real_process_cancellation_e2e.py
+git diff --check
+```
+
+These commands were documented for the developer handoff and were NOT executed here. No local validation PASS is claimed.
