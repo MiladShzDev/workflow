@@ -1,3 +1,24 @@
+## 2026-11-30 — Diffusers macOS arm64 wheelhouse supply-chain audit tooling (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `backend/scripts/audit_diffusers_macos_wheelhouse.py` and focused tests in `backend/tests/test_audit_diffusers_macos_wheelhouse.py`.
+
+The tool cross-checks the generated archive, wheelhouse audit record and pip resolver report; validates target wheel tags, wheel digests/sizes and wheel METADATA; emits a package-level SPDX 2.3 SBOM and license-file hash inventory; and records Mach-O architectures/dynamic dependencies using macOS `otool`/`lipo` when available. It does not install/import/execute packages and always keeps publisher identity unverified, signature false and installability false.
+
+Developer-reported preceding builder output: 8 focused builder tests passed; targeted Ruff passed; targeted compileall completed without diagnostics. Target-host builder produced 49 wheels (194,594,003 bytes) and ZIP SHA-256 `49ba2594841599476f8fb45dd40c7ec985d06a7e1ae40444d0d29add8780aec3`. These results do not validate the newly added audit tool.
+
+Required local validation from `backend/`:
+
+```bash
+.venv/bin/python -m unittest tests.test_audit_diffusers_macos_wheelhouse tests.test_prepare_diffusers_macos_wheelhouse -v
+.venv/bin/ruff check scripts/audit_diffusers_macos_wheelhouse.py tests/test_audit_diffusers_macos_wheelhouse.py
+.venv/bin/python -m compileall -q scripts/audit_diffusers_macos_wheelhouse.py tests/test_audit_diffusers_macos_wheelhouse.py
+git diff --check
+```
+
+Then run the audit command documented in `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`. Local validation and actual SBOM/native audit results remain pending. No package installation, signed Manifest v2, production candidate, MPS inference or video generation is claimed.
+
+---
+
 ## 2026-11-30 — Computer Use model-selection policy Flutter validation PASS
 
 Developer-reported local validation from `desktop/` after `git pull origin main` fast-forwarded the checkout to `ff55b03e8`:
