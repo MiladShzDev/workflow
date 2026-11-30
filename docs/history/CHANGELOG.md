@@ -1,3 +1,10 @@
+## 2026-11-30 — Diffusers macOS arm64 package-target local validation
+
+- Developer-reported macOS 27.2.1 / arm64 / CPython 3.14.6 validation passed: 70 focused Backend unittests, targeted Ruff, targeted compileall and repository-root `git diff --check`.
+- Corrected the validation command to target the actual installer implementation, `runtime_manifest_v2_installer.py`; the earlier `runtime_python_wheelhouse_installer.py` implementation path does not exist.
+- This closes focused local source validation for VG-01.2 only. No real signed wheelhouse, offline installation, activation/readiness, MPS inference, CogVideoX generation or Chat delivery is claimed.
+- The exact tested Git SHA was not supplied, so no tested-checkout SHA is recorded.
+
 ## 2026-11-30 — Diffusers Apple Silicon offline package target (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Extended Diffusers signed CPython wheelhouse candidate eligibility to retain Linux x86_64 CUDA and admit Apple Silicon `darwin/arm64/metal/macos-arm64`.
