@@ -4512,6 +4512,15 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - Source commits: `f779ed1713a4cb963f24b92109fc7a2359730e25`, `072dc6f3bbeb27f23148063e29c279815e2f83be`, `685bafd47720c13e314a090da0055e628bd47e7e`. Regression commits: `c349fff45389e05297f0a59e2ce8e35fe2618f28`, `5ce82799a8ecb35bd7df743afa1c884db6973609`, `cee64e78d9eb6d713cdd8a486e31102dd93e74ed`.
 - Local focused tests, Ruff/format and compile validation have not been run; no PASS is claimed. No real Provider handshake, Computer Use operation or E2E was executed.
 
+
+### CU-B-05 implementation note — Request-bound Provider Tool admission (2026-11-30)
+
+- Added `RequestStateManager.run_computer_use_tool_admission` and serialized ordinary Request status transitions with the same cancellation/admission lock. The lock is held while Request status, deadline and exact Request/Session identity are checked and the durable Session admission callback runs; terminal cleanup remains outside the lock.
+- Added `ProviderToolRequestAdmissionService` to compose that Request fence with the existing Session-bound capability lease and CAS-based `ToolCallAdmitted` event.
+- Regression source covers valid admission and fail-closed terminal/cancelled Request and identity-drift cases. No tests, formatter, static analysis or compilation were run by request; no PASS is claimed.
+- This remains admission-only. Concrete Provider-specific adapters, TaskRunner response wiring and trusted Tool dispatch remain open.
+- Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`, `c403743e4750ea3a021c3cad59129735b92470e7`.
+
 ### Implementation plan
 
 - CU-A — Session Domain, identity, state machine, durable store and event ledger.
