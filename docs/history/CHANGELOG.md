@@ -4043,3 +4043,8 @@ Applied the exact one-line whitespace correction reported by developer-local `ru
 ## 2026-11-30 — Semantic classifier Ruff import-spacing correction
 
 Applied the exact one-line whitespace correction reported by developer-local `ruff check --diff agent/semantic/nlu.py`: removed the surplus blank line after the `get_all_providers` import. Source commit: `0ee9ef13d1cb3b300a3c96d0d4ff156da0434e14`. Developer-local Ruff rerun and focused regression validation are pending; no new PASS is claimed.
+
+
+## 2026-11-30 — Safe diagnostics for ChatGPT outbound prompt mismatch
+
+Added metadata-only diagnostics to the Desktop ChatGPT Fetch probe so `outbound_prompt_mismatch` can be distinguished between invalid JSON and a successfully parsed request body that does not contain the exact original prompt. Diagnostics expose only body source, parse status, expected prompt length, number of visited string values and longest string length; no request content or prompt fragments are logged. The exact-match fail-closed gate is unchanged. Source commits: `6834b8cb6ca839d94807b08cca2e6fd7a8039b34`, `fcc3cc41cbc229f70f037c3c72973707b8f95c92`. Local validation pending.
