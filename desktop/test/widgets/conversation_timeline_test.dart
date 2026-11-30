@@ -345,6 +345,34 @@ void main() {
     },
   );
 
+  testWidgets('aligns the image generation loader to RTL conversations', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: [
+              {'role': 'user', 'content': 'یک تصویر سینمایی بساز'},
+            ],
+            isAssistantLoading: true,
+            isImageGenerationLoading: true,
+            imageGenerationProgressPercent: 12,
+          ),
+        ),
+      ),
+    );
+    final frame = find.byKey(
+      const ValueKey<String>('image-generation-loading-frame'),
+    );
+    final timeline = find.byKey(
+      const ValueKey<String>('conversation-timeline'),
+    );
+    expect(frame, findsOneWidget);
+    expect(
+      tester.getRect(frame).right,
+      closeTo(tester.getRect(timeline).right - 26, 0.5),
+    );
+  });
+
   testWidgets(
     'shows a themed square image frame while image generation is running and replaces it with the result',
     (tester) async {
@@ -380,9 +408,21 @@ void main() {
         const ValueKey<String>('conversation-timeline'),
       );
       expect(
-        tester.getRect(frame).center.dx,
-        closeTo(tester.getRect(timeline).center.dx, 0.5),
+        tester.getRect(frame).left,
+        closeTo(tester.getRect(timeline).left + 12, 0.5),
       );
+      final initialPainter = tester.widget<CustomPaint>(
+        find.byKey(
+          const ValueKey<String>('image-generation-dot-matrix'),
+        ),
+      ).painter;
+      await tester.pump(const Duration(milliseconds: 700));
+      final animatedPainter = tester.widget<CustomPaint>(
+        find.byKey(
+          const ValueKey<String>('image-generation-dot-matrix'),
+        ),
+      ).painter;
+      expect(animatedPainter, isNot(same(initialPainter)));
       expect(find.text('Sketching it out'), findsOneWidget);
       expect(find.text('41%'), findsOneWidget);
       expect(find.text('Crafting your image'), findsNothing);
