@@ -1,3 +1,9 @@
+## 2026-11-30 — Diffusers dependency provenance spot-check
+
+- Recorded PyPI file-level publish-attestation details for the selected `huggingface-hub==2.5.0`, `httpx2==2.17.0` and `httpcore2==2.16.2` wheels, including artifact digests and publisher repositories.
+- Kept trust and install gates unchanged: this covers only 3 of 49 resolved artifacts and is not local attestation verification, a full supply-chain audit, or runtime compatibility evidence.
+- Actual wheel acquisition, offline installation and target-host smoke remain pending.
+
 ## 2026-11-30 — ADR-080 CU-E duplicate feedback claim digest binding
 
 - A duplicate feedback claim is acknowledged only when Operation ID, validated feedback digest, queued claim state and Request queued/running lifecycle all match.
