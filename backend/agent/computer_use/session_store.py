@@ -197,6 +197,67 @@ class ComputerUseSessionStore:
             os.close(descriptor)
             raise
 
+    def _list_session_ids(self, directory: Path, *, suffix: str) -> list[str]:
+        """Enumerate Session files through the verified directory descriptor."""
+        directory_fd = self._open_verified_directory(
+            directory,
+            label=(
+                "Session snapshot directory"
+                if directory == self.sessions_path
+                else "Session event directory"
+            ),
+        )
+        try:
+            session_ids: list[str] = []
+            for name in os.listdir(directory_fd):
+                if not name.endswith(suffix):
+                    continue
+                session_id = name[:-len(suffix)]
+                self._validate_session_id(session_id)
+                try:
+                    metadata = os.stat(
+                        name, dir_fd=directory_fd, follow_symlinks=False,
+                    )
+                except FileNotFoundError:
+                    continue
+                if not stat.S_ISREG(metadata.st_mode):
+                    raise ValueError("Session directory entry must be a regular file")
+                session_ids.append(session_id)
+            return sorted(session_ids)
+        finally:
+            os.close(directory_fd)
+
+    def _session_file_exists(
+        self,
+        directory: Path,
+        session_id: str,
+        *,
+        suffix: str,
+    ) -> bool:
+        self._validate_session_id(session_id)
+        directory_fd = self._open_verified_directory(
+            directory,
+            label=(
+                "Session snapshot directory"
+                if directory == self.sessions_path
+                else "Session event directory"
+            ),
+        )
+        try:
+            try:
+                metadata = os.stat(
+                    f"{session_id}{suffix}",
+                    dir_fd=directory_fd,
+                    follow_symlinks=False,
+                )
+            except FileNotFoundError:
+                return False
+            if not stat.S_ISREG(metadata.st_mode):
+                raise ValueError("Session directory entry must be a regular file")
+            return True
+        finally:
+            os.close(directory_fd)
+
     @staticmethod
     def _open_regular_file_at(
         directory_fd: int,
@@ -620,11 +681,14 @@ class ComputerUseSessionStore:
                 if any(existing.get(key) != snapshot.get(key) for key in immutable):
                     raise SessionConflict("Request already owns a different Computer Use Session")
                 return existing
-            known_ids = {path.stem for path in self.sessions_path.glob("*.json")}
-            known_ids.update(path.stem for path in self.events_path.glob("*.jsonl"))
+            known_ids = set(self._list_session_ids(self.sessions_path, suffix=".json"))
+            known_ids.update(self._list_session_ids(self.events_path, suffix=".jsonl"))
             if len(known_ids) >= self.MAX_SESSIONS:
                 raise ValueError("Computer Use Session store capacity has been reached")
-            if self._snapshot_path(session_id).exists() or self._events_path(session_id).exists():
+            if (
+                self._session_file_exists(self.sessions_path, session_id, suffix=".json")
+                or self._session_file_exists(self.events_path, session_id, suffix=".jsonl")
+            ):
                 raise SessionConflict("Generated Session id already exists")
             occurred_at = parse_utc(snapshot["created_at"], "created_at")
             created = apply_session_event(
@@ -650,17 +714,13 @@ class ComputerUseSessionStore:
             return dict(created)
 
     def _find_by_request_locked(self, request_id: str) -> dict[str, Any] | None:
-        for path in self.sessions_path.glob("*.json"):
-            session_id = path.stem
-            self._validate_session_id(session_id)
+        for session_id in self._list_session_ids(self.sessions_path, suffix=".json"):
             snapshot = self._load_locked(session_id)
             if snapshot is not None and snapshot["request_id"] == request_id:
                 return snapshot
         # An event can be durable even if the first snapshot write was interrupted.
-        for path in self.events_path.glob("*.jsonl"):
-            session_id = path.stem
-            self._validate_session_id(session_id)
-            if self._snapshot_path(session_id).exists():
+        for session_id in self._list_session_ids(self.events_path, suffix=".jsonl"):
+            if self._session_file_exists(self.sessions_path, session_id, suffix=".json"):
                 continue
             snapshot = self._load_locked(session_id)
             if snapshot is not None and snapshot["request_id"] == request_id:
@@ -910,7 +970,7 @@ class ComputerUseSessionStore:
     def expire_due_sessions(self) -> int:
         """Durably expire bounded Sessions whose deadline elapsed while running."""
         with self._locked():
-            session_ids = sorted({path.stem for path in self.events_path.glob("*.jsonl")})
+            session_ids = self._list_session_ids(self.events_path, suffix=".jsonl")
         expired = 0
         now = utc_now()
         for session_id in session_ids:
