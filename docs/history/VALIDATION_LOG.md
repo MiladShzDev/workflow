@@ -1,3 +1,19 @@
+## 2026-11-30 — Diffusers audit PyTorch license inventory bound adjustment (LOCAL REVALIDATION PENDING)
+
+Developer-reported latest validation after pulling `323a48435b3acd73c565fec22890f1f2a7671386`:
+- Focused audit/builder unit tests: **PASS: 13 tests**.
+- Ruff: **FAIL: 1 diagnostic**, `SIM117` in the newly added license-limit regression (nested `ZipFile` and `assertRaisesRegex` context managers).
+- Targeted `compileall` and `git diff --check`: no diagnostics reported.
+- Audit CLI identified the actual rejecting distribution: `torch-2.15.0.dist-info`, with 61 license/notice files against the prior per-wheel limit of 32.
+
+The audit's per-wheel file-count ceiling is raised from 32 to 128 to accommodate the observed 61-file PyTorch distribution while remaining finite. The per-file and aggregate license-byte bound remains 2 MiB per wheel; wheel/member/archive/entry bounds are unchanged. Added regression coverage that accepts a 61-file inventory and rejects 129 files. The test also combines the `ZipFile` and expected-exception contexts to correct the reported `SIM117` pattern.
+
+Source commit: `c211efc24a795f00612d318da7d1dc6c6d8097f7`; test commit: `930be3769f3b8e1f2d28cb462ef7ec0c5976787a`.
+
+**Status: SOURCE + TEST COMMITTED; DEVELOPER-LOCAL REVALIDATION PENDING.** The 61 paths and their hashes still require human license review in the generated report. The larger count limit does not constitute legal approval or provenance verification. No audit output, signed candidate, installable runtime or MPS inference is claimed.
+
+---
+
 ## 2026-11-30 — Diffusers audit license-file limit diagnostic (LOCAL REVALIDATION PENDING)
 
 Developer-reported latest local result after pulling the then-current `main`:
@@ -5997,18 +6013,3 @@ python -m pytest -q tests/test_runtime_activation_controller.py tests/test_runti
 ```
 
 **Result:** `152 passed, 1 warning, 20 subtests passed in 2.60s`. The sole warning is AnyIO importing the deprecated Pytest `CallSpec2` alias; it is non-failing and originates in the installed AnyIO pytest plugin.
-
-**Additional validation:**
-
-- Ruff 0.17.6 targeted check: `All checks passed!` (reported on source commit `2a85514c`).
-- Targeted `python -m compileall -q ...`: completed without errors (reported on source commit `2a85514c`).
-- Root `git diff --check d4705ee1ffbc1a114d3502ed48c53b0b0c040c0b..HEAD`: completed without diagnostics on synchronized checkout `b18cbe5de`.
-- The changes after `2a85514c` through `b18cbe5de` were documentation-only, so the tested source tree is unchanged.
-
-**Disposition:** focused source validation PASS. This does not establish operational acceptance. A real signed Extension must be admitted under a correctly provisioned Debug trust configuration or reviewed Release trust roots, bound to the exact active managed Runtime candidate, and exercised through a model-backed `generate-managed` request. The checked-in Release trust resource is intentionally empty; do not invent or commit private signing material.
-
-
-## 2026-11-25 — ADR-120 direct official GitHub Runtime acquisition (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
-
-Implemented the first direct-upstream acquisition slice on branch `feature/upstream-runtime-acquisition`:
-- Added an allowlist-backed GitHub Releases resolver for the exact repositories already present in the Runtime Discovery catalog.
