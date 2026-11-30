@@ -1,3 +1,13 @@
+## 2026-11-30 — Stage A transport diagnostics and Stage B route evidence
+
+The classification boundary now emits a metadata-only `SEMANTIC_CLASSIFICATION_PROVIDER_RETURN` event correlated by the outer `request_id`. It records envelope keys, success state, response type/length and parsed response keys; it never records the prompt, response body or credentials. The application boundary emits `SEMANTIC_ADMISSION_START` and `SEMANTIC_ADMISSION_RESPONSE_ONLY_ROUTE` (`stage_b_required=true`) so operators can distinguish successful CHAT/QUESTION admission from later response generation. Existing Desktop `E2E SEMANTIC_CAPTURE`, `E2E SEMANTIC_ACCEPTED` and rejection diagnostics remain the evidence for the WebView extraction boundary.
+
+For `say hello`, Stage A must return CHAT without answering; only Stage B returns the greeting. A correct Stage A classification does not prove Stage B ran or completed. Correlate Desktop, Backend admission and execution logs using the same `request_id`. Do not log full provider prompts/responses or relax marker/schema validation.
+
+Validation status: regression source committed; developer-local validation and live WebView E2E pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Classify rich direct answers as response-only
 
 A request for a recipe, instructions, formatted text, or an accompanying image is CHAT/QUESTION when the deliverable is an answer in the current chat. TASK is reserved for a bounded application operation against a concrete target (for example, a file, command, workspace mutation, or explicitly requested coding operation). Formatting requirements or a requested accompanying image do not by themselves make intent ambiguous. The provider classifier still decides the route; deterministic code does not infer intent from keywords.
