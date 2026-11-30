@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-B source implementation complete (VALIDATION NOT RUN)
+
+The CU-B source path is now wired end-to-end through configured exact-model discovery, trusted capability profile resolution, Request-fenced Session-bound negotiation, typed RequestWorker turn context, ExecutionEngine/ProviderBridge transport projection, strict response decoding, durable Request-bound Tool Call admission, and fail-closed rejection/interaction closure when no trusted dispatcher is installed. The default Tool Schema Registry remains intentionally empty; this does not enable Tool execution.
+
+CU-B source implementation is complete for its normative admission boundary. No tests, static checks, formatting, compileall, live Provider calls, real Computer Use operations or E2E were run; validation is NOT RUN and no PASS is claimed. The next separate architectural slice is CU-C Observation Integration. Operation dispatch/coordination remains outside this CU-B status.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B selected Chat specialty eligibility
 
 The trusted capability-profile resolver now requires the exact enabled API/Local Provider definition bound to the Session to declare either `chat` or `text-generation` before it can receive a Computer Use Tool profile. This aligns CU-B eligibility with the existing Add Model **Text & conversation** specialty. Coding-only, Research-only, Vision-only and other non-chat Provider definitions cannot enter the text Tool transport path merely because an adapter is configured.
