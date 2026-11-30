@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 from scripts.audit_diffusers_macos_wheelhouse import (
     DiffusersWheelhouseAuditError,
+    _license_inventory,
     _safe_member,
     audit,
 )
@@ -112,6 +113,23 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
             comment = json.loads(package["comment"])
             self.assertEqual(len(comment["license_files"]), 1)
             self.assertEqual(comment["license_metadata"]["license"], "MIT")
+
+    def test_license_file_count_limit_reports_wheel_and_counts(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            wheel_path = Path(directory) / "license-heavy.whl"
+            dist_info = "demo_pkg-1.0.dist-info"
+            with ZipFile(wheel_path, "w") as wheel:
+                for index in range(33):
+                    wheel.writestr(
+                        f"{dist_info}/licenses/NOTICE-{index}.txt",
+                        "notice",
+                    )
+            with ZipFile(wheel_path) as wheel:
+                with self.assertRaisesRegex(
+                    DiffusersWheelhouseAuditError,
+                    r"wheel_license_file_count_limit:demo_pkg-1\.0\.dist-info:33>32",
+                ):
+                    _license_inventory(wheel, dist_info)
 
     def test_rejects_archive_digest_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
