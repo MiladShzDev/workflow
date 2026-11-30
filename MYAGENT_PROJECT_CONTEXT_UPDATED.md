@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers PyPI empty Requires-Python metadata compatibility (SOURCE + REGRESSION COMMITTED; VALIDATION PENDING)
+
+The direct PyPI resolver now normalizes an empty upstream `Requires-Python` string to no declared constraint for pinned roots and transitive dependencies, including per-wheel metadata. Non-empty PEP 440 constraints remain validated and malformed/oversized values still fail closed. Regression coverage includes the observed `mpmath==1.3.0` metadata shape. Developer-local tests, Ruff, compileall, diff-check and live resolver retry remain pending; no end-to-end resolution or installation is claimed.
+
+Source: `53fbe41ed58d17258da89b4c46893dcde0730574`; regression: `5a32f9cdca0dfb030b43037dc512870f2557af8c`; documentation: `888307d10a03702d7024b02901598cd21db16b06`, `ce75cf84f9a3e7de291cabaa3d05ed51910f540a`, `8cba998e5d200480d8a930ff0c6aa4c756fea080`, `d60d128335ebbc16ee46f33b2986af0d5a57dfbf`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E feedback continuation iteration-budget fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 TaskRunner now validates the exact Session resource-budget policy and checks remaining Iteration capacity on the non-expired feedback-continuation path, before releasing the terminal Operation scope or claiming/queuing Provider feedback. At the 20/20 limit, it terminalizes the parent Request with a bounded failure reason instead of enqueueing a continuation that cannot start. A malformed budget fails closed. Deadline terminalization retains its earlier, independent verified-feedback path. Regression source covers exhausted, malformed and final-permitted-iteration boundaries. Tests and static validation NOT RUN; CU-E remains PARTIAL.
