@@ -11,6 +11,9 @@ from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionHandle,
     ProviderToolInteractionLifecycle,
 )
+from agent.computer_use.provider_tool_response_ingress import (
+    ProviderToolResponseAdmission,
+)
 
 
 class RequestWorker:
@@ -205,6 +208,32 @@ class RequestWorker:
                 state = request_manager.get(request_id)
                 if state is not None and state.get("status") == "cancelled":
                     return {"success": False, "status": "cancelled", "reason": "Request cancelled"}
+                if isinstance(result, dict) and result.get("tool_call_admission") is not None:
+                    admission = result.get("tool_call_admission")
+                    if (
+                        not isinstance(admission, ProviderToolResponseAdmission)
+                        or provider_interaction is None
+                        or admission.call.session_id != provider_interaction.session_id
+                        or admission.call.iteration_id != provider_interaction.iteration_id
+                        or admission.call.provider_interaction_id != provider_interaction.provider_interaction_id
+                        or admission.admission.session_id != provider_interaction.session_id
+                        or admission.admission.tool_call_id != admission.call.tool_call_id
+                    ):
+                        raise RuntimeError(
+                            "Provider Tool admission receipt does not match the active Request turn"
+                        )
+                    # CU-B has no trusted dispatcher yet. Record an explicit,
+                    # Request-fenced rejection instead of leaving an admitted
+                    # Tool Call active or reporting it as successful execution.
+                    self._computer_use_interaction_lifecycle.reject_request_tool_call(
+                        provider_interaction,
+                        tool_call_id=admission.call.tool_call_id,
+                    )
+                    result = {
+                        "success": False,
+                        "status": "failed",
+                        "reason": "computer_use_tool_dispatch_unavailable",
+                    }
                 if provider_interaction is not None:
                     self._computer_use_interaction_lifecycle.complete_request_interaction(
                         provider_interaction
