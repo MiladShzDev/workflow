@@ -1,3 +1,11 @@
+## 2026-11-30 — Stage-A classification marker formatting compatibility
+
+The semantic classifier now tolerates Markdown code fences around a request-correlated BEGIN/END frame while continuing to reject arbitrary surrounding prose, duplicate/mismatched markers and invalid classification data. Added focused regression tests. Backend local validation remains pending; no PASS is claimed.
+
+Source: `2a51de742ce4ba1ea39eee555bb27673f75275d2`. Tests: `fff725c19948dfb24c28cf336168fda325725bb9` (test fixture formatting/escaping included).
+
+---
+
 ## 2026-11-30 — Diffusers runtime-scoped consent API dispatch
 
 The authenticated Runtime consent review API now routes `runtime_id=diffusers` through the provider's signed-catalog-only review method. The Desktop Diffusers card therefore no longer triggers broad OpenVINO/MLX-LM PyPI or llama.cpp GitHub discovery. Added API regression coverage proving the scoped method is called and the broad review method is not; provider regression coverage proves unrelated upstream resolvers are not invoked and missing signed catalog configuration fails closed.
