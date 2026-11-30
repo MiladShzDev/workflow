@@ -1,3 +1,13 @@
+## 2026-11-30 — CU-A Session storage directory identity hardening (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Session Store now captures device/inode identity for its storage root, snapshots and event directories.
+- Lock, ledger and snapshot reads/writes use verified directory descriptors and relative file operations; snapshot temp publication/cleanup and directory fsync are descriptor-anchored.
+- Directory symlink replacement and replacement by a different real directory fail closed. Added regressions for replaced event/snapshot directories and their read/write boundaries.
+- Source commits: `dc76def38cd680134469b003a758af8b4c1cd000`, `95204e5eadf113177873140b502a8047b2d05f18`, `3d5912e64a43a9a10b206292b8145e9933690ca9`; test commits: `dcaf84586906d7a5b4bbf1225a99c8e4783752ef`, `4c74d77db45c98e7643ee7ffab68fa631bac6124`, `c501c8ba17462a6a8afc3abe3d3018b6c77fbd08`.
+- Developer-local validation is pending. CU-A remains PARTIAL; CU-B remains BLOCKED; ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
+---
+
 
 
 ## 2026-11-15 — CU-A fail-closed exception-boundary validation closed
