@@ -1,3 +1,17 @@
+## 2026-11-30 — Diffusers audit validation failure and corrective patch (LOCAL REVALIDATION PENDING)
+
+Developer-reported local commands:
+- Focused unittest suite: **FAIL**, 10 passed and 1 errored. The SBOM-generation test exposed uninitialized aggregate counters (`total_wheel_entries` / `total_unpacked_bytes`) in the new audit function.
+- Ruff: **FAIL**, reported EXE001 (shebang on a non-executable script), I001 (import ordering), F401 (unused `os`), SIM102 (nested condition), and F821 (the two uninitialized counters).
+- `compileall` and `git diff --check` produced no diagnostics, but the batch is not accepted because tests and Ruff failed.
+- The audit CLI was also attempted and failed at the same uninitialized counter before producing outputs.
+
+Corrective source commit: `ac4a20acdd27194ab7844f373cc6c8804aeca57f` removes the unnecessary shebang and unused import, fixes import ordering and the nested condition, and initializes both aggregate counters before archive traversal. Regression-test commit: `ce5bf7d5826691775fad32047b95e640794efaaa` adds a test proving the aggregate entry limit is enforced after counter initialization.
+
+**Status: LOCAL REVALIDATION PENDING.** The previous FAIL evidence remains recorded; no PASS is claimed for the corrective patch. Rerun the focused test suite, Ruff, compileall and diff-check before retrying the audit CLI.
+
+---
+
 ## 2026-11-30 — Diffusers macOS arm64 wheelhouse supply-chain audit tooling (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added `backend/scripts/audit_diffusers_macos_wheelhouse.py` and focused tests in `backend/tests/test_audit_diffusers_macos_wheelhouse.py`.
