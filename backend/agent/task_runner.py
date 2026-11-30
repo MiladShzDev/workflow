@@ -154,27 +154,6 @@ class TaskRunner:
             or state.get("computer_use_operation_id") not in (None, operation_id)
         ):
             return {"success": False, "status": "feedback_binding_or_lifecycle_mismatch"}
-        if now >= request_deadline or now >= session_deadline:
-            # A deadline may close only an idle, unclaimed Request/Session pair.
-            # Release the exact terminal Operation binding first; terminal
-            # Request cleanup then reconciles the Session without replaying it.
-            if not self.request_manager.release_operation_scope(request_id, operation_id):
-                return {"success": False, "status": "feedback_operation_scope_release_rejected"}
-            if not self.request_manager.set_response(
-                request_id,
-                {
-                    "success": False,
-                    "status": "failed",
-                    "reason": "computer_use_feedback_deadline_elapsed",
-                },
-            ):
-                return {"success": False, "status": "feedback_deadline_terminalization_rejected"}
-            self._logger.info(
-                "Computer Use feedback deadline elapsed; Request terminalized request_id=%s operation_id=%s",
-                request_id,
-                operation_id,
-            )
-            return {"success": False, "status": "feedback_deadline_elapsed", "request_terminalized": True}
 
         feedback_event = None
         for event in reversed(store.list_events(session["session_id"])):
@@ -220,6 +199,28 @@ class TaskRunner:
                 )
         except (TypeError, ValueError):
             return {"success": False, "status": "resolved_feedback_invalid"}
+
+        if now >= request_deadline or now >= session_deadline:
+            # A deadline may close only an idle, unclaimed Request/Session pair.
+            # Release the exact terminal Operation binding first; terminal
+            # Request cleanup then reconciles the Session without replaying it.
+            if not self.request_manager.release_operation_scope(request_id, operation_id):
+                return {"success": False, "status": "feedback_operation_scope_release_rejected"}
+            if not self.request_manager.set_response(
+                request_id,
+                {
+                    "success": False,
+                    "status": "failed",
+                    "reason": "computer_use_feedback_deadline_elapsed",
+                },
+            ):
+                return {"success": False, "status": "feedback_deadline_terminalization_rejected"}
+            self._logger.info(
+                "Computer Use feedback deadline elapsed; Request terminalized request_id=%s operation_id=%s",
+                request_id,
+                operation_id,
+            )
+            return {"success": False, "status": "feedback_deadline_elapsed", "request_terminalized": True}
 
         original_task = state.get("prompt")
         if not isinstance(original_task, str) or not original_task.strip():
