@@ -6109,3 +6109,16 @@ Developer-reported local validation on the Diffusers video-export smoke implemen
 - Repository-root `git diff --check`: completed with no diagnostics.
 
 Corrected the test module import ordering in source commit `a39fc7ff0d41b49947c59cec363be9004a01066c`. Ruff has **not yet been rerun after this correction**; therefore the lint result for the corrected HEAD remains pending. The 10-test result applies to the preceding test source (the correction changes imports only). No offline wheel installation smoke or video inference was executed. Supply-chain/native/license review remains a release blocker.
+
+
+## 2026-11-30 — Diffusers wheelhouse builder targeted Ruff revalidation (PASS)
+
+Developer-reported local validation on macOS, executed from `backend/` after pulling the import-order correction:
+
+```bash
+.venv/bin/ruff check \\
+  scripts/prepare_diffusers_macos_wheelhouse.py \\
+  tests/test_prepare_diffusers_macos_wheelhouse.py
+```
+
+**Result:** `All checks passed!` Targeted Ruff is PASS for these two files on the developer's current checkout. This is not a repository-wide lint result. The focused unittest suite's previously reported 10-test PASS, compileall and `git diff --check` evidence remain as recorded above; this Ruff rerun closes the outstanding lint gate for the import-order-only correction. No offline installation smoke, MP4 export against the built environment, model inference, native dependency approval, license approval, publisher identity verification, signing or Runtime acquisition was performed. The wheelhouse remains unsigned and non-installable pending release review.
