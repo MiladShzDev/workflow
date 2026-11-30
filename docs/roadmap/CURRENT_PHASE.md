@@ -1,6 +1,6 @@
 ## 2026-11-30 — ADR-080 CU-E feedback continuation iteration-budget fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
-TaskRunner validates the canonical Session resource budget before claiming or queuing feedback continuation. The 20/20 Iteration limit terminalizes the parent Request with `computer_use_iteration_budget_exhausted`; malformed budget fails closed. Iteration 20 remains permitted when the persisted count is 19 before start. Regression source covers all three cases. No tests or static validation were run; CU-E remains PARTIAL.
+On the non-expired feedback-continuation path, TaskRunner validates the canonical Session resource budget before releasing the exact Operation scope or claiming/queuing feedback. The 20/20 Iteration limit terminalizes the parent Request with `computer_use_iteration_budget_exhausted`; malformed budget fails closed. Iteration 20 remains permitted when the persisted count is 19 before start. Deadline terminalization remains governed by its separate verified-feedback path. Regression source covers exhausted, malformed and final-permitted-iteration cases. No tests or static validation were run; CU-E remains PARTIAL.
 
 Source: `0ca4a9d5f12a3ee1e44ed7d49cb9ce28fd786457`; regression: `701e8c653674e4dceb5f928ba8a0f72a34172553`, `a8aecf9e43b435498c7ddabf473b098fa3a1e461`.
 
