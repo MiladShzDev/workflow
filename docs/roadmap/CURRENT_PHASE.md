@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E startup recovery claim-validation fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Startup feedback recovery no longer trusts a matching Operation ID claim as proof of dispatch. All durable feedback candidates, including already-claimed Requests, are routed through `resume_computer_use_feedback` so the exact digest, queued claim state and Request lifecycle are validated centrally. Regression source covers mismatched claims and exact claims accepted only after central validation. Tests and static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: `cb88946b08b48f1666b59e3a0e4c381f44c59198`; regression: `afa5c528853e077f5ffa9daf34e1dcb8bfe2e762`.
+
 ## 2026-11-30 — ADR-080 CU-E duplicate feedback claim digest binding (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 TaskRunner now requires the exact Operation ID, validated feedback digest, queued claim state and Request lifecycle (`queued` or `running`) before acknowledging a concurrent duplicate as already dispatched. An Operation-ID-only match fails closed and cannot trigger another Provider submission. Regression source covers matching and mismatched claims. Tests and static validation NOT RUN; CU-E remains PARTIAL.
