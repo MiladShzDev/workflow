@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 from agent.task_runner import TaskRunner
 
@@ -40,6 +40,71 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.runner.resume_computer_use_feedback = AsyncMock(
             return_value={"success": True, "status": "queued"},
         )
+
+    async def test_keeps_claim_when_queue_submission_raises_ambiguously(self):
+        state = {
+            "request_id": self.request_id,
+            "status": "awaiting_computer_use",
+            "computer_use_enabled": True,
+            "deadline_at": "2099-01-01T00:00:00+00:00",
+            "prompt": "Open the calculator",
+            "provider": "provider-a",
+            "computer_use_provider_id": "provider-a",
+            "computer_use_model_id": "model-a",
+            "computer_use_provider_fingerprint": "provider-fingerprint",
+            "conversation_id": "conversation-a",
+        }
+        session = {
+            "session_id": "b" * 32,
+            "request_id": self.request_id,
+            "conversation_id": "conversation-a",
+            "provider_id": "provider-a",
+            "model_id": "model-a",
+            "provider_fingerprint": "provider-fingerprint",
+            "deadline_at": "2099-01-01T00:00:00+00:00",
+            "status": "feedback",
+            "active_operation_id": None,
+            "active_iteration_id": None,
+            "active_provider_interaction_id": None,
+            "active_tool_call_id": None,
+            "cancellation_state": "not_cancelled",
+        }
+        feedback = {
+            "outcome": "operation_verified",
+            "feedback_digest": "d" * 64,
+        }
+        self.request_manager.get.return_value = state
+        self.request_manager.release_operation_scope.return_value = True
+        self.request_manager.prepare_computer_use_feedback.return_value = True
+        self.session_store.find_by_request.return_value = session
+        self.session_store.list_events.return_value = [{
+            "event_type": "OperationVerified",
+            "payload": {
+                "operation_id": self.operation_id,
+                "operation_status": "succeeded",
+                "feedback": feedback,
+            },
+        }]
+        self.runner._coding_task_decomposer.decompose = Mock(return_value=None)
+        self.runner._request_worker.submit = AsyncMock(
+            side_effect=RuntimeError("submission outcome unavailable"),
+        )
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "submission outcome unavailable"):
+                await self.runner.resume_computer_use_feedback(
+                    self.request_id, self.operation_id,
+                )
+
+        self.request_manager.prepare_computer_use_feedback.assert_called_once_with(
+            self.request_id,
+            operation_id=self.operation_id,
+            feedback_digest=feedback["feedback_digest"],
+        )
+        self.request_manager.clear_computer_use_feedback_preparation.assert_not_called()
 
     async def test_recovers_durable_unclaimed_rejection_feedback(self):
         result = await self.runner.recover_pending_computer_use_feedback()
