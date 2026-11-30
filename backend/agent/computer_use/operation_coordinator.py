@@ -92,7 +92,7 @@ class OperationCoordinator:
         idempotency_key = "operation-tool:" + hashlib.sha256(
             json.dumps(
                 [call.session_id, call.iteration_id, call.provider_interaction_id,
-                 call.tool_call_id, operation.operation_digest],
+                 call.tool_call_id],
                 separators=(",", ":"), ensure_ascii=False,
             ).encode("utf-8")
         ).hexdigest()
