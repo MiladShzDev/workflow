@@ -1,3 +1,13 @@
+## 2026-11-30 — FLUX Chat loader alignment, motion and progress correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Loader now aligns with the conversation direction (RTL right / LTR left), with no independent centering or translation offset.
+- Increased the travelling wave/ripple movement to make dot-matrix animation visibly dynamic.
+- Added FLUX-shaped MLX-Gen event handling: use runtime progress, or step / total_steps if progress is omitted. Desktop performs an immediate progress read before bounded 350 ms polling.
+- Added Backend regression coverage for step-only runtime events and monotonic progress, plus Desktop RTL/LTR and animation assertions.
+- Developer-local validation remains pending; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — Diffusers audit test lint correction
 
 - Reordered standard-library imports in `backend/tests/test_audit_diffusers_macos_wheelhouse.py`.
