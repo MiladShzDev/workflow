@@ -4,9 +4,9 @@ import unittest
 from unittest.mock import patch
 
 from agent.inference.diffusers_install_host_policy import (
-    DiffusersInstallHostPolicyError,
     LINUX_CUDA_TARGET,
     MACOS_METAL_TARGET,
+    DiffusersInstallHostPolicyError,
     validate_diffusers_install_host,
 )
 
@@ -32,27 +32,27 @@ class DiffusersInstallHostPolicyTests(unittest.TestCase):
 
     def test_rejects_unknown_or_unsupported_metal_probe(self) -> None:
         for result in (None, False):
-            with self.subTest(metal_probe=result):
-                with (
-                    patch("agent.inference.diffusers_install_host_policy.sys.platform", "darwin"),
-                    patch(
-                        "agent.inference.diffusers_install_host_policy.platform.machine",
-                        return_value="arm64",
-                    ),
-                    patch(
-                        "agent.inference.diffusers_install_host_policy.platform.mac_ver",
-                        return_value=("15.0", ("", "", ""), ""),
-                    ),
-                    patch(
-                        "agent.inference.diffusers_install_host_policy.SystemProfiler._metal_support",
-                        return_value=result,
-                    ),
-                    self.assertRaisesRegex(
-                        DiffusersInstallHostPolicyError,
-                        "diffusers_macos_metal_host_unverified",
-                    ),
-                ):
-                    validate_diffusers_install_host(MACOS_METAL_TARGET)
+            with (
+                self.subTest(metal_probe=result),
+                patch("agent.inference.diffusers_install_host_policy.sys.platform", "darwin"),
+                patch(
+                    "agent.inference.diffusers_install_host_policy.platform.machine",
+                    return_value="arm64",
+                ),
+                patch(
+                    "agent.inference.diffusers_install_host_policy.platform.mac_ver",
+                    return_value=("15.0", ("", "", ""), ""),
+                ),
+                patch(
+                    "agent.inference.diffusers_install_host_policy.SystemProfiler._metal_support",
+                    return_value=result,
+                ),
+                self.assertRaisesRegex(
+                    DiffusersInstallHostPolicyError,
+                    "diffusers_macos_metal_host_unverified",
+                ),
+            ):
+                validate_diffusers_install_host(MACOS_METAL_TARGET)
 
     def test_rejects_macos_before_mps_minimum_version(self) -> None:
         with (
@@ -138,12 +138,14 @@ class DiffusersInstallHostPolicyTests(unittest.TestCase):
             ("windows", "x86_64", "cuda", "generic"),
             ("darwin", "arm64", "metal", "generic"),
         ):
-            with self.subTest(target=target):
-                with self.assertRaisesRegex(
+            with (
+                self.subTest(target=target),
+                self.assertRaisesRegex(
                     DiffusersInstallHostPolicyError,
                     "diffusers_target_unsupported",
-                ):
-                    validate_diffusers_install_host(target)
+                ),
+            ):
+                validate_diffusers_install_host(target)
 
 
 if __name__ == "__main__":
