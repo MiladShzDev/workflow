@@ -1,3 +1,15 @@
+## ADR-080 amendment — durable feedback proof before expiry terminalization (2026-11-30)
+
+**Decision:** An expired feedback continuation may terminalize its parent Request only after TaskRunner locates the exact durable feedback-bearing Session event for the requested Operation and validates the event's typed projection/digest. Immutable Request/Session identity, idle lifecycle slots, non-cancellation and absence of an admitted Action remain mandatory.
+
+**Context:** Expiry handling originally preceded durable feedback-event lookup. That ordering could allow an expired Request to be terminalized by a resume call that did not prove the requested Operation had a durable terminal feedback event.
+
+**Rationale:** Deadline cleanup must not become an alternate authority for Operation completion. The Session event ledger remains the evidence source; expiry changes only the lifecycle of a verified, idle continuation.
+
+**Consequences:** Missing/invalid feedback cannot release the Request Operation scope or terminalize the Request. For a verified expired continuation, TaskRunner releases the exact scope and fails the Request with `computer_use_feedback_deadline_elapsed`; existing terminal cleanup reconciles the Session. Active/unknown Operation or Action state remains fail-closed. No Provider turn or side effect is replayed.
+
+**Status:** Source and regression code committed; validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
 ## ADR-080 amendment — expired feedback continuation lifecycle (2026-11-30)
 
 **Decision:** When a feedback continuation is past its Request or Session deadline, terminalize the parent Request only after verifying immutable Request/Session identity, idle Session slots, no cancellation, and no admitted Action. Release only the exact terminal Operation scope before failing the Request.
