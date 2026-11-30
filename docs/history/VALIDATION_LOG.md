@@ -6086,3 +6086,13 @@ Source inspection identified the two failing tests' mocked `otool` stdout fixtur
 Added an opt-in offline video-export smoke to the target-host Diffusers wheelhouse builder. It uses synthetic frames with `diffusers.utils.export_to_video` and checks the resulting MP4 file type/size. Added tests for successful output validation and malformed MP4 rejection. This log entry records implementation only: the tests, targeted Ruff, compileall and `git diff --check` have not yet been run locally. The smoke must not be run until the release owner completes the required supply-chain review.
 
 Source: `3e66e4d5d0687573cfdced7b6b496fa14504af2e`; tests: `829997ce5337410e0e7b6125373f9310fac19200`, `84bd621f8901191436dca04fe2724e94f3deda11`.
+
+## 2026-11-30 — Diffusers wheelhouse builder focused local validation and Ruff correction
+
+Developer-reported local validation on the Diffusers video-export smoke implementation:
+- `python -m unittest tests.test_prepare_diffusers_macos_wheelhouse -v`: **10 tests passed**.
+- Targeted Ruff: **FAIL**, one `I001` import-order diagnostic in `tests/test_prepare_diffusers_macos_wheelhouse.py`.
+- Targeted compileall: completed with no diagnostics.
+- Repository-root `git diff --check`: completed with no diagnostics.
+
+Corrected the test module import ordering in source commit `a39fc7ff0d41b49947c59cec363be9004a01066c`. Ruff has **not yet been rerun after this correction**; therefore the lint result for the corrected HEAD remains pending. The 10-test result applies to the preceding test source (the correction changes imports only). No offline wheel installation smoke or video inference was executed. Supply-chain/native/license review remains a release blocker.
