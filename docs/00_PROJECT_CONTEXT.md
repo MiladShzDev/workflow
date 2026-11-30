@@ -4,7 +4,7 @@ Added Request lifecycle fencing around durable Provider Tool admission. The Requ
 
 No Tool dispatch, Operation creation, Action authorization, Workspace access or TaskRunner execution was added. Concrete Provider-specific adapters, Provider response parsing/TaskRunner wiring and dispatch remain open. No tests, static checks, formatter or compilation were run by explicit instruction; no PASS is claimed.
 
-Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`.
+Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`, `c403743e4750ea3a021c3cad59129735b92470e7`.
 
 ---
 
