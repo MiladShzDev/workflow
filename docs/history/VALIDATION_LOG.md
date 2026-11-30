@@ -1,3 +1,36 @@
+## 2026-11-30 — Diffusers macOS wheelhouse audit focused validation (DEVELOPER-REPORTED PASS)
+
+**Scope:** `backend/scripts/audit_diffusers_macos_wheelhouse.py`, `backend/tests/test_audit_diffusers_macos_wheelhouse.py`, and the paired wheelhouse preparation tests.
+
+**Developer-local evidence (macOS; run from `backend/`):**
+```bash
+.venv/bin/python -m unittest \
+  tests.test_audit_diffusers_macos_wheelhouse \
+  tests.test_prepare_diffusers_macos_wheelhouse -v
+```
+Result: **29 tests passed** in 0.034s; unittest reported `OK`. This includes the regression assertion that the persisted `supply-chain-audit.json` target equals the returned target metadata.
+
+```bash
+.venv/bin/ruff check \
+  scripts/audit_diffusers_macos_wheelhouse.py \
+  tests/test_audit_diffusers_macos_wheelhouse.py
+
+.venv/bin/python -m compileall -q \
+  scripts/audit_diffusers_macos_wheelhouse.py \
+  tests/test_audit_diffusers_macos_wheelhouse.py
+
+git diff --check
+```
+Ruff result: `All checks passed!`. `compileall` and `git diff --check` completed without diagnostics (successful command completion reported by the developer).
+
+**Result:** focused tests, targeted Ruff, targeted compileall and diff-check are **PASS based on developer-supplied local terminal evidence**. The exact local checkout SHA was not supplied.
+
+**Implementation commits:** `99556bcd13ddad383e6788b3080a787f199432ec` (source fix), `163068726609f8ea8372deac0b4b456e9ab11eff` (regression test).
+
+**Boundary:** this is not a full repository test/lint/type-check or release acceptance. The actual wheelhouse audit output, native dependency closure, legal license/notice review, publisher provenance, signing/trust/replay configuration, offline installation, and CogVideoX MPS inference remain separate and unverified. No installable or signed release is claimed.
+
+---
+
 ## 2026-11-30 — Provider semantic admission observability (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Scope: `backend/agent/semantic/nlu.py`, `backend/agent/runtime/application_intent_integration.py`, `backend/tests/test_provider_first_semantic_routing.py`, and `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`.
