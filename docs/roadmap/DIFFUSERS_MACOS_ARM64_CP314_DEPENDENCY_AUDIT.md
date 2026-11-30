@@ -130,3 +130,7 @@ Commits:
 - Test: `ce5bf7d5826691775fad32047b95e640794efaaa`
 
 The developer must rerun the focused tests, Ruff, compileall and diff-check. No successful audit output is claimed until that local evidence is reported.
+
+## 10. Audit test lint correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer-reported focused suite passed 12 tests. Targeted Ruff then identified import ordering (`I001`) and nested context managers (`SIM117`) in the audit test. Both were corrected in test-only commit `9920de5be990af0b6d49da04b8d3601f42146110`. Re-run the focused tests, Ruff, compileall and diff-check on the corrected checkout before rerunning the audit CLI. The previous Ruff failure remains valid evidence for the pre-correction checkout; no post-correction PASS or generated supply-chain report is claimed.
