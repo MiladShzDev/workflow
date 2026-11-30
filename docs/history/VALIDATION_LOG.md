@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-E atomic feedback Worker admission (NOT RUN)
+
+- Source: backend/agent/core/request_state.py, backend/agent/execution/request_worker.py.
+- Regression source: backend/tests/test_request_state_response_contract.py, backend/tests/test_request_worker.py.
+- Change: exact feedback claim validation and local Worker task registration now execute in one synchronous callback under the Request admission/cancellation lock. The callback is restricted to local task creation/registration; no Provider, network, Tool or Action dispatch occurs while holding the lock.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E startup recovery snapshot isolation (NOT RUN)
 
 - Source: `backend/agent/core/request_state.py`, `backend/agent/task_runner.py`.
