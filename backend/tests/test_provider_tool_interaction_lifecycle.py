@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from agent.computer_use.provider_tool_interaction_lifecycle import (
+    ProviderToolInteractionLifecycle,
+    ProviderToolInteractionLifecycleError,
+)
+from agent.computer_use.session_domain import create_session_snapshot, build_policy_fingerprint
+from agent.computer_use.session_store import ComputerUseSessionStore
+from agent.core.request_state import RequestStateManager
+from agent.storage.request_store import RequestStore
+
+
+class ProviderToolInteractionLifecycleTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        root = Path(self.temp.name)
+        self.requests = RequestStateManager(RequestStore(str(root / "requests")))
+        self.sessions = ComputerUseSessionStore(root / "sessions")
+        now = datetime.now(timezone.utc)
+        snapshot = create_session_snapshot(
+            session_id="a" * 32,
+            request_id="request-1",
+            conversation_id="b" * 32,
+            provider_id="provider-local",
+            model_id="model-local",
+            provider_fingerprint="c" * 64,
+            policy_fingerprint=build_policy_fingerprint(),
+            created_at=now,
+            deadline_at=now + timedelta(minutes=10),
+        )
+        self.sessions.create(snapshot, idempotency_key="session-create:request-1")
+        self.requests.requests["request-1"] = {
+            "request_id": "request-1",
+            "conversation_id": "b" * 32,
+            "computer_use_provider_id": "provider-local",
+            "computer_use_model_id": "model-local",
+            "computer_use_provider_fingerprint": "c" * 64,
+            "computer_use_enabled": True,
+            "computer_use_execution_admitted": False,
+            "status": "running",
+            "deadline_at": (now + timedelta(minutes=10)).isoformat(),
+        }
+        self.lifecycle = ProviderToolInteractionLifecycle(
+            request_state_manager=self.requests,
+            session_store=self.sessions,
+        )
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_constructor_requires_trusted_dependencies(self):
+        with self.assertRaises(TypeError):
+            ProviderToolInteractionLifecycle(
+                request_state_manager=object(), session_store=self.sessions,
+            )
+
+    def test_iteration_and_interaction_events_use_backend_generated_ids(self):
+        self.lifecycle.activate("a" * 32)
+        iteration = self.lifecycle.start_iteration("a" * 32)
+        iteration_id = iteration["active_iteration_id"]
+        self.assertRegex(iteration_id, r"^[0-9a-f]{32}$")
+        interaction = self.lifecycle.start_provider_interaction(
+            "a" * 32, iteration_id=iteration_id,
+        )
+        interaction_id = interaction["active_provider_interaction_id"]
+        self.assertRegex(interaction_id, r"^[0-9a-f]{32}$")
+        completed = self.lifecycle.complete_provider_interaction(
+            "a" * 32, iteration_id=iteration_id,
+            provider_interaction_id=interaction_id,
+        )
+        self.assertIsNone(completed["active_provider_interaction_id"])
+        closed = self.lifecycle.complete_iteration("a" * 32, iteration_id=iteration_id)
+        self.assertIsNone(closed["active_iteration_id"])
+
+    def test_stale_interaction_completion_is_rejected(self):
+        self.lifecycle.activate("a" * 32)
+        with self.assertRaises(ProviderToolInteractionLifecycleError):
+            self.lifecycle.complete_provider_interaction(
+                "a" * 32, iteration_id="d" * 32,
+                provider_interaction_id="e" * 32,
+            )
+
+    def test_terminal_request_blocks_session_transition(self):
+        self.requests.requests["request-1"]["status"] = "cancelled"
+        with self.assertRaises(ProviderToolInteractionLifecycleError):
+            self.lifecycle.activate("a" * 32)
+
+    def test_request_session_identity_drift_blocks_transition(self):
+        self.requests.requests["request-1"]["computer_use_model_id"] = "other-model"
+        with self.assertRaises(ProviderToolInteractionLifecycleError):
+            self.lifecycle.activate("a" * 32)
+
+    def test_active_tool_call_prevents_interaction_completion(self):
+        self.lifecycle.activate("a" * 32)
+        iteration = self.lifecycle.start_iteration("a" * 32)
+        iteration_id = iteration["active_iteration_id"]
+        interaction = self.lifecycle.start_provider_interaction(
+            "a" * 32, iteration_id=iteration_id,
+        )
+        current = self.sessions.get("a" * 32)
+        self.sessions.record_event(
+            "a" * 32,
+            expected_revision=current["revision"],
+            event_type="ToolCallAdmitted",
+            payload={
+                "iteration_id": iteration_id,
+                "provider_interaction_id": interaction["active_provider_interaction_id"],
+                "tool_call_id": "f" * 32,
+            },
+            idempotency_key="test-tool-call-admitted",
+        )
+        with self.assertRaises(ProviderToolInteractionLifecycleError):
+            self.lifecycle.complete_provider_interaction(
+                "a" * 32, iteration_id=iteration_id,
+                provider_interaction_id=interaction["active_provider_interaction_id"],
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -896,17 +896,18 @@ class RequestStateManager:
         self.requests[request_id] = updated_state
         return True
 
-    def run_computer_use_tool_admission(
+    def run_computer_use_session_transition(
         self,
         request_id: str,
         *,
         session_binding: dict[str, str],
-        admission: Callable[[dict[str, Any]], Any],
+        transition: Callable[[dict[str, Any]], Any],
     ) -> Any:
-        """Run durable Tool admission while serialized against Request cancellation.
+        """Serialize a durable Session transition against Request cancellation.
 
-        This is an admission fence only. It does not claim Operation execution or
-        grant Action/Workspace authority.
+        The callback executes while the Request admission lock is held. Keep it
+        bounded and use SessionStore CAS; never perform network, Provider,
+        dispatch, Operation or Workspace I/O inside this callback.
         """
         required_binding = {
             "request_id", "conversation_id", "provider_id",
@@ -917,14 +918,11 @@ class RequestStateManager:
             or not request_id.strip()
             or not isinstance(session_binding, dict)
             or set(session_binding) != required_binding
-            or any(
-                not isinstance(value, str) or not value.strip()
-                for value in session_binding.values()
-            )
+            or any(not isinstance(value, str) or not value.strip() for value in session_binding.values())
             or session_binding["request_id"] != request_id
-            or not callable(admission)
+            or not callable(transition)
         ):
-            raise ValueError("Computer Use Tool admission binding is invalid")
+            raise ValueError("Computer Use Session transition binding is invalid")
 
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
@@ -933,9 +931,8 @@ class RequestStateManager:
                 or state.get("request_id") != request_id
                 or state.get("computer_use_enabled") is not True
                 or state.get("status") not in {"running", "awaiting_computer_use"}
-                or state.get("computer_use_execution_admitted") is True
             ):
-                raise RuntimeError("Computer Use Request is not eligible for Tool admission")
+                raise RuntimeError("Computer Use Request is not eligible for Session transition")
 
             request_binding = {
                 "request_id": state.get("request_id"),
@@ -961,11 +958,26 @@ class RequestStateManager:
                 or parsed_deadline.astimezone(timezone.utc) <= now
             ):
                 raise RuntimeError("Computer Use Request deadline has elapsed")
+            return transition(deepcopy(state))
 
-            # Keep the cancellation lock across SessionStore CAS admission. This
-            # prevents cancellation from winning between Request validation and
-            # durable ToolCallAdmitted publication.
-            return admission(deepcopy(state))
+    def run_computer_use_tool_admission(
+        self,
+        request_id: str,
+        *,
+        session_binding: dict[str, str],
+        admission: Callable[[dict[str, Any]], Any],
+    ) -> Any:
+        """Run durable Tool admission while serialized against Request cancellation."""
+        def admit(state: dict[str, Any]) -> Any:
+            if state.get("computer_use_execution_admitted") is True:
+                raise RuntimeError("Computer Use Request is not eligible for Tool admission")
+            return admission(state)
+
+        return self.run_computer_use_session_transition(
+            request_id,
+            session_binding=session_binding,
+            transition=admit,
+        )
 
     def get(self, request_id: str):
         state = self.requests.get(request_id)

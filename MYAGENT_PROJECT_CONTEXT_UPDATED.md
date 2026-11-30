@@ -1,8 +1,6 @@
-## 2026-11-30 — Chat single-provider response routing fix (SOURCE + REGRESSION CODE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-30 — ADR-080 CU-B lifecycle progress
 
-The Chat Composer now submits its single selected Provider through `provider_name`, preserving Backend CHAT/QUESTION response-only routing. A one-item `provider_names` collection previously activated Multi-Provider execution and bypassed that path. Desktop TaskService supports mutually exclusive single/multi Provider fields, with request-payload regression coverage. Local Flutter format/tests/analyzer and live ChatGPT E2E remain pending. See `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`, `docs/00_PROJECT_CONTEXT.md` and `docs/history/CHANGELOG.md`.
-
-Source commits: `be10770b5d8042e987f1a8602e8cfe5819b6da99`, `be90da56e43c93373018a9c0ec8477e394590aea`; regression: `73870c050b638e78ad413666b6603a91db9be40c`.
+The Backend now has a Request-cancellation-fenced Provider Interaction lifecycle service for durable Session activation, iteration start/completion and Provider interaction start/completion. Backend-generated correlation IDs and SessionStore CAS are used; no Provider transport or Tool execution is wired. Regression source is present; validation was NOT RUN by request. CU-B remains partial. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-30 — ADR-080 CU-B status
 

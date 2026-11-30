@@ -1,8 +1,6 @@
-## 2026-11-30 — Chat single-provider response routing fix (SOURCE + REGRESSION CODE COMMITTED; LOCAL VALIDATION PENDING)
+## Current ADR-080 CU-B implementation note (2026-11-30)
 
-The Chat Composer now submits its single selected Provider through `provider_name`, preserving the Backend CHAT/QUESTION response-only path. Previously, a one-item `provider_names` list activated Multi-Provider execution and bypassed that response-only routing. Desktop TaskService now supports mutually exclusive single/multi Provider fields, and request-payload regression tests cover both contracts. Local Flutter formatting, tests, analyzer and live ChatGPT E2E remain pending. See `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md` and `docs/history/CHANGELOG.md`.
-
-Source commits: `be10770b5d8042e987f1a8602e8cfe5819b6da99`, `be90da56e43c93373018a9c0ec8477e394590aea`; regression: `73870c050b638e78ad413666b6603a91db9be40c`.
+Request-fenced Provider Interaction lifecycle source is present: Session activation, iteration and Provider interaction events are persisted through SessionStore CAS under the parent Request cancellation/deadline/identity lock. This does not yet connect TaskRunner/ProviderBridge transport or dispatch. Validation was not run by request; see the Validation Log.
 
 ## 2026-11-30 — ADR-080 CU-B status
 
