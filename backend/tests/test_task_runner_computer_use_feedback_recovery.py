@@ -115,6 +115,20 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_worker.submit.assert_not_called()
         self.request_manager.prepare_computer_use_feedback.assert_not_called()
 
+    async def test_expired_request_without_durable_feedback_is_not_terminalized(self):
+        self._expired_feedback_context()
+        self.session_store.list_events.return_value = []
+
+        with patch("agent.task_runner.assert_request_session_binding"):
+            result = await TaskRunner.resume_computer_use_feedback(
+                self.runner, self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(result["status"], "resolved_feedback_event_not_found")
+        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.set_response.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_expired_feedback_does_not_terminalize_while_operation_is_active(self):
         self._expired_feedback_context(active_operation_id="c" * 32)
 
