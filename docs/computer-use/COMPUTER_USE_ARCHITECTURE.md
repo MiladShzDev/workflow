@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E trusted postcondition registration validation
+
+The immutable trusted ActionDescriptorCatalogue now validates each postcondition_id against the same canonical machine-identifier grammar used by CU-E feedback (^[a-z][a-z0-9_]{0,127}$). This prevents a trusted extension from registering normalized free-form text that later crosses the Action descriptor / terminal feedback boundary. This is a schema-registration fence only; it does not authorize an Action, add verifier support, or change terminal verification semantics. Regression source is committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E canonical feedback condition identifiers
 
 The Operation feedback builder and persisted-feedback validator now require machine condition identifiers matching `^[a-z][a-z0-9_]{0,127}$`. Natural-language condition values are rejected even if bounded, normalized and covered by a recomputed feedback digest. Trusted Backend catalogue extensions must use the same identifier grammar. Regression source committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
