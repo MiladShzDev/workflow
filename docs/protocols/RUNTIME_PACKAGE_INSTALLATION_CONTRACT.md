@@ -198,7 +198,7 @@ The Runtime Manifest v2 package may now carry an optional `python_environment` o
 This slice does not fetch wheels from PyPI or perform dependency resolution. Release owners must supply the complete wheelhouse inside the signed Runtime archive. It does not alter the developer's active project `.venv`. Developer-local validation on macOS 27.2.1 / arm64 / CPython 3.14.6 passed 70 focused unittests, targeted Ruff, targeted compileall and repository-root diff-check. This is source validation only; no actual wheelhouse installation, activation, readiness or model inference is claimed.
 
 
-## VG-01 — Diffusers signed CPython wheelhouse package path (SOURCE + FOCUSED LOCAL VALIDATION PASS)
+## VG-01 — Diffusers signed CPython wheelhouse package path (BACKEND TARGET VALIDATION PASS; DESKTOP GATE FOLLOW-UP PENDING)
 
 The managed Diffusers package is admitted only as a signed Runtime Manifest v2 root package for either `linux/x86_64/cuda/generic` or Apple Silicon `darwin/arm64/metal/macos-arm64`. It reuses the existing signed candidate, one-time consent, install operation, `RuntimeManifestV2Installer`, Python-environment contract and inactive Registry publication. No Direct Upstream PyPI install path or online pip resolver is introduced for Diffusers: each target's PyTorch build and complete transitive closure must be frozen into its own compatible release-owned artifact before the application can install it.
 
