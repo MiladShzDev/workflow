@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import unittest
 
-from agent.semantic.nlu import ExistingProviderLanguageInterpreter, NaturalLanguageIntentResolver
+from agent.semantic.nlu import (
+    ExistingProviderLanguageInterpreter,
+    NaturalLanguageIntentResolver,
+)
 
 
 class SemanticPromptIsolationTests(unittest.TestCase):
@@ -26,7 +29,7 @@ class SemanticPromptIsolationTests(unittest.TestCase):
         first = ExistingProviderLanguageInterpreter._build_prompt(
             "Explain this request", request_id="request-alpha"
         )
-        second = ExistingProviderLanguageInterpreter._build_prompt(
+        ExistingProviderLanguageInterpreter._build_prompt(
             "Explain this request", request_id="request-beta"
         )
 
