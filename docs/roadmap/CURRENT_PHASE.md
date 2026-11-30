@@ -77,3 +77,10 @@
 - Developer-reported focused Backend suite: **48 passed in 0.52s** across Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission.
 - FIFO lock/read/append rejection and aggregate append-overflow regressions passed. The test setup correction is committed as `0e2a8704d143d8b40e707a711fc906e6533e7046`.
 - Continue CU-A implementation; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred until full CU-A through CU-H implementation and required dependencies are complete.
+
+## 2026-11-30 — CU-A Session Store directory-descriptor hardening validated
+
+- Developer-reported focused macOS Backend validation: **53 passed, 1 AnyIO `PytestRemovedIn10Warning`** (0.45s); targeted Ruff: **All checks passed!**; targeted compileall and repository-root `git diff --check` completed without diagnostics.
+- The validated slice includes directory identity verification and descriptor-relative lock, event ledger, snapshot read/write, temporary-file publication/cleanup and directory fsync, plus symlink and directory-replacement regressions.
+- Relevant source/test/lint commits: `dc76def3`, `95204e5e`, `3d5912e6`, `dcaf8458`, `4c74d77d`, `c501c8ba`, `0b43e537`, `40c9b7d9`.
+- This is focused local validation only. Live macOS TCC responsible-process attribution remains unproven; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred until full CU-A through CU-H implementation and required dependencies are complete.
