@@ -1,6 +1,6 @@
 ## 2026-11-30 — ADR-080 CU-D Trusted Tool Consumer / Operation Coordinator
 
-Scope: `trusted_tool_consumer.py`, `operation_coordinator.py`, AgentContainer composition and `test_computer_use_trusted_tool_consumer.py`.
+Scope: `trusted_tool_consumer.py`, `operation_coordinator.py`, `request_state.py`, AgentContainer composition, `test_computer_use_trusted_tool_consumer.py` and `test_computer_use_request_operation_binding.py`.
 
 - Regression source added for handler/schema mismatch, missing admission receipt, trusted policy resolver requirements, and exact Request Operation binding/rollback.
 - Added RequestStateManager atomic transition from `running` to `awaiting_computer_use` with exact Operation identity; no live approval or Action execution was attempted.
