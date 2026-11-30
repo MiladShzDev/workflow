@@ -427,7 +427,10 @@ def create_session_snapshot(
         if not isinstance(value, str) or len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
             raise ValueError(f"{field} must be a lowercase SHA-256 fingerprint")
     if workspace_id is not None and (
-        not isinstance(workspace_id, str) or not workspace_id.strip() or len(workspace_id) > 256
+        not isinstance(workspace_id, str)
+        or not workspace_id.strip()
+        or len(workspace_id) > 256
+        or any(ord(char) < 32 for char in workspace_id)
     ):
         raise ValueError("workspace_id is invalid")
 
