@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-B Provider Tool request schema projection (VALIDATION DEFERRED BY REQUEST)
+
+**Scope:** `backend/agent/computer_use/provider_tool_request_adapter.py`, `backend/tests/test_provider_tool_request_adapter.py`.
+
+- Commands: NOT RUN — explicit user instruction prohibits real tests and runtime validation.
+- Result: NOT VERIFIED. No pytest, Ruff, formatter, compileall, static/type check, Provider network request, Tool dispatch, Computer Use runtime, macOS/TCC or E2E command was executed.
+- Regression source covers OpenAI/Ollama declaration shape, negotiated-name allowlisting, adapter binding, missing trusted Registry definitions, empty negotiation and defensive-copy isolation.
+- Status: SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN. No PASS is claimed.
+- Commit: `05863897fba39ce8adbe0417245833d41963572a`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B Provider response decoder and ingress (VALIDATION DEFERRED BY REQUEST)
 
 **Scope:** `backend/agent/computer_use/provider_tool_response_adapter.py`, `backend/agent/computer_use/provider_tool_response_ingress.py`, `backend/tests/test_provider_tool_response_adapter.py`.

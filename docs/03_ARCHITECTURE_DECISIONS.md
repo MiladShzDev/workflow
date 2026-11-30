@@ -4513,6 +4513,14 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - Local focused tests, Ruff/format and compile validation have not been run; no PASS is claimed. No real Provider handshake, Computer Use operation or E2E was executed.
 
 
+### CU-B-07 implementation note — Provider Tool request schema projection (2026-11-30)
+
+- Added `backend/agent/computer_use/provider_tool_request_adapter.py` with OpenAI Chat Completions and Ollama Chat function-tool declaration projection.
+- Projection is bound to the Session capability lease adapter ID and includes only canonically ordered negotiated names that resolve in the closed trusted Registry. Unsupported schema versions, unknown names and adapter mismatches fail closed; returned schema objects are defensive copies.
+- This does not perform provider capability discovery, transport, TaskRunner wiring, Tool admission/dispatch or execution. ProviderBridge remains text-oriented.
+- Regression source: `backend/tests/test_provider_tool_request_adapter.py`. No tests, lint, formatter, compile or live Provider operation were run by request; validation remains NOT RUN.
+- Source commit: `05863897fba39ce8adbe0417245833d41963572a`.
+
 ### CU-B-05 implementation note — Request-bound Provider Tool admission (2026-11-30)
 
 - Added `RequestStateManager.run_computer_use_tool_admission` and serialized ordinary Request status transitions with the same cancellation/admission lock. The lock is held while Request status, deadline and exact Request/Session identity are checked and the durable Session admission callback runs; terminal cleanup remains outside the lock.
