@@ -11,6 +11,7 @@ from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionHandle,
     ProviderToolInteractionLifecycle,
 )
+from agent.computer_use.provider_tool_turn import ProviderToolTurnContext
 
 
 class RequestWorker:
@@ -175,6 +176,10 @@ class RequestWorker:
                         ),
                         timeout=self._remaining_computer_use_seconds(state),
                     )
+                    if not isinstance(computer_use_tool_turn, ProviderToolTurnContext):
+                        raise RuntimeError(
+                            "Computer Use Provider Tool turn preparation returned an invalid context"
+                        )
                 execute_kwargs = {
                     "provider_name": provider_name,
                 }
