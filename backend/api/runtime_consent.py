@@ -239,7 +239,7 @@ async def review_runtime_candidates(
     source_identity = None
     try:
         runtime_scoped_review = getattr(provider, "list_reviews_for_runtime", None)
-        if runtime_id == "llama.cpp-cli" and callable(runtime_scoped_review):
+        if runtime_id in {"diffusers", "llama.cpp-cli"} and callable(runtime_scoped_review):
             reviews = await runtime_scoped_review(runtime_id)
         else:
             reviews = await provider.list_reviews()
