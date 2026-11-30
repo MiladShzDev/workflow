@@ -147,6 +147,85 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
             ):
                 _license_inventory(wheel, dist_info)
 
+    def test_otool_dylib_install_id_is_not_reported_as_dependency(self) -> None:
+        from types import SimpleNamespace
+        from scripts.audit_diffusers_macos_wheelhouse import _inspect_native_binary
+
+        def run(command, **_kwargs):
+            if command[1:3] == ["-L", "/tmp/libomp.dylib"]:
+                return SimpleNamespace(
+                    returncode=0,
+                    stdout=(
+                        "/tmp/libomp.dylib:\\n"
+                        "    /opt/llvm-openmp/lib/libomp.dylib (compatibility version 1.0.0, current version 1.0.0)\\n"
+                        "    /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\\n"
+                    ),
+                )
+            if command[1:3] == ["-D", "/tmp/libomp.dylib"]:
+                return SimpleNamespace(
+                    returncode=0,
+                    stdout="/tmp/libomp.dylib:\\n    /opt/llvm-openmp/lib/libomp.dylib\\n",
+                )
+            if command[1:3] == ["-l", "/tmp/libomp.dylib"]:
+                return SimpleNamespace(returncode=0, stdout="/tmp/libomp.dylib:\\n")
+            if command[1:3] == ["-archs", "/tmp/libomp.dylib"]:
+                return SimpleNamespace(returncode=0, stdout="arm64")
+            raise AssertionError(command)
+
+        with (
+            patch("scripts.audit_diffusers_macos_wheelhouse.shutil.which", side_effect=lambda name: f"/usr/bin/{name}"),
+            patch("scripts.audit_diffusers_macos_wheelhouse.subprocess.run", side_effect=run),
+        ):
+            result = _inspect_native_binary(Path("/tmp/libomp.dylib"))
+        self.assertEqual(result["install_id"], "/opt/llvm-openmp/lib/libomp.dylib")
+        self.assertEqual(result["dependencies"], ["/usr/lib/libSystem.B.dylib"])
+
+    def test_resolves_loader_path_dependency_inside_wheel(self) -> None:
+        from scripts.audit_diffusers_macos_wheelhouse import _resolve_native_dependency
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / "PIL" / "_imaging.so"
+            library = root / "PIL" / ".dylibs" / "libjpeg.dylib"
+            library.parent.mkdir(parents=True)
+            binary.parent.mkdir(parents=True, exist_ok=True)
+            binary.write_bytes(b"binary")
+            library.write_bytes(b"library")
+            result = _resolve_native_dependency(
+                "@loader_path/.dylibs/libjpeg.dylib", binary, root, [],
+            )
+        self.assertEqual(result["status"], "bundled")
+        self.assertEqual(result["resolved_member"], "PIL/.dylibs/libjpeg.dylib")
+
+    def test_unresolved_absolute_native_dependency_is_retained(self) -> None:
+        from scripts.audit_diffusers_macos_wheelhouse import _resolve_native_dependency
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / "torch" / "lib" / "libtorch.dylib"
+            binary.parent.mkdir(parents=True)
+            binary.write_bytes(b"binary")
+            result = _resolve_native_dependency(
+                "/opt/llvm-openmp/lib/libomp.dylib", binary, root, [],
+            )
+        self.assertEqual(result["status"], "unresolved")
+
+    def test_resolves_rpath_dependency_inside_wheel(self) -> None:
+        from scripts.audit_diffusers_macos_wheelhouse import _resolve_native_dependency
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / "torch" / "lib" / "libtorch_python.dylib"
+            library = root / "torch" / "lib" / "libtorch_cpu.dylib"
+            binary.parent.mkdir(parents=True)
+            binary.write_bytes(b"binary")
+            library.write_bytes(b"library")
+            result = _resolve_native_dependency(
+                "@rpath/libtorch_cpu.dylib", binary, root, ["@loader_path"],
+            )
+        self.assertEqual(result["status"], "bundled")
+        self.assertEqual(result["resolved_member"], "torch/lib/libtorch_cpu.dylib")
+
     def test_rejects_archive_digest_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
