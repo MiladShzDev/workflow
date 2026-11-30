@@ -1,3 +1,13 @@
+## 2026-11-30 — Provider semantic admission diagnostics (LOCAL VALIDATION PENDING)
+
+Added metadata-only Stage A Provider-return diagnostics in `backend/agent/semantic/nlu.py` and explicit Stage A start / CHAT-QUESTION response-only route events in `backend/agent/runtime/application_intent_integration.py`. Updated provider-first regression coverage to exercise the request-correlated marked `classify()` response and ensure CHAT/QUESTION classification does not request an operation graph. No classification rule, marker requirement, validation strictness or Stage B behavior was relaxed.
+
+Important lifecycle distinction: Stage A is classification only. For `say hello`, Stage A returns CHAT and Stage B must use the original prompt to produce the greeting. A successful Stage A route is not proof of a completed Stage B answer. Correlate `SEMANTIC_CLASSIFICATION_PROVIDER_RETURN`, `SEMANTIC_CLASSIFICATION_RESULT`, `SEMANTIC_ADMISSION_RESPONSE_ONLY_ROUTE`, Desktop `E2E SEMANTIC_CAPTURE` / `E2E SEMANTIC_ACCEPTED`, and execution completion by the same `request_id`.
+
+Source commits: `a804949986909b56ca6dda6b0f6eaefa943ac6eb`, `5683fefdb1fe2cee536072ba4b9b5179a037dfd6`. Regression commits: `8212013a24ae0e0e81d73b69b86541f3aa086f9f`, `4cccfc6e2880b64e9d1a4c29e32293ac81bd7f65`. Local tests, Ruff, compileall and live macOS WebView E2E were NOT RUN; no PASS is claimed. Validation instructions are in `docs/history/VALIDATION_LOG.md`; protocol details are in `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B typed Provider Tool transport seam
 
 Added `ProviderToolTurnContext` to bind request projection and response admission to the exact live Session revision and backend-owned iteration/interaction IDs. `ProviderBridge.execute` accepts this typed context; for the supported dynamic HTTP runtime it sends only the negotiated OpenAI Chat Completions or Ollama Chat declaration shape, and sends nothing when the runtime adapter is missing or mismatched. The response is passed through the matching strict decoder and Request-bound admission ingress. Raw Tool arguments remain transient and are not copied into the durable Session event ledger.
