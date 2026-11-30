@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-A Session enumeration validation PASS
+
+- Session Store enumeration, capacity counting, request lookup, collision detection, expiry and recovery now use verified directory descriptors; symlinked directories and non-regular file entries fail closed.
+- Added regression coverage for replaced snapshot/event directories in lookup/create/sweep/recovery paths and symlinked Session-file entries.
+- Developer-reported focused macOS validation: **56 passed, 1 non-blocking AnyIO `PytestRemovedIn10Warning`** (0.40s); targeted Ruff **All checks passed!**; targeted compileall and `git diff --check` completed without diagnostics.
+- Implementation commits: `c56d91c5d829a9ffc5af334e79b460699a3da959`, `a6e80c1ccdaf79a76a9fc5a1e379d654558d5d48`; test commit: `35e830b75af8715e0d4a14fa3df9d0c4cb1cf619`.
+- Exact tested checkout SHA was not provided. This is focused regression validation only. Live macOS TCC responsible-process attribution remains unproven; CU-A remains PARTIAL; CU-B remains BLOCKED; ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
+---
+
 ## 2026-11-30 — CU-A Session storage directory identity hardening (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Session Store now captures device/inode identity for its storage root, snapshots and event directories.
