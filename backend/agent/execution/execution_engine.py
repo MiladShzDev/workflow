@@ -327,34 +327,14 @@ class ExecutionEngine:
             else None
         )
         if tool_call_admission is not None:
-            failure = {
-                "success": False,
-                "provider": provider,
-                "request_id": request_id,
-                "reason": "computer_use_tool_dispatch_unavailable",
-                "result": "",
-                "actions": [],
-            }
-            context.update_task(
-                task_index,
-                "failed",
-                "Provider Tool Call admitted but no trusted dispatcher is installed",
-                failure,
-                [],
-            )
-            await event_manager.publish({
-                "type": "execution_result_ready",
-                "request_id": request_id,
-                "provider": provider,
-                "result": failure,
-            })
+            # Preserve the typed admission receipt for RequestWorker. Dispatch
+            # and lifecycle completion belong to its trusted consumer boundary.
             return {
-                "success": False,
+                "success": True,
                 "project": project_id,
                 "task": task,
                 "provider": provider,
-                "status": "failed",
-                "reason": "computer_use_tool_dispatch_unavailable",
+                "status": "tool_call_admitted",
                 "tool_call_admission": tool_call_admission,
                 "route": route,
                 "context": context.get_context(),
