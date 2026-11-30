@@ -1,6 +1,6 @@
 /// Host-target policy for standalone managed Runtime package review.
 bool supportsDiffusersStandaloneReviewTarget(Object? rawTarget) {
-  if (rawTarget is! Map) return false;
+  if (rawTarget is! Map<Object?, Object?>) return false;
 
   final os = rawTarget['os_name'];
   final architecture = rawTarget['architecture'];
