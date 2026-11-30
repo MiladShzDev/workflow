@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers macOS wheelhouse builder targeted Ruff PASS
+
+- Developer-local targeted Ruff rerun after the test-only import-order fix reports `All checks passed!` for the wheelhouse builder and its focused test module.
+- The previously reported 10 focused tests remain the latest test result; they were not rerun after the import-only correction. Targeted compileall and `git diff --check` previously completed without diagnostics.
+- This closes the Ruff finding only. Native dependency/license review, provenance, external signing, trust/replay configuration and installability remain open; no offline install or CogVideoX MPS inference is claimed.
+
+---
+
 ## 2026-11-30 — Chat image-generation loader neon frame and motion refinement (SOURCE + REGRESSION UPDATED; LOCAL VALIDATION PENDING)
 
 The transparent image-generation loader now has a softly rounded 14 px frame using `MyAgentTokens.primaryBright`, with a matching neon halo. Dot-matrix wave motion is approximately 30% faster while retaining the monotonic elapsed-time ticker and never resetting at a finite cycle boundary. Glow blur and opacity are increased for a more vivid neon treatment. Runtime progress, request/conversation scoping, RTL/LTR alignment, glass transparency, 1:1 sizing and success-only 100% semantics are unchanged. The focused widget regression asserts the frame radius and design-token border color. Local Dart format, Flutter test, scoped analyzer and macOS visual acceptance remain pending; no PASS is claimed.
