@@ -31,7 +31,6 @@ from agent.semantic.nlu import (
     Phase25IntentKind,
 )
 
-
 _logger = logging.getLogger(__name__)
 
 
