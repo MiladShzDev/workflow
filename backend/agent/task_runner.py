@@ -5,6 +5,10 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Any
 
+from agent.computer_use.operation_feedback import (
+    validate_approval_rejection_feedback,
+    validate_operation_feedback,
+)
 from agent.computer_use.session_domain import (
     SESSION_MAX_LIFETIME_SECONDS,
     SESSION_RESOURCE_BUDGET,
@@ -14,10 +18,6 @@ from agent.computer_use.session_domain import (
     new_session_id,
     parse_utc,
     utc_now,
-)
-from agent.computer_use.operation_feedback import (
-    validate_approval_rejection_feedback,
-    validate_operation_feedback,
 )
 from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.session_store import ComputerUseSessionStore
@@ -1009,7 +1009,7 @@ class TaskRunner:
                 computer_use_provider_fingerprint=computer_use_provider_fingerprint,
                 computer_use_postconditions=computer_use_postconditions,
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - background task boundary must persist every unexpected terminal failure.
             self.request_manager.set_response(
                 request_id,
                 {
