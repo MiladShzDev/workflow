@@ -92,6 +92,7 @@ class RuntimeConsentIdentity:
                 or (self.runtime_id, self.target) not in {
                     ("openvino", ("darwin", "arm64", "cpu", "macos-arm64")),
                     ("mlx-lm", ("darwin", "arm64", "metal", "macos-arm64")),
+                    ("diffusers", ("darwin", "arm64", "metal", "macos-arm64")),
                 }
                 or self.upstream_source != "https://pypi.org"
                 or not isinstance(self.wheelhouse_fingerprint, str)
@@ -306,6 +307,75 @@ class RuntimeConsentIdentity:
             python_version=candidate.python_version,
         )
 
+
+    @classmethod
+    def from_diffusers_direct_candidate(cls, candidate) -> RuntimeConsentIdentity:
+        """Bind Diffusers consent to the exact acquired PyPI wheelhouse."""
+        from agent.inference.diffusers_runtime_candidate import (
+            DiffusersDirectUpstreamCandidate,
+        )
+        from agent.inference.diffusers_wheelhouse_contract import (
+            MAX_WHEEL_BYTES,
+            MAX_WHEELHOUSE_BYTES,
+            DIFFUSERS_WHEELHOUSE_ROOTS,
+        )
+
+        if (
+            not isinstance(candidate, DiffusersDirectUpstreamCandidate)
+            or candidate.installable is not False
+            or not isinstance(candidate.python_version, str)
+            or candidate.python_version not in {"3.11", "3.12", "3.13", "3.14"}
+            or not isinstance(candidate.wheelhouse_id, str)
+            or not _DIGEST.fullmatch(candidate.wheelhouse_id)
+            or not isinstance(candidate.candidate_fingerprint, str)
+            or not _DIGEST.fullmatch(candidate.candidate_fingerprint)
+            or not isinstance(candidate.packages, tuple)
+            or not 1 <= len(candidate.packages) <= 128
+        ):
+            raise RuntimeConsentWorkflowError("diffusers_direct_upstream_candidate_invalid")
+
+        versions: dict[str, str] = {}
+        total_size = 0
+        for item in candidate.packages:
+            if (
+                not isinstance(item, tuple)
+                or len(item) != 4
+                or not isinstance(item[0], str)
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", item[0])
+                or not isinstance(item[1], str)
+                or not item[1]
+                or len(item[1]) > 128
+                or isinstance(item[2], bool)
+                or not isinstance(item[2], int)
+                or not 1 <= item[2] <= MAX_WHEEL_BYTES
+                or not isinstance(item[3], str)
+                or not _DIGEST.fullmatch(item[3])
+                or item[0] in versions
+            ):
+                raise RuntimeConsentWorkflowError("diffusers_direct_upstream_candidate_invalid")
+            versions[item[0]] = item[1]
+            total_size += item[2]
+            if total_size > MAX_WHEELHOUSE_BYTES:
+                raise RuntimeConsentWorkflowError("diffusers_direct_upstream_candidate_invalid")
+
+        if any(
+            versions.get(name) != version
+            for name, version in DIFFUSERS_WHEELHOUSE_ROOTS.items()
+        ):
+            raise RuntimeConsentWorkflowError("diffusers_direct_upstream_candidate_invalid")
+        return cls(
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint=candidate.candidate_fingerprint,
+            runtime_id="diffusers",
+            version=versions["diffusers"],
+            target=("darwin", "arm64", "metal", "macos-arm64"),
+            source_kind="direct_upstream_pypi",
+            upstream_source="https://pypi.org",
+            wheelhouse_fingerprint=candidate.wheelhouse_id,
+            python_version=candidate.python_version,
+        )
+
     def to_document(self) -> dict[str, Any]:
         if self.source_kind == "signed_manifest_v2":
             # Preserve the persisted v1 identity shape for existing decisions.
@@ -428,6 +498,10 @@ class RuntimeConsentReview:
         elif self.identity.runtime_id == "mlx-lm":
             from agent.inference.mlx_lm_wheelhouse_contract import (
                 MLX_LM_WHEELHOUSE_ROOTS as required_roots,
+            )
+        elif self.identity.runtime_id == "diffusers":
+            from agent.inference.diffusers_wheelhouse_contract import (
+                DIFFUSERS_WHEELHOUSE_ROOTS as required_roots,
             )
         else:
             return False
@@ -616,6 +690,81 @@ class RuntimeConsentReview:
                 f"{item.project}@{item.version}"
                 for item in artifacts
                 if item.project not in {"mlx-lm"}
+            ),
+            review_metadata_complete=False,
+            is_update=installed_version is not None and installed_version != identity.version,
+            installed_version=installed_version,
+            package_artifacts=tuple(artifacts),
+        )
+
+
+    @classmethod
+    def from_diffusers_direct_candidate(
+        cls,
+        candidate,
+        release_set,
+        *,
+        installed_version: str | None = None,
+    ) -> RuntimeConsentReview:
+        from agent.inference.diffusers_pypi_acquisition import DiffusersPyPiReleaseSet
+        from agent.inference.diffusers_runtime_candidate import (
+            DiffusersDirectUpstreamCandidate,
+        )
+
+        if (
+            not isinstance(candidate, DiffusersDirectUpstreamCandidate)
+            or not isinstance(release_set, DiffusersPyPiReleaseSet)
+            or candidate.python_version != release_set.python_version
+            or candidate.wheelhouse_id != release_set.wheelhouse_fingerprint
+        ):
+            raise RuntimeConsentWorkflowError("diffusers_direct_upstream_review_invalid")
+        candidate_packages = {
+            project: (version, size, digest)
+            for project, version, size, digest in candidate.packages
+        }
+        release_projects = [wheel.project for wheel in release_set.wheels]
+        if (
+            len(candidate_packages) != len(candidate.packages)
+            or len(release_projects) != len(candidate_packages)
+            or len(set(release_projects)) != len(release_projects)
+            or set(candidate_packages) != set(release_projects)
+        ):
+            raise RuntimeConsentWorkflowError("diffusers_direct_upstream_review_invalid")
+
+        artifacts = []
+        total_size = 0
+        for wheel in sorted(release_set.wheels, key=lambda item: item.project):
+            expected = candidate_packages.get(wheel.project)
+            if expected != (wheel.version, wheel.size_bytes, wheel.sha256):
+                raise RuntimeConsentWorkflowError("diffusers_direct_upstream_review_invalid")
+            total_size += wheel.size_bytes
+            artifacts.append(RuntimeConsentPackageArtifact(
+                project=wheel.project,
+                version=wheel.version,
+                filename=wheel.filename,
+                artifact_url=wheel.url,
+                size_bytes=wheel.size_bytes,
+                sha256=wheel.sha256,
+                digest_source="pypi_release_metadata_unverified",
+            ))
+        if installed_version is not None and (
+            not isinstance(installed_version, str) or not installed_version.strip()
+        ):
+            raise RuntimeConsentWorkflowError("invalid_installed_runtime_version")
+        identity = RuntimeConsentIdentity.from_diffusers_direct_candidate(candidate)
+        return cls(
+            identity=identity,
+            package_size_bytes=total_size,
+            package_sha256=None,
+            artifact_url=None,
+            license_id="MIT",
+            source_url="https://pypi.org",
+            source_revision="",
+            provenance_url="",
+            dependency_ids=tuple(
+                f"{item.project}@{item.version}"
+                for item in artifacts
+                if item.project not in {"diffusers"}
             ),
             review_metadata_complete=False,
             is_update=installed_version is not None and installed_version != identity.version,
