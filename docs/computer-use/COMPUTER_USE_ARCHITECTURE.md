@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-B Session-bound Provider Tool adapter handshake (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `backend/agent/computer_use/provider_tool_adapter.py`: a capability-discovery-only Provider Tool adapter Protocol and a fail-closed handshake coordinator. The coordinator binds the trusted adapter/profile to the exact Session Provider, Model and provider fingerprint; rejects terminal/cancelled/expired Sessions; parses the Provider declaration as untrusted input; intersects it with the trusted profile and closed schema Registry; and returns a result bound to the Session ID and revision. Reuse requires a current matching Session revision. The interface deliberately has no Tool invocation method and creates no admission, dispatch, Operation, Action or Workspace authority.
+
+Source commits: `f779ed1713a4cb963f24b92109fc7a2359730e25`, `072dc6f3bbeb27f23148063e29c279815e2f83be`, `685bafd47720c13e314a090da0055e628bd47e7e`. Regression test commits: `c349fff45389e05297f0a59e2ce8e35fe2618f28`, `5ce82799a8ecb35bd7df743afa1c884db6973609`. Local focused tests, Ruff/format and compile validation have not been run; no PASS is claimed. No real Provider handshake, Computer Use operation or E2E was executed.
+
 ## 2026-11-30 — CU-A implementation-status clarification (SOURCE IMPLEMENTATION COMPLETE; ACCEPTANCE PENDING)
 
 For implementation tracking, CU-A's defined code scope is Session domain/model, state machine, durable store, immutable identity and event ledger. These source components and their focused regression-test code are present on `main`; the final identity hardening also rejects control characters in non-null `workspace_id` (source: `e3178abe0cda7f2942084e9f1b02dcad6effe720`; regression: `9d34aeb00f11b42bbb4ab2966d6bd520ba70ac5f`). Accordingly, **CU-A source implementation is complete**. This does not mean validation or operational acceptance is complete: the latest change has not been locally validated, and live macOS/TCC responsible-process attribution remains unproven. Keep those as separate pending gates. CU-B through CU-H remain separate implementation batches; no ADR-080 E2E or real Computer Use operation is authorized by this status clarification.
@@ -103,6 +109,7 @@ Task
 | TaskRunner | `backend/agent/task_runner.py` | پیاده‌سازی‌شده |
 | ProviderBridge متنی | `backend/agent/execution/provider_bridge.py` | پیاده‌سازی‌شده؛ Tool interface عمومی نیست |
 | Provider Tool Call/Result envelope v1 | `backend/agent/computer_use/provider_tool_contract.py` | مدل immutable و validation/correlation پیاده‌سازی‌شده؛ تست متمرکز طبق گزارش توسعه‌دهنده PASS؛ بدون registry/dispatch |
+| Provider Tool Adapter capability handshake | `backend/agent/computer_use/provider_tool_adapter.py` | Protocol و Session-bound handshake پیاده‌سازی‌شده؛ فقط capability discovery؛ regression tests اضافه شده‌اند، validation محلی pending؛ بدون Tool invocation/admission/dispatch |
 | Trusted Provider Tool Capability Negotiation | `backend/agent/computer_use/provider_tool_capabilities.py` | Trusted profile bound to Provider/Model/fingerprint; strict Provider claim parsing and intersection with closed Registry; focused local Mac regression PASS (38 passed, 60 subtests); no execution authority |
 | Trusted Provider Tool Schema Registry | `backend/agent/computer_use/provider_tool_registry.py` | Registry immutable و بسته با validation محدود JSON Schema پیاده‌سازی‌شده؛ default خالی؛ تست متمرکز طبق گزارش محلی توسعه‌دهنده ۱۳ passed و ۱۵ subtests؛ بدون capability negotiation/dispatch |
 | Request-bound Computer Use bootstrap | `backend/api/computer_use_disclosures.py` | پیاده‌سازی‌شده؛ Task Session نیست |
@@ -177,7 +184,7 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 ## 6. قابلیت‌هایی که هنوز وجود ندارند
 
 - cancellation و terminal reconciliation بین RequestState و Session و startup recovery orchestration اکنون پیاده‌سازی شده‌اند. Operation در حال اجرا با outcome نامعلوم در `RECONCILIATION_REQUIRED` fence می‌شود و تا independent reconciliation قابل terminalize یا replay نیست.
-- primitiveهای Typed و immutable برای Provider Tool Call/Result در `provider_tool_contract.py` پیاده‌سازی شده‌اند و تست متمرکز آن طبق گزارش توسعه‌دهنده PASS شده است. هم‌بستگی durable Provider interaction در Session domain source-implemented و تست‌های متمرکز آن طبق گزارش محلی توسعه‌دهنده ۲۴ passed است. Registry مورد اعتماد پیاده‌سازی‌شده و تست متمرکز آن PASS گزارش شده است؛ primitive مذاکره capability source/test committed و تست متمرکز آن طبق گزارش محلی توسعه‌دهنده ۳۸ passed و ۶۰ subtests PASS شده است؛ Provider adapter handshake و dispatch هنوز پیاده‌سازی نشده‌اند.
+- primitiveهای immutable برای Provider Tool Call/Result، Registry بسته و trusted capability negotiation در سورس وجود دارند. رابط Provider Tool Adapter و Session-bound capability handshake نیز در `provider_tool_adapter.py` اضافه شده‌اند؛ handshake به Session ID/revision و Provider/Model/fingerprint bind است و فقط capability discovery انجام می‌دهد. تست‌های regression این batch اضافه شده‌اند اما validation محلی pending است. Concrete adapterهای Provider، Tool-call admission/dispatch و اتصال orchestration به TaskRunner هنوز پیاده‌سازی/متصل نشده‌اند.
 - generic tool-call dispatch برای Local و API providers
 - capability discovery در سطح Session
 - iteration persistence و feedback routing
@@ -202,7 +209,7 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 | Batch | دامنه | خروجی |
 |---|---|---|
 | CU-A | Session Domain | identity، state machine، persistence و event ledger |
-| CU-B | Provider Tool Interface | typed envelope و trusted schema registry با focused validation PASS؛ capability negotiation source/test committed و local validation pending؛ adapter و dispatch باقی است |
+| CU-B | Provider Tool Interface | typed envelope، trusted schema registry، capability negotiation و Session-bound adapter handshake source-implemented؛ validation محلی batch pending؛ concrete adapter binding و Tool admission/dispatch خارج از این primitive boundary باقی است |
 | CU-C | Observation Integration | AX/Visual evidence و consent |
 | CU-D | Operation Coordinator | Session-to-Operation lifecycle |
 | CU-E | Feedback / Replanning | بازگشت نتیجه به همان Provider |
