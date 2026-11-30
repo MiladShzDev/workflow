@@ -227,7 +227,6 @@ class ProviderToolResponseAdapterTests(unittest.TestCase):
         changed = parse("com.example.changed")
 
         self.assertEqual(first.tool_call_id, replay.tool_call_id)
-        self.assertEqual(first.tool_call_id, replay.tool_call_id)
         self.assertNotEqual(first.tool_call_id, changed.tool_call_id)
 
     def test_context_requires_backend_opaque_correlation_ids(self):
