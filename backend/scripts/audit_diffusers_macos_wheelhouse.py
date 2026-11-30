@@ -33,7 +33,10 @@ MAX_ENTRIES = 100_000
 MAX_METADATA_BYTES = 1024 * 1024
 MAX_LICENSE_FILES = 32
 MAX_LICENSE_BYTES = 2 * 1024 * 1024
-MAX_NATIVE_FILES = 4096
+MAX_NATIVE_FILES = 256
+MAX_WHEEL_MEMBER_BYTES = 2 * 1024**3
+MAX_WHEELHOUSE_UNPACKED_BYTES = 8 * 1024**3
+MAX_TOTAL_WHEEL_ENTRIES = 250_000
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _MACHO_MAGICS = {
     b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe",
@@ -283,6 +286,15 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
                         infos = wheel.infolist()
                         if len(infos) > MAX_ENTRIES:
                             raise DiffusersWheelhouseAuditError("wheel_entry_limit")
+                        total_wheel_entries += len(infos)
+                        if total_wheel_entries > MAX_TOTAL_WHEEL_ENTRIES:
+                            raise DiffusersWheelhouseAuditError("wheelhouse_total_entry_limit")
+                        for wheel_info in infos:
+                            if wheel_info.file_size > MAX_WHEEL_MEMBER_BYTES:
+                                raise DiffusersWheelhouseAuditError("wheel_member_size_limit")
+                            total_unpacked_bytes += wheel_info.file_size
+                            if total_unpacked_bytes > MAX_WHEELHOUSE_UNPACKED_BYTES:
+                                raise DiffusersWheelhouseAuditError("wheelhouse_unpacked_size_limit")
                         root_metadata = [
                             info for info in infos
                             if len(info.filename.split("/")) == 2
@@ -382,6 +394,7 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
             "archive": {"filename": archive_path.name, "size_bytes": archive_size, "sha256": archive_digest},
             "package_count": len(sbom_packages),
             "sbom": "diffusers-wheelhouse.spdx.json",
+            "wheelhouse_unpacked_size_bytes": total_unpacked_bytes,
             "native_binary_count": len(native_results),
             "native_binaries": native_results,
             "native_unresolved_dependencies": unresolved,
