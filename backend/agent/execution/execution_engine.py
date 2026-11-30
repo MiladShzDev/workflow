@@ -84,6 +84,16 @@ class ExecutionEngine:
         self.context_tracker.task_started(task)
         task_index = len(context.get_context()["tasks"]) - 1
 
+        if computer_use_tool_turn is not None and provider_names is not None:
+            return {
+                "success": False,
+                "project": project_id,
+                "task": task,
+                "status": "computer_use_multi_provider_route_rejected",
+                "reason": "Computer Use Provider Tool turns require the exact single bound Provider",
+                "context": context.get_context(),
+            }
+
         if provider_names is not None:
             return await self._execute_multi_provider(project_id, capability, task, request_id, provider_names, task_index, context)
 
