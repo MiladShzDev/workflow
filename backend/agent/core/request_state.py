@@ -732,6 +732,43 @@ class RequestStateManager:
             request_metrics.status_changed(request_id, "awaiting_computer_use", "queued")
             return True
 
+    def run_computer_use_feedback_dispatch_admission(
+        self,
+        request_id: str,
+        *,
+        operation_id: str,
+        feedback_digest: str,
+        admission: Callable[[dict[str, Any]], Any],
+    ) -> Any:
+        """Register feedback dispatch while serialized against Request cancellation.
+
+        The callback must be synchronous and bounded: it may create/register the
+        local Worker task, but must not perform I/O, await, or call a Provider.
+        """
+        if (
+            not isinstance(request_id, str) or not request_id.strip()
+            or not isinstance(operation_id, str) or len(operation_id) != 32
+            or any(char not in "0123456789abcdef" for char in operation_id)
+            or not isinstance(feedback_digest, str) or len(feedback_digest) != 64
+            or any(char not in "0123456789abcdef" for char in feedback_digest)
+            or not callable(admission)
+        ):
+            return None
+
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if (
+                not isinstance(state, dict)
+                or state.get("request_id") != request_id
+                or state.get("status") != "queued"
+                or state.get("computer_use_enabled") is not True
+                or state.get("computer_use_feedback_operation_id") != operation_id
+                or state.get("computer_use_feedback_digest") != feedback_digest
+                or state.get("computer_use_feedback_state") != "queued"
+            ):
+                return None
+            return admission(deepcopy(state))
+
     def clear_computer_use_feedback_preparation(
         self,
         request_id: str,
