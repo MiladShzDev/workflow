@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Audit a target-host Diffusers wheelhouse without installing or importing packages.
 
 Produces an SPDX 2.3 package SBOM, license metadata inventory, and a bounded
@@ -9,9 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-
 import json
-import os
 import re
 import shutil
 import stat
@@ -140,11 +137,14 @@ def _license_inventory(archive: ZipFile, dist_info: str) -> tuple[list[dict], st
         name = info.filename
         if name.startswith(dist_info + "/"):
             relative = name[len(dist_info) + 1:]
-            if relative.startswith("licenses/") or (
-                "/" not in relative and relative.upper().startswith(("LICENSE", "COPYING", "NOTICE"))
-            ):
-                if not info.is_dir():
-                    candidates.append(info)
+            if (
+                relative.startswith("licenses/")
+                or (
+                    "/" not in relative
+                    and relative.upper().startswith(("LICENSE", "COPYING", "NOTICE"))
+                )
+            ) and not info.is_dir():
+                candidates.append(info)
     if len(candidates) > MAX_LICENSE_FILES:
         raise DiffusersWheelhouseAuditError("wheel_license_file_count_limit")
     records = []
@@ -254,6 +254,8 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
     staging = Path(tempfile.mkdtemp(prefix=".diffusers-audit-", dir=output_dir.parent))
     sbom_packages = []
     native_files = []
+    total_wheel_entries = 0
+    total_unpacked_bytes = 0
     try:
         with ZipFile(archive_path) as outer:
             members = outer.infolist()
