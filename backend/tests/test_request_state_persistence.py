@@ -417,6 +417,82 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertEqual(state["status"], "awaiting_computer_use")
             self.assertIs(state["computer_use_execution_admitted"], True)
 
+    def test_computer_use_feedback_claim_is_operation_bound_and_idempotent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.create(
+                "request-feedback",
+                "provider-feedback",
+                "open Calculator",
+                computer_use_enabled=True,
+                conversation_id="c" * 32,
+                computer_use_provider_id="provider-feedback",
+                computer_use_model_id="model-feedback",
+                computer_use_provider_fingerprint="a" * 64,
+            )
+            self.assertTrue(manager.update_status("request-feedback", "queued"))
+            self.assertTrue(manager.update_status("request-feedback", "running"))
+            self.assertTrue(manager.update_status("request-feedback", "awaiting_computer_use"))
+            operation_id = "b" * 32
+            self.assertTrue(manager.bind_computer_use_operation(
+                "request-feedback",
+                operation_id,
+                provider_id="provider-feedback",
+                model_id="model-feedback",
+            ))
+
+            self.assertTrue(manager.prepare_computer_use_feedback(
+                "request-feedback",
+                operation_id=operation_id,
+                feedback_digest="d" * 64,
+            ))
+            self.assertFalse(manager.prepare_computer_use_feedback(
+                "request-feedback",
+                operation_id=operation_id,
+                feedback_digest="d" * 64,
+            ))
+            state = manager.get("request-feedback")
+            self.assertEqual(state["computer_use_feedback_operation_id"], operation_id)
+            self.assertEqual(state["computer_use_feedback_digest"], "d" * 64)
+            self.assertTrue(manager.clear_computer_use_feedback_preparation(
+                "request-feedback",
+                operation_id=operation_id,
+            ))
+            self.assertNotIn("computer_use_feedback_operation_id", manager.get("request-feedback"))
+
+    def test_computer_use_feedback_claim_rejects_mismatched_operation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.create(
+                "request-feedback",
+                "provider-feedback",
+                "open Calculator",
+                computer_use_enabled=True,
+                conversation_id="c" * 32,
+                computer_use_provider_id="provider-feedback",
+                computer_use_model_id="model-feedback",
+                computer_use_provider_fingerprint="a" * 64,
+            )
+            self.assertTrue(manager.update_status("request-feedback", "queued"))
+            self.assertTrue(manager.update_status("request-feedback", "running"))
+            self.assertTrue(manager.update_status("request-feedback", "awaiting_computer_use"))
+            self.assertTrue(manager.bind_computer_use_operation(
+                "request-feedback",
+                "b" * 32,
+                provider_id="provider-feedback",
+                model_id="model-feedback",
+            ))
+            self.assertFalse(manager.prepare_computer_use_feedback(
+                "request-feedback",
+                operation_id="c" * 32,
+                feedback_digest="d" * 64,
+            ))
+            self.assertFalse(manager.prepare_computer_use_feedback(
+                "request-feedback",
+                operation_id="b" * 32,
+                feedback_digest="not-a-digest",
+            ))
+
     def test_admission_fails_closed_when_fence_persistence_fails(self):
         class FailingFenceStore(RequestStore):
             def __init__(self, directory):

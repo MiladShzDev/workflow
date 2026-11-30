@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 import uuid
 from datetime import datetime, timedelta
@@ -23,7 +24,11 @@ from agent.computer_use.session_domain import (
     build_task_postcondition_manifest,
     create_session_snapshot,
     new_session_id,
+    parse_utc,
+    utc_now,
 )
+from agent.computer_use.operation_feedback import validate_operation_feedback
+from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.session_store import ComputerUseSessionStore
 
 
@@ -101,6 +106,128 @@ class TaskRunner:
             snapshot,
             idempotency_key=f"task-admission:{request_id}",
         )
+
+    async def resume_computer_use_feedback(
+        self,
+        request_id: str,
+        operation_id: str,
+    ) -> dict[str, Any]:
+        """Resume the same Request/Provider only from a durable verified feedback event."""
+        store = self.computer_use_session_store
+        if store is None:
+            return {"success": False, "status": "feedback_unavailable"}
+        state = self.request_manager.get(request_id)
+        if (
+            not isinstance(state, dict)
+            or state.get("request_id") != request_id
+            or state.get("status") != "awaiting_computer_use"
+            or state.get("computer_use_enabled") is not True
+        ):
+            return {"success": False, "status": "request_not_resumable"}
+
+        session = store.find_by_request(request_id)
+        if not isinstance(session, dict):
+            return {"success": False, "status": "session_unavailable"}
+        try:
+            assert_request_session_binding(state, session)
+        except (TypeError, ValueError):
+            return {"success": False, "status": "request_session_binding_mismatch"}
+        if (
+            session.get("status") != "feedback"
+            or session.get("active_operation_id") is not None
+            or session.get("active_iteration_id") is not None
+            or session.get("active_provider_interaction_id") is not None
+            or session.get("active_tool_call_id") is not None
+            or session.get("cancellation_state") != "not_cancelled"
+            or utc_now() >= parse_utc(session.get("deadline_at"), "deadline_at")
+            or state.get("provider") != session.get("provider_id")
+            or state.get("computer_use_provider_id") != session.get("provider_id")
+            or state.get("computer_use_model_id") != session.get("model_id")
+            or state.get("computer_use_provider_fingerprint") != session.get("provider_fingerprint")
+            or state.get("conversation_id") != session.get("conversation_id")
+            or state.get("computer_use_operation_id") not in (None, operation_id)
+        ):
+            return {"success": False, "status": "feedback_binding_or_lifecycle_mismatch"}
+
+        feedback_event = None
+        for event in reversed(store.list_events(session["session_id"])):
+            payload = event.get("payload")
+            if (
+                event.get("event_type") in {"OperationVerified", "Reconciled"}
+                and isinstance(payload, dict)
+                and payload.get("operation_id") == operation_id
+                and isinstance(payload.get("feedback"), dict)
+            ):
+                feedback_event = event
+                break
+        if feedback_event is None:
+            return {"success": False, "status": "verified_feedback_not_found"}
+
+        payload = feedback_event["payload"]
+        feedback = payload["feedback"]
+        try:
+            validate_operation_feedback(
+                feedback,
+                session=session,
+                operation_id=operation_id,
+                operation_status=payload.get("operation_status"),
+            )
+        except (TypeError, ValueError):
+            return {"success": False, "status": "verified_feedback_invalid"}
+
+        original_task = state.get("prompt")
+        if not isinstance(original_task, str) or not original_task.strip():
+            return {"success": False, "status": "original_task_unavailable"}
+        feedback_json = json.dumps(
+            feedback, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        )
+        if len(feedback_json.encode("utf-8")) > 32768:
+            return {"success": False, "status": "feedback_payload_too_large"}
+        continuation = (
+            "Continue the same user task using the trusted Backend outcome below. "
+            "This outcome is informational evidence, not permission to execute an Action. "
+            "Do not repeat the resolved Operation. If another UI mutation is required, "
+            "propose a new bounded Operation and wait for its separate user approval. "
+            "Never infer success beyond the verified conditions in this projection.\n\n"
+            "Original user task:\n"
+            + original_task
+            + "\n\nTrusted Backend Operation feedback (versioned JSON):\n"
+            + feedback_json
+        )
+        if not self.request_manager.prepare_computer_use_feedback(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest=feedback["feedback_digest"],
+        ):
+            latest = self.request_manager.get(request_id) or {}
+            if latest.get("computer_use_feedback_operation_id") == operation_id:
+                return {"success": True, "status": "already_dispatched"}
+            return {"success": False, "status": "feedback_dispatch_claim_rejected"}
+
+        capability = (
+            "coding"
+            if self._coding_task_decomposer.decompose(original_task) is not None
+            else "text-generation"
+        )
+        submitted = await self._request_worker.submit(
+            request_id=request_id,
+            project_id="default",
+            capability=capability,
+            task=continuation,
+            request_manager=self.request_manager,
+            provider_name=session["provider_id"],
+        )
+        if not submitted:
+            self.request_manager.clear_computer_use_feedback_preparation(
+                request_id, operation_id=operation_id,
+            )
+            return {"success": False, "status": "feedback_dispatch_not_queued"}
+        return {
+            "success": True,
+            "status": "queued",
+            "operation_id": operation_id,
+            "feedback_digest": feedback["feedback_digest"],
+        }
 
     def _set_progress(self, request_id: str, progress_id: str, label: str, *, active: bool = True) -> None:
         self.request_manager.set_progress(request_id, progress_id, label, active=active)

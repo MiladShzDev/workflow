@@ -1313,11 +1313,33 @@ async def finalize_operation_api(
         operation_terminal_verification_use_case.verify_and_finalize,
         request,
     )
+    provider_feedback = None
+    if result.status.value == "succeeded":
+        try:
+            from api.task import runner as task_runner
+
+            provider_feedback = await task_runner.resume_computer_use_feedback(
+                payload.request_id,
+                operation_id,
+            )
+        except Exception as exc:
+            logger.exception(
+                "COMPUTER_USE_PROVIDER_FEEDBACK_DISPATCH_FAILED request_id=%s operation_id=%s error_type=%s",
+                payload.request_id,
+                operation_id,
+                type(exc).__name__,
+            )
+            provider_feedback = {
+                "success": False,
+                "status": "feedback_dispatch_failed",
+                "error_type": type(exc).__name__,
+            }
     return {
         "success": result.status.value == "succeeded",
         "operation_id": result.operation_id,
         "status": result.status.value,
         "result_code": result.result_code,
+        "provider_feedback": provider_feedback,
         "execution_enabled": _operation_execution_enabled(),
     }
 

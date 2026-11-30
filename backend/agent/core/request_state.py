@@ -689,6 +689,75 @@ class RequestStateManager:
             request_metrics.status_changed(request_id, "awaiting_computer_use", "running")
             return True
 
+    def prepare_computer_use_feedback(
+        self,
+        request_id: str,
+        *,
+        operation_id: str,
+        feedback_digest: str,
+    ) -> bool:
+        """Persist one exact terminal Operation feedback dispatch claim."""
+        if (
+            not isinstance(request_id, str) or not request_id.strip()
+            or not isinstance(operation_id, str) or len(operation_id) != 32
+            or any(char not in "0123456789abcdef" for char in operation_id)
+            or not isinstance(feedback_digest, str) or len(feedback_digest) != 64
+            or any(char not in "0123456789abcdef" for char in feedback_digest)
+        ):
+            return False
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if (
+                not isinstance(state, dict)
+                or state.get("request_id") != request_id
+                or state.get("status") != "awaiting_computer_use"
+                or state.get("computer_use_enabled") is not True
+                or state.get("computer_use_execution_admitted") is True
+                or state.get("computer_use_operation_id") not in (None, operation_id)
+            ):
+                return False
+            if state.get("computer_use_feedback_operation_id") == operation_id:
+                return False
+            updated = deepcopy(state)
+            updated["computer_use_feedback_operation_id"] = operation_id
+            updated["computer_use_feedback_digest"] = feedback_digest
+            updated["computer_use_feedback_state"] = "prepared"
+            updated["updated_at"] = self._now()
+            try:
+                self.store.save(request_id, updated)
+            except Exception:
+                return False
+            self.requests[request_id] = updated
+            return True
+
+    def clear_computer_use_feedback_preparation(
+        self,
+        request_id: str,
+        *,
+        operation_id: str,
+    ) -> bool:
+        """Release only an unqueued feedback claim after submission was refused."""
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if (
+                not isinstance(state, dict)
+                or state.get("status") != "awaiting_computer_use"
+                or state.get("computer_use_feedback_operation_id") != operation_id
+                or state.get("computer_use_feedback_state") != "prepared"
+            ):
+                return False
+            updated = deepcopy(state)
+            updated.pop("computer_use_feedback_operation_id", None)
+            updated.pop("computer_use_feedback_digest", None)
+            updated.pop("computer_use_feedback_state", None)
+            updated["updated_at"] = self._now()
+            try:
+                self.store.save(request_id, updated)
+            except Exception:
+                return False
+            self.requests[request_id] = updated
+            return True
+
     def bind_computer_use_operation(
         self,
         request_id: str,
