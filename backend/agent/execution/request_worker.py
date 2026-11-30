@@ -11,6 +11,8 @@ from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionHandle,
     ProviderToolInteractionLifecycle,
 )
+from agent.computer_use.provider_tool_admission import ProviderToolAdmission
+from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.computer_use.provider_tool_response_ingress import (
     ProviderToolResponseAdmission,
 )
@@ -212,6 +214,8 @@ class RequestWorker:
                     admission = result.get("tool_call_admission")
                     if (
                         not isinstance(admission, ProviderToolResponseAdmission)
+                        or not isinstance(admission.call, ProviderToolCall)
+                        or not isinstance(admission.admission, ProviderToolAdmission)
                         or provider_interaction is None
                         or admission.call.session_id != provider_interaction.session_id
                         or admission.call.iteration_id != provider_interaction.iteration_id
