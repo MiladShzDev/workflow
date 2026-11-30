@@ -2893,6 +2893,33 @@ Return only the text actually captured by the trusted local observation mechanis
     },
   );
 
+  test(
+    'keeps an unverified Backend Task completion non-terminal',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        return http.Response(
+          jsonEncode({
+            'success': false,
+            'status': 'task_completion_unverified',
+            'reason': 'task_postcondition_not_satisfied',
+          }),
+          200,
+        );
+      });
+
+      final completed = await NativeInferenceService.completeComputerUseSession(
+        requestId: 'local-request-1',
+        conversationId: 'c' * 32,
+        trigger: ComputerUseSessionCompletionTrigger.modelCompletionSignal,
+        client: client,
+      );
+
+      expect(completed, isFalse);
+    },
+  );
+
   test('does not submit Task completion for non-completion triggers', () async {
     await _initializeLocalBackendAuthForTest();
     var requestCount = 0;
