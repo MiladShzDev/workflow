@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers PyPI empty Requires-Python metadata compatibility
+
+- Treat an empty PyPI `Requires-Python` field as no declared Python constraint for root and transitive dependency releases, including wheel-file metadata.
+- Preserve strict PEP 440 validation for non-empty constraints and fail-closed handling for malformed or oversized values.
+- Add regression coverage for root and dependency wheel selection using the real-world `mpmath==1.3.0` empty-field shape.
+- Local validation and live resolver retry are pending; no PASS, wheel download, offline install or inference is claimed.
+- Source: `53fbe41e`; regression: `5a32f9cd`.
+
 ## 2026-11-30 — ADR-080 CU-E feedback continuation iteration-budget fence
 
 - On the non-expired continuation path, validate the persisted Session resource budget before Operation-scope release, feedback claim or Provider dispatch.
