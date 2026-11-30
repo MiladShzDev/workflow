@@ -23,6 +23,7 @@ class ProviderToolRequestAdapter(Protocol):
     @property
     def adapter_id(self) -> str:
         """Stable ID shared with the matching response decoder."""
+        ...
 
     def build_tool_declarations(
         self,
@@ -31,6 +32,7 @@ class ProviderToolRequestAdapter(Protocol):
         registry: ProviderToolSchemaRegistry,
     ) -> tuple[dict[str, Any], ...]:
         """Return defensive provider-facing declarations for negotiated Tools."""
+        ...
 
 
 class _FunctionToolRequestAdapter:
