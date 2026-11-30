@@ -3364,3 +3364,10 @@ Developer-reported focused builder tests passed (10 tests); targeted compileall 
 ## 2026-11-30 — Diffusers wheelhouse builder targeted Ruff revalidation (PASS)
 
 Developer-local macOS Ruff rerun after the test import-order correction passed for `backend/scripts/prepare_diffusers_macos_wheelhouse.py` and `backend/tests/test_prepare_diffusers_macos_wheelhouse.py` (`All checks passed!`). This closes the targeted Ruff follow-up only; it is not a repository-wide lint result. The previously reported 10 focused unittest cases, compileall and diff-check remain recorded in the Validation Log. No offline installation smoke, actual MP4 export in the disposable environment, inference, supply-chain/license/native review approval, publisher identity verification, signing or installable Runtime is claimed. Canonical evidence: `docs/history/VALIDATION_LOG.md`; history: `docs/history/CHANGELOG.md`.
+
+
+## 2026-11-30 — Diffusers offline wheelhouse SBOM dependency graph
+
+Continued the Diffusers macOS arm64 CPython 3.14 release pipeline by adding resolver-bound SPDX dependency relationships to the wheelhouse audit. Active PEP 508 dependencies, target-host markers and transitive extras are evaluated; missing/incompatible dependencies, orphan wheels, direct-URL dependencies and incomplete root declarations fail closed. Builder dependency metadata is cross-checked against the pip resolver report.
+
+Source and regression tests are committed; developer-local validation is pending. This does not authorize offline package execution, application acquisition, signing or installation. Native dependency, license, publisher provenance, release-owner probe and trust/replay gates remain open. The Runtime remains unsigned/non-installable; CogVideoX MPS execution remains unsupported/unproven. See `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`, `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
