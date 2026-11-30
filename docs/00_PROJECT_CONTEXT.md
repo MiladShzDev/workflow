@@ -3,7 +3,7 @@
 - Ordinary Chat image generation/edit now uses the black/blue dot-matrix loader from the supplied visual reference and shows the MLX-Gen runtime percentage.
 - Progress is streamed from the existing MLX-Gen JSON events through a request/conversation-scoped authenticated Backend endpoint; Desktop polls while the exact request is active and cancels polling on terminal paths/disposal.
 - Progress is monotonic, capped at 99 until transient asset registration completes, and reaches 100 only after successful registration. No elapsed-time estimate or synthetic percentage is used.
-- Latest implementation/test commit: `4de71f97956422483786629f054f1566ef42248d`. Related implementation history and pending local commands: [Validation Log](history/VALIDATION_LOG.md), [Changelog](history/CHANGELOG.md), [Multimodal Chat Contract](protocols/MULTIMODAL_CHAT_CONTRACT.md), [Conversation Visual Acceptance](desktop/CONVERSATION_VISUAL_ACCEPTANCE.md).
+- Latest implementation/test commit: `b929477bae3681194c6e95e11ae5ce2f50813ac7`. Related implementation history and pending local commands: [Validation Log](history/VALIDATION_LOG.md), [Changelog](history/CHANGELOG.md), [Multimodal Chat Contract](protocols/MULTIMODAL_CHAT_CONTRACT.md), [Conversation Visual Acceptance](desktop/CONVERSATION_VISUAL_ACCEPTANCE.md).
 - Developer-local Backend/Flutter tests, formatter, analyzer and macOS visual acceptance remain pending; no PASS is claimed.
 
 ---
