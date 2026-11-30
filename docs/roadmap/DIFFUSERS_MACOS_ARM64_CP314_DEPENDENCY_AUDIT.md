@@ -169,3 +169,12 @@ The generated SPDX 2.3 document contains 49 packages. The wheel inventory report
 ### Tokenizers upstream license follow-up
 
 PyPI's tokenizers 0.23.3 page declares Apache Software License and full provenance for all 24 release files. The upstream huggingface/tokenizers repository identifies Apache-2.0. The supplied SPDX dump did not display the wheel's license_classifiers field, although the audit records it. The zero-file inventory is therefore a missing wheel-local license-text / SBOM reconciliation item, not evidence that tokenizers is unlicensed. Verify the recorded classifier and retain the exact v0.23.3 LICENSE text in the release notice inventory. Sources: https://pypi.org/project/tokenizers/0.23.3/ and https://github.com/huggingface/tokenizers/blob/main/LICENSE.
+
+
+## 13. otool regression fixture correction (TEST COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer-reported v2 audit CLI generated the 49-package / 66-Mach-O reports. The native and license review statuses remain `manual_review_required`; publisher identity is unverified, the report is unsigned and non-installable.
+
+The next focused unittest run reported 17 passed and two failures in the install-ID and LC_RPATH tests. Inspection found the mocked `otool` output strings contained literal backslash-`n` sequences rather than actual line breaks, so the line-oriented parser received a single logical line. Corrected those test fixtures only in commit `0b84ff8bbc710ccb60fe1158018f313cbc4ba591`; the production parser and audit policy were not changed.
+
+Rerun the focused audit/builder tests, targeted Ruff, compileall and repository-root diff-check. Treat validation as pending until the developer reports the rerun. Continue to block offline install smoke, signing and acquisition enablement until native dependency closure, license/notice review and publisher provenance are accepted.
