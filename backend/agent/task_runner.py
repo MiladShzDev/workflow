@@ -358,11 +358,15 @@ class TaskRunner:
         if store is None:
             return recovered
 
-        for request_id, state in list(self.request_manager.requests.items()):
+        for state in self.request_manager.snapshot_requests(
+            status="awaiting_computer_use",
+        ):
+            if not isinstance(state, dict):
+                continue
+            request_id = state.get("request_id")
             if (
-                not isinstance(state, dict)
-                or state.get("request_id") != request_id
-                or state.get("status") != "awaiting_computer_use"
+                not isinstance(request_id, str)
+                or not request_id.strip()
                 or state.get("computer_use_enabled") is not True
             ):
                 continue
