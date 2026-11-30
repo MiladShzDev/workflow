@@ -1,3 +1,12 @@
+## Computer Use model eligibility — 2026-11-30
+
+- The initial Computer Use proposal path accepts an explicitly selected Local Ollama or Local GGUF Provider because both have implemented, correlated text-generation adapters. GGUF is text-only; it does not receive screenshots or visual payloads, and it is not eligible for local visual inference.
+- API Providers remain eligible only when their exact protocol/model pair is accepted by the typed API inference adapter. Arbitrary API model IDs and unknown Local adapter kinds remain ineligible.
+- Selection preserves the exact Provider/model chosen by the user. No automatic fallback, substitution or fan-out is performed.
+- Regression coverage: `flutter test test/computer_use_model_selection_policy_test.dart`. Developer-local test, formatting and analyzer validation are pending; no PASS is claimed.
+
+---
+
 ## Current Chat paperclip behavior — 2026-11-16 (ADR-082)
 
 The single paperclip is now the general Chat attachment picker and is visible in ordinary Chat and Computer Use mode. It accepts any file selection, but the send boundary checks the selected Provider/model and mode before dispatch.
