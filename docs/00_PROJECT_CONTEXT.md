@@ -1,4 +1,8 @@
-## 2026-11-30 — Diffusers direct PyPI root wheel selection fix (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-30 — Diffusers direct PyPI root wheel selection (FOCUSED LOCAL VALIDATION PASS)
+
+The resolver regression is locally validated on macOS: 12 focused pytest tests passed; targeted Ruff reported `All checks passed!`; targeted compileall completed without diagnostics. Pytest emitted one non-failing AnyIO deprecation warning. The four pinned roots are selected using canonical project identity, exact parsed version and CPython/macOS arm64 compatibility tags. Live PyPI acquisition, managed offline installation and model inference remain unverified. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+## 2026-11-30 — Diffusers direct PyPI root wheel selection fix (FOCUSED LOCAL VALIDATION PASS; see developer-reported evidence above)
 
 The direct PyPI resolver now selects all four pinned root distributions using canonical project identity, exact parsed wheel version and the same ordered CPython/macOS arm64 compatibility tags used by dependency resolution. Removed the incomplete root-project regex map and the stale hard-coded Diffusers 0.32.2 filename. Missing compatible wheels and equal-best ambiguous candidates fail with bounded resolver errors. Regression source exercises the full four-root resolver path and rejects incompatible-platform and unpinned-version wheel filenames.
 
