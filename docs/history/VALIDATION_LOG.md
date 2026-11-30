@@ -6416,4 +6416,4 @@ Then, on the actual Apple Silicon macOS CPython 3.14.6+ host (not a Linux cross-
 .venv/bin/python scripts/prepare_diffusers_macos_wheelhouse.py --output-dir /tmp/diffusers-macos-arm64-cp314
 ```
 
-The second command performs live PyPI resolution/download, verifies the wheelhouse and tests an isolated offline installation. It has not been run by the maintainer in this phase. No test count, target-host build result, artifact digest, or installation PASS is recorded.
+The command performs live PyPI resolution/download and verifies the wheelhouse without executing downloaded packages. Only after provenance/supply-chain review, an explicit `--run-offline-install-smoke` opt-in may execute wheels in a disposable venv; that command has not been run by the maintainer in this phase. No test count, target-host build result, artifact digest, or installation PASS is recorded.
