@@ -1,3 +1,17 @@
+## ADR-080 amendment — atomic CU-E feedback Worker admission versus Cancellation (2026-11-30)
+
+**Decision:** A pre-queued CU-E feedback continuation MUST validate the exact Request ID, queued lifecycle, Computer Use enablement, feedback Operation ID, feedback digest and queued feedback-claim state, then register its local RequestWorker task while holding the same Request admission/cancellation lock. The admission callback MUST remain synchronous and bounded; it MUST NOT perform I/O, await, call a Provider, or dispatch an Action.
+
+**Context:** RequestWorker previously called RequestStateManager.get() to validate the durable claim and registered the asyncio task afterward. Cancellation could terminalize the Request between those two operations, leaving a gap in which a continuation task could be registered after cancellation had already passed its task lookup.
+
+**Rationale:** Combining claim validation and task registration into one lock-protected admission closes that race. If cancellation acquires the lock first, admission fails closed and no task is created. If dispatch admission acquires it first, the task is registered before the lock is released, so subsequent cancellation can find and cancel it.
+
+**Consequences:** RequestStateManager.run_computer_use_feedback_dispatch_admission() is the synchronization boundary. RequestWorker.submit(already_queued=True) uses it to register the task. This preserves the existing at-most-once durable feedback claim and ambiguous-submission behavior; it does not promise exactly-once Provider execution.
+
+**Status:** Source and regression code committed. Tests and static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
+---
+
 ## ADR-080 amendment — reject unverifiable Operation success conditions before approval (2026-11-30)
 
 **Decision:** The Task-level Operation proposal coordinator MUST reject an Operation before durable proposal persistence unless its intent.success_conditions exactly cover the unique postcondition_id values of its ordered scope.allowed_action_types, every Action type resolves in the trusted default Action Descriptor Catalogue, and every resulting condition is supported by the independent Operation terminal verifier. The terminal verifier and the macOS Operation-state adapter MUST consume one shared immutable condition-to-state mapping.
