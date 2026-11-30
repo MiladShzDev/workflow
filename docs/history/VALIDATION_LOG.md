@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-E startup recovery snapshot isolation (NOT RUN)
+
+- Source: `backend/agent/core/request_state.py`, `backend/agent/task_runner.py`.
+- Regression source: `backend/tests/test_request_state_response_contract.py`, `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: NOT RUN / NOT VERIFIED. No PASS is claimed.
+- Boundary: snapshot enumeration is not authorization evidence; every recovery candidate is still centrally revalidated by `resume_computer_use_feedback`. CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — Provider output-only final import-spacing cleanup (LOCAL RECHECK PENDING)
 
 **Scope:** `backend/agent/execution/provider_bridge.py` and `backend/agent/runtime/application_intent_integration.py`.
