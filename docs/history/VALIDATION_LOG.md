@@ -6912,3 +6912,9 @@ No local tests, lint, formatting, compileall, or E2E were run in this environmen
 The output-only contract now also wraps typed Provider Tool turns. ExecutionEngine's unused asynchronous Provider-backed request interpreter was removed from the normal request path; local deterministic request parsing remains the only request-side semantic resolver. The direct Provider API intake now documents and reports local-only admission. Media-only requests are explicitly instructed to return the media artifact without unsolicited textual description.
 
 No local tests, Ruff, formatting, compileall, type checks, or live WebView E2E were run in this environment. No PASS is claimed.
+
+### 2026-11-30 — Provider classification API removal (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Removed ExistingProviderLanguageInterpreter.classify, its classification-only prompt builder, and NaturalLanguageIntentResolver.classify_async. Generic request admission and ExecutionEngine now use local-only request resolution; Provider prompts contain no classification terminology or internal intent labels. Regression source checks the API surface is absent and that generic admission does not call an injected Provider interpreter.
+
+No local tests, Ruff, formatting, compileall, type checks, or live WebView E2E were run in this environment. No PASS is claimed.
