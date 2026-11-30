@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-E expiry closure requires durable feedback proof (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Expiry terminalization now occurs only after TaskRunner finds the exact durable feedback event for the requested Operation and validates its projection/digest, in addition to the immutable Request/Session identity, idle-slot, cancellation and Action-admission fences. A missing or invalid event cannot cause an expired Request to be terminalized. The exact terminal Operation scope is released before the bounded failed Request response; existing terminal cleanup reconciles the Session. No Provider turn, Action or Operation is replayed.
+
+Regression source covers idle expiry, active-Operation exclusion and missing durable feedback. Tests and static validation NOT RUN by explicit instruction; CU-E remains PARTIAL and no PASS is claimed.
+
+Source commits: `fb4485a05122470c52c7b53926e7480cf980f2ce`, `8dc036b2b52ff1fbdaaaca3abebfbc151afbe164`. Regression commits: `b8000ea9f146a75158c215f6267a5e86c6e480f6`, `645e729944288bf46c8d49666999f532f66b5dfe`, `3ee26177a34d4edddd5e09c72215fd8c7c8cf89b`.
+
 ## 2026-11-30 — ADR-080 CU-E expired feedback lifecycle closure (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 TaskRunner now terminalizes an expired feedback continuation only after validating the exact Request/Session identity, idle Session slots, non-cancelled state and absence of an admitted Action. It releases only the exact terminal Operation scope, then fails the parent Request with the bounded reason `computer_use_feedback_deadline_elapsed`; the existing terminal callback reconciles the Session. Active/unknown Operation state remains fail-closed and is not terminalized by this path. No Provider continuation, Action or Operation replay occurs.
