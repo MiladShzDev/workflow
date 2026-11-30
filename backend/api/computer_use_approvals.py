@@ -664,6 +664,13 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
         if isinstance(request_state, dict) and request_state.get("status") == "cancelled":
             await run_in_threadpool(approval_store.cancel_unconsumed_operations_for_request, existing["request_id"])
         return {"success": False, "status": "computer_use_session_not_active"}
+    # Only Operations already bound by the trusted Task-level coordinator use
+    # the Session feedback/replanning lifecycle. Legacy per-Operation records
+    # retain their existing approval behavior.
+    task_session_operation = (
+        request_state.get("computer_use_enabled") is True
+        and request_state.get("computer_use_operation_id") == operation_id
+    )
     if payload.visual_model_processing_consent and (
         request_state.get("provider") != existing.get("provider_id")
         or request_state.get("computer_use_model_id") != existing.get("model_id")
@@ -744,7 +751,7 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
     except ValueError as exc:
         return {"success": False, "status": "invalid_request", "message": str(exc)}
 
-    if request_state.get("computer_use_enabled") is not True:
+    if not task_session_operation:
         # Legacy per-Operation approval records are outside the Task-level
         # Session contract and retain their existing decision behavior.
         return {"success": True, "operation": record, "execution_enabled": _execution_enabled()}
