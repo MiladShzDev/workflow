@@ -6239,3 +6239,19 @@ Developer-reported focused Flutter validation after correcting the widget assert
 - `.venv/bin/python -m pytest tests/test_computer_use_application_intent.py -q` — **PASS: 30 passed, 25 subtests passed, 0 failures/errors (0.09s)**.
 
 **Scope:** Confirms import cleanup in `backend/tests/test_computer_use_application_intent.py` only. No application behavior or assertions changed. No broader Ruff baseline or suite-wide status is inferred.
+
+## 2026-11-30 — ADR-080 CU-A Task Completion Evidence Store hardening validation PASS
+
+Developer-reported local macOS validation from `backend/`:
+
+```bash
+pytest -q \
+  tests/test_task_completion_evidence_store.py \
+  tests/test_task_postcondition_evidence_capture.py \
+  tests/test_task_postcondition_verifier.py \
+  tests/test_task_completion_finalizer.py
+```
+
+**PASS: 70 passed, 14 subtests passed, 0 failures/errors** (0.32s). One third-party AnyIO `PytestRemovedIn10Warning` was emitted; it did not fail the run.
+
+This focused result covers the Evidence Store, postcondition evidence capture, verifier and completion finalizer tests, including invalid Unicode and deeply nested JSON fail-closed regressions. It does not establish live macOS/TCC responsible-process attribution, end-to-end Task completion acceptance, or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
