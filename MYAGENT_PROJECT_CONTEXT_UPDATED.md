@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-A Session snapshot nesting recovery locally validated
+
+Developer-reported local Backend validation for the three focused suites (Session Store, Task Session lifecycle and Provider interaction correlation): **49 passed, 1 AnyIO PytestRemovedIn10Warning, 0 failures (0.36s)**. Exact terminal output was supplied by the developer. Validation Log entry: `docs/history/VALIDATION_LOG.md`, commit `10923dbef8e41c231563714f8a9b1cdb68b2e816`.
+
+This confirms the added 1,100-level nested Snapshot regression: the bounded-depth parser rejects the malformed Snapshot and restores the canonical Snapshot from the validated append-only event ledger. It is focused local regression evidence only. Live macOS/TCC responsible-process attribution remains unproven; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
 ## 2026-11-30 — ADR-080 CU-A Session JSON nesting validation and snapshot recovery
 
 Developer-reported local Backend validation for `tests/test_computer_use_session_store.py`, `tests/test_computer_use_task_session_lifecycle.py` and `tests/test_session_provider_interaction_correlation.py`: **48 passed, 1 AnyIO PytestRemovedIn10Warning, 0 failures (0.37s)**. Exact output was supplied in conversation. Validation evidence is recorded in `docs/history/VALIDATION_LOG.md` (commit `e429c9657ec2ada2c1eef05e7d7cde4798c57a61`).
