@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-B Provider response decoder and ingress (VALIDATION DEFERRED BY REQUEST)
+
+**Scope:** `backend/agent/computer_use/provider_tool_response_adapter.py`, `backend/agent/computer_use/provider_tool_response_ingress.py`, `backend/tests/test_provider_tool_response_adapter.py`.
+
+- Commands: NOT RUN — explicit user instruction was to continue without real tests.
+- Result: NOT VERIFIED. No pytest, Ruff, formatter, compileall, static/type check, API Provider request, Ollama request, Tool dispatch, Computer Use runtime, macOS/TCC or E2E command was executed for this batch.
+- Regression source added for OpenAI Chat Completions and Ollama response decoding, malformed/duplicate arguments, single-active-call enforcement and deterministic correlation IDs.
+- Status: SOURCE + REGRESSION CODE COMMITTED; VALIDATION PENDING. No PASS is claimed. TaskRunner transport wiring and trusted dispatch remain open.
+- Commits: `04d189c6ab7628b771ab58868d56bfbb2994ed5b`, `535f0d266cbe83bc0ec089a2ab45709277619571`, `5d43da9ea584af0be1c01e9cd45ef891df198618`, `aaa2a83e954c74882012613e02725e0cb940007f`, `609e99fd9711c940f22034dfb657a6fe62979641`, `a0f6e38469d0c7c279dc906b6f1409d88c464eba`.
+
+---
+
 ## 2026-11-30 — Diffusers macOS wheelhouse builder lint follow-up (RUFF PASS; FOCUSED TESTS PREVIOUSLY PASS)
 
 Developer-reported local validation from `backend/` after the test-only import-order correction:
