@@ -1,3 +1,14 @@
+## 2026-11-30 — ADR-080 CU-B Request-bound Provider Tool admission (VALIDATION DEFERRED BY REQUEST)
+
+**Scope:** `backend/agent/core/request_state.py`, `backend/agent/computer_use/provider_tool_request_admission.py`, `backend/tests/test_provider_tool_request_admission.py`.
+
+- Command: NOT RUN — explicit user instruction was to continue implementation without real tests.
+- Result: NOT VERIFIED. No pytest, Ruff, formatter, compileall, static/type check, Provider handshake, Computer Use runtime, macOS/TCC or E2E command was executed for this batch.
+- Source commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`.
+- Status: SOURCE + REGRESSION CODE COMMITTED; VALIDATION PENDING. No PASS is claimed. Concrete Provider adapter/TaskRunner integration and dispatch remain open.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B Provider Tool admission focused regression validation (PASS; DEVELOPER-REPORTED)
 
 Developer-reported local macOS validation from `backend/` on the developer's current checkout (exact local HEAD SHA not supplied):
