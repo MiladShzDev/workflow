@@ -15,6 +15,7 @@ import shutil
 import tempfile
 import time
 from pathlib import Path
+from typing import Callable
 from urllib.parse import urlsplit
 
 import httpx
@@ -75,6 +76,8 @@ class DiffusersWheelhouseAcquirer:
         *,
         destination_root: str | os.PathLike[str],
         consent: bool,
+        progress: Callable[[dict[str, object]], None] | None = None,
+        cancelled: Callable[[], bool] | None = None,
     ) -> dict[str, object]:
         if consent is not True:
             raise DiffusersWheelhouseAcquisitionError(
@@ -254,7 +257,8 @@ class DiffusersWheelhouseAcquirer:
                         "current_received_bytes": 0,
                     })
                     item = await self._download_one(
-                        client, wheel=wheel, staging=staging, progress=progress
+                        client, wheel=wheel, staging=staging, progress=progress,
+                        progress_callback=progress, cancelled=cancelled,
                     )
                     verified.append(item)
                     progress["completed_packages"] = len(verified)
@@ -264,6 +268,8 @@ class DiffusersWheelhouseAcquirer:
                     progress["current_project"] = None
                     progress["current_expected_bytes"] = 0
                     progress["current_received_bytes"] = 0
+                    if progress_callback is not None:
+                        progress_callback({"stage": "downloading", **progress})
             verification = {
                 "schema": "myagent.diffusers-wheelhouse-byte-verification.v1",
                 "wheelhouse_fingerprint": release_set.wheelhouse_fingerprint,
@@ -334,6 +340,8 @@ class DiffusersWheelhouseAcquirer:
         wheel,
         staging: Path,
         progress: dict[str, object] | None = None,
+        progress_callback: Callable[[dict[str, object]], None] | None = None,
+        cancelled: Callable[[], bool] | None = None,
     ) -> dict[str, object]:
         destination = staging / wheel.filename
         digest = hashlib.sha256()
@@ -369,6 +377,10 @@ class DiffusersWheelhouseAcquirer:
                         received += len(chunk)
                         if progress is not None:
                             progress["current_received_bytes"] = received
+                        if cancelled is not None and cancelled():
+                            raise DiffusersWheelhouseAcquisitionError("runtime_install_cancelled")
+                        if progress_callback is not None and progress is not None:
+                            progress_callback({"stage": "downloading", **progress})
                         if received > wheel.size_bytes or received > self._max_wheel_bytes:
                             raise DiffusersWheelhouseAcquisitionError(
                                 "diffusers_wheelhouse_download_size_limit"
